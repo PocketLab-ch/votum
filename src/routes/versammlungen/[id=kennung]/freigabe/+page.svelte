@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { zustandsname } from '$lib/domain/versammlung';
-	import { EINBERUFUNGSZUSTAENDIGKEIT } from '$lib/domain/freigabe';
+	import { EINBERUFUNGSZUSTAENDIGKEIT, HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER } from '$lib/domain/freigabe';
 	import Meldung from '$lib/components/Meldung.svelte';
 
 	let { data, form } = $props();
@@ -88,6 +88,13 @@
 		danach. Begründung bei `EINBERUFUNGSZUSTAENDIGKEIT`.
 	-->
 	<p class="lesebreite">{EINBERUFUNGSZUSTAENDIGKEIT}</p>
+
+	{#if data.mitHinweisQualifiziert}
+		<p class="lesebreite">
+			{HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER}
+			<a href="/gemeinschaften/{data.gemeinschaft.id}/angaben">Angaben der Gemeinschaft</a>
+		</p>
+	{/if}
 
 	{#if data.befund.moeglich}
 		<form method="POST" action="?/freigeben">

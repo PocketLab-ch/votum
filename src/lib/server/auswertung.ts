@@ -5,7 +5,7 @@
  * Rechneten sie getrennt, stünde eines Tages auf dem Papier eine andere Zahl
  * als auf dem Bildschirm — und niemand wüsste, welche gilt.
  */
-import { einsprachelesartProtokollsatz, kopfzaehlweiseProtokollsatz, lesartProtokollsatz, qualifiziertProtokollsatz, QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL } from '$lib/domain/auszaehlung';
+import { einsprachelesartProtokollsatz, kopfzaehlweiseProtokollsatz, lesartProtokollsatz, qualifiziertProtokollsatz, QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL, vergleichZaehltImProtokoll } from '$lib/domain/auszaehlung';
 import { EINSPRACHE_KNOTEN } from '$lib/domain/entscheidbaum';
 import { abgebrochen, massgebender } from '$lib/domain/abstimmung';
 import { grundOhneBeschluss, neuabstimmungNachRueckkommen } from '$lib/domain/rueckkommen';
@@ -832,7 +832,9 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 					momentaufnahme.headCountRuleSource,
 					gemeinschaft?.gemeinschaftsart === 'miteigentum',
 					// Nur wo eine Zeile es sagt (`qualifiziertProtokollsatz`), sonst bleibt der Kopf zeichengleich.
-					zeilen.some((z) => z.lesart?.includes(QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL) === true)
+					zeilen.some((z) => z.lesart?.includes(QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL) === true),
+					// Nur wo ein Satz zum zweiten Ergebnis es sagt (`andereLesartInWorten`).
+					zeilen.some((z) => !!z.auszaehlung && vergleichZaehltImProtokoll(z.auszaehlung))
 				)
 			: null,
 		stichentscheid: momentaufnahme

@@ -12,7 +12,8 @@
  */
 import { FachlicherFehler } from './gemeinschaft';
 import { stimmkraftliste } from './stimmkraft';
-import type { Snapshot } from './types';
+import { qualifiziertJeEigentuemer, type Erfordernis } from './entscheidbaum';
+import type { HeadCountMode, Snapshot } from './types';
 import { verlangeZustand, type Versammlung } from './versammlung';
 import { EREIGNISARTEN, ereignis, uebergang, type Uebergang } from './verlauf';
 
@@ -76,10 +77,38 @@ export const EINBERUFUNGSZUSTAENDIGKEIT =
 	'Vor der Freigabe klären, wer einberufen darf: die Verwaltung, sofern Versammlung oder ' +
 	'Reglement nichts anderes bestimmen (ZGB Art. 712n Abs. 1). Nicht zuständig ist sie ' +
 	'etwa vor Beginn oder nach Ende ihres Mandats oder wenn das Reglement die Einberufung ' +
-	'anderen vorbehält. Ist keine Verwaltung im Amt und bestimmt das Reglement niemanden, ' +
-	'darf jeder Eigentümer einberufen (BGer 5A_48/2022 E. 6.1.2.1). Fehlt die ' +
+	'anderen vorbehält. Ist keine Verwaltung im Amt und bestimmen weder Reglement noch ein Beschluss ' +
+	'der Versammlung jemanden, darf jeder Eigentümer einberufen (BGer 5A_48/2022 E. 6.1.2.1). Fehlt die ' +
 	'Zuständigkeit, können die Beschlüsse nichtig sein, also auch nach Ablauf der ' +
 	'Anfechtungsfrist angreifbar (BGer 5A_48/2022 E. 6.1.2.2).';
+
+/**
+ * Der Hinweis über dem Freigabeknopf, wo ein Traktandum die Köpfe je Eigentümer zählt, obwohl die Gemeinschaft je Einheit
+ * zählt und «Gilt auch für das qualifizierte Mehr» leer ist (Schritt 5, 01.12.2026; Fach K6B-F-9). Im Bestand ist das
+ * Häkchen leer, und die Verwaltung erführe es erst aus dem Protokoll. **Rechtstext**, Laien- und Fachprüfung
+ * `quellen/pruefung/zu-pruefen-2026-12-01-votum-k6-papier.md`.
+ *
+ * **An der Freigabe und bei jeder** (Produktentscheid 01.12.2026): Sie friert das Häkchen ein, danach nützt der Hinweis
+ * nichts mehr. **Nicht unter `hinweise`:** Die gehen als «trotz offener Frage eingeladen» in den Verlauf, und hier ist
+ * nichts offen, wenn die Verwaltung nachgesehen hat. Nach dem Nachsehen die Handlung, und dass der allgemeine Satz
+ * nicht sicher genügt, wie am Häkchen (Laien K6P-L-6).
+ */
+export const HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER =
+	'Mindestens ein Traktandum braucht das qualifizierte Mehr. Votum zählt dort eine Kopfstimme je Eigentümer, weil ' +
+	'«Gilt auch für das qualifizierte Mehr» nicht eingestellt ist. Prüfen Sie vor der Freigabe im Reglement, ob die ' +
+	'Stimme je Einheit klar auch dafür gilt. Sieht es das klar vor, setzen Sie zuerst das Häkchen in den Angaben der ' +
+	'Gemeinschaft. Ein allgemeiner Satz wie «Jede Einheit hat eine Stimme» genügt dafür nicht sicher; lassen Sie es ' +
+	'dann leer.';
+
+/** Ob `HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER` an dieser Freigabe steht. */
+export function hinweisQualifiziertNoetig(
+	traktanden: readonly { art: string; rueckzug?: unknown; erfordernis?: Erfordernis | null }[],
+	g: { headCountMode: HeadCountMode; qualifiedPerUnit?: boolean }
+): boolean {
+	return traktanden.some(
+		(t) => t.art === 'abstimmung' && !t.rueckzug && !!t.erfordernis && qualifiziertJeEigentuemer(t.erfordernis, g)
+	);
+}
 
 export interface Freigabelage {
 	/** Der Stichtag, auf den der Eigentümerstand gelesen wird. */

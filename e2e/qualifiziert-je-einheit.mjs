@@ -22,7 +22,8 @@
  */
 import { playwrightPfad } from './playwright-pfad.mjs';
 import { createRequire } from 'node:module';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { rueckfragenBestaetigen } from './rueckfrage.mjs';
 import { nachAbsendung, nachladeWarter } from './absendung.mjs';
 import { warteNachNavigation } from './bereit.mjs';
@@ -58,6 +59,13 @@ const KOPF = 'An der Einsprache und beim qualifizierten Mehr kann eine andere ge
 /** Der Kasten «So wird gezählt» (`qualifiziertInWorten`). */
 const OHNE = 'Beim qualifizierten Mehr nach dem Gesetz zählt eine Kopfstimme je Eigentümer';
 const MIT = 'Die Zählung je Einheit gilt auch für das qualifizierte Mehr.';
+/** Der Hinweis an der Freigabe (`HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER`). */
+const FREIGABEHINWEIS = 'Mindestens ein Traktandum braucht das qualifizierte Mehr.';
+/** Der Vorbehalt auf Karte und Liste (`VORBEHALT_QUALIFIZIERT`). */
+const VORBEHALT = 'kann eine Kopfstimme je Eigentümer zählen';
+/** Ein zweites Traktandum mit einem Vergleichsergebnis, das die Köpfe anders zählt (L4). */
+const WAHL = 'Bewirtschaftung mit erweiterten Befugnissen';
+const KOPF_VERGLEICH = 'Nennt das Protokoll daneben ein Ergebnis nach einer anderen Auslegung';
 
 let nr = 0;
 const fehler = [];
@@ -119,6 +127,17 @@ async function seitentext() {
 		.innerText()
 		.catch(() => '');
 	return `${haupt} ${quittungen}`.replace(/\s+/g, ' ');
+}
+
+/** Der Text eines PDF hinter der Anmeldung, über `pdftotext` auf dem Wirt; ein POST trägt das Formular mit. */
+async function pdftext(pfad, name, formular) {
+	const antwort = formular
+		? await kontext.request.post(`${ZIEL}${pfad}`, { form: formular, headers: { origin: ZIEL } })
+		: await kontext.request.get(`${ZIEL}${pfad}`);
+	behaupte(antwort.ok() && (antwort.headers()['content-type'] ?? '').includes('pdf'), `${pfad}: ${antwort.status()} ${antwort.headers()['content-type']}`);
+	const datei = `${AUFNAHMEN}/${name}`;
+	await writeFile(datei, await antwort.body());
+	return execFileSync('pdftotext', ['-layout', datei, '-'], { encoding: 'utf8' }).replace(/\s+/g, ' ');
 }
 
 async function oeffneErfassung() {
@@ -233,10 +252,38 @@ try {
 		await tf.locator('select[name="erfordernis"]').selectOption('k-verwaltung-wichtig');
 		await abschicken(tf.locator('button[type="submit"]').first());
 
+		// Das zweite Traktandum: Die Vorgabe zu L4 zählt qualifiziert und je Eigentümer, das einfache Mehr zum Vergleich je Einheit.
+		await gehe(`/versammlungen/${versammlung}/traktanden`);
+		await seite.locator('.neu button.haupt').click();
+		await seite.waitForTimeout(250);
+		const tf2 = seite.locator('form[action="?/anlegen"]').first();
+		await tf2.locator('input[name="titel"]').fill(WAHL);
+		await tf2.locator('input[name="art"][value="abstimmung"]').check();
+		await seite.waitForTimeout(200);
+		await tf2
+			.locator('textarea[name="antragswortlaut"], input[name="antragswortlaut"]')
+			.first()
+			.fill('Die Bewirtschaftung erhält erweiterte Befugnisse.');
+		await tf2.locator('select[name="erfordernis"]').selectOption('k-bewirtschaftung-waehlen-erweitert');
+		await abschicken(tf2.locator('button[type="submit"]').first());
+
 		await gehe(`/versammlungen/${versammlung}/freigabe`);
+		behaupte((await seitentext()).includes(FREIGABEHINWEIS), 'Der Hinweis zum qualifizierten Mehr fehlt an der Freigabe');
+		behaupte((await seite.locator(`a[href="/gemeinschaften/${gemeinschaft}/angaben"]`).count()) > 0, 'Der Verweis auf die Angaben fehlt');
 		await abschicken(seite.locator('form[action$="freigeben"] button[type="submit"]').first());
 		behaupte(/Freigegeben\./.test(await seitentext()), `Nicht freigegeben: ${(await seitentext()).slice(0, 400)}`);
 		return 'freigegeben';
+	});
+
+	await schritt('Papier: Zettel und Zählblatt je Eigentümer, Karte und Liste mit Vorbehalt', async () => {
+		const zettel = await pdftext(`/versammlungen/${versammlung}/stimmzettel.pdf`, 'stimmzettel.pdf');
+		behaupte(zettel.includes('1 Kopfstimme von 3 (je Eigentümer)'), `Aebis Zettel nennt nicht 1 von 3: ${zettel.slice(0, 1500)}`);
+		behaupte(zettel.includes('statt 5.'), 'Das Zählblatt nennt die abweichende Gesamtzahl nicht');
+		const liste = await pdftext(`/versammlungen/${versammlung}/unterschriftenliste.pdf`, 'unterschriftenliste.pdf');
+		behaupte(liste.includes(VORBEHALT), 'Der Vorbehalt fehlt auf der Unterschriftenliste');
+		const karten = await pdftext(`/versammlungen/${versammlung}/zugaenge/karten.pdf`, 'karten.pdf', { form: 'sammel' });
+		behaupte(karten.includes(VORBEHALT), 'Der Vorbehalt fehlt auf der Zugangskarte');
+		return 'vier Papiere';
 	});
 
 	await schritt('Aebi Nein, Bucher und Christen Ja: angenommen, 2 Ja von 3 Kopfstimmen', async () => {
@@ -275,6 +322,24 @@ try {
 		return 'angenommen nach Köpfen je Eigentümer';
 	});
 
+	await schritt('Das zweite Traktandum, damit das Protokoll ein anders zählendes Vergleichsergebnis nennt', async () => {
+		await gehe(`/versammlungen/${versammlung}/leitung`);
+		const zeile = seite.locator('.baum li', { hasText: WAHL }).first();
+		await abschicken(zeile.locator('form[action="?/aufrufen"] button[type="submit"]').first());
+		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
+		await oeffneErfassung();
+		for (const [wer, wahl] of [
+			[LEUTE[0], 'no'],
+			[LEUTE[1], 'yes'],
+			[LEUTE[2], 'yes']
+		]) {
+			await seite.locator('tr', { hasText: wer }).first().locator(`input[type="radio"][value="${wahl}"]`).first().check();
+		}
+		await abschicken(seite.locator('form[action="?/erfassen"] button[type="submit"]').first());
+		await abschicken(seite.locator('form[action="?/schliessen"] button[type="submit"]').first());
+		return 'geschlossen';
+	});
+
 	await schritt('Das Protokoll sagt an der Zeile und im Kopf, wie gezählt wurde', async () => {
 		await gehe(`/versammlungen/${versammlung}/protokoll`);
 		await abschicken(seite.locator('form[action="?/entwurf"] button[type="submit"]').first());
@@ -282,6 +347,7 @@ try {
 		behaupte(entwurf.includes(TITEL), `Das Traktandum fehlt im Protokoll: ${entwurf.slice(0, 800)}`);
 		behaupte(entwurf.includes(ZEILE), `Die Zeile zur Zählung fehlt: ${entwurf.slice(0, 2400)}`);
 		behaupte(entwurf.includes(KOPF), `Der Kopf nennt das qualifizierte Mehr nicht: ${entwurf.slice(0, 2400)}`);
+		behaupte(entwurf.includes(KOPF_VERGLEICH), `Der Kopf nennt das Vergleichsergebnis nicht: ${entwurf.slice(0, 2400)}`);
 		return 'Zeile und Kopf';
 	});
 

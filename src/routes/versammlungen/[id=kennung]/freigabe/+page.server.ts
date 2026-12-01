@@ -6,6 +6,7 @@ import { holeGemeinschaft } from '$lib/server/gemeinschaften';
 import {
 	erhebeFreigabelage,
 	gibVersammlungFrei,
+	hinweisQualifiziert,
 	holeMomentaufnahme,
 	nimmVersammlungsfreigabeZurueck
 } from '$lib/server/freigabe';
@@ -16,9 +17,11 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 
 	const { versammlung, befund } = await erhebeFreigabelage(locals.benutzer.operatorId, params.id);
-	const [gemeinschaft, momentaufnahme] = await Promise.all([
+	const [gemeinschaft, momentaufnahme, mitHinweisQualifiziert] = await Promise.all([
 		holeGemeinschaft(locals.benutzer.operatorId, versammlung.stwegId),
-		holeMomentaufnahme(locals.benutzer.operatorId, params.id)
+		holeMomentaufnahme(locals.benutzer.operatorId, params.id),
+		// Nur im Entwurf: Die Freigabe friert das Häkchen ein.
+		versammlung.zustand === 'entwurf' ? hinweisQualifiziert(locals.benutzer.operatorId, versammlung) : false
 	]);
 	if (!gemeinschaft) error(404, 'Gemeinschaft nicht gefunden');
 
@@ -42,6 +45,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		versammlung,
 		gemeinschaft,
 		befund,
+		mitHinweisQualifiziert,
 		vollmachtenHaengen,
 		momentaufnahme: momentaufnahme
 			? {

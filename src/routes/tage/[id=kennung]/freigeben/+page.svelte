@@ -9,7 +9,7 @@
 	import Karte from '$lib/components/Karte.svelte';
 	import { datumLang } from '$lib/domain/datum';
 	import { zustandsname } from '$lib/domain/versammlung';
-	import { EINBERUFUNGSZUSTAENDIGKEIT } from '$lib/domain/freigabe';
+	import { EINBERUFUNGSZUSTAENDIGKEIT, HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER } from '$lib/domain/freigabe';
 	import Meldung from '$lib/components/Meldung.svelte';
 
 	let { data, form } = $props();
@@ -49,6 +49,14 @@
 		<p class="lesebreite">
 			Die Zuständigkeit kann je Gemeinschaft verschieden sein. {EINBERUFUNGSZUSTAENDIGKEIT}
 		</p>
+
+		<!-- Über dem Sammelknopf, nicht in der Karte darunter (Laien K6P-R2-L-2): Wer ihn drückt, hat es gelesen. -->
+		{#each offen.filter((z) => z.mitHinweisQualifiziert) as z (z.id)}
+			<p class="lesebreite">
+				{z.gemeinschaft}: {HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER}
+				<a href="/gemeinschaften/{z.stwegId}/angaben">Angaben der Gemeinschaft</a>
+			</p>
+		{/each}
 
 		<form method="POST" action="?/alle" class="sammel">
 			<button type="submit" class="haupt" disabled={bereit === 0}>

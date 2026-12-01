@@ -16,7 +16,7 @@ import { holeGemeinschaft } from './gemeinschaften';
 import { holeMomentaufnahme } from './freigabe';
 import { holeVersammlung } from './versammlungen';
 import { erzeugeZugaenge, type ErzeugterZugang } from './zugaenge';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
+import { kopfstimmenVorbehalt, stimmkraftliste } from '$lib/domain/stimmkraft';
 import { zugangsLink } from '$lib/domain/zugang';
 import { FachlicherFehler } from '$lib/domain/gemeinschaft';
 import type { Karteninhalt, Kartenrahmen } from './pdf/zugangskarte';
@@ -101,6 +101,7 @@ export async function erzeugeKartensatz(
 		ort: versammlung.ort,
 		gesamtquote: momentaufnahme.totalQuota,
 		zaehlweise: momentaufnahme.headCountMode,
+		vorbehalt: kopfstimmenVorbehalt(momentaufnahme, gemeinschaft.gemeinschaftsart === 'miteigentum'),
 		betriebsart: versammlung.betriebsart
 	};
 

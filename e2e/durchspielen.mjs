@@ -2055,7 +2055,8 @@ async function main() {
 			const vorher = await verlauf.locator('tbody tr').count();
 			behaupte(vorher === 3, `${vorher} Zeilen im Verlauf, erwartet 3 (je Einheit eine)`);
 
-			// Ein Wechsel an «Whg 1»: Christen übernimmt ab einem festen Tag.
+			// Ein Wechsel an «Whg 1»: Christen übernimmt ab einem späteren Tag. Relativ, nicht fest: Am 01.12.2026 war der
+			// feste Tag erreicht, Aebi ohne Einheit und jeder Lauf ab Schritt 23 rot.
 			await waehleNachAnfang(
 				leitung.locator('form[action="?/zuordnen"] select[name="unitId"]'),
 				'Whg 1'
@@ -2064,7 +2065,7 @@ async function main() {
 				leitung.locator('form[action="?/zuordnen"] select[name="partyId"]'),
 				`Christen ${LAUF}`
 			);
-			await fuelle(leitung, 'form[action="?/zuordnen"] input[name="ab"]', '2026-12-01');
+			await fuelle(leitung, 'form[action="?/zuordnen"] input[name="ab"]', hiesigerTag(400));
 			await abschicken(
 				leitung,
 				leitung.locator('form[action="?/zuordnen"] button[type="submit"]')

@@ -34,6 +34,8 @@ export interface Listenangaben {
 	stufe: 'erste' | 'zweite';
 	gesamtquote: number;
 	kopfstimmenGesamt: number;
+	/** Der Vorbehalt, wo einzelne Traktanden anders zählen (`kopfstimmenVorbehalt`). */
+	vorbehalt?: string | null;
 	zeilen: Listenzeile[];
 }
 
@@ -199,6 +201,10 @@ export async function erzeugeUnterschriftenliste(a: Listenangaben): Promise<Uint
 		breite,
 		{ schrift: blatt.schriften.fett, groesse: 9.5 }
 	);
+	// Schritt 5: Die Spalte «Kopf» gilt je Einheit, an einzelnen Traktanden kann je Eigentümer gezählt werden.
+	if (a.vorbehalt) {
+		zeichneText(seite, `Die Kopfstimmen gelten je Einheit. ${a.vorbehalt}`, rand, y - mm(5), breite, klein);
+	}
 
 	seiten.forEach((s, i) => {
 		const text = `Seite ${i + 1} von ${seiten.length}`;

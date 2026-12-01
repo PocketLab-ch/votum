@@ -71,12 +71,15 @@ function angaben(posten: Zettelangaben['posten'], parteien = 1): Zettelangaben {
 		ort: 'Saal',
 		gesamtquote: 1000,
 		kopfstimmenGesamt: 5,
+		kopfstimmenGesamtJeEigentuemer: 5,
+		koepfeErsatz: 'gemeinschaft',
 		posten,
 		parteien: Array.from({ length: parteien }, (_, i) => ({
 			name: `Partei ${i + 1}`,
 			ausgeuebtDurch: `Partei ${i + 1}`,
 			einheiten: [`Whg ${i + 1}`],
 			kopfstimmen: 1,
+			kopfstimmenJeEigentuemer: 1,
 			wertquote: 200
 		}))
 	};

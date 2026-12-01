@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
 import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { erhebeFreigabelage, gibVersammlungFrei } from '$lib/server/freigabe';
+import { erhebeFreigabelage, gibVersammlungFrei, hinweisQualifiziert } from '$lib/server/freigabe';
 import { hausDesAbends, holeMittagende } from '$lib/server/versammlungstag';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -28,19 +28,21 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	const zeilen = await Promise.all(
 		mittagende.map(async (m) => {
 			if (m.zustand !== 'entwurf') {
-				return { ...m, bereit: false, huerden: [] as string[], schonFrei: true };
+				return { ...m, bereit: false, huerden: [] as string[], schonFrei: true, mitHinweisQualifiziert: false, stwegId: null };
 			}
 			try {
-				const { befund } = await erhebeFreigabelage(op, m.id);
+				const { befund, versammlung } = await erhebeFreigabelage(op, m.id);
 				return {
 					...m,
 					bereit: befund.moeglich,
 					huerden: befund.hindernisse.map((h) => h.text),
-					schonFrei: false
+					schonFrei: false,
+					mitHinweisQualifiziert: await hinweisQualifiziert(op, versammlung),
+					stwegId: versammlung.stwegId
 				};
 			} catch (fehler) {
 				if (fehler instanceof FachlicherFehler) {
-					return { ...m, bereit: false, huerden: [fehler.message], schonFrei: false };
+					return { ...m, bereit: false, huerden: [fehler.message], schonFrei: false, mitHinweisQualifiziert: false, stwegId: null };
 				}
 				throw fehler;
 			}

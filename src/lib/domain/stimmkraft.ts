@@ -14,6 +14,7 @@
  * gilt.
  */
 import { stimmkraft, type Stimmkraft, type StimmkraftEinheit } from './eigentuemer';
+import { LESARTEN_VORGABE } from './lesarten';
 import type { Id, Snapshot, SnapshotParty } from './types';
 
 export interface StimmkraftEintrag extends Stimmkraft {
@@ -92,6 +93,33 @@ export function ausuebung(p: Pick<SnapshotParty, 'displayName' | 'representative
 /** Eine einzelne Partei aus der Liste holen — für die Klärung einer Bestreitung. */
 export function stimmkraftVon(liste: Stimmkraftliste, partyId: Id): StimmkraftEintrag | undefined {
 	return liste.eintraege.find((e) => e.partyId === partyId);
+}
+
+/**
+ * Der Vorbehalt auf Zugangskarte und Unterschriftenliste einer Gemeinschaft je Einheit (Schritt 5, 01.12.2026;
+ * Codeprüfung K6B, M1): Beide nennen eine Kopfzahl für die ganze Versammlung, an einzelnen Traktanden kann aber je
+ * Eigentümer gezählt werden (`zaehlweiseFuer`). **Rechtstext:** Laien- und Fachprüfung
+ * `quellen/pruefung/zu-pruefen-2026-12-01-votum-k6-papier.md`.
+ *
+ * **«Kann», nicht «zählt»:** Ein Traktandum aus einer Fassung vor 2026-12-16 zählt auch am qualifizierten Mehr je
+ * Einheit, und das Mehr kann sich bis zur Versammlung ändern. Ohne Häkchen nennt der Satz das qualifizierte Mehr, mit
+ * Häkchen bleibt nur die Einsprache nach L3 (die es im Miteigentum nicht gibt). Sonst `null`, und das Papier bleibt,
+ * wie es war.
+ */
+export const VORBEHALT_QUALIFIZIERT =
+	'Bei einzelnen Traktanden, etwa mit qualifiziertem Mehr, kann eine Kopfstimme je Eigentümer zählen.';
+// Laien K6P-L-4: «eine Einsprache» allein las sich als Baueinsprache oder Einwand im Saal.
+export const VORBEHALT_EINSPRACHE =
+	'Geht es um eine Einsprache gegen den Verkauf, die Vermietung oder die Belastung einer Einheit, kann eine ' +
+	'Kopfstimme je Eigentümer zählen.';
+export function kopfstimmenVorbehalt(
+	m: Pick<Snapshot, 'headCountMode' | 'qualifiedPerUnit' | 'lesarten'>,
+	miteigentum: boolean
+): string | null {
+	if (m.headCountMode !== 'per_unit') return null;
+	if (m.qualifiedPerUnit !== true) return VORBEHALT_QUALIFIZIERT;
+	const l3 = m.lesarten?.L3 ?? LESARTEN_VORGABE.L3;
+	return !miteigentum && l3 === 'je_eigentuemer' ? VORBEHALT_EINSPRACHE : null;
 }
 
 /**

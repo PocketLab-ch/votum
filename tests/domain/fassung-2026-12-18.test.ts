@@ -28,6 +28,7 @@ import {
 } from '$lib/domain/entscheidbaum';
 import {
 	VERGLEICH_ZAEHLT_PROTOKOLL,
+	vergleichZaehltImProtokoll,
 	andereLesartInWorten,
 	einsprachelesartProtokollsatz,
 	qualifiziertProtokollsatz,
@@ -282,7 +283,10 @@ describe('Ein Vergleichsergebnis mit qualifiziertem Mehr zählt anders als das H
 		expect(worte.protokoll!.endsWith(` ${VERGLEICH_ZAEHLT_PROTOKOLL.je_eigentuemer}`)).toBe(true);
 		expect(VERGLEICH_ZAEHLT_PROTOKOLL.je_eigentuemer).not.toContain('eingestellt');
 		// Laien K6VP-L-2, Fach K6VP-F-2: auch das verkündete Ergebnis mit seiner Grundlage.
-		expect(VERGLEICH_ZAEHLT_PROTOKOLL.je_eigentuemer).toMatch(/das verkündete Ergebnis zählt sie je Einheit nach dem Reglement\.$/);
+		expect(VERGLEICH_ZAEHLT_PROTOKOLL.je_eigentuemer).toMatch(/Das verkündete Ergebnis richtet sich nach einem anderen Mehr und zählt die Köpfe je Einheit nach dem Reglement\.$/);
+		// Schritt 5 (Fach K6VP-F-2, Teil 2): die Bedingung zum Reglement; der geprüfte Wortlaut (quellen, K6P Runde 2).
+		expect(VERGLEICH_ZAEHLT_PROTOKOLL.je_eigentuemer.startsWith('Dieses Ergebnis zählt die Köpfe nach dem Gesetz, eine Stimme je Eigentümer. So zählt man beim qualifizierten Mehr, ')).toBe(true);
+		expect(VERGLEICH_ZAEHLT_PROTOKOLL.je_eigentuemer).toContain('wenn das Reglement die Zählung je Einheit nicht klar auch dafür vorsieht');
 		expect(vergleichZaehltLeitung('X', 'je_einheit')).toContain('Am gesetzlichen qualifizierten Mehr');
 		// Die Zeile im Protokoll entsteht beim Auszählen aus demselben Satz.
 		expect((a.protokollhinweise ?? []).map((h) => h.satz)).toContain(worte.protokoll);
@@ -324,6 +328,11 @@ describe('Ein Vergleichsergebnis mit qualifiziertem Mehr zählt anders als das H
 		expect(andereLesartInWorten(a.nachGesetzUndReglement!, false).leitung).toContain(
 			vergleichZaehltLeitung('Mehr aus Gesetz und Reglement', 'je_eigentuemer')
 		);
+		// Codeprüfung Schritt 5, M1: kein Protokollsatz, also auch nichts im Kopf.
+		expect(andereLesartInWorten(a.nachGesetzUndReglement!, false).protokoll).toBeNull();
+		expect(vergleichZaehltImProtokoll(a)).toBe(false);
+		expect(vergleichZaehltImProtokoll(auszaehlung(wahlDerBewirtschaftung('einfach')))).toBe(true);
+		expect(vergleichZaehltImProtokoll(auszaehlung(wahlDerBewirtschaftung('qualifiziert')))).toBe(true);
 	});
 
 	it('ohne Satz mit Häkchen, unter «je Eigentümer», vor der Fassung 2026-12-16 und bei gleicher Zählweise', () => {

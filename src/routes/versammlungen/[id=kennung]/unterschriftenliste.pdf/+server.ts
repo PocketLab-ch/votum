@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
+import { kopfstimmenVorbehalt, stimmkraftliste } from '$lib/domain/stimmkraft';
 import { standVon } from '$lib/domain/anwesenheit';
 import { holeGemeinschaft } from '$lib/server/gemeinschaften';
 import { holeVersammlung } from '$lib/server/versammlungen';
@@ -52,6 +52,7 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 		stufe: versammlung.stufe,
 		gesamtquote: momentaufnahme.totalQuota,
 		kopfstimmenGesamt: liste.summeKopfstimmen,
+		vorbehalt: kopfstimmenVorbehalt(momentaufnahme, gemeinschaft.gemeinschaftsart === 'miteigentum'),
 		zeilen: liste.eintraege.map((e) => ({
 			name: e.displayName,
 			ausgeuebtDurch: e.ausgeuebtDurch,

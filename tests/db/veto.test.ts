@@ -610,6 +610,15 @@ describe('Abgewiesen wird', () => {
 				erfasstDurch: 'Duss'
 			})
 		).rejects.toThrow(/nicht zu denen, die in dieser Versammlung stimmberechtigt/);
+		/*
+		 * **Wieder weg** (01.12.2026): Die Partei gehört zu einer anderen Gemeinschaft, der Fremdschlüssel (party_id,
+		 * stweg_id) zeigt ins Leere. `aufbewahrung.test.ts` wurde rot, wann immer diese Datei vor ihr lief.
+		 */
+		await admin.begin(async (tx) => {
+			await tx`SET LOCAL session_replication_role = replica`;
+			await tx`DELETE FROM recusal WHERE agenda_item_id = ${s.traktandum} AND party_id = ${andere.parteien[0]}`;
+			await tx`DELETE FROM agenda_item_affected WHERE agenda_item_id = ${s.traktandum} AND party_id = ${andere.parteien[0]}`;
+		});
 	});
 
 	it('in einer geschlossenen Versammlung', async () => {

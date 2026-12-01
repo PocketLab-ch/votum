@@ -3888,9 +3888,13 @@ export function vergleichZaehltLeitung(wahl: string, z: 'je_eigentuemer' | 'je_e
 
 export const VERGLEICH_ZAEHLT_PROTOKOLL: Record<'je_eigentuemer' | 'je_einheit', string> = {
 	// Runde 1 (Laien K6VP-L-2; Fach K6VP-F-2): auch beim verkündeten Ergebnis die Grundlage, sonst wirkt es gesetzwidrig.
+	// Schritt 5 (Fach K6VP-F-2, Teil 2): mit der Bedingung zum Reglement; hier fehlt die Zeile aus Block B, die sie sonst
+	// nennt, weil das gezählte Mehr das einfache ist. «So zählt man» statt «Das gilt» (Laien K6P-L-5, Fach F-6): Das las
+	// sich als «dieses Ergebnis gilt».
 	je_eigentuemer:
-		'Dieses Ergebnis zählt die Köpfe nach dem Gesetz, eine Stimme je Eigentümer; das verkündete Ergebnis zählt sie ' +
-		'je Einheit nach dem Reglement.',
+		'Dieses Ergebnis zählt die Köpfe nach dem Gesetz, eine Stimme je Eigentümer. So zählt man beim qualifizierten ' +
+		'Mehr, wenn das Reglement die Zählung je Einheit nicht klar auch dafür vorsieht. Das verkündete Ergebnis richtet ' +
+		'sich nach einem anderen Mehr und zählt die Köpfe je Einheit nach dem Reglement.',
 	je_einheit:
 		'Dieses Ergebnis zählt die Köpfe je Einheit nach dem Reglement; das verkündete Ergebnis zählt nach dem Gesetz ' +
 		'eine Stimme je Eigentümer.'
@@ -3913,6 +3917,20 @@ export function andereLesartInWorten(
 		leitung: `${worte.leitung} ${vergleichZaehltLeitung(r.wahl, z)}`,
 		protokoll: worte.protokoll === null ? null : `${worte.protokoll} ${VERGLEICH_ZAEHLT_PROTOKOLL[z]}`
 	};
+}
+
+/**
+ * Ob das Protokoll zu dieser Auszählung ein zweites Ergebnis nennt, das die Köpfe anders zählt (`KOPF_VERGLEICH_ANDERS`).
+ * Am Satz gemessen, nicht am Merkmal (Codeprüfung Schritt 5, M1): Zum Mehr aus Gesetz und Reglement («A») gibt es keinen
+ * Protokollsatz (Entscheid 0023), das Merkmal trägt es trotzdem.
+ */
+export function vergleichZaehltImProtokoll(a: Auszaehlung): boolean {
+	return andereLesartenVon(a)
+		.filter(zweitesErgebnisImProtokoll)
+		.some((r) => {
+			const z = r.vergleichZaehlt;
+			return z !== undefined && andereLesartInWorten(r, a.geheim).protokoll?.includes(VERGLEICH_ZAEHLT_PROTOKOLL[z]) === true;
+		});
 }
 
 function andereLesartInWortenOhneZaehlweise(
@@ -9883,6 +9901,28 @@ export function kopfstimmenAn(
 ): number {
 	const zaehlweise = e ? zaehlweiseFuer(e, m) : m.headCountMode;
 	return kopfgewicht(partei, zaehlweise, m.parkingCountsAsHead);
+}
+
+/**
+ * Wie ein Traktandum die Köpfe auf Papier zählt, gemessen an der Zählweise der Gemeinschaft (Schritt 5, 01.12.2026).
+ *
+ * - `gemeinschaft`: wie eingestellt, es gibt nur eine Zahl.
+ * - `je_eigentuemer`: die Gemeinschaft zählt je Einheit, dieses Traktandum je Eigentümer (`zaehlweiseFuer`: das
+ *   gesetzliche qualifizierte Mehr ohne Häkchen und die Einsprache nach L3).
+ * - `offen`: Das Mehr steht noch nicht fest und kann das qualifizierte werden, das ohne Häkchen je Eigentümer zählt.
+ *   Der Zettel liegt am Vortag gedruckt da und nennt dann beide Zahlen, ebenso der Ersatzzettel (`e` fehlt).
+ *
+ * Ohne Erfordernis und beim Grenzfall offen, wie `zettelzuteilung`. Mit gesetztem Häkchen zählt auch das qualifizierte
+ * Mehr je Einheit, und es gibt nur eine Zahl.
+ */
+export type KoepfeAufPapier = 'gemeinschaft' | 'je_eigentuemer' | 'offen';
+export function koepfeAufPapier(
+	e: Pick<Erfordernis, 'knotenId' | 'fassung' | 'einspracheLesart' | 'typ'> | null | undefined,
+	m: Pick<Snapshot, 'headCountMode' | 'qualifiedPerUnit'>
+): KoepfeAufPapier {
+	if (m.headCountMode !== 'per_unit') return 'gemeinschaft';
+	if (!e || e.typ === 'grenzfall') return m.qualifiedPerUnit === true ? 'gemeinschaft' : 'offen';
+	return zaehlweiseFuer(e, m) === 'per_owner' ? 'je_eigentuemer' : 'gemeinschaft';
 }
 
 function zaehleSummenOhneLesart(

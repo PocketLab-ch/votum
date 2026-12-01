@@ -16,7 +16,7 @@ import QRCode from 'qrcode';
 import { rgb } from 'pdf-lib';
 import { A4, mm } from '$lib/domain/textsatz';
 import { gruppiere } from '$lib/domain/zugang';
-import { GRAU, LINIE, neuesBlatt, zeichneText } from './basis';
+import { GRAU, LINIE, hoeheVon, neuesBlatt, zeichneText } from './basis';
 import { datumLang } from './traktandenliste';
 
 export interface Karteneinheit {
@@ -73,6 +73,8 @@ export interface Kartenrahmen {
 	gesamtquote: number;
 	/** Die Zählweise, weil sie die Kopfstimmen erklärt. */
 	zaehlweise: 'per_owner' | 'per_unit';
+	/** Der Vorbehalt, wo einzelne Traktanden anders zählen (`kopfstimmenVorbehalt`). */
+	vorbehalt?: string | null;
 	/** Bei der einfachen Betriebsart erklärt die Karte, was zu tun ist. */
 	betriebsart: 'gefuehrt' | 'einfach';
 }
@@ -333,16 +335,23 @@ async function zeichneKarte(
 		{ schrift: blatt.schriften.fett, groesse: 11 }
 	);
 
-	y = zeichneText(
-		seite,
+	const zaehlsatz =
 		rahmen.zaehlweise === 'per_owner'
 			? 'Eine Kopfstimme je Eigentümer, unabhängig von der Zahl der Einheiten.'
-			: 'Eine Kopfstimme je Einheit, wie im Reglement dieser Gemeinschaft vorgesehen.',
-		rand,
-		y,
-		breite,
-		{ schrift: blatt.schriften.normal, groesse: 9.5, farbe: GRAU }
-	);
+			: 'Eine Kopfstimme je Einheit, wie im Reglement dieser Gemeinschaft vorgesehen.';
+	const zaehlstil = { schrift: blatt.schriften.normal, groesse: 9.5, farbe: GRAU };
+	const mitVorbehalt = rahmen.vorbehalt ? `${zaehlsatz} ${rahmen.vorbehalt}` : zaehlsatz;
+	y = zeichneText(seite, mitVorbehalt, rand, y, breite, zaehlstil);
+	/*
+	 * **Der Vorbehalt macht die Karte nicht länger** (Codeprüfung Schritt 5, N5). Sie hat keine zweite Seite; mit vielen
+	 * Einheiten und dem Satz zu weiteren Gemeinschaften fiel sonst die letzte Zeile vom Blatt. Die zusätzliche Höhe kommt
+	 * aus den Abständen um den QR-Code, oben höchstens 5 mm, unten höchstens 4 mm. Unter dem Code bleiben 6 mm bis zur
+	 * Linie (vier Module zu rund 1.5 mm), darum rückt die Linie ab 2 mm näher an den Text darunter.
+	 */
+	const mehrHoehe = hoeheVon(mitVorbehalt, breite, zaehlstil) - hoeheVon(zaehlsatz, breite, zaehlstil);
+	const kuerzerOben = Math.min(mehrHoehe, mm(5));
+	const kuerzerUnten = Math.min(mehrHoehe - kuerzerOben, mm(4));
+	const linieUeberText = mm(6) - Math.max(0, kuerzerUnten - mm(2));
 
 	y = zeichneText(
 		seite,
@@ -355,12 +364,12 @@ async function zeichneKarte(
 
 	// ── QR-Code und Code ────────────────────────────────────────────────────
 	const qrKante = mm(50);
-	const qrY = y - mm(9) - qrKante;
+	const qrY = y - mm(9) + kuerzerOben - qrKante;
 	await zeichneQr(seite, inhalt.link, rand, qrY, qrKante);
 
 	const textX = rand + qrKante + mm(10);
 	const textBreite = A4.breite - rand - textX;
-	let ty = y - mm(11);
+	let ty = y - mm(11) + kuerzerOben;
 
 	ty = zeichneText(
 		seite,
@@ -395,10 +404,10 @@ async function zeichneKarte(
 	});
 
 	// ── Was zu tun ist ──────────────────────────────────────────────────────
-	let fy = qrY - mm(14);
+	let fy = qrY - mm(14) + kuerzerUnten;
 	seite.drawLine({
-		start: { x: rand, y: fy + mm(6) },
-		end: { x: A4.breite - rand, y: fy + mm(6) },
+		start: { x: rand, y: fy + linieUeberText },
+		end: { x: A4.breite - rand, y: fy + linieUeberText },
 		thickness: 0.7,
 		color: LINIE
 	});

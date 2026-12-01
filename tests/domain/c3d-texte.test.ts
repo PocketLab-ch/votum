@@ -37,7 +37,7 @@ describe('Rat von L13 nach einer Annahme in der Sie-Form (Laien C1-L-12)', () =>
 describe('Wer die Wertquote auf den Zettel schreibt (Laien C1-L-13)', () => {
 	it('das Zählblatt sagt es, mit klarem Bezug statt «Dort»', () => {
 		expect(ZETTEL_GEHEIM).not.toContain('Dort zählen Sie');
-		expect(ZETTEL_GEHEIM).toContain('ein Zettel je Kopfstimme mit deren Wertquote. Zählt Ihre Gemeinschaft eine Kopfstimme je Eigentümer');
+		expect(ZETTEL_GEHEIM).toContain('ein Zettel je Kopfstimme mit deren Wertquote. Zählt Ihre Gemeinschaft oder das Traktandum eine Kopfstimme je Eigentümer, trägt sein Zettel die Summe seiner Einheiten.');
 		expect(ZETTEL_GEHEIM).toContain('Geben Sie jedem Stimmenden seine Zettel, auch die der Vertretenen.');
 		for (const s of saetze(ZETTEL_GEHEIM)) expect(s.length, s).toBeLessThanOrEqual(HOECHSTE_SATZLAENGE);
 	});

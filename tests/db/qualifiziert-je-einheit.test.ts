@@ -15,7 +15,8 @@ import { erstelleTraktandum, setzeGewaehltesErfordernis } from '$lib/server/trak
 import { stelleEntwurfZusammen } from '$lib/server/protokoll';
 import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
 import { gibStimmenAb, holeErgebnis, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
-import { QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL } from '$lib/domain/auszaehlung';
+import { QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL, VERGLEICH_ZAEHLT_PROTOKOLL } from '$lib/domain/auszaehlung';
+import { KOPF_VERGLEICH_ANDERS } from '$lib/domain/gemeinschaft';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;
@@ -45,7 +46,12 @@ const GRUND = {
  * Partei A hat drei Wohnungen (je 100), B und C je eine (je 350). A stimmt Nein, B und C Ja: je Einheit 2 von 5 Köpfen,
  * je Eigentümer 2 von 3; Wertquoten 700 von 1000.
  */
-async function abend(name: string, qualifiedPerUnit: boolean | undefined, nachFreigabe?: (gemeinschaft: string) => Promise<unknown>) {
+async function abend(
+	name: string,
+	qualifiedPerUnit: boolean | undefined,
+	nachFreigabe?: (gemeinschaft: string) => Promise<unknown>,
+	knoten = 'k-verwaltung-wichtig'
+) {
 	const g = await erstelleGemeinschaft(handelnder(betreiber), { ...GRUND, name, qualifiedPerUnit });
 	const parteien: string[] = [];
 	for (const [nummer, quoten] of [[100, 100, 100], [350], [350]].entries()) {
@@ -87,7 +93,7 @@ async function abend(name: string, qualifiedPerUnit: boolean | undefined, nachFr
 		antragstellerart: 'bewirtschaftung',
 		betroffeneParteiIds: []
 	});
-	await setzeGewaehltesErfordernis(handelnder(betreiber), { meetingId: v.id, stwegId: g.id }, t.id, 'k-verwaltung-wichtig', null);
+	await setzeGewaehltesErfordernis(handelnder(betreiber), { meetingId: v.id, stwegId: g.id }, t.id, knoten, null);
 	await gibVersammlungFrei(handelnder(betreiber), v.id);
 	// Codeprüfung K6 Block B, M2: Wer danach umstellt, ändert die Zählung dieser Versammlung nicht.
 	if (nachFreigabe) await nachFreigabe(g.id);
@@ -148,5 +154,16 @@ describe('Kriterium 3 am Abend: das qualifizierte Kopfmehr ohne Häkchen', () =>
 		expect(a.auszaehlung?.angenommen).toBe(false);
 		expect(a.text).not.toContain(QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL);
 		expect(a.text).toContain('Nur an der Einsprache kann eine andere gelten');
+		expect(a.text).not.toContain(KOPF_VERGLEICH_ANDERS);
+	});
+
+	it('Schritt 5: der Kopf nennt ein Vergleichsergebnis, das anders zählt, und die Zeile dazu steht im Protokoll', async () => {
+		const a = await abend('Vergleich ohne Häkchen (erfunden)', undefined, undefined, 'k-bewirtschaftung-waehlen-erweitert');
+		expect(a.auszaehlung?.andereLesart?.vergleichZaehlt).toBe('je_einheit');
+		expect(a.text).toContain(KOPF_VERGLEICH_ANDERS);
+		expect(a.text).toContain(VERGLEICH_ZAEHLT_PROTOKOLL.je_einheit);
+		const mit = await abend('Vergleich mit Häkchen (erfunden)', true, undefined, 'k-bewirtschaftung-waehlen-erweitert');
+		expect(mit.auszaehlung?.andereLesart?.vergleichZaehlt).toBeUndefined();
+		expect(mit.text).not.toContain(KOPF_VERGLEICH_ANDERS);
 	});
 });

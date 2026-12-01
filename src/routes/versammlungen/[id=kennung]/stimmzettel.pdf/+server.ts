@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { erfordernisInWorten } from '$lib/domain/auszaehlung';
+import { erfordernisInWorten, koepfeAufPapier } from '$lib/domain/auszaehlung';
+import { kopfgewicht } from '$lib/domain/eigentuemer';
 import { stimmkraftliste } from '$lib/domain/stimmkraft';
 import { holeGemeinschaft } from '$lib/server/gemeinschaften';
 import { holeVersammlung } from '$lib/server/versammlungen';
@@ -41,6 +42,8 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 	}
 
 	const liste = stimmkraftliste(momentaufnahme);
+	const jeEigentuemer = (units: (typeof liste.eintraege)[number]['einheiten']) =>
+		kopfgewicht({ units }, 'per_owner', momentaufnahme.parkingCountsAsHead);
 
 	/*
 	 * **Nur Traktanden, über die abgestimmt wird.** Eine Kenntnisnahme kennt
@@ -76,7 +79,9 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 			 * ungleich sind. Ein noch offenes Mehr gehört ebenfalls nach vorne
 			 * (`zettelzuteilung`).
 			 */
-			...zettelzuteilung(t.knoten.erfordernis?.typ, weisen.get(t.knoten.id))
+			...zettelzuteilung(t.knoten.erfordernis?.typ, weisen.get(t.knoten.id)),
+			// Die Kopfzahl, die dort zählt (Schritt 5): am qualifizierten Mehr ohne Häkchen je Eigentümer.
+			koepfe: koepfeAufPapier(t.knoten.erfordernis, momentaufnahme)
 		}));
 
 	if (posten.length === 0) {
@@ -90,12 +95,15 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 		ort: versammlung.ort,
 		gesamtquote: momentaufnahme.totalQuota,
 		kopfstimmenGesamt: liste.summeKopfstimmen,
+		kopfstimmenGesamtJeEigentuemer: liste.eintraege.reduce((s, e) => s + jeEigentuemer(e.einheiten), 0),
+		koepfeErsatz: koepfeAufPapier(null, momentaufnahme),
 		posten,
 		parteien: liste.eintraege.map((e) => ({
 			name: e.displayName,
 			ausgeuebtDurch: e.ausgeuebtDurch,
 			einheiten: e.einheiten.map((u) => u.label),
 			kopfstimmen: e.kopfstimmen,
+			kopfstimmenJeEigentuemer: jeEigentuemer(e.einheiten),
 			wertquote: e.wertquote
 		}))
 	});

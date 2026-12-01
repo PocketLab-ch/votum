@@ -730,15 +730,26 @@ export function zaehlweiseImKopf(
 	 * Das Protokoll einer Versammlung ohne ein solches Traktandum bleibt
 	 * zeichengleich.
 	 */
-	qualifiziertAnders = false
+	qualifiziertAnders = false,
+	/**
+	 * Ob im Protokoll ein zweites Ergebnis steht, das die Köpfe anders zählt als das gezählte (`vergleichZaehlt`;
+	 * Codeprüfung K6VP, N2). Nur dann nennt der Kopf es.
+	 */
+	vergleichAnders = false
 ): string {
 	const grund = `${zaehlweiseInWorten(modus, nebenobjekteZaehlen, quelle, miteigentum)} Das ist die Zählweise der Gemeinschaft an dieser Versammlung.`;
 	if (modus !== 'per_unit') return grund;
 	// Entscheid 0062: ohne «nach der Einstellung der Gemeinschaft»; dieselbe Zeile steht in der Auswertung.
-	return qualifiziertAnders
+	const gilt = qualifiziertAnders
 		? `${grund} An der Einsprache und beim qualifizierten Mehr kann eine andere gelten; die Zeile des Traktandums sagt es.`
 		: `${grund} Nur an der Einsprache kann eine andere gelten; die Zeile des Traktandums sagt es.`;
+	return vergleichAnders ? `${gilt} ${KOPF_VERGLEICH_ANDERS}` : gilt;
 }
+
+/** Im Protokollkopf, wo ein zweites Ergebnis die Köpfe anders zählt (Schritt 5; Codeprüfung K6VP, N2). Rechtstext. */
+export const KOPF_VERGLEICH_ANDERS =
+	'Nennt das Protokoll daneben ein Ergebnis nach einer anderen Auslegung, kann es die Köpfe anders zählen; der Satz ' +
+	'dazu sagt es.';
 
 /**
  * Zählt eine Ebene bei der Saldoprüfung mit?

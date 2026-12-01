@@ -650,7 +650,7 @@ node e2e/lesarten-l12.mjs                  # Lesart L12: luxuriöse bauliche Mas
 node e2e/lesarten-l13.mjs                  # Lesart L13: Zählweise der Köpfe, Art. 647b mit Ausstand unter «anwesende» angenommen, unter «alle» abgelehnt, zweites Ergebnis im Protokoll, keine Wirkung an 647d, Reglement und Klausel, Rückkommen, Auszählmappe mit 9 und 7; Sätze aus dem Wächter, braucht soffice und python3
 node e2e/drittes-ergebnis.mjs              # Nr 20, Lage 2 an L11: «Einfaches Mehr» unter «Alle Eigentümer», drei von fünf im Saal; Leitung und Protokoll nennen das dritte Ergebnis nach der herrschenden Lehre, Rat ohne weitere Versammlung für das Mehr
 node e2e/ohne-kopfstimme.mjs               # K0 (Entscheid 0083): je Einheit, einer Partei gehört nur ein Parkplatz; nach dem Reglement angenommen, mit ihrer Kopfstimme abgelehnt; Warnung nur an der Leitung, nicht im Protokoll und nicht in der Auswertung
-node e2e/qualifiziert-je-einheit.mjs       # Migration 204 (Entscheide 0084, 0087): Häkchen nur bei «je Einheit», leer; wichtigere Verwaltung mit einem Eigentümer dreier Wohnungen je Eigentümer angenommen (2 von 3); Zeile und Kopf im Protokoll; Häkchen gesetzt, Kasten «So wird gezählt»
+node e2e/qualifiziert-je-einheit.mjs       # Migration 204 (Entscheide 0084, 0087): Häkchen nur bei «je Einheit», leer; wichtigere Verwaltung mit einem Eigentümer dreier Wohnungen je Eigentümer angenommen (2 von 3); Zeile und Kopf im Protokoll; Häkchen gesetzt, Kasten «So wird gezählt»; Schritt 5: Hinweis an der Freigabe, Kopfzahl auf Stimmzettel, Zählblatt, Karte und Unterschriftenliste, Vergleichsergebnis im Protokollkopf
 node e2e/lesarten-l17.mjs                  # Lesart L17: Bezahlung aus dem Erneuerungsfonds, unter «svit» mit dem einfachen Mehr angenommen, nach der strengeren Auffassung abgelehnt, Seite «Lesarten», Karte und Protokoll; ab 2026-11-21 das Häkchen an einer milderen Regel (ohne: Weg auf der Karte, mit: angewandt mit Satz, unter «svit» ohne Satz); an einer strengeren Regel veraltet vor der Freigabe, danach der Satz von damals (Migration 198)
 node e2e/lesarten-l15-l16.mjs              # Lesarten L15 und L16 in fünf Fällen: Vertagen nach verlorener Beschlussfähigkeit ergibt unter der Vorgabe eine neue erste, unter «zweite» eine zweite mit Vorgängerin, elftem Tag, Ausklappersatz und Einladungszusatz, noch beschlussfähig eine neue erste; Einlass einer Mitberechtigten über der Höchstzahl angenommen, unter «Zählt mit» abgewiesen; ROTPROBE=L15 oder L16 lässt die Wahl weg; braucht pdftotext
 node e2e/lesarten-1a-a.mjs                 # 1a und Anhang A: Ausschlussklage nach den Anwesenden, Mehr aus Gesetz und Reglement nach einer Abweichung, nur in der Leitung
@@ -2436,6 +2436,16 @@ Rechnung, kein Text einer Fassung; Mehr und Wortlaut eingefrorener Fassungen
 bleiben (Entscheid 0079), und verkündete Ergebnisse sind festgeschrieben. Proben:
 `tests/domain/ohne-kopfstimme.test.ts`; Drehbuch `e2e/ohne-kopfstimme.mjs`.
 
+**Das Papier nennt die Kopfzahl, die am Traktandum zählt** (Schritt 5, 01.12.2026). `koepfeAufPapier` entscheidet je
+Traktandum zwischen der Zahl der Gemeinschaft, der je Eigentümer (`zaehlweiseFuer`, also auch L3) und beiden, wo das Mehr
+noch offen ist und auf Ersatzzetteln. Zugangskarte und Unterschriftenliste gelten für die ganze Versammlung; dort steht
+ein Vorbehalt mit «kann» (`kopfstimmenVorbehalt`), weil ältere Traktanden je Einheit zählen. Der Hinweis an der Freigabe
+(`HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER`) steht bei jeder Freigabe, nicht einmal je Gemeinschaft: Sie friert das Häkchen
+ein, und ein gemerktes «gesehen» bräuchte eine Spalte. Er steht nicht unter `hinweise`, die als «trotz offener Frage
+eingeladen» in den Verlauf gehen. Ein Satz zum zweiten Ergebnis ist mit dem Ergebnis festgeschrieben
+(`protokollhinweise`): Ein Durchgang, der vor der Änderung des Wortlauts geschlossen ist, behält im Hausprotokoll den
+alten, Auswertung und Stimmnachweis bilden den neuen.
+
 **Beim qualifizierten Mehr gilt «je Einheit» nur mit eigenem Häkchen** (Migration 204,
 Entscheide 0084 und 0087). `qualifiedPerUnit` an der Gemeinschaft, nur bei «je
 Einheit», Vorgabe und Bestand «nein», eingefroren in `snapshot` wie die Zählweise.
@@ -2451,7 +2461,8 @@ Handzählung, Mappe, K0 (betrifft dort niemanden mehr), `kopfstimmenAn` auf `/z`
 in der Erfassungsliste und das Zahlenbeispiel (`kennzahlenNachZaehlweise`). Am Erfordernis
 steht nichts Neues: Typ und Fassung entscheiden, das Häkchen kommt aus der
 Momentaufnahme. Das Protokoll nennt es an der Zeile des Traktandums
-(`qualifiziertProtokollsatz`) und im Kopf nur, wo eine solche Zeile steht, damit
+(`qualifiziertProtokollsatz`) und im Kopf nur, wo eine solche Zeile steht (seit 01.12.2026 dazu
+`KOPF_VERGLEICH_ANDERS`, nur wo ein Protokollsatz zum zweiten Ergebnis anders zählt, `vergleichZaehltImProtokoll`), damit
 ältere Protokolle zeichengleich bleiben. Die Sätze zum sicheren Weg sagen ab
 2026-12-16 an den qualifizierten Stellen, dass ohne Häkchen nur ein Beschluss nach
 beiden Zählungen ganz sicher ist (`JE_EINHEIT_QUALIFIZIERT`, im Kern

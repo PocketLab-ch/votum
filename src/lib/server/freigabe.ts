@@ -11,6 +11,7 @@ import { alsBetreiber } from './db';
 import { schreibeUebergang, type Handelnder } from './audit';
 import {
 	gibFrei,
+	hinweisQualifiziertNoetig,
 	veraltetInWorten,
 	type VeraltetGrund,
 	nimmFreigabeZurueck,
@@ -35,6 +36,7 @@ import { holeRegelwerk, knotenDerFassung } from '$lib/rules';
 import { l17Regelstaende, l17Regelstand, wendeReglementAn } from '$lib/domain/reglement';
 import { waehleErfordernis } from '$lib/domain/entscheidbaum';
 import { holeEnthaltungseinstellungIn, holeReglementsregelnIn } from './erfordernisse';
+import { holeGemeinschaft } from './gemeinschaften';
 import { holeVersammlung } from './versammlungen';
 import { holeLesartenIn } from './lesarten';
 import { momentaufnahmeKopf, type Momentaufnahmezeile } from './momentaufnahmekopf';
@@ -124,6 +126,18 @@ export async function erhebeFreigabelage(
 	};
 
 	return { versammlung, lage, befund: pruefeFreigabe(lage) };
+}
+
+/**
+ * Ob über dem Freigabeknopf der Hinweis zum qualifizierten Mehr steht (`HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER`). Eigens
+ * und nicht in `erhebeFreigabelage`, weil die auch die Freigabe selbst unter ihrer Sperre aufruft; dort braucht ihn niemand.
+ */
+export async function hinweisQualifiziert(operatorId: Id, versammlung: Pick<Versammlung, 'id' | 'stwegId'>): Promise<boolean> {
+	const [gemeinschaft, traktanden] = await Promise.all([
+		holeGemeinschaft(operatorId, versammlung.stwegId),
+		holeTraktanden(operatorId, versammlung.id)
+	]);
+	return gemeinschaft !== null && hinweisQualifiziertNoetig(traktanden.map((t) => t.knoten), gemeinschaft);
 }
 
 /**

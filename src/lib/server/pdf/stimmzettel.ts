@@ -51,6 +51,7 @@ import { A4, mm, umbrich } from '$lib/domain/textsatz';
 import { GRAU, LINIE, SCHWARZ, hoeheVon, messer, neuesBlatt, zeichneText } from './basis';
 import { datumLang } from './traktandenliste';
 import { ZETTEL_AUFBEWAHREN } from '$lib/domain/auszaehlmappe';
+import type { KoepfeAufPapier } from '$lib/domain/auszaehlung';
 
 /**
  * Der Absatz des Zählblatts zur geheimen Abstimmung (Block c1); auch im Handbuch, «Der Weg auf Papier». Block c3d
@@ -66,11 +67,20 @@ export const ZETTEL_GEHEIM =
 	// Runde 1 (Laien C3D-L-9): wer mehrere Einheiten hat oder vertritt, sonst zählte er bei den Köpfen mehrfach.
 	// Runde 2 (Fach C3D-R2-F-5): die Summe nur bei einer Kopfstimme je Eigentümer; je Einheit (Rz. 186 ad Art. 712m)
 	// zählt jede Einheit eigens.
-	'ein Zettel je Kopfstimme mit deren Wertquote. Zählt Ihre Gemeinschaft eine Kopfstimme je Eigentümer, trägt sein ' +
-	'Zettel die Summe seiner Einheiten. Geben Sie jedem Stimmenden seine ' +
+	// Schritt 5 (Laien K6P-L-3): auch das Traktandum, das anders zählt als die Gemeinschaft (Zeile auf dem Zählblatt).
+	'ein Zettel je Kopfstimme mit deren Wertquote. Zählt Ihre Gemeinschaft oder das Traktandum eine Kopfstimme je ' +
+	'Eigentümer, trägt sein Zettel die Summe seiner Einheiten. Geben Sie jedem Stimmenden seine ' +
 	// Block c3g (Codeprüfung c3d, N6; Laien C3D-R3-L-6): derselbe Satz wie in der Auszählmappe, mit der Eigentümerin,
 	// die den Umschlag bei einem Geschäft der Bewirtschaftung aufbewahrt.
 	`Zettel, auch die der Vertretenen. ${ZETTEL_AUFBEWAHREN}`;
+
+/** Auf dem Zählblatt unter dem Titel eines Traktandums, das je Eigentümer zählt, obwohl die Gemeinschaft je Einheit zählt. */
+export function zaehlblattKoepfe(gesamt: number, gemeinschaft: number): string {
+	// Ganzer Satz (Laien K6P-L-2): «Köpfe je Eigentümer, 3 Kopfstimmen» las sich als nötige Zahl.
+	// Bei gleicher Summe ohne «statt» (Laien K6P-R2-L-1); die Zeile bleibt, weil die Verteilung verschieden sein kann.
+	const statt = gesamt === gemeinschaft ? '' : ` statt ${gemeinschaft}`;
+	return `Hier zählen die Köpfe je Eigentümer: insgesamt ${gesamt} ${gesamt === 1 ? 'Kopfstimme' : 'Kopfstimmen'}${statt}.`;
+}
 
 /**
  * In welchen Teil ein Zettel gehört. `hand`: Handerheben genügt, der Teil wird
@@ -92,6 +102,8 @@ export interface Zettelposten {
 	 * nach Wertquoten). Nur dann führt das Zählblatt ihre Spalte.
 	 */
 	quoteZaehlt: boolean;
+	/** Wie dieses Traktandum die Köpfe zählt (`koepfeAufPapier`); fehlt es, wie die Gemeinschaft. */
+	koepfe?: KoepfeAufPapier;
 }
 
 /**
@@ -119,7 +131,10 @@ export interface Zettelpartei {
 	/** Wer die Stimme ausübt, falls es nicht die Partei selbst ist. */
 	ausgeuebtDurch: string;
 	einheiten: string[];
+	/** Nach der Zählweise der Gemeinschaft. */
 	kopfstimmen: number;
+	/** Nach der Zählung je Eigentümer; nur verschieden, wo die Gemeinschaft je Einheit zählt. */
+	kopfstimmenJeEigentuemer: number;
 	wertquote: number;
 }
 
@@ -130,6 +145,9 @@ export interface Zettelangaben {
 	ort: string;
 	gesamtquote: number;
 	kopfstimmenGesamt: number;
+	kopfstimmenGesamtJeEigentuemer: number;
+	/** Wie ein Ersatzzettel zählt (`koepfeAufPapier` ohne Erfordernis). */
+	koepfeErsatz: KoepfeAufPapier;
 	posten: Zettelposten[];
 	parteien: Zettelpartei[];
 }
@@ -324,7 +342,7 @@ function antragsplatz(
 ): number {
 	const breite = masse.breite - 2 * INNEN;
 	const oben = kopfhoehe(p, a, breite, s);
-	const unten = Math.max(0, ...a.parteien.map((partei) => fusshoehe(partei, a, breite, s)));
+	const unten = Math.max(0, ...a.parteien.map((partei) => fusshoehe(partei, a, p, breite, s)));
 	return masse.hoehe - 2 * INNEN - oben - unten - mm(3);
 }
 
@@ -348,7 +366,26 @@ function kopfhoehe(p: Zettelposten, a: Zettelangaben, breite: number, s: Schrift
 	return h;
 }
 
-function parteizeilen(partei: Zettelpartei, a: Zettelangaben): { text: string; fett: boolean; groesse: number }[] {
+/**
+ * Das Stimmgewicht auf einem Zettel (Schritt 5; Codeprüfung K6B, M1). Bis dahin stand auf jedem Zettel die Kopfzahl der
+ * Versammlung, auch am Traktandum, das je Eigentümer zählt. `posten: null` ist ein Ersatzzettel.
+ */
+export function zettelgewicht(partei: Zettelpartei, a: Zettelangaben, posten: Zettelposten | null): string {
+	const koepfe = posten ? (posten.koepfe ?? 'gemeinschaft') : a.koepfeErsatz;
+	const wort = (n: number) => (n === 1 ? 'Kopfstimme' : 'Kopfstimmen');
+	const quote = `Wertquote ${partei.wertquote} von ${a.gesamtquote}`;
+	const je = partei.kopfstimmenJeEigentuemer;
+	const alle = a.kopfstimmenGesamtJeEigentuemer;
+	if (koepfe === 'je_eigentuemer') return `${je} ${wort(je)} von ${alle} (je Eigentümer) · ${quote}`;
+	const eigene = `${partei.kopfstimmen} ${wort(partei.kopfstimmen)} von ${a.kopfstimmenGesamt}`;
+	const gleich = je === partei.kopfstimmen && alle === a.kopfstimmenGesamt;
+	// «nach dem Gesetz» (Fach K6P-F-1, Laien L-1): Eine eigene Regel des Reglements zählt, wie die Gemeinschaft
+	// eingestellt ist (Entscheid 0087), und hier ordnet die Leitung von Hand zu.
+	if (koepfe === 'offen' && !gleich) return `${eigene}, beim qualifizierten Mehr nach dem Gesetz ${je} von ${alle} · ${quote}`;
+	return `${eigene} · ${quote}`;
+}
+
+function parteizeilen(partei: Zettelpartei, a: Zettelangaben, posten: Zettelposten | null): { text: string; fett: boolean; groesse: number }[] {
 	const zeilen = [{ text: partei.name, fett: true, groesse: 9 }];
 	if (partei.ausgeuebtDurch && partei.ausgeuebtDurch !== partei.name) {
 		zeilen.push({ text: `Stimme ausgeübt durch ${partei.ausgeuebtDurch}`, fett: false, groesse: 7 });
@@ -357,17 +394,15 @@ function parteizeilen(partei: Zettelpartei, a: Zettelangaben): { text: string; f
 		zeilen.push({ text: partei.einheiten.join(', '), fett: false, groesse: 7 });
 	}
 	zeilen.push({
-		text:
-			`${partei.kopfstimmen} ${partei.kopfstimmen === 1 ? 'Kopfstimme' : 'Kopfstimmen'} ` +
-			`von ${a.kopfstimmenGesamt} · Wertquote ${partei.wertquote} von ${a.gesamtquote}`,
+		text: zettelgewicht(partei, a, posten),
 		fett: true,
 		groesse: 8.5
 	});
 	return zeilen;
 }
 
-function parteihoehe(partei: Zettelpartei, a: Zettelangaben, breite: number, s: Schriften): number {
-	return parteizeilen(partei, a).reduce(
+function parteihoehe(partei: Zettelpartei, a: Zettelangaben, posten: Zettelposten | null, breite: number, s: Schriften): number {
+	return parteizeilen(partei, a, posten).reduce(
 		(h, z) => h + hoeheVon(z.text, breite, { schrift: z.fett ? s.fett : s.normal, groesse: z.groesse }),
 		0
 	);
@@ -376,8 +411,8 @@ function parteihoehe(partei: Zettelpartei, a: Zettelangaben, breite: number, s: 
 /** Unterschrift, Felder und Partei, von unten gezählt. */
 const UNTERSCHRIFT_HOEHE = mm(8);
 const FELDER_HOEHE = mm(5);
-function fusshoehe(partei: Zettelpartei, a: Zettelangaben, breite: number, s: Schriften): number {
-	return UNTERSCHRIFT_HOEHE + mm(4) + FELDER_HOEHE + mm(3) + parteihoehe(partei, a, breite, s);
+function fusshoehe(partei: Zettelpartei, a: Zettelangaben, posten: Zettelposten | null, breite: number, s: Schriften): number {
+	return UNTERSCHRIFT_HOEHE + mm(4) + FELDER_HOEHE + mm(3) + parteihoehe(partei, a, posten, breite, s);
 }
 
 function zeichneZettel(seite: PDFPage, a: Zettelangaben, p: Platz, s: Schriften): void {
@@ -427,7 +462,7 @@ function zeichneZettel(seite: PDFPage, a: Zettelangaben, p: Platz, s: Schriften)
 			farbe: GRAU
 		});
 		// Linien zum Schreiben, bis zum Fuss.
-		const grenze = unten + fusshoehe(p.partei, a, breite, s) + mm(9);
+		const grenze = unten + fusshoehe(p.partei, a, null, breite, s) + mm(9);
 		for (let ly = y - mm(4); ly > grenze; ly -= mm(6.5)) {
 			seite.drawLine({ start: { x: x0, y: ly }, end: { x: x0 + breite, y: ly }, thickness: 0.5, color: LINIE });
 		}
@@ -467,8 +502,8 @@ function zeichneZettel(seite: PDFPage, a: Zettelangaben, p: Platz, s: Schriften)
 	const yFelder = unten + UNTERSCHRIFT_HOEHE + mm(4);
 	kaestchen(seite, x0, yFelder + FELDER_HOEHE, breite, s.normal);
 
-	let yp = yFelder + FELDER_HOEHE + mm(3) + parteihoehe(p.partei, a, breite, s);
-	for (const z of parteizeilen(p.partei, a)) {
+	let yp = yFelder + FELDER_HOEHE + mm(3) + parteihoehe(p.partei, a, p.posten, breite, s);
+	for (const z of parteizeilen(p.partei, a, p.posten)) {
 		yp = zeichneText(seite, z.text, x0, yp - z.groesse, breite, {
 			schrift: z.fett ? s.fett : s.normal,
 			groesse: z.groesse,
@@ -596,7 +631,8 @@ function zaehlblatt(
 			y -= mm(6);
 		};
 
-		if (y < RAND + mm(40)) neueSeite();
+		// Ein Teil ohne Traktanden braucht nur seine Überschrift; sonst stünde sie allein auf einer zweiten Seite.
+		if (y < RAND + (posten.length === 0 ? mm(14) : mm(40))) neueSeite();
 		y -= mm(4);
 		y = text(`${plan.titel} · ${bereich}`, RAND, BREITE, { schrift: s.fett, groesse: 10.5 });
 		if (posten.length === 0) continue;
@@ -605,14 +641,21 @@ function zaehlblatt(
 
 		for (const p of posten) {
 			const titel = `${p.nummer}  ${p.titel}`;
-			const zeile = Math.max(mm(10), hoeheVon(titel, mm(64), { schrift: s.normal, groesse: 9.5 }) + mm(4));
+			// Wo das Traktandum je Eigentümer zählt, die Zahl dazu: Der Kopf des Blatts nennt die der Gemeinschaft.
+			const anders = p.koepfe === 'je_eigentuemer' ? zaehlblattKoepfe(a.kopfstimmenGesamtJeEigentuemer, a.kopfstimmenGesamt) : null;
+			const andersHoehe = anders ? hoeheVon(anders, mm(64), { schrift: s.normal, groesse: 7.5 }) : 0;
+			const titelhoehe = hoeheVon(titel, mm(64), { schrift: s.normal, groesse: 9.5 });
+			const zeile = Math.max(mm(10), titelhoehe + andersHoehe + mm(4));
 			if (y - zeile < RAND) {
 				// Auf der neuen Seite den Spaltenkopf wiederholen, sonst weiss
 				// niemand, welche Linie welche Zahl trägt.
 				neueSeite();
 				spaltenkopf();
 			}
-			text(titel, RAND, mm(64), { schrift: s.normal, groesse: 9.5 });
+			const unterTitel = text(titel, RAND, mm(64), { schrift: s.normal, groesse: 9.5 });
+			if (anders && seite) {
+				zeichneText(seite, anders, RAND, unterTitel, mm(64), { schrift: s.normal, groesse: 7.5 });
+			}
 			if (seite) {
 				for (const sp of kopf.slice(1)) {
 					if (sp.titel === 'Ja (Quote)' && !p.quoteZaehlt) continue;

@@ -1828,6 +1828,13 @@ Vorher prüft die Anwendung und trennt dabei zwei Stufen:
 | **Das steht der Freigabe entgegen** | Hält auf. Etwas wäre falsch, ohne dass es auffiele. Dazu, gewollt, eine Ausschlussklage ohne eingetragene beklagte Partei (seit 29.09.2026) und eine Einsprache ohne eingetragene Partei, die verkauft, vermietet oder belastet (seit der Fassung 2026-10-20). |
 | **Auffällig, hält aber nicht auf** | Lässt sich nachholen. Geht mit der Freigabe in den Verlauf. |
 
+Zählt Ihre Gemeinschaft je Einheit und braucht ein Traktandum das qualifizierte
+Mehr nach dem Gesetz, steht über dem Knopf ein Hinweis, solange «Gilt auch für das
+qualifizierte Mehr» nicht eingestellt ist, beim Freigeben eines Versammlungstags je
+Gemeinschaft. An Traktanden vor der Fassung 2026-12-16 steht er nicht, sie zählen je
+Einheit. Er hält nicht auf und geht nicht in den Verlauf.
+Sehen Sie vor der Freigabe nach: Sie friert die Einstellung ein.
+
 **Wer einberufen darf, prüft die Anwendung nicht.** Über dem Knopf steht dazu
 ein Absatz: Einberufen darf die Verwaltung, sofern Versammlung oder Reglement
 nichts anderes bestimmen; vor Beginn oder nach Ende des Mandats ist sie es
@@ -2646,6 +2653,17 @@ kann die Anwendung nicht wissen.
 | **Zählblatt** | erste Seite desselben PDF: wohin Sie die Summen schreiben, bevor Sie sie verkünden, und auf welchen Seiten welcher Teil steht |
 | **Auszählmappe** | die Rechenhilfe für alles, was Handzählen nicht leisten kann — sie erscheint nur, wo es etwas zu rechnen gibt |
 
+**Welche Kopfzahl auf dem Papier steht.** In einer Gemeinschaft je Einheit nennt
+jeder Stimmzettel die Kopfstimmen, die an seinem Traktandum zählen. Wo die Köpfe
+je Eigentümer zählen, etwa beim qualifizierten Mehr nach dem Gesetz ohne «Gilt
+auch für das qualifizierte Mehr», steht dort eine Kopfstimme und «(je Eigentümer)»;
+das Zählblatt sagt es unter dem Titel mit der Gesamtzahl. Steht das Mehr beim
+Drucken noch nicht fest, und auf jedem Ersatzzettel, stehen beide Zahlen, wenn der
+Haken leer ist und sie verschieden sind. Zugangskarte und Unterschriftenliste nennen
+die Zahl je Einheit und sagen, wo einzelne Traktanden je Eigentümer zählen können:
+ohne Haken beim qualifizierten Mehr, mit Haken nur noch bei der Einsprache, wenn
+Ihre Gemeinschaft dort je Eigentümer zählt.
+
 #### Bei einer gemeinsamen Versammlung: je Gemeinschaft ein Satz
 
 Tagen mehrere Gemeinschaften an einem Abend, führt der Ablauf des Abends
@@ -2834,8 +2852,8 @@ Stimme wiegt, und genau deshalb steht sie auf jedem Zettel.
 > geheime Abstimmung hier nicht vor, kann die Versammlung mit dem einfachen Mehr
 > beschliessen, offen abzustimmen. Sonst bleibt es bei den Zetteln mit der
 > Wertquote. Schreiben Sie die Wertquoten vorher darauf, ein Zettel je Kopfstimme
-> mit deren Wertquote. Zählt Ihre Gemeinschaft eine Kopfstimme je Eigentümer,
-> trägt sein Zettel die Summe seiner Einheiten. Geben Sie jedem
+> mit deren Wertquote. Zählt Ihre Gemeinschaft oder das Traktandum eine Kopfstimme
+> je Eigentümer, trägt sein Zettel die Summe seiner Einheiten. Geben Sie jedem
 > Stimmenden seine Zettel, auch die der Vertretenen. Bewahren Sie die Zettel in
 > einem verschlossenen Umschlag auf, bis die Anfechtungsfrist für alle abgelaufen
 > ist und feststeht, dass niemand angefochten hat. Geht es um die Bewirtschaftung
@@ -6739,6 +6757,10 @@ Im Kopf steht die Zählweise samt Grundlage, etwa:
 Fehlt die Fundstelle, sagt der Satz das ausdrücklich, statt sie wegzulassen: Eine
 benannte Lücke lässt sich vor der nächsten Versammlung schliessen, eine
 verschwiegene fällt erst im Streitfall auf.
+
+Bei «je Einheit» steht danach, wo eine andere Zählweise gelten kann, und wenn das
+Protokoll ein Ergebnis nach einer anderen Auslegung nennt, das die Köpfe anders
+zählt, auch das.
 
 **Das Protokoll schreiben Sie daraus von Hand.** Eine Protokollerzeugung ist
 geplant, aber nicht gebaut.
