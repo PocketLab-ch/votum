@@ -56,6 +56,11 @@ export type Ausprägung = 'liste' | 'praesentation' | 'einladung';
 
 export interface Listenangaben {
 	versammlung: Versammlung;
+	/**
+	 * Ob die Gemeinschaft Miteigentum ist (Entscheid 0066). Dann steht im Kopf
+	 * der Zweitversammlung kein Art. 712p (Codeprüfung zu N6, C-7).
+	 */
+	miteigentum?: boolean;
 	gemeinschaftName: string;
 	traktanden: NummerierterKnoten<Traktandum>[];
 	/** Die Briefkopfvorlage des Betreibers, falls hinterlegt. */
@@ -268,7 +273,11 @@ export async function erzeugeTraktandenliste(
 	const kopfzeile = [
 		`${datumLang(v.datum)}, ${v.uhrzeit} Uhr`,
 		v.ort,
-		v.stufe === 'zweite' ? 'Zweitversammlung nach ZGB Art. 712p Abs. 3' : null
+		v.stufe === 'zweite'
+			? angaben.miteigentum
+				? 'Zweitversammlung'
+				: 'Zweitversammlung nach ZGB Art. 712p Abs. 3'
+			: null
 	]
 		.filter(Boolean)
 		.join(' · ');

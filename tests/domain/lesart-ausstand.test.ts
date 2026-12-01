@@ -154,12 +154,12 @@ describe('Das Ergebnis nach der anderen Wahl (Kriterium 5)', () => {
 		const offen = zaehleAus(papierfall(QUALIFIZIERT));
 		expect(offen.protokollhinweise).toContainEqual({
 			ort: 'ausgang',
-			satz: 'Nach der anderen Lesart («Wertquote fällt heraus»: die Rechnung ohne die Wertquote im Ausstand), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen: 500 Ja von 750 Wertquoten, nötig 376.'
+			satz: 'Nach der anderen Auslegung («Wertquote fällt heraus»: die Rechnung ohne die Wertquote im Ausstand), die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen: 500 Ja von 750 Wertquoten, nötig 376.'
 		});
 		const geheim = zaehleAus(papierfall(QUALIFIZIERT, true));
 		expect(geheim.protokollhinweise).toContainEqual({
 			ort: 'ausgang',
-			satz: 'Nach der anderen Lesart («Wertquote fällt heraus»: die Rechnung ohne die Wertquote im Ausstand), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen.'
+			satz: 'Nach der anderen Auslegung («Wertquote fällt heraus»: die Rechnung ohne die Wertquote im Ausstand), die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen.'
 		});
 	});
 
@@ -448,12 +448,14 @@ describe('L1 auf der Karte vor der Abstimmung (Konzept, Kriterium 4; Review Deep
 	 */
 	it('das Protokoll nennt Grundregel und Fundstellen, nach beiden Wahlen; die Karte nicht', () => {
 		const bleibt = zaehleAus(papierfall(QUALIFIZIERT)).ausstandswirkung ?? '';
-		expect(bleibt).toContain('Diese Lesart stützt sich auf die Grundregel');
+		expect(bleibt).toContain('Gerechnet wurde mit ihr. Diese Rechnung stützt sich auf die Grundregel');
+		expect(bleibt).not.toMatch(/Standardeinstellung|Lesart/);
 		expect(bleibt).toContain('es ist eine Folgerung');
 		expect(bleibt).toContain('Rz. 191 ad Art. 712m');
 		expect(bleibt).toContain('Handschin/Wyttenbach, S. 63');
 		const faellt = zaehleAus(papierfall({ ...QUALIFIZIERT, ausstandslesart: 'faellt_heraus' })).ausstandswirkung ?? '';
-		expect(faellt).toContain('Diese Lesart stützt sich auf eine Literaturstelle zum Ausstand');
+		expect(faellt).toContain('Gerechnet wurde ohne sie. Diese Rechnung stützt sich auf eine Literaturstelle zum Ausstand');
+		expect(faellt).not.toMatch(/Standardeinstellung|Lesart|eingestellt/);
 		expect(faellt).toContain('Handschin/Wyttenbach, S. 63');
 		expect(faellt).toContain('Rz. 191 ad Art. 712m');
 		expect(lesartKartensatz(QUALIFIZIERT)).not.toMatch(/Rz\.|Handschin/);

@@ -105,5 +105,8 @@ describe('Die Weisungsregel', () => {
 		// Kein Ast des Entscheidbaums: «Weisung» ist keine Geschäftsart.
 		expect(e.geschaeftsart).toBeUndefined();
 		expect(e.juristischGegengelesen).toBe(false);
+		// Der Fall als Titel, nicht das Mehr (Erhebung N9).
+		expect(e.titel).toBe('Weisung an den Vertreter in der Miteigentümergemeinschaft');
+		expect(e.titel).not.toBe(weisungsregelInWorten(EINFACH));
 	});
 });

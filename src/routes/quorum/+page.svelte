@@ -1,5 +1,7 @@
 <script lang="ts">
 	import Hilfetext from '$lib/components/Hilfetext.svelte';
+	import HinterlegtAnDerFrage from '$lib/components/HinterlegtAnDerFrage.svelte';
+	import { PASST_ZUR_BESTIMMUNG, passtZurBestimmung } from '$lib/domain/fondsgrenze';
 	import { untrack } from 'svelte';
 	import { aufgeklappt } from '$lib/felder';
 	import Ergebniskarte from '$lib/components/Ergebniskarte.svelte';
@@ -175,12 +177,16 @@
 		{#if data.stand.frage.hilfeTeile}
 			<Hilfetext teile={data.stand.frage.hilfeTeile} />
 		{/if}
+		<HinterlegtAnDerFrage hinterlegt={data.hinterlegt} frage={data.stand.frage} />
 		<ul class="antworten">
 			{#each data.stand.frage.antworten as antwort (antwort.id)}
 				<li>
 					<a href={pfadUrl(data.stand.astId, [...bisherige, antwort.id])}>
 						<span class="titel">{antwort.text}</span>
 						{#if antwort.hilfe}<span class="unter">{antwort.hilfe}</span>{/if}
+						{#if passtZurBestimmung(data.hinterlegt, data.stand.frage.id, antwort.id)}
+							<span class="unter">{PASST_ZUR_BESTIMMUNG}</span>
+						{/if}
 					</a>
 				</li>
 			{/each}

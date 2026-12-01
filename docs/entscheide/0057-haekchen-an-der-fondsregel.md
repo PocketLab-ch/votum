@@ -88,11 +88,9 @@ ohne zu sagen, dass auch sie nur so gesichert ist (R5-F-2).
   stand: Der Satz an der Karte ist ab der Freigabe der damalige. **Nicht für Traktanden, die erst
   danach entstehen oder die Karte wechseln** (Folgeantrag und Aufnahme im Saal, ein Geschäft des
   Abends, ein Fallwechsel auf der Erfordernisseite; Codeprüfung des Einfrierens, N4): Sie tragen
-  kein Häkchen von damals und bekommen das von heute (Pendenz «Häkchen eingefroren,
-  Restpunkte»). Ebenso nicht unterschieden wird an der vereinbarten Verwendung eine Regel, die
+  kein Häkchen von damals und bekommen das von heute (gewollt, Entscheid 0068). Ebenso nicht unterschieden wird an der vereinbarten Verwendung eine Regel, die
   nach der Freigabe gelöscht und neu hinterlegt wurde (N2). Live bleiben
-  der Wortlaut der hinterlegten Bestimmung (Pendenz «Die hinterlegte Bestimmung ist nicht
-  eingefroren» in `docs/pendenzen.md`) und der Quorum-Finder ohne Traktandum (`/quorum`), der
+  der Wortlaut der hinterlegten Bestimmung (gewollt, Entscheid 0069) und der Quorum-Finder ohne Traktandum (`/quorum`), der
   keine Versammlung kennt.
 
 ## Alternativen

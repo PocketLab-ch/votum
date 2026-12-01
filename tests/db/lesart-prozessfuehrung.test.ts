@@ -141,7 +141,7 @@ describe('Vorgabe und Umstellen (Kriterien 1 und 2)', () => {
 			L12: 'alle', L13: 'anwesende',
 			L15: 'ausserhalb',
 			L16: 'neue_erste',
-			L17: 'streng'
+			L17: 'streng', miteigentum: false
 		});
 		const eintraege = await imKontext(betreiber, (tx) =>
 			tx<{ detail: Record<string, unknown> }[]>`
@@ -292,9 +292,9 @@ describe('Im Saal (Kriterien 5, 6 und 8)', () => {
 			await stelleEntwurfZusammen(betreiber, a.versammlung, new Date().toISOString(), 'Prüflauf')
 		).replace(/\s+/g, ' ');
 		expect(text).toContain(
-			'Gezählt nach dem einfachen Mehr. Ob die Ermächtigung der Bewirtschaftung zur Prozessführung das qualifizierte Mehr braucht, ist umstritten. So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet. Die Standardeinstellung wäre das qualifizierte Mehr: Der SVIT-Kommentar verlangt für diese Ermächtigung in der Regel das qualifizierte Mehr, und eine so erteilte Ermächtigung besteht nach beiden Wahlen zum Mehr, einfach oder qualifiziert.'
+			'Gezählt nach dem einfachen Mehr. Ob die Ermächtigung der Bewirtschaftung zur Prozessführung das qualifizierte Mehr braucht, ist umstritten.'
 		);
-		expect(text).toMatch(/Nach der anderen Lesart \(«Qualifiziertes Mehr»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/);
+		expect(text).toMatch(/Nach der anderen Auslegung \(«Qualifiziertes Mehr»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/);
 	});
 });
 

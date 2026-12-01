@@ -35,6 +35,15 @@
 		/** Kopfstimmen und Wertquoten, wie sie der Kern liefert. */
 		bedingungen: Bedingung[];
 		beschlussfaehig: boolean;
+		/**
+		 * **Miteigentum ohne erfasste Regel der Ordnung** (Entscheid 0066;
+		 * Codeprüfung zu N6). Votum rechnet dann keine Schwelle, und
+		 * `beschlussfaehig` heisst nur «jemand ist da». Die Anzeige sagt dann
+		 * nicht «Beschlussfähig» und färbt nicht grün. Pflicht und nicht
+		 * wahlfrei: Eine Seite, die das Merkmal vergässe, zeigte die Halle
+		 * wieder als beschlussfähig, und der Übersetzer soll das melden.
+		 */
+		ohneSchwelle: boolean;
 		/** Was fehlt — nur gezeigt, wenn etwas fehlt. */
 		fehlt?: string;
 		/** Überschrift, im Verbund der Name des Hauses. */
@@ -52,6 +61,7 @@
 	let {
 		bedingungen,
 		beschlussfaehig,
+		ohneSchwelle,
 		fehlt,
 		titel,
 		groesse = 'normal'
@@ -101,11 +111,15 @@
 	}
 </script>
 
-<div class="anzeige" class:saal={groesse === 'saal'} class:erfuellt={beschlussfaehig}>
+<div class="anzeige" class:saal={groesse === 'saal'} class:erfuellt={beschlussfaehig && !ohneSchwelle}>
 	{#if titel}<p class="titel">{titel}</p>{/if}
 
 	<p class="urteil">
-		{beschlussfaehig ? 'Beschlussfähig' : 'Nicht beschlussfähig'}
+		{ohneSchwelle && beschlussfaehig
+			? 'Keine Mindestzahl erfasst'
+			: beschlussfaehig
+				? 'Beschlussfähig'
+				: 'Nicht beschlussfähig'}
 	</p>
 
 	{#each bedingungen as b (b.bezeichnung)}
@@ -120,11 +134,11 @@
 			-->
 			<span
 				class="balken"
-				class:reicht={b.erfuellt}
+				class:reicht={b.erfuellt && !ohneSchwelle}
 				role="img"
 				aria-label="{b.bezeichnung}: {passt(b)
 					? `${b.vorhanden} von ${b.gesamt}`
-					: b.vorhanden}, mindestens {b.noetig} nötig"
+					: b.vorhanden}{ohneSchwelle ? '' : `, mindestens ${b.noetig} nötig`}"
 			>
 				<span class="fuellung" style="width: {a.gefuellt}%"></span>
 				<span class="marke" style="left: {a.marke}%"></span>
@@ -139,7 +153,8 @@
 			<span class="zahlen">
 				{b.vorhanden}
 				{#if passt(b)}<span class="noetig">von {b.gesamt}</span>{/if}
-				<span class="schwelle">mindestens {b.noetig}</span>
+				<!-- Ohne erfasste Regel gibt es keine Schwelle zu nennen (Codeprüfung zu N6). -->
+				{#if !ohneSchwelle}<span class="schwelle">mindestens {b.noetig}</span>{/if}
 			</span>
 		</div>
 	{/each}

@@ -74,8 +74,10 @@ const L8_SAETZE = [
 	VERWALTUNG_ANGABE_KUENDIGUNG_AUSSTAND_PROTOKOLL
 ];
 const RUHEN_MIT_NAMEN =
-	/Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft die Vollmachten der Verwaltung\. Für (eine vertretene Partei|\d+ vertretene Parteien) \(([^)]*)\) zählte deshalb keine Stimme\./;
-const RUHEN = 'Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft die Vollmachten der Verwaltung.';
+	/Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung; die Stimmen aus ihren Vollmachten wurden nicht gezählt\. Für (eine vertretene Partei|\d+ vertretene Parteien) \(([^)]*)\) zählte deshalb keine Stimme\./;
+const RUHEN = 'Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung; die Stimmen aus ihren Vollmachten wurden nicht gezählt.';
+/** Am Abend beginnt die Zeile unter einem Folgeantrag mit «Bei diesem Folgeantrag» (Erhebung N1). */
+const amFolgeantrag = (satz: string) => satz.replace(/^Bei diesem Traktandum\b/, 'Bei diesem Folgeantrag');
 
 beforeAll(async () => {
 	betreiber = await pruefbetreiber('Abend L8');
@@ -291,7 +293,13 @@ function l8Zeilen(abschnitt: string): string[] {
 /** Abenddokument und Hausprotokoll tragen zu einem Antrag dieselben Zeilen zu L8, ohne Namen. */
 function gleicheL8Zeilen(abendblock: string, hausblock: string, erwartet: string[]) {
 	expect(l8Zeilen(hausblock)).toEqual(erwartet);
-	expect(l8Zeilen(abendblock)).toEqual(erwartet);
+	/*
+	 * Am Abend beginnt die Zeile unter einem Folgeantrag oder Rückkommen mit «Bei
+	 * diesem Folgeantrag» oder «Bei diesem Rückkommen» (Erhebung N1, `amAntrag`);
+	 * sonst ist sie dieselbe wie im Hausprotokoll.
+	 */
+	const amAbend = abendblock.replace(/Bei diesem (Folgeantrag|Rückkommen)\b/g, 'Bei diesem Traktandum');
+	expect(l8Zeilen(amAbend)).toEqual(erwartet);
 	expect(abendblock).not.toMatch(NAMEN);
 }
 
@@ -323,7 +331,7 @@ describe('Abenddokument: die Zeilen zu L8 wie im Hausprotokoll (Codeprüfung P11
 		const { abend: text, hausA, nummern } = await r.texte();
 
 		const wahlAbend = block(text, `#### Folgeantrag ${nummern.get(wahl)} «Wiederwahl»`);
-		expect(wahlAbend).toContain(VERWALTUNG_WAHL_TROTZ_HAKEN_PROTOKOLL);
+		expect(wahlAbend).toContain(amFolgeantrag(VERWALTUNG_WAHL_TROTZ_HAKEN_PROTOKOLL));
 		gleicheL8Zeilen(wahlAbend, hausabschnitt(hausA, nummern.get(wahl)!, 'Wiederwahl'), [
 			VERWALTUNG_WAHL_TROTZ_HAKEN_PROTOKOLL
 		]);
@@ -341,7 +349,7 @@ describe('Abenddokument: die Zeilen zu L8 wie im Hausprotokoll (Codeprüfung P11
 		await r.stimme(ab, ['yes', 'yes', 'no']);
 		const { abend: text, hausA, nummern } = await r.texte();
 		const abAbend = block(text, `#### Folgeantrag ${nummern.get(ab)} «Abberufung»`);
-		expect(abAbend).toContain(VERWALTUNG_ABBERUFUNG_TROTZ_HAKEN_PROTOKOLL);
+		expect(abAbend).toContain(amFolgeantrag(VERWALTUNG_ABBERUFUNG_TROTZ_HAKEN_PROTOKOLL));
 		gleicheL8Zeilen(abAbend, hausabschnitt(hausA, nummern.get(ab)!, 'Abberufung'), [
 			VERWALTUNG_ABBERUFUNG_TROTZ_HAKEN_PROTOKOLL
 		]);
@@ -354,8 +362,8 @@ describe('Abenddokument: die Zeilen zu L8 wie im Hausprotokoll (Codeprüfung P11
 		await r.stimme(ab, ['yes', null, 'no']);
 		const { abend: text, hausA, nummern } = await r.texte();
 		const abAbend = block(text, `#### Folgeantrag ${nummern.get(ab)} «Abberufung»`);
-		expect(abAbend).toContain(VERWALTUNG_ABBERUFUNG_AUSSTAND_PROTOKOLL);
-		expect(abAbend).not.toContain(VERWALTUNG_ABBERUFUNG_TROTZ_HAKEN_PROTOKOLL);
+		expect(abAbend).toContain(amFolgeantrag(VERWALTUNG_ABBERUFUNG_AUSSTAND_PROTOKOLL));
+		expect(abAbend).not.toContain(amFolgeantrag(VERWALTUNG_ABBERUFUNG_TROTZ_HAKEN_PROTOKOLL));
 		gleicheL8Zeilen(abAbend, hausabschnitt(hausA, nummern.get(ab)!, 'Abberufung'), [
 			VERWALTUNG_ABBERUFUNG_AUSSTAND_PROTOKOLL
 		]);

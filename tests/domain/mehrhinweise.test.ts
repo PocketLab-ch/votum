@@ -71,6 +71,13 @@ describe('Ä-15: Einstimmigkeit aus dem Reglement', () => {
 		const satz = einstimmigkeitAusReglement(e, derFassung(e));
 		expect(satz).toMatch(/Zustimmung aller Eigentümer; das Gesetz liesse ein Mehr genügen/);
 		expect(satz).toMatch(/Rz\. 173 und 196 ad Art\. 712m/);
+		// K5 Gruppe 3, Nr 111 (Fachfrage): der Wortlaut von Rz. 173 und 196, die Erklärung
+		// von «systematisch» und der Weg der Anfechtung.
+		expect(satz).toContain('Nach der Fachliteratur soll Einstimmigkeit die Ausnahme bleiben');
+		expect(satz).toContain('Systematisch heisst: als Regel verlangt, nicht nur ausnahmsweise');
+		expect(satz).toContain('ficht es vorsichtshalber an, auch eine Ablehnung');
+		expect(satz).toContain('Für die Frist genügt es, innert eines Monats ein Schlichtungsgesuch einzureichen');
+		expect(satz).toContain('Wer da oder vertreten war, rechnet ab der Versammlung');
 	});
 
 	it('schweigt, wo Votum die Klausel gar nicht anwendet (vereinbart)', () => {

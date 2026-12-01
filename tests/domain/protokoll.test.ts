@@ -16,6 +16,7 @@ import {
 	GEHEIM_BESCHLUSS_SATZ,
 	GEHEIM_REGLEMENT_SATZ,
 	fristvermerkImProtokoll,
+	ausstandsquotenzeile,
 	type Protokolleingabe,
 	type Protokollzeile
 } from '$lib/domain/protokoll';
@@ -23,7 +24,7 @@ import { FRISTFOLGE, fristvermerk } from '$lib/domain/versammlung';
 import { L16_PROTOKOLLSTUFE } from '$lib/domain/lesarten';
 import { ergebniswertung, zaehleAus } from '$lib/domain/auszaehlung';
 import {
-	AUSSTAND_UNGEKLAERT,
+	AUSSTAND_UNGEKLAERT_PROTOKOLL,
 	NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL
 } from '$lib/domain/mehrhinweise';
 import type { Snapshot } from '$lib/domain/types';
@@ -197,7 +198,10 @@ describe('Der Protokollentwurf', () => {
 			})
 		);
 		expect(t).toContain(
-			'Die Versammlung war bei diesem Beschluss nicht beschlussfähig (ZGB Art. 712p). Wer ihm ' +
+			'Die Versammlung war bei diesem Beschluss nicht beschlussfähig (ZGB Art. 712p). Der ' +
+				'Beschluss gilt, bis ein Gericht ihn aufhebt; fehlte viel zur Beschlussfähigkeit, kann er ' +
+				'sogar von Anfang an ungültig sein. Wer ihn nicht gelten lassen will, verlässt sich darauf ' +
+				'nicht und ficht ihn innert der Frist an. Wer ihm ' +
 				'nicht zugestimmt hat, auch wer nicht dabei war, kann ihn innert eines Monats beim ' +
 				'Gericht anfechten (ZGB Art. 75). Die Frist beginnt für Anwesende und Vertretene mit ' +
 				'der Versammlung, für alle anderen, sobald sie vom Beschluss erfahren, spätestens mit ' +
@@ -233,7 +237,9 @@ describe('Der Protokollentwurf', () => {
 		);
 		// Über `mitQuelle`, wie im Kopf: «(Art. 18)» neben «(ZGB Art. 75)» liesse
 		// den Leser im ZGB suchen.
-		expect(reglement).toContain('nicht beschlussfähig (Art. 18 des Reglements). Wer ihm');
+		expect(reglement).toContain('nicht beschlussfähig (Art. 18 des Reglements). Der Beschluss gilt');
+		expect(reglement).toContain('fehlte viel zur Beschlussfähigkeit, kann er sogar von Anfang an ungültig sein');
+		expect(reglement).toContain('Wer ihm');
 		// Der Kopf des Protokolls nennt 712p weiterhin; gemeint ist der Satz am Beschluss.
 		expect(reglement).not.toContain('bei diesem Beschluss nicht beschlussfähig (ZGB Art. 712p)');
 		expect(reglement).toContain('(ZGB Art. 75)');
@@ -257,8 +263,11 @@ describe('Der Protokollentwurf', () => {
 			})
 		);
 		expect(abgelehnt).toContain(
-			'Die Versammlung war bei diesem Beschluss nicht beschlussfähig (ZGB Art. 712p). Der ' +
-				'Antrag kann einer beschlussfähigen Versammlung erneut vorgelegt werden. Wer mit der ' +
+			'Die Versammlung war bei diesem Beschluss nicht beschlussfähig (ZGB Art. 712p). Die ' +
+				'Ablehnung gilt, bis ein Gericht sie aufhebt. Der Antrag kann einer beschlussfähigen ' +
+				'Versammlung erneut vorgelegt werden. Wer ihn wieder aufnehmen will, verlangt das ' +
+				'rechtzeitig bei der Verwaltung, damit er auf die Einladung der nächsten Versammlung kommt. ' +
+				'Wer mit der ' +
 				'Ablehnung nicht einverstanden war, auch wer nicht dabei war, kann sie innert eines ' +
 				'Monats beim Gericht anfechten (ZGB Art. 75). Das Gericht hebt die Ablehnung in der ' +
 				'Regel nur auf; angenommen ist der Antrag damit nicht. Die Frist beginnt für Anwesende ' +
@@ -266,6 +275,19 @@ describe('Der Protokollentwurf', () => {
 				'erfahren, spätestens mit dem Erhalt dieses Protokolls.'
 		);
 		expect(abgelehnt).not.toContain('Wer ihm nicht zugestimmt hat');
+	});
+
+	it('nennt im Miteigentum den Weg des Miteigentums, ohne «gilt, bis ein Gericht» (K5 Gruppe 3, Nr 96)', () => {
+		const abgelehnt = beschlussfaehigkeitFehlteSatz({ grundlage: 'miteigentum', fundstelle: null, angenommen: false });
+		expect(abgelehnt).toContain('nicht beschlussfähig');
+		expect(abgelehnt).toContain('Der Antrag kann einer nächsten Versammlung erneut vorgelegt werden');
+		// Bei wem das erneute Vorlegen zu verlangen ist, neutral formuliert, weil das
+		// Gesetz im Miteigentum keine einberufende Stelle kennt (Fachprüfung K5 G3, F-2).
+		expect(abgelehnt).toContain('wendet sich rechtzeitig an die Person, die die Versammlungen einberuft');
+		expect(abgelehnt).not.toMatch(/gilt, bis ein Gericht/);
+		const angenommen = beschlussfaehigkeitFehlteSatz({ grundlage: 'miteigentum', fundstelle: null, angenommen: true });
+		expect(angenommen).not.toMatch(/gilt, bis ein Gericht/);
+		expect(angenommen).toContain('Wie ein Beschluss einer Miteigentümergemeinschaft vor Gericht angefochten wird, ist nicht geklärt');
 	});
 
 	it('nennt am gemeinsamen Abend die Gemeinschaft im Satz, im Hausprotokoll nicht (Block 6)', () => {
@@ -279,8 +301,11 @@ describe('Der Protokollentwurf', () => {
 		);
 		expect(abgelehnt).toBe(
 			'Die Versammlung von Musterweg 6 war bei diesem Beschluss nicht ' +
-				'beschlussfähig (Reglement dieser Gemeinschaft, Art. 18). Der Antrag kann einer ' +
-				'beschlussfähigen Versammlung erneut vorgelegt werden. Wer in dieser Gemeinschaft ' +
+				'beschlussfähig (Reglement dieser Gemeinschaft, Art. 18). Die Ablehnung gilt, bis ein ' +
+				'Gericht sie aufhebt. Der Antrag kann einer ' +
+				'beschlussfähigen Versammlung erneut vorgelegt werden. Wer ihn wieder aufnehmen will, ' +
+				'verlangt das rechtzeitig bei der Verwaltung, damit er auf die Einladung der nächsten ' +
+				'Versammlung kommt. Wer in dieser Gemeinschaft ' +
 				'stimmberechtigt ist und mit der Ablehnung nicht einverstanden war, auch wer nicht dabei ' +
 				'war, kann sie innert eines Monats beim Gericht anfechten (ZGB Art. 75). Das Gericht hebt die ' +
 				'Ablehnung in der Regel nur auf; angenommen ist der Antrag damit nicht. Die Frist ' +
@@ -293,7 +318,10 @@ describe('Der Protokollentwurf', () => {
 		);
 		expect(angenommen).toContain(
 			'Die Versammlung von Musterweg 6 war bei diesem Beschluss nicht ' +
-				'beschlussfähig (ZGB Art. 712p). Wer in dieser Gemeinschaft stimmberechtigt ist und ' +
+				'beschlussfähig (ZGB Art. 712p). Der Beschluss gilt, bis ein Gericht ihn aufhebt; fehlte ' +
+				'viel zur Beschlussfähigkeit, kann er sogar von Anfang an ungültig sein. Wer ihn nicht ' +
+				'gelten lassen will, verlässt sich darauf nicht und ficht ihn innert der Frist an. ' +
+				'Wer in dieser Gemeinschaft stimmberechtigt ist und ' +
 				'ihm nicht zugestimmt hat, auch wer nicht dabei war, kann ihn innert'
 		);
 		// Freier Text als Fundstelle hängt nicht bezugslos an «dieser Gemeinschaft»,
@@ -317,7 +345,10 @@ describe('Der Protokollentwurf', () => {
 		expect(
 			beschlussfaehigkeitFehlteSatz({ grundlage: 'gesetz', fundstelle: null, angenommen: true })
 		).toBe(
-			'Die Versammlung war bei diesem Beschluss nicht beschlussfähig (ZGB Art. 712p). Wer ihm ' +
+			'Die Versammlung war bei diesem Beschluss nicht beschlussfähig (ZGB Art. 712p). Der ' +
+				'Beschluss gilt, bis ein Gericht ihn aufhebt; fehlte viel zur Beschlussfähigkeit, kann er ' +
+				'sogar von Anfang an ungültig sein. Wer ihn nicht gelten lassen will, verlässt sich darauf ' +
+				'nicht und ficht ihn innert der Frist an. Wer ihm ' +
 				'nicht zugestimmt hat, auch wer nicht dabei war, kann ihn innert eines Monats beim ' +
 				'Gericht anfechten (ZGB Art. 75). Die Frist beginnt für Anwesende und Vertretene mit ' +
 				'der Versammlung, für alle anderen, sobald sie vom Beschluss erfahren, spätestens mit ' +
@@ -954,21 +985,72 @@ describe('Der Protokollentwurf', () => {
 		);
 	});
 
-	it('sagt an einer zweiten nach L16, dass sie auf der Einstellung beruht (Migration 194)', () => {
+	it('sagt an einer zweiten nach L16, dass die Frage offen ist, ohne die Einstellung (Migration 194, Entscheid 0062)', () => {
 		const text = protokollentwurf(eingabe({ stufe: 'zweite', stufeNachLesart: true }));
 		expect(text).toContain(`| Stufe | ${L16_PROTOKOLLSTUFE} |`);
 		expect(text).not.toContain('| Stufe | Zweite Versammlung nach ZGB 712p Abs. 3 |');
-		expect(L16_PROTOKOLLSTUFE).toContain('Standardeinstellung wäre eine neue erste Versammlung');
+		expect(L16_PROTOKOLLSTUFE).toContain('ob danach trotzdem ein Drittel der Eigentümer genügt, ist nicht geklärt');
+		expect(L16_PROTOKOLLSTUFE).not.toMatch(/Einstellung|Verwaltung/);
 		expect(L16_PROTOKOLLSTUFE).toContain('Bei jedem angenommenen Beschluss steht');
+	});
+
+	it('nennt an einer zweiten nach L16 mit Reglementsregel die Regel statt des Drittels (K5 G1 N4)', () => {
+		const regel = {
+			kopf: { zaehler: 1, nenner: 2, art: 'mindestens' as const },
+			quoten: { zaehler: 1, nenner: 2, art: 'mindestens' as const },
+			mindestens: 2,
+			fundstelle: 'Ziff. 8.2'
+		};
+		const text = protokollentwurf(
+			eingabe({ stufe: 'zweite', stufeNachLesart: true, regelZweite: regel })
+		);
+		expect(text).toContain(
+			'| Stufe | Zweite Versammlung nach ZGB 712p Abs. 3. Die vertagte Versammlung war schon ' +
+				'beschlussfähig; ob danach trotzdem die Beschlussfähigkeit der zweiten Versammlung genügt, ist ' +
+				'nicht geklärt. Was die zweite braucht, sagt das Reglement: die Hälfte der Eigentümer, ' +
+				'mindestens aber zwei, und die Hälfte der Wertquoten (Ziff. 8.2). Bei jedem ' +
+				'angenommenen Beschluss steht, ob die Beschlussfähigkeit einer ersten Versammlung erreicht war. |'
+		);
+		expect(text).not.toContain('ein Drittel der Eigentümer genügt');
+		// Ohne Regel bleibt der geprüfte Wortlaut.
+		expect(protokollentwurf(eingabe({ stufe: 'zweite', stufeNachLesart: true }))).toContain(
+			'ob danach trotzdem ein Drittel der Eigentümer genügt, ist nicht geklärt'
+		);
 	});
 
 	it('sagt an jedem Beschluss einer zweiten nach L16, ob die erste Beschlussfähigkeit erreicht war', () => {
 		expect(l16Beschlusssatz(undefined)).toBeNull();
 		expect(l16Beschlusssatz(null)).toBeNull();
 		expect(l16Beschlusssatz(null, true)).toContain('lässt sich aus den erfassten Angaben nicht bestimmen');
-		expect(l16Beschlusssatz(false)).toContain('wirkt sich auf ihn nicht aus');
+		expect(l16Beschlusssatz(false)).toContain('spielt für ihn keine Rolle');
+		for (const s of [l16Beschlusssatz(null, true), l16Beschlusssatz(false), l16Beschlusssatz({ angenommen: true, vonHand: false })]) {
+			expect(s).not.toContain('Einstellung');
+		}
 		expect(l16Beschlusssatz({ angenommen: true, vonHand: false })).toContain('steht unter «Anfechtung»');
 		expect(l16Beschlusssatz({ angenommen: false, vonHand: false })).toBeNull();
+	});
+
+	it('nennt am Beschluss einer zweiten nach L16 mit Reglementsregel die Regel statt des Drittels (K5 G1 N4)', () => {
+		const regel = {
+			kopf: { zaehler: 1, nenner: 2, art: 'mindestens' as const },
+			quoten: { zaehler: 1, nenner: 2, art: 'mindestens' as const },
+			mindestens: 2,
+			fundstelle: 'Ziff. 8.2'
+		};
+		const gefehlt = l16Beschlusssatz({ angenommen: true, vonHand: false }, true, regel)!;
+		expect(gefehlt).toContain('Er beruht darauf, dass die Beschlussfähigkeit der zweiten Versammlung genügte');
+		expect(gefehlt).toContain('Ob sie das nach einer schon beschlussfähigen ersten tut, ist nicht geklärt');
+		expect(gefehlt).toContain('Für die zweite verlangt das Reglement: die Hälfte der Eigentümer, mindestens aber zwei, und die Hälfte der Wertquoten (Ziff. 8.2)');
+		expect(gefehlt).not.toContain('ein Drittel genügte');
+		const offen = l16Beschlusssatz(null, true, regel)!;
+		expect(offen).toContain('Ob sie das nach einer schon beschlussfähigen ersten tut, ist nicht geklärt; er kann dann angreifbar sein');
+		expect(offen).toContain('Für die zweite verlangt das Reglement:');
+		// Ohne Regel bleibt der geprüfte Wortlaut mit dem Drittel.
+		expect(l16Beschlusssatz({ angenommen: true, vonHand: false })).toContain('dass ein Drittel genügte');
+		// Die Ablehnung bleibt unberührt; «spielt keine Rolle» setzt die Regel ein (Codeprüfung K5 G3, N1).
+		expect(l16Beschlusssatz({ angenommen: false, vonHand: false }, false, regel)).toBeNull();
+		expect(l16Beschlusssatz(false, false, regel)).toContain('ob die Beschlussfähigkeit der zweiten Versammlung genügt, spielt für ihn keine Rolle');
+		expect(l16Beschlusssatz(false, false)).toContain('ob ein Drittel genügt, spielt für ihn keine Rolle');
 	});
 
 	/*
@@ -1030,15 +1112,17 @@ describe('Der Protokollentwurf', () => {
 			const z = zeile();
 			expect(z).toContain('Bei jedem Beschluss sind alle Eigentümer anwesend, und niemand hat');
 			expect(z).toContain('Rz. 39 ad Art. 712p, Rz. 28 ad Art. 712n');
-			expect(z).toContain('diese Gemeinschaft zählt nur persönlich Anwesende');
+			// Entscheid 0062: wie gezählt wurde, nicht die Einstellung der Gemeinschaft.
+			expect(z).toContain('als anwesend gezählt wurden hier nur persönlich Anwesende');
+			expect(z).not.toContain('diese Gemeinschaft zählt');
 			expect(z).not.toContain(FRISTFOLGE);
 			// Was vor der Rechtsfolge steht, bleibt.
 			expect(z).toContain('nur 5 Tage nach der ersten');
 		});
 
-		it('folgt der Einstellung der Gemeinschaft', () => {
+		it('folgt der Einstellung der Gemeinschaft, ohne sie zu nennen', () => {
 			expect(zeile({ universalvariante: 'vertreten', leitungsvollmachtenZaehlen: true })).toContain(
-				'diese Gemeinschaft zählt auch Vertretene. Werden'
+				'als anwesend gezählt wurden hier auch Vertretene. Werden'
 			);
 			expect(zeile({ universalvariante: 'vertreten', leitungsvollmachtenZaehlen: false })).toContain(
 				'auch Vertretene, nicht aber über eine Vollmacht der Sitzungsleitung oder der Verwaltung.'
@@ -2467,7 +2551,7 @@ describe('Ä-17 B: neues Traktandum an der zweiten Versammlung im Protokoll', ()
  * dieselbe Basis und dieselbe Schwelle nennen und die offene Frage führen.
  */
 describe('Ä-27: Ausstand im Protokoll', () => {
-	const teil = (quotenbasis: 'alle_quoten' | 'anwesend_vertreten') => {
+	const teil = (quotenbasis: 'alle_quoten' | 'anwesend_vertreten' | 'keine') => {
 		const m: Snapshot = {
 			meetingId: 'v-1',
 			takenAt: '2026-10-18T17:00:00.000Z',
@@ -2523,7 +2607,8 @@ describe('Ä-27: Ausstand im Protokoll', () => {
 						// der Fixture: Sie sagt «Angenommen.» (Featureprüfung 3b bis 3e).
 						satz: ergebniswertung(a, erfordernis),
 						zahlen: { koepfe: a.koepfe, quoten: a.quoten },
-						ausstandswirkung: a.ausstandswirkung ?? null
+						ausstandswirkung: a.ausstandswirkung ?? null,
+						ausstandsquoten: a.ausstandsquoten ?? null
 					}
 				]
 			})
@@ -2539,7 +2624,7 @@ describe('Ä-27: Ausstand im Protokoll', () => {
 		expect(text).toContain(
 			"- Wertquoten: 500 Ja, 250 Nein, 0 Enthaltung, 0 ohne Abgabe, 250 im Ausstand (von 1'000), nötig 501"
 		);
-		expect(text).toContain(AUSSTAND_UNGEKLAERT);
+		expect(text).toContain(AUSSTAND_UNGEKLAERT_PROTOKOLL);
 		expect(text).toMatch(/nicht angenommen|abgelehnt/i);
 		expect(text).not.toContain('Angenommen.');
 	});
@@ -2552,6 +2637,50 @@ describe('Ä-27: Ausstand im Protokoll', () => {
 		expect(text).toContain(ergebniswertung(a, erfordernis));
 		// Der Abschnitt zur Anfechtung spricht allgemein von abgelehnten Anträgen.
 		expect(text.replace(ANFECHTUNG_IM_PROTOKOLL, '')).not.toMatch(/nicht angenommen|abgelehnt/i);
+	});
+
+	/*
+	 * **Entscheid 0076: wer im Ausstand war und mit welcher Wertquote**, unter
+	 * jeder Quotenbasis gleich unter dem Satz zur Wirkung. Unter `keine` und
+	 * `anwesend_vertreten` fällt die Quote aus Eimern und Basis und stand bis
+	 * dahin nirgends.
+	 */
+	const ZEILE = '- Im Ausstand: D, Wertquote 250.';
+	for (const basis of ['alle_quoten', 'anwesend_vertreten', 'keine'] as const) {
+		it(`nennt unter «${basis}» die Partei im Ausstand mit ihrer Wertquote`, () => {
+			const { a, text } = teil(basis);
+			expect(a.ausstandsquoten).toEqual([{ name: 'D', quote: 250 }]);
+			expect(text).toContain(ZEILE);
+			// Gleich unter dem Satz zur Wirkung, den sie ergänzt.
+			const zeilen = text.split('\n');
+			const hier = zeilen.indexOf(ZEILE);
+			expect(zeilen[hier - 1]).toBe(`- ${a.ausstandswirkung}`);
+		});
+	}
+
+	it('nennt ohne Ausstand keine Zeile', () => {
+		expect(protokollentwurf(eingabe())).not.toContain('Im Ausstand:');
+	});
+
+	it('setzt mehrere Parteien, das Miteigentum und den Abend ohne Namen', () => {
+		const liste = [
+			{ name: 'Anna Muster', quote: 120 },
+			{ name: 'Beat Beispiel', quote: 80 }
+		];
+		expect(ausstandsquotenzeile(liste, 1000, false, true)).toBe(
+			'Im Ausstand: Anna Muster, Wertquote 120 Tausendstel; Beat Beispiel, Wertquote 80 Tausendstel.'
+		);
+		expect(ausstandsquotenzeile(liste.slice(0, 1), 1000, true, true)).toBe(
+			'Im Ausstand: Anna Muster, Anteil 120 Tausendstel.'
+		);
+		expect(ausstandsquotenzeile(liste.slice(0, 1), null, false, true)).toBe('Im Ausstand: Anna Muster, Wertquote 120.');
+		const ohneNamen = ausstandsquotenzeile(liste, 1000, false, false);
+		expect(ohneNamen).toBe('Im Ausstand: 2 Parteien, Wertquoten 120 und 80 Tausendstel.');
+		expect(ohneNamen).not.toContain('Anna');
+		expect(ausstandsquotenzeile([{ quote: 120 }], 1000, false, false)).toBe(
+			'Im Ausstand: 1 Partei, Wertquote 120 Tausendstel.'
+		);
+		expect(ausstandsquotenzeile([], 1000, false, true)).toBeNull();
 	});
 });
 

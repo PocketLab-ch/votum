@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { VERTAGUNGSGRUND_GESETZ } from '$lib/domain/miteigentum';
 	import { tick, untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { absenden } from '$lib/absenden';
 	import { nachziehen } from '$lib/nachziehen';
-	import { fruehesterZweitTermin, vertagenNeueErsteSatz, vertagenUeberschrift, vertagenZweiteNachLesartSatz, zustandsname } from '$lib/domain/versammlung';
+	import { fruehesterZweitTermin, vertagenNeueErsteSatz, vertagenNieBeschlussfaehigSatz, vertagenUeberschrift, vertagenZweiteNachLesartSatz, zustandsname } from '$lib/domain/versammlung';
 	import { datumLang, uhrzeit } from '$lib/domain/datum';
+	import { MITEIGENTUM_OHNE_ORDNUNG_KURZ } from '$lib/domain/beschlussfaehigkeit';
 	import Beamerfenster from '$lib/components/Beamerfenster.svelte';
 	import Wandbild from '$lib/components/Wandbild.svelte';
 	import VollmachtFuer from '$lib/components/VollmachtFuer.svelte';
@@ -400,8 +402,15 @@
 			Jetzt: Marke, Köpfe und Wertquoten nebeneinander, die Grundlage darunter.
 			Auf schmalen Schirmen bricht die Zeile um, statt sich zu stauchen.
 		-->
-		<section class="quorum" class:ja={b.beschlussfaehig}>
-			<p class="marke">{b.beschlussfaehig ? 'Beschlussfähig' : 'Nicht beschlussfähig'}</p>
+		<section class="quorum" class:ja={b.beschlussfaehig && b.grundlage !== 'miteigentum'}>
+			<!-- Ohne erfasste Regel der Ordnung kein «Beschlussfähig» (Codeprüfung zu N6, C-11). -->
+			<p class="marke">
+				{b.grundlage === 'miteigentum' && b.beschlussfaehig
+					? 'Keine Mindestzahl erfasst'
+					: b.beschlussfaehig
+						? 'Beschlussfähig'
+						: 'Nicht beschlussfähig'}
+			</p>
 			<ul>
 				{#each b.bedingungen as bed (bed.bezeichnung)}
 					<li class:erfuellt={bed.erfuellt}>
@@ -414,12 +423,17 @@
 				{u.anzahlAnwesend} von {u.anzahlGesamt} Parteien anwesend ·
 				{b.grundlage === 'reglement'
 					? `Regel dieser Gemeinschaft (${b.fundstelle})`
-					: v.stufe === 'zweite'
-						? 'ZGB Art. 712p Abs. 3'
-						: 'ZGB Art. 712p Abs. 1'}
+					: b.grundlage === 'ordnung'
+						? `Regel der Ordnung dieser Gemeinschaft (${b.fundstelle})${b.inJedemFall ? ': in jedem Fall beschlussfähig' : ''}`
+						: b.grundlage === 'miteigentum'
+							? MITEIGENTUM_OHNE_ORDNUNG_KURZ
+							: v.stufe === 'zweite'
+								? 'ZGB Art. 712p Abs. 3'
+								: 'ZGB Art. 712p Abs. 1'}
 			</p>
+			<!-- Im Miteigentum der Fristhinweis nach der Ordnung (MF-7). -->
 			{#if !b.beschlussfaehig && v.stufe === 'erste'}
-				<p class="klein grundlage">{data.fristhinweis}</p>
+				<p class="klein grundlage">{data.miteigentum?.fristhinweis ?? data.fristhinweis}</p>
 			{/if}
 			<!--
 				**Was hier steht, ist eine laufende Rechnung, keine Feststellung**
@@ -462,10 +476,13 @@
 				Knopf sein soll, den man aus Versehen trifft.
 			-->
 			<details class="vertagen">
-				<summary>{vertagenUeberschrift(data.zeitweiseBeschlussfaehig, data.vertagung)}</summary>
+				<summary>{data.miteigentum?.ueberschrift ?? vertagenUeberschrift(data.zeitweiseBeschlussfaehig, data.vertagung)}</summary>
 				<form method="POST" action="?/vertagen">
+					<!-- Im Miteigentum nach der Ordnung, ohne L16 und Art. 712p (Codeprüfung N6, M1). -->
+					{#if data.miteigentum}
+						<p class="klein">{data.miteigentum.vorher}</p>
 					<!-- L16 (Migration 194): schon beschlussfähig und «Zweite Versammlung» gewählt. -->
-					{#if data.zeitweiseBeschlussfaehig && data.vertagung === 'zweite'}
+					{:else if data.zeitweiseBeschlussfaehig && data.vertagung === 'zweite'}
 						<p class="klein">
 							{vertagenZweiteNachLesartSatz(
 								datumLang(fruehesterZweitTermin(v.datum, data.gemeinschaft?.zweitversammlungsfristTage))
@@ -474,37 +491,38 @@
 					{:else if data.zeitweiseBeschlussfaehig}
 						<p class="klein">
 							{vertagenNeueErsteSatz(
-								datumLang(fruehesterZweitTermin(v.datum, data.gemeinschaft?.zweitversammlungsfristTage))
+								datumLang(fruehesterZweitTermin(v.datum, data.gemeinschaft?.zweitversammlungsfristTage)),
+								data.beschlussfaehigkeitBelegt
 							)}
 						</p>
 					{:else}
 						<p class="klein">
-							Die Versammlung wird geschlossen, ohne dass beschlossen wurde — sie hat
-							trotzdem stattgefunden. Die zweite entsteht sofort daneben, als Entwurf:
-							gleiche Uhrzeit, gleicher Ort, Datum
-							{datumLang(
-								fruehesterZweitTermin(v.datum, data.gemeinschaft?.zweitversammlungsfristTage)
-							)}.
-							Alles davon lässt sich danach ändern.
+							{vertagenNieBeschlussfaehigSatz(
+								datumLang(fruehesterZweitTermin(v.datum, data.gemeinschaft?.zweitversammlungsfristTage))
+							)}
 						</p>
 					{/if}
 					<label>
 						Warum vertagt wird
 						<select name="grund" required>
 							<option value="">— wählen —</option>
-							<option value="Nicht beschlussfähig (ZGB Art. 712p Abs. 2).">
+							<option value={data.miteigentum?.grund ?? VERTAGUNGSGRUND_GESETZ}>
 								Nicht beschlussfähig
 							</option>
 							<option value="Die Versammlung hat die Vertagung beschlossen.">
 								Die Versammlung hat es beschlossen
 							</option>
 						</select>
-						<span class="hilfe">
-							Zwei verschiedene Sachverhalte; der Grund steht im Protokoll. Ob danach
-							eine zweite Versammlung nach Abs. 3 oder eine neue erste entsteht, richtet
-							sich danach, ob die Versammlung heute beschlussfähig war. Ist sie es nicht mehr,
-							zählt auch, wie die Gemeinschaft die Lesart L16 eingestellt hat.
-						</span>
+						{#if data.miteigentum}
+							<span class="hilfe">{data.miteigentum.hilfe}</span>
+						{:else}
+							<span class="hilfe">
+								Zwei verschiedene Sachverhalte; der Grund steht im Protokoll. Ob danach
+								eine zweite Versammlung nach Abs. 3 oder eine neue erste entsteht, richtet
+								sich danach, ob die Versammlung heute beschlussfähig war. Ist sie es nicht mehr,
+								zählt auch, wie die Gemeinschaft die Lesart L16 eingestellt hat.
+							</span>
+						{/if}
 					</label>
 					<button type="submit">Vertagen</button>
 				</form>

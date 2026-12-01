@@ -477,9 +477,14 @@ describe('L5 milde Wahl: der Hinweis in Haus- und Abendleitung', () => {
 		const haus = await hausleitung(s.zweite);
 		const abend = await abendleitung(s.folgeabend);
 		expect(haus.beschlussfaehigkeit?.beschlussfaehig).toBe(true);
-		expect(haus.mehrhinweise).toContain(SATZ_HAUS);
 		expect(abend.stand[0].beschlussfaehig?.erfuellt).toBe(true);
-		expect(abend.mehrhinweise).toContain(SATZ_ABEND);
+		// Seit Entscheid 0074 mit den Anwesenden im Satz (`l5Vertreten`), zwei von fünf.
+		const mitZahl = (liste: string[], satz: string) => {
+			const kopf = satz.slice(0, satz.indexOf(' Sagen Sie das der Versammlung'));
+			return liste.find((h) => h.startsWith(kopf.slice(0, kopf.indexOf(' Ob das genügt'))) && h.includes('2 von 5 Eigentümern mit'));
+		};
+		expect(mitZahl(haus.mehrhinweise, SATZ_HAUS)).toBeDefined();
+		expect(mitZahl(abend.mehrhinweise, SATZ_ABEND)).toBeDefined();
 	});
 });
 

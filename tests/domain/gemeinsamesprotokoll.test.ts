@@ -178,25 +178,54 @@ describe('gemeinsamerProtokollentwurf', () => {
 		expect(gemeinsamerProtokollentwurf(ABEND())).not.toContain('Wegen des Ausstands');
 	});
 
+	it('nennt unter der Wirkung, mit welcher Wertquote jemand im Ausstand war, ohne Namen (Entscheid 0076)', () => {
+		const abend = ABEND();
+		const satz = 'Wegen des Ausstands von 2 Parteien umfasst die Bezugsgrösse 2 statt 4 Kopfstimmen.';
+		abend.punkte[0].ergebnisse[0].ausstandswirkung = satz;
+		abend.punkte[0].ergebnisse[0].ausstandsquoten = [{ quote: 120 }, { quote: 80 }];
+		abend.punkte[0].ergebnisse[0].quotennenner = 1000;
+		const zeilen = gemeinsamerProtokollentwurf(abend).split('\n');
+		const hier = zeilen.indexOf('- Im Ausstand: 2 Parteien, Wertquoten 120 und 80 Tausendstel.');
+		expect(hier).toBeGreaterThan(0);
+		expect(zeilen[hier - 1]).toBe(`- ${satz}`);
+		expect(gemeinsamerProtokollentwurf(ABEND())).not.toContain('Im Ausstand:');
+	});
+
 	it('trägt L7 am Beschluss mit dem Namen der Gemeinschaft, je eingefrorener Wahl (Migration 183)', () => {
 		const ohne = gemeinsamerProtokollentwurf(ABEND());
-		expect(ohne).not.toContain('Ohne die Personen im Ausstand');
+		expect(ohne).not.toContain('Die Personen im Ausstand wurden für die Beschlussfähigkeit');
 		const mit = ABEND();
 		const gemeinschaft = mit.punkte[0].ergebnisse[0].gemeinschaft;
 		mit.punkte[0].ergebnisse[0].ohneAusstandFehlte = { wahl: 'zaehlt', angenommen: true };
 		expect(gemeinsamerProtokollentwurf(mit)).toContain(
-			`Ohne die Personen im Ausstand wäre die Versammlung von ${gemeinschaft} bei diesem Beschluss nicht beschlussfähig gewesen`
+			`Die Personen im Ausstand wurden für die Beschlussfähigkeit mitgezählt; ohne sie wäre die Versammlung von ${gemeinschaft} bei diesem Beschluss nicht beschlussfähig gewesen`
 		);
 		const nicht = ABEND();
 		nicht.punkte[0].ergebnisse[0].ohneAusstandFehlte = { wahl: 'zaehlt_nicht', angenommen: true };
 		expect(gemeinsamerProtokollentwurf(nicht)).toContain(
-			`Ohne die Personen im Ausstand war die Versammlung von ${gemeinschaft} bei diesem Beschluss nicht beschlussfähig`
+			`Die Personen im Ausstand wurden für die Beschlussfähigkeit nicht mitgezählt; ohne sie war die Versammlung von ${gemeinschaft} bei diesem Beschluss nicht beschlussfähig`
 		);
 		// Nicht doppelt neben der fehlenden Beschlussfähigkeit.
 		const beides = ABEND();
 		beides.punkte[0].ergebnisse[0].ohneAusstandFehlte = { wahl: 'zaehlt', angenommen: true };
 		beides.punkte[0].ergebnisse[0].beschlussfaehigkeitFehlte = { grundlage: 'gesetz', fundstelle: null, angenommen: true };
-		expect(gemeinsamerProtokollentwurf(beides)).not.toContain('Ohne die Personen im Ausstand');
+		expect(gemeinsamerProtokollentwurf(beides)).not.toContain('Die Personen im Ausstand wurden für die Beschlussfähigkeit');
+	});
+
+	it('nennt am Beschluss einer zweiten nach L16 mit Reglementsregel die Regel statt des Drittels (K5 G1 N4)', () => {
+		const abend = ABEND();
+		abend.punkte[0].ergebnisse[0].nachLesartErsteFehlte = { angenommen: true, vonHand: false };
+		abend.punkte[0].ergebnisse[0].nachLesartAngenommen = true;
+		abend.punkte[0].ergebnisse[0].neuAnZweiterRegel = {
+			kopf: { zaehler: 1, nenner: 2, art: 'mindestens' },
+			quoten: { zaehler: 1, nenner: 2, art: 'mindestens' },
+			mindestens: 2,
+			fundstelle: 'Ziff. 8.2'
+		};
+		const text = gemeinsamerProtokollentwurf(abend);
+		expect(text).toContain('Er beruht darauf, dass die Beschlussfähigkeit der zweiten Versammlung genügte');
+		expect(text).toContain('Für die zweite verlangt das Reglement: die Hälfte der Eigentümer, mindestens aber zwei, und die Hälfte der Wertquoten (Ziff. 8.2)');
+		expect(text).not.toContain('dass ein Drittel genügte');
 	});
 
 	it('trägt die Betroffenen-Zeilen ohne Namen unter dem Ergebnis (Block A3a)', () => {
@@ -948,7 +977,7 @@ describe('Die Zeilen zu L8 im Abenddokument (Codeprüfung P11, H1)', () => {
 			ABEND({ punkte: [{ nummer: '4', titel: 'Entlastung der Verwaltung', antragswortlaut: null, ergebnisse: [e] }] })
 		);
 	const RUHEN =
-		'Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft die Vollmachten der Verwaltung. ' +
+		'Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung; die Stimmen aus ihren Vollmachten wurden nicht gezählt. ' +
 		'Für eine vertretene Partei zählte deshalb keine Stimme.';
 
 	it('setzt dieselben Sätze wie das Hausprotokoll, nach dem Ergebnis und vor den Zahlenvermerken', () => {

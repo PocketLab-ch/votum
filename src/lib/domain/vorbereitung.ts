@@ -101,6 +101,8 @@ export interface Vorbereitungslage {
 	anzahlReglementsregeln: number;
 	/** Eigene Schwellen für die Beschlussfähigkeit, je Versammlungsstufe. */
 	anzahlAnwesenheitsregeln: number;
+	/** Miteigentum (Entscheid 0066): Art. 712p gilt nicht, die Regel stammt aus der Ordnung. */
+	miteigentum?: boolean;
 	anzahlTraktanden: number;
 	/** Wie viele davon nur aus der Vorlage stammen und nie angefasst wurden. */
 	traktandenAusVorlage: number;
@@ -332,7 +334,10 @@ export function vorbereitungsschritte(lage: Vorbereitungslage): Schritt[] {
 	schritte.push({
 		kennung: 'beschlussfaehigkeit',
 		titel: 'Beschlussfähigkeit',
-		beschreibung: 'Welche Schwelle gilt — die des Gesetzes oder eine strengere aus dem Reglement.',
+		// Im Miteigentum ohne Art. 712p und ohne «Reglement» (Codeprüfung zu N6, C-4).
+		beschreibung: lage.miteigentum
+			? 'Welche Schwelle gilt: die aus der Ordnung der Gemeinschaft, wenn sie eine nennt.'
+			: 'Welche Schwelle gilt — die des Gesetzes oder eine strengere aus dem Reglement.',
 		// Erledigt auch ohne eigene Regel: Wer das Reglement nachgesehen hat,
 		// weiss, dass keine besteht. Das Gesetz gilt dann bewusst, nicht mangels
 		// Wissen.
@@ -343,8 +348,10 @@ export function vorbereitungsschritte(lage: Vorbereitungslage): Schritt[] {
 			lage.anzahlAnwesenheitsregeln > 0
 				? `${lage.anzahlAnwesenheitsregeln} eigene ${
 						lage.anzahlAnwesenheitsregeln === 1 ? 'Regel' : 'Regeln'
-					} aus dem Reglement`
-				: lage.reglementGeprueftAm
+					} aus ${lage.miteigentum ? 'der Ordnung' : 'dem Reglement'}`
+				: lage.miteigentum
+					? 'keine Regel aus der Ordnung erfasst'
+					: lage.reglementGeprueftAm
 					? 'nach Gesetz (ZGB Art. 712p)'
 					: 'noch nicht nachgesehen — es gilt das Gesetz'
 	});

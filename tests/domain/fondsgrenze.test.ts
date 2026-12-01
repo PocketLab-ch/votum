@@ -14,6 +14,8 @@ import {
 	fondsgrenzeKartensatz,
 	fondsgrenzeSatz,
 	fondsgrenzeSchrankeSatz,
+	hinterlegtAnDerFrage,
+	passtZurBestimmung,
 	pruefeFondsgrenze,
 	type Fondsgrenze
 } from '$lib/domain/fondsgrenze';
@@ -122,5 +124,25 @@ describe('Die Bestimmung zum Erneuerungsfonds', () => {
 		const ohne = mehrhinweise(e, k, 'erste', true, false, 'per_owner');
 		expect(mehrhinweise(e, k, 'erste', true, false, 'per_owner', null)).toEqual(ohne);
 		expect(mehrhinweise(e, k, 'erste', true, false, 'per_owner', FEST)).toEqual([...ohne, fondsgrenzeSatz(FEST)]);
+	});
+
+	it('liefert an der Frage, was die Gemeinschaft hinterlegt hat, für Erfordernisseite und Finder gleich', () => {
+		// K3 Block F, Erhebung Nr 8: eine Stelle für beide Seiten des Baums.
+		expect(hinterlegtAnDerFrage(null)).toEqual({ aenderungsschranke: null, fondsgrenze: null, fondsgrenzeSchranke: null });
+		expect(hinterlegtAnDerFrage({ aenderungsschranke: false, fondsgrenze: null })).toEqual(hinterlegtAnDerFrage(null));
+		const h = hinterlegtAnDerFrage({ aenderungsschranke: true, aenderungsschrankeFundstelle: 'Art. 9', fondsgrenze: FEST });
+		expect(h.aenderungsschranke).toEqual({ fundstelle: 'Art. 9' });
+		expect(h.fondsgrenze).toEqual({
+			frage: FONDSGRENZE_FRAGE,
+			satz: fondsgrenzeSatz(FEST),
+			antworten: FONDSGRENZE_ANTWORTEN[FEST.art]
+		});
+		expect(h.fondsgrenzeSchranke).toEqual({ frage: FONDSGRENZE_FRAGE, satz: fondsgrenzeSchrankeSatz('Art. 9') });
+		expect(hinterlegtAnDerFrage({ aenderungsschranke: true }).fondsgrenzeSchranke?.satz).toBe(fondsgrenzeSchrankeSatz(null));
+		const passend = FONDSGRENZE_ANTWORTEN[FEST.art][0];
+		expect(passtZurBestimmung(h, FONDSGRENZE_FRAGE, passend)).toBe(true);
+		expect(passtZurBestimmung(h, 'andere-frage', passend)).toBe(false);
+		expect(passtZurBestimmung(h, FONDSGRENZE_FRAGE, 'keine-antwort')).toBe(false);
+		expect(passtZurBestimmung(hinterlegtAnDerFrage(null), FONDSGRENZE_FRAGE, passend)).toBe(false);
 	});
 });

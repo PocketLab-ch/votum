@@ -311,12 +311,12 @@ try {
 		const entwurf = (await seite.locator('textarea[name="body"]').first().inputValue()).replace(/\s+/g, ' ');
 		behaupte(
 			entwurf.includes(
-				'Gezählt nach der Auffassung des SVIT-Kommentars. Ob die Bezahlung einer Arbeit aus dem Erneuerungsfonds das qualifizierte Mehr braucht oder das einfache Mehr nach Köpfen genügt, und ob eine bei der Schaffung vereinbarte weitere Verwendung die Zustimmung aller braucht, ist umstritten. So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet.'
+				'Gezählt nach der Auffassung des SVIT-Kommentars. Ob die Bezahlung einer Arbeit aus dem Erneuerungsfonds das qualifizierte Mehr braucht oder das einfache Mehr nach Köpfen genügt, und ob eine bei der Schaffung vereinbarte weitere Verwendung die Zustimmung aller braucht, ist umstritten.'
 			),
 			`Die Lesart fehlt im Protokoll: ${entwurf.slice(0, 1500)}`
 		);
 		behaupte(
-			/Nach der anderen Lesart \(«Strengere Auffassung»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/.test(
+			/Nach der anderen Auslegung \(«Strengere Auffassung»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/.test(
 				entwurf
 			),
 			`Die Feststellung am Ausgang fehlt: ${entwurf.slice(0, 1500)}`

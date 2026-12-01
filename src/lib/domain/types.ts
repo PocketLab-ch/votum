@@ -88,6 +88,13 @@ export interface Stweg {
 	headCountMode: HeadCountMode;
 	/** Bei `per_unit`: ob Nebenobjekte eine eigene Kopfstimme tragen. */
 	parkingCountsAsHead: boolean;
+	/**
+	 * Bei `per_unit`: ob die Zählung je Einheit auch für das Kopfmehr des
+	 * qualifizierten Mehrs gilt (Migration 204, Entscheide 0084 und 0087). Ohne
+	 * Häkchen zählt es dort je Eigentümer, ab der Fassung 2026-12-16
+	 * (`zaehlweiseFuer`).
+	 */
+	qualifiedPerUnit: boolean;
 	/** Wie ein Gleichstand aufgelöst wird; `keiner` ist die gesetzliche Lage. */
 	tieBreak: Stichentscheid;
 }
@@ -212,6 +219,14 @@ export interface Snapshot {
 	takenAt: Zeitpunkt;
 	headCountMode: HeadCountMode;
 	parkingCountsAsHead: boolean;
+	/**
+	 * Das Häkchen «gilt auch für das qualifizierte Mehr» bei der Freigabe
+	 * (Migration 204), eingefroren wie die Zählweise. **Fehlt es, gilt «nein»**,
+	 * die Vorgabe und die Rechtslage nach BGE 144 III 510 E. 2.2.4; jede
+	 * Momentaufnahme aus der Datenbank trägt es (NOT NULL). Wirkt nur an
+	 * Traktanden ab der Fassung 2026-12-16 (`zaehlweiseFuer`).
+	 */
+	qualifiedPerUnit?: boolean;
 	/**
 	 * Die Fundstelle im Reglement, auf die sich die Zählung je Einheit stützt —
 	 * mit eingefroren, weil sie sonst in der Auswertung einer alten Versammlung

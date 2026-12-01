@@ -64,6 +64,8 @@ export interface ErfordernisSpalten {
 	requirement_reading_reconsidered?: Erfordernis['lesartDesBeschlusses'] | null;
 	/** Seit Migration 198; `null` ohne Satz zum Häkchen an der Karte. */
 	requirement_rule_secured?: boolean | null;
+	/** Seit Migration 201, gesetzt vom Auslöser; `null` heisst Stockwerkeigentum. */
+	requirement_co_ownership?: boolean | null;
 	requirement_reference: string | null;
 	requirement_path: Schritt[] | null;
 }
@@ -123,6 +125,7 @@ export function erfordernisAusZeile(z: ErfordernisSpalten): Erfordernis | null {
 		kopfzaehlweise: z.requirement_reading_l13 ?? undefined,
 		gesetzlich: z.requirement_statutory ?? undefined,
 		lesartDesBeschlusses: z.requirement_reading_reconsidered ?? undefined,
-		regelGesichert: z.requirement_rule_secured ?? undefined
+		regelGesichert: z.requirement_rule_secured ?? undefined,
+		...(z.requirement_co_ownership ? { miteigentum: true } : {})
 	};
 }

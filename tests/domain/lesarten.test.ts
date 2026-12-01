@@ -194,7 +194,14 @@ describe('Katalog', () => {
 		);
 		expect(l6.wahlen[0].wirkung).toBe(
 			'Die Änderung ist nur angenommen, wenn alle Eigentümer zustimmen, auch die abwesenden. ' +
-				'Wer weder da noch vertreten ist, zählt wie ein Nein.'
+				'Wer weder da noch vertreten ist, zählt wie ein Nein. ' +
+				// K5 Gruppe 3, Nr 103: der Rat vor der Versammlung.
+				'Ist absehbar, dass jemand fehlt, bitten Sie ihn vor der Versammlung um eine schriftliche ' +
+				'Vollmacht. Am sichersten nennt sie diesen Antrag, auch wenn er an der Versammlung geändert ' +
+				'wird, und das Unterschreiben des Blatts. Oder bereiten Sie mit allen das Blatt für den schriftlichen ' +
+				// Block c3b: mit dem Vorbehalt des Reglements (Fachfrage C2-F-4-2, C3B-F-5).
+				'Beschluss vor, wenn Ihr Reglement das nicht ausschliesst (ZGB Art. 66 Abs. 2 i.V.m. Art. 712m Abs. 2; ' +
+				'Rz. 127 ad Art. 712m).'
 		);
 		expect(l6.wahlen[1].wirkung).toContain('Die Klausel im Reglement wendet Votum dann nicht an.');
 		expect(l6.geltung).toContain('Karte «Reglement verlangt für seine Änderung selbst Einstimmigkeit»');
@@ -216,8 +223,21 @@ describe('Katalog', () => {
 		// Runde 3, R3-L-1: Zeitpunkt und Reichweite der Umstellung.
 		expect(l6.ratNachAblehnung).toContain('vor der Freigabe der Versammlung auf «Nach dem Gesetz»');
 		expect(l6.ratNachAblehnung).toContain('nur für denselben Gegenstand (BGer 5A_521/2016 E. 3.3.4)');
-		expect(l6.nachAnnahme).toContain('fällt sie rückwirkend weg (SVIT-Kommentar Rz. 230, 231 und 234 ad Art. 712m)');
-		expect(l6.warumVorgabe).toContain('Wer der Klausel selbst zugestimmt hat, etwa bei ihrer Einführung,');
+		// Seit K4, T2 (20.11.2026) die Wartezeit zwischen den Fristen und der Rückwirkung.
+		expect(l6.nachAnnahme).toContain('wenn die Fristen abgelaufen sind (SVIT-Kommentar Rz. 230 f. ad Art. 712m). Warten Sie danach');
+		expect(l6.nachAnnahme).toContain('fällt sie rückwirkend weg (Rz. 234 ad Art. 712m)');
+		// K5 Gruppe 3, Nr 105, 106, 109: der Grund der Vorgabe zuerst, «Nebenpunkte»
+		// ersetzt, der Satz zur eigenen Zustimmung präzisiert.
+		expect(l6.warumVorgabe).toContain('Ob die Klausel gilt, hat das Bundesgericht offengelassen');
+		expect(l6.warumVorgabe).toContain('auch für unbedeutende Änderungen nicht (BGer 5C.50/2004 E. 4.2)');
+		expect(l6.warumVorgabe).not.toContain('beliebiger Nebenpunkte');
+		expect(l6.warumVorgabe).toContain('selbst erlassen hat oder ihrer späteren Einführung zugestimmt hat');
+		expect(l6.warumVorgabe).toContain('darum ist die strengere Wahl die Vorgabe');
+		// K5 Gruppe 3, Nr 107 und 108: Schlichtung und Warnung in beiden Räten nach einer Ablehnung.
+		for (const rat of [l6.ratNachAblehnung, l6.ratNachAblehnungNachRueckkommen]) {
+			expect(rat).toContain('Angefochten wird in der Regel mit einem Schlichtungsgesuch bei der Schlichtungsbehörde am Ort der Liegenschaft');
+			expect(rat).toContain('Wer das Reglement mit der Klausel selbst erlassen hat, muss damit rechnen, dass ihm das entgegengehalten wird (BGer 5C.50/2004 E. 4.2)');
+		}
 	});
 });
 
@@ -1085,7 +1105,8 @@ describe('L9 an der Ausschlussklage (Fassung 2026-11-10)', () => {
 		expect(mild).not.toContain('Wird sie nicht rechtzeitig angefochten');
 		expect(mild).toContain('Fehlt sie, holen Sie sie bald an einer weiteren Versammlung, auch einer ausserordentlichen.');
 		expect(mild).toContain('Wer mit einer Ermächtigung nur der Anwesenden trotzdem klagt, wartet, bis die Frist für alle');
-		expect(mild).toContain('Ein Schlichtungsgesuch am letzten Tag genügt, die Vorladung kommt erst danach.');
+		// Seit Block c3a im Rest zur Klage (C3A-F-4-2).
+		expect(mild).toContain('Ein Gesuch vom letzten Tag der Frist kommt erst Wochen später.');
 		expect(mild).not.toContain('am sichersten');
 		// Ohne die Lesart (gleiche Kopfbasis aus einer Regel) bleibt der Bestand.
 		const ohne = angehoerigenhinweis({ ...erfordernis(ANWESENDE_WAHL), gemeinschaftslesart: undefined })!;
@@ -1116,14 +1137,13 @@ describe('L9 an der Ausschlussklage (Fassung 2026-11-10)', () => {
 		}
 	});
 
-	it('nennt im Protokoll die Zählbasis und wer sie eingestellt hat', () => {
+	it('nennt im Protokoll die Zählbasis und den Streit, nicht wer sie eingestellt hat (Entscheid 0062)', () => {
 		const vorgabe = lesartProtokollsatz(erfordernis())!;
 		expect(vorgabe).toContain('Gezählt nach der Mehrheit aller Eigentümer ohne den Beklagten.');
-		expect(vorgabe).toContain('ist die Standardeinstellung:');
+		expect(vorgabe).toContain(', ist umstritten.');
 		const mild = lesartProtokollsatz(erfordernis(ANWESENDE_WAHL))!;
 		expect(mild).toContain('Gezählt nach der Mehrheit der Anwesenden und Vertretenen ohne den Beklagten.');
-		expect(mild).toContain('So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet.');
-		expect(mild).toContain('Die Standardeinstellung wäre die Mehrheit aller Eigentümer ohne den Beklagten:');
+		for (const s of [vorgabe, mild]) expect(s).not.toMatch(/Standardeinstellung|Votum|Einstellung/);
 	});
 
 	it('lässt ein Traktandum aus einer Fassung vor L9 ohne Lesart über alle ohne den Beklagten rechnen', () => {

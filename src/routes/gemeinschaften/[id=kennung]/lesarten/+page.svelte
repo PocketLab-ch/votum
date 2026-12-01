@@ -68,6 +68,8 @@
 			wahl={data.einstellung.wahl}
 			geaendert={data.einstellung.geaendert}
 			darfUmstellen={data.darfUmstellen}
+			miteigentum={data.gemeinschaft.gemeinschaftsart === 'miteigentum'}
+			miteigentumSatz={data.miteigentumZaehltFest}
 		/>
 	</section>
 

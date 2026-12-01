@@ -208,9 +208,9 @@ try {
 		// Gesamtzahl der Seite, sonst deckte eine doppelte Kennzeichnung in
 		// einem fieldset ein fehlendes in einem anderen.
 		const fieldsets = seite.locator('form[action="?/lesarten"] fieldset');
-		// Dreizehn seit L13 (Migration 192).
-		behaupte((await fieldsets.count()) === 13, `Nicht dreizehn Lesarten-Felder: ${await fieldsets.count()}`);
-		for (let i = 0; i < 13; i++) {
+		// Sechzehn seit L15 bis L17 (dreizehn seit L13, Migration 192).
+		behaupte((await fieldsets.count()) === 16, `Nicht sechzehn Lesarten-Felder: ${await fieldsets.count()}`);
+		for (let i = 0; i < 16; i++) {
 			const feld = (await fieldsets.nth(i).innerText()).replace(/\s+/g, ' ');
 			behaupte(/\(Vorgabe\)/.test(feld), `Lesart ${i + 1} ohne Vorgabe: ${feld.slice(0, 200)}`);
 		}
@@ -377,12 +377,12 @@ try {
 		const entwurf = (await seite.locator('textarea[name="body"]').first().inputValue()).replace(/\s+/g, ' ');
 		behaupte(
 			entwurf.includes(
-				'Gezählt nach dem einfachen Mehr. Ob die Wahl einer Bewirtschaftung mit erweiterten Kompetenzen das qualifizierte Mehr braucht, ist umstritten. So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet. Die Standardeinstellung wäre das qualifizierte Mehr: Nach dem Wortlaut von Art. 647b Abs. 1 ZGB braucht die Wahl einer Verwaltung mit mehr als gewöhnlichen Befugnissen das qualifizierte Mehr. Der SVIT-Kommentar und ein Teil der Lehre lassen das einfache genügen, weil im Stockwerkeigentum die Regeln zur Verwaltung vorgingen. Ein Entscheid des Bundesgerichts zu dieser Frage ist uns nicht bekannt.'
+				'Gezählt nach dem einfachen Mehr. Ob die Wahl einer Bewirtschaftung mit erweiterten Kompetenzen das qualifizierte Mehr braucht, ist umstritten.'
 			),
 			`Die Zeile zur Lesart fehlt: ${entwurf.slice(0, 1500)}`
 		);
 		behaupte(
-			/Nach der anderen Lesart \(«Qualifiziertes Mehr»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 2 Ja von 3 Kopfstimmen/.test(entwurf),
+			/Nach der anderen Auslegung \(«Qualifiziertes Mehr»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 2 Ja von 3 Kopfstimmen/.test(entwurf),
 			`Die Feststellung am Ausgang fehlt: ${entwurf.slice(0, 1500)}`
 		);
 		return 'Lesart und Feststellung';

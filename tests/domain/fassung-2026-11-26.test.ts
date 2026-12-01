@@ -47,7 +47,7 @@ const neueSaetze = (alt: string, neu: string) => saetze(neu.slice(neu.indexOf(al
 
 describe('Fassung 2026-11-26', () => {
 	it('ist die aktuelle und besteht die Prüfungen', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-11-26');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
 		expect(pruefeRegelwerk(NEU)).toStrictEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toStrictEqual([]);
 	});

@@ -1,10 +1,11 @@
-import { knotenNachLesart, LESARTEN_VORGABE, type Lesartenwahl } from '$lib/domain/lesarten';
+import { knotenNachLesart, LESARTEN_VORGABE, type Lesartenlage } from '$lib/domain/lesarten';
 import { holeLesarten } from '$lib/server/lesarten';
 import { error, fail } from '@sveltejs/kit';
 import { holeRegelwerk } from '$lib/rules';
 import {
 	erfordernisAus,
 	ergebniskarte,
+	karteImMiteigentum,
 	laufe,
 	setzeErfordernis,
 	uebersteuere,
@@ -21,6 +22,7 @@ import { FachlicherFehler } from '$lib/domain/gemeinschaft';
 import { mitAbsage } from '$lib/server/absage';
 import { text } from '$lib/server/formular';
 import { holeGemeinschaft, listeGemeinschaften } from '$lib/server/gemeinschaften';
+import { hinterlegtAnDerFrage } from '$lib/domain/fondsgrenze';
 import { stimmkraftAnsicht } from '$lib/server/eigentuemer';
 import { haltErfordernisFest } from '$lib/server/erfordernis';
 import {
@@ -81,9 +83,12 @@ export const load: PageServerLoad = mitAbsage(async ({ locals, url }) => {
 	let enthaltung: Enthaltungseinstellung | null = null;
 	let stand: Reglementspruefstand | null = null;
 	// Ohne Gemeinschaft die Vorgaben, ausdrücklich (Migration 169).
-	let lesarten: Lesartenwahl = LESARTEN_VORGABE;
+	let lesarten: Lesartenlage = LESARTEN_VORGABE;
+	// Was die Gemeinschaft an Fragen hinterlegt hat; ohne Gemeinschaft nichts (Erhebung Nr 8, K3 Block F).
+	let hinterlegt = hinterlegtAnDerFrage(null);
 	if (gemeinschaftId) {
 		const gemeinschaft = await holeGemeinschaft(locals.benutzer.operatorId, gemeinschaftId);
+		hinterlegt = hinterlegtAnDerFrage(gemeinschaft);
 		enthaltung = enthaltungseinstellungVon(gemeinschaft);
 		[regeln, stand, lesarten] = await Promise.all([
 			holeReglementsregeln(locals.benutzer.operatorId, gemeinschaftId),
@@ -104,7 +109,9 @@ export const load: PageServerLoad = mitAbsage(async ({ locals, url }) => {
 				// Quoten: Mehr als die Hälfte «aller» Wertquoten meint 501 von
 				// 1000, auch wenn erst 998 erfasst sind.
 				gesamtquote: gemeinschaft.quotaDenominator,
-				zaehlweise: gemeinschaft.headCountMode
+				zaehlweise: gemeinschaft.headCountMode,
+				// Migration 204: das qualifizierte Mehr ohne Häkchen je Eigentümer (`kennzahlenNachZaehlweise`).
+				qualifiedPerUnit: gemeinschaft.qualifiedPerUnit
 			};
 		}
 	}
@@ -133,6 +140,8 @@ export const load: PageServerLoad = mitAbsage(async ({ locals, url }) => {
 		 * Reglement daneben noch bestimmt.
 		 */
 		reglementsvermerk: stand?.freitext ?? null,
+		/** Änderungsschranke und Bestimmung zur Einlage an der Frage, wie auf der Erfordernisseite. */
+		hinterlegt,
 		waehlbar: WAEHLBARE_TYPEN.map((typ) => ({
 			typ,
 			bezeichnung: regelwerk.ergebnistypen.find((t) => t.typ === typ)?.bezeichnung ?? typ,
@@ -180,7 +189,8 @@ export const load: PageServerLoad = mitAbsage(async ({ locals, url }) => {
 		...gemeinsam,
 		stand: {
 			art: 'ergebnis' as const,
-			karte: karteMitEnthaltung(
+			karte: ((k) => (lesarten.miteigentum ? karteImMiteigentum(k, angewandt.regel !== null) : k))(
+				karteMitEnthaltung(
 				karteMitReglement(
 					gesetzlicheKarte,
 					angewandt.regel,
@@ -195,7 +205,7 @@ export const load: PageServerLoad = mitAbsage(async ({ locals, url }) => {
 					angewandt.fondsregel
 				),
 				angewandt.enthaltung
-			),
+			)),
 			knotenId: lauf.stand.knoten.id,
 			schritte: lauf.schritte,
 			astId,

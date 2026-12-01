@@ -39,13 +39,23 @@
  * Ausrichtung. Sie bleibt im Textfeld lesbar und übersteht eine Bearbeitung von
  * Hand. Wer Spalten ausrichtet, zerlegt sie beim ersten Tippen.
  */
+import {
+	MITEIGENTUM_ANFECHTUNG,
+	MITEIGENTUM_ANFECHTUNG_ABLEHNUNG,
+	MITEIGENTUM_ANFECHTUNG_IM_PROTOKOLL,
+	STOCKWERKEIGENTUM_GRUNDLAGE
+} from './miteigentum';
 import { datumLang, istKalendertag, uhrzeit as uhrzeitAusZeitpunkt } from './datum';
 import { mitQuelle } from './gemeinschaft';
 import { ausstandsbefund, beteiligungDerAnwesenden, type Anwesenheitszustand } from './anwesenheit';
 import {
 	stelleBeschlussfaehigkeitFest,
 	type Beschlussfaehigkeitsregel,
+	imMiteigentum,
+	MITEIGENTUM_OHNE_ORDNUNG_KURZ,
+	nachEingetragenerRegel,
 	type Beteiligung,
+	type Feststellungsgrundlage,
 	type Versammlungsstufe
 } from './beschlussfaehigkeit';
 import type { Stimmkraftliste } from './stimmkraft';
@@ -57,18 +67,22 @@ import {
 	herleitung,
 	imAusstandInWorten,
 	stimmtNichtInWorten,
+	stimmtNichtQuotenInWorten,
 	vonHandZahlen,
+	type Ausstandsquote,
 	type Auszaehlung,
 	type Protokollhinweis,
 	type Vertretung
 } from './auszaehlung';
 import {
+	AUSSTAND_BESCHLUSSFAEHIGKEIT_OFFEN,
 	AUSSTAND_ZAEHLT_PROTOKOLL,
 	VERWALTUNG_WAHL_TROTZ_HAKEN_PROTOKOLL,
 	VERWALTUNG_ABBERUFUNG_TROTZ_HAKEN_PROTOKOLL,
 	VERWALTUNG_ABBERUFUNG_AUSSTAND_PROTOKOLL,
 	verwaltungsangabeProtokollsatz,
-	neuAnZweiterProtokoll
+	neuAnZweiterProtokoll,
+	regelDerZweitenInWorten
 } from './mehrhinweise';
 import { L16_PROTOKOLLSTUFE, type Ausstandsbeschlussfaehigkeit, type Neutraktandenwahl } from './lesarten';
 import { pendenzSatz, type Pendenzangabe } from './pendenz';
@@ -111,17 +125,18 @@ export function fristfolgeImProtokoll(
 	const variante = einstellung?.universalvariante ?? 'persoenlich';
 	if (variante === 'keine') return FRISTFOLGE;
 	/*
-	 * **Die Einstellung als Wahl der Gemeinschaft, nicht als Rechtslage**
-	 * (Fachprüfung 17.10.2026, Stelle 1, Befund 2): Rz. 28 ad Art. 712n sagt
-	 * nur «anwesend», ob eine Vertretung genügt, sagt keine Quelle. Die
-	 * Laienprüfung las die Fassung mit den Vollmachten der Leitung als Gesetz.
+	 * **Wie gezählt wurde, nicht als Rechtslage und nicht als Einstellung**
+	 * (Fachprüfung 17.10.2026, Stelle 1, Befund 2: Rz. 28 ad Art. 712n sagt nur
+	 * «anwesend», ob eine Vertretung genügt, sagt keine Quelle; Entscheid 0062,
+	 * K5 Gruppe 1: «diese Gemeinschaft zählt» las sich wie ein Beschluss der
+	 * Gemeinschaft, Fachprüfung Vorfrage K5 G1, Frage 4).
 	 */
 	const wer =
 		variante === 'persoenlich'
-			? 'diese Gemeinschaft zählt nur persönlich Anwesende'
+			? 'als anwesend gezählt wurden hier nur persönlich Anwesende'
 			: einstellung?.leitungsvollmachtenZaehlen
-				? 'diese Gemeinschaft zählt auch Vertretene'
-				: 'diese Gemeinschaft zählt auch Vertretene, nicht aber über eine Vollmacht der ' +
+				? 'als anwesend gezählt wurden hier auch Vertretene'
+				: 'als anwesend gezählt wurden hier auch Vertretene, nicht aber über eine Vollmacht der ' +
 					'Sitzungsleitung oder der Verwaltung';
 	/*
 	 * «bei jedem Beschluss» (Fachprüfung, Befund 3; OR Art. 701 Abs. 2
@@ -181,9 +196,12 @@ export interface Protokollspiegel {
 	 * In der Bezugsgrösse, stimmt aber nicht ab: die gemeinsame Wohnung des
 	 * Beklagten an der Ausschlussklage (`Stimmenspiegel.stimmtNicht`, seit
 	 * Fassung 2026-10-11), bei den Wertquoten unter dem Mehr aller Wertquoten
-	 * auch seine eigene Quote (seit A2). Fehlt der Wert, war er null.
+	 * auch seine eigene Quote (seit A2), seit K5 G5 auch die des Betroffenen an
+	 * der Einsprache (Nr 153). Fehlt der Wert, war er null.
 	 */
 	stimmtNicht?: number;
+	/** Wessen Quote in `stimmtNicht` liegt, für den Wortlaut (K5 G5, Nr 153). */
+	stimmtNichtGrund?: 'beklagter' | 'einsprache';
 	/**
 	 * Im Ausstand, aber in der Zahl (1e, `Stimmenspiegel.imAusstand`, ab
 	 * Fassung 2026-10-25). Fehlt der Wert, war er null.
@@ -438,6 +456,12 @@ export interface Protokollzeile {
 	 * (`ausstandswirkung` in `auszaehlung.ts`). `null` ohne Ausstand.
 	 */
 	ausstandswirkung?: string | null;
+	/**
+	 * Wer im Ausstand war und mit welcher Wertquote (Entscheid 0076;
+	 * `ausstandsquoten` in `auszaehlung.ts`). Fehlt ohne Ausstand und bei
+	 * Ergebnissen, die vor dem Feld festgeschrieben wurden.
+	 */
+	ausstandsquoten?: Ausstandsquote[] | null;
 	/**
 	 * Die Vermerke der Auszählung fürs Protokoll, mit eigener Fassung und
 	 * Ordnung (Fachprüfung 08.10.2026). `bezugsgroesse` erklärt die Zahlen,
@@ -769,7 +793,7 @@ export interface Protokollzeile {
 		 */
 		ausgang: 'angenommen' | 'abgelehnt' | 'kein_beschluss';
 		/** Die Grundlage der Beschlussfähigkeit, an der es beim ersten fehlte. */
-		grundlage: 'gesetz' | 'reglement';
+		grundlage: Feststellungsgrundlage;
 		fundstelle: string | null;
 	} | null;
 	/**
@@ -782,9 +806,16 @@ export interface Protokollzeile {
 		wer: string;
 		wahl: 'yes' | 'no';
 		begruendung: string | null;
-		/** Die Person im Vorsitz ist selbst Stockwerkeigentümer (Migration 150). */
+		/** Die Person im Vorsitz ist selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft (Migration 150). */
 		eigentuemer?: boolean;
+		/** Wer nach dem Reglement entscheidet, für den Vermerk «umstritten» (Erhebung N8). */
+		art?: 'verwalter' | 'vorsitz' | null;
 	} | null;
+	/**
+	 * Kein Stichentscheid, weil es um die Verwaltung selbst ging (Block c3f, Migration 203); `wer` hat es
+	 * festgestellt. Fehlt in Ständen von vorher.
+	 */
+	keinStichentscheid?: { wer: string; begruendung: string | null } | null;
 	/**
 	 * Stimmen, die die Sitzungsleitung stellvertretend erfasst hat — mit Grund.
 	 *
@@ -836,6 +867,11 @@ export interface Protokollteilnehmer {
 }
 
 export interface Protokolleingabe {
+	/**
+	 * Die Gemeinschaft ist Miteigentum (Entscheid 0066, Migration 199). Dann
+	 * gilt Art. 712p nicht, und kein Satz darf ihn nennen.
+	 */
+	miteigentum?: boolean;
 	gemeinschaft: string;
 	datum: string;
 	uhrzeit: string;
@@ -844,6 +880,11 @@ export interface Protokolleingabe {
 	stufe: string;
 	/** Die zweite nur nach L16 (Migration 194): Die Stufenzeile sagt es. */
 	stufeNachLesart?: boolean;
+	/**
+	 * Die hinterlegte Anwesenheitsregel des Reglements für die zweite Versammlung, für die
+	 * L16-Sätze im Kopf und am Beschluss (K5 G1 N4); ohne Regel bleibt es beim Drittel.
+	 */
+	regelZweite?: Beschlussfaehigkeitsregel | null;
 	/**
 	 * Der Vermerk zur Zehntagesfrist, wenn sie nicht eingehalten ist
 	 * (Befund R-2b, Produktentscheid vom 23.09.2026); sonst `null`.
@@ -880,6 +921,8 @@ export interface Protokolleingabe {
 	beschlussfaehigkeit: {
 		beschlussfaehig: boolean;
 		satz: string;
+		/** Eine Miteigentümergemeinschaft (Entscheid 0066): «Miteigentümern» und «Anteile». */
+		miteigentum?: boolean;
 		kopfstimmenAnwesend: number;
 		kopfstimmenGesamt: number;
 		/**
@@ -1282,6 +1325,37 @@ export function quoteneinheit(nenner: number): string {
 }
 
 /**
+ * Die Zeile, wer im Ausstand war und mit welcher Wertquote (Entscheid 0076,
+ * 20.11.2026): eine Feststellung unter den Zahlen, gleich unter
+ * `ausstandswirkung`. Unter jeder Quotenbasis, auch wo die Quote nicht
+ * mitzählt; wer nachrechnet, sieht so, warum die Zahlen nicht aufgehen.
+ *
+ * **Am gemeinsamen Abend ohne Namen** (`mitNamen = false`): Das Dokument geht
+ * an alle Gemeinschaften des Abends und trägt keinen Eigentümernamen
+ * (`domain/gemeinsamesprotokoll.ts`, `aufPapier`); dort stehen die Zahl der
+ * Parteien und ihre Quoten.
+ */
+export function ausstandsquotenzeile(
+	liste: readonly (Pick<Ausstandsquote, 'quote'> & Partial<Pick<Ausstandsquote, 'name'>>)[] | null | undefined,
+	nenner: number | null | undefined,
+	miteigentum: boolean,
+	mitNamen: boolean
+): string | null {
+	if (!liste || liste.length === 0) return null;
+	const einheit = nenner ? ` ${quoteneinheit(nenner)}` : '';
+	const wort = miteigentum ? 'Anteil' : 'Wertquote';
+	if (mitNamen) {
+		return `Im Ausstand: ${liste.map((p) => `${p.name ?? 'Eine Partei'}, ${wort} ${zahl(p.quote)}${einheit}`).join('; ')}.`;
+	}
+	const quoten = liste.map((p) => zahl(p.quote));
+	const aufgezaehlt =
+		quoten.length === 1 ? quoten[0] : `${quoten.slice(0, -1).join(', ')} und ${quoten[quoten.length - 1]}`;
+	const wer = liste.length === 1 ? '1 Partei' : `${liste.length} Parteien`;
+	const mehrzahl = miteigentum ? 'Anteile' : 'Wertquoten';
+	return `Im Ausstand: ${wer}, ${liste.length === 1 ? wort : mehrzahl} ${aufgezaehlt}${einheit}.`;
+}
+
+/**
  * «Berechnungsregeln der Software Votum, Stand 18. Oktober 2026.» (Ä-09).
  *
  * **Nicht «Regelwerk von Votum»** (Laien- und Fachprüfung 16.10.2026): Das
@@ -1305,6 +1379,21 @@ export function regelfassungSatz(fassung: string): string | null {
 }
 
 /**
+ * Block c3f (Migration 203): die Zeile, wenn es keinen Stichentscheid gab. Mit dem Namen dessen, der es festgestellt
+ * hat, wie beim Stichentscheid (Produktentscheid 17.11.2026: «Immer mit Namen»); den Grund nennt der Satz darüber.
+ */
+export function keinStichentscheidZeile(
+	s: { wer: string; begruendung: string | null },
+	/** Der Gleichstand in Zahlen; leer im Hausprotokoll und bei geheimer Abstimmung. */
+	gleichstand: string | null = null
+): string {
+	return (
+		`- Bei Stimmengleichheit${gleichstand ? ` (${gleichstand})` : ''} kein Stichentscheid, festgestellt von ${s.wer}` +
+		(s.begruendung ? `. Begründung: ${s.begruendung}` : '')
+	);
+}
+
+/**
  * Die Zeile zum Stichentscheid einer Person, im Hausprotokoll und im
  * Protokoll des Abends (Probe Wertquotenmehr, 17.11.2026, B1).
  *
@@ -1322,7 +1411,13 @@ export function regelfassungSatz(fassung: string): string | null {
  * (10.09.2026), betrifft Stimmabgabe und Anwesenheit, nicht ein Amt.
  */
 export function stichentscheidZeile(
-	s: { wer: string; wahl: 'yes' | 'no'; begruendung: string | null; eigentuemer?: boolean },
+	s: {
+		wer: string;
+		wahl: 'yes' | 'no';
+		begruendung: string | null;
+		eigentuemer?: boolean;
+		art?: 'verwalter' | 'vorsitz' | null;
+	},
 	/** Der Gleichstand in Zahlen, etwa «500 zu 500 Wertquoten»; leer im Hausprotokoll und bei geheimer Abstimmung. */
 	gleichstand: string | null = null
 ): string {
@@ -1330,14 +1425,54 @@ export function stichentscheidZeile(
 		`- Bei Stimmengleichheit${gleichstand ? ` (${gleichstand})` : ''} entschied ${s.wer}` +
 		// Ohne den Vermerk sähe eine Stimme zu viel aus wie ein Zählfehler
 		// (Fachprüfung 07.10.2026, F3).
+		/*
+		 * «in dieser Gemeinschaft» (Fachprüfung 17.11.2026, F1; Erhebung N7): Am
+		 * Abend kann die Person in einem anderen Haus Eigentümerin sein, und
+		 * «Stockwerkeigentümer» stimmte in einer Miteigentümergemeinschaft nicht.
+		 */
 		(s.eigentuemer
-			? ' im Vorsitz, selbst Stockwerkeigentümer (der Stichentscheid ist in der Zählung ' +
-				'nicht enthalten)'
+			? ' im Vorsitz, selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft (der Stichentscheid ' +
+				'ist in der Zählung nicht enthalten)'
 			: '') +
 		': ' +
 		(s.wahl === 'yes' ? 'Annahme' : 'Ablehnung') +
-		(s.begruendung ? `. Begründung: ${s.begruendung}` : '')
+		(s.begruendung ? `. Begründung: ${s.begruendung}` : '') +
+		// Nach einer Begründung mit Schlusspunkt kein zweiter Punkt (Erhebung N8).
+		(s.wahl === 'yes' && !s.eigentuemer && s.art
+			? `${s.begruendung && /[.!?…»]$/.test(s.begruendung.trim()) ? ' ' : '. '}${stichentscheidUmstritten(s.art)}`
+			: '')
 	);
+}
+
+/**
+ * Der Vermerk an einer Annahme durch eine Person ohne Eigentum (Fachprüfung
+ * 17.11.2026, F3; Erhebung N8). Rz. 187 ad Art. 712m nennt Autoren, die einen
+ * Stichentscheid des Verwalters zulassen, und hält ihn selbst für unzulässig,
+ * weil der Verwalter die Folgen nicht trägt. Für einen Vorsitz ohne Eigentum
+ * sagt der Kommentar nichts; der Satz sagt das als Folgerung.
+ */
+function stichentscheidUmstritten(art: 'verwalter' | 'vorsitz'): string {
+	/*
+	 * Laien- und Fachprüfung K3A (19.11.2026, `quellen/pruefung/berichte/
+	 * 2026-11-19-votum-abendprotokoll-k3a-*.md`): Rz. 187 richtet sich gegen den
+	 * Verwalter, «welcher nicht gleichzeitig Stockwerkeigentümer ist» (F-1);
+	 * ein Lehrstreit ist ein möglicher Grund, kein sicherer (F-2, L-5); Votum
+	 * kennt beim Vorsitz nur das leere Häkchen (F-3); die Fundstelle betrifft
+	 * das Stockwerkeigentum (F-4); beide Zeilen nennen den Grund (L-4).
+	 */
+	const schluss =
+		'Darauf kann sich eine Anfechtung stützen; ob sie durchdringt, ist offen. Wie und bis wann, steht unter ' +
+		'«Anfechtung».';
+	return art === 'verwalter'
+		? 'Ist der Verwalter in dieser Gemeinschaft nicht selbst Eigentümer, ist umstritten, ob er bei ' +
+				'Stimmengleichheit entscheiden darf. Der SVIT-Kommentar hält es für unzulässig, weil er die Folgen nicht ' +
+				'trägt; andere Autoren lassen es zu (Art. 712m Rz. 187, zum Stockwerkeigentum). ' +
+				schluss
+		: 'Die Person im Vorsitz ist nicht als Eigentümerin oder Eigentümer dieser Gemeinschaft vermerkt. Ob eine ' +
+				'Person ohne Eigentum bei Stimmengleichheit entscheiden darf, ist nicht geklärt. Der SVIT-Kommentar hält ' +
+				'es beim Verwalter ohne Eigentum für unzulässig, weil er die Folgen nicht trägt (Art. 712m Rz. 187, zum ' +
+				'Stockwerkeigentum). ' +
+				schluss;
 }
 
 /**
@@ -1555,9 +1690,22 @@ export const ANFECHTUNG_IM_PROTOKOLL =
 export type Anfechtungssonderfall = 'abberufung' | 'einsprache';
 
 /** Der Abschnitt, mit den Sätzen zu den Sonderfällen, die in diesem Protokoll vorkommen. */
-export function anfechtungsabschnitt(sonderfaelle: readonly (Anfechtungssonderfall | null | undefined)[]): string {
+export function anfechtungsabschnitt(
+	sonderfaelle: readonly (Anfechtungssonderfall | null | undefined)[],
+	/**
+	 * Welche Arten von Gemeinschaften Beschlüsse in diesem Protokoll haben
+	 * (Entscheid 0067; Fachprüfung, M3): Im Miteigentum ist der Weg nicht
+	 * geklärt, und Art. 75 gilt dort nicht über Art. 712m Abs. 2. Am gemeinsamen
+	 * Abend können beide vorkommen; dann stehen beide Absätze.
+	 */
+	arten: { stockwerkeigentum: boolean; miteigentum: boolean } = { stockwerkeigentum: true, miteigentum: false }
+): string {
+	const teile = [
+		...(arten.stockwerkeigentum ? [ANFECHTUNG_IM_PROTOKOLL] : []),
+		...(arten.miteigentum ? [MITEIGENTUM_ANFECHTUNG_IM_PROTOKOLL] : [])
+	];
 	return (
-		ANFECHTUNG_IM_PROTOKOLL +
+		(teile.join('\n\n') || ANFECHTUNG_IM_PROTOKOLL) +
 		(sonderfaelle.includes('abberufung')
 			? '\n\nAnders bei einer abgelehnten Abberufung der Verwaltung: Wer sie wegen wichtiger Gründe ' +
 				'beim Gericht verlangt, klagt innert eines Monats (ZGB Art. 712r Abs. 2). Das kann nur, wer nicht ' +
@@ -1692,9 +1840,8 @@ export function protokollentwurf(e: Protokolleingabe): string {
 	z.push(`| Gemeinschaft | ${e.gemeinschaft} |`);
 	z.push(`| Datum, Beginn | ${datumLang(e.datum)}, ${uhrzeit(e.uhrzeit)} Uhr |`);
 	z.push(`| Ort | ${e.ort} |`);
-	if (e.stufe === 'zweite') {
-		z.push(`| Stufe | ${e.stufeNachLesart ? L16_PROTOKOLLSTUFE : 'Zweite Versammlung nach ZGB 712p Abs. 3'} |`);
-	}
+	const stufe = stufeImProtokoll(e);
+	if (stufe) z.push(`| Stufe | ${stufe} |`);
 	/*
 	 * Unmittelbar unter der Stufe, weil er nur dort eine Bedeutung hat und die
 	 * Angabe darüber erst vollständig macht: «zweite Versammlung» allein liest
@@ -1829,7 +1976,12 @@ export function protokollentwurf(e: Protokolleingabe): string {
 	if (mitBeschluss.length > 0) {
 		z.push('## Anfechtung');
 		z.push('');
-		z.push(anfechtungsabschnitt(mitBeschluss.map((t) => t.anfechtungssonderfall)));
+		z.push(
+			anfechtungsabschnitt(
+				mitBeschluss.map((t) => t.anfechtungssonderfall),
+				{ stockwerkeigentum: !e.miteigentum, miteigentum: !!e.miteigentum }
+			)
+		);
 		z.push('');
 	}
 
@@ -2008,32 +2160,10 @@ export function protokollentwurf(e: Protokolleingabe): string {
 		if (t.rueckzug && konsultativVorRueckzug.length > 0) {
 			z.push(rueckzugssatz(t.rueckzug, true));
 			z.push('');
-			// Ohne Ordnungszahl, wo es nur diesen einen Durchgang gab: «Im 1.
-			// Durchgang» liess nach dem zweiten suchen (Laienprüfung 14.10.2026, D3).
-			const einziger = konsultativVorRueckzug.length === 1 && !t.frueherenDurchgaenge;
-			/*
-			 * Davor überholte verbindliche Durchgänge, etwa abgebrochen oder mit
-			 * offenem Stichentscheid neu angesetzt (Codeprüfung 14.10.2026, Befund
-			 * 3): Sie stehen mit ihrem Satz da, und «Verbindlich abgestimmt wurde
-			 * nicht» wäre dann falsch.
-			 */
-			const verbindlichDavor = t.neuabstimmungen ?? [];
-			// Nach der Nummer, gleich welcher Art: Ein konsultativer kann auch vor
-			// einem abgebrochenen verbindlichen liegen (Codeprüfung Runde 2, N2).
-			const saetze = [
-				...verbindlichDavor.map((f) => ({ nummer: f.nummer, satz: neuabstimmungssatz(f, null) })),
-				...konsultativVorRueckzug.map((k) => ({
-					nummer: k.nummer,
-					satz: konsultativFruehererSatz(k, !einziger)
-				}))
-			].sort((a, b) => a.nummer - b.nummer);
-			for (const x of saetze) z.push(x.satz);
+			const nachKonsultativ = rueckzugNachKonsultativ(t);
+			for (const x of nachKonsultativ.saetze) z.push(x);
 			z.push('');
-			z.push(
-				verbindlichDavor.length > 0 || (t.nachWeggang ?? []).length > 0
-					? 'Ein Beschluss ist nicht gefasst worden.'
-					: 'Verbindlich abgestimmt wurde nicht; ein Beschluss ist nicht gefasst worden.'
-			);
+			z.push(nachKonsultativ.schluss);
 			z.push('');
 			pendenzenAnhaengen();
 			continue;
@@ -2100,12 +2230,17 @@ export function protokollentwurf(e: Protokolleingabe): string {
 			 * lässt `herleitung` die Herleitung absichtlich weg, und der Satz läse
 			 * sich wie die Herleitung, die eben entfernt wurde.
 			 */
-			z.push(
+			const mehrheitszeile =
 				`Erforderliche Mehrheit: ${t.erfordernis}` +
-					(herkunft ? ` (${herkunft})` : '') +
-					(t.regelfassung && !t.mehrheitGesetzt && regelfassungSatz(t.regelfassung)
-						? `. ${regelfassungSatz(t.regelfassung)}`
-						: '')
+				(herkunft ? ` (${herkunft})` : '') +
+				(t.regelfassung && !t.mehrheitGesetzt && regelfassungSatz(t.regelfassung)
+					? `. ${regelfassungSatz(t.regelfassung)}`
+					: '');
+			// Bei Miteigentum, wo die Herleitung eine Norm nur des Stockwerkeigentums nennt (Entscheid 0067).
+			z.push(
+				e.miteigentum && /ZGB Art\. 712[a-t]/.test(t.rechtsgrundlage ?? '')
+					? `${mehrheitszeile.replace(/\.?$/, '.')} ${STOCKWERKEIGENTUM_GRUNDLAGE}`
+					: mehrheitszeile
 			);
 			if (t.lesart) z.push(t.lesart);
 			z.push('');
@@ -2132,7 +2267,7 @@ export function protokollentwurf(e: Protokolleingabe): string {
 				);
 				// Nicht doppelt, wo schon die Beschlussfähigkeit selbst fehlte.
 				if (t.neuAnZweiterWahl === 'erste' && fehlte && fehlte.angenommen && !t.beschlussfaehigkeitFehlte) {
-					z.push(neuAnZweiterAnfechtungssatz(fehlte.vonHand));
+					z.push(neuAnZweiterAnfechtungssatz(fehlte.vonHand, null, !!e.miteigentum));
 				}
 			}
 			/*
@@ -2149,7 +2284,7 @@ export function protokollentwurf(e: Protokolleingabe): string {
 			const l16 =
 				t.neuAnZweiterVersammlung || t.beschlussfaehigkeitFehlte
 					? null
-					: l16Beschlusssatz(t.nachLesartErsteFehlte, t.nachLesartAngenommen === true);
+					: l16Beschlusssatz(t.nachLesartErsteFehlte, t.nachLesartAngenommen === true, t.neuAnZweiterRegel ?? null);
 			if (l16) z.push(l16);
 			/*
 			 * **L7, die Vorgabe am Beschluss** (Migration 183): Hing die
@@ -2160,7 +2295,7 @@ export function protokollentwurf(e: Protokolleingabe): string {
 			 * ein Vorbehalt zu ihm.
 			 */
 			if (t.ohneAusstandFehlte && !t.beschlussfaehigkeitFehlte) {
-				z.push(ausstandFehlteSatz(t.ohneAusstandFehlte));
+				z.push(ausstandFehlteSatz(t.ohneAusstandFehlte, null, !!e.miteigentum));
 			}
 			/*
 			 * **L8, die Wahl trotz Häkchen am Beschluss** (Entscheid 8,
@@ -2221,14 +2356,14 @@ export function protokollentwurf(e: Protokolleingabe): string {
 				const koepfe = vonHandZahlen(k, zahl);
 				const quoten = t.quotenErhoben ? vonHandZahlen(q, zahl) : null;
 				if (koepfe) z.push(`- Kopfstimmen: ${koepfe}`);
-				if (quoten) z.push(`- Wertquoten${einheit}: ${quoten}`);
+				if (quoten) z.push(`- ${e.miteigentum ? 'Anteile' : 'Wertquoten'}${einheit}: ${quoten}`);
 			} else z.push(`- Kopfstimmen: ${spiegelInWorten(k, 'koepfe')}`);
 			for (const w of t.beklagtenwohnungen ?? []) z.push(`- ${beklagtenwohnungSatz(w)}`);
 			if (t.vonHand) {
 				// Die Wertquoten stehen oben oder sind nicht eingetragen; der Satz
 				// «nicht erhoben» gehört zur Handzählung und spräche hier vom Erfordernis.
 			} else if (t.quotenErhoben) {
-				z.push(`- Wertquoten${einheit}: ${spiegelInWorten(q, 'quoten')}`);
+				z.push(`- ${e.miteigentum ? 'Anteile' : 'Wertquoten'}${einheit}: ${spiegelInWorten(q, 'quoten')}`);
 			} else {
 				/*
 				 * **«Nicht erhoben» ist nicht «null».** Der Quotenspiegel steht bei
@@ -2269,6 +2404,9 @@ export function protokollentwurf(e: Protokolleingabe): string {
 			 * 24.09.2026 zu `ausstandswirkung`, Befund 6).
 			 */
 			if (t.ausstandswirkung) z.push(`- ${t.ausstandswirkung}`);
+			// Entscheid 0076: wer und mit welcher Quote, gleich unter der Wirkung.
+			const imAusstand = ausstandsquotenzeile(t.ausstandsquoten, e.quotennenner, !!e.miteigentum, true);
+			if (imAusstand) z.push(`- ${imAusstand}`);
 		/*
 		 * **Die Vermerke zur Bezugsgrösse** (Fachprüfung 08.10.2026). Sie
 		 * erklären die Zahlen, also direkt darunter, vor den Zeilen zu den
@@ -2291,222 +2429,7 @@ export function protokollentwurf(e: Protokolleingabe): string {
 			 * festgehaltenen Stand»; `tests/domain/protokoll.test.ts` hält es fest.
 			 */
 			for (const zeile of betroffenenzeilen(t, { namentlich: true })) z.push(`- ${zeile}`);
-			const mitWeggang = !!t.durchgang && t.durchgang > 1 && (t.nachWeggang ?? []).length > 0;
-			if (mitWeggang) {
-				/*
-				 * **Warum es einen zweiten Durchgang gab, im Protokoll selbst**
-				 * (Fachprüfung Block 3, Runde 3, Befund 2). Aufzubewahren und
-				 * einzusehen ist das Protokoll, nicht der Verlauf (Rz. 126b ad
-				 * Art. 712n). Gefragt wird es, wenn die Durchgänge verschiedene
-				 * Mehrheiten zeigen. Ohne Zahlen des früheren Durchgangs (Rz. 131).
-				 */
-				z.push(`- ${t.durchgang}. Durchgang.`);
-				for (const w of t.nachWeggang!) {
-					/*
-					 * Wer nur über die Leitung vertreten war, ist nicht gegangen
-					 * und kam nicht «wieder» (Codeprüfung Block 4a, N-4). Der Satz
-					 * dazu ist derselbe wie im Vermerk des Durchgangs.
-					 */
-					const leitung = new Set((w.nurDurchLeitung ?? []).map((l) => l.name));
-					const gegangen = w.namen.filter((n) => !leitung.has(n));
-					const hatte = gegangen.length === 1 ? 'hatte' : 'hatten';
-					z.push(
-						`- Der ${w.nummer}. Durchgang ergab keinen Beschluss: ` +
-							(gegangen.length > 0
-								? `${gegangen.join(', ')} ${hatte} die Versammlung ` +
-									(w.handzaehlung
-										? 'während der Abstimmung verlassen. '
-										: 'vor dem Schluss der Abstimmung verlassen, ohne vorher abzustimmen. ')
-								: '') +
-							(leitung.size > 0 ? `${nurDurchLeitungSatz(w)} ` : '') +
-							(leitung.size === 0
-								? 'Nachdem wieder alle da waren, wurde die Abstimmung neu eröffnet. '
-								: // «dafür», nicht «für diese Versammlung» (Fachprüfung
-									// 30.09.2026, Befund 1). Nicht «B war selbst da»: Nach einem
-									// berichtigten Kreuz träfe das nicht zu. Auch im Mischfall,
-									// weil «wieder alle da» die Vertretung nicht deckt
-									// (Codeprüfung 30.09.2026, N-3).
-									'Nachdem alle so da oder vertreten waren, wie es dafür zählt, wurde die ' +
-									'Abstimmung neu eröffnet. ') +
-							`Die Stimmen des ${w.nummer}. Durchgangs bleiben festgehalten und bewirken nichts.`
-					);
-				}
-			}
-			const neuabstimmungen = t.neuabstimmungen ?? [];
-			const ersetzt = t.ersetztNachRueckkommen ?? [];
-			const konsultativ = t.konsultativFrueher ?? [];
-			/*
-			 * **Jede Erklärung eine eigene Zeile, keine Kette** (Produktentscheid
-			 * 30.09.2026, «Nein heisst Nein»; Fachprüfung F-11). Bis dahin
-			 * verdrängte ein Zweig den nächsten: War der geltende Durchgang nicht
-			 * der erste, stand nur «… Durchgang; weitere Durchgänge siehe Verlauf»,
-			 * und ein Rückkommen oder ein Rückkommen ohne Beschluss fiel weg. Seit
-			 * auch eine Ablehnung ersetzt, ist das der häufige Fall.
-			 */
-			/*
-			 * Der Satz «… bleibt in Kraft» nur, wenn das stimmt (Codeprüfung
-			 * 30.09.2026, M1): nicht, wenn ein späteres Rückkommen den erhaltenen
-			 * Beschluss doch ersetzt hat, und nicht neben einem Weggang, der
-			 * denselben Durchgang schon erklärt. Dann bleibt der Durchgang
-			 * unerklärt, und die Zeile «Weitere frühere Durchgänge …» steht.
-			 */
-			const ohneBeschlussNachRueckkommen =
-				t.rueckkommenErfolglos &&
-				!t.neuabstimmungNachRueckkommen &&
-				ersetzt.length === 0 &&
-				!mitWeggang;
-			/*
-			 * Der zweite Durchgang nach Eintritt der Beschlussfähigkeit erklärt
-			 * den früheren bereits selbst (Migration 139); die generischen Zeilen
-			 * zu früheren Durchgängen bleiben weg.
-			 */
-			const nachQuorum = !!t.nachQuorum;
-			const erklaert =
-				(mitWeggang ? t.nachWeggang!.length : 0) +
-				konsultativ.length +
-				neuabstimmungen.length +
-				ersetzt.length +
-				(ohneBeschlussNachRueckkommen ? 1 : 0) +
-				(nachQuorum ? 1 : 0);
-			const mitErklaerung =
-				konsultativ.length > 0 ||
-				neuabstimmungen.length > 0 ||
-				ersetzt.length > 0 ||
-				ohneBeschlussNachRueckkommen ||
-				nachQuorum;
-			// Den massgebenden nennen die Sätze nur, wenn eine Neuabstimmung vor ihm
-			// liegt; sonst hier, wie vorher in der Zeile «… Durchgang; weitere
-			// Durchgänge siehe Verlauf» (Codeprüfung 30.09.2026, M2). Neben dem
-			// Weggang steht die Zeile schon oben.
-			if (
-				!mitWeggang &&
-				mitErklaerung &&
-				!nachQuorum &&
-				!!t.durchgang &&
-				t.durchgang > 1 &&
-				!neuabstimmungen.some((n) => n.nummer < t.durchgang!)
-			) {
-				z.push(`- ${t.durchgang}. Durchgang.`);
-			}
-			for (const k of konsultativ) z.push(konsultativFruehererSatz(k));
-			// Den massgebenden nur, wenn der überholte vor ihm liegt: Liegt er danach,
-			// führte die Anordnung zu einem späteren Durchgang, und der massgebende
-			// gilt aus einem anderen Grund (etwa ein Rückkommen ohne Beschluss).
-			for (const n of neuabstimmungen) {
-				const davor = !!t.durchgang && n.nummer < t.durchgang;
-				z.push(neuabstimmungssatz(n, davor ? t.durchgang : null, !!t.durchgang && !davor));
-			}
-			// Begründung des Wortlauts bei `ersetztNachRueckkommenSatz`, die auch das
-			// Protokoll des Abends nimmt.
-			for (const r of ersetzt) z.push(ersetztNachRueckkommenSatz(r));
-			if (ohneBeschlussNachRueckkommen) {
-				z.push(
-					// «Kein Beschluss», nicht «das Mehr nicht erreicht»: Auch eine
-					// Universalversammlung, die nicht hielt, endet hier (Migration 128),
-					// und dort kann eine Ja-Mehrheit stehen. Eine Ablehnung endet hier
-					// seit dem 30.09.2026 nicht mehr («Nein heisst Nein»).
-					'- Auf dieses Traktandum wurde zurückgekommen und erneut abgestimmt; ' +
-						(t.rueckkommenStichentscheidOffen
-							? // Nichts entschieden, nur nicht festgestellt (Reste, Punkt 3), mit
-								// Grund und nächstem Schritt (Laienprüfung Reste, L11, L15, L20).
-								'es stand unentschieden. Nach dem Reglement entscheiden dann die Wertquoten; die ' +
-								'liessen sich nicht ausrechnen, weil die Stimmen nur als Summen gezählt wurden und ' +
-								'nicht festgehalten ist, wer wie gestimmt hat. Eine weitere Abstimmung mit einzeln ' +
-								'erfassten Stimmen fand nicht statt. Der oben festgehaltene Beschluss bleibt in ' +
-								'Kraft. Soll neu entschieden werden, muss die Sache an einer nächsten Versammlung ' +
-								'traktandiert werden, auch an einer eigens einberufenen; Anträge dazu gehen möglichst ' +
-								'bald an die Stelle, die die Versammlung einberuft.'
-							: 'ein Beschluss kam dabei nicht zustande. Der oben festgehaltene Beschluss bleibt in Kraft.')
-				);
-			}
-			if (t.rueckkommenOhneDurchgang) z.push(rueckkommenOhneDurchgangSatz(t.rueckkommenOhneDurchgang));
-			if (t.rueckkommenNichtGenutzt) {
-				z.push(rueckkommenNichtGenutztSatz(t.rueckkommenNichtGenutzt));
-			}
-			/*
-			 * **Nach einem Rückkommen über einen Folgeantrag** (Produktentscheid
-			 * 30.09.2026; Soll 6): am Folgeantrag, woran er ersetzt; am
-			 * Rückkommensantrag, worüber erneut abgestimmt wurde; am Grundantrag,
-			 * dessen Beschluss ohne neuen blieb. Derselbe Satz wie in Auswertung,
-			 * Stimmnachweis, Leitung und Wand.
-			 */
-			if (t.ersetzung) z.push(`- ${ersetzungInKuerze(t.ersetzung)}`);
-			if (t.neuabstimmungNachRueckkommen) {
-				/*
-				 * **Der frühere Beschluss gilt weiter** (Migration 131). Eigener
-				 * Zweig neben dem Weggang, nicht in der Kette darunter: Beides kann
-				 * am selben Geschäft stehen (Codeprüfung zu Punkt 9, Befund 3), und
-				 * die übrigen Zeilen zu früheren Durchgängen träfen hier nicht zu,
-				 * weil der überholte nach dem geltenden liegt.
-				 *
-				 * Mit dem Ergebnis des überholten (Fachprüfung 29.09.2026, Rz. 129
-				 * ad Art. 712n), mit dem Satz, dass es zur Neuabstimmung nicht mehr
-				 * kam, und mit der Nummer des geltenden: Wer im Saal den Überblick
-				 * verloren hat, hält sonst die Zahlen oben für die des letzten
-				 * Durchgangs (Laienprüfung 29.09.2026).
-				 *
-				 * **Ohne «gilt deshalb nicht»** (H6, Fachprüfung 08.10.2026, Frage
-				 * 65). Der Satz schrieb der Anordnung der Leitung die Wirkung zu. Seit
-				 * die Leitung nur noch überholt, was nicht verkündet ist, führt nur der
-				 * unentschiedene oder der abgebrochene Durchgang hierher: Er hat nie
-				 * etwas ersetzt, und
-				 * es bleibt beim früheren Beschluss, weil der neue nicht zustande kam,
-				 * nicht wegen der Anordnung. Deshalb steht der Grund, und die
-				 * Neuabstimmung ist nur noch, was geschah.
-				 */
-				const n = t.neuabstimmungNachRueckkommen;
-				const bleibt = n.geltendAbgelehnt
-					? `Es bleibt bei der Ablehnung aus dem ${n.geltenderDurchgang}. Durchgang, wie oben festgehalten.`
-					: `Es bleibt beim Beschluss aus dem ${n.geltenderDurchgang}. Durchgang, wie oben festgehalten.`;
-				// Nach einem Abbruch (H6): erneut abgestimmt wurde nicht zu Ende,
-				// und der Rückkommensantrag hält den früheren Beschluss in Kraft.
-				if (n.abgebrochen) {
-					z.push(
-						`- Auf dieses Traktandum wurde zurückgekommen; die Abstimmung im ${n.nummer}. ` +
-							'Durchgang hat die Sitzungsleitung ohne Ergebnis abgebrochen' +
-							`${n.begruendung ? ` (Begründung: ${n.begruendung.replace(/[.\s]+$/, '')})` : ''}, ` +
-							'und erneut abgestimmt wurde nicht mehr; die abgegebenen Stimmen bewirken ' +
-							`nichts, ihre Zahlen ${AUF_ANFRAGE}. ` +
-							`${bleibt}${naechsterSchritt(t)}`
-					);
-				} else {
-					z.push(
-						`- Auf dieses Traktandum wurde zurückgekommen und im ${n.nummer}. Durchgang erneut ` +
-							'abgestimmt' +
-							(n.unentschieden
-								? '; es stand unentschieden, und der Stichentscheid wurde nicht festgestellt. '
-								: `${n.ergebnis ? ` (${n.ergebnis})` : ''}. `) +
-							'Die Sitzungsleitung hat danach eine Neuabstimmung angesetzt' +
-							`${n.begruendung ? ` (Begründung: ${n.begruendung.replace(/[.\s]+$/, '')})` : ''}; ` +
-							`zu ihr kam es nicht mehr. ${bleibt}${naechsterSchritt(t)}`
-					);
-				}
-			} else if (mitWeggang || mitErklaerung) {
-				// Bleibt ein früherer Durchgang unerklärt, sagt die Zeile, wer seine
-				// Zahlen nennt (Laienprüfung 30.09.2026, L4, L5).
-				if (t.frueherenDurchgaenge > erklaert) {
-					z.push(
-						'- Weitere frühere Durchgänge sind hier nicht einzeln aufgeführt; ihre Zahlen ' +
-							`${AUF_ANFRAGE}.`
-					);
-				}
-			} else if (t.durchgang && t.durchgang > 1) {
-				// Nach einem Beschluss von Hand nur die Nummer (Produktentscheid
-				// 01.10.2026: «Nummer ohne Verweis»): Der Verweis zeigte auf den Ort,
-				// an dem der Weg steht, und Wand und Protokoll tragen keinen Hinweis
-				// darauf. Sonst «weitere»: Ein erfolgloser kann nach dem massgebenden
-				// liegen.
-				z.push(
-					t.vonHand
-						? `- ${t.durchgang}. Durchgang.`
-						: `- ${t.durchgang}. Durchgang; weitere Durchgänge siehe Verlauf`
-				);
-			} else if (t.frueherenDurchgaenge > 0) {
-				z.push(
-					`- ${t.frueherenDurchgaenge} frühere${t.frueherenDurchgaenge === 1 ? 'r' : ''} ` +
-						'Durchgang wurde überholt; siehe Verlauf'
-				);
-			}
+			for (const s of fruehereDurchgaengeZeilen(t)) z.push(s);
 			if (t.stichentscheid) {
 				/*
 				 * **Der Wert in Worten, nicht als Rohwert.** Bis zum 04.10.2026
@@ -2519,6 +2442,7 @@ export function protokollentwurf(e: Protokolleingabe): string {
 				 */
 				z.push(stichentscheidZeile(t.stichentscheid));
 			}
+			if (t.keinStichentscheid) z.push(keinStichentscheidZeile(t.keinStichentscheid));
 			/*
 			 * **Die Vermerke zum Ausgang** (Fachprüfung 08.10.2026). Sie
 			 * begründen oder relativieren das Ergebnis, also nach den Zahlen:
@@ -2992,6 +2916,376 @@ const NEU_TRAKTANDIEREN =
 	'werden, auch an einer eigens einberufenen; Anträge dazu gehen möglichst bald an die ' +
 	'Stelle, die die Versammlung einberuft.';
 
+/** Was `fruehereDurchgaengeZeilen` von einer Zeile liest. */
+export type FruehereDurchgaengeLage = Pick<
+	Protokollzeile,
+	| 'durchgang'
+	| 'frueherenDurchgaenge'
+	| 'nachWeggang'
+	| 'konsultativFrueher'
+	| 'neuabstimmungen'
+	| 'neuabstimmungNachRueckkommen'
+	| 'ersetztNachRueckkommen'
+	| 'rueckkommenErfolglos'
+	| 'rueckkommenStichentscheidOffen'
+	| 'rueckkommenOhneDurchgang'
+	| 'rueckkommenNichtGenutzt'
+	| 'nachQuorum'
+	| 'ersetzung'
+	| 'vonHand'
+	| 'ausnahmeVermerk'
+>;
+
+/**
+ * Die Zeilen zu früheren Durchgängen unter einem Ergebnis: Weggang,
+ * konsultative Abstimmung, Neuabstimmung, Ersetzung nach Rückkommen und
+ * Rückkommen ohne Beschluss, je eine eigene Zeile (Produktentscheid
+ * 30.09.2026, «Nein heisst Nein»).
+ *
+ * **Eine Stelle für Haus und Abend** (Erhebung N5, 19.11.2026). Bis dahin
+ * stand dieser Block nur im Hausprotokoll, und am gemeinsamen Abend, wo das
+ * Abenddokument das einzige Protokoll ist, fehlten Weggang, Neuabstimmung,
+ * konsultative Abstimmung davor und Rückkommen ohne Beschluss.
+ *
+ * `namentlich: false` für das Abenddokument: Es geht an alle beteiligten
+ * Gemeinschaften und trägt keine Eigentümernamen (10.09.2026); die Zeile zum
+ * Weggang zählt dann nur. `ohneNachgang`: Rückkommen ohne Durchgang, nicht
+ * genutztes Rückkommen und Ersetzung stehen im Abenddokument schon direkt
+ * unter dem Ergebnis (Bestand) und hier nicht noch einmal.
+ */
+export function fruehereDurchgaengeZeilen(
+	t: FruehereDurchgaengeLage,
+	o: { namentlich?: boolean; ohneNachgang?: boolean } = {}
+): string[] {
+	const aus: string[] = [];
+	const mitWeggang = !!t.durchgang && t.durchgang > 1 && (t.nachWeggang ?? []).length > 0;
+	if (mitWeggang) {
+		/*
+		 * **Warum es einen zweiten Durchgang gab, im Protokoll selbst**
+		 * (Fachprüfung Block 3, Runde 3, Befund 2). Aufzubewahren und
+		 * einzusehen ist das Protokoll, nicht der Verlauf (Rz. 126b ad
+		 * Art. 712n). Gefragt wird es, wenn die Durchgänge verschiedene
+		 * Mehrheiten zeigen. Ohne Zahlen des früheren Durchgangs (Rz. 131).
+		 */
+		aus.push(`- ${t.durchgang}. Durchgang.`);
+		for (const w of t.nachWeggang!) aus.push(weggangszeile(w, o.namentlich !== false));
+	}
+	const neuabstimmungen = t.neuabstimmungen ?? [];
+	const ersetzt = t.ersetztNachRueckkommen ?? [];
+	const konsultativ = t.konsultativFrueher ?? [];
+	/*
+	 * **Jede Erklärung eine eigene Zeile, keine Kette** (Produktentscheid
+	 * 30.09.2026, «Nein heisst Nein»; Fachprüfung F-11). Bis dahin
+	 * verdrängte ein Zweig den nächsten: War der geltende Durchgang nicht
+	 * der erste, stand nur «… Durchgang; weitere Durchgänge siehe Verlauf»,
+	 * und ein Rückkommen oder ein Rückkommen ohne Beschluss fiel weg. Seit
+	 * auch eine Ablehnung ersetzt, ist das der häufige Fall.
+	 */
+	/*
+	 * Der Satz «… bleibt in Kraft» nur, wenn das stimmt (Codeprüfung
+	 * 30.09.2026, M1): nicht, wenn ein späteres Rückkommen den erhaltenen
+	 * Beschluss doch ersetzt hat, und nicht neben einem Weggang, der
+	 * denselben Durchgang schon erklärt. Dann bleibt der Durchgang
+	 * unerklärt, und die Zeile «Weitere frühere Durchgänge …» steht.
+	 */
+	const ohneBeschlussNachRueckkommen =
+		t.rueckkommenErfolglos &&
+		!t.neuabstimmungNachRueckkommen &&
+		ersetzt.length === 0 &&
+		!mitWeggang;
+	/*
+	 * Der zweite Durchgang nach Eintritt der Beschlussfähigkeit erklärt
+	 * den früheren bereits selbst (Migration 139); die generischen Zeilen
+	 * zu früheren Durchgängen bleiben weg.
+	 */
+	const nachQuorum = !!t.nachQuorum;
+	const erklaert =
+		(mitWeggang ? t.nachWeggang!.length : 0) +
+		konsultativ.length +
+		neuabstimmungen.length +
+		ersetzt.length +
+		(ohneBeschlussNachRueckkommen ? 1 : 0) +
+		(nachQuorum ? 1 : 0);
+	const mitErklaerung =
+		konsultativ.length > 0 ||
+		neuabstimmungen.length > 0 ||
+		ersetzt.length > 0 ||
+		ohneBeschlussNachRueckkommen ||
+		nachQuorum;
+	// Den massgebenden nennen die Sätze nur, wenn eine Neuabstimmung vor ihm
+	// liegt; sonst hier, wie vorher in der Zeile «… Durchgang; weitere
+	// Durchgänge siehe Verlauf» (Codeprüfung 30.09.2026, M2). Neben dem
+	// Weggang steht die Zeile schon oben.
+	if (
+		!mitWeggang &&
+		mitErklaerung &&
+		!nachQuorum &&
+		!!t.durchgang &&
+		t.durchgang > 1 &&
+		!neuabstimmungen.some((n) => n.nummer < t.durchgang!)
+	) {
+		aus.push(`- ${t.durchgang}. Durchgang.`);
+	}
+	for (const k of konsultativ) aus.push(konsultativFruehererSatz(k));
+	// Den massgebenden nur, wenn der überholte vor ihm liegt: Liegt er danach,
+	// führte die Anordnung zu einem späteren Durchgang, und der massgebende
+	// gilt aus einem anderen Grund (etwa ein Rückkommen ohne Beschluss).
+	for (const n of neuabstimmungen) {
+		const davor = !!t.durchgang && n.nummer < t.durchgang;
+		aus.push(neuabstimmungssatz(n, davor ? t.durchgang : null, !!t.durchgang && !davor));
+	}
+	// Begründung des Wortlauts bei `ersetztNachRueckkommenSatz`, die auch das
+	// Protokoll des Abends nimmt.
+	for (const r of ersetzt) aus.push(ersetztNachRueckkommenSatz(r));
+	if (ohneBeschlussNachRueckkommen) {
+		aus.push(
+			// «Kein Beschluss», nicht «das Mehr nicht erreicht»: Auch eine
+			// Universalversammlung, die nicht hielt, endet hier (Migration 128),
+			// und dort kann eine Ja-Mehrheit stehen. Eine Ablehnung endet hier
+			// seit dem 30.09.2026 nicht mehr («Nein heisst Nein»).
+			'- Auf dieses Traktandum wurde zurückgekommen und erneut abgestimmt; ' +
+				(t.rueckkommenStichentscheidOffen
+					? // Nichts entschieden, nur nicht festgestellt (Reste, Punkt 3), mit
+						// Grund und nächstem Schritt (Laienprüfung Reste, L11, L15, L20).
+						'es stand unentschieden. Nach dem Reglement entscheiden dann die Wertquoten; die ' +
+						'liessen sich nicht ausrechnen, weil die Stimmen nur als Summen gezählt wurden und ' +
+						'nicht festgehalten ist, wer wie gestimmt hat. Eine weitere Abstimmung mit einzeln ' +
+						'erfassten Stimmen fand nicht statt. Der oben festgehaltene Beschluss bleibt in ' +
+						'Kraft. Soll neu entschieden werden, muss die Sache an einer nächsten Versammlung ' +
+						'traktandiert werden, auch an einer eigens einberufenen; Anträge dazu gehen möglichst ' +
+						'bald an die Stelle, die die Versammlung einberuft.'
+					: 'ein Beschluss kam dabei nicht zustande. Der oben festgehaltene Beschluss bleibt in Kraft.')
+		);
+	}
+	if (!o.ohneNachgang && t.rueckkommenOhneDurchgang) aus.push(rueckkommenOhneDurchgangSatz(t.rueckkommenOhneDurchgang));
+	if (!o.ohneNachgang && t.rueckkommenNichtGenutzt) {
+		aus.push(rueckkommenNichtGenutztSatz(t.rueckkommenNichtGenutzt));
+	}
+	/*
+	 * **Nach einem Rückkommen über einen Folgeantrag** (Produktentscheid
+	 * 30.09.2026; Soll 6): am Folgeantrag, woran er ersetzt; am
+	 * Rückkommensantrag, worüber erneut abgestimmt wurde; am Grundantrag,
+	 * dessen Beschluss ohne neuen blieb. Derselbe Satz wie in Auswertung,
+	 * Stimmnachweis, Leitung und Wand.
+	 */
+	if (!o.ohneNachgang && t.ersetzung) aus.push(`- ${ersetzungInKuerze(t.ersetzung)}`);
+	if (t.neuabstimmungNachRueckkommen) {
+		/*
+		 * **Der frühere Beschluss gilt weiter** (Migration 131). Eigener
+		 * Zweig neben dem Weggang, nicht in der Kette darunter: Beides kann
+		 * am selben Geschäft stehen (Codeprüfung zu Punkt 9, Befund 3), und
+		 * die übrigen Zeilen zu früheren Durchgängen träfen hier nicht zu,
+		 * weil der überholte nach dem geltenden liegt.
+		 *
+		 * Mit dem Ergebnis des überholten (Fachprüfung 29.09.2026, Rz. 129
+		 * ad Art. 712n), mit dem Satz, dass es zur Neuabstimmung nicht mehr
+		 * kam, und mit der Nummer des geltenden: Wer im Saal den Überblick
+		 * verloren hat, hält sonst die Zahlen oben für die des letzten
+		 * Durchgangs (Laienprüfung 29.09.2026).
+		 *
+		 * **Ohne «gilt deshalb nicht»** (H6, Fachprüfung 08.10.2026, Frage
+		 * 65). Der Satz schrieb der Anordnung der Leitung die Wirkung zu. Seit
+		 * die Leitung nur noch überholt, was nicht verkündet ist, führt nur der
+		 * unentschiedene oder der abgebrochene Durchgang hierher: Er hat nie
+		 * etwas ersetzt, und
+		 * es bleibt beim früheren Beschluss, weil der neue nicht zustande kam,
+		 * nicht wegen der Anordnung. Deshalb steht der Grund, und die
+		 * Neuabstimmung ist nur noch, was geschah.
+		 */
+		const n = t.neuabstimmungNachRueckkommen;
+		const bleibt = n.geltendAbgelehnt
+			? `Es bleibt bei der Ablehnung aus dem ${n.geltenderDurchgang}. Durchgang, wie oben festgehalten.`
+			: `Es bleibt beim Beschluss aus dem ${n.geltenderDurchgang}. Durchgang, wie oben festgehalten.`;
+		// Nach einem Abbruch (H6): erneut abgestimmt wurde nicht zu Ende,
+		// und der Rückkommensantrag hält den früheren Beschluss in Kraft.
+		if (n.abgebrochen) {
+			aus.push(
+				`- Auf dieses Traktandum wurde zurückgekommen; die Abstimmung im ${n.nummer}. ` +
+					'Durchgang hat die Sitzungsleitung ohne Ergebnis abgebrochen' +
+					`${n.begruendung ? ` (Begründung: ${n.begruendung.replace(/[.\s]+$/, '')})` : ''}, ` +
+					'und erneut abgestimmt wurde nicht mehr; die abgegebenen Stimmen bewirken ' +
+					`nichts, ihre Zahlen ${AUF_ANFRAGE}. ` +
+					`${bleibt}${naechsterSchritt(t)}`
+			);
+		} else {
+			aus.push(
+				`- Auf dieses Traktandum wurde zurückgekommen und im ${n.nummer}. Durchgang erneut ` +
+					'abgestimmt' +
+					(n.unentschieden
+						? '; es stand unentschieden, und der Stichentscheid wurde nicht festgestellt. '
+						: `${n.ergebnis ? ` (${n.ergebnis})` : ''}. `) +
+					'Die Sitzungsleitung hat danach eine Neuabstimmung angesetzt' +
+					`${n.begruendung ? ` (Begründung: ${n.begruendung.replace(/[.\s]+$/, '')})` : ''}; ` +
+					`zu ihr kam es nicht mehr. ${bleibt}${naechsterSchritt(t)}`
+			);
+		}
+	} else if (mitWeggang || mitErklaerung) {
+		// Bleibt ein früherer Durchgang unerklärt, sagt die Zeile, wer seine
+		// Zahlen nennt (Laienprüfung 30.09.2026, L4, L5).
+		if (t.frueherenDurchgaenge > erklaert) {
+			aus.push(
+				'- Weitere frühere Durchgänge sind hier nicht einzeln aufgeführt; ihre Zahlen ' +
+					`${AUF_ANFRAGE}.`
+			);
+		}
+	} else if (t.durchgang && t.durchgang > 1) {
+		// Nach einem Beschluss von Hand nur die Nummer (Produktentscheid
+		// 01.10.2026: «Nummer ohne Verweis»): Der Verweis zeigte auf den Ort,
+		// an dem der Weg steht, und Wand und Protokoll tragen keinen Hinweis
+		// darauf. Sonst «weitere»: Ein erfolgloser kann nach dem massgebenden
+		// liegen.
+		// Am Abend ohne Verweis: Der Verlauf liegt beim Haus, und wer das Protokoll des
+		// Abends liest, erreicht ihn nicht (Codeprüfung K3A, Befund 1).
+		aus.push(
+			t.vonHand || o.namentlich === false
+				? `- ${t.durchgang}. Durchgang.`
+				: `- ${t.durchgang}. Durchgang; weitere Durchgänge siehe Verlauf`
+		);
+	} else if (t.frueherenDurchgaenge > 0) {
+		aus.push(
+			`- ${t.frueherenDurchgaenge} frühere${t.frueherenDurchgaenge === 1 ? 'r' : ''} ` +
+				(o.namentlich === false ? 'Durchgang wurde überholt.' : 'Durchgang wurde überholt; siehe Verlauf')
+		);
+	}
+	return aus;
+}
+
+/**
+ * Die Zeile zu einem Durchgang ohne Beschluss nach einem Weggang (Migration
+ * 128). Mit Namen im Hausprotokoll; ohne Namen im Abenddokument, dort mit
+ * der Zahl der Parteien (Erhebung N5).
+ */
+function weggangszeile(w: NonNullable<Protokollzeile['nachWeggang']>[number], namentlich: boolean): string {
+	/*
+	 * Wer nur über die Leitung vertreten war, ist nicht gegangen
+	 * und kam nicht «wieder» (Codeprüfung Block 4a, N-4). Der Satz
+	 * dazu ist derselbe wie im Vermerk des Durchgangs.
+	 */
+	const leitung = new Set((w.nurDurchLeitung ?? []).map((l) => l.name));
+	const gegangen = w.namen.filter((n) => !leitung.has(n));
+	const hatte = gegangen.length === 1 ? 'hatte' : 'hatten';
+	const wer = namentlich
+		? gegangen.join(', ')
+		: gegangen.length === 1
+			? 'Eine Partei'
+			: `${gegangen.length} Parteien`;
+	const nurDurchLeitung = namentlich ? nurDurchLeitungSatz(w) : nurDurchLeitungOhneNamen(w.nurDurchLeitung ?? []);
+	return (
+		`- Der ${w.nummer}. Durchgang ergab keinen Beschluss: ` +
+		(gegangen.length > 0
+			? `${wer} ${hatte} die Versammlung ` +
+				(w.handzaehlung
+					? 'während der Abstimmung verlassen. '
+					: 'vor dem Schluss der Abstimmung verlassen, ohne vorher abzustimmen. ')
+			: '') +
+		(leitung.size > 0 ? `${nurDurchLeitung} ` : '') +
+		(leitung.size === 0
+			? 'Nachdem wieder alle da waren, wurde die Abstimmung neu eröffnet. '
+			: // «dafür», nicht «für diese Versammlung» (Fachprüfung
+				// 30.09.2026, Befund 1). Nicht «B war selbst da»: Nach einem
+				// berichtigten Kreuz träfe das nicht zu. Auch im Mischfall,
+				// weil «wieder alle da» die Vertretung nicht deckt
+				// (Codeprüfung 30.09.2026, N-3).
+				'Nachdem alle so da oder vertreten waren, wie es dafür zählt, wurde die ' +
+				'Abstimmung neu eröffnet. ') +
+		`Die Stimmen des ${w.nummer}. Durchgangs bleiben festgehalten und bewirken nichts.`
+	);
+}
+
+/**
+ * `nurDurchLeitungSatz` ohne Namen, für das Abenddokument (Erhebung N5): die
+ * Zahl der Parteien statt der Namen, ohne Vertreter und Uhrzeit.
+ */
+function nurDurchLeitungOhneNamen(l: readonly { name: string }[]): string {
+	const vertreten =
+		l.length === 1
+			? 'Eine Partei war bei der Abstimmung nur durch eine Person vertreten, die für die Sitzungsleitung ' +
+				'oder die Verwaltung handelt.'
+			: `${l.length} Parteien waren bei der Abstimmung nur durch Personen vertreten, die für die ` +
+				'Sitzungsleitung oder die Verwaltung handeln.';
+	return (
+		`${vertreten} Vollmachten an solche Personen zählten nicht dafür, dass über dieses nicht ` +
+		'angekündigte Geschäft beschlossen werden konnte.'
+	);
+}
+
+/**
+ * Nach einer konsultativen Abstimmung zurückgezogen (Produktentscheid
+ * 14.10.2026, H7 Teil D): die Sätze zu den Durchgängen und der Schluss, für
+ * Haus und Abend aus einer Stelle (Erhebung N2, 19.11.2026). Am Abend nannte
+ * das Dokument bis dahin den konsultativen Satz und nicht den Rückzug.
+ */
+export function rueckzugNachKonsultativ(
+	t: Pick<Protokollzeile, 'konsultativFrueher' | 'neuabstimmungen' | 'nachWeggang' | 'frueherenDurchgaenge'>
+): { saetze: string[]; schluss: string } {
+	const konsultativVorRueckzug = t.konsultativFrueher ?? [];
+	// Ohne Ordnungszahl, wo es nur diesen einen Durchgang gab: «Im 1.
+	// Durchgang» liess nach dem zweiten suchen (Laienprüfung 14.10.2026, D3).
+	const einziger = konsultativVorRueckzug.length === 1 && !t.frueherenDurchgaenge;
+	/*
+	 * Davor überholte verbindliche Durchgänge, etwa abgebrochen oder mit
+	 * offenem Stichentscheid neu angesetzt (Codeprüfung 14.10.2026, Befund
+	 * 3): Sie stehen mit ihrem Satz da, und «Verbindlich abgestimmt wurde
+	 * nicht» wäre dann falsch.
+	 */
+	const verbindlichDavor = t.neuabstimmungen ?? [];
+	// Nach der Nummer, gleich welcher Art: Ein konsultativer kann auch vor
+	// einem abgebrochenen verbindlichen liegen (Codeprüfung Runde 2, N2).
+	const saetze = [
+		...verbindlichDavor.map((f) => ({ nummer: f.nummer, satz: neuabstimmungssatz(f, null) })),
+		...konsultativVorRueckzug.map((k) => ({
+			nummer: k.nummer,
+			satz: konsultativFruehererSatz(k, !einziger)
+		}))
+	].sort((a, b) => a.nummer - b.nummer);
+	return {
+		saetze: saetze.map((x) => x.satz),
+		schluss:
+			verbindlichDavor.length > 0 || (t.nachWeggang ?? []).length > 0
+				? 'Ein Beschluss ist nicht gefasst worden.'
+				: 'Verbindlich abgestimmt wurde nicht; ein Beschluss ist nicht gefasst worden.'
+	};
+}
+
+/**
+ * Die Stufe einer zweiten Versammlung in Worten, für den Kopf des
+ * Hausprotokolls und die Teilnahme im Protokoll des Abends (Erhebung N20,
+ * 19.11.2026); `null` an einer ersten. Im Miteigentum ohne Art. 712p
+ * (Codeprüfung zu N6, C-7); L16 ist eine Lesart von Art. 712p Abs. 3 und gilt
+ * dort nicht.
+ *
+ * **Mit der Regel des Reglements für die zweite** (K5 G1 N4): Rechnet Votum
+ * nach ihr, nennt der Kopf sie statt des Drittels, wie `neuAnZweiterProtokoll`
+ * (Fachprüfung K5 G3, Teil D).
+ */
+export function stufeImProtokoll(e: {
+	stufe?: string | null;
+	miteigentum?: boolean | null;
+	stufeNachLesart?: boolean | null;
+	regelZweite?: Beschlussfaehigkeitsregel | null;
+}): string | null {
+	if (e.stufe !== 'zweite') return null;
+	if (e.miteigentum) return 'Zweite Versammlung';
+	return e.stufeNachLesart ? l16Protokollstufe(e.regelZweite) : 'Zweite Versammlung nach ZGB 712p Abs. 3';
+}
+
+/**
+ * Der Kopf einer zweiten nur nach L16, mit der Regel des Reglements, wo eine
+ * hinterlegt ist (K5 G1 N4): sonst bliebe das Drittel stehen, obwohl Votum
+ * nach der Regel rechnet. Ohne Regel der geprüfte Wortlaut
+ * `L16_PROTOKOLLSTUFE` (Entscheid 0062; Fachprüfung K5 G3, D1).
+ */
+export function l16Protokollstufe(regelZweite?: Beschlussfaehigkeitsregel | null): string {
+	const regel = regelDerZweitenInWorten(regelZweite);
+	if (!regel) return L16_PROTOKOLLSTUFE;
+	return (
+		'Zweite Versammlung nach ZGB 712p Abs. 3. Die vertagte Versammlung war schon beschlussfähig; ob ' +
+		'danach trotzdem die Beschlussfähigkeit der zweiten Versammlung genügt, ist nicht geklärt. Was die ' +
+		`zweite braucht, sagt das Reglement: ${regel}. Bei jedem angenommenen Beschluss steht, ob die ` +
+		'Beschlussfähigkeit einer ersten Versammlung erreicht war.'
+	);
+}
+
 /**
  * `NEU_TRAKTANDIEREN` mit führendem Leerzeichen, ausser der Vermerk zur
  * Universalversammlung über dem Ergebnis nennt das Traktandieren schon
@@ -3025,11 +3319,16 @@ function naechsterSchritt(t: { ausnahmeVermerk?: string | null }): string {
  * dieses Protokolls»: Für Anwesende und Vertretene läuft die Frist ab der
  * Versammlung.
  *
- * **Die mögliche Ungültigkeit von Anfang an steht bewusst nicht da**
- * (Fachprüfung): Wer das liest, ficht nicht an, und die Anfechtung innert
- * Frist ist der Weg, der in jedem Fall sicher ist (Rz. 213 ad Art. 712m). Die
- * Warnung an die Sitzungsleitung (`VON_HAND_NICHTIGKEITSRISIKO`) nennt sie,
- * weil sie dort vom Festhalten abhalten soll.
+ * **Die mögliche Ungültigkeit von Anfang an steht mit dem Vorbehalt und der
+ * Handlung** (Fachprüfung K5 G3, Runde 1, F-1; Laienprüfung L2-1): Die
+ * Rechtsfolge ist in der Lehre umstritten, bei einer willentlichen schweren
+ * Verletzung nimmt der Kommentar Nichtigkeit an (Rz. 31 bis 33 ad Art. 712p).
+ * Wer auf die Nichtigkeit hofft, hält trotzdem die Frist ein (Rz. 213 ad
+ * Art. 712m; Handschin/Wyttenbach S. 80). Der Satz nennt beides: die Geltung
+ * bis zur Aufhebung, den Vorbehalt der Nichtigkeit und den Rat, sich darauf
+ * nicht zu verlassen. Die Warnung an die Sitzungsleitung
+ * (`VON_HAND_NICHTIGKEITSRISIKO`) nennt nur den Vorbehalt, weil sie dort vom
+ * Festhalten abhalten soll.
  *
  * **Jede Norm an dem Satz, den sie trägt:** die Grundlage der
  * Beschlussfähigkeit am ersten, Art. 75 am zweiten. Ist eine Regel des
@@ -3081,7 +3380,7 @@ function naechsterSchritt(t: { ausnahmeVermerk?: string | null }): string {
  * Im Hausprotokoll bleibt der Wortlaut, wie er geprüft ist.
  */
 export interface BeschlussfaehigkeitFehlte {
-	grundlage: 'gesetz' | 'reglement';
+	grundlage: Feststellungsgrundlage;
 	fundstelle: string | null;
 	/** Der Ausgang des festgehaltenen Beschlusses. */
 	angenommen: boolean;
@@ -3204,18 +3503,44 @@ export function beschlussfaehigkeitFehlteSatz(
 	 * Gliederungsangabe; an freiem Text («Art. 18.2», «Reglement Art. 18»)
 	 * hinge «dieser Gemeinschaft» sonst ohne Bezug.
 	 */
+	// Die Ordnung einer Miteigentümergemeinschaft heisst nicht Reglement
+	// (Entscheid 0066); ohne eingetragene Regel gibt es keine Fundstelle.
+	const ordnung = f.grundlage === 'ordnung';
+	const werk = ordnung ? 'Ordnung' : 'Reglement';
 	const reglement = haus
-		? `Reglement dieser Gemeinschaft${fundstelle ? `, ${fundstelle}` : ''}`
+		? `${werk} dieser Gemeinschaft${fundstelle ? `, ${fundstelle}` : ''}`
 		: fundstelle
-			? mitQuelle(fundstelle)
-			: 'Reglement';
-	const grundlage = f.grundlage === 'reglement' ? reglement : 'ZGB Art. 712p';
+			? mitQuelle(fundstelle, ordnung ? 'ordnung' : 'reglement')
+			: werk;
+	const grundlage = nachEingetragenerRegel(f.grundlage)
+		? reglement
+		: f.grundlage === 'miteigentum'
+			? MITEIGENTUM_OHNE_ORDNUNG_KURZ
+			: 'ZGB Art. 712p';
 	// «von», nicht «der Gemeinschaft»: Viele Namen tragen die Gattung schon
 	// («STWEG …»), und sie stünde doppelt.
 	const tatsache =
 		`Die Versammlung${haus ? ` von ${haus}` : ''} war bei diesem Beschluss ` +
 		`nicht beschlussfähig (${grundlage}).`;
-	return `${tatsache} ${anfechtungOhneBeschlussfaehigkeit(f.angenommen, haus)}`;
+	// Im Miteigentum ist der Weg der Anfechtung nicht geklärt (Fachprüfung, M3).
+	// Kein Satz «gilt, bis ein Gericht ihn aufhebt» dort: ob es eine Anfechtungsklage
+	// gibt, ist offen (Rz. 201a ad Art. 712m; Fachprüfung K5 G3, Runde 1, zum Bau).
+	if (ordnung || f.grundlage === 'miteigentum') {
+		return `${tatsache} ${f.angenommen ? MITEIGENTUM_ANFECHTUNG : MITEIGENTUM_ANFECHTUNG_ABLEHNUNG}`;
+	}
+	/*
+	 * Der Satz zur Geltung, wie im L7-Satz daneben (Laienprüfung F4c L7, L-1), mit dem
+	 * Vorbehalt der Nichtigkeit: Die Rechtsfolge ist in der Lehre umstritten, bei einer
+	 * willentlichen schweren Verletzung nimmt der Kommentar Nichtigkeit an (Rz. 31 bis 33
+	 * ad Art. 712p); wer auf die Nichtigkeit hofft, hält trotzdem die Frist ein
+	 * (Rz. 213 ad Art. 712m; Handschin/Wyttenbach S. 80; Fachprüfung K5 G3, F-1).
+	 */
+	const gilt = f.angenommen
+		? 'Der Beschluss gilt, bis ein Gericht ihn aufhebt; fehlte viel zur Beschlussfähigkeit, kann er sogar ' +
+			'von Anfang an ungültig sein. Wer ihn nicht gelten lassen will, verlässt sich darauf nicht und ficht ' +
+			'ihn innert der Frist an. '
+		: 'Die Ablehnung gilt, bis ein Gericht sie aufhebt. ';
+	return `${tatsache} ${gilt}${anfechtungOhneBeschlussfaehigkeit(f.angenommen, haus)}`;
 }
 
 /**
@@ -3227,7 +3552,12 @@ function anfechtungOhneBeschlussfaehigkeit(angenommen: boolean, haus?: string | 
 	const wer = haus ? 'in dieser Gemeinschaft stimmberechtigt ist und ' : '';
 	if (!angenommen) {
 		return (
-			'Der Antrag kann einer beschlussfähigen Versammlung erneut vorgelegt werden. ' +
+			'Der Antrag kann einer beschlussfähigen Versammlung erneut vorgelegt werden. Wer ihn wieder ' +
+			// Laienprüfung F4c L7, L-12: bei wem das Verlangen steht; «rechtzeitig» nach
+			// Rz. 84 ad Art. 712n (der Vorschlag muss vor Ablauf der Einberufungsfrist
+			// beim Vorsitzenden sein); Fachprüfung K5 G3, Runde 1 und 2.
+			'aufnehmen will, verlangt das rechtzeitig bei der Verwaltung, damit er auf die Einladung der ' +
+			'nächsten Versammlung kommt. ' +
 			`Wer ${wer}mit der Ablehnung nicht einverstanden war, auch wer nicht dabei war, kann sie ` +
 			'innert eines Monats beim Gericht anfechten (ZGB Art. 75). Das Gericht hebt die ' +
 			`Ablehnung in der Regel nur auf; angenommen ist der Antrag damit nicht. ${FRISTBEGINN}`
@@ -3241,21 +3571,37 @@ function anfechtungOhneBeschlussfaehigkeit(angenommen: boolean, haus?: string | 
 
 /**
  * L7 unter «Zählt nicht mit», am Beschluss, der von Hand an der Sperre vorbei
- * festgehalten wurde (Produktentscheid 06.11.2026): Nach der Einstellung der
- * Gemeinschaft war die Versammlung bei diesem Beschluss nicht beschlussfähig.
+ * festgehalten wurde (Produktentscheid 06.11.2026): Ohne die Personen im
+ * Ausstand gezählt, war die Versammlung bei diesem Beschluss nicht beschlussfähig.
  * Die Tatsache wie bei der fehlenden Beschlussfähigkeit, dazu die Anfechtung
  * an derselben Stelle. Am Abend mit dem Namen der Gemeinschaft.
  */
-export function ausstandNichtBeschlussfaehigSatz(angenommen: boolean, gemeinschaft?: string | null): string {
+export function ausstandNichtBeschlussfaehigSatz(
+	angenommen: boolean,
+	gemeinschaft?: string | null,
+	/** Im Miteigentum der Weg des Miteigentums, ohne Art. 75 (Codeprüfung N6, zweiter Schnitt, N1). */
+	miteigentum = false
+): string {
 	const haus = gemeinschaft?.trim();
 	return (
-		`Ohne die Personen im Ausstand war die Versammlung${haus ? ` von ${haus}` : ''} bei diesem ` +
-		'Beschluss nicht beschlussfähig; nach der Einstellung der Gemeinschaft zählten sie dafür nicht mit. ' +
+		// Entscheid 0062: wie gezählt wurde und die offene Frage, nicht die Einstellung
+		// (Fachprüfung Vorfrage K5 G1, Frage 1: ohne beides träte die Folge als gesichert auf).
+		'Die Personen im Ausstand wurden für die Beschlussfähigkeit nicht mitgezählt; ohne sie war die ' +
+		`Versammlung${haus ? ` von ${haus}` : ''} bei diesem Beschluss nicht beschlussfähig. ` +
+		`${AUSSTAND_BESCHLUSSFAEHIGKEIT_OFFEN} ` +
+		// Laienprüfung K5 G1, L-3: sonst stehen «nicht beschlussfähig» und «gilt» unverbunden da.
+		'Das Ergebnis wurde trotzdem festgehalten. ' +
 		// Laienprüfung L7, L-1: was ohne Anfechtung gilt; Fachprüfung, Frage 1
-		// (anfechtbar, nicht nichtig; Rz. 31 ad Art. 712p, Rz. 207 ad Art. 712m).
+		// (anfechtbar, nicht nichtig; Rz. 31 bis 33 ad Art. 712p, Rz. 207 ad Art. 712m;
+		// Fachprüfung K5 G3, Runde 1: Rz. 31 allein gibt die umstrittene Rechtsfolge
+		// nicht wieder; die Pendenz zum Miteigentum steht in `docs/pendenzen.md`).
 		// Bei der Ablehnung «die Ablehnung» (Codeprüfung Runde 2, B4; Laien N-3).
 		(angenommen ? 'Der Beschluss gilt, bis ein Gericht ihn aufhebt. ' : 'Die Ablehnung gilt, bis ein Gericht sie aufhebt. ') +
-		anfechtungOhneBeschlussfaehigkeit(angenommen, haus)
+		(miteigentum
+			? angenommen
+				? MITEIGENTUM_ANFECHTUNG
+				: MITEIGENTUM_ANFECHTUNG_ABLEHNUNG
+			: anfechtungOhneBeschlussfaehigkeit(angenommen, haus))
 	);
 }
 
@@ -3264,8 +3610,8 @@ export function ausstandNichtBeschlussfaehigSatz(angenommen: boolean, gemeinscha
  * Versammlung von …» wie `beschlussfaehigkeitFehlteSatz` daneben, nicht mit
  * dem Namen davor (Codeprüfung Block 4, N5).
  */
-export function ausstandFehlteSatz(f: AusstandFehlte, gemeinschaft?: string | null): string {
-	if (f.wahl === 'zaehlt_nicht') return ausstandNichtBeschlussfaehigSatz(f.angenommen, gemeinschaft);
+export function ausstandFehlteSatz(f: AusstandFehlte, gemeinschaft?: string | null, miteigentum = false): string {
+	if (f.wahl === 'zaehlt_nicht') return ausstandNichtBeschlussfaehigSatz(f.angenommen, gemeinschaft, miteigentum);
 	const haus = gemeinschaft?.trim();
 	return haus
 		? AUSSTAND_ZAEHLT_PROTOKOLL.replace('wäre die Versammlung bei', `wäre die Versammlung von ${haus} bei`)
@@ -3294,13 +3640,19 @@ export function ausstandFehlteSatz(f: AusstandFehlte, gemeinschaft?: string | nu
  */
 export function nachQuorumSatz(n: NonNullable<Protokollzeile['nachQuorum']>): string {
 	const quelle =
-		n.grundlage === 'reglement' && n.fundstelle ? mitQuelle(n.fundstelle) : 'ZGB Art. 712p';
+		nachEingetragenerRegel(n.grundlage) && n.fundstelle
+			? mitQuelle(n.fundstelle, n.grundlage === 'ordnung' ? 'ordnung' : 'reglement')
+			: n.grundlage === 'miteigentum'
+				? MITEIGENTUM_OHNE_ORDNUNG_KURZ
+				: 'ZGB Art. 712p';
+	// Entscheid 0066: In der Miteigentümergemeinschaft sind es Miteigentümer.
+	const wer = imMiteigentum(n.grundlage) ? 'Miteigentümern' : 'Stockwerkeigentümern';
 	const anwesend = (b: Beteiligung | null, wann: string): string =>
 		b
 			? `Beim ${wann} waren anwesend oder vertreten: ${zahl(b.eigentuemerAnwesend)} von ` +
-				`${zahl(b.eigentuemerGesamt)} Stockwerkeigentümern, dazu ` +
+				`${zahl(b.eigentuemerGesamt)} ${wer}, dazu ` +
 				`${zahl(b.kopfstimmenAnwesend)} von ${zahl(b.kopfstimmenGesamt)} Kopfstimmen und ` +
-				`${zahl(b.quotenAnwesend)} von ${zahl(b.gesamtquote)} Wertquoten.`
+				`${zahl(b.quotenAnwesend)} von ${zahl(b.gesamtquote)} ${imMiteigentum(n.grundlage) ? 'Anteilen' : 'Wertquoten'}.`
 			: '';
 	const teile = [
 		`Der ${n.ohneQuorum.nummer}. Durchgang wurde um ${n.ohneQuorum.zeitpunkt} Uhr ohne ` +
@@ -3386,27 +3738,57 @@ export type ErsteFehlte = false | { angenommen: boolean; vonHand: boolean } | nu
  * ohne sie zustande kam, der Weg zur Anfechtung; eine Ablehnung ändert nichts,
  * was die Abwesenden vollziehen müssten.
  *
+ * **Mit der Regel des Reglements für die zweite** (K5 G1 N4): Der Satz nennt
+ * sie statt des Drittels, wie `neuAnZweiterProtokoll`; der Grund der
+ * Angreifbarkeit steht im Satz selbst, damit «deshalb» nicht an der Regel
+ * hängt (Laienprüfung K5 G3, L2-5; Fachprüfung D2).
+ *
  * **Ohne Angaben nach einer Annahme kein Schweigen** (Laienprüfung Runde 3,
  * R3-L-1): Fehlte der Satz, läse die Abwesende das als Entwarnung.
  */
-export function l16Beschlusssatz(fehlte: ErsteFehlte | undefined, angenommen = false): string | null {
+export function l16Beschlusssatz(
+	fehlte: ErsteFehlte | undefined,
+	angenommen = false,
+	regelZweite?: Beschlussfaehigkeitsregel | null
+): string | null {
 	if (fehlte === undefined) return null;
+	const regel = regelDerZweitenInWorten(regelZweite);
+	const offen = 'Ob sie das nach einer schon beschlussfähigen ersten tut, ist nicht geklärt; ';
+	const regelSatz = regel ? ` Für die zweite verlangt das Reglement: ${regel}.` : '';
+	const anfechtung = 'Wie und bis wann angefochten werden kann, steht unter «Anfechtung».';
 	if (fehlte === null) {
-		return angenommen
-			? 'Ob bei diesem Beschluss die Beschlussfähigkeit einer ersten Versammlung erreicht war, lässt sich aus ' +
-					'den erfassten Angaben nicht bestimmen. Fehlte sie, beruht er auf der Einstellung zum Vertagen und ' +
-					'kann angreifbar sein; wie und bis wann, steht unter «Anfechtung».'
-			: null;
+		if (!angenommen) return null;
+		if (!regel) {
+			return (
+				'Ob bei diesem Beschluss die Beschlussfähigkeit einer ersten Versammlung erreicht war, lässt sich aus ' +
+				'den erfassten Angaben nicht bestimmen. Fehlte sie, beruht er darauf, dass ein Drittel genügte, und ' +
+				'kann angreifbar sein; wie und bis wann, steht unter «Anfechtung».'
+			);
+		}
+		return (
+			'Ob bei diesem Beschluss die Beschlussfähigkeit einer ersten Versammlung erreicht war, lässt sich aus ' +
+			'den erfassten Angaben nicht bestimmen. Fehlte sie, beruht er darauf, dass die Beschlussfähigkeit ' +
+			`der zweiten genügte. ${offen}er kann dann angreifbar sein.${regelSatz} ${anfechtung}`
+		);
 	}
 	if (fehlte === false) {
 		return (
-			'Bei diesem Beschluss war die Beschlussfähigkeit einer ersten Versammlung erreicht; die Einstellung zum ' +
-			'Vertagen wirkt sich auf ihn nicht aus.'
+			// Entscheid 0062: die Feststellung ohne die Einstellung zum Vertagen.
+			// Mit der Regel des Reglements dieselbe Einsetzung wie im Kopf und am
+			// Beschluss daneben (K5 G1 N4; die Codeprüfung K5 G3 meldete das feste
+			// Drittel an dieser dritten Stelle).
+			'Bei diesem Beschluss war die Beschlussfähigkeit einer ersten Versammlung erreicht; ob ' +
+			`${regel ? 'die Beschlussfähigkeit der zweiten Versammlung' : 'ein Drittel'} ` +
+			'genügt, spielt für ihn keine Rolle.'
 		);
 	}
 	return fehlte.angenommen
-		? 'Bei diesem Beschluss war die Beschlussfähigkeit einer ersten Versammlung nicht erreicht. Er beruht auf ' +
-				'der Einstellung zum Vertagen und kann deshalb angreifbar sein; wie und bis wann, steht unter «Anfechtung».'
+		? regel
+			? `Bei diesem Beschluss war die Beschlussfähigkeit einer ersten Versammlung nicht erreicht. Er beruht ` +
+				`darauf, dass die Beschlussfähigkeit der zweiten Versammlung genügte. ${offen}der Beschluss kann ` +
+				`deshalb angreifbar sein.${regelSatz} ${anfechtung}`
+			: 'Bei diesem Beschluss war die Beschlussfähigkeit einer ersten Versammlung nicht erreicht. Er beruht ' +
+				'darauf, dass ein Drittel genügte, und kann deshalb angreifbar sein; wie und bis wann, steht unter «Anfechtung».'
 		: null;
 }
 
@@ -3483,7 +3865,12 @@ export function ausstandFehlteAmBeschluss(e: {
  * davor. Eine Ablehnung bleibt ohne den Satz: Sie
  * lässt sich mit einem neuen Traktandum heilen.
  */
-export function neuAnZweiterAnfechtungssatz(vonHand: boolean, gemeinschaft?: string | null): string {
+export function neuAnZweiterAnfechtungssatz(
+	vonHand: boolean,
+	gemeinschaft?: string | null,
+	/** Im Miteigentum der Weg des Miteigentums, ohne Art. 75 (Codeprüfung N6, zweiter Schnitt, N1). */
+	miteigentum = false
+): string {
 	// Nicht «von Hand festgehalten»: Das Protokoll sagt es nicht (Produktentscheid
 	// 30.09.2026, an `vonHand` oben; Review DeepSeek zu Block 7, Befund 3). Den
 	// Grund trägt die Zeile davor («das war sie bei diesem Beschluss nicht»).
@@ -3499,8 +3886,10 @@ export function neuAnZweiterAnfechtungssatz(vonHand: boolean, gemeinschaft?: str
 				'Während der Abstimmung ist die Zahl der Anwesenden und Vertretenen gesunken; beim ' +
 				'Schliessen war die Versammlung nicht mehr beschlussfähig wie eine erste. ') +
 		// Laienprüfung Runde 9: «dem Beschluss», weil davor die Versammlung steht.
-		`Wer ${wer}dem Beschluss nicht zugestimmt hat, auch wer nicht dabei war, kann ihn innert eines ` +
-		`Monats beim Gericht anfechten (ZGB Art. 75). ${FRISTBEGINN}`
+		(miteigentum
+			? MITEIGENTUM_ANFECHTUNG
+			: `Wer ${wer}dem Beschluss nicht zugestimmt hat, auch wer nicht dabei war, kann ihn innert eines ` +
+				`Monats beim Gericht anfechten (ZGB Art. 75). ${FRISTBEGINN}`)
 	);
 }
 
@@ -3661,7 +4050,7 @@ function spiegelInWorten(sp: Protokollspiegel, art: 'koepfe' | 'quoten'): string
 	const stummInWorten =
 		art === 'koepfe'
 			? stimmtNichtInWorten(stumm)
-			: `${zahl(stumm)} bei der Wohnung des Beklagten, die nicht abstimmt`;
+			: stimmtNichtQuotenInWorten(stumm, sp.stimmtNichtGrund ?? 'beklagter');
 	const ausstandInWorten = imAusstandInWorten(ausstand, art);
 	const grundzeile =
 		`${zahl(sp.ja)} Ja, ${zahl(sp.nein)} Nein, ${zahl(sp.enthaltung)} Enthaltung, ` +
@@ -3715,12 +4104,28 @@ function feststellungszeilen(e: Protokolleingabe): string[] {
 		 */
 		const stimmenUndQuoten =
 			`${zahl(b.kopfstimmenAnwesend)} von ${zahl(b.kopfstimmenGesamt)} Kopfstimmen und ` +
-			`${zahl(b.quotenAnwesend)} von ${zahl(b.gesamtquote)} Wertquoten`;
+			`${zahl(b.quotenAnwesend)} von ${zahl(b.gesamtquote)} ${b.miteigentum ? 'Anteilen' : 'Wertquoten'}`;
+		/*
+		 * **Im Miteigentum die Kopfstimmen nur, wo sie abweichen** (Laienprüfung
+		 * 19.11.2026, L-12): «3 von 6 Miteigentümern, dazu 3 von 6 Kopfstimmen»
+		 * liess fragen, ob doppelt gezählt wurde. Im Stockwerkeigentum bleibt
+		 * der geprüfte Satz.
+		 */
+		const gleich =
+			b.miteigentum &&
+			b.eigentuemerGesamt !== null &&
+			b.kopfstimmenAnwesend === (b.eigentuemerAnwesend ?? 0) &&
+			b.kopfstimmenGesamt === b.eigentuemerGesamt;
 		z.push(
-			b.eigentuemerGesamt === null
+			gleich
+				? `Anwesend und vertreten sind ${zahl(b.eigentuemerAnwesend ?? 0)} von ` +
+					`${zahl(b.eigentuemerGesamt ?? 0)} Miteigentümern mit ${zahl(b.quotenAnwesend)} von ` +
+					`${zahl(b.gesamtquote)} Anteilen.`
+				: b.eigentuemerGesamt === null
 				? `Anwesend und vertreten sind ${stimmenUndQuoten}.`
 				: `Anwesend und vertreten sind ${zahl(b.eigentuemerAnwesend ?? 0)} von ` +
-					`${zahl(b.eigentuemerGesamt)} Stockwerkeigentümern, dazu ${stimmenUndQuoten}.`
+					`${zahl(b.eigentuemerGesamt)} ${b.miteigentum ? 'Miteigentümern' : 'Stockwerkeigentümern'}, ` +
+					`dazu ${stimmenUndQuoten}.`
 		);
 		z.push('');
 		z.push(b.satz);
@@ -3758,7 +4163,8 @@ function feststellungszeilen(e: Protokolleingabe): string[] {
 		z.push(
 			`Erneut festgestellt um ${f.zeitpunkt} Uhr durch ${f.durch}: ` +
 				`${zahl(f.kopfstimmenAnwesend)} von ${zahl(f.kopfstimmenGesamt)} Kopfstimmen und ` +
-				`${zahl(f.quotenAnwesend)} von ${zahl(f.gesamtquote)} Wertquoten. ${f.satz}`
+				// «Anteilen» im Miteigentum (Codeprüfung zu N6, C-10; Fachprüfung MF-10).
+				`${zahl(f.quotenAnwesend)} von ${zahl(f.gesamtquote)} ${e.miteigentum ? 'Anteilen' : 'Wertquoten'}. ${f.satz}`
 		);
 	}
 	z.push('');

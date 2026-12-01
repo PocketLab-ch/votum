@@ -199,6 +199,29 @@ export const MITBERECHTIGUNG_TEXT: Record<Mitberechtigung, string> = {
 };
 
 /**
+ * Der Wortlaut des Verlaufs, wenn der Nachweis einer nicht eingetragenen
+ * Mitberechtigten vorgelegen hat (K5 G5, Nr 128). Wörtlich wie die Maske
+ * (`vollmachten/+page.svelte`); der Verlauf sagte vorher für jede Vollmacht
+ * «Original vorgelegt».
+ */
+export const MITBERECHTIGUNGSNACHWEIS_VORGELEGT = 'Nachweis der Mitberechtigung hat vorgelegen';
+
+/**
+ * Der Schlüssel des Verlaufseintrags zur Vorlage eines Nachweises (K5 G5,
+ * Nr 128): Der Verlauf unterscheidet, welches Blatt vorgelegen hat. Eine
+ * Vollmacht «mitberechtigt» ohne Vermerk (vor dem 03.11.2026 erfasst) bleibt
+ * beim «Original», wie die Maske sie zeigt.
+ */
+export function vorgelegterNachweisSchluessel(v: {
+	vertretungsgrund: Vertretungsgrund | null;
+	mitberechtigung: string | null;
+}): 'mitberechtigung_vorgelegt' | 'original_vorgelegt' {
+	return v.vertretungsgrund === 'mitberechtigt' && v.mitberechtigung === 'nicht_eingetragen'
+		? 'mitberechtigung_vorgelegt'
+		: 'original_vorgelegt';
+}
+
+/**
  * Der Grund in Worten, mit dem Vermerk, wenn die Person nicht eingetragen ist.
  * `null` bei einer gewöhnlichen Vollmacht.
  *

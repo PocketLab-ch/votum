@@ -21,6 +21,7 @@ import {
 	zustimmungBetroffenerGefragt,
 	zweitesErgebnisImProtokoll
 } from '$lib/domain/auszaehlung';
+import { KEIN_STICHENTSCHEID_FOLGE } from '$lib/domain/auszaehlung';
 import { A4, mm } from '$lib/domain/textsatz';
 import { GRAU, LINIE, neuesBlatt, zeichneText } from './basis';
 import { datumLang } from './traktandenliste';
@@ -28,6 +29,7 @@ import {
 	ausstehendeNamen,
 	imAusstandInWorten,
 	stimmtNichtInWorten,
+	stimmtNichtQuotenInWorten,
 	zustimmungImSaalOderVorabInWorten,
 	type Auszaehlung,
 	type Stimmenspiegel,
@@ -261,9 +263,14 @@ export interface Auswertungszeile {
 		wahl: 'yes' | 'no';
 		wer: string;
 		begruendung?: string;
-		/** Die Person im Vorsitz ist selbst Stockwerkeigentümer (Migration 150). */
+		/** Die Person im Vorsitz ist selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft (Migration 150). */
 		eigentuemer?: boolean;
 	} | null;
+	/**
+	 * Kein Stichentscheid, weil es um die Verwaltung selbst ging (Block c3f, Migration 203). `wer` hat es
+	 * festgestellt; der Name ist wie beim Stichentscheid der Nachweis, nicht ein Stimmverhalten.
+	 */
+	keinStichentscheid?: { wer: string; begruendung?: string } | null;
 	/**
 	 * Die Kennung des massgebenden Durchgangs.
 	 *
@@ -526,7 +533,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 						`${q.ohneAbgabe} ohne Abgabe` +
 						(q.nichtAnwesend > 0 ? `, ${q.nichtAnwesend} nicht anwesend` : '') +
 						((q.stimmtNicht ?? 0) > 0
-							? `, ${q.stimmtNicht} bei der Wohnung des Beklagten, die nicht abstimmt`
+							? `, ${stimmtNichtQuotenInWorten(q.stimmtNicht ?? 0, q.stimmtNichtGrund ?? 'beklagter')}`
 							: '') +
 						((q.imAusstand ?? 0) > 0 ? `, ${imAusstandInWorten(q.imAusstand ?? 0, 'quoten')}` : '') +
 						` — Bezugsgrösse ${q.basis}` +
@@ -549,12 +556,24 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 				seite,
 				`Stichentscheid bei Stimmengleichheit durch ${z.stichentscheid.wer}` +
 					(z.stichentscheid.eigentuemer
-						? ' im Vorsitz, selbst Stockwerkeigentümer (der Stichentscheid ist in der Zählung ' +
+						? ' im Vorsitz, selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft (der Stichentscheid ist in der Zählung ' +
 							'nicht enthalten)'
 						: '') +
 					': ' +
 					`${z.stichentscheid.wahl === 'yes' ? 'angenommen' : 'abgelehnt'}` +
 					`${z.stichentscheid.begruendung ? ` — ${z.stichentscheid.begruendung}` : '.'}`,
+				einzug,
+				y,
+				zeilenbreite,
+				{ schrift: blatt.schriften.normal, groesse: 10 }
+			);
+		}
+		if (z.keinStichentscheid) {
+			y = zeichneText(
+				seite,
+				`Kein Stichentscheid bei Stimmengleichheit, festgestellt von ${z.keinStichentscheid.wer}: ` +
+					KEIN_STICHENTSCHEID_FOLGE +
+					(z.keinStichentscheid.begruendung ? ` Begründung: ${z.keinStichentscheid.begruendung}` : ''),
 				einzug,
 				y,
 				zeilenbreite,

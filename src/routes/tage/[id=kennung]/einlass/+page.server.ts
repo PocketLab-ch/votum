@@ -23,7 +23,7 @@ import { fragtNachPapier, fristAmAbend } from '$lib/domain/versammlung';
 import type { Wandbildart } from '$lib/domain/versammlung';
 import QRCode from 'qrcode';
 import { gibCodeMitBildAus } from '$lib/server/codeausgabe';
-import { papiervermerkAusFormular } from '$lib/server/einlassaktionen';
+import { mitberechtigtenSaetze, papiervermerkAusFormular } from '$lib/server/einlassaktionen';
 import {
 	hebePapierabgabeAuf,
 	holeBeantwortete,
@@ -533,7 +533,7 @@ export const actions: Actions = {
 			const p = await papiervermerkAusFormular(locals, meetingId, e.parteiId, daten);
 			await verkuendeStand(locals.benutzer.operatorId, meetingId);
 			return {
-				hinweis: `${e.name} ist freigegeben und gilt als anwesend.${p.satz}`,
+				hinweis: `${e.name} ist freigegeben und gilt als anwesend.${mitberechtigtenSaetze(e)}${p.satz}`,
 				papier: p.papier
 			};
 		} catch (fehler) {
@@ -836,7 +836,7 @@ export const actions: Actions = {
 				? null
 				: await nachtragskasten(locals.benutzer.operatorId, befund.meetingId, e);
 			return {
-				hinweis: `${e.name} ist erfasst — ${haus.gemeinschaft}.${p.satz}`,
+				hinweis: `${e.name} ist erfasst — ${haus.gemeinschaft}.${mitberechtigtenSaetze(e)}${p.satz}`,
 				papier: p.papier,
 				nachtrag
 			};
@@ -1028,7 +1028,7 @@ export const actions: Actions = {
 				? null
 				: await nachtragskasten(locals.benutzer.operatorId, meetingId, e);
 			await verkuendeStand(locals.benutzer.operatorId, meetingId);
-			return { hinweis: `${e.name} ist erfasst.${p.satz}`, papier: p.papier, nachtrag };
+			return { hinweis: `${e.name} ist erfasst.${mitberechtigtenSaetze(e)}${p.satz}`, papier: p.papier, nachtrag };
 		} catch (fehler) {
 			return fachlich(fehler);
 		}

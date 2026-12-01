@@ -42,7 +42,7 @@
 		 * Frist des Reglements schreibt — zwei Zahlen für dieselbe Regel, genau
 		 * das, was Befund R-1 an sieben Stellen aufgeräumt hat.
 		 */
-		reglementsfrist = null as { tage: number | null; fundstelle: string | null } | null,
+		reglementsfrist = null as { tage: number | null; fundstelle: string | null; miteigentum?: boolean } | null,
 		anzahlParteien = 0,
 		vorschlagBetriebsart = 'einfach' as Betriebsart,
 		fehler = null as { nachricht: string; feld?: string } | null,
@@ -136,7 +136,7 @@
 	 */
 	const befund = $derived(
 		stufe === 'zweite' && vorgaengerin && istKalendertag(datum)
-			? pruefeZehntagesfrist(vorgaengerin.datum, datum, reglementsfrist?.tage)
+			? pruefeZehntagesfrist(vorgaengerin.datum, datum, reglementsfrist?.tage, !!reglementsfrist?.miteigentum)
 			: null
 	);
 	/*

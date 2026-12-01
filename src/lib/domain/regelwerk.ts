@@ -389,6 +389,13 @@ export interface Ergebnisknoten {
 	kopfbasis: Kopfbasis;
 	quotenbasis: Quotenbasis;
 	/**
+	 * Nur an der Karte einer Miteigentümergemeinschaft gesetzt, nie im Regelwerk
+	 * (`knotenNachLesart`, Entscheid 0067): Die Karte zählt dann die Köpfe aller,
+	 * auch an Art. 647d, und nennt statt der Erklärung des Stockwerkeigentums die
+	 * des Miteigentums (Fachprüfung, M2).
+	 */
+	miteigentum?: true;
+	/**
 	 * Ob zusätzlich zur Mehrheit die Zustimmung einzelner Personen nötig ist
 	 * (ZGB Art. 712e Abs. 2, Art. 712g Abs. 4). Zwei Erfordernisse übereinander,
 	 * nicht eines.
@@ -452,6 +459,13 @@ export interface Ergebnisknoten {
 	 * an mindestens einer Karte etwas Falsches.
 	 */
 	reglementsrecht?: string;
+	/**
+	 * Der Anfang von `reglementsrecht`, den der Kasten «Reglement» an einer Karte mit vereinbarter Ordnung ab
+	 * Fassung 2026-12-03 vor das Tun stellt: was das Reglement hier darf, und die Bedingung (Nr 133,
+	 * Laienprüfung NR133-L-1). Der Rest des Rechtssatzes folgt danach. Wer den Rechtssatz anderswo zeigt, zeigt
+	 * ihn ganz; `pruefeRegelwerk` verlangt, dass er mit dem Kern beginnt.
+	 */
+	reglementskern?: string;
 	/**
 	 * Was gilt, wenn an der Versammlung eine Zustimmung fehlt, und der sichere
 	 * Weg dann; nur an Knoten mit Einstimmigkeit, ab Fassung 2026-10-29. Auf der
@@ -670,6 +684,13 @@ export function pruefeRegelwerk(rw: Regelwerk): string[] {
 
 	const knotenNachId = new Map(rw.knoten.map((k) => [k.id, k]));
 	const fragenNachId = new Map(rw.fragen.map((f) => [f.id, f]));
+
+	// Der Kern ist der Anfang des Rechtssatzes, sonst zeigte der Kasten einen Satz, der im Rechtssatz fehlt.
+	for (const k of rw.knoten) {
+		if (k.reglementskern !== undefined && !k.reglementsrecht?.startsWith(k.reglementskern)) {
+			befunde.push(`Knoten «${k.id}»: Der Rechtssatz beginnt nicht mit seinem Kern (\`reglementskern\`).`);
+		}
+	}
 
 	// Doppelte Kennungen: Der Pfad eines alten Beschlusses würde später auf einen
 	// anderen Knoten zeigen als damals.

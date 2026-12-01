@@ -692,6 +692,12 @@ export const EREIGNISARTEN = {
 	 */
 	stichentscheidGefaellt: 'vote.tiebreak.decided',
 	/**
+	 * Kein Stichentscheid, weil es um die Verwaltung selbst geht (Block c3f,
+	 * Migration 203). Eigene Art: «gefällt» wäre ein Entscheid, den niemand
+	 * gegeben hat, und genau das soll der Eintrag nicht behaupten.
+	 */
+	keinStichentscheid: 'vote.tiebreak.none',
+	/**
 	 * Der Text zum Beschluss eines Durchgangs (09.09.2026).
 	 *
 	 * Eigenes Ereignis, kein «geändert»: Der Satz geht ins Protokoll und später
@@ -1040,7 +1046,8 @@ const BESCHRIFTUNGEN: Record<string, string> = {
 	'proxy.rejected': 'Vollmacht zurückgewiesen',
 	'proxy.revoked': 'Vertretung beendet',
 	'proxy.proof.added': 'Nachweis zur Vollmacht nachgereicht',
-	'proxy.management.set': 'Verwaltungskennzeichnung der Vollmacht geändert',
+	// K5 G4, Nr 92 (Pendenz F4c L8): wie die Knöpfe «Als Verwaltung kennzeichnen».
+	'proxy.management.set': 'Kennzeichnung der Vollmacht als Verwaltung geändert',
 	'room.entry.assigned': 'Saalmeldung zugeordnet',
 	'room.entry.declined': 'Saalmeldung abgelehnt',
 	'quorum.overridden': 'Trotz Beschlussunfähigkeit abgestimmt',
@@ -1062,6 +1069,7 @@ const BESCHRIFTUNGEN: Record<string, string> = {
 	'vote.tally.recorded': 'Von Hand gezählt (Summen)',
 	'vote.tally.withdrawn': 'Handzählung zurückgenommen',
 	'vote.tiebreak.decided': 'Stichentscheid bei Stimmengleichheit gefällt',
+	'vote.tiebreak.none': 'Kein Stichentscheid bei Stimmengleichheit: Verwaltung in eigener Sache',
 	'vote.decision.recorded': 'Text zum Beschluss festgehalten',
 	'vote.decided.by.chair': 'Beschluss von Hand festgehalten',
 	'meeting.summary.created': 'Gesamtauswertung erzeugt',
@@ -1189,7 +1197,7 @@ export const ANGABEN_WOERTER: Record<string, string> = {
 	andereNein: 'Nein, zweite Zählung',
 	andereEnthaltung: 'Enthaltung, zweite Zählung',
 	entscheid: 'Entscheid',
-	zweiteStimme: 'Person im Vorsitz selbst Stockwerkeigentümer',
+	zweiteStimme: 'Person im Vorsitz selbst Eigentümerin oder Eigentümer',
 	entwertete_sitzungen: 'Beendete Anmeldungen',
 	erfasstDurch: 'Erfasst durch',
 	erfassung: 'Erfassung',
@@ -1229,6 +1237,8 @@ export const ANGABEN_WOERTER: Record<string, string> = {
 	gemeinschaft: 'Gemeinschaft',
 	gemeinschaften: 'Gemeinschaften',
 	gemeinschaftlich: 'Gemeinschaftlich',
+	// Entscheid 0066, Migration 199.
+	gemeinschaftsart: 'Art der Gemeinschaft',
 	gemeldetAls: 'Gemeldet als',
 	geraet: 'Gerät',
 	gesamtquote: 'Gesamtquote',
@@ -1452,6 +1462,8 @@ export const ANGABEN_WOERTER: Record<string, string> = {
 	// Ä-05, Kern (M4): was die Leitung mit dem Freigeben bestätigt hat.
 	zuordnungBestaetigt: 'Zuordnung von der Leitung bestätigt',
 	imAusstand: 'Im Ausstand',
+	// Fachprüfung 19.11.2026, MF-6: die Regel der Ordnung «in jedem Fall beschlussfähig».
+	inJedemFall: 'In jedem Fall beschlussfähig',
 	anwesend: 'Anwesend',
 };
 

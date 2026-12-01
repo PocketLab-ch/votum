@@ -32,7 +32,18 @@
  * Satz zur Standardeinstellung, `vorgabe` am Erfordernis und die Wahl neuer
  * Gemeinschaften.
  */
+import { MITEIGENTUM_RECHTSGRUNDLAGE } from './miteigentum';
 import { istKalendertag } from './datum';
+import {
+	KLAGE_BESTAETIGT,
+	KLAGE_NACH_DER_ANFECHTUNG,
+	nachAblaufFuerAlle,
+	ENTSCHEID_AN_DIE_BEWIRTSCHAFTUNG,
+	RAT_AN_DIE_BEWIRTSCHAFTUNG,
+	VERTRAG_MIT_DER_NEUEN,
+	WARTEZEIT_KURZ,
+	WARTEZEIT_KURZ_WAHL
+} from './wartezeit';
 import type { Schwelle } from './mehrheit';
 import type { Ergebnisknoten, Ergebnistyp, Kopfbasis, Quotenbasis, Regelwerk } from './regelwerk';
 import type { Rolle } from './rollen';
@@ -80,6 +91,94 @@ export interface Lesartenwahl {
 	L15: Stimmfuehrungswahl;
 	L16: Vertagungswahl;
 	L17: Fondsentnahmewahl;
+}
+
+/**
+ * Die Lesarten, nach denen ein Mehr hergeleitet wird, mit der Art der
+ * Gemeinschaft (Entscheid 0067): Bei Miteigentum zählen Art. 647a Abs. 2 bis
+ * 647e Abs. 2 die Köpfe aller Miteigentümer, auch an Art. 647d. Die Art steht
+ * nicht in `Lesartenwahl`, weil sie keine Lesart ist und nicht in die
+ * Momentaufnahme geht; `holeLesartenIn` liest sie immer dazu.
+ *
+ * **Optional, und das ist eine Lücke mit Absicht:** Rund 200 Aufrufe in den
+ * Tests rechnen mit `LESARTEN_VORGABE`, also Stockwerkeigentum. Wer im Server
+ * ein Mehr herleitet, nimmt die Lesarten aus `holeLesartenIn`; eine Stelle, die
+ * sie anders zusammensetzt (die Freigabe aus der Momentaufnahme), setzt die Art
+ * selbst. Fehlt sie, zählte eine Halle still nach den Anwesenden; dagegen hält
+ * `tests/db/miteigentum.test.ts` die Wege Herleitung, Freigabe und Nachziehen.
+ */
+export interface Lesartenlage extends Lesartenwahl {
+	miteigentum?: boolean;
+}
+
+/**
+ * **Was aus der heutigen Ermächtigung wird, wenn die weitere Versammlung die
+ * strengere Mehrheit wieder verfehlt** (K5 G4, Nr 60; Laienprüfung E1 L9 Runde
+ * 3, R3-L-2: «Ist die erste dann weg?»). Nach der Fachfrage
+ * (`quellen` `pruefung/berichte/2026-11-21-votum-k5-g4-fachfrage-fach.md`,
+ * F1-1 und F1-3): Sie bleibt bestehen, auch nach einer Ablehnung; ein Widerruf
+ * braucht einen eigenen Beschluss (Folgerung aus Rz. 202a ad Art. 712g). Der
+ * Antrag dort ist eine neue Ermächtigung, die auch für sich allein gilt, damit
+ * ihr Ergebnis die heutige weder ersetzt noch mit ihr fällt. Nur nach einer
+ * Annahme: Vor der Abstimmung gibt es keine heutige Ermächtigung. `mehrheit`
+ * nennt die strengere Mehrheit (L9 «die Mehrheit aller», L10 «die Mehrheit
+ * auch mit den Angehörigen in der Zahl»).
+ */
+export function zweiteErmaechtigung(mehrheit: string): string {
+	return (
+		// Laienprüfung K5 G4, L-1: steht nach den Schritten für heute, deshalb
+		// nennt der Satz die weitere Versammlung selbst statt «dort».
+		// Fachprüfung K5 G4 Runde 2, F2-1: «für sich allein» zuerst, mit denselben
+		// Ermächtigten; Laienprüfung L-1 und L2-1: was in die Einladung gehört,
+		// an einer Stelle.
+		'An der weiteren Versammlung stellen Sie den Antrag als neue Ermächtigung, die für sich allein gilt ' +
+		// Fachprüfung K5 G4 Runde 3, F3-2 (Laienprüfung L3-1): keine Liste, die
+		// vollständig wirkt; der Rat zu den Vollmachten steht oben.
+		'und die heutige bestätigt, mit denselben Ermächtigten. In die Einladung gehört dazu, dass nur über ' +
+		'die neue abgestimmt wird; was oben zu Fernbleiben und Vollmachten steht, gilt auch dort. ' +
+		`Verfehlt der Antrag ${mehrheit} wieder, auch wenn er ganz abgelehnt wird, bleibt ` +
+		'die heutige Ermächtigung bestehen, mit dem Risiko oben. Aufheben kann sie nur ein Gericht oder ein ' +
+		// Fachprüfung K5 G4, F-1 (Laienprüfung L-3): gewartet wird auch auf die
+		// Frist der neuen, wie nach jeder Ermächtigung (Fachprüfung F6-4).
+		`Beschluss, der sie widerruft. Erreicht er ${mehrheit}, stützt sich die Klage auf die neue ` +
+		'Ermächtigung; gewartet wird dann auf deren Frist, nicht mehr auf die der heutigen.'
+	);
+}
+
+/**
+ * Der Rat zum Warten steht nur am Bildschirm der Leitung; die Klagenden lesen
+ * das Protokoll (K5 G4, Nr 66; Laienprüfung E1 L10 Runde 3, R3-2). Nach der
+ * Fachfrage (F2-1 bis F2-3) gehört er nicht ins Protokoll: Dort fehlte die
+ * Einreichung als massgebliche Handlung, und der Beklagte läse einen anderen
+ * Fristbeginn als den eigenen. Variante A der Fachfrage, für L9 und L10.
+ */
+export const RAT_WEITERGEBEN =
+	'Geben Sie diesen Rat den Ermächtigten weiter, am besten schriftlich; das Protokoll nennt nur die Frist.';
+
+/**
+ * **Die Lesarten im Miteigentum** (Entscheid 0067; Fachprüfung Runde 1 zum
+ * zweiten Schnitt, Z-4): L9 und L13 fest auf «alle», die Lesarten am Mehr (L2,
+ * L4, L6, L11, L12, L17) fest auf ihrer Vorgabe, dem Wortlaut. Ihre andere Wahl stützt
+ * sich auf Normen und Lehre des Stockwerkeigentums (Art. 712m Abs. 2, Rz. 109 ad
+ * Art. 712a, Rz. 197 ad Art. 712m); im Miteigentum gibt es dazu kein zweites
+ * Ergebnis (`wendeReglementAn`). Eine Stelle für `holeLesartenIn`, die Freigabe
+ * und die Seite «Lesarten».
+ */
+export const LESARTEN_FEST_IM_MITEIGENTUM = ['L2', 'L4', 'L6', 'L9', 'L11', 'L12', 'L13', 'L17'] as const;
+
+export function lesartenImMiteigentum<W extends Lesartenwahl>(w: W): W {
+	return {
+		...w,
+		L2: LESARTEN_VORGABE.L2,
+		L4: LESARTEN_VORGABE.L4,
+		// L6 (Reglementsschranke nach Art. 712g) wie die übrigen am Knoten (Codeprüfung Lauf 2, H2).
+		L6: LESARTEN_VORGABE.L6,
+		L9: 'alle',
+		L11: LESARTEN_VORGABE.L11,
+		L12: LESARTEN_VORGABE.L12,
+		L13: 'alle',
+		L17: LESARTEN_VORGABE.L17
+	};
 }
 
 /**
@@ -299,6 +398,14 @@ export interface Lesart {
 	 */
 	ratNachAnnahme?: string;
 	/**
+	 * Statt `ratNachAnnahme`, wo das dritte Ergebnis das andere Mehr nach der
+	 * herrschenden Lehre erreicht (Nr 20, Lage 2; Fachfrage K5 Gruppe 2, F-2):
+	 * an L11 ohne den Rat zur weiteren Versammlung für das qualifizierte Mehr.
+	 */
+	ratNachAnnahmeNachDerLehre?: string;
+	/** Nur L13: `nachAnnahme` an der Wahl einer Bewirtschaftung (Nr 20, DE-F-4; K4-F-8). */
+	nachAnnahmeBeiDerWahl?: string;
+	/**
 	 * Ein Satz für das Protokoll am Ausgang, nach einer Annahme, die nach der
 	 * anderen Lesart scheiterte (E1, L12; Laienprüfung E1 L12, L-1): Wer
 	 * abwesend war, liest nur das Protokoll, und ab ihm läuft seine Frist.
@@ -384,12 +491,35 @@ export const L16_EINLADUNG =
 	'erste die Hälfte aller Eigentümer, mindestens zwei, mit zusammen der Hälfte der Wertquoten. Kommen Sie ' +
 	'selbst oder lassen Sie sich vertreten.';
 
+/**
+ * Der Hinweis an die Leitung einer zweiten nur nach L16, vor einer Abstimmung, wenn weniger da
+ * sind, als eine erste braucht (Entscheid 0073, K3 Block C, Erhebung N19). Einladung, Protokoll
+ * und Siegel sagen es schon; die Leitung sah es im Saal nicht, anders als bei L5 für neue
+ * Traktanden.
+ */
+export const L16_SAAL =
+	'Diese Versammlung ist nur nach einer Einstellung Ihrer Gemeinschaft eine zweite (Lesart L16): Die ' +
+	'vertagte war schon beschlussfähig. Jetzt sind nicht so viele Eigentümer mit so vielen Wertquoten da oder ' +
+	'vertreten, wie eine erste braucht. Sieht ein Gericht diese Versammlung als neue erste an, kann ein ' +
+	// Fachprüfung K3C-F-1: der Vorbehalt der Nichtigkeit wie in `L16_FOLGE`; Laien K3C-L-7: der Ausweg.
+	'Beschluss angefochten werden. Ob er sogar nichtig sein kann, also ungültig auch ohne Anfechtung, beurteilt ' +
+	'die Lehre verschieden (SVIT-Kommentar Rz. 31 bis 33 ad Art. 712p). Kommen noch Eigentümer dazu oder legen ' +
+	'Vollmachten vor, bis so viele da sind wie an einer ersten, stellt sich die Frage nicht. Sagen Sie das der ' +
+	'Versammlung vor der Abstimmung; das Protokoll hält bei jedem angenommenen Beschluss fest, ob die ' +
+	'Beschlussfähigkeit einer ersten erreicht war.';
+
+/** Ob der Hinweis `L16_SAAL` gilt: eine zweite nur nach L16, ohne das Quorum einer ersten. */
+export function l16SaalHinweis(v: { stufe: string; stufeNachLesart?: boolean }, ersteErreicht: boolean): string | null {
+	return v.stufe === 'zweite' && v.stufeNachLesart === true && !ersteErreicht ? L16_SAAL : null;
+}
+
 /** Die Stufe im Kopf des Protokolls einer solchen zweiten (Migration 194). */
 export const L16_PROTOKOLLSTUFE =
-	// Laienprüfung 16.11.2026, L-12: «Standardeinstellung» wie im übrigen Protokoll, mit dem Weg zur Anfechtung.
-	'Zweite Versammlung nach ZGB 712p Abs. 3. Die vertagte Versammlung war schon beschlussfähig; dass trotzdem ' +
-	'ein Drittel genügte, beruht auf einer Einstellung, die die Verwaltung für die Gemeinschaft gewählt hat ' +
-	'(Standardeinstellung wäre eine neue erste Versammlung). Bei jedem angenommenen Beschluss steht, ob die ' +
+	// Entscheid 0062 (K5, Gruppe 1): die Feststellung und die offene Frage, nicht wer was eingestellt hat
+	// (Fachprüfung Vorfrage K5 G1, Frage 4).
+	// Laienprüfung K5 G1, L-2: wovon ein Drittel.
+	'Zweite Versammlung nach ZGB 712p Abs. 3. Die vertagte Versammlung war schon beschlussfähig; ob danach ' +
+	'trotzdem ein Drittel der Eigentümer genügt, ist nicht geklärt. Bei jedem angenommenen Beschluss steht, ob die ' +
 	'Beschlussfähigkeit einer ersten Versammlung erreicht war.';
 
 /** Die Zeile im Nachweis (Siegel) einer solchen zweiten (Migration 194). */
@@ -428,6 +558,35 @@ export const L17_GEGENSTAND =
 
 export const L17_STRENG_BEZEICHNUNG = 'Strengere Auffassung';
 export const L17_SVIT_BEZEICHNUNG = 'Nach dem SVIT-Kommentar';
+
+/**
+ * Der Rat nach einer Annahme, die nur nach der eingestellten Wahl besteht (Block c3d; Laien C1-L-7, Fachfrage C3D-F-1).
+ * Der allgemeine Rat sagte nur «Er gilt ab heute», und die Leitung hätte sofort aus dem Fonds bezahlt. Wie an L1 erst nach
+ * den Fristen; die Rechnung bleibt geschuldet, wenn über die Arbeit eigens beschlossen wurde (C3D-F-1-1), fällige
+ * Rechnungen fristgerecht (Rz. 39, 48 ad Art. 712s; C3D-F-1-2). Was nach einer Aufhebung mit dem Fonds geschieht, steht
+ * nicht im Bestand; getragen ist, dass die Versammlung neu beschliesst (Rz. 235 ad Art. 712m; C3D-F-1-3). Eine
+ * Aufhebung wirkt zurück (Rz. 234); ob sie bei einem gemeinsamen Antrag nur die Bezahlung trifft, steht nicht im Bestand.
+ */
+const L17_NACH_ANNAHME =
+	// Runde 1 (Laien C3D-L-3): Rechnung und Vergabe vor der langen Wartezeit, sonst las sie niemand mehr. L-4: wann der
+	// Fonds trotzdem zahlt (der Beschluss gilt, Rz. 48 ad Art. 712s), und dass die Rückführung offen ist (F-1-3). L-5,
+	// Fach C3D-R1-F-2: Dringliches veranlasst die Bewirtschaftung von sich aus (ZGB Art. 712s Abs. 1). Runde 2 (Fach
+	// C3D-R2-F-1): wie der Betrag zurückkommt, legt der neue Beschluss fest (Rz. 235 ad Art. 712m, Rz. 47 f. ad
+	// Art. 712s), statt «nicht geklärt»; F-2, Laien R2-L-4: nur die Notmassnahme (Rz. 27a ad Art. 712s); Laien R2-L-1:
+	// wer nachfragt, wie an L13 (`ENTSCHEID_AN_DIE_BEWIRTSCHAFTUNG`).
+	'Wollen Sie sicher gehen, stellen Sie das Protokoll rasch und nachweisbar allen zu; aus dem Fonds wird dann erst ' +
+	'bezahlt, wenn die Fristen abgelaufen sind und nichts gekommen ist. Wurde über die Arbeit eigens beschlossen, schuldet ' +
+	'die Gemeinschaft die Rechnung ohnehin; offen ist nur, ob der Fonds sie trägt. Ist eine Rechnung vorher fällig, bezahlt ' +
+	'die Bewirtschaftung sie fristgerecht: aus den laufenden Mitteln, wenn Ihr Reglement das zulässt, sonst aus dem Fonds. ' +
+	'Das darf sie, denn der Beschluss gilt. Hebt ein Gericht ihn auf, beschliesst die Versammlung neu, woraus bezahlt ' +
+	// Runde 3 (Fach C3D-R3-F-2, F-3; Codeprüfung c3d, niedrig 5): nur wenn der Fonds schon bezahlt hat; «davon» bindet
+	// das Eilige an den gemeinsamen Antrag; der Übergang zur Wartezeit ohne zweite Zeitangabe.
+	'wird. Hat der Fonds schon bezahlt und soll er es nicht tragen, legt sie zugleich fest, wie der Betrag in den Fonds ' +
+	'zurückkommt. Standen Arbeit und Bezahlung in einem Antrag, kann die Aufhebung auch die Arbeit treffen; vergeben Sie ' +
+	'sie dann erst, wenn die Fristen abgelaufen sind und nichts gekommen ist. Was davon eilt, etwa eine Notabdichtung, ' +
+	'weil Wasser ins Gebäude dringt, veranlasst die Bewirtschaftung auch vorher (ZGB Art. 712s Abs. 1). So erfahren Sie, ' +
+	`ob nach Ablauf der Fristen etwas gekommen ist: ${WARTEZEIT_KURZ} ` +
+	ENTSCHEID_AN_DIE_BEWIRTSCHAFTUNG;
 
 /** Was die strengere Auffassung bewirkt (Vorgabe). */
 export const L17_STRENG_WIRKUNG =
@@ -479,6 +638,220 @@ export const L17_FOLGE =
 	'einfache Mehr erreicht, kann dann innert eines Monats angefochten werden, seit man davon weiss. Sicher ist ein Beschluss, der auch ' +
 	'das qualifizierte Mehr erreicht. Für eine weitere Verwendung, die bei der Schaffung des Fonds vereinbart ' +
 	'wurde, ist nur ein Beschluss sicher, dem alle zugestimmt haben.';
+
+/**
+ * Hinter dem sicheren schriftlichen Weg an L2 und L6 (Block c2; Fach K5G5 H-2, Fachfrage C2-F-4-1): Ein Reglement
+ * kann den Zirkulationsbeschluss ausschliessen (Rz. 127 ad Art. 712m); dann muss eine Versammlung einberufen werden
+ * (Rz. 125), an der alle da oder vertreten sind, wie `REGLEMENT_SCHLIESST_AUS` (Fassung 2026-10-29). Kerntext, kein
+ * Regelwerk: gilt für alle Fassungen, ausgewiesene Ausnahme von AD-4, weil «sicher» unter einer solchen Klausel
+ * nicht stimmt. `wie` ist das Verb des Satzes davor («wird sie», «gilt sie»).
+ */
+export const SCHRIFTLICH_AUSGESCHLOSSEN = (wie: string): string =>
+	// Block c3b (Laien C2-L-20; Fachfrage C3B-F-5-1): wonach man im Reglement sucht; der Kommentar sagt
+	// «Zirkulationsbeschluss», die Gerichte «Zirkularbeschluss».
+	'Ihr Reglement kann das ausschliessen, etwa unter «Zirkularbeschluss» oder «Beschlussfassung ohne Versammlung». ' +
+	`Tut es das, ${wie} sicher, wenn an einer Versammlung alle da oder vertreten sind und ` +
+	'zustimmen (SVIT-Kommentar Rz. 125, 127 ad Art. 712m).';
+
+/**
+ * Hinter jedem sicheren Weg, der «mehr als die Hälfte aller Eigentümer» verlangt: an L11 (Block c1; Fachprüfung
+ * F1-R3-F-1, Fachfrage C1, Frage 3 und C1-F-3-1): Zählt die Gemeinschaft die Köpfe je Einheit (`kopfgewicht`;
+ * Rz. 186 ad Art. 712m, BGE 143 III 537 E. 4.2.3 und 4.2.4), heisst «Eigentümer» hier Einheiten. Seit Block c3c
+ * auch an L13, auf der Karte der Leitung und ab 2026-12-13 im Kasten «Reglement» (Fachfrage C1-F-N-1, C3C-F-1-1);
+ * im Regelwerk derselbe Wortlaut als `JE_EINHEIT` der Fassung 2026-12-13. Kerntext, kein Regelwerk: gilt für alle
+ * Fassungen.
+ */
+export const L11_JE_EINHEIT =
+	// Ab Block c3c (Laien C1-L-9; Fachfrage C3C-F-1-3): wo man die Einstellung sieht, und die Nebenobjekte, die das
+	// Reglement oft ausnimmt (ohne den Satz sähe 13 von 20 sicher aus, richtig gezählt 5 von 10).
+	'Ist für Ihre Gemeinschaft «Eine Kopfstimme je Einheit» eingestellt (Seite der Gemeinschaft, Kasten «So wird ' +
+	'gezählt»), zählen Sie auch hier je Einheit. ' +
+	'Einstellplätze und andere Nebenobjekte zählen dabei nur, wenn auch «Nebenobjekte tragen eine eigene Kopfstimme» ' +
+	'eingestellt ist.';
+
+/**
+ * Derselbe Satz am qualifizierten Mehr ab der Fassung 2026-12-16 (Migration 204; Entscheide 0084 und 0087): Je
+ * Einheit zählen die Köpfe dort nur mit dem Häkchen «Gilt auch für das qualifizierte Mehr» (`qualifiziertJeEigentuemer`
+ * in `entscheidbaum.ts`; BGE 144 III 510 E. 2.2.4). Im Regelwerk derselbe Wortlaut als `JE_EINHEIT_QUALIFIZIERT` der
+ * Fassung 2026-12-16. **Am Rat zu L11 für alle Fassungen:** Er rät zu einer Bestätigung an einer weiteren Versammlung,
+ * und deren Traktandum wird unter der jüngsten Fassung hergeleitet. Kerntext, kein Regelwerk.
+ */
+export const L11_JE_EINHEIT_QUALIFIZIERT =
+	// Runde 1 (Fach K6B-F-1, F-2; Laien K6B-L-3, L-4): ohne Häkchen ist offen, nicht ausgeschlossen, dass je Einheit
+	// gilt; ganz sicher nur nach beiden Zählungen. Die Nebenobjekte betreffen nur die Zählung je Einheit.
+	// Runde 2 (Fach K6B-R2-F-1, F-2; Laien K6B-R2-L-3, L-4): die Bedingung «je Einheit» auch im zweiten Satz, «beide
+	// Einstellungen», und der Einstellplatz nur als eigene Einheit (Rz. 181 ad Art. 712m; Art. 712o Abs. 1).
+	'Zählt Ihre Gemeinschaft je Einheit und ist dazu «Gilt auch für das qualifizierte Mehr» eingestellt, zählen Sie ' +
+	'auch hier je Einheit. Zählt sie je Einheit, fehlt dort aber dieses Häkchen, ist der Beschluss ganz sicher nur, ' +
+	'wenn er die Mehrheit je Eigentümer und je Einheit gezählt erreicht. Beide Einstellungen stehen auf der Seite der ' +
+	'Gemeinschaft im Kasten «So wird gezählt». Je Einheit zählen Einstellplätze und andere Nebenobjekte nur, wenn ' +
+	'auch «Nebenobjekte tragen eine eigene Kopfstimme» eingestellt ist. Je Eigentümer hat auch eine Stimme, wem nur ' +
+	'ein Einstellplatz als eigene Einheit gehört.';
+
+/**
+ * Wo ein Satz einfaches und qualifiziertes Mehr zugleich meint (die Seite «Lesarten» zu L13, die allgemeine Erklärung
+ * des Wortlauts ab der Fassung 2026-12-16 als `JE_EINHEIT_ALLGEMEIN`): `L11_JE_EINHEIT` mit dem Satz zum Häkchen
+ * dazwischen (Entscheid 0087). Kerntext, kein Regelwerk.
+ */
+export const L11_JE_EINHEIT_ALLGEMEIN =
+	// Runde 1 (Fach K6B-F-2; Laien K6B-L-3): wie am qualifizierten Mehr, beide Zählungen ohne Häkchen.
+	'Ist für Ihre Gemeinschaft «Eine Kopfstimme je Einheit» eingestellt (Seite der Gemeinschaft, Kasten «So wird ' +
+	'gezählt»), zählen Sie auch hier je Einheit. ' +
+	'Beim qualifizierten Mehr gilt das nur, wenn auch «Gilt auch für das qualifizierte Mehr» eingestellt ist. Zählen ' +
+	'Sie je Einheit ohne dieses Häkchen, ist ein solcher Beschluss ganz sicher nur, wenn er die Mehrheit je ' +
+	'Eigentümer und je Einheit gezählt erreicht. ' +
+	'Je Einheit zählen Einstellplätze und andere Nebenobjekte nur, wenn auch «Nebenobjekte tragen eine eigene ' +
+	'Kopfstimme» eingestellt ist.';
+
+/**
+ * Der Satz zur Kopfstimme je Einheit an einem sicheren Weg zum Mehr eines Traktandums: am gesetzlichen qualifizierten
+ * Mehr ab der Fassung 2026-12-16 `L11_JE_EINHEIT_QUALIFIZIERT`, sonst `L11_JE_EINHEIT`. Die Bedingung rechnet der
+ * Aufrufer mit `QUALIFIZIERT_JE_EINHEIT_AB` aus `entscheidbaum.ts` (das hier nicht eingebunden werden kann, es bindet
+ * diese Datei ein).
+ */
+export function jeEinheitAmSicherenWeg(qualifiziertAbDerFassung: boolean): string {
+	return qualifiziertAbDerFassung ? L11_JE_EINHEIT_QUALIFIZIERT : L11_JE_EINHEIT;
+}
+
+/**
+ * Hinter dem sicheren Weg an der Ausschlussklage (L9, L10; Fachfrage C3C-F-1-2): Votum zählt dort je Einheit, wenn
+ * die Gemeinschaft so zählt (`zaehlweiseFuer` nimmt nur die Einsprache aus); ob ein Anteilsstimmrecht die
+ * Ermächtigung nach Art. 649b Abs. 2 erfasst, sagt der Bestand nicht (Wortlaut «wenn nichts anderes vereinbart ist»;
+ * Rz. 206 ad Art. 712a). Kerntext, gilt für alle Fassungen.
+ */
+export const L9_JE_EINHEIT =
+	// Runde 1 (Laien C3C-L-5, Fach C3C-R1-F-2): «beide Zählweisen» heisst in Votum sonst Anwesende oder alle (L13);
+	// die gemeinsame Wohnung des Beklagten bleibt nach L10 in der Zahl; die Nebenobjekte wie an L11.
+	'Ist für Ihre Gemeinschaft «Eine Kopfstimme je Einheit» eingestellt, ist nicht geklärt, ob das auch für diese ' +
+	'Ermächtigung gilt. Ganz sicher ist sie, wenn die Ja-Stimmen zweierlei erreichen. Je Eigentümer gezählt, sind es ' +
+	'mehr als die Hälfte aller Eigentümer ausser dem Beklagten. Je Einheit gezählt, sind es mehr als die Hälfte aller Einheiten ' +
+	'ausser denen, die ihm allein gehören. Nebenobjekte zählen dabei nur, wenn «Nebenobjekte tragen eine eigene Kopfstimme» eingestellt ist.';
+
+/**
+ * Der Rat an L11 nach einer Annahme mit dem einfachen Mehr, die das
+ * qualifizierte verfehlte: Anfang und Schluss, gleich in beiden Fassungen
+ * (`ratNachAnnahme`, `ratNachAnnahmeNachDerLehre`; Nr 20). Der Fristsatz ist
+ * `ANFECHTUNGSFRIST` aus `auszaehlung.ts`, wörtlich (Test).
+ */
+const L11_RAT_GILT_KURZ =
+	'Er gilt ab heute, bis ein Gericht ihn aufhebt. ' +
+	'Wer nicht zugestimmt hat, kann ihn beim Gericht anfechten, innert eines Monats, seit er davon weiss: wer hier oder vertreten ist, ab heute, wer weder da noch vertreten war, in der Regel ab Erhalt des Protokolls (ZGB Art. 712m Abs. 2 i.V.m. Art. 75). ';
+const L11_RAT_GILT =
+	L11_RAT_GILT_KURZ +
+	'Folgt das Gericht der anderen Lesart, kann es ihn aufheben, auch rückwirkend für einen Prozess, der schon läuft (SVIT-Kommentar Rz. 234 ad Art. 712m). ';
+/**
+ * Block c3d (Laien C1-L-11; Fachfrage C3D-F-6-1): Bei laufender Frist für die Klage las die Leitung, sie müsse auf die
+ * weitere Versammlung warten. Allgemein «eine Frist», nicht nur die des Gerichts, wie die Karte seit 2026-11-10 («Eilt
+ * die Klage, etwa weil eine Frist abläuft»); ohne «auf anwaltlichen Rat» als Bedingung, sonst widerspräche es `EILE`.
+ */
+const L11_FRIST_LAEUFT =
+	'Läuft schon eine Frist für die Klage, etwa eine des Gerichts oder eine Verjährung, handelt die Bewirtschaftung in ' +
+	'dieser Frist und wartet nicht auf die weitere Versammlung.' +
+	// Block c3h (Fachfrage C3H-F-6-1): Der Satz steht an der Leitung ohne den Absatz der Karte ab 2026-12-15 und gilt für
+	// alle Fassungen; ohne Bewirtschaftung hatte er kein Subjekt. Eigener Satz wegen der Satzlänge. Runde 1 (Fach
+	// C3H-R1-F-6, Laien C3H-L-12): Vor 2026-12-15 hat der Beschluss niemanden bestimmt, und die Karte dort sagt nichts.
+	// Runde 2 (Fach C3H-R2-F-6, Laien R2-L-8): auch die Verjährung (Rz. 105 ad Art. 712a).
+	' Gibt es keine Bewirtschaftung, handelt, wer im Beschluss dazu bestimmt ist. ' +
+	// Runde 3 (Fach C3H-R3-F-1): L11 gilt für jeden Prozess, die Betreibung nur für Geld (OR Art. 135 Ziff. 2). Runde 4
+	// (Fach R4-F-1, Laien R4-L-3): die Bedingung für beide Sätze, mit der Grundlage.
+	'Ist niemand bestimmt, handelt im dringenden Fall eine Eigentümerin für die Gemeinschaft (ZGB Art. 647 Abs. 2 ' +
+	'Ziff. 2). Läuft eine Frist des Gerichts, beantragt sie vor ihrem Ablauf eine Erstreckung (ZPO Art. 144 Abs. 2). ' +
+	'Droht die Verjährung, unterbricht sie diese, bei Geld mit einer Betreibung, sonst mit einem Schlichtungsgesuch (OR ' +
+	'Art. 135 Ziff. 2).';
+/**
+ * Codeprüfung c3e, M1: «danach» las sich als «erst nach der Klage» (Laien C3C-R8-L-1, an der Karte ab 2026-12-14
+ * behoben); Kerntext an der Leitung für alle Fassungen, nicht im Protokoll. Runde 5 (Fach C3E-R5-F-1, F-2; Laien
+ * R5-L-1): «sicherheitshalber», auch für die Verteidigung, und die Vollmachten, an denen das qualifizierte Mehr scheiterte.
+ */
+const L11_FRIST_WARTET_NICHT =
+	`${L11_FRIST_LAEUFT} Laden Sie sicherheitshalber trotzdem sofort zur weiteren Versammlung ein, nicht erst, wenn die ` +
+	'Bewirtschaftung gehandelt hat. Bitten Sie die Abwesenden vorher um eine Vollmacht. ';
+/**
+ * Runde 1 (Fach C3D-R1-F-1): Nach der Lehre braucht es ohne Anfechtung keine weitere Versammlung, also kein
+ * «trotzdem»; die Bestätigung nach einer Anfechtung sagt der Rat schon davor (Codeprüfung c3d, niedrig 4).
+ */
+const L11_FRIST_WARTET_NICHT_NACH_DER_LEHRE = `${L11_FRIST_LAEUFT} `;
+const L11_RAT_KARTE =
+	'Wie die Bewirtschaftung jetzt vorgeht und wann eine weitere Versammlung nötig wird, steht in den Hinweisen der Karte «Bewirtschaftung zur Prozessführung ermächtigen».';
+
+/** Der abwägende Rat von L13 nach einer Annahme (Block C; K5 Gruppe 6, Nr 132). */
+const L13_NACH_ANNAHME =
+	'Die Zählung folgt der herrschenden Lehre; ob Sie mit der Ausführung zuwarten, wägen Sie am Geschäft ' +
+	'ab. Wollen Sie sicher gehen, stellen Sie das Protokoll rasch und nachweisbar allen zu, etwa eingeschrieben. ' +
+	// Seit b2a die Nachfrage einige Wochen nach der Frist und was gilt, wenn nichts gekommen ist, statt «warten, bis
+	// keine Mitteilung eingegangen ist» (Codeprüfung b2a, 1; B2A-R1-L-1, R2-L-2). Block c3d (Laien C1-L-12): in der
+	// Sie-Form wie der erste Satz und die Kurzform `WARTEZEIT_KURZ`; mit «er» war offen, wer wartet und fragt.
+	'Warten Sie dann, bis die Frist für alle abgelaufen ist. Einige Wochen danach fragen Sie die Bewirtschaftung, nach einem Wechsel auch ' +
+	'die bisherige, ob Post der Schlichtungsbehörde oder des Gerichts gekommen ist. ' +
+	// Block c3a (Laien B2A-R3-L-2; Fachfrage C3A-F-3-1): der Weg über die Schlichtungsbehörde wie die Kurzform.
+	// Runde 1 (C3A-L-4): wo man die Stelle erfährt.
+	'Antwortet eine nicht oder nicht sicher, fragen Sie bei der Schlichtungsbehörde am Ort der Liegenschaft nach. ' +
+	// Runde 2 (Fach C3A-R2-F-3): nicht die für Miete.
+	'Welche Stelle das ist, sagt die Gemeinde; die für Miete ist es nicht. ' +
+	// Runde 3 (C3A-R3-L-2): warum Wochen, wie die Kurzform.
+	'Ein Gesuch vom letzten Tag der Frist wird oft erst Wochen später zugestellt; rechnen Sie deshalb lieber zu lang ' +
+	'als zu kurz. ' +
+	'Ist nichts gekommen, wird vollzogen. Ist eine solche ' +
+	// K5 Gruppe 6, Nr 132: dieselben zwei Sätze wie in der Kurzform, hier ohne den Rat zur Frist.
+	'Mitteilung eingegangen, wird nur vollzogen, was eilt, bis das Verfahren endgültig abgeschlossen ist. ' +
+	// Seit c3d in der Sie-Form wie der Rat davor (Laien C1-L-12; vorher dritte Person, Codeprüfung K5 G6, N9). Mit dem Ende, wenn nichts kommt, und dem
+	// Sommer wie die Kurzform (b2a, K5G6-L-8, B2A-R1-L-1, L-2, R2-L-1).
+	// Block c3a (C3A-F-3-1): bei der zweiten Nachfrage nach der Klagebewilligung das Gericht. Runde 1: die
+	// Gerichtsferien mit Dauer wie die Kurzform (C3A-L-10), «sie» bezog sich auf die Schlichtung (C3A-L-13).
+	'Scheitert die Schlichtung, kann noch drei Monate lang geklagt werden, über die Gerichtsferien länger: an Ostern ' +
+	'und Weihnachten je gut zwei Wochen, im Sommer gut einen Monat. Fragen Sie die Bewirtschaftung einige Wochen nach ' +
+	'Ablauf dieser Zeit erneut, ob Post des Gerichts ' +
+	// Block c3b2 (Fachfrage C3B2-F-2-1): wer die Gemeinschaft in der Schlichtung vertreten hat, wie die Kurzform.
+	// Runde 1 (Laien C3B2-L-11): hinter «Antwortet eine nicht».
+	'gekommen ist. Antwortet eine nicht oder nicht sicher, fragen Sie beim Gericht am Ort der Liegenschaft nach. Hat ' +
+	'jemand anders die Gemeinschaft in der Schlichtung vertreten, etwa ein Anwalt, fragen Sie auch ihn. Ist ' +
+	'nichts gekommen, wird vollzogen. ' +
+	// «auch vor Ablauf der Frist», sonst las sich der Satz als Teil des Falls «Gesuch eingegangen» (K5G6-L-10).
+	// Block c3b2 (Fach c3a Runde 1; Fachfrage C3B2-F-3-1): mit Umfang und Mass wie `wasEilt`, ohne «genügt in der
+	// Regel nicht», weil das Zuwarten hier ein Rat ist; das Mass gilt nur für den, der sicher gehen will.
+	'Was eilt, darf auch vor Ablauf der Frist ausgeführt werden, denn der Beschluss gilt, bis ein Gericht ihn ' +
+	'aufhebt. Es eilt, wenn durch das Warten ein Schaden droht, etwa weil Wasser ins Gebäude dringt oder eine Frist ' +
+	// Block c3b4 (Codeprüfung c3b2, H-b): «den Beschluss», denn hinter dem Mass zeigte «ihn» auf «Schaden».
+	'einer Behörde abläuft. Hebt ein Gericht den Beschluss später auf, kann das ' +
+	// Block c3a, Runde 2 (C3A-R2-L-11): wer ausführt, liest den Rat sonst nicht; Runde 3 (C3A-R3-L-3): mit dem Entscheid.
+	`Kosten oder einen Rückbau nach sich ziehen. ${ENTSCHEID_AN_DIE_BEWIRTSCHAFTUNG}`;
+
+/**
+ * Derselbe Rat an der Wahl einer Bewirtschaftung (`k-bewirtschaftung-waehlen*`; Nr 20, Fachprüfung DE-F-4,
+ * wie `WARTEZEIT_KURZ_WAHL`): zuerst die bisherige fragen, ist die neue schon im Amt, auch diese (b2a, B2A-F-3-3;
+ * Rz. 118 ad Art. 712t: Behörden dürfen der bisherigen auch nach dem Wechsel zustellen). Aus dem Rat gebildet, damit
+ * beide gleich bleiben; der Test prüft, dass die Ersetzung greift.
+ */
+const L13_NACH_ANNAHME_WAHL = L13_NACH_ANNAHME.replace(
+	'Einige Wochen danach fragen Sie die Bewirtschaftung, nach einem Wechsel auch die bisherige, ob Post der ' +
+		'Schlichtungsbehörde oder des Gerichts gekommen ist.',
+	// Mit dem Grund und dem Weg über die Schlichtungsbehörde wie die Kurzform an der Wahl (Codeprüfung b2a,
+	// Durchgang 2, N2; Laienprüfung B2A-R4-L-1).
+	'Einige Wochen danach fragen Sie die bisherige Bewirtschaftung, ob Post der Schlichtungsbehörde oder des Gerichts ' +
+		'gekommen ist. Ihr wird zugestellt, solange sie im Amt ist, und oft auch danach. Ist die neue schon im Amt, ' +
+		'fragen Sie auch diese.'
+	// Block c3a, Runde 2 (C3A-R2-L-8): auch bei der zweiten Nachfrage beide.
+)
+	.replace(
+		'Fragen Sie die Bewirtschaftung einige Wochen nach Ablauf dieser Zeit erneut',
+		'Fragen Sie die bisherige Bewirtschaftung und, ist die neue im Amt, auch diese einige Wochen nach Ablauf dieser Zeit erneut'
+	)
+	// Block c3a (Codeprüfung b2a, 2; C3A-F-2-1): der Vertrag mit der neuen, in dritter Person.
+	.replace(
+	'Hebt ein Gericht den Beschluss später auf, kann das Kosten oder einen Rückbau nach sich ziehen.',
+	'Hebt ein Gericht den Beschluss später auf, kann das Kosten oder einen Rückbau nach sich ziehen. ' +
+		'Ist die bisherige Bewirtschaftung abberufen oder endet ihr Vertrag vorher, und führt sonst niemand die ' +
+		'laufende Verwaltung, eilt der Vertrag mit der neuen. Dabei wird die Zeit eingerechnet, die die neue für die ' +
+		'Übernahme braucht, etwa für die Vollmachten bei der Bank. Darin wird vereinbart, dass er endet, wenn ein Gericht ' +
+		'die Wahl aufhebt, und dass dann nur die bis dahin geleistete Arbeit bezahlt wird. ' +
+		// Block c3b2 (Fachfrage C3B2-F-7-1; Laien C3B2-L-2): wer die Klausel vereinbart, wie `VERTRAG_MIT_DER_NEUEN`
+		// (Codeprüfung durch die Fachprüfung Runde 1: ein Wortlaut für dieselbe Sache).
+		'Am einfachsten wird die Klausel Teil des Antrags, über den abgestimmt wird; nimmt die neue die Wahl an, gilt ' +
+		'sie. Ist das nicht ' +
+		// Block c3b4 (Codeprüfung c3b2, H-a): «noch in dieser Versammlung» wie `VERTRAG_MIT_DER_NEUEN` und das Handbuch.
+		'geschehen, wird noch in dieser Versammlung bestimmt, wer sie mit der neuen vereinbart. Diese Person braucht dafür ' +
+		'eine Vollmacht der Versammlung, wenn das Reglement es nicht regelt.'
+);
 
 export const LESARTEN: readonly Lesart[] = [
 	{
@@ -563,10 +936,12 @@ export const LESARTEN: readonly Lesart[] = [
 		// Fristbeginn für Abwesende erst mit dem Protokoll, Anfechtung schon mit dem
 		// Schlichtungsgesuch (Rz. 230 ad Art. 712m; Fachprüfung Runde 2, A).
 		nachAnnahme:
-			'Wer sicher gehen will, stellt das Protokoll rasch und nachweisbar allen zu. Ausgeführt wird ' +
-			// Laienprüfung Runde 3, N1: von wem und bei wem.
-			'der Beschluss dann erst einige Wochen nach Ablauf der Fristen, wenn bei der Bewirtschaftung ' +
-			'keine Vorladung und keine Klage zu einer Anfechtung eingegangen ist.'
+			// Laienprüfung Runde 3, N1: von wem und bei wem. Seit Block c3a mit der Kurzform (Codeprüfung b2a,
+			// Durchgang 2): die bisherige nach einem Wechsel, der Weg über die Schlichtungsbehörde und das Ende.
+			'Wer sicher gehen will, stellt das Protokoll rasch und nachweisbar allen zu und führt den Beschluss ' +
+			// Runde 2 (C3A-R2-L-11): wer ausführt, liest den Rat sonst nicht. Runde 4 (C3A-R4-L-2): «nicht, bevor»,
+			// denn der Ablauf der Frist ist nicht schon der Tag des Ausführens.
+			`nicht aus, bevor die Fristen abgelaufen sind. ${WARTEZEIT_KURZ} ${RAT_AN_DIE_BEWIRTSCHAFTUNG}`
 	},
 	{
 		/*
@@ -642,6 +1017,20 @@ export const LESARTEN: readonly Lesart[] = [
 		// Kein `nachAblehnung` wie bei L4 (Codeprüfung Block 3, N3): Dort nennt es
 		// die Bestellungsklage nach Art. 712q, einen eigenen Weg des Gesetzes. Für
 		// L2 gibt es keinen; es gilt der allgemeine Rat, neu zu traktandieren.
+		// K5 G5, Nr 139: L2 hatte auch keinen eigenen Rat nach einer Annahme, die
+		// nach der anderen Lesart scheiterte; bei L4 fehlt er bewusst (Kommentar an
+		// `nachAnnahme` in `auszaehlung.ts`). Wie an L6 (Rz. 230 f., 207 und 234 ad
+		// Art. 712m), mit der Wartezeit (Laienprüfung K5 G5, L-1) und «Regelung»
+		// statt «Änderung», weil L2 eine Zuständigkeit regelt (Codeprüfung, am Rand).
+		nachAnnahme:
+			'Stellen Sie das Protokoll den Abwesenden rasch und nachweisbar zu und wenden Sie die neue ' +
+			'Regelung erst an, wenn die Fristen abgelaufen sind (SVIT-Kommentar Rz. 230 f. ad Art. 712m). ' +
+			`${WARTEZEIT_KURZ} Wird die Regelung aufgehoben, fällt sie rückwirkend weg (Rz. 234 ad ` +
+			'Art. 712m); ohne Anfechtung bleibt sie in der Regel bestehen (Rz. 207 ad Art. 712m). Sicher ' +
+			'wird sie, wenn alle Eigentümer denselben Antrag schriftlich annehmen (ZGB Art. 66 Abs. 2 ' +
+			// Block c2 (Fach K5G5 H-2; Fachfrage C2-F-4-1): Ein Reglement kann den schriftlichen Beschluss
+			// ausschliessen (Rz. 127 ad Art. 712m); dann bleibt die Versammlung mit allen (Rz. 125). Kerntext.
+			`i.V.m. Art. 712m Abs. 2). ${SCHRIFTLICH_AUSGESCHLOSSEN('wird sie')}`,
 		// Laienprüfung Block 3, M2, M3 und N4; Fachprüfung, Befund 5: ein Beispiel,
 		// Beschluss statt Reglement, und welches Mehr im Reglement gilt. Runde 2:
 		// was das Beispiel bei einer Bewirtschaftung ändert (Rz. 200 ad Art. 712m),
@@ -733,9 +1122,11 @@ export const LESARTEN: readonly Lesart[] = [
 			'Abstimmung macht sie die Einsprache leichter oder schwerer als die Zählung je Einheit. Weil ' +
 			'nach der Abstimmung keine Zeit bleibt, etwas zu wiederholen, ' +
 			// Entscheid des Auftraggebers 21.10.2026 (Codeprüfung Block 5, H1): nach dem
-			// Schliessen, vor dem Verkünden; einen Zwischenstand zeigt Votum nie.
+			// Schliessen, vor der mündlichen Bekanntgabe; einen Zwischenstand zeigt Votum nie.
+			// K5 G5, Nr 146: «bekanntgeben», weil «verkünden» in Votum die Marke beim
+			// Schliessen meint (`result_published_at`).
 			'zeigt Votum beide Ergebnisse gleich nach dem Schliessen der Abstimmung, bevor Sie das ' +
-			'Ergebnis verkünden.',
+			'Ergebnis im Saal bekanntgeben.',
 		geltung:
 			'Die Einstellung wirkt nur bei der Einsprache und nur, wenn Ihre Gemeinschaft nach dem ' +
 			'Reglement je Einheit zählt. Zählt sie je Eigentümer, ergeben beide Wahlen dasselbe. Wer ' +
@@ -757,12 +1148,30 @@ export const LESARTEN: readonly Lesart[] = [
 			'und ein Urteil über die Ablehnung käme erst danach.',
 		// Entscheid 0030, Fachprüfung A5: Keine Stelle im Bestand trägt eine zweite
 		// Abstimmung (`quellen` Frage 59), Rz. 190 ad Art. 712c die Frist.
+		// K5 G5, Nr 135 (Pendenz A5, 0030): wenn niemand erreichbar ist. Ob
+		// nochmals abgestimmt werden darf, bleibt offen; der Satz sagt nur, dass
+		// es nur heute geht, solange die Versammlung tagt, und was danach bleibt:
+		// eine weitere Versammlung innert der Frist, in aller Regel nur mit allen
+		// (Rz. 191 ad Art. 712c), als Universalversammlung ohne Widerspruch
+		// (Rz. 28 ad Art. 712n). Fachprüfung K5 G5, F-1 und R2-F-1; Laienprüfung,
+		// L-2: der erste Entwurf («am nächsten Tag klären») verschob eine Frage,
+		// die am nächsten Tag keine mehr ist. Ob eine weitere Versammlung nach der
+		// Ablehnung noch einsprechen kann, sagt der Bestand nicht (Frage 59), daher
+		// «ob eine Einsprache dann noch möglich ist». «Meist», weil Rz. 191 die
+		// Universalversammlung nur «ansonsten» verlangt und Mooser es anders sieht
+		// (Fach R3-F-1).
 		nachAblehnung:
 			'Ob diese Versammlung auf die Ablehnung zurückkommen und über die Einsprache nochmals ' +
 			'abstimmen darf, ist nicht geklärt: Weder das Gesetz noch der SVIT-Kommentar sagen es. Die ' +
 			'Frist wird dadurch nicht länger. Klären Sie das sofort mit einer Anwältin oder einem Anwalt ' +
-			'für Stockwerkeigentum. Wird nochmals abgestimmt, gehören beide Abstimmungen ins Protokoll, ' +
-			'und der neue Beschluss kann vor Gericht angegriffen werden.',
+			'für Stockwerkeigentum. Ist am Abend niemand erreichbar: Ob diese Versammlung nochmals ' +
+			'abstimmt, lässt sich nur heute entscheiden, solange sie tagt. Danach ginge eine Einsprache ' +
+			'in aller Regel nur noch an einer weiteren Versammlung innert der 14 Tage. Meist müssten an ihr ' +
+			'alle Eigentümer teilnehmen, und keiner dürfte der kurzfristigen Einladung widersprechen ' +
+			'(SVIT-Kommentar Rz. 191 ad Art. 712c; Rz. 28 ad Art. 712n). Wird heute nochmals abgestimmt, ' +
+			'gehören beide Abstimmungen ins Protokoll, und der neue Beschluss kann vor Gericht angegriffen ' +
+			'werden. Sonst halten Sie im Protokoll fest, wann die 14 Tage ablaufen, und klären Sie am ' +
+			'nächsten Tag mit einer Fachperson, ob eine Einsprache dann noch möglich ist.',
 		nachAnnahme:
 			// Fach- und Laienprüfung Runde 2, R2-3: ab der ersten Mitteilung, wie die Karte.
 			'Warten Sie mit der Einsprache nicht, bis die Anfechtungsfrist abläuft: Sie muss innert ' +
@@ -870,8 +1279,16 @@ export const LESARTEN: readonly Lesart[] = [
 			'Schlichtungsbehörde. Die Frist beträgt einen Monat, für Anwesende und Vertretene ab der ' +
 			'Versammlung, für Abwesende in der Regel ab Erhalt des Protokolls. Stellen Sie das Protokoll ' +
 			'deshalb rasch und nachweisbar allen zu. Den Verwaltungsvertrag unterzeichnet die ' +
-			'Gemeinschaft, wo es nicht eilt, erst, wenn die Frist für alle abgelaufen ist, also ' +
-			'frühestens einen Monat, nachdem auch die Abwesenden das Protokoll erhalten haben.',
+			// Kürzung K5 Gruppe 2 (A7d): derselbe Satz wie im Hinweis der Karte ab der Fassung 2026-11-29.
+			// Block c3a, Runde 4 (C3A-R4-L-1): die Nachfrage liegt zwischen Fristablauf und Unterschrift; derselbe Satz
+			// ab der Fassung 2026-12-08 auf der Karte (`VERTRAG_UNTERZEICHNEN` dort).
+			'Gemeinschaft, wo es nicht eilt, erst, wenn die Frist für alle abgelaufen ist und die Nachfrage unten nichts ' +
+			'ergeben hat. Die Frist endet ' +
+			// Mit der Wartezeit wie unter `REST_EINFACH` der Fassung 2026-11-17 (K4, T2).
+			// Block c3a (Codeprüfung b2a, 2; C3A-F-2-1): der Vertrag mit der neuen, vor der Kurzform (Laien C3A-L-1),
+			// diese deshalb mit «nach Ablauf der Frist für alle» (Runde 2, C3A-R2-L-1).
+			`frühestens einen Monat, nachdem auch die Abwesenden das Protokoll erhalten haben. ${VERTRAG_MIT_DER_NEUEN} ` +
+			nachAblaufFuerAlle(WARTEZEIT_KURZ_WAHL, 'der Frist'),
 		// Rz. 235a ad Art. 712m, Rz. 46a, 78 und 85 ad Art. 712q (Fachprüfung, Befund 9).
 		// Runde 2: ohne vorherige Anfechtung, mit der empfohlenen Monatsfrist
 		// (Rz. 67, 69, 72 ad Art. 712q).
@@ -897,11 +1314,16 @@ export const LESARTEN: readonly Lesart[] = [
 		 */
 		kennung: 'L5',
 		frage:
-			'Darf eine zweite Versammlung über ein Geschäft entscheiden, das an der ersten nicht auf ' +
-			'der Liste stand, wenn nur ein Drittel der Eigentümer da oder vertreten ist?',
+			// K5 Gruppe 3, Nr 115 (Codeprüfung F4c Block 3, M1; Laienprüfung L-5):
+			// «nicht zur Abstimmung angekündigt», weil auch, was nur zur Kenntnisnahme
+			// angekündigt war, darunterfällt; «nicht auf der Liste» grenzte zu eng ab,
+			// und «nicht zur Abstimmung stand» liess sich nach einer nie
+			// beschlussfähigen ersten als «wurde nicht abgestimmt» lesen.
+			'Darf eine zweite Versammlung über ein Geschäft entscheiden, das an der ersten nicht zur ' +
+			'Abstimmung angekündigt war, wenn nur ein Drittel der Eigentümer da oder vertreten ist?',
 		gegenstand:
-			'ob an einer zweiten Versammlung für ein Geschäft, das an der ersten nicht auf der Liste ' +
-			'stand, ein Drittel der Eigentümer genügt',
+			'ob an einer zweiten Versammlung für ein Geschäft, das an der ersten nicht zur Abstimmung ' +
+			'angekündigt war, ein Drittel der Eigentümer genügt',
 		wahlen: [
 			{
 				wert: 'erste',
@@ -962,8 +1384,11 @@ export const LESARTEN: readonly Lesart[] = [
 			'oft schon ausgeführt, wenn ein Gericht ihn aufhebt. Deshalb ist die strengere Wahl die Vorgabe.',
 		geltung:
 			'Die Einstellung wirkt nur an einer zweiten Versammlung und nur bei Geschäften, die an der ' +
-			// Fachprüfung F7-6: Das Reglement darf Abs. 3 erschweren.
-			'ersten nicht auf der Liste standen. Für die übrigen gilt dort die Beschlussfähigkeit der ' +
+			// K5 Gruppe 3, Nr 115: auch, was nur zur Kenntnisnahme auf der Liste stand
+			// (Codeprüfung F4c Block 3, M1); die Fachprüfung bestätigt Art. 67 Abs. 3
+			// über Art. 712m Abs. 2 (nicht zur Beschlussfassung angekündigt).
+			'ersten nicht zur Abstimmung angekündigt waren: Sie fehlten dort auf der Liste oder standen ' +
+			'nur zur Kenntnisnahme darauf. Für die übrigen gilt dort die Beschlussfähigkeit der ' +
 			// L7 (Migration 183): Ob die Personen im Ausstand mitzählen, sagt jetzt die eigene Einstellung.
 			'zweiten Versammlung, nach Gesetz ein Drittel. Ob mitzählt, wer im Ausstand ist, regelt die ' +
 			'Einstellung zum Ausstand und zur Beschlussfähigkeit. Die Einladung zur zweiten Versammlung ' +
@@ -993,7 +1418,17 @@ export const LESARTEN: readonly Lesart[] = [
 				imSatzDativ: 'der Zustimmung aller nach Ihrem Reglement',
 				wirkung:
 					'Die Änderung ist nur angenommen, wenn alle Eigentümer zustimmen, auch die abwesenden. ' +
-					'Wer weder da noch vertreten ist, zählt wie ein Nein.',
+					'Wer weder da noch vertreten ist, zählt wie ein Nein. ' +
+					// K5 Gruppe 3, Nr 103 (Laienprüfung F4c L6, Befund 6; Laien L-4, Fach
+					// F-3): der Rat vor der Versammlung, mit der einen Vollmacht, die Antrag
+					// und Blatt deckt.
+					'Ist absehbar, dass jemand fehlt, bitten Sie ihn vor der Versammlung um eine schriftliche ' +
+					// Nr 133 (R6-L-13): «auch in geänderter Fassung» liess offen, wessen Fassung gemeint ist.
+					'Vollmacht. Am sichersten nennt sie diesen Antrag, auch wenn er an der Versammlung geändert ' +
+					'wird, und das Unterschreiben des Blatts. Oder bereiten Sie mit allen das Blatt für den schriftlichen ' +
+					// Block c3b (Fachfrage C2-F-4-2, C3B-F-5): der Vorbehalt des Reglements, Kerntext wie L2.
+					'Beschluss vor, wenn Ihr Reglement das nicht ausschliesst (ZGB Art. 66 Abs. 2 i.V.m. Art. 712m Abs. 2; ' +
+					'Rz. 127 ad Art. 712m).',
 				fundstelle:
 					'Reglement der Gemeinschaft; eine Erschwerung lassen mehrere Autoren zu, aufgezählt in ' +
 					'BGer 5C.50/2004 E. 4.2, ebenso Steinauer (zitiert im SVIT-Kommentar Rz. 125 ad Art. 712g)'
@@ -1019,20 +1454,34 @@ export const LESARTEN: readonly Lesart[] = [
 			'Ob die Klausel gilt, hat das Bundesgericht offengelassen; eine Änderung, der alle Eigentümer zustimmen, ' +
 			'besteht nach beiden Lesarten.',
 		warumVorgabe:
-			'Der SVIT-Kommentar hält eine solche Klausel für unzulässig; es genüge das qualifizierte Mehr nach ' +
-			'Art. 712g Abs. 3 ZGB (Rz. 40 und 125 ad Art. 712g). Andere Autoren lassen eine Erschwerung zu. Das ' +
-			'Bundesgericht hat die Frage offengelassen und die Lehre so zusammengefasst: Eine strengere Hürde sei ' +
-			'grundsätzlich zulässig, Einstimmigkeit für die Änderung beliebiger Nebenpunkte nicht (BGer 5C.50/2004 ' +
-			'E. 4.2). Offenlassen konnte es die Frage, weil der Kläger das Reglement selbst erlassen hatte und ' +
-			'sich deshalb nicht auf die Gesetzwidrigkeit der Klausel berufen konnte. Wer der Klausel selbst ' +
-			'zugestimmt hat, etwa bei ihrer Einführung, muss damit rechnen, dass ihm das entgegengehalten wird. Eine Änderung, der alle ' +
-			'Eigentümer zustimmen, auch die abwesenden, besteht nach beiden Lesarten.',
+			// K5 Gruppe 3, Nr 105, 106, 109 (Laienprüfung F4c L6, Befunde 10 und 11,
+			// Runde 3 Befund 4; Fachprüfung K5 G3, Runde 1 und 2): der Grund der Vorgabe
+			// zuerst, «Nebenpunkte» ersetzt, der Satz zur eigenen Zustimmung präzisiert.
+			'Ob die Klausel gilt, hat das Bundesgericht offengelassen. Eine Änderung, der alle Eigentümer ' +
+			'zustimmen, auch die abwesenden, besteht nach beiden Lesarten; darum ist die strengere Wahl die ' +
+			'Vorgabe. Der SVIT-Kommentar hält eine solche Klausel für unzulässig; es genüge das ' +
+			'qualifizierte Mehr nach Art. 712g Abs. 3 ZGB (Rz. 40 und 125 ad Art. 712g). Andere Autoren ' +
+			'lassen eine Erschwerung zu. Das Bundesgericht hat die Lehre so zusammengefasst: Eine strengere ' +
+			'Hürde sei grundsätzlich zulässig, Einstimmigkeit auch für unbedeutende Änderungen nicht ' +
+			'(BGer 5C.50/2004 E. 4.2). Offenlassen konnte es die Frage, weil der Kläger das Reglement selbst ' +
+			'erlassen hatte und sich deshalb nicht auf die Gesetzwidrigkeit der Klausel berufen konnte. ' +
+			// Fachprüfung K5 G3, F-4: «eingeführt» trifft den Einzelnen nicht, er stimmt zu.
+			'Wer das Reglement mit dieser Klausel selbst erlassen hat oder ihrer späteren Einführung ' +
+			'zugestimmt hat, muss damit rechnen, dass ihm das entgegengehalten wird.',
 		// Ersetzt den allgemeinen Rat (F1): Frist einmal, mit Startpunkt.
+		// K5 Gruppe 3, Nr 107 und 108: der Weg über die Schlichtung (Laienprüfung
+		// F4c L6, Runde 2 Befund 6; Hauswortlaut nach Fachprüfung K5 G3, Runde 1) und
+		// die Warnung aus BGer 5C.50/2004 E. 4.2 (Textrunde, Vorschlag a; die Klammer
+		// trägt nur der vom Bundesgericht entschiedene Fall, Fachprüfung K5 G3, F3-1).
 		ratNachAblehnung:
 			'Wer nicht Nein gestimmt hat und die Klausel für ungültig hält, kann die Ablehnung beim Gericht ' +
 			'anfechten, innert eines Monats, seit er davon weiss: wer hier oder vertreten ist, ab heute, wer ' +
 			'weder da noch vertreten war, in der Regel ab Erhalt des Protokolls (ZGB Art. 712m Abs. 2 i.V.m. ' +
-			'Art. 75). Ob das Gericht dann nur die Ablehnung aufhebt oder die Änderung in Kraft setzt, ist nicht ' +
+			'Art. 75). Angefochten wird in der Regel mit einem Schlichtungsgesuch bei der Schlichtungsbehörde ' +
+			'am Ort der Liegenschaft. Wer das Reglement mit der Klausel selbst erlassen hat, muss damit ' +
+			'rechnen, dass ihm das entgegengehalten wird (BGer 5C.50/2004 E. 4.2); wer ihrer späteren ' +
+			'Einführung zugestimmt hat, ebenso. Ob das Gericht dann nur die Ablehnung aufhebt oder die ' +
+			'Änderung in Kraft setzt, ist nicht ' +
 			'sicher; dass sie gelten soll, muss die Klage ausdrücklich verlangen (SVIT-Kommentar Rz. 234 und ' +
 			'235a ad Art. 712m). Hebt das Gericht nur auf, kann die Gemeinschaft neu beschliessen und ist dabei ' +
 			'an das Urteil gebunden (Rz. 235 ad Art. 712m). Hält es die Klausel für ungültig, genügt für diesen ' +
@@ -1040,24 +1489,35 @@ export const LESARTEN: readonly Lesart[] = [
 			'Versammlung auf «Nach dem Gesetz». Das wirkt für jede Änderung unter der Klausel; gebunden ist die ' +
 			'Gemeinschaft durch das Urteil nur für denselben Gegenstand (BGer 5A_521/2016 E. 3.3.4). ' +
 			'Ohne Gericht gilt die Änderung sicher, ' +
-			'wenn alle Eigentümer denselben Antrag schriftlich annehmen (ZGB Art. 66 Abs. 2 i.V.m. Art. 712m Abs. 2).',
+			'wenn alle Eigentümer denselben Antrag schriftlich annehmen (ZGB Art. 66 Abs. 2 i.V.m. Art. 712m Abs. 2). ' +
+			SCHRIFTLICH_AUSGESCHLOSSEN('gilt sie'),
 		ratNachAblehnungNachRueckkommen:
+			// K5 Gruppe 3, Nr 107 und 108: dieselben zwei Sätze wie im Rat nach einer
+			// Ablehnung (Schlichtung und Warnung).
 			'Wer nicht Nein gestimmt hat und die Klausel für ungültig hält, kann die Ablehnung beim Gericht ' +
 			'anfechten, innert eines Monats, seit er davon weiss: wer hier oder vertreten ist, ab heute, wer ' +
 			'weder da noch vertreten war, in der Regel ab Erhalt des Protokolls (ZGB Art. 712m Abs. 2 i.V.m. ' +
-			'Art. 75). Hebt das Gericht die Ablehnung auf, gilt nach dem Wortlaut des Rückkommens wieder der ' +
+			'Art. 75). Angefochten wird in der Regel mit einem Schlichtungsgesuch bei der Schlichtungsbehörde ' +
+			'am Ort der Liegenschaft. Wer das Reglement mit der Klausel selbst erlassen hat, muss damit ' +
+			'rechnen, dass ihm das entgegengehalten wird (BGer 5C.50/2004 E. 4.2); wer ihrer späteren ' +
+			'Einführung zugestimmt hat, ebenso. Hebt das Gericht die Ablehnung auf, gilt nach dem Wortlaut des ' +
+			'Rückkommens wieder der ' +
 			'frühere Beschluss, rückwirkend (SVIT-Kommentar Rz. 234 ad Art. 712m). Hält es die Klausel für ' +
 			'ungültig, genügt für spätere Änderungen unter der Klausel dann das qualifizierte Mehr. Dafür stellt die Verwaltung die ' +
 			'Lesart vor der Freigabe der Versammlung auf «Nach dem Gesetz». Das wirkt für jede Änderung unter ' +
 			'der Klausel; gebunden ist die Gemeinschaft durch das Urteil nur für denselben Gegenstand (BGer ' +
 			'5A_521/2016 E. 3.3.4). Ohne Gericht gilt die Änderung sicher, wenn alle Eigentümer denselben ' +
-			'Antrag schriftlich annehmen (ZGB Art. 66 Abs. 2 i.V.m. Art. 712m Abs. 2).',
+			`Antrag schriftlich annehmen (ZGB Art. 66 Abs. 2 i.V.m. Art. 712m Abs. 2). ${SCHRIFTLICH_AUSGESCHLOSSEN('gilt sie')}`,
 		nachAnnahme:
-			// Dass das Gericht sie aufheben kann, sagt der allgemeine Rat davor schon.
+			// Dass das Gericht sie aufheben kann, sagt der allgemeine Rat davor schon. Die Wartezeit
+			// direkt hinter den Fristen, damit «danach» an ihnen hängt (K4, T2).
 			'Stellen Sie das Protokoll den Abwesenden rasch und nachweisbar zu und setzen Sie die Änderung erst um, wenn die ' +
-			'Fristen abgelaufen sind; wird sie aufgehoben, fällt sie rückwirkend weg (SVIT-Kommentar Rz. 230, 231 ' +
-			'und 234 ad Art. 712m). Sicher wird sie, wenn alle ' +
-			'Eigentümer denselben Antrag schriftlich annehmen (ZGB Art. 66 Abs. 2 i.V.m. Art. 712m Abs. 2).',
+			`Fristen abgelaufen sind (SVIT-Kommentar Rz. 230 f. ad Art. 712m). ${WARTEZEIT_KURZ} Wird die Änderung ` +
+			// Wie am milder gewählten Mehr (Laienprüfung K4, K4-L-7): ohne Anfechtung bleibt sie.
+			'aufgehoben, fällt sie rückwirkend weg (Rz. 234 ad Art. 712m); ohne Anfechtung bleibt sie in der Regel ' +
+			'bestehen (Rz. 207 ad Art. 712m). Sicher wird sie, wenn alle ' +
+			'Eigentümer denselben Antrag schriftlich annehmen (ZGB Art. 66 Abs. 2 i.V.m. Art. 712m Abs. 2). ' +
+			SCHRIFTLICH_AUSGESCHLOSSEN('wird sie'),
 		geltung:
 			'Die Einstellung wirkt nur bei einer Reglementsänderung, für die Ihr Reglement selbst die ' +
 			'Zustimmung aller verlangt (Karte «Reglement verlangt für seine Änderung selbst Einstimmigkeit»). ' +
@@ -1276,7 +1736,8 @@ export const LESARTEN: readonly Lesart[] = [
 			'Die Ermächtigung ist eine Voraussetzung der Klage (BGer 5A_735/2019 E. 3.3.1). ' +
 			'Wird eine Ermächtigung mit der Mehrheit der Anwesenden nicht innert der Frist angefochten, gilt sie in der Regel (SVIT-Kommentar Rz. 207 ad Art. 712m, Rz. 219a ad Art. 712a). ' +
 			'Ob das Gericht im Ausschlussprozess trotzdem prüft, ob die Mehrheit aller erreicht war, hat kein Gericht entschieden. Die Klage kann deshalb auch scheitern, wenn niemand angefochten hat. ' +
-			'Den Streit um die Zahl vermeidet nur eine Ermächtigung mit der Mehrheit aller Eigentümer ohne den Beklagten.'
+			// Block c3c (Codeprüfung c3c, M1): wie an `ZAEHLBASIS_WEG`.
+			`Den Streit um die Zahl vermeidet nur eine Ermächtigung mit der Mehrheit aller Eigentümer ohne den Beklagten. ${L9_JE_EINHEIT}`
 	},
 	{
 		/*
@@ -1357,7 +1818,8 @@ export const LESARTEN: readonly Lesart[] = [
 			'Regel (SVIT-Kommentar Rz. 207 ad Art. 712m, Rz. 219a ad Art. 712a). Ob das Gericht im Ausschlussprozess ' +
 			'trotzdem nachprüft, ob die Mehrheit mit ihnen in der Zahl erreicht war, hat kein Gericht entschieden. ' +
 			'Die Klage kann deshalb auch scheitern, wenn niemand angefochten hat. Den Streit um die Zahl vermeidet ' +
-			'nur eine Ermächtigung, die die Mehrheit auch mit den Angehörigen in der Zahl erreicht.',
+			// Block c3c (Codeprüfung c3c, M2): wie unter L9.
+			`nur eine Ermächtigung, die die Mehrheit auch mit den Angehörigen in der Zahl erreicht. ${L9_JE_EINHEIT}`,
 		// W9 nach den Prüfrunden 2 und 3 zu L9: der Grundsatz vor der offenen Frage,
 		// der sichere Weg auch für den Eilfall und mit Bedingung, Vollmachten neutral
 		// an alle, «frühestens» statt «am sichersten», mit der Frist auch des
@@ -1374,7 +1836,8 @@ export const LESARTEN: readonly Lesart[] = [
 			'Einladung allen, dass Fernbleiben wie ein Nein wirkt und wer nicht kommen kann, eine Vollmacht geben ' +
 			// Laienprüfung E1 L10, L-2 und L-3: die Zustellung als erster Schritt, die
 			// Frist auch der Angehörigen im Ausstand, die zur Abstimmung hinausgehen.
-			'kann. Eine Vollmacht an den Beklagten oder an Angehörige im Ausstand wirkt dabei wie ein Nein. Das ' +
+			// Block c3c (Codeprüfung c3c, M2): der Satz zur Kopfstimme je Einheit hinter dem Rat zur weiteren Versammlung.
+			`kann. Eine Vollmacht an den Beklagten oder an Angehörige im Ausstand wirkt dabei wie ein Nein. ${L9_JE_EINHEIT} Das ` +
 			'Protokoll nennt beide Ergebnisse und die offene Frage, damit die Klagenden das Risiko kennen; stellen ' +
 			// Laienprüfung Runde 2, R-1 und R-2: eindeutiger Bezug, der spätere Beginn
 			// als Vorsicht (Fachprüfung Runde 2 zu F4: Art. 75, Rz. 230 und 230a).
@@ -1383,13 +1846,20 @@ export const LESARTEN: readonly Lesart[] = [
 			'Beklagten und Angehörige im Ausstand ab Zustellung des Protokolls. Holt jemand ein Einschreiben nicht ' +
 			// Fachprüfung E1 L10 Runde 3, R3-F-2: die Zustellfiktion als Vorsicht.
 			'ab, rechnet er vorsichtshalber ab dem siebten Tag nach dem Zustellversuch; ob das für diese Frist gilt, ' +
-			'hat kein Gericht entschieden. Geklagt wird frühestens einige Wochen ' +
-			'nach Ablauf der Frist, wenn die Bewirtschaftung bestätigt, dass keine Vorladung und keine Klage zu einer Anfechtung ' +
-			'eingegangen ist.',
+			// Block c3a (C3A-F-4-2): nicht «frühestens», mit der bisherigen und dem Fall einer Anfechtung.
+			'hat kein Gericht entschieden. Geklagt wird einige Wochen ' +
+			`nach Ablauf der Frist. ${KLAGE_BESTAETIGT} ${KLAGE_NACH_DER_ANFECHTUNG} ` +
+			// K5 G4, Nr 66 (Laienprüfung E1 L10 R3-2; Fachfrage, Variante A) und Nr 60,
+			// was aus der heutigen wird (Fachfrage F1-1, F1-3), nach den Schritten
+			// für heute (Laienprüfung K5 G4, L-1).
+			`${RAT_WEITERGEBEN} ` +
+			zweiteErmaechtigung('die Mehrheit auch mit den Angehörigen in der Zahl'),
 		stattNaechsterVersammlung:
 			// Fachprüfung E1 L10, F-3: Vollmachten neutral an alle, wie bei L9 (R3-F-4).
 			'Sicherer ist, den Antrag an einer weiteren Versammlung erneut zu stellen, auch einer ' +
-			'ausserordentlichen; nötig ist dann mehr als die Hälfte aller Eigentümer ausser dem Beklagten. Sagen ' +
+			'ausserordentlichen; nötig ist dann mehr als die Hälfte aller Eigentümer ausser dem Beklagten. ' +
+			// Block c3c (Fachfrage C3C-F-1-2).
+			`${L9_JE_EINHEIT} Sagen ` +
 			'Sie mit der Einladung allen, dass Fernbleiben wie ein Nein wirkt und wer nicht kommen kann, eine ' +
 			'Vollmacht geben kann. Die Angehörigen im Ausstand zählen dabei wie ein Nein, ebenso eine Vollmacht an ' +
 			'sie oder an den Beklagten.',
@@ -1490,7 +1960,10 @@ export const LESARTEN: readonly Lesart[] = [
 			'Ob die Gegenpartei im Prozess einwenden kann, die Bewirtschaftung sei mit dem einfachen Mehr nicht genügend ermächtigt, hat das Bundesgericht nicht entschieden. ' +
 			// Fachprüfung Block C, Nachtrag, N-F-3: Das qualifizierte Mehr stützt sich auf
 			// Art. 647b Abs. 1; im Streit um die Zählweise der Köpfe sichert es nicht.
-			'Im Streit um das Mehr sicher ist eine Ermächtigung mit dem qualifizierten Mehr. Stimmt dabei mehr als die Hälfte aller Eigentümer zu, kommt es auch auf den Streit um die Zählweise der Köpfe nicht an.',
+			'Im Streit um das Mehr sicher ist eine Ermächtigung mit dem qualifizierten Mehr. Stimmt dabei mehr als die Hälfte aller Eigentümer zu, kommt es auch auf den Streit um die Zählweise der Köpfe nicht an. ' +
+			// Block c1 (Fachprüfung F1-R3-F-1; Fachfrage C1, Frage 3): Rz. 186 ad Art. 712m, BGE 143 III 537 E. 4.2.3.
+			// Block B K6 (Entscheid 0087): am qualifizierten Mehr mit dem Häkchen, für alle Fassungen wie der Rat.
+			L11_JE_EINHEIT_QUALIFIZIERT,
 		// Fachprüfung E1 L11, F-2 und F-7; Runde 3, F5, und Laienprüfung Runde 3, F5:
 		// Im Saal nur, was die Leitung jetzt braucht, in der Reihenfolge des Gesetzes
 		// (gilt, ist anfechtbar, fällt rückwirkend; Rz. 207, 230 und 234 ad
@@ -1499,14 +1972,33 @@ export const LESARTEN: readonly Lesart[] = [
 		// Lesart gilt auch für die Verteidigung (Codeprüfung, Durchgang 2, M2). Der
 		// Fristsatz ist `ANFECHTUNGSFRIST` aus `auszaehlung.ts`, wörtlich (Test).
 		ratNachAnnahme:
-			'Er gilt ab heute, bis ein Gericht ihn aufhebt. ' +
-			'Wer nicht zugestimmt hat, kann ihn beim Gericht anfechten, innert eines Monats, seit er davon weiss: wer hier oder vertreten ist, ab heute, wer weder da noch vertreten war, in der Regel ab Erhalt des Protokolls (ZGB Art. 712m Abs. 2 i.V.m. Art. 75). ' +
-			'Folgt das Gericht der anderen Lesart, kann es ihn aufheben, auch rückwirkend für einen Prozess, der schon läuft (SVIT-Kommentar Rz. 234 ad Art. 712m). ' +
+			L11_RAT_GILT +
 			// Runde 4, F6 (beide Prüfungen): kein «bis dahin», die weitere Versammlung
 			// braucht es nicht in jedem Fall.
 			// Fachprüfung Block C, Nachtrag, N-F-3; ohne «erst» (Laienprüfung Nachtrag Runde 2, N2-L-10).
-			'Im Streit um das Mehr sicher wird die Ermächtigung mit dem qualifizierten Mehr an einer weiteren Versammlung; stimmt dort mehr als die Hälfte aller Eigentümer zu, kommt es auch auf die Zählweise der Köpfe nicht an. ' +
-			'Wie die Bewirtschaftung jetzt vorgeht und wann eine weitere Versammlung nötig wird, steht in den Hinweisen der Karte «Bewirtschaftung zur Prozessführung ermächtigen».',
+			// Laienprüfung Nachtrag Runde 3, N3-L-04, Punkt 1: in zwei Sätzen.
+			'Sicher ist die Ermächtigung im Streit um das Mehr, wenn eine weitere Versammlung sie mit dem qualifizierten Mehr bestätigt. ' +
+			'Stimmt dort mehr als die Hälfte aller Eigentümer zu, kommt es auch auf die Zählweise der Köpfe nicht an. ' +
+			// Block B K6 (Entscheid 0087): Die Bestätigung ist ein qualifiziertes Mehr unter der jüngsten Fassung.
+			`${L11_JE_EINHEIT_QUALIFIZIERT} ` +
+			L11_FRIST_WARTET_NICHT +
+			L11_RAT_KARTE,
+		// Nr 20, Lage 2 (Fachfrage K5 Gruppe 2, F-2): Das qualifizierte Mehr ist nach der Lehre erreicht;
+		// eine weitere Versammlung schützt nur noch gegen die Zählung unter allen Eigentümern.
+		// Runde 1: bedingt wie der Kartenhinweis `NACH_EINFACHEM_MEHR` («Geht eine Anfechtung ein, holt sie das
+		// qualifizierte Mehr …»), mit den Wertquoten (DE-F-2, DE-L-1); die Rückwirkung ohne «der anderen Lesart»,
+		// das hinter dem Satz zur Lehre wie ein Widerspruch las (DE-L-2; Rz. 234 ad Art. 712m).
+		ratNachAnnahmeNachDerLehre:
+			L11_RAT_GILT_KURZ +
+			'Hebt ein Gericht ihn auf, wirkt das zurück, auch für einen Prozess, der schon läuft (SVIT-Kommentar Rz. 234 ad Art. 712m). ' +
+			'Solange niemand anficht, braucht es für das qualifizierte Mehr nach der herrschenden Lehre keine weitere Versammlung. ' +
+			// Fachprüfung Runde 3, DE-F-R3-1: Die Bestätigung braucht mehr als die Hälfte aller Eigentümer, die hier fehlte.
+			'Geht eine Anfechtung ein, lassen Sie die Ermächtigung an einer weiteren Versammlung bestätigen, und bitten Sie die Abwesenden vorher um eine Vollmacht. ' +
+			'Stimmen dort mehr als die Hälfte aller Eigentümer zu und halten sie mehr als die Hälfte aller Wertquoten, besteht sie auch, wenn das Gericht alle Eigentümer zählt. ' +
+			// Block c1, Fachfrage C1-F-3-1: dieselbe Lücke ein drittes Mal. Block B K6: wie oben.
+			`${L11_JE_EINHEIT_QUALIFIZIERT} ` +
+			L11_FRIST_WARTET_NICHT_NACH_DER_LEHRE +
+			L11_RAT_KARTE,
 		// Fachprüfung Runde 3, F4 (unsere Auslegung, keine Stelle entscheidet den Fall):
 		// Art. 712t Abs. 2 hilft, wenn die Versammlung nicht rechtzeitig entscheiden
 		// kann, nicht nach ihrem Nein; die Nachholung bräuchte dasselbe Mehr (Rz. 77
@@ -1523,7 +2015,8 @@ export const LESARTEN: readonly Lesart[] = [
 			// (Rz. 25 bis 29 und 68 ad Art. 712n), und reicht sie nicht, bleiben die
 			// zwei Wege mit allen (Rz. 28 ad Art. 712n).
 			'Eilt es, beruft die Bewirtschaftung deshalb sofort eine ausserordentliche Versammlung ein, mit der Einberufungsfrist Ihres Reglements. ' +
-			'Kommt auch diese Versammlung zu spät, bleibt in der Regel nur, dass alle Eigentümer schriftlich zustimmen oder alle an einer Versammlung teilnehmen (ZGB Art. 66 Abs. 2; Rz. 28 ad Art. 712n).'
+			// Kürzung K5 Gruppe 2 (B2).
+			'Kommt auch diese Versammlung zu spät, bleibt in der Regel nur ein Weg mit allen Eigentümern. Alle stimmen schriftlich zu, wenn Ihr Reglement das nicht ausschliesst, oder alle nehmen an einer Versammlung teil (ZGB Art. 66 Abs. 2; Rz. 28 ad Art. 712n; Rz. 127 ad Art. 712m).'
 	},
 	{
 		/*
@@ -1549,7 +2042,9 @@ export const LESARTEN: readonly Lesart[] = [
 				wirkung:
 					// Laienprüfung E1 L12, L-7: der Weg, damit die Vorgabe nicht unerreichbar wirkt.
 					'Jeder im Grundbuch eingetragene Eigentümer muss zustimmen, selbst oder über seine Vertretung. Wer weder da noch vertreten ist, wirkt wie ein Nein. ' +
-					'Holen Sie deshalb vor der Versammlung Vollmachten ein, oder fassen Sie den Beschluss schriftlich mit allen (ZGB Art. 66 Abs. 2).',
+					// Block c3b (Fachfrage C2-F-4-2, C3B-F-5): der Vorbehalt des Reglements, Kerntext wie L2.
+					'Holen Sie deshalb vor der Versammlung Vollmachten ein, oder fassen Sie den Beschluss schriftlich mit allen, ' +
+					'wenn Ihr Reglement das nicht ausschliesst (ZGB Art. 66 Abs. 2; Rz. 127 ad Art. 712m).',
 				fundstelle:
 					'Herrschende Lehre nach SVIT-Kommentar Rz. 197 ad Art. 712m (Rey/Maetzke, Perruchoud, Romang, Michaud, anscheinend Friedrich)'
 			},
@@ -1588,7 +2083,9 @@ export const LESARTEN: readonly Lesart[] = [
 			'Wer weder da noch vertreten war, kann ihn beim Gericht anfechten, innert eines Monats, in der Regel ab Erhalt des Protokolls (ZGB Art. 712m Abs. 2 i.V.m. Art. 75; SVIT-Kommentar Rz. 223 und 230 ad Art. 712m). ' +
 			'Folgt das Gericht der herrschenden Lehre, hebt es ihn auf. ' +
 			'Ob er bei einem schweren Eingriff sogar nichtig ist, also ohne Anfechtung ungültig, ist nicht geklärt (zu einer Zweckänderung offengelassen in BGer 5A_499/2010 E. 8.6). ' +
-			'Sicher ist er, wenn alle eingetragenen Eigentümer denselben Antrag schriftlich annehmen (ZGB Art. 66 Abs. 2 i.V.m. Art. 712m Abs. 2): Lassen Sie das Blatt mit dem Wortlaut gleich hier unterschreiben. ' +
+			// Block c2 (Fach K5G5 H-2; Fachfrage C2-F-4-1): der Vorbehalt des Reglements, sonst der Weg der Karte.
+			'Sicher ist er, wenn alle eingetragenen Eigentümer denselben Antrag schriftlich annehmen (ZGB Art. 66 Abs. 2 i.V.m. Art. 712m Abs. 2), sofern Ihr Reglement das nicht ausschliesst (Rz. 127 ad Art. 712m). ' +
+			'Lassen Sie das Blatt mit dem Wortlaut dann gleich hier unterschreiben; sonst gilt der Weg zur Zustimmung aller auf der Karte. ' +
 			// Laienprüfung Runde 2, R2-L-1: die Bremse auch im Saal; Fachprüfung Runde 3,
 			// R3-F-1: mit allen Unterschriften ohne Wartezeit (Rz. 128 ad Art. 712m).
 			'Vergeben Sie Aufträge erst, wenn alle eingetragenen Eigentümer unterschrieben haben oder die Frist abgelaufen ist; was dabei gilt, steht in den Hinweisen der Karte «Luxuriöse bauliche Massnahme».',
@@ -1665,7 +2162,9 @@ export const LESARTEN: readonly Lesart[] = [
 					'solcher Beschluss unter dieser Zählweise nie zustande, wenn einer im Ausstand ist; unter «Anwesende ' +
 					'und Vertretene» entscheidet bei den Köpfen dann der andere. Wer nur sicher gehen will, muss nicht ' +
 					'auf «Alle Eigentümer» umstellen: Es genügt, dass mehr als die Hälfte aller Eigentümer zustimmt; ' +
-					'dann besteht der Beschluss nach beiden Zählweisen.',
+					// Block c3c (Fachfrage C1-F-N-1, C3C-F-1-1): wie am sicheren Weg an L11; Block B K6 (Entscheid 0087)
+					// mit dem Satz zum qualifizierten Mehr, denn L13 wirkt an einfachem und qualifiziertem Mehr.
+					`dann besteht der Beschluss nach beiden Zählweisen. ${L11_JE_EINHEIT_ALLGEMEIN}`,
 				fundstelle:
 					'Wortlaut von ZGB Art. 647a Abs. 2, 647b Abs. 1, 647c und 647e Abs. 2. Bei nützlichen baulichen ' +
 					'Massnahmen zählten so Simonius/Sutter und Michaud (genannt in BGE 144 III 510 E. 2.2.4); das ' +
@@ -1689,7 +2188,8 @@ export const LESARTEN: readonly Lesart[] = [
 			// Runde 2 (F-5): die Enthaltung mit Rz. 181 belegt, nicht mit dem Urteil; Runde 3 (R2-L-6): Bezug.
 			'E. 2.2.4, dort zu den nützlichen baulichen Massnahmen. Wer nur die Abstimmenden zählt, lässt ' +
 			'Enthaltungen weg (SVIT-Kommentar Rz. 181 ad Art. 712m). Ein Beschluss, dem mehr als die Hälfte aller Eigentümer zustimmt, besteht nach beiden ' +
-			'Zählweisen.',
+			// Block c3c (Fachfrage C1-F-N-1, C3C-F-1-1); Block B K6 wie oben.
+			`Zählweisen. ${L11_JE_EINHEIT_ALLGEMEIN}`,
 		// Die Liste der Endfassung mit Zeilenumbrüchen; die Seite «Lesarten» setzt
 		// sie als Zeilen (`Lesartenwahl.svelte`, `white-space: pre-line`).
 		geltung:
@@ -1725,13 +2225,9 @@ export const LESARTEN: readonly Lesart[] = [
 			'sicher gehen will, holt vor der Versammlung Vollmachten ein, damit mehr als die Hälfte aller ' +
 			'Eigentümer zustimmen kann.',
 		folgeUnter: 'anwesende',
-		nachAnnahme:
-			'Die Zählung folgt der herrschenden Lehre; ob Sie mit der Ausführung zuwarten, wägen Sie am Geschäft ' +
-			'ab. Wer sicher gehen will, stellt das Protokoll rasch und nachweisbar allen zu. Er wartet dann, bis ' +
-			'die Frist für alle abgelaufen ist und bei der Bewirtschaftung keine Mitteilung der Schlichtungsbehörde ' +
-			'oder des Gerichts eingegangen ist; das kann einige Wochen länger dauern als die Frist. Eilt die ' +
-			'Arbeit, darf der Beschluss ausgeführt werden, denn er gilt. Hebt ein Gericht ihn später auf, kann das ' +
-			'Kosten oder einen Rückbau nach sich ziehen.',
+		nachAnnahme: L13_NACH_ANNAHME,
+		// Nr 20, Fachprüfung DE-F-4 (K4-F-8): an der Wahl einer Bewirtschaftung, wer die Mitteilung erhält.
+		nachAnnahmeBeiDerWahl: L13_NACH_ANNAHME_WAHL,
 		nachAblehnung:
 			'Für die nächste Versammlung: Holen Sie vorher Vollmachten ein. Bei der Zählweise «Alle Eigentümer» ' +
 			'wirkt jeder, der fehlt und niemanden bevollmächtigt, wie ein Nein.',
@@ -1745,7 +2241,23 @@ export const LESARTEN: readonly Lesart[] = [
 			'(ZGB Art. 712m Abs. 2 i.V.m. Art. 75). Die Anfechtung allein hebt die Ablehnung in der Regel nur auf. ' +
 			'Nur was sofort nötig ist, um Schaden abzuwenden, etwa bei einem Wasserschaden, darf jeder auf Kosten ' +
 			'aller selbst veranlassen, wenn die Bewirtschaftung nicht rechtzeitig eingreift (ZGB Art. 647 Abs. 2 ' +
-			'Ziff. 2); für alles Weitere braucht es den Beschluss oder das Gericht.',
+			'Ziff. 2); für alles Weitere braucht es den Beschluss oder das Gericht. ' +
+			// Block c3b3 (Laien C2-R3-L-7; Fachfrage C3B3-F-6-1): was festzuhalten ist, und an wen die Rechnung geht.
+			// Codeprüfung c3b3, N2: «Wer das tut» zeigte auf den Gang ans Gericht davor.
+			// Block c3b4 (Laien C3B3-L-11; Fachfrage C3B4-F-7-1): auch erreicht, aber sie handelt nicht rechtzeitig.
+			'Wer selbst handelt, hält fest, wann und wie er die Bewirtschaftung zu erreichen versucht hat und was sie ' +
+			'geantwortet hat. Er hält auch fest, was er veranlasst hat und warum es nicht ' +
+			// Runde 2 (Fach C3B3-R2-F-6): ohne Bewirtschaftung an alle Eigentümer (Rz. 104 ad Art. 712a).
+			// Runde 3 (Laien C3B3-R3-L-5): «ohne Bewirtschaftung» las sich als «nicht erreicht»; eigener Satz.
+			// Codeprüfung c3b3, Durchgang 2: «Davon» direkt hinter dem Festhalten.
+			'warten konnte, etwa mit Fotos, und gibt ihr danach die Rechnung. Davon hängt ab, ob die Gemeinschaft die ' +
+			'Kosten trägt (SVIT-Kommentar Rz. 99, 104 ad Art. 712a). Hat die Gemeinschaft keine Bewirtschaftung, geht ' +
+			'die Rechnung an alle Eigentümer. ' +
+			// Runde 1 (Fach C3B3-R1-F-4), Runde 2 (Fach R2-F-4, Laien R2-L-4): nur der eigene Teil, nicht gemeinsame Leitungen.
+			// Runde 3 (Fach C3B3-R3-F-2): Abdichtung und Terrasse sind gemeinschaftlich, auch bei alleiniger Nutzung.
+			'Liegt die Ursache im Sonderrecht einer Wohnung, trägt die Kosten in der Regel deren Eigentümer (Rz. 100 ad ' +
+			'Art. 712a). Gemeinsame Leitungen, die Abdichtung und die Terrasse sind gemeinschaftlich, auch wenn nur eine ' +
+			'Wohnung sie nutzt (Rz. 159, 178 ad Art. 712b).',
 		protokollNachAnnahme:
 			'Der Beschluss gilt, bis ein Gericht ihn aufhebt. Das Bundesgericht hat für diese Art von Beschluss ' +
 			'nicht entschieden, ob alle Eigentümer zählen. Wer nicht zugestimmt hat, kann den Beschluss beim ' +
@@ -1844,8 +2356,10 @@ export const LESARTEN: readonly Lesart[] = [
 		 * 194; Entscheid 0054, Punkt 3). Kein Knoten trägt sie. Sie wirkt nur in
 		 * `folgestufeNachVertagung`, wenn die vertagte erste an diesem Abend schon
 		 * beschlussfähig war und es beim Vertagen nicht mehr ist
-		 * (`zweiteNachLesart`, Fachprüfung F-1). War sie es nie, folgt in beiden
-		 * Wahlen eine zweite; ist sie es noch, eine neue erste. Die
+		 * (`zweiteNachLesart`, Fachprüfung F-1). War sie es nie und ist sie es
+		 * auch beim Vertagen nicht, folgt in beiden Wahlen eine zweite; ist sie es
+		 * beim Vertagen, eine neue erste (`warBeschlussfaehigBeimVertagen`,
+		 * Entscheid 0072). Die
 		 * zweite nach dieser Wahl trägt `tierByReading` (Migration 194), und
 		 * Einladung, Protokoll und Nachweis sagen es.
 		 */
@@ -1906,9 +2420,13 @@ export const LESARTEN: readonly Lesart[] = [
 			// Fachprüfung Runde 2, R2-F-1 und R2-F-6: woraus Votum beides liest.
 			// Fachprüfung Runde 3, R3-F-1: was ohne Feststellung geschieht, und bis wann sie geht.
 			'Abs. 2). Ob sie beschlussfähig war, liest Votum aus der Feststellung und den verbindlichen ' +
-			'Abstimmungen, ob sie es noch ist, aus der Anwesenheit. Fehlt beides, legt Votum beim Vertagen eine ' +
-			'zweite an, auch wenn genug da sind. Halten Sie die Beschlussfähigkeit deshalb fest, spätestens vor ' +
-			'dem Vertagen, und tragen Sie aus, wer gegangen ist. Massgebend ist die Wahl, die bei der Freigabe der ' +
+			// Entscheid 0072: ohne Beleg entscheidet die Anwesenheit beim Vertagen.
+			// Laienprüfung K3C-L-1, L-2: der Bezug und warum festhalten.
+			'Abstimmungen, ob sie es noch ist, aus der Anwesenheit. Fehlen Feststellung und verbindliche Abstimmung, ' +
+			'entscheidet die Anwesenheit beim Vertagen: Sind genug da, folgt eine neue erste, sonst eine zweite. War ' +
+			'die Versammlung nur zwischendurch beschlussfähig, merkt Votum das ohne Feststellung nicht und legt eine ' +
+			'zweite an, wo nach der Vorgabe eine neue erste folgen müsste. Halten Sie die Beschlussfähigkeit deshalb ' +
+			'fest, sobald sie erreicht ist, und tragen Sie vor dem Vertagen aus, wer gegangen ist. Massgebend ist die Wahl, die bei der Freigabe der ' +
 			'vertagten Versammlung galt.',
 		folgeMilderWahl: L16_FOLGE
 	},
@@ -1950,7 +2468,8 @@ export const LESARTEN: readonly Lesart[] = [
 		vorgabeGrund: L17_VORGABEGRUND,
 		warumVorgabe: L17_WARUM_VORGABE,
 		geltung: L17_GELTUNG,
-		folgeMilderWahl: L17_FOLGE
+		folgeMilderWahl: L17_FOLGE,
+		nachAnnahme: L17_NACH_ANNAHME
 	}
 ];
 
@@ -2006,12 +2525,13 @@ export function ausstandswahlVon(e: { ausstandslesart?: Ausstandswahl | null }):
  * Satz trägt unten die 63 (PDF-Seite 19). F3b G-1 hatte sie als Seitenkopf
  * gelesen, und die Zahl kippte zweimal.
  */
-const L1_STELLE_ZUM_AUSSTAND =
+export const L1_STELLE_ZUM_AUSSTAND =
 	'Handschin/Wyttenbach, S. 63, mit Wermelinger, Zürcher Kommentar, Art. 712m N 154';
 
 /**
  * Der Satz zu L1, wo ein Ausstand den Nenner aller Wertquoten berührt: im Saal
- * ohne Fundstellen, im Protokoll und in der Auszählmappe mit ihnen. Er nennt
+ * ohne Fundstellen, in der Auszählmappe und im Stimmnachweis mit ihnen; das
+ * Protokoll nimmt `ausstandslesartProtokollsatz` (Entscheid 0062). Er nennt
  * die Lesart dieser Versammlung; die strenge Seite als Grundregel samt
  * Folgerung, die milde mit ihrer Fundstelle (Konzept, Kriterium 7).
  *
@@ -2053,11 +2573,35 @@ export function ausstandslesartSatz(wahl: Ausstandswahl, mitFundstellen: boolean
 }
 
 /**
+ * Die Protokollfassung des Satzes zu L1 (Entscheid 0062, K5 Gruppe 1): wie
+ * gerechnet wurde, die offene Frage und die Fundstellen, ohne «Lesart» und
+ * «Standardeinstellung». Die Fachprüfung zur Vorfrage (Frage 4) hält das für
+ * genug; das «Warum» braucht das Protokoll nicht. Saal, Wand, Auswertung,
+ * Auszählmappe und Stimmnachweis behalten `ausstandslesartSatz`.
+ */
+export function ausstandslesartProtokollsatz(wahl: Ausstandswahl): string {
+	const frage = 'Ob die Wertquote einer Partei im Ausstand bei «allen Wertquoten» mitzählt, ist nicht geklärt.';
+	return wahl === 'bleibt'
+		? `${frage} Gerechnet wurde mit ihr. Diese Rechnung stützt sich auf die Grundregel, nach der das Mehr ` +
+				'nach Wertquoten am ganzen Stockwerkeigentum misst (Wermelinger, SVIT-Kommentar, Rz. 191 ad ' +
+				'Art. 712m). Dass sie auch beim Ausstand gilt, sagt die Stelle nicht; es ist eine Folgerung. Beiläufig ' +
+				'und für einen angenommenen Fall in dieselbe Richtung: BGer 5A_721/2021 E. 3.3. Eine Literaturstelle ' +
+				'zum Ausstand nimmt das Stimmrecht dessen, der im Ausstand ist, aus der Berechnung des Mehrs ' +
+				`(${L1_STELLE_ZUM_AUSSTAND}).`
+		: `${frage} Gerechnet wurde ohne sie. Diese Rechnung stützt sich auf eine Literaturstelle zum Ausstand, ` +
+				'die das Stimmrecht dessen, der im Ausstand ist, aus der Berechnung des Mehrs nimmt ' +
+				`(${L1_STELLE_ZUM_AUSSTAND}). Ob damit der Nenner aller Wertquoten sinkt, sagt sie nicht ` +
+				'ausdrücklich. Nach der Grundregel misst das Mehr nach Wertquoten am ganzen Stockwerkeigentum ' +
+				'(Wermelinger, SVIT-Kommentar, Rz. 191 ad Art. 712m).';
+}
+
+/**
  * Der Satz zu L1 auf der Karte vor der Abstimmung (Konzept, Kriterium 4; Review
- * DeepSeek zu Block 2, Befund 6). Er steht an jedem Traktandum, an dem L1
- * wirken kann (`ausstandslesartWirkt`), auch ohne Ausstand: Wer die Lesart erst
- * nach einer Ausstandserklärung liest, kann sich nicht mehr darauf einstellen.
- * Die Wirkung je Wahl ohne Zahlenbeispiel; das Beispiel steht auf der Seite
+ * DeepSeek zu Block 2, Befund 6). **K5 G5, Nr 139:** Die Karte zeigt ihn nur,
+ * wenn jemand bei diesem Traktandum im Ausstand steht (`mitAusstand` im
+ * Aufrufer); bis dahin stand er immer da, weil sich die Leitung nach einer
+ * Ausstandserklärung nicht mehr darauf einstellen kann (A5-Bericht). Die
+ * Wirkung je Wahl ohne Zahlenbeispiel; das Beispiel steht auf der Seite
  * «Lesarten».
  */
 export function ausstandslesartKartensatz(wahl: Ausstandswahl): string {
@@ -2071,7 +2615,7 @@ export function ausstandslesartKartensatz(wahl: Ausstandswahl): string {
 	// weil der Satz hinter der Klammer weitergeht.
 	const grund = (lesartVon('L1')?.vorgabeGrund ?? '').replace(/\.$/, '');
 	return (
-		`Tritt jemand in den Ausstand, rechnet dieses Traktandum nach der Lesart «${name(wahl)}»` +
+		`Steht jemand im Ausstand, rechnet dieses Traktandum nach der Lesart «${name(wahl)}»` +
 		`${wahl === 'bleibt' ? ` (Standardeinstellung: ${grund})` : `, die für Ihre Gemeinschaft eingestellt ist (die Standardeinstellung wäre die andere: ${grund})`}: ` +
 		`${wirkung(wahl)}. Nach der anderen Lesart («${name(andere)}») ` +
 		// Laienprüfung Runde 5, N1: die Wirkung der anderen, nicht nur ihr Name.
@@ -2091,6 +2635,14 @@ export function ausstandFestSatz(): string {
 		'Ob die Wertquote einer Partei im Ausstand bei «allen Wertquoten» mitzählt, ist nicht geklärt. ' +
 		'Bei der Ermächtigung zur Ausschlussklage rechnet Votum unabhängig von der Lesart der ' +
 		'Gemeinschaft mit ihr.'
+	);
+}
+
+/** Dasselbe im Protokoll, ohne «Votum» und «Lesart» (Entscheid 0062, K5 Gruppe 1). */
+export function ausstandFestProtokollsatz(): string {
+	return (
+		'Ob die Wertquote einer Partei im Ausstand bei «allen Wertquoten» mitzählt, ist nicht geklärt. ' +
+		'Bei der Ermächtigung zur Ausschlussklage wurde mit ihr gerechnet.'
 	);
 }
 
@@ -2145,6 +2697,18 @@ export const KOPFZAEHLWEISE_ARTIKEL: readonly string[] = [
 	'ZGB Art. 647e Abs. 2'
 ];
 
+/**
+ * **Bei Miteigentum auch Art. 647d Abs. 1** (Entscheid 0067; Fachprüfung
+ * 19.11.2026, M1 und Frage 3): BGE 144 III 510 betrifft nach seiner Regeste das
+ * Stockwerkeigentum und stützt die Zählung nach den Anwesenden auf Art. 712m
+ * Abs. 2 und 712p, die im gewöhnlichen Miteigentum nicht gelten. Dort gilt der
+ * Wortlaut «aller», an allen fünf Stellen.
+ */
+export const KOPFZAEHLWEISE_ARTIKEL_MITEIGENTUM: readonly string[] = [
+	...KOPFZAEHLWEISE_ARTIKEL,
+	'ZGB Art. 647d Abs. 1'
+];
+
 /** Die notwendigen baulichen Massnahmen: Dort tragen Rat und Protokoll zu L13 den Weg ans Gericht. */
 export const NOTWENDIGE_ARBEITEN_ARTIKEL = 'ZGB Art. 647c';
 
@@ -2157,6 +2721,12 @@ export interface Zaehlweisemerkmale {
 	quelle?: string;
 	enthaltungZaehltMit?: boolean;
 	kopfzaehlweise?: Kopfzaehlweise;
+	/**
+	 * Für eine Miteigentümergemeinschaft hergeleitet (Entscheid 0067, Migration
+	 * 201, `requirement_co_ownership`): Dann zählt L13 fest nach allen, auch an
+	 * Art. 647d Abs. 1, und die Sätze des Stockwerkeigentums entfallen.
+	 */
+	miteigentum?: boolean;
 }
 
 /**
@@ -2180,8 +2750,20 @@ export function kopfzaehlweiseBetrifft(e: Zaehlweisemerkmale): boolean {
 		e.typ !== 'reglementsmehr' &&
 		e.quelle !== 'reglement' &&
 		(e.kopfbasis === 'anwesend_vertreten' || e.kopfbasis === 'alle_eigentuemer') &&
-		KOPFZAEHLWEISE_ARTIKEL.some((a) => e.rechtsgrundlage.startsWith(a))
+		(e.miteigentum ? KOPFZAEHLWEISE_ARTIKEL_MITEIGENTUM : KOPFZAEHLWEISE_ARTIKEL).some((a) =>
+			e.rechtsgrundlage.startsWith(a)
+		)
 	);
+}
+
+/**
+ * Ob L13 an diesem Erfordernis nach der Regel des Miteigentums wirkt: fest
+ * unter allen Miteigentümern, ohne Wahl und ohne zweites Ergebnis nach den
+ * Anwesenden (Entscheid 0067). Die Sätze dazu ersetzen die des
+ * Stockwerkeigentums (Fachprüfung, M2).
+ */
+export function zaehltNachMiteigentum(e: Zaehlweisemerkmale): boolean {
+	return !!e.miteigentum && kopfzaehlweiseWirkt(e);
 }
 
 /**
@@ -2224,7 +2806,8 @@ export function andereKopfzaehlweise(w: Kopfzaehlweise): Kopfzaehlweise {
  * Ohne Wirkung bleibt das Erfordernis, wie es ist.
  */
 export function mitKopfzaehlweise<E extends Zaehlweisemerkmale>(e: E, wahl: Kopfzaehlweise | undefined): E {
-	const w = wahl ?? LESARTEN_VORGABE.L13;
+	// Bei Miteigentum fest «alle» (Entscheid 0067; Migration 201 hält es an `stweg`).
+	const w = e.miteigentum ? 'alle' : (wahl ?? LESARTEN_VORGABE.L13);
 	/*
 	 * **Die Wahl steht ab der Fassung an jedem Erfordernis mit Mehr**, auch wo
 	 * L13 das gerechnete Mehr nicht betrifft (Codeprüfung Block C, M2;
@@ -2246,6 +2829,8 @@ export interface GespeicherteZaehlweise {
 	kopfbasis: string | null;
 	quelle: string | null;
 	enthaltungZaehltMit: boolean | null;
+	/** `requirement_co_ownership` (Migration 201); `null` heisst Stockwerkeigentum. */
+	miteigentum?: boolean | null;
 	/**
 	 * Das andere Mehr der gespeicherten Lesart am Mehr (L2, L4, L11), aus
 	 * `requirement_reading->'andere'`. Fehlt es, hat das Traktandum keine.
@@ -2274,9 +2859,28 @@ export interface GespeicherteZaehlweise {
  * das zweite Ergebnis zählte sonst die Anwesenden, wo die Momentaufnahme «alle»
  * nennt.
  */
-export function zaehlweiseVeraltet(z: GespeicherteZaehlweise, gemeinschaft: Kopfzaehlweise | undefined): boolean {
+export function zaehlweiseVeraltet(
+	z: GespeicherteZaehlweise,
+	gemeinschaft: Kopfzaehlweise | undefined,
+	/**
+	 * Die Art der Gemeinschaft heute (Migration 201). **Weicht sie vom Merkmal am
+	 * Traktandum ab, ist es veraltet**, wo L13 nach einer der beiden Arten wirken
+	 * kann: Ein Mehr, das vor dem Wechsel zum Miteigentum hergeleitet wurde,
+	 * zählt an Art. 647d noch die Anwesenden, und seine Sätze sprächen vom
+	 * Stockwerkeigentum. Ohne Angabe wird nicht verglichen.
+	 */
+	miteigentum?: boolean
+): boolean {
 	const m = zaehlweisemerkmaleAus(z);
 	if (gemeinschaft === undefined || m === null || m.fassung === undefined || !istKalendertag(m.fassung)) return false;
+	/*
+	 * **Jedes Traktandum mit Erfordernis, nicht nur die der Mehrheit aller**
+	 * (Codeprüfung zum zweiten Schnitt, Lauf 2, H1 und N4): Mit der Art wechseln
+	 * auch die Rechtsgrundlage der Wahl einer Verwaltung (`MITEIGENTUM_RECHTSGRUNDLAGE`)
+	 * und die Lesarten am Mehr; am gespeicherten Mehr ist das nicht zu sehen.
+	 */
+	// Nicht am Grenzfall: Er ist vor der Freigabe nur ein Hinweis, und der Kasten zieht ihn nicht nach (Lauf 3, M5).
+	if (miteigentum !== undefined && miteigentum !== !!z.miteigentum && m.typ !== 'grenzfall') return true;
 	if (m.fassung < KOPFZAEHLWEISE_AB) {
 		if (gemeinschaft !== 'alle') return false;
 		// Die Enthaltungsklausel wirkt nur am einfachen Mehr der Anwesenden; das andere
@@ -2297,7 +2901,8 @@ export function zaehlweisemerkmaleAus(z: GespeicherteZaehlweise): Zaehlweisemerk
 		rechtsgrundlage: z.rechtsgrundlage,
 		kopfbasis: z.kopfbasis as Kopfbasis,
 		quelle: z.quelle ?? undefined,
-		enthaltungZaehltMit: z.enthaltungZaehltMit ?? undefined
+		enthaltungZaehltMit: z.enthaltungZaehltMit ?? undefined,
+		...(z.miteigentum ? { miteigentum: true } : {})
 	};
 }
 
@@ -2342,7 +2947,7 @@ export function einsprachelesartKartensatz(wahl: Einsprachewahl): string {
 			'Bei der Einsprache hat nach der Einstellung Ihrer Gemeinschaft jeder Eigentümer eine ' +
 			`Stimme, auch wer mehrere Einheiten hat${vorher}. Nach der anderen Zählweise hätte jede ` +
 			'Einheit eine Stimme, wie sonst in Ihrer Gemeinschaft. Votum zählt beides und zeigt Ihnen ' +
-			'beide Ergebnisse nach dem Schliessen, bevor Sie das Ergebnis verkünden. ' +
+			'beide Ergebnisse nach dem Schliessen, bevor Sie das Ergebnis im Saal bekanntgeben. ' +
 			HANDZEICHEN_SATZ
 		);
 	}
@@ -2350,7 +2955,7 @@ export function einsprachelesartKartensatz(wahl: Einsprachewahl): string {
 		'Bei der Einsprache hat nach der Einstellung Ihrer Gemeinschaft jede Einheit eine Stimme, ' +
 		`wie sonst in Ihrer Gemeinschaft${vorher}. Nach Gesetz hätte jeder Eigentümer eine Stimme, ` +
 		'auch wer mehrere Einheiten hat. Votum zählt beides und zeigt Ihnen beide Ergebnisse nach ' +
-		'dem Schliessen, bevor Sie das Ergebnis verkünden. ' +
+		'dem Schliessen, bevor Sie das Ergebnis im Saal bekanntgeben. ' +
 		HANDZEICHEN_SATZ
 	);
 }
@@ -2392,10 +2997,19 @@ export function einspracheHandzaehlungTexte(wahl: Einsprachewahl): {
 			'anderen Zählweise. Lassen Sie deshalb nur einmal abstimmen und zählen ' +
 			// Fachprüfung Runde 2, R2-1 (Vollmachten des Betroffenen, Rz. 185 ad
 			// Art. 712c); Laien R2-4 mit Rz. 28 ad Art. 712o (uneinig).
-			'Sie dieselben Hände zweimal. Wer eine Vollmacht hat, zählt in beiden Zählungen auch für ' +
-			'die Vertretenen, ausser wer verkauft, vermietet oder belastet: Seine Vollmachten zählen hier ' +
+			// K5 G5, Nr 137: Der Betroffene stimmt nicht mit (Art. 712c Abs. 2 «die
+			// übrigen», Rz. 185 ad Art. 712c) und übt auch keine Vollmachten aus
+			// (BGE 134 III 481 E. 3.8; `quellen` Frage 82, Entscheid 0038); wer ihn
+			// vertritt, zählt für ihn nicht (Rz. 26 ad Art. 712m; Fachprüfung K5 G5,
+			// F-3). Als Handlung der Leitung, vor der Abstimmung (Laienprüfung, L-9).
+			// An alle, weil er fehlen und vertreten sein kann (Fach R2-F-2, Laien R2-L-3).
+			'Sie dieselben Hände zweimal, für jede Zählung eine Zahl. Wer verkauft, vermietet oder ' +
+			'belastet, stimmt nicht mit. Sagen Sie das vor der Abstimmung allen: Er hebt die Hand nicht, ' +
+			'auch nicht für die, die ihm eine Vollmacht gegeben haben, und niemand hebt sie für ihn, auch ' +
+			'wer seine Vollmacht hat. Wer sonst eine Vollmacht hat, zählt in beiden Zählungen auch für die ' +
+			'Vertretenen. ' +
 			// Laienprüfung Runde 3, R3-3: was «wie eine Enthaltung» im Saal heisst.
-			'nicht. Sind sich gemeinsame Eigentümer einer Einheit nicht einig, zählt ihre Stimme wie eine ' +
+			'Sind sich gemeinsame Eigentümer einer Einheit nicht einig, zählt ihre Stimme wie eine ' +
 			'Enthaltung und wirkt damit wie ein Nein; bitten Sie sie, sich vorher zu einigen. ' +
 			// A5, Punkt 9 (Entscheid 0029): Eine Partei hat eine Hand, nicht eine je Person.
 			'Mehrere Personen derselben Partei, etwa ein Ehepaar mit einer Wohnung, zählen zusammen einmal.',
@@ -2543,7 +3157,21 @@ export interface ErfordernisMitLesart {
  * Rechtsgrundlage (Codeprüfung, Befund 1: `pruefeRegelwerk` verlangt ihn für
  * Art. 647b). Der getauschte Baum muss `pruefeRegelwerk` bestehen (Test).
  */
-export function knotenNachLesart(rw: Regelwerk, k: Ergebnisknoten, wahlen: Lesartenwahl): Ergebnisknoten {
+export function knotenNachLesart(rw: Regelwerk, k: Ergebnisknoten, wahlen: Lesartenlage): Ergebnisknoten {
+	if (wahlen.miteigentum) {
+		/*
+		 * Im Miteigentum ohne Lesart am Mehr (Z-4), mit der Rechtsgrundlage des
+		 * Miteigentums, wo sie schon umgestellt ist (Z-1), und nach allen (0067).
+		 */
+		const { lesart: _lesart, ...ohne } = k;
+		void _lesart;
+		const grundlage = MITEIGENTUM_RECHTSGRUNDLAGE[k.id];
+		return knotenNachZaehlweise(
+			rw,
+			{ ...ohne, ...(grundlage ? { rechtsgrundlage: grundlage, wortlautAbweichung: true } : {}), miteigentum: true },
+			'alle'
+		);
+	}
 	return knotenNachZaehlweise(rw, knotenNachMehrlesart(rw, k, wahlen), wahlen.L13);
 }
 
@@ -2566,7 +3194,8 @@ export function knotenNachZaehlweise(
 	k: Ergebnisknoten,
 	wahl: Kopfzaehlweise | undefined
 ): Ergebnisknoten {
-	if (wahl !== 'alle') return k;
+	// Bei Miteigentum fest «alle», auch an Art. 647d (Entscheid 0067).
+	if (wahl !== 'alle' && !k.miteigentum) return k;
 	if (!kopfzaehlweiseBetrifft({ ...k, fassung: rw.fassung, quelle: undefined })) return k;
 	if (k.kopfbasis !== 'anwesend_vertreten') return k;
 	const formel = rw.formelAlleEigentuemer?.[k.typ];

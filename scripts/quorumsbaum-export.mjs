@@ -139,12 +139,11 @@ import {
 	ENTHALTUNG_SATZ,
 	ENTHALTUNG_SATZ_647D,
 	ENTHALTUNG_SATZ_WEBSITE,
-	KLAUSEL_AUSSCHLUSS,
-	VOLLMACHT_AN_IHN
+	KLAUSEL_AUSSCHLUSS
 } from '../src/lib/rules/quorum-2026-11-15.ts';
 import { LEHRE_UND_GERICHT } from '../src/lib/rules/quorum-2026-11-14.ts';
-// Die aktuelle Fassung (2026-11-26): Die Wortlaute der Website hängen an den Ersetzungen
-// der Fassungen 2026-11-14, 2026-11-15, 2026-11-17, 2026-11-19, 2026-11-21, 2026-11-22, 2026-11-25 und 2026-11-26 (`nachDieserFassung`;
+// Die Fassung 2026-11-30 (Hilfen, eine Frage und Hinweise an fünf Karten aus 2026-11-28 wie jede Karte, der Hinweis aus 2026-11-27 steht in `NUR_ANWENDUNG`): Die Wortlaute der Website hängen an den Ersetzungen
+// der Fassungen 2026-11-14, 2026-11-15, 2026-11-17, 2026-11-19, 2026-11-21, 2026-11-22, 2026-11-25, 2026-11-26, 2026-11-28, 2026-11-29 und 2026-11-30 (`nachDieserFassung`;
 // 2026-11-19 hängt den Widerruf an den Satz zur Erweiterung, 2026-11-21 fasst ihn neu und
 // trägt ihn auf der Website ohne die Sätze zu Votum, `WIDERRUF_WEBSITE`; 2026-11-22 stellt
 // ihn um, trägt die Rücknahme vor der Wahl auf der Website ohne die Bedienung von Votum,
@@ -161,13 +160,58 @@ import { LEHRE_UND_GERICHT } from '../src/lib/rules/quorum-2026-11-14.ts';
 // 2026-11-18 teilt den Erneuerungsfonds und ersetzt den Satz zur Verwendung und die Hilfe
 // an `f4-1-verwendung` selbst, nicht über `ERSETZUNGEN`; der Abzug übernimmt sie wie jede Karte.
 // Zwei Importzeilen mit Absicht: Der Wächter in `regelwerksfassungen.test.ts` sucht die Zeile, die mit `REGELWERK_` beginnt.
-import { REGELWERK_2026_11_26 } from '../src/lib/rules/quorum-2026-11-26.ts';
+// Ab der Fassung 2026-11-27 der Hinweis zu ausstehenden Beiträgen, nur in der Anwendung (VK-L-3): Auf der
+// Website sagt es der Absatz «Bei ausstehenden Beiträgen» im Kasten (`VOR_K`), aus dem er stammt.
+// Ab der Fassung 2026-11-28 tragen die Antworten nur Wahlhilfe (Auftrag D); der Abzug übernimmt Fragen, Antworten
+// und Hinweise wie jede Karte. Der Absatz zum Hauswart steht danach nur noch an `k-uebertragung-beschluss`.
+// Ab der Fassung 2026-11-29 lange Sätze an den Karten geteilt (K5, Gruppe 2, Teil A); der Abzug übernimmt sie
+// wie jede Karte, die Schlüssel laufen über `nachDieserFassung`. Ab der Fassung 2026-11-30 die Karten zur
+// Einstimmigkeitsklausel (K5, Gruppe 3, Teil B); die Schlüssel laufen weiter über `nachDieserFassung`.
+// Ab der Fassung 2026-12-01 der Schritt zur eingetragenen Partnerin (K5, Gruppe 6) und die Ermächtigung im
+// Voraus; den Absatz «Bei ausstehenden Beiträgen» trägt dort `VOR_K` der neuen Fassung. Ab der Fassung 2026-12-02
+// trägt die Anwendung Pfandrecht, eigenen Beschluss und Traktandum in der Begründung (F-1) und die Probe zur
+// Partnerin an jedem Ergebnis (Nr 47); die Website nicht, die Schlüssel laufen über `nachDieserFassung` dort. Ab der
+// Fassung 2026-12-03 die sechs Rechtssätze der Karten mit vereinbarter Ordnung (Nr 133; die Kurztexte unten sind neu
+// gebunden), die Vollmacht für einen geänderten Antrag und der Absatz «Bei ausstehenden Beiträgen» mit dem Traktandum,
+// das Klage und Pfandrecht nennt (`VOR_K` dort). Ab der Fassung 2026-12-04 (b2a) die Kurzform der Wartezeit mit ihrem
+// Ende, der Wechsel an der Wahl und die zwei Website-Absätze (`VOR_K`, `NACH_K` dort). Ab der Fassung 2026-12-05 (b2b)
+// die Familienwohnung an der Ausschlussklage und zwei Rechtssätze (Rz. 40 an der Erweiterung, Rz. 38 an der
+// Zweckbestimmung; die Kurztexte sind neu gebunden). Ab der Fassung 2026-12-06 (c1) an `k-prozessfuehrung` die Sätze
+// zur eingetragenen Partnerin neu (`PARTNER_WEBSITE` dort). Ab der Fassung 2026-12-07 (c2) bei mehreren Säumigen auch
+// Angehörige und Vertreter (`MEHRERE_SAEUMIGE`, `VOR_K` dort). Ab der Fassung 2026-12-09 (c3b) der Hinweis zur
+// Vollmacht mit E. 3.8 und 3.9 (`VOLLMACHT_AN_IHN` dort). Ab der Fassung 2026-12-10 (c3b2) die drei Karten mit der
+// älteren Form der Wartezeit, die mehreren Säumigen und die eigene Wartezeit der Website (`WARTEZEIT_K`, `NACH_K` dort).
+// Ab der Fassung 2026-12-11 (c3b3) das Blatt und der Weg an den sechs Karten mit Frist. Ab der Fassung 2026-12-12
+// (c3b4) die mehreren Säumigen, die Vollmacht an den Säumigen und das Blatt mit Ort und Datum. Ab der Fassung
+// 2026-12-13 (c3c) die Kopfstimme je Einheit am sicheren Weg, die Proben und der Rat zur eingetragenen Partnerin und das
+// Blatt statt der weiteren Versammlung. Ab der Fassung 2026-12-14 (c3e) an der Prozessführung das Blatt, der Rat und
+// die Erstreckung; die Bestätigung bei laufender Frist steht nur in der Anwendung. Ab der Fassung 2026-12-15 (c3h) an
+// der Prozessführung der Fall ohne Bewirtschaftung, die Frist für die Äusserung und die Einladung ins Ausland. Ab der
+// Fassung 2026-12-16 (Block B K6, Entscheid 0087) die Kopfstimme je Einheit am qualifizierten Mehr nur, wenn das
+// Reglement sie klar auch dafür vorsieht. Ab der Fassung 2026-12-17 (Block C K6, Entscheid 0085) an der Prozessführung
+// ohne Bewirtschaftung der vorsichtigere Satz zur Wahl. Ab der Fassung 2026-12-18 (K6 vor Prod) der sichere Weg zur
+// Kopfstimme je Einheit auch an Art. 647d Abs. 1 und den Karten zu Art. 712g Abs. 3. Sie ist die aktuelle.
+import { JE_EINHEIT, JE_EINHEIT_WEBSITE } from '../src/lib/rules/quorum-2026-12-13.ts';
+import { REGELWERK_2026_12_18 } from '../src/lib/rules/quorum-2026-12-18.ts';
+import { EINSTELLUNG_647D_NEU, JE_EINHEIT_OHNE_WEG, JE_EINHEIT_OHNE_WEG_WEBSITE } from '../src/lib/rules/quorum-2026-12-18.ts';
+import {
+	JE_EINHEIT_ALLGEMEIN,
+	JE_EINHEIT_ALLGEMEIN_WEBSITE,
+	JE_EINHEIT_QUALIFIZIERT,
+	JE_EINHEIT_QUALIFIZIERT_WEBSITE
+} from '../src/lib/rules/quorum-2026-12-16.ts';
+// Die Website-Bausteine von 2026-12-15 gelten unverändert weiter; die Fassung 2026-12-16 reicht sie nur durch. Die
+// Begründung ab 2026-12-17 (Block C K6) von dort, mit dem Satz zur Wahl ohne Bewirtschaftung.
+import { begruendungAufDerWebsite } from '../src/lib/rules/quorum-2026-12-17.ts';
+import { AUSSTEHENDE_BEITRAEGE } from '../src/lib/rules/quorum-2026-11-27.ts';
 import {
 	ENTNAHME_ID as FONDS_ENTNAHME_ID,
 	VEREINBART_ID as FONDS_VEREINBART_ID,
 	AUSSERHALB_ID as FONDS_AUSSERHALB_ID
 } from '../src/lib/rules/quorum-2026-11-20.ts';
-import { WARTEZEIT_K, WARTEZEIT_KK } from '../src/lib/rules/quorum-2026-11-21.ts';
+// Ab 2026-12-05 mit der bisherigen Bewirtschaftung nach einem Wechsel (b2b, B2B-R1-L-11, R1-F-4). Ab 2026-12-10 (c3b2)
+// mit der Schlichtungsbehörde, dem Gericht und der Vertretung in der Schlichtung bei der zweiten Nachfrage.
+import { WARTEZEIT_K, WARTEZEIT_KK } from '../src/lib/rules/quorum-2026-12-10.ts';
 import {
 	EILWEG as EILWEG_NEU,
 	RUECKNAHME_VOR_DER_WAHL,
@@ -176,13 +220,53 @@ import {
 import { IM_VORAUS, IM_VORAUS_NUR_ANWENDUNG, IM_VORAUS_VORHER } from '../src/lib/rules/quorum-2026-11-24.ts';
 import { OFFERTE_WEBSITE } from '../src/lib/rules/quorum-2026-11-25.ts';
 // Ab der Fassung 2026-11-26 der Widerruf mit den Einfügungen L4-1 und L5-2 auf der Seite der Website.
+// Ab der Fassung 2026-12-01 der Absatz «Bei ausstehenden Beiträgen» aus der neuen Fassung (`VOR_K` dort).
 import {
-	NACH_K,
-	VOR_K,
 	WIDERRUF_WEBSITE as WIDERRUF,
-	mitErstreckung,
-	nachDieserFassung
+	mitErstreckung
 } from '../src/lib/rules/quorum-2026-11-26.ts';
+import { PFANDRECHT } from '../src/lib/rules/quorum-2026-12-01.ts';
+import { TRAKTANDUM_WEBSITE as TRAKTANDUM_VORHER, MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER } from '../src/lib/rules/quorum-2026-12-03.ts';
+// Ab der Fassung 2026-12-04 `VOR_K` und `NACH_K` von dort: die Bewirtschaftung, die jeweils im Amt ist, die Frist des
+// Gerichts nach dem Schlusssatz (NR133-R3-F-2) und die Mitteilung nach dem Wechsel (B2A-F-3).
+// Ab 2026-12-10 (c3b2) von dort, an der Wahl mit der Klausel im Vertrag (Fachfrage C3B2-F-9-2).
+import { NACH_K } from '../src/lib/rules/quorum-2026-12-10.ts';
+// Ab der Fassung 2026-12-07 (c2) `VOR_K` und die mehreren Säumigen; ab 2026-12-09 (c3b) von dort, mit der Beanstandung,
+// die nur bindet, wer da ist, und dem Rat an die Vollmachtgeberin; ab 2026-12-10 (c3b2) von dort, mit dem Zeitpunkt der
+// Klage (Fachfrage C3B2-F-6-1).
+// Ab 2026-12-12 (c3b4) von dort: was «wie ein Abwesender» bewirkt, die Einladung und der dringende Fall. Ab 2026-12-13
+// (c3c) von dort, mit dem Blatt statt der weiteren Versammlung. Ab 2026-12-14 (c3e) von dort, mit der Folge auf dem
+// Blatt, der Einladungsfrist und dem dringenden Fall. Ab 2026-12-15 (c3h) von dort, mit der Frist für die Äusserung,
+// der Einladung ins Ausland und der vorläufigen Eintragung ohne Bewirtschaftung.
+import { MEHRERE_SAEUMIGE, VOR_K } from '../src/lib/rules/quorum-2026-12-15.ts';
+const TRAKTANDUM = TRAKTANDUM_VORHER.replace(MEHRERE_SAEUMIGE_VORHER, MEHRERE_SAEUMIGE);
+if (TRAKTANDUM === TRAKTANDUM_VORHER) throw new Error('Das Traktandum der Website trägt die mehreren Säumigen nicht.');
+// Ab der Fassung 2026-11-28 die Schlüssel im Wortlaut dieser Fassung: Der Hinweis zur Rücknahme an den Wahlkarten
+// zeigt in der Anwendung auf die neue Antwort (`RUECKNAHME_IN_VOTUM`); die Website trägt ihn ohne die Sätze zu Votum.
+// Ab der Fassung 2026-11-29 dazu die geteilten Sätze (`ERSETZUNGEN` dort), ab 2026-11-30 die Sätze der K5-Gruppe 3.
+// Ab der Fassung 2026-12-02 die zwei Ersetzungen dort (F-1 in der Begründung, Nr 47 am Hinweis), ab 2026-12-03 die
+// Vollmacht für einen geänderten Antrag.
+// Ab 2026-12-04 die Kurzform der Wartezeit mit ihrem Ende, ab 2026-12-05 die Familienwohnung.
+// Ab 2026-12-06 (c1) die Sätze zur eingetragenen Partnerin neu (`PARTNER_WEBSITE` von dort) und Nr 47 der Anwendung neu.
+// Ab 2026-12-13 (c3c) die Sätze zur eingetragenen Partnerin von dort (`PARTNER_WEBSITE`, Proben und Rat), ab 2026-12-14
+// (c3e) von dort, mit Auftrag des Rats, Erstreckung, Reglement und «einem solchen Prozess»; ab 2026-12-15 (c3h) von
+// dort, mit Rat und Erstreckung ohne Bewirtschaftung.
+import { NR47_ANWENDUNG } from '../src/lib/rules/quorum-2026-12-06.ts';
+import { PARTNER_WEBSITE, VOLLMACHT_AN_IHN_WEBSITE } from '../src/lib/rules/quorum-2026-12-15.ts';
+// Ab 2026-12-07 (c2) die mehreren Säumigen in der Begründung. Ab 2026-12-09 (c3b) der Hinweis zur Vollmacht: Der
+// Schlüssel folgt ihm über `nachDieserFassung`, der Wert unten setzt die Konstante selbst ein und braucht deshalb die
+// dieser Fassung, sonst bliebe die Website still bei E. 3.8.
+// Ab 2026-12-13 (c3c) von dort, mit dem Rat zur eingetragenen Partnerin in der Einladung; ab 2026-12-14 (c3e) von dort,
+// «beim Traktandum zu einem solchen Prozess».
+import { VOLLMACHT_AN_IHN } from '../src/lib/rules/quorum-2026-12-15.ts';
+// Ab 2026-12-10 (c3b2) die Schlüssel im Wortlaut dieser Fassung (die Karten mit der älteren Form der Wartezeit), ab
+// 2026-12-11 (c3b3) mit dem Blatt an den sechs Karten mit Frist, ab 2026-12-12 (c3b4) mit den Säumigen, der Vollmacht
+// an den Säumigen (seit c3b4 auch der Wert oben) und dem Blatt mit Ort und Datum, ab 2026-12-13 (c3c) mit der
+// Kopfstimme je Einheit und den Sätzen zur eingetragenen Partnerin, ab 2026-12-14 (c3e) mit der Prozessführung, ab
+// 2026-12-15 (c3h) mit dem Fall ohne Bewirtschaftung, ab 2026-12-16 (Block B K6) mit dem qualifizierten Mehr je
+// Einheit, ab 2026-12-17 (Block C K6) mit dem Satz zur Wahl, ab 2026-12-18 mit der Erklärung zu Art. 647d.
+import { nachDieserFassung } from '../src/lib/rules/quorum-2026-12-18.ts';
+import { F1_ANWENDUNG } from '../src/lib/rules/quorum-2026-12-02.ts';
 import { ERRICHTEN_ID as FONDS_ERRICHTEN_ID } from '../src/lib/rules/quorum-2026-11-18.ts';
 import {
 	ANFECHTUNG_VERWEIS,
@@ -205,7 +289,8 @@ import {
 	REGLEMENT_DARF_AENDERN_WEBSITE,
 	WARUM_EINSTIMMIG
 } from '../src/lib/rules/quorum-2026-11-04.ts';
-import { BEGRUENDUNG as SCHRANKE_BEGRUENDUNG, ZUM_STREIT as SCHRANKE_ZUM_STREIT, ZUM_STREIT_VORHER as SCHRANKE_ZUM_STREIT_VORHER, BEGRUENDUNG_VORHER as SCHRANKE_BEGRUENDUNG_VORHER, SELBST_HILFE as SCHRANKE_SELBST_HILFE } from '../src/lib/rules/quorum-2026-11-05.ts';
+import { BEGRUENDUNG as SCHRANKE_BEGRUENDUNG, ZUM_STREIT_VORHER as SCHRANKE_ZUM_STREIT_VORHER, BEGRUENDUNG_VORHER as SCHRANKE_BEGRUENDUNG_VORHER, SELBST_HILFE as SCHRANKE_SELBST_HILFE } from '../src/lib/rules/quorum-2026-11-05.ts';
+import { NEBENPUNKTE as SCHRANKE_NEBENPUNKTE, ZUM_STREIT as SCHRANKE_ZUM_STREIT } from '../src/lib/rules/quorum-2026-11-30.ts';
 import {
 	BEGRUENDUNG as PROZESS_BEGRUENDUNG,
 	BEGRUENDUNG_VORHER as PROZESS_BEGRUENDUNG_VORHER,
@@ -224,6 +309,7 @@ import {
 	ANGEHOERIGE,
 	GEGEN_EIGENTUEMER
 } from '../src/lib/rules/quorum-2026-11-10.ts';
+import { NUR_ANWENDUNG as IM_VORAUS_NUR_ANWENDUNG_2026_12_01 } from '../src/lib/rules/quorum-2026-12-01.ts';
 import { GRENZE_NUTZNIESSUNG } from '../src/lib/rules/quorum-2026-11-03.ts';
 import { ANFECHTUNG_ZUSTAENDIGKEIT, HAUSWART_KARTE, WEG_MEHRERE } from '../src/lib/rules/quorum-2026-10-30.ts';
 import {
@@ -243,9 +329,13 @@ import {
 	NUTZLICH_KOSTEN_WEBSITE
 } from '../src/lib/rules/quorum-2026-10-13.ts';
 import { teileHilfe } from '../src/lib/domain/hilfetext.ts';
+// Ab (c2) der Absatz, wo man Begründungsakt und alte Protokolle bekommt (`HERKUNFT_WEBSITE` unten).
+// Ab 2026-12-09 (c3b) mit der abweichenden Fassung (Laien C2-L-16, Fachfrage C3B-F-7).
+import { HERKUNFT_FINDEN_ABWEICHUNG as HERKUNFT_FINDEN } from '../src/lib/domain/entscheidbaum.ts';
+import { saetze as saetzeVon } from './lib/textform.mjs';
 import { createHash } from 'node:crypto';
 
-const rw = REGELWERK_2026_11_26;
+const rw = REGELWERK_2026_12_18;
 
 /** Die Karten mit Einstimmigkeit, weil statt der Versammlung entschieden wird (ab 2026-10-27). */
 const STATT_VERSAMMLUNG = new Set([BEWIRTSCHAFTUNG_STATT_ID, UEBERTRAGUNG_STATT_ID]);
@@ -489,7 +579,11 @@ const ANFECHTEN =
 	'beim Gericht anfechten, in der Regel zuerst mit einem Gesuch an die Schlichtungsbehörde, innert ' +
 	`eines Monats, nachdem Sie davon erfahren haben; ${KENNTNIS}`;
 
-/** Der zweite Hinweis zur Zuständigkeitsordnung (L2) auf der Website. */
+/**
+ * Der zweite Hinweis zur Zuständigkeitsordnung (L2) auf der Website. Das doppelte «anfechten» (Nr 134) bleibt
+ * Pendenz: Ohne den Doppelpunkt stand «nachdem Sie davon erfahren haben» im Satz mit «wer nicht zugestimmt
+ * hat» (Codeprüfung K5 G6, M3); `ANFECHTEN` spricht die Leserin an.
+ */
 const ZUSTAENDIGKEIT_WEBSITE =
 	'Erreicht Ihr Beschluss nur das einfache Mehr, ist er nach dieser Karte zustande gekommen. Weil ein ' +
 	'Gericht der strengeren Lesart folgen könnte, kann ihn aber anfechten, wer nicht zugestimmt hat: ' +
@@ -519,8 +613,9 @@ const HAUSWART_TEXTE = [
 	...rw.knoten.flatMap((k) => k.hinweise ?? []),
 	...rw.fragen.flatMap((f) => f.antworten.map((a) => a.hilfe ?? ''))
 ].filter((t) => t.includes(HAUSWART_KARTE));
-if (HAUSWART_TEXTE.length !== 2) {
-	throw new Error(`Der Satz zum Hauswart beim Ausschuss steht ${HAUSWART_TEXTE.length}-mal statt zweimal im Regelwerk.`);
+// Ab der Fassung 2026-11-28 einmal: an der Karte, nicht mehr an der Antwort «Andere Aufgaben übernehmen».
+if (HAUSWART_TEXTE.length !== 1) {
+	throw new Error(`Der Satz zum Hauswart beim Ausschuss steht ${HAUSWART_TEXTE.length}-mal statt einmal im Regelwerk.`);
 }
 
 /**
@@ -537,7 +632,15 @@ if (HAUSWART_TEXTE.length !== 2) {
  * Die Website rechnet streng, und dort gibt es keine milde Wahl.
  */
 // Im Wortlaut der Fassung 2026-11-14 (Laienprüfung Nachtrag Runde 2, N2-L-10).
-const NUR_ANWENDUNG = new Set([GRENZE_NUTZNIESSUNG, nachDieserFassung(NACH_EINFACHEM_MEHR), NACH_ANWESENDEN, HINWEIS_ZAHLEN]);
+const NUR_ANWENDUNG = new Set([
+	GRENZE_NUTZNIESSUNG,
+	nachDieserFassung(NACH_EINFACHEM_MEHR),
+	// Ab 2026-12-10 (c3b2) mit der Nachfrage nach Post statt «keine Vorladung»; deshalb im Wortlaut dieser Fassung.
+	nachDieserFassung(NACH_ANWESENDEN),
+	HINWEIS_ZAHLEN,
+	// Ab 2026-12-15 (c3h) mit der vorläufigen Eintragung ohne Bewirtschaftung; deshalb im Wortlaut dieser Fassung.
+	nachDieserFassung(AUSSTEHENDE_BEITRAEGE)
+]);
 for (const satz of NUR_ANWENDUNG) {
 	const treffer = rw.knoten.flatMap((k) => k.hinweise ?? []).filter((h) => h === satz).length;
 	if (treffer !== 1) throw new Error(`Ein Hinweis nur für die Anwendung steht ${treffer}-mal statt einmal im Regelwerk.`);
@@ -628,17 +731,19 @@ const AUSFUEHREN_4B =
 const SICHER_4B_QUALIFIZIERT =
 	'Weil die Zählweise umstritten ist, ist bei den Köpfen nur ein Beschluss ganz sicher, dem mehr als die Hälfte ' +
 	'aller Eigentümer zustimmt; daneben braucht es mehr als die Hälfte aller Wertquoten. Holen Sie dafür vor der ' +
-	`Versammlung Vollmachten ein. ${ANGENOMMEN_QUALIFIZIERT} ${ANFECHTBAR_4B} ${AUSFUEHREN_4B}`;
+	// Ab 2026-12-13 (c3c, Fachfrage C1-F-N-1, C3C-F-1-3): die Kopfstimme je Einheit, wie in der Anwendung.
+	// Ab 2026-12-16 (Block B K6, Entscheid 0087): am qualifizierten Mehr nur mit klarer Erstreckung im Reglement.
+	`Versammlung Vollmachten ein. ${JE_EINHEIT_QUALIFIZIERT_WEBSITE} ${ANGENOMMEN_QUALIFIZIERT} ${ANFECHTBAR_4B} ${AUSFUEHREN_4B}`;
 const SICHER_4B_WEBSITE = {
 	// Runde 2, R3 (Laien 2, Fach A1): «bei den Köpfen», und die Wertquoten nach dem Hinweis der Karte (L2).
 	'ZGB Art. 647a Abs. 2':
 		'Weil die Zählweise umstritten ist, ist bei den Köpfen nur ein Beschluss ganz sicher, dem mehr als die ' +
-		`Hälfte aller Eigentümer zustimmt; ${VOLLMACHTEN_4B} Ob daneben auch die ` +
+		`Hälfte aller Eigentümer zustimmt; ${VOLLMACHTEN_4B} ${JE_EINHEIT_WEBSITE} Ob daneben auch die ` +
 		'Wertquoten nötig sind, steht unter «Gut zu wissen». ' +
 		`${ANGENOMMEN_NACH_LEHRE} ${ANFECHTBAR_4B} ${AUSFUEHREN_4B}`,
 	'ZGB Art. 647b Abs. 1': SICHER_4B_QUALIFIZIERT,
 	'ZGB Art. 647c':
-		`Am sichersten ist ein Beschluss, dem mehr als die Hälfte aller Eigentümer zustimmt; ${VOLLMACHTEN_4B} ` +
+		`Am sichersten ist ein Beschluss, dem mehr als die Hälfte aller Eigentümer zustimmt; ${VOLLMACHTEN_4B} ${JE_EINHEIT_WEBSITE} ` +
 		`${ANGENOMMEN_NACH_LEHRE} ${ANFECHTBAR_4B} ${ZUSTELLEN_4B}; ` +
 		'ist die Arbeit nicht dringlich, vergeben Sie sie erst einige Tage nach Ablauf dieser Frist.',
 	'ZGB Art. 647e Abs. 2': SICHER_4B_QUALIFIZIERT
@@ -709,7 +814,7 @@ function artikel4b(k) {
 function wortlautErklaerungWebsite(artikel) {
 	const anwendung = rw.wortlautErklaerungJeArtikel?.[artikel];
 	if (!anwendung) throw new Error(`Die Fassung ${rw.fassung} trägt 4b an ${artikel} nicht.`);
-	let wortlaut = ersetzeGenau(ersetzeGenau(anwendung, ENTHALTUNG_SATZ, ENTHALTUNG_SATZ_WEBSITE), SICHER_JE_ARTIKEL[artikel], SICHER_4B_WEBSITE[artikel]);
+	let wortlaut = ersetzeGenau(ersetzeGenau(anwendung, ENTHALTUNG_SATZ, ENTHALTUNG_SATZ_WEBSITE), nachDieserFassung(SICHER_JE_ARTIKEL[artikel]), SICHER_4B_WEBSITE[artikel]);
 	if (GERICHT_4B_WEBSITE[artikel]) {
 		wortlaut = ersetzeGenau(wortlaut, GERICHT_4B_ANWENDUNG[artikel], GERICHT_4B_WEBSITE[artikel]);
 	}
@@ -729,7 +834,8 @@ const ART_647D = 'ZGB Art. 647d Abs. 1';
 const WORTLAUT_647D_WEBSITE = ersetzeGenau(
 	ersetzeGenau(
 		rw.wortlautErklaerungJeArtikel?.[ART_647D] ?? '',
-		'Die Einstellung Ihrer Gemeinschaft zur Zählweise gilt hier deshalb nicht. ',
+		// Ab 2026-12-18 der Satz mit den Namen der beiden Wahlen (Kriterium 3); auf der Website gibt es sie nicht.
+		`${EINSTELLUNG_647D_NEU} `,
 		''
 	),
 	ENTHALTUNG_SATZ_647D,
@@ -876,6 +982,24 @@ const GRENZFALL_NUTZUNG_KOEPFE = (() => {
 	return treffer[0];
 })();
 
+/**
+ * Der Hinweis «Zum Streit» der eigenen Schranke im Wortlaut der Website (Fassung 2026-11-04, geprüft),
+ * mit den zwei Änderungen der K5-Gruppe 3 (B1: Kreis und Frist der Anfechtung; B5: «unbedeutende
+ * Änderungen»). `ersetzeGenau` bricht ab, wenn ein alter Satz nicht genau einmal steht.
+ */
+const SCHRANKE_ZUM_STREIT_WEBSITE = ersetzeGenau(
+	ersetzeGenau(
+		SCHRANKE_ZUM_STREIT_VORHER,
+		'Wird der Beschluss trotzdem als angenommen festgehalten, ist er anfechtbar, falls die Klausel gilt.',
+		'Wird der Beschluss trotzdem als angenommen festgehalten, kann ihn anfechten, wer Nein gestimmt, ' +
+			'sich enthalten hat oder weder da noch vertreten war. Die Frist beträgt einen Monat, seit er ' +
+			'davon weiss. Gilt die Klausel, hebt das Gericht ihn auf.'
+	),
+	'Einstimmigkeit für die Änderung beliebiger Nebenpunkte vertrage sich dagegen nicht mit dem Gesetz. ' +
+		'Ob Ihre Klausel deshalb bei einem Nebenpunkt nicht gilt, hat kein Gericht entschieden.',
+	SCHRANKE_NEBENPUNKTE
+);
+
 const UMFORMULIERUNGEN = new Map([
 	// **Der Grenzfall der Nutzung: die Köpfe nicht als gesichert** (Runde 3, S2; Codeprüfung
 	// M1). Der Hinweis nannte die Zählung unter den Anwesenden ohne Vorbehalt, wo die Karten
@@ -887,7 +1011,10 @@ const UMFORMULIERUNGEN = new Map([
 		GRENZFALL_NUTZUNG_KOEPFE,
 		ersetzeGenau(
 			GRENZFALL_NUTZUNG_KOEPFE,
-			GRENZFALL,
+			// Seit der Fassung 2026-12-01 trägt die Karte am Schluss zwei Sätze mehr zur Kurzform der Wartezeit
+			// (Nr 132). Die Website sagt dasselbe ausführlicher in K (`WARTEZEIT_K`); ersetzt wird deshalb der
+			// ganze Hinweis der neuen Fassung, sonst stünden die zwei Sätze hinter K.
+			nachDieserFassung(GRENZFALL),
 			// Runde 4, U2 (Fach R3 F1, Laien R3 2): was das Bundesgericht entschieden hat, und die Lage dazwischen;
 			// Runde 5, V1 (Laien R4 1, Fach R4 F2): der Schluss aus den Bausteinen von 4b, kein zweiter Wortlaut.
 			'Beim qualifizierten Mehr zählen bei den Wertquoten alle Eigentümer, auch die abwesenden. Bei den Köpfen ' +
@@ -895,7 +1022,8 @@ const UMFORMULIERUNGEN = new Map([
 				'Fachleute, zählt trotzdem nur die anwesenden und vertretenen Eigentümer (Art. 712m Rz. 181, 190 f.). ' +
 				'Das Bundesgericht ist ihr für nützliche bauliche Massnahmen gefolgt (BGE 144 III 510 E. 2.2.4), für ' +
 				'wichtigere Verwaltungshandlungen hat es nicht entschieden. Ganz sicher ist bei den Köpfen deshalb nur ' +
-				`ein Beschluss, dem mehr als die Hälfte aller Eigentümer zustimmt; ${VOLLMACHTEN_4B} ` +
+				// Ab 2026-12-16 (Block B K6): das qualifizierte Mehr, wie in der Anwendung.
+				`ein Beschluss, dem mehr als die Hälfte aller Eigentümer zustimmt; ${VOLLMACHTEN_4B} ${JE_EINHEIT_QUALIFIZIERT_WEBSITE} ` +
 				`${ANGENOMMEN_QUALIFIZIERT} ${ANFECHTBAR_4B} ${AUSFUEHREN_4B}`
 		)
 	],
@@ -913,7 +1041,8 @@ const UMFORMULIERUNGEN = new Map([
 	// sich der Antrag richtet. Die Website rechnet nichts und fragt nichts;
 	// dort steht die Handlung für die Zählung von Hand. Beide Fassungen stehen
 	// in der Fassungsdatei, damit der Schlüssel nicht still veraltet.
-	[GEMEINSAME_WOHNUNG, GEMEINSAME_WOHNUNG_WEBSITE],
+	// Ab 2026-12-05 mit dem Satz zur Familienwohnung (b2b, B2B-F-4-3) in beiden; die Schlüssel über `nachDieserFassung`.
+	[nachDieserFassung(GEMEINSAME_WOHNUNG), nachDieserFassung(GEMEINSAME_WOHNUNG_WEBSITE)],
 	// **Der Hinweis zu den Angehörigen ohne Werkzeugsätze** (Fassung 2026-10-12,
 	// Laien- und Fachprüfung 30.09.2026, A3): Auf der Website rechnet nichts.
 	// Seit Fassung 2026-11-10 sagt die Anwendung, dass die Gemeinschaft die Zahl
@@ -981,10 +1110,15 @@ const UMFORMULIERUNGEN = new Map([
 	// Prüfung am Abzug 2026-11-21, Fach F-5, Laien L-5): Auf der Website legt niemand ein
 	// Traktandum auf eine Karte, und den Verweis der gewöhnlichen Wahlkarte trägt sie nicht.
 	[RUECKNAHME_VOR_DER_WAHL, RUECKNAHME_WEBSITE],
-	// **Kleine Gemeinschaften an der Ausschlussklage: ohne «Votum»** (Fassung
-	// 2026-11-13, Entscheid 0048, Block B). Die Website nennt Votum nirgends
-	// (`check-abzug.mjs`); sie sagt wie an den übrigen Karten «diese Karte».
-	[KLEINE_GEMEINSCHAFTEN, ersetzeGenau(KLEINE_GEMEINSCHAFTEN, '; Votum folgt dem Gesetz.', '; diese Karte folgt dem Gesetz.')],
+	// **Kleine Gemeinschaften an der Ausschlussklage: der geteilte Wortlaut** (Fassung
+	// 2026-11-13, Entscheid 0048, Block B; A9 der K5-Gruppe 2, übernommen mit K5-Gruppe 3). Die Website
+	// nennt Votum nirgends (`check-abzug.mjs`); sie sagt wie an den übrigen Karten «diese Karte». Der
+	// eigene, lange Wortlaut der Website entfällt: Der Abzug trägt den geteilten Wortlaut der Anwendung
+	// (Fassung 2026-11-29, fünf Sätze), mit der einen Umstellung «Votum» zu «diese Karte».
+	[
+		nachDieserFassung(KLEINE_GEMEINSCHAFTEN),
+		ersetzeGenau(nachDieserFassung(KLEINE_GEMEINSCHAFTEN), '; Votum folgt dem Gesetz.', '; diese Karte folgt dem Gesetz.')
+	],
 	// **Die Zuständigkeitsordnung: der Wortlaut vor der Lesart, ohne
 	// Werkzeugsatz** (Fassung 2026-10-26, Lesart L2; Lesarten Block 8). Die
 	// Anwendung sagt seither, dass die Gemeinschaft die Lesart wählt; auf der
@@ -1053,8 +1187,10 @@ const UMFORMULIERUNGEN = new Map([
 	// Derselbe Grund im Hinweis «Zum Streit»: Die zwei neuen Sätze nennen die
 	// Einstellung der Gemeinschaft und das Verkünden nach ihr; die Website
 	// behält die Sätze der Fassung 2026-11-04, bis ihre eigene Fassung der
-	// Lesarten geprüft ist.
-	[SCHRANKE_ZUM_STREIT, SCHRANKE_ZUM_STREIT_VORHER],
+	// Lesarten geprüft ist. Ab der Fassung 2026-11-30 trägt die Website die
+	// zwei geänderten Sätze der K5-Gruppe 3 im eigenen Wortlaut: den Kreis und
+	// die Frist der Anfechtung (B1) und «unbedeutende Änderungen» (B5).
+	[SCHRANKE_ZUM_STREIT, SCHRANKE_ZUM_STREIT_WEBSITE],
 	// **Die Ermächtigung zur Prozessführung: der Wortlaut vor der Lesart**
 	// (Fassung 2026-11-10, Lesart L11). Wie bei der eigenen Schranke oben: Die
 	// Anwendung sagt seither, dass die Gemeinschaft das Mehr einstellt; auf der
@@ -1070,7 +1206,10 @@ const UMFORMULIERUNGEN = new Map([
 		nachDieserFassung(PROZESS_BEGRUENDUNG),
 		// Ab der Fassung 2026-11-26 die Erstreckung einer Frist des Gerichts (Fach F4-1 der Korrektur am Abzug
 		// 2026-11-21), auf beiden Seiten.
-		mitErstreckung(ersetzeGenau(ersetzeGenau(PROZESS_BEGRUENDUNG_VORHER, EILWEG_GESETZ, EILWEG_NEU), IM_VORAUS_VORHER, IM_VORAUS))
+		// Ab der Fassung 2026-12-15 (c3h) der Absatz ohne Bewirtschaftung hinter dem ersten Satz, wie in der Anwendung.
+		begruendungAufDerWebsite(
+			mitErstreckung(ersetzeGenau(ersetzeGenau(PROZESS_BEGRUENDUNG_VORHER, EILWEG_GESETZ, EILWEG_NEU), IM_VORAUS_VORHER, IM_VORAUS))
+		)
 	],
 	// **Die luxuriöse Massnahme: der Wortlaut vor der Lesart** (Fassung
 	// 2026-11-10, L12; Codeprüfung E1 Block B, Befund 1), wie bei L11: ohne die
@@ -1144,7 +1283,11 @@ const UMFORMULIERUNGEN = new Map([
 	// Der Schlüssel nach der Fassung 2026-11-15, die den Schluss wie die Website
 	// fasst (Entscheid 0047, 4). Der Wert ist der geprüfte der Website, seit
 	// «Texte nach 0047» mit den Sätzen der Anwendung (`ANGEHOERIGE_BERATUNG`,
-	// `VOLLMACHT_AN_IHN`: zwei Sätze, ohne Rz. 150 ad Art. 712m).
+	// `VOLLMACHT_AN_IHN`: zwei Sätze, ohne Rz. 150 ad Art. 712m). Seit der Fassung 2026-12-01
+	// trägt die Karte den Schritt zur eingetragenen Partnerin (Nr 47); die Website setzt ihn mit
+	// den Sätzen der Anwendung (`PARTNER_WEBSITE`, ohne den Satz zu Votum, mit dem zu beiden Proben; seit 2026-12-13 gilt der Satz zum Eigentümer nur der ersten) hinter die
+	// Probe zum Ausstand, und der
+	// alte Rat «holen Sie in diesem Fall Rat ein» fällt.
 	[
 		nachDieserFassung(GEGEN_EIGENTUEMER),
 		ersetzeGenau(
@@ -1159,18 +1302,24 @@ const UMFORMULIERUNGEN = new Map([
 				// 2026-11-15 derselbe Satz in der Anwendung (`ANGEHOERIGE_BERATUNG`). Vollmacht
 				// auch an ihn, Geschwister (R2-L-1 zu L-12); Zählung wie Nein (R2-L-4).
 				`${ANGEHOERIGE_BERATUNG} ` +
-				// Runde 3 (R3-F-2): Art. 68 nennt eingetragene Partner nicht, anders als Art. 21.
-				'Geschwister und Lebenspartner ohne Ehe stimmen normal mit. Für eingetragene Partner, ' +
-				'die das Gesetz hier nicht nennt, ist das nicht geklärt; holen Sie in diesem Fall Rat ein. ' +
+				// Runde 3 (R3-F-2): Art. 68 nennt eingetragene Partner nicht, anders als Art. 21; seit der
+				// Fassung 2026-12-01 sagen das die Sätze der Karte weiter unten (`PARTNER_WEBSITE`, Nr 47).
+				'Geschwister und Lebenspartner ohne Ehe stimmen normal mit. ' +
 				// Seit der Fassung 2026-11-15 derselbe Satz in der Anwendung, ohne Rz. 150 ad Art. 712m
-				// (Fachprüfung «Texte nach 0047», Runde 2, R2-F-2).
-				`${VOLLMACHT_AN_IHN} Bei den Wertquoten zählt trotzdem das Ganze, ` +
-				'auch ihre: Nötig ist mehr als die Hälfte aller Wertquoten (so beiläufig BGer 5A_721/2021 E. 3.3). ' +
+				// (Fachprüfung «Texte nach 0047», Runde 2, R2-F-2); seit 2026-12-09 mit E. 3.8 und 3.9 (C2-F-1-2).
+				// Codeprüfung c3b4, D-4: «trotzdem … auch ihre» hing hinter dem Rat der Einladung an nichts mehr.
+				// Seit 2026-12-13 (c3c, Codeprüfung N4) ohne den Rat zur Partnerin; er steht in `PARTNER_WEBSITE`.
+				`${VOLLMACHT_AN_IHN_WEBSITE} Bei den Wertquoten zählt trotz des Ausstands das Ganze, auch die Wertquoten des ` +
+				'Eigentümers und seiner Angehörigen. Nötig ist mehr als die Hälfte aller Wertquoten (so beiläufig BGer 5A_721/2021 E. 3.3). ' +
 				// L6 (Meldung vom 15.11.2026): «sicher» galt nur für den Ausstand und stand neben dem «sicher»
 				// des Kastens, das die Hälfte aller verlangt; jetzt eingegrenzt und an den Kasten gebunden.
 				'Was den Ausstand angeht, ist die Ermächtigung sicher, wenn die Ja-Stimmen auch dann reichen, wenn ' +
 				'Sie den Eigentümer und seine Angehörigen wie Nein-Stimmen zählen: bei den Köpfen, soweit sie ' +
-				'anwesend oder vertreten sind, bei den Wertquoten immer. Wie die Köpfe sonst gezählt werden und was ' +
+				'anwesend oder vertreten sind, bei den Wertquoten immer. ' +
+				// Seit der Fassung 2026-12-01 dahinter der Block zur eingetragenen Partnerin, ihre Probe nach der zum
+				// Ausstand; mitten in den Sätzen davor verlor «trotzdem … auch ihre» den Bezug (Codeprüfung K5 G6, R4 M1).
+				`${PARTNER_WEBSITE} ` +
+				'Wie die Köpfe sonst gezählt werden und was ' +
 				'nach jeder Zählweise trägt, steht unter «Wortlaut und Rechtsprechung».'
 		)
 	],
@@ -1317,7 +1466,18 @@ function text(s) {
 	// angewandte Ersetzung, und mit «welches» liest es sich leichter; wie oben
 	// bei «Fläche, welche die anderen». Nach der Umformulierung, damit ihre
 	// Schlüssel den Wortlaut des Regelwerks behalten.
-	return (ersatz ?? mechanisch).replaceAll(', das das ', ', welches das ').replaceAll(', die die ', ', welche die ');
+	// Ab 2026-12-13 (c3c): der Satz zur Kopfstimme je Einheit nennt in der Anwendung die Einstellung der Gemeinschaft,
+	// auf der Website das Reglement (Fachfrage C3C-F-1-3). Nach der Umformulierung, damit ihre Schlüssel den Wortlaut des
+	// Regelwerks behalten.
+	return (ersatz ?? mechanisch)
+		.replaceAll(', das das ', ', welches das ')
+		.replaceAll(', die die ', ', welche die ')
+		.replaceAll(JE_EINHEIT, JE_EINHEIT_WEBSITE)
+		// Ab 2026-12-16 (Block B K6, Entscheid 0087): am qualifizierten Mehr und in der allgemeinen Erklärung.
+		.replaceAll(JE_EINHEIT_QUALIFIZIERT, JE_EINHEIT_QUALIFIZIERT_WEBSITE)
+		// Ab 2026-12-18: an Art. 647d Abs. 1 und den Karten zu Art. 712g Abs. 3.
+		.replaceAll(JE_EINHEIT_OHNE_WEG, JE_EINHEIT_OHNE_WEG_WEBSITE)
+		.replaceAll(JE_EINHEIT_ALLGEMEIN, JE_EINHEIT_ALLGEMEIN_WEBSITE);
 }
 
 
@@ -1537,6 +1697,19 @@ function mitAufteilung(id, hinweise) {
 }
 
 /**
+ * Wo Website-Leser Begründungsakt und alte Protokolle bekommen (Block c2, NR133-L-10): der Absatz der Anwendung
+ * (`HERKUNFT_FINDEN`), hinter dem ersten Satz das Einsichtsrecht (Fachfrage C2-F-8-1). Nie «ohne Interessennachweis»:
+ * Für die Belege braucht es nach ZGB Art. 970 Abs. 1 ein glaubhaftes Interesse.
+ */
+const HERKUNFT_ERSTER = 'Begründungsakt, Reglement und alte Protokolle hat oft die Bewirtschaftung, nach einem Wechsel auch die frühere.';
+if (!HERKUNFT_FINDEN.startsWith(`${HERKUNFT_ERSTER} `)) throw new Error('HERKUNFT_FINDEN beginnt anders.');
+const HERKUNFT_WEBSITE =
+	// Ab 2026-12-11 (c3b3; Fach C3B3-R1-F-5): «bei der Bewirtschaftung», ein Einsichtsrecht bei der früheren ist nicht im
+	// Bestand; derselbe Satz wie in der Anwendung (`HERKUNFT_FINDEN_EINSICHT`).
+	`${HERKUNFT_ERSTER} Als Eigentümer dürfen Sie die Protokolle bei der Bewirtschaftung einsehen (SVIT-Kommentar ` +
+	`Rz. 126b ad Art. 712n). Ohne Bewirtschaftung bewahrt sie auf, wer den Vorsitz führte (ZGB Art. 712n Abs. 2).` +
+	HERKUNFT_FINDEN.slice(HERKUNFT_ERSTER.length);
+/**
  * Wo eine abweichende Regel eingeführt sein muss, wie man es prüft, was offen
  * ist und wie anficht, wer nicht zugestimmt hat. `zwischen` steht direkt hinter
  * «ist offen, ob sie trotzdem gilt», wo eine Karte dazu einen eigenen Satz hat
@@ -1546,8 +1719,20 @@ const EINFUEHRUNG = (zwischen = '', nachFrist = '') =>
 	'Eine abweichende Regel muss von allen Eigentümern beschlossen worden sein, auch von den ' +
 	'abwesenden, oder schon im Begründungsakt stehen, der Urkunde, mit der das Stockwerkeigentum ' +
 	'errichtet wurde. Prüfen Sie vor der Versammlung, wie Ihre Regel zustande kam, etwa im ' +
-	'Protokoll von damals. Wurde sie mit weniger Stimmen eingeführt, ist offen, ob sie trotzdem gilt. ' +
+	'Begründungsakt oder im Protokoll von damals. ' +
+	// Ab (c2), wie `HERKUNFT_FINDEN` der Anwendung (NR133-L-10; Fachfrage C2-F-8-1: das Einsichtsrecht ins Protokoll,
+	// Rz. 126b ad Art. 712n, und wer es ohne Bewirtschaftung aufbewahrt, Art. 712n Abs. 2).
+	`${HERKUNFT_WEBSITE} ` +
+	// Laien C2-L-9: Hinter dem Einschub verlor «mit weniger Stimmen» den Bezug auf «von allen Eigentümern».
+	'Wurde die Regel nicht von allen Eigentümern beschlossen und steht sie nicht im Begründungsakt, ist offen, ob sie ' +
+	'trotzdem gilt. ' +
 	(zwischen ? `${zwischen} ` : '') +
+	EINFUEHRUNG_ANFECHTEN(nachFrist);
+/**
+ * Wie die Einführung angefochten wird, der Schluss von `EINFUEHRUNG`; eigens, seit die Zweckbestimmung ihn ohne
+ * den Satz davor trägt (Nr 133, Fachprüfung NR133-F-1: Dort fehlte er).
+ */
+const EINFUEHRUNG_ANFECHTEN = (nachFrist = '') =>
 	// Prüfrunde 6 (R6-F-3, R6-L-9): «offen» lädt sonst zum Abwarten ein, und die
 	// Monatsfrist ist eine Verwirkungsfrist (Rz. 207, 230 ad Art. 712m). Prüfrunde 7
 	// (R7-L-1, R7-F-7): Sie läuft ab Kenntnis des Beschlusses, nicht des Mangels.
@@ -1573,15 +1758,23 @@ const EINFUEHRUNG = (zwischen = '', nachFrist = '') =>
  * Frist ausgeführt. Am Ausweg darf ein Reglement nicht erhöhen, dort steht nur
  * der zweite Fall.
  */
-const SICHER = (mitStrengerer) =>
+const SICHER = (mitStrengerer, notwendig = false) =>
 	'Was das Mehr angeht, ist ein Beschluss sicher, der es nach Gesetz und nach Ihrem Reglement ' +
 	'erreicht. ' +
 	(mitStrengerer
 		? 'Verfehlt er eine wirksam eingeführte strengere Regel Ihres Reglements, ist der Antrag ' +
 			'abgelehnt; halten Sie im Protokoll fest, ob er das Gesetz erreicht hätte. '
 		: '') +
-	'Erreicht er nur das mildere Mehr Ihres Reglements, führen Sie ihn, wenn die Sache nicht ' +
-	'dringlich ist, erst nach Ablauf der Anfechtungsfrist von einem Monat aus; ' +
+	// Block b2b (Fachprüfung B2A-R1-F-2): An der notwendigen Massnahme ist das Eilige meist nur ein Teil (Rz. 104 ad
+	// Art. 712a); wie der Zwischenteil seit 2026-12-04 nur, was den drohenden Schaden abwendet, nicht den ganzen
+	// Beschluss. An den übrigen Karten geht es um keine Bauarbeit, dort genügt «wenn die Sache nicht dringlich ist».
+	(notwendig
+		? // Endet wie `STRENGER_UNKLAR_NOTWENDIG` auf die Form, hinter die `mitWartezeit` die Wartezeit setzt.
+			'Erreicht er nur das mildere Mehr Ihres Reglements, lassen Sie bis zum Ablauf der Anfechtungsfrist nur ' +
+			'ausführen, was einen drohenden Schaden abwendet. Den Rest führen Sie erst nach Ablauf der ' +
+			'Anfechtungsfrist von einem Monat aus; '
+		: 'Erreicht er nur das mildere Mehr Ihres Reglements, führen Sie ihn, wenn die Sache nicht ' +
+			'dringlich ist, erst nach Ablauf der Anfechtungsfrist von einem Monat aus; ') +
 	`${FRISTBEGINN}. ` +
 	// Prüfrunde 6 (R6-F-4): Hat ein Abwesender das Protokoll der Einführung nie
 	// erhalten, läuft deren Frist noch (Rz. 230 ad Art. 712m). Prüfrunde 7 (R7-L-8):
@@ -1592,7 +1785,17 @@ const SICHER = (mitStrengerer) =>
 	'Läuft die Frist für die Anfechtung der Regel selbst noch, etwa weil sie an derselben Versammlung ' +
 	'eingeführt wurde oder ein Abwesender ohne Vertretung das Protokoll der Einführung vor weniger als ' +
 	'einem Monat oder nachweislich nie erhalten hat, warten Sie auch diese ab. Lässt sich die Zustellung ' +
-	'nicht belegen, stellen Sie das Protokoll rasch und nachweisbar zu, etwa eingeschrieben.';
+	'nicht belegen, stellen Sie das Protokoll rasch und nachweisbar zu, etwa eingeschrieben. ' +
+	// b2b (Laienprüfung B2B-R1-L-4, Fachprüfung R1-F-3): an wen, wie die Anwendung, und die Frist je Person
+	// (Rz. 223a, 230a ad Art. 712m; Rz. 45 ad Art. 712o).
+	'Es geht an den heutigen Eigentümer der Einheit, an jeden, wenn sie mehreren gehört, und an einen Nutzniesser ' +
+	// Runde 2 (Laien B2B-R2-L-4, Fach R2-F-5, F-4): wie die Anwendung auch, wenn unbekannt ist, wer fehlte, und das
+	// nicht abgeholte Einschreiben mit belegtem Tag (ZPO Art. 138 Abs. 3 Bst. a greift beim unangekündigten nicht).
+	'oder Wohnberechtigten. Wissen Sie nicht, wer damals fehlte, stellen Sie es allen heutigen Eigentümern, ' +
+	// Runde 3 (Laien B2B-R3-L-2): ausgeschrieben, sonst las man «allen Eigentümern».
+	'Nutzniessern und Wohnberechtigten zu. Holt jemand ein ' +
+	'Einschreiben nicht ab, stellen Sie es noch einmal so zu, dass der Tag belegt ist, etwa gegen Quittung. Diese ' +
+	'Frist endet einen Monat nach dem letzten Erhalt.';
 /** Wo das Gesetz die Zustimmung aller verlangt. */
 const ALLE = 'Sicher ist ein Beschluss, dem alle Eigentümer zustimmen, auch die abwesenden.';
 /** Erhebliche Einschränkung des Sonderrechts (Rz. 79 ad Art. 712a; BGer 5A_352/2012 E. 4.3.2). */
@@ -1620,7 +1823,7 @@ const SONDERRECHT =
  * des Vollzugs gilt auch dann, wie in Votum (`einstimmigkeitImSaalSatz` mit
  * `EINWAND_VOLLZUG`; Fachprüfung E4 Runde 2, R2-F-2).
  */
-const strengerUnklar = (ohneEinstimmigkeit) =>
+const strengerUnklar = (ohneEinstimmigkeit, alsAbsatz = true) =>
 	`Ist offen, ob eine strengere Regel gilt${ohneEinstimmigkeit ? ', die nicht die Zustimmung aller verlangt' : ''}, ` +
 	'ist es sicherer, sie zusätzlich zum Gesetz einzuhalten. ' +
 	'Angenommen ist ein Antrag dann nur, wenn er beides erreicht. Verfehlt er die Regel, wird nichts ' +
@@ -1637,7 +1840,79 @@ const strengerUnklar = (ohneEinstimmigkeit) =>
 	(ohneEinstimmigkeit
 		? ' Das gilt auch, wenn Sie bei einer Regel, welche die Zustimmung aller verlangt, nach dem Gesetz ' +
 			'zählen und nicht alle zugestimmt haben.'
-		: '');
+		: '') +
+	// Eigener Absatz mit fettem Anfang (Laienprüfung K5 G6, R2-L-3): Mitten im Kasten fand man den Weg nur, wer
+	// weiterlas. Die Website setzt den Kasten als HTML (`QuorumFinder.astro`), wie die Links darin.
+	// An `k-bewirtschaftung-erweitert` ohne Absätze, nur mit dem fetten Anfang: Dort grenzt «Das Folgende gilt
+	// nur für eine Regel, die diese Erweiterung eigens nennt …» den ganzen Kasten ein, und Absätze liessen den
+	// Rest als allgemein lesen (Laienprüfung K5 G6, R4-L-3).
+	(alsAbsatz ? `<br><br>${UNKLAR_BEENDEN()}<br><br>` : ` ${UNKLAR_BEENDEN()}`);
+/** `EINFUEHRUNG` setzt nach dem Zwischenteil ein Leerzeichen; hinter einem Absatz entfällt es (Hausbrauch, `mitWartezeit`). */
+const ohneLeerNachAbsatz = (t) => t.split('<br><br> ').join('<br><br>');
+/**
+ * **Wie die Gemeinschaft die Frage beendet** (K5 Gruppe 6, Nr 46; Pendenz «Aus E4», Laienprüfung L-9):
+ * Wortlaut der Fachfrage A, Frage 2 (`quellen` `pruefung/berichte/2026-11-23-votum-k5-g6-fachfrage-a-fach.md`),
+ * ohne den freigestellten Satz zur Bestätigung mit weniger Stimmen. Am letzten Satz der Fristbeginn für
+ * Abwesende wie `QUOREN_FRIST` und die Wartezeit (Einpassung der Fachfrage). Nicht `WARTEZEIT_KK`
+ * selbst: Die steht zwei Sätze davor schon (`mitWartezeit` setzt sie hinter «nicht vor Ablauf der
+ * Anfechtungsfrist aus»), zweimal derselbe Satz las sich als Versehen.
+ */
+const UNKLAR_BEENDEN = (notwendig = false) =>
+	// Der erste Satz zeigt auf die Regel, nicht auf das Warten davor (K5G6-L-3).
+	// Ab 2026-12-12 (c3b4; Laien C3B4-L-6, Fach C3B4-R1-F-8): nur die Unsicherheit über die Einführung, wie der erste
+	// Satz in der Anwendung; die Zustellung und ihre Abstufung kennt die Website nicht (Codeprüfung c3b4, C-12).
+	'<strong>Ganz beenden lässt sich die Unsicherheit über die Einführung Ihrer Regel</strong> nur mit der Zustimmung ' +
+	'aller Eigentümer, auch der abwesenden. Stimmen alle der ' +
+	// b2b (Fachprüfung B2B-R1-F-5): Die Zustimmung aller heilt die Einführung, nicht die Frage, ob die Regel zulässig ist.
+	// Ab 2026-12-12 (c3b4; Laien C3B-L-7): der Verweis nach oben zeigte im Kasten auf Sätze, die erst danach kommen.
+	// Runde 2 (Laien C3B4-R2-L-3): wonach dann gezählt wird, wie in der Anwendung.
+	'Regel zu, kommt es nicht mehr darauf an, wie sie damals eingeführt wurde, und Sie zählen nach ihr. Ob eine solche ' +
+	'Regel hier überhaupt zulässig ist, klärt das nicht. Heben alle sie auf, gilt das Gesetz. Sicher ist ' +
+	// Ab 2026-12-09 (c3b; Fachfrage C2-F-4-2, C3B-F-5 (h)): der Vorbehalt des Reglements beim schriftlichen Weg. Die
+	// Zustimmung aller ist hier ein Beschluss nach Art. 712g Abs. 2, keine Vereinbarung (Rz. 8, 127 ad Art. 712m).
+	// Codeprüfung c3b, N6: geteilt (180 Zeichen).
+	'das, wenn an einer Versammlung alle anwesend oder vertreten sind und zustimmen. Sicher ist es auch, wenn alle denselben ' +
+	// Ab 2026-12-05 (b2b, Fachfrage B2B-F-6-1): Nutzniesser und Wohnberechtigte stimmen bei einstimmigen Beschlüssen
+	// nach Art. 712g Abs. 2 mit (Rz. 45 und 31 ad Art. 712o) und können anfechten (Rz. 223a ad Art. 712m).
+	'schriftlichen Antrag unterschreiben und Ihr Reglement das nicht ausschliesst. ' +
+	// Ab 2026-12-12 (c3b4; Laien C3B-R2-L-7, Fachfrage C3B4-F-3-1): die Einheit mehrerer am Blatt (Rz. 22 ad Art. 712o).
+	'Gehört eine Einheit mehreren, unterschreiben alle oder einer mit schriftlicher Vollmacht der übrigen, die diesen ' +
+	'Antrag nennt. Hat jemand an einer Einheit eine ' +
+	'Nutzniessung oder ein Wohnrecht, braucht es auch ' +
+	'seine Zustimmung. Nennen Sie im Antrag den Wortlaut der Regel. Ob für die Aufhebung auch das ' +
+	// K5G6-L-11 (Nr 133): das Mehr genannt, mit Verweis auf die Karte dazu; ohne die Zählweise (NR133-F-7).
+	'qualifizierte Mehr genügt, mit dem ein Reglement sonst geändert wird (Karte «Reglement ändern, gewöhnliche ' +
+	'Bestimmung»), ist nicht geklärt. Heben Sie die Regel so auf, kann anfechten, ' +
+	// Ab 2026-12-04 (NR133-R2-L-5, Fachfrage B2A-F-7): wonach bis zum Ablauf gezählt wird; bei einer milderen Regel
+	// ist «Gesetz und Regel» das Gesetz.
+	'wer nicht zugestimmt hat; bis zum Ablauf der Anfechtungsfrist gilt deshalb weiter, was oben ' +
+	// An der notwendigen Massnahme ein eigener Schluss (B2B-F-6-2): «Sicher ist bis dahin nur ein Beschluss, der Gesetz
+	// und Regel erreicht» kippte dort gegen den Rat der Karte, nach dem Gesetz zu zählen.
+	(notwendig
+		? 'steht: Zählen Sie nach dem Gesetz, und verfehlt ein angenommener Antrag die Regel, lassen Sie bis dahin nur ' +
+			'ausführen, was einen drohenden Schaden abwendet. '
+		: 'zu Ihrer Regel steht: Sicher ist bis dahin nur ein Beschluss, der Gesetz und Regel erreicht. ') +
+	'Für Abwesende ohne Vertretung beginnt sie in der Regel erst, wenn sie das Protokoll erhalten haben. ' +
+	'Warten Sie auch dann nach Ablauf der Frist noch einige Wochen, wie oben beschrieben. ' +
+	// b2b (Laienprüfung B2B-R1-L-13): auch nach der Frist ist die Aufhebung mit weniger als allen nicht sicher.
+	'Ob eine so beschlossene Aufhebung danach trägt, bleibt offen; sicher ist nur die Zustimmung aller.';
+/**
+ * An der notwendigen Massnahme, wenn offen ist, ob eine strengere Regel gilt (Laienprüfung NR133-R2-L-1): nach dem
+ * Gesetz zählen, wie die Anwendung rät (`HINTERLEGEN_NOTWENDIG` in `entscheidbaum.ts`: eine strengere nur
+ * hinterlegen, wenn ihre Einführung feststeht), weil eine Ablehnung den Unterhalt aufhält. Ab 2026-12-04 vor der Frist
+ * nur, was den drohenden Schaden abwendet, den Rest danach (B2A-F-6), anders als `strengerUnklar` («wenn die Sache
+ * nicht dringlich ist»; Pendenz R1-F-2). Steht als `zwischen` in `EINFUEHRUNG`, hinter «ist offen, ob sie trotzdem gilt».
+ */
+const STRENGER_UNKLAR_NOTWENDIG =
+	'Ist offen, ob eine strengere Regel gilt, zählen Sie hier besser nach dem Gesetz, denn eine Ablehnung hielte ' +
+	// Ab 2026-12-04 (b2a): die Ansage (NR133-R3-F-4), der Massstab für «dringlich» (R3-L-2) nach der Fachfrage
+	// B2A-F-6 nur für das, was den Schaden abwendet (Rz. 104 ad Art. 712a, Art. 647 Abs. 2 Ziff. 2), Dauer und Beginn
+	// der Frist an dieser Stelle (R3-L-4, R3-F-3). Die Wartezeit setzt `mitWartezeit` hinter den letzten Satz.
+	'notwendige Arbeiten auf. Sagen Sie vor der Abstimmung an, dass Sie nach dem Gesetz zählen und warum. Halten Sie ' +
+	'Einwände dagegen im Protokoll fest, ebenso, ob der Antrag die Regel erreicht hätte, und stellen Sie das ' +
+	'Protokoll rasch und nachweisbar zu. Verfehlt ein angenommener Antrag die Regel, lassen Sie bis zum Ablauf der ' +
+	'Anfechtungsfrist nur ausführen, was einen drohenden Schaden abwendet, etwa eine Notabdeckung. Den Rest führen ' +
+	`Sie erst nach Ablauf der Anfechtungsfrist von einem Monat aus; ${FRISTBEGINN}.`;
 /** Wenn ein Reglement dort die Zustimmung aller verlangt, wo es das nicht darf. */
 const EINSTIMMIG_GILT_GESETZ = (wer) =>
 	`Verlangt Ihr Reglement hier die Zustimmung aller, gilt ${wer} das Gesetz; halten Sie im ` +
@@ -1745,20 +2020,63 @@ const REGLEMENT_WEBSITE = new Map([
 			// bleibt bewusst ohne diesen Satz, hier wie an `k-baulich-nuetzlich`,
 			// `k-benutzungsweise` und `k-baulich-luxurioes-ausweg` (Prüfschritt A4,
 			// Prüfrunde 6); Prüfsumme nachgezogen.
-			zu: '89650297d845',
+			// Nr 133 (Fassung 2026-12-03, R2-F-9): die Verschärfung als Auffassung des Kommentars, wie der Rechtssatz.
+			zu: '8eecdd482238',
 			text:
-				'Ihr Reglement darf das Mehr strenger fassen, nach herrschender Lehre aber nicht bis zur ' +
-				'Zustimmung aller. Ob es das Mehr erleichtern darf, ist umstritten. Jeder Eigentümer kann ' +
-				'notwendige Arbeiten weiter beim Gericht verlangen und solche, die keinen Aufschub dulden, ' +
-				`selbst veranlassen. ${EINSTIMMIG_GILT_GESETZ('nach herrschender Lehre')} ${EINFUEHRUNG()} ` +
-				`${SICHER(true)} (Wermelinger, SVIT-Kommentar 2023, Art. 712g Rz. 36; Art. 712a Rz. 125; ` +
-				'Art. 712m Rz. 223b, 230)'
+				// Runde 2 (NR133-F-3, L-6) und 3 (NR133-R2-F-1, R2-L-1): der Kommentar und weitere Autoren, die
+				// herrschende Lehre nur für die Grenze, die Gegenmeinung mit Namen; was bei unklarer Herkunft gilt,
+				// unten im Zwischenteil.
+				'Ihr Reglement darf das Mehr nach dem führenden Kommentar und weiteren Autoren strenger fassen, nach ' +
+				'herrschender Lehre aber nicht bis zur Zustimmung aller. Handschin und Wyttenbach halten jede ' +
+				'Verschärfung für unzulässig. Ob es das Mehr erleichtern darf, ist umstritten. ' +
+				// Ab (c2) womit und mit welcher Frist (Fach B2B-R3-F-4; Fachfrage C2-F-5-3): ohne «zusammen mit ihrer
+				// Anfechtung», denn die zwei Verfahren lassen sich nicht verbinden (C2-F-5-1).
+				'Jeder Eigentümer kann ' +
+				// Ab 2026-12-09 (c3b; Laien C3B-L-8): wohin und womit.
+				// Runde 2 (Laien C3B-R2-L-8): geteilt (180 Zeichen); (Laien R2-L-4, Fach R2-F-4) der Beginn für Abwesende.
+				'notwendige Arbeiten weiter beim Gericht am Ort der Liegenschaft verlangen, mit einem Gesuch ohne Schlichtung. ' +
+				'Es nennt die Arbeiten genau, am besten mit einer Offerte. Nach einer Ablehnung ist es am sichersten innert ' +
+				'eines Monats ab der Versammlung einzureichen, auch wenn Sie dort fehlten. ' +
+				// Runde 3 (Laien C3B-R3-L-2): wie man den Monat schafft, wenn man fehlte.
+				'Fehlten Sie, fragen Sie gleich nach der Versammlung nach dem Ergebnis; das Protokoll kommt oft später. ' +
+				// Ab 2026-12-09 (c3b; Laien C2-R5-L-2, Fachfrage C3B-F-1-1, Runde 1 C3B-R1-F-3): dass es genügt, hinter der Frist.
+				'Geht es nur um die Arbeiten, genügt dieses Gesuch; eine eigene Anfechtung der Ablehnung braucht es dafür nicht. ' +
+				// Laien C2-L-8: die Grenze und wer zahlt, nach dem Wortlaut von Art. 647 Abs. 2 Ziff. 2; Fach C2-R2-F-1:
+				// das Recht des Einzelnen greift erst, wenn die Bewirtschaftung nicht handelt (Rz. 99, 104 ad Art. 712a).
+				'Was sofort geschehen muss, um einen drohenden Schaden abzuwenden, etwa eine Notabdeckung, veranlasst die ' +
+				// Ab 2026-12-11 (c3b3; Laien C3B-L-9): «jeder Eigentümer» statt «er», drei Sätze nach dem Bezugswort; Laien
+				// C2-R3-L-7, Fachfrage C3B3-F-6-1: was festzuhalten ist, und die Rechnung an die Bewirtschaftung.
+				// Codeprüfung c3b3, N1: mit «jeder Eigentümer» 194 Zeichen; Durchgang 2: nicht geteilt (sonst stand «auf
+				// Kosten aller» schärfer als geprüft), dafür der Beleg ohne «SVIT-Kommentar», wie die Sätze danach.
+				'Bewirtschaftung. Ist sie nicht erreichbar oder handelt sie nicht rechtzeitig, kann jeder Eigentümer es ' +
+				'selbst veranlassen, auf Kosten aller (ZGB Art. 647 Abs. 2 Ziff. 2; Rz. 99, 104 ad Art. 712a). ' +
+				// Ab 2026-12-12 (c3b4; Laien C3B3-L-11, Fachfrage C3B4-F-7-1): auch was sie geantwortet hat und was
+				// veranlasst wurde (Rz. 99, 104 ad Art. 712a); geteilt (180 Zeichen).
+				'Halten Sie fest, wann und wie Sie die Bewirtschaftung zu erreichen versucht haben und was sie geantwortet ' +
+				'hat. Halten Sie auch fest, was Sie veranlasst haben und warum es nicht warten ' +
+				// Runde 2 (Fach C3B3-R2-F-6): ohne Bewirtschaftung an alle Eigentümer; Fach R1-F-4, R2-F-4 und Laien R2-L-4:
+				// nur der eigene Teil einer Wohnung, nicht gemeinsame Leitungen.
+				// Runde 3 (Laien C3B3-R3-L-5): eigener Satz ohne Bewirtschaftung; Fach R3-F-2: das Sonderrecht, Abdichtung
+				// und Terrasse gemeinschaftlich.
+				// Codeprüfung c3b3, Durchgang 2: «Davon» direkt hinter dem Festhalten.
+				'konnte, etwa mit Fotos, und geben Sie ihr danach die Rechnung. Davon hängt ab, ob die Gemeinschaft die Kosten ' +
+				'trägt. Hat Ihre Gemeinschaft keine Bewirtschaftung, geben Sie die Rechnung allen Eigentümern. Liegt die Ursache im ' +
+				'Sonderrecht einer Wohnung, trägt die Kosten in der Regel deren Eigentümer (Rz. 100 ad Art. 712a). Gemeinsame ' +
+				'Leitungen, die Abdichtung und die Terrasse sind gemeinschaftlich, auch wenn nur eine Wohnung sie nutzt ' +
+				'(Rz. 159, 178 ad Art. 712b). ' +
+				`${EINSTIMMIG_GILT_GESETZ('nach herrschender Lehre')} ` +
+				// Ab 2026-12-05 (b2b) der Weg aus der Unsicherheit als eigener Absatz, wie an der Erweiterung und den
+				// wichtigeren Verwaltungshandlungen (Laienprüfung B2A-R1 zu C4, R1-L-7; Fachfrage B2B-F-6-2).
+				`${ohneLeerNachAbsatz(EINFUEHRUNG(`${STRENGER_UNKLAR_NOTWENDIG}<br><br>${UNKLAR_BEENDEN(true)}<br><br>`))} ` +
+				`${SICHER(true, true)} (Wermelinger, SVIT-Kommentar 2023, Art. 712g Rz. 36; Art. 712a Rz. 125; ` +
+				'Art. 712m Rz. 223b, 230; Handschin/Wyttenbach, S. 73)'
 		}
 	],
 	[
 		'k-baulich-nuetzlich',
 		{
-			zu: '68575833a003',
+			// Nr 133, Fassung 2026-12-03: Rechtssatz umgestellt (Bedingung einmal, ohne Vollzug), Prüfsumme nachgezogen.
+			zu: 'e5649ea54adb',
 			text:
 				'Ihr Reglement darf das Mehr strenger fassen und nach dem führenden Kommentar bis zum ' +
 				'einfachen Mehr erleichtern, was andere bestreiten. Wem die Massnahme die Nutzung ' +
@@ -1773,14 +2091,19 @@ const REGLEMENT_WEBSITE = new Map([
 	[
 		'k-benutzungsweise',
 		{
-			zu: '560166fcfd2d',
+			// Nr 133 (Fassung 2026-12-03): der Streit um Art. 647b Abs. 1 wie an `k-verwaltung-wichtig`.
+			zu: '50e8e8fcc247',
 			text:
-				'Ihr Reglement darf das Mehr strenger oder milder fassen, solange es nicht missbräuchlich ' +
-				'ist. Für jede Änderung die Zustimmung aller zu verlangen, hält der führende Kommentar in ' +
+				'Nach dem führenden Kommentar darf Ihr Reglement das Mehr strenger oder milder fassen, solange ' +
+				// Runde 2 (NR133-L-12): worauf sich der Streit bezieht.
+				'es nicht missbräuchlich ist; andere bestreiten, dass sich das Mehr hier überhaupt ändern lässt. Für ' +
+				'jede Änderung die Zustimmung aller zu ' +
+				'verlangen, hält der führende Kommentar in ' +
 				`der Regel für missbräuchlich. ${EINSTIMMIG_GILT_GESETZ('in der Regel')} Für die ` +
 				'Zweckbestimmung, also wozu das Haus dient, gilt nicht diese Karte, sondern ihre eigene. ' +
 				`${EINFUEHRUNG()} ${SICHER(true)} ${SONDERRECHT} (Wermelinger, SVIT-Kommentar 2023, ` +
-				'Art. 712g Rz. 35; Art. 712m Rz. 196, 223b, 230; Art. 712a Rz. 79; BGer 5A_352/2012 E. 4.3.2)'
+				'Art. 712g Rz. 35; Art. 712m Rz. 196, 223b, 230; Art. 712a Rz. 79; BGer 5A_352/2012 E. 4.3.2; ' +
+				'Handschin/Wyttenbach, S. 73)'
 		}
 	],
 	[
@@ -1792,14 +2115,15 @@ const REGLEMENT_WEBSITE = new Map([
 			// Prüfung des Abzugs vor dem Ausliefern steht aus (Auftrag Website Regel 43).
 			// Nachgezogen mit der Fassung 2026-11-15 (Beleg ohne Rz. 84 am Rechtssatz der
 			// Anwendung); der Kurztext nennt Rz. 84 nicht und bleibt.
-			zu: '9b5b6094ade4',
+			// Nr 133, Fassung 2026-12-03: Rechtssatz umgestellt (Bedingung einmal, ohne Vollzug), Prüfsumme nachgezogen.
+			zu: 'c90dcdffdf18',
 			text:
 				'Nach dem führenden Kommentar darf Ihr Reglement das Mehr strenger oder milder fassen, solange ' +
 				'es nicht missbräuchlich ist; andere bestreiten das. Für jede solche Handlung die Zustimmung aller zu verlangen, hält der führende ' +
 				`Kommentar in der Regel für missbräuchlich. ${EINSTIMMIG_GILT_GESETZ('in der Regel')} Für ` +
 				'notwendige bauliche Massnahmen gilt nicht diese Karte, sondern ihre eigene. ' +
 				// Fundstellen ergänzt nach der Fachprüfung E4 (F-5).
-				`${EINFUEHRUNG(strengerUnklar(true))} ${SICHER(true)} (Wermelinger, SVIT-Kommentar 2023, Art. 712g Rz. 35, 78, ` +
+				`${ohneLeerNachAbsatz(EINFUEHRUNG(strengerUnklar(true)))} ${SICHER(true)} (Wermelinger, SVIT-Kommentar 2023, Art. 712g Rz. 35, 78, ` +
 				'78a; Art. 712a Rz. 130, dort zu nützlichen baulichen Massnahmen; Art. 712m Rz. 196, 223b, 230, ' +
 				'234, 235; Art. 712n Rz. 99, 100; BGE 143 III 537 E. 4.2.4, dort zur Berechnungsweise; ' +
 				'Handschin/Wyttenbach, S. 73)'
@@ -1808,14 +2132,20 @@ const REGLEMENT_WEBSITE = new Map([
 	[
 		'k-zweckbestimmung',
 		{
-			zu: 'd87dc6892a8f',
+			// Nr 133, Fassung 2026-12-03: Rechtssatz umgestellt (Bedingung einmal, ohne Vollzug), Prüfsumme nachgezogen.
+			// b2b, Fassung 2026-12-05: im Rechtssatz nur der Beleg (Rz. 38 neben 40b, Nebenbefund N-2); der Kurztext
+			// nennt die Stelle nicht, Prüfsumme nachgezogen.
+			zu: '700732f6dcfb',
 			text:
+				// Runde 2 (NR133-F-8): das Protokoll im Wortlaut von Rz. 8a; (NR133-F-1): wie die Einführung
+				// angefochten wird, wie an den anderen Karten.
 				'Ihr Reglement darf hier ein anderes Mehr vorsehen, aber nur, wenn alle Eigentümer dieser ' +
-				'Regel zugestimmt haben, in der Regel mit ihrer Unterschrift; ein Versammlungsprotokoll ' +
-				'genügt meist nicht. Oder sie steht schon im Begründungsakt, der Urkunde, mit der das ' +
-				'Stockwerkeigentum errichtet wurde. Ob eine mit weniger Stimmen eingeführte Regel trotzdem ' +
-				`gilt, ist offen. ${ALLE} ${SONDERRECHT.replace(/; sicher ist dann .*$/, '.')} ` +
-				'(ZGB Art. 648 Abs. 2; Wermelinger, SVIT-Kommentar 2023, Art. 712m Rz. 8a; Art. 712a ' +
+				'Regel zugestimmt haben, in der Regel mit ihrer Unterschrift; ein Protokoll, das nur die ' +
+				'Verwaltung unterschreibt, genügt in der Regel nicht. Oder sie steht schon im Begründungsakt, der ' +
+				'Urkunde, mit der das Stockwerkeigentum errichtet wurde. Ob eine mit weniger Stimmen eingeführte ' +
+				`Regel trotzdem gilt, ist offen. ${EINFUEHRUNG_ANFECHTEN()} ${ALLE} ` +
+				`${SONDERRECHT.replace(/; sicher ist dann .*$/, '.')} ` +
+				'(ZGB Art. 648 Abs. 2; Wermelinger, SVIT-Kommentar 2023, Art. 712m Rz. 8a, 223b, 230; Art. 712a ' +
 				'Rz. 79; BGer 5A_352/2012 E. 4.3.2)'
 		}
 	],
@@ -1896,7 +2226,11 @@ const REGLEMENT_WEBSITE = new Map([
 			// Prüfung des Abzugs vor dem Ausliefern steht aus (Auftrag Website Regel 43).
 			// Nachgezogen mit der Fassung 2026-11-15 (Beleg ohne Rz. 84, Fachprüfung E2,
 			// F-12); der Kurztext verliert dieselbe Randziffer.
-			zu: 'b6b6229fb73d',
+			// Nr 133, Fassung 2026-12-03: Rechtssatz umgestellt (Bedingung einmal, ohne Vollzug), Prüfsumme nachgezogen.
+			// b2b, Fassung 2026-12-05: Rechtssatz mit Rz. 40 und 125 ad Art. 712g am Weg über das Reglement (NR133-F-9,
+			// B2B-F-2-1). Der Kurztext sagt schon «Ob sich das Mehr überhaupt ändern lässt, ist umstritten»; nur die
+			// Randziffern in den Belegen, Prüfsumme nachgezogen.
+			zu: 'e0c2cc1620c4',
 			text:
 				// F3, L6 (Meldung vom 15.11.2026): «der anwesenden und vertretenen Eigentümer» widersprach dem
 				// Kasten derselben Karte, der nur die Hälfte aller sicher nennt; jetzt mit Verweis auf ihn.
@@ -1915,14 +2249,16 @@ const REGLEMENT_WEBSITE = new Map([
 				// Prüfrunde 7 (R7-L-5): Erreicht er auch die Regel, ist er sicher.
 				'ein, halten Sie den Einwand im Protokoll fest. Wird der Antrag angenommen und erreicht er die Regel ' +
 				'nicht, führen Sie den Beschluss, wenn die Sache nicht dringlich ist, erst nach Ablauf der ' +
-				'Anfechtungsfrist aus. Das Folgende gilt nur für ' +
+				// Fett wie der Weg aus der Unsicherheit weiter unten, damit wer dorthin springt, die Eingrenzung sieht
+				// (Laienprüfung K5 G6, R5-L-3).
+				'Anfechtungsfrist aus. <strong>Das Folgende gilt nur für ' +
 				// Website-Abzug E4: der Satz zur strengeren Regel unklarer Herkunft hinter
 				// «ist offen, ob sie trotzdem gilt» (L-4), deshalb der Streit davor.
-				'eine Regel, die diese Erweiterung eigens nennt oder klar mitmeint. Ob sich das Mehr überhaupt ' +
-				`ändern lässt, ist umstritten. ${EINFUEHRUNG(strengerUnklar(false))} ${SICHER(true)} ` +
+				'eine Regel, die diese Erweiterung eigens nennt oder klar mitmeint.</strong> Ob sich das Mehr überhaupt ' +
+				`ändern lässt, ist umstritten. ${EINFUEHRUNG(strengerUnklar(false, false))} ${SICHER(true)} ` +
 				// Fassung 2026-11-15 (Fachprüfung E2, F-12): ohne Rz. 84, die die Erleichterung nach Art. 712g
 				// Abs. 3 betrifft.
-				'(Wermelinger, SVIT-Kommentar 2023, Art. 712g Rz. 35, 76, 78, 78a, 91; Art. 712a Rz. 130, dort zu ' +
+				'(Wermelinger, SVIT-Kommentar 2023, Art. 712g Rz. 35, 40, 76, 78, 78a, 91, 125; Art. 712a Rz. 130, dort zu ' +
 				'nützlichen baulichen Massnahmen; Art. 712m Rz. 190, 191, 194, 223b, 230, 234, 235; Art. 712n Rz. 99, ' +
 				'100; Art. 712q Rz. 46; BGE 143 III 537 E. 4.2.4, dort zur Berechnungsweise; BGer 5A_865/2011 E. 3.2; ' +
 				'Handschin/Wyttenbach, S. 73)'
@@ -2319,8 +2655,9 @@ pruefeUmformulierungen();
  * Kurzform KK. Zuoberst heisst in der Reihenfolge der Karte, nicht der Daten:
  * «Wortlaut und Rechtsprechung» vor «Und Ihr Reglement?» vor «Gut zu wissen».
  * Folgt ein Satz «Das gilt auch, wenn …», kommt der Zusatz hinter ihn (Fachprüfung
- * Runde 2). Die Karte `k-reglement-quoren` trägt K schon aus der Fassung
- * 2026-11-21 (`QUOREN_FRIST`); nicht an `k-reglement-beschlussfaehigkeit`,
+ * Runde 2). Die Karte `k-reglement-quoren` trägt K schon im Regelwerk, seit
+ * der Fassung 2026-11-21 (`QUOREN_FRIST`), nachgezogen in 2026-12-05 und
+ * 2026-12-10; nicht an `k-reglement-beschlussfaehigkeit`,
  * Hinweis 5 (Fachprüfung W-F-4), den keine der Formen trifft.
  *
  * **Nach dem Text, nicht an den Konstanten:** Dieselbe Konstante steht auf
@@ -2343,7 +2680,8 @@ const DAS_GILT_AUCH = ' Das gilt auch, wenn ';
 const SICHTBAR = ['wortlautErklaerung', 'reglementshinweis', 'hinweise'];
 /** Je Karte, wie oft der Zusatz gesetzt wird (Probe; Website-Prüfung, Runde 2, Laien 6). */
 const WARTEN_ERWARTET = {
-	'k-baulich-notwendig': 2,
+	// 3 ab der Fassung 2026-12-03: der Vollzug bei unklarer strengerer Regel (`STRENGER_UNKLAR_NOTWENDIG`, Nr 133).
+	'k-baulich-notwendig': 3,
 	'k-baulich-nuetzlich': 1,
 	'k-baulich-luxurioes-ausweg': 2,
 	'k-bewirtschaftung-waehlen-erweitert': 1,
@@ -2428,9 +2766,38 @@ for (const id of Object.keys(VOR_K)) {
 // der Streit zweimal auf der Karte. `pruefeUmformulierungen` sieht das nicht, es prüft nur den Schlüssel.
 {
 	const begruendung = abzug.knoten.find((k) => k.id === 'k-prozessfuehrung')?.begruendung ?? '';
-	if (!begruendung.includes(IM_VORAUS) || begruendung.includes(IM_VORAUS_NUR_ANWENDUNG.trim())) {
+	// Auch der Satz der Anwendung ab 2026-12-01 (`NUR_ANWENDUNG`), sonst prüfte die Probe nur den alten (Codeprüfung K5 G6, N3).
+	if (
+		!begruendung.includes(IM_VORAUS) ||
+		begruendung.includes(IM_VORAUS_NUR_ANWENDUNG.trim()) ||
+		begruendung.includes(IM_VORAUS_NUR_ANWENDUNG_2026_12_01)
+	) {
 		throw new Error('Ermächtigung im Voraus: Die Begründung von «k-prozessfuehrung» trägt auf der Website nicht genau den Satz für die Website.');
 	}
+}
+// **Pfandrecht, eigener Beschluss und Traktandum genau einmal auf der Website** (Fassung 2026-12-02, F-1): im
+// Kasten (`VOR_K`), nicht dazu in der Begründung, die sie in der Anwendung trägt. Gezählt wird je Satz über den
+// ganzen Abzug, im Wortlaut der Website und in dem der Anwendung; so wird die Probe auch rot, wenn jemand das Paar
+// der Begründung oben entfernt und die Anwendung ihren Wortlaut auf die Website trägt. Passt nur sein Schlüssel
+// nicht mehr, wirft schon `pruefeUmformulierungen` (Codeprüfung F-1, N1).
+{
+	const ganz = JSON.stringify(abzug);
+	const zahl = (satz) => ganz.split(JSON.stringify(satz).slice(1, -1)).length - 1;
+	const kasten = (VOR_K['k-prozessfuehrung'] ?? []).find((a) => a.vorspann === 'Bei ausstehenden Beiträgen')?.text ?? '';
+	const website = [...saetzeVon(PFANDRECHT).slice(1), ...saetzeVon(TRAKTANDUM).slice(1)];
+	const anwendung = saetzeVon(F1_ANWENDUNG);
+	const falsch = [
+		...website.filter((s) => zahl(s) !== 1 || !kasten.includes(s)).map((s) => `«${s}» ${zahl(s)}-mal statt einmal im Kasten`),
+		...anwendung.filter((s) => !website.includes(s) && zahl(s) !== 0).map((s) => `«${s}» der Anwendung ${zahl(s)}-mal`),
+		...saetzeVon(NR47_ANWENDUNG)
+			.filter((s) => zahl(s) !== 0)
+			.map((s) => `«${s}» steht im Abzug (nur Anwendung, Nr 47)`)
+	];
+	// Ab 2026-12-03 hinter dem Traktandum die mehreren Säumigen (F1-L-4), auf beiden Seiten derselbe Wortlaut.
+	const mehrere = saetzeVon(MEHRERE_SAEUMIGE).length;
+	if (website.length !== 3 + mehrere || anwendung.length !== 3)
+		falsch.push(`Satzzahl ${website.length} und ${anwendung.length} statt ${3 + mehrere} und 3`);
+	if (falsch.length) throw new Error(`F-1 auf der Website: ${falsch.join('; ')}.`);
 }
 // **Der Hinweis zur Offerte auf der Website** (Fassung 2026-11-25, Codeprüfung): genau einmal, an der Wahl
 // mit erweiterten Kompetenzen; der Wortlaut der Anwendung (`OFFERTE`) gehört nicht auf die Website.

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { datumLang } from '$lib/domain/datum';
 	import { ohneEigeneQuote } from '$lib/domain/einheiten';
-	import { stichentscheidInWorten, zaehlweiseInWorten } from '$lib/domain/gemeinschaft';
+	import { qualifiziertInWorten, stichentscheidInWorten, zaehlweiseInWorten } from '$lib/domain/gemeinschaft';
 	import { zustandsname } from '$lib/domain/versammlung';
 
 	let { data } = $props();
@@ -16,7 +16,12 @@
 	const klammer = $derived(ohneEigeneQuote(g) && data.untergemeinschaften.length > 0);
 
 	const zaehlweise = $derived(
-		zaehlweiseInWorten(g.headCountMode, g.parkingCountsAsHead, g.headCountRuleSource ?? null)
+		zaehlweiseInWorten(
+			g.headCountMode,
+			g.parkingCountsAsHead,
+			g.headCountRuleSource ?? null,
+			g.gemeinschaftsart === 'miteigentum'
+		)
 	);
 	const stichentscheid = $derived(
 		stichentscheidInWorten(g.tieBreak ?? 'keiner', g.tieBreakRuleSource ?? null)
@@ -224,6 +229,10 @@
 			<p>Diese Gemeinschaft zählt selbst nicht. Gezählt wird in den Häusern darunter.</p>
 		{:else}
 			<p>{zaehlweise}</p>
+			{#if g.headCountMode === 'per_unit'}
+				<!-- Migration 204: das Häkchen zum qualifizierten Mehr, sichtbar wie die Zählweise. -->
+				<p>{qualifiziertInWorten(g.qualifiedPerUnit === true)}</p>
+			{/if}
 			{#if stichentscheid}
 				<p>{stichentscheid}</p>
 			{/if}
@@ -303,6 +312,9 @@
 						eigene Regel für {data.regelwerk.anwesenheitsregeln === 1
 							? 'eine Stufe'
 							: 'beide Stufen'}
+					{:else if g.gemeinschaftsart === 'miteigentum'}
+						<!-- Codeprüfung zu N6: im Miteigentum gilt Art. 712p nicht. -->
+						keine Regel aus der Ordnung erfasst
 					{:else}
 						nach Gesetz (ZGB Art. 712p)
 					{/if}

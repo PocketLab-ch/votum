@@ -1,8 +1,9 @@
 import { fondsgrenzeKartensatz } from '$lib/domain/fondsgrenze';
-import { andereLesartenVon, andereLesartInWorten, lesartKartensatz, stichentscheidGrenzeKartensatz } from '$lib/domain/auszaehlung';
+import { andereLesartenVon, andereLesartInWorten, lesartKartensatz, stichentscheidGrenzeKartensatz, eigeneSacheKartensatz } from '$lib/domain/auszaehlung';
 import { erfordernisluecke, teilentschiedenSatz } from '$lib/domain/abstimmung';
 import { erreichtQuorumEinerErsten } from '$lib/server/beschlussfaehigkeit';
 import { holeLesarten } from '$lib/server/lesarten';
+import { l16SaalHinweis } from '$lib/domain/lesarten';
 import { durchgangWiederEroeffenbar } from '$lib/domain/ausnahmen';
 import { entscheidetDasGeschaeft } from '$lib/domain/konsultativ';
 import { error, fail } from '@sveltejs/kit';
@@ -13,7 +14,12 @@ import {
 	gemeinsameListe,
 	laufendeStelle
 } from '$lib/domain/gemeinsameliste';
-import { abendfeststellungssatz, satzZumEinzigen } from '$lib/domain/beschlussfaehigkeit';
+import {
+	abendfeststellungssatz,
+	EINZIGER_MITEIGENTUEMER,
+	imMiteigentum,
+	satzZumEinzigen
+} from '$lib/domain/beschlussfaehigkeit';
 import {
 	betroffenenabweichung,
 	fragtNachBetroffenenabweichung,
@@ -28,6 +34,7 @@ import { gemeinsamePause, type Hauslage } from '$lib/domain/pausenstand';
 import { datumLang } from '$lib/domain/datum';
 import { folgestufenSatz, fristAmAbend, geltendeZweitfrist, tageSpaeter } from '$lib/domain/versammlung';
 import {
+	holeAnwesenheitsregeln,
 	holeEnthaltungseinstellung,
 	holeReglementsregeln,
 	laengsteZweitfrist
@@ -58,7 +65,7 @@ import {
 import { holeAbendhaeuser } from '$lib/server/uebersicht';
 import { fragtNachPapier } from '$lib/domain/versammlung';
 import { hebePapierabgabeAuf } from '$lib/server/papierabgabe';
-import { papiervermerkAusFormular } from '$lib/server/einlassaktionen';
+import { mitberechtigtenSaetze, papiervermerkAusFormular } from '$lib/server/einlassaktionen';
 import {
 	halteAmAbendFest,
 	holeAbendantraege,
@@ -394,6 +401,11 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				 */
 				einzigerEigentuemer: (() => {
 					const b = tafelzeilen.find((z) => z.meetingId === h.versammlungId)?.beschlussfaehig;
+					// Im Miteigentum nicht der Satz zu Art. 712p, sondern der zur
+					// Einpersonenversammlung (Codeprüfung zu N6, C-5; Fachprüfung MF-9).
+					if (b && imMiteigentum(b.grundlage)) {
+						return b.erfuellt && b.eigentuemerAnwesend === 1 ? EINZIGER_MITEIGENTUEMER : null;
+					}
 					return b?.erfuellt && b.einzigerEigentuemer
 						? satzZumEinzigen(b.einzigeParteiGemeinsam, false)
 						: null;
@@ -521,6 +533,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				/** Für Stichentscheid und Neuabstimmung — beide hängen am Durchgang. */
 				durchgangId: m.id,
 				stichentscheid: m.stichentscheid,
+				// Block c3f (Migration 203): kein Stichentscheid in eigener Sache, und die Warnung am offenen Gleichstand.
+				keinStichentscheid: m.keinStichentscheid,
+				inEigenerSache: e?.auszaehlung?.stichentscheidInEigenerSache === true,
 				beschlusstext: m.beschlusstext,
 				verkuendet: m.verkuendetAm !== null,
 				stichentscheidOffen: e?.auszaehlung?.stichentscheidOffen === true,
@@ -618,6 +633,12 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		!(await erreichtQuorumEinerErsten(op, einHaus.meetingId))
 			? await holeNeueTraktandenDerZweiten(op, einHaus.meetingId)
 			: new Set<string>();
+	// L16 (Entscheid 0073), wie in der Leitung des Hauses: eine zweite nur nach der Einstellung.
+	const l16DesHauses = await (async () => {
+		if (!einHaus || tafelzeilen.find((z) => z.meetingId === einHaus.meetingId)?.stufe !== 'zweite') return null;
+		const v = await holeVersammlung(op, einHaus.meetingId);
+		return v ? l16SaalHinweis(v, await erreichtQuorumEinerErsten(op, einHaus.meetingId)) : null;
+	})();
 	// L5 wie beim Eröffnen aus `holeLesartenIn` (Migration 174).
 	const neutraktandenwahlDesHauses =
 		einHaus && neueAnZweiterDesHauses.size > 0
@@ -629,6 +650,13 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	const stwegDesHauses = einHaus
 		? haeuser.find((h) => h.versammlungId === einHaus.meetingId)?.stwegId
 		: undefined;
+	// K5 Gruppe 3, Nr 119: die Regel der ersten Stufe des Hauses (die der Hinweis nennt), für den
+	// Zweig des Miteigentums im Satz zu den Anwesenden am L5-Hinweis. Nur laden, wo der Hinweis
+	// entstehen kann (Codeprüfung N7).
+	const regelDesHauses =
+		einHaus && stwegDesHauses && neueAnZweiterDesHauses.size > 0
+			? (await holeAnwesenheitsregeln(op, stwegDesHauses)).erste ?? null
+			: null;
 	const einladungsmehrDesHauses =
 		einHaus && stwegDesHauses
 			? await holeEinladungsmehrJeTraktandum(op, einHaus.meetingId, {
@@ -818,6 +846,11 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		einHaus && laufenderSchritt?.traktandumId
 			? await holeAusstand(op, laufenderSchritt.traktandumId)
 			: [];
+	// K5 G5, Nr 139: Der Satz zu L1 auf der Karte steht nur, wenn eine Partei
+	// im Ausstand ist; ein Vertreter ohne Partei bringt keine Wertquote mit, an
+	// der L1 wirkt (Entscheid 0020; Codeprüfung K5 G5, Runde 2). Dieselbe Liste
+	// wie oben, eigener Name, weil der Satz unten mit `ausstand` belegt ist.
+	const stehtJemandImAusstand = ausstand.some((a) => !a.vertreter);
 	const jetztTraktandum = laufenderSchritt?.traktandumId
 		? traktandenDesHauses.find((t) => t.knoten.id === laufenderSchritt.traktandumId)
 		: undefined;
@@ -1160,8 +1193,29 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				(neutraktandenwahlDesHauses === 'erste' ||
 					tafelzeilen.find((z) => z.meetingId === einHaus?.meetingId)?.beschlussfaehig?.erfuellt === true)
 					? // Am Abend ohne konsultative Abstimmung (`oeffneAmAbend`).
-						[neuAnZweiterHinweis(neutraktandenwahlDesHauses, true, false)]
+						[
+							neuAnZweiterHinweis(
+								neutraktandenwahlDesHauses,
+								true,
+								false,
+								((b) =>
+									b
+										? {
+												quoten: b.quotenAnwesend,
+												gesamt: b.gesamtquote,
+												eigentuemer: b.eigentuemerAnwesend,
+												eigentuemerGesamt: b.eigentuemerGesamt
+											}
+										: null)(
+									tafelzeilen.find((z) => z.meetingId === einHaus?.meetingId)?.beschlussfaehig
+								),
+								// K5 Gruppe 3, Nr 119: die Regel der ersten Stufe des Hauses (die der
+								// Hinweis nennt), für den Zweig des Miteigentums.
+								regelDesHauses
+							)
+						]
 					: [];
+			if (l16DesHauses && jetztTraktandum?.knoten.art === 'abstimmung') neu.push(l16DesHauses);
 			// L7 (Migration 183), wie in der Leitung des Hauses.
 			const ausstand = ausstandssaetzeVorDemEroeffnen(ohneAusstandDesHauses);
 			// L8 (Migration 184): der Satz zur Einstellung, je Wahl aus
@@ -1189,10 +1243,17 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 					momentaufnahme?.headCountMode ?? hausgemeinschaft?.headCountMode
 				),
 				// Die Lesart des Hauses, wie sie am Erfordernis eingefroren ist (Migration 169).
-				lesartKartensatz(e),
+				// K5 G5, Nr 139: der Satz zu L1 nur, wenn jemand im Ausstand steht.
+				lesartKartensatz(e, undefined, undefined, stehtJemandImAusstand),
 				// A5, Punkt 12b: die hinterlegte Klausel gilt nicht an jedem Mehr; das
 				// sagt die Leitung vor der Abstimmung (Rz. 99 ad Art. 712n).
 				stichentscheidGrenzeKartensatz(e, momentaufnahme?.tieBreak ?? hausgemeinschaft?.tieBreak ?? 'keiner'),
+				// Block c3f, Runde 1 (Laien C3F-L-6): am Traktandum mit dem Häkchen L8 vor der Abstimmung, was am Gleichstand gilt.
+				eigeneSacheKartensatz(
+					e,
+					momentaufnahme?.tieBreak ?? hausgemeinschaft?.tieBreak ?? 'keiner',
+					jetztTraktandum?.knoten.verwaltungsGeschaeft === true
+				),
 				// Die Bestimmung zur Einlage in den Erneuerungsfonds (Migration 193), wie am Traktandum.
 				fondsgrenzeKartensatz(e, hausgemeinschaft?.fondsgrenze),
 				...neu,
@@ -2431,7 +2492,8 @@ export const actions: Actions = {
 			// festgeschrieben und verkündet. Die Absage gehört hierher, nicht in
 			// den Eintrag.
 			const wahl = text(daten.get('wahl'));
-			if (wahl !== 'yes' && wahl !== 'no') {
+			// Block c3f (Migration 203): `excluded`, kein Stichentscheid der Verwaltung in eigener Sache.
+			if (wahl !== 'yes' && wahl !== 'no' && wahl !== 'excluded') {
 				throw new FachlicherFehler('unbekannt', 'Unbekannter Entscheid.', 'wahl');
 			}
 			await haltStichentscheidFest(handelnder(locals.benutzer), versammlung, text(daten.get('durchgang')), {
@@ -2444,8 +2506,11 @@ export const actions: Actions = {
 			await verkuendeStand(locals.benutzer.operatorId, versammlung);
 			return {
 				hinweis:
-					'Der Stichentscheid ist festgehalten und das Ergebnis verkündet. Der Entscheid steht ' +
-					'mit Namen in der Auswertung und im Verlauf.'
+					wahl === 'excluded'
+						? 'Festgehalten: kein Stichentscheid, der Antrag ist abgelehnt. Das Ergebnis ist verkündet; ' +
+							'wer es festgestellt hat, steht mit Namen in der Auswertung und im Verlauf.'
+						: 'Der Stichentscheid ist festgehalten und das Ergebnis verkündet. Der Entscheid steht ' +
+							'mit Namen in der Auswertung und im Verlauf.'
 			};
 		} catch (fehler) {
 			if (fehler instanceof FachlicherFehler) return fail(400, { fehler: fehler.message });
@@ -2610,7 +2675,7 @@ export const actions: Actions = {
 			const p = await papiervermerkAusFormular(locals, meetingId, e.parteiId, daten);
 			await verkuendeStand(locals.benutzer.operatorId, meetingId);
 			return {
-				hinweis: `${e.name} ist freigegeben und gilt als anwesend.${p.satz}`,
+				hinweis: `${e.name} ist freigegeben und gilt als anwesend.${mitberechtigtenSaetze(e)}${p.satz}`,
 				papier: p.papier
 			};
 		} catch (fehler) {

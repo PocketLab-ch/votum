@@ -363,19 +363,19 @@ describe('L13, Kriterium 7: Wortlaute nach der Endfassung', () => {
 				'zu geben, wirkt wie ein Nein, ebenso wer im Ausstand ist, also nicht mitstimmen darf, weil es um ein ' +
 				`Geschäft oder einen Streit zwischen ihm und der Gemeinschaft geht. ${ENDE}`
 		);
+		// Entscheid 0062: ohne «Vorgabe von Votum» und ohne «eingestellt».
 		expect(kopfzaehlweiseProtokollsatz(notwendig(LESARTEN_VORGABE))).toBe(
 			'Köpfe gezählt unter den Anwesenden und Vertretenen, wie die herrschende Lehre, die Auffassung der ' +
-				'meisten Fachleute (Vorgabe von Votum). Ob hier alle Eigentümer zählen, ist umstritten.'
+				'meisten Fachleute. Ob hier alle Eigentümer zählen, ist umstritten.'
 		);
 		expect(kopfzaehlweiseProtokollsatz(notwendig(ALLE))).toBe(
-			'Köpfe gezählt unter allen Eigentümern, wie es für diese Versammlung eingestellt war. Die herrschende ' +
-				'Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen; das wäre auch ' +
-				'die Vorgabe von Votum.'
+			'Köpfe gezählt unter allen Eigentümern. Die herrschende Lehre, die Auffassung der meisten Fachleute, ' +
+				'zählt nur die Anwesenden und Vertretenen.'
 		);
 		expect(kopfbasisStreit(notwendig(ALLE))?.satz).toBe(
 			'Votum zählt die Köpfe hier nach der Einstellung Ihrer Gemeinschaft an allen Eigentümern. Erreicht ein ' +
 				'Antrag die Mehrheit der Anwesenden und Vertretenen, aber nicht die aller Eigentümer, weist Votum ihn als ' +
-				'abgelehnt aus; nach der herrschenden Lehre wäre er angenommen. Bei notwendigen Arbeiten kann jeder ' +
+				'abgelehnt aus; nach der herrschenden Lehre wäre er bei den Köpfen angenommen. Bei notwendigen Arbeiten kann jeder ' +
 				'Eigentümer beim Gericht verlangen, dass sie angeordnet werden (ZGB Art. 647 Abs. 2 Ziff. 1).'
 		);
 	});
@@ -388,8 +388,7 @@ describe('L13, Kriterium 7: Wortlaute nach der Endfassung', () => {
 				'Anwesenden und Vertretenen ohne die Enthaltungen.'
 		);
 		expect(kopfzaehlweiseProtokollsatz(e)).toBe(
-			'Gezählt nach dem Reglement: die Anwesenden und Vertretenen ohne die Enthaltungen. Die für die ' +
-				'Gemeinschaft eingestellte Zählweise «Alle Eigentümer» wirkt hier nicht.'
+			'Gezählt nach dem Reglement: die Anwesenden und Vertretenen ohne die Enthaltungen.'
 		);
 		// Unter der Vorgabe kein Satz zur Zählweise.
 		expect(lesartKartensatz(hergeleitet('k-baulich-notwendig', LESARTEN_VORGABE, RW, KLAUSEL))).toBeNull();
@@ -469,7 +468,7 @@ describe('L13, Behebungsrunde der Prüfungen (Block C)', () => {
 		const satz = lesartKartensatz(zustaendig)!;
 		expect(satz).toMatch(/^Zum Mehr: Dieses Traktandum rechnet nach der Lesart «Qualifiziertes Mehr»/);
 		expect(satz).toContain(' Zur Zählweise der Köpfe: Die Köpfe zählt Votum hier unter allen Eigentümern');
-		expect(satz).toContain(' Zur Wertquote im Ausstand: Tritt jemand in den Ausstand');
+		expect(satz).toContain(' Zur Wertquote im Ausstand: Steht jemand im Ausstand');
 		expect(satz).toMatch(
 			/Nach der Auszählung nennt Votum zusätzlich das Ergebnis nach «Einfaches Mehr», nach «Anwesende und Vertretene» und, wenn jemand im Ausstand ist, nach «Wertquote fällt heraus»\.$/
 		);
@@ -490,7 +489,10 @@ describe('L13, Behebungsrunde der Prüfungen (Block C)', () => {
 	it('unter der Klausel neben dem zweiten Ergebnis nach L2: «am einfachen Mehr» (N-F-11), vor der Freigabe die Wahl der Gemeinschaft (N2)', () => {
 		const e = hergeleitet('k-zustaendigkeit-gewoehnlich', ALLE, RW, KLAUSEL);
 		expect(lesartKartensatz(e)).toContain('Hier wirkt das am einfachen Mehr nicht:');
-		expect(kopfzaehlweiseProtokollsatz(e)).toMatch(/wirkt am einfachen Mehr hier nicht; das Ergebnis nach dem qualifizierten Mehr zählt nach ihr\.$/);
+		expect(kopfzaehlweiseProtokollsatz(e)).toMatch(
+			/danach ist das Ergebnis verkündet\. Das zweite Ergebnis, nach dem qualifizierten Mehr, zählt die Köpfe unter allen Eigentümern\.$/
+		);
+		expect(kopfzaehlweiseProtokollsatz(e)).not.toMatch(/eingestellt|Alle Eigentümer/);
 		// An der notwendigen Massnahme ohne zweites Ergebnis nach L2 wie in der Endfassung.
 		expect(lesartKartensatz(hergeleitet('k-baulich-notwendig', ALLE, RW, KLAUSEL))).toContain('Hier wirkt das nicht:');
 		// Stellt die Gemeinschaft im Entwurf um, nennt die Karte die neue Wahl.
@@ -503,7 +505,7 @@ describe('L13, Behebungsrunde der Prüfungen (Block C)', () => {
 		const e = hergeleitet('k-verwaltung-wichtig', ALLE);
 		const a = zaehleAus(lage(e, stimmen(['yes', 'yes', 'yes', 'yes', 'yes', 'no']), ['p7']));
 		expect(a.ausstandswirkung).toContain(
-			'Wer im Ausstand ist, hier 1 Partei, bleibt bei der Zählweise «Alle Eigentümer» in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt deshalb bei 10. Geklärt ist das nicht. Im Ausstand stehen 80 Wertquoten'
+			'Die Köpfe wurden unter allen Eigentümern gezählt. Wer im Ausstand ist, hier 1 Partei, bleibt dabei in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt bei 10. Ob jemand im Ausstand so mitgezählt wird, ist nicht geklärt. Im Ausstand stehen 80 Wertquoten'
 		);
 		const zweite = mehrhinweise(e, RW.knoten.find((k) => k.id === 'k-verwaltung-wichtig'), 'zweite').join(' ');
 		expect(zweite).toContain('bei den Köpfen an allen Eigentümern (Einstellung Ihrer Gemeinschaft) und bei den Wertquoten');
@@ -540,7 +542,7 @@ describe('L13, Behebungsrunde 2 der Prüfungen (Block C)', () => {
 	it('Abweichung der Leitung nur in der Zählweise: die Einstellung beim Namen, Rat der Endfassung (N2-F-1)', () => {
 		const e = abgewichen('k-baulich-notwendig', 'einfaches_mehr');
 		expect(lesartKartensatz(e)).toBe(
-			'Gezählt wird nach dem hier gewählten Mehr. Nach der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe («Alle Eigentümer») gälte mehr als die Hälfte aller Eigentümer, gleich wer erscheint; nach der Auszählung nennt Votum Ihnen auch das Ergebnis danach. So zählt auch der Wortlaut des Gesetzes. Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen; das Bundesgericht hat für diese Art von Beschluss nicht entschieden. Ein angenommener Beschluss, dem nicht mehr als die Hälfte aller Eigentümer zugestimmt hat, kann angefochten werden.'
+			'Gezählt wird nach dem hier gewählten Mehr. Nach der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe («Alle Eigentümer») gälte mehr als die Hälfte aller Eigentümer, gleich wer erscheint; nach der Auszählung nennt Votum Ihnen auch das Ergebnis danach. So zählt auch der Wortlaut des Gesetzes. Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen; das Bundesgericht hat für diese Art von Beschluss nicht entschieden. Ein angenommener Beschluss, dem nicht mehr als die Hälfte aller Eigentümer zugestimmt hat, kann angefochten werden. Ist für Ihre Gemeinschaft «Eine Kopfstimme je Einheit» eingestellt (Seite der Gemeinschaft, Kasten «So wird gezählt»), zählen Sie auch hier je Einheit. Einstellplätze und andere Nebenobjekte zählen dabei nur, wenn auch «Nebenobjekte tragen eine eigene Kopfstimme» eingestellt ist.'
 		);
 		const a = zaehleAus(lage(e, FUENF_JA));
 		expect(a.angenommen).toBe(true);
@@ -552,7 +554,8 @@ describe('L13, Behebungsrunde 2 der Prüfungen (Block C)', () => {
 				'Wer nicht zugestimmt hat, kann ihn beim Gericht anfechten, innert eines Monats, seit er davon weiss: wer hier oder vertreten ist, ab heute, wer weder da noch vertreten war, in der Regel ab Erhalt des Protokolls (ZGB Art. 712m Abs. 2 i.V.m. Art. 75); hebt das Gericht ihn auf, gilt er als nicht gefasst, auch rückwirkend. ' +
 				lesartVon('L13')!.nachAnnahme
 		);
-		expect(leitung).toContain('Eilt die Arbeit, darf der Beschluss ausgeführt werden, denn er gilt.');
+		// Seit c3b2 mit Umfang und Mass wie `wasEilt` (Fachfrage C3B2-F-3-1).
+		expect(leitung).toContain('Was eilt, darf auch vor Ablauf der Frist ausgeführt werden, denn der Beschluss gilt, bis ein Gericht ihn aufhebt.');
 		expect(leitung).not.toContain('Gesetz und Reglement');
 		expect(andereLesartInWorten(zaehleAus(lage(e, SECHS_JA)).nachGesetzUndReglement!, false).leitung).toBe(
 			'Nach der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe («Alle Eigentümer») wäre das Ergebnis dasselbe.'
@@ -584,7 +587,10 @@ describe('L13, Behebungsrunde 2 der Prüfungen (Block C)', () => {
 
 	it('nach der Auszählung: woher die Zahl aller Eigentümer am anderen Mehr kommt (N2-F-2)', () => {
 		const SATZ =
-			'Dieses zweite Ergebnis zählt die Köpfe unter allen Eigentümern, wie es für diese Versammlung eingestellt war; die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.';
+			'Dieses zweite Ergebnis zählt die Köpfe unter allen Eigentümern, wie es für diese Versammlung eingestellt war. Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.';
+		// Im Protokoll ohne «wie es … eingestellt war» (Entscheid 0062); die Leitungsseite behält den Satz.
+		const IM_PROTOKOLL =
+			'Dieses zweite Ergebnis zählt die Köpfe unter allen Eigentümern; die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.';
 		for (const [id, kennung] of [
 			['k-bewirtschaftung-waehlen-erweitert', 'L4'],
 			['k-prozessfuehrung', 'L11']
@@ -593,7 +599,8 @@ describe('L13, Behebungsrunde 2 der Prüfungen (Block C)', () => {
 			expect(r.abweichend, id).toBe(true);
 			const w = andereLesartInWorten(r, false);
 			expect(w.protokoll, id).toMatch(/5 Ja von 10 Kopfstimmen, nötig 6; 600 Ja von 1000 Wertquoten, nötig 501\. Dieses zweite Ergebnis/);
-			expect(w.protokoll, id).toContain(SATZ);
+			expect(w.protokoll, id).toContain(IM_PROTOKOLL);
+			expect(w.protokoll, id).not.toContain('eingestellt');
 			expect(w.leitung, id).toContain(`nötig 501. ${SATZ} `);
 		}
 		// Gegenprobe unter der Vorgabe zu L13: kein Satz.
@@ -611,12 +618,13 @@ describe('L13, Behebungsrunde 2 der Prüfungen (Block C)', () => {
 		for (const id of ['k-baulich-notwendig', 'k-verwaltung-wichtig']) {
 			const ziel = hergeleitet(id, ALLE);
 			const rk: Erfordernis = { ...ziel, titel: `${RUECKKOMMEN_TITEL}${ziel.titel}`, gemeinschaftslesart: undefined };
-			expect(kopfbasisStreit(rk), id).toEqual({ satz: SATZ, streitig: false });
+			expect(kopfbasisStreit(rk), id).toEqual({ satz: SATZ, streitig: false, amRueckkommenNachZaehlweise: true });
 			// Die Vorschau mit vier von zehn: der Satz, die Folge am Rückkommen, keine «strenge Lesart».
+			// Laienprüfung Nachtrag Runde 3, N3-L-02 (K5 Gruppe 2, B3): abgelehnt «nach dieser Zählung».
 			const leer = zaehleAus({ ...lage(rk, []), anwesende: ['p1', 'p2', 'p3', 'p4'] });
 			const vorschau = erreichbarkeitshinweis(rk, leer, false)!;
 			expect(vorschau, id).toContain(
-				`${SATZ} Lassen Sie abstimmen, ist der Rückkommensantrag abgelehnt, und der frühere Beschluss gilt.`
+				`${SATZ} Lassen Sie abstimmen, ist der Rückkommensantrag nach dieser Zählung abgelehnt, und der frühere Beschluss gilt.`
 			);
 			expect(vorschau, id).not.toContain('umstritten');
 			expect(vorschau, id).not.toContain('strengen Lesart');
@@ -645,11 +653,11 @@ describe('L13, Behebungsrunde 2 der Prüfungen (Block C)', () => {
 		const ziel = hergeleitet('k-baulich-notwendig', ALLE);
 		const sechs = stimmen(['yes', 'yes', 'yes', 'yes', 'yes', 'no']);
 		expect(zaehleAus(lage(ziel, sechs, ['p7'])).ausstandswirkung).toBe(
-			'Wer im Ausstand ist, hier 1 Partei, bleibt bei der Zählweise «Alle Eigentümer» in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt deshalb bei 10. Geklärt ist das nicht.'
+			'Die Köpfe wurden unter allen Eigentümern gezählt. Wer im Ausstand ist, hier 1 Partei, bleibt dabei in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt bei 10. Ob jemand im Ausstand so mitgezählt wird, ist nicht geklärt.'
 		);
 		const rk: Erfordernis = { ...ziel, titel: `${RUECKKOMMEN_TITEL}${ziel.titel}`, gemeinschaftslesart: undefined };
 		expect(zaehleAus(lage(rk, sechs, ['p7'])).ausstandswirkung).toBe(
-			'Wer im Ausstand ist, hier 1 Partei, bleibt bei der Zählweise «Alle Eigentümer», wie beim ursprünglichen Beschluss, in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt deshalb bei 10. Geklärt ist das nicht.'
+			'Die Köpfe wurden unter allen Eigentümern gezählt, wie beim ursprünglichen Beschluss. Wer im Ausstand ist, hier 1 Partei, bleibt dabei in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt bei 10. Ob jemand im Ausstand so mitgezählt wird, ist nicht geklärt.'
 		);
 		// Gegenprobe unter der Vorgabe: der Bestand mit den Wertquoten.
 		expect(zaehleAus(lage(hergeleitet('k-baulich-notwendig', LESARTEN_VORGABE), sechs, ['p7'])).ausstandswirkung).toMatch(
@@ -704,7 +712,7 @@ describe('L13, Behebungsrunde 2 der Prüfungen (Block C)', () => {
 			quotenbasis: 'alle_quoten', quotenSchwelle: { zaehler: 1, nenner: 2, art: 'mehr_als' }, enthaltungZaehltMit: true
 		};
 		const satz = karteMitReglement(ergebniskarte(RW, k), regel, null, null, null, undefined, erfordernisAusKnoten(RW, k)).reglementsvorbehalt!;
-		const SICHER = 'Im Streit um die Zählweise der Köpfe sicher ist er, wenn mehr als die Hälfte aller Eigentümer zugestimmt hat. ';
+		const SICHER = 'Weil die Zählweise der Köpfe umstritten ist, ist er bei den Köpfen nur ganz sicher, wenn mehr als die Hälfte aller Eigentümer zugestimmt hat. ';
 		expect(satz).toContain(SICHER);
 		expect(satz.indexOf('Sonst ist er angreifbarer')).toBeGreaterThan(-1);
 		expect(satz.indexOf(SICHER)).toBeGreaterThan(satz.indexOf('Sonst ist er angreifbarer'));
@@ -717,7 +725,8 @@ describe('L13, Behebungsrunde 2 der Prüfungen (Block C)', () => {
 		// Gegenprobe ausserhalb der vier Bestimmungen: ohne den Satz.
 		const n = RW.knoten.find((x) => x.id === 'k-baulich-nuetzlich')!;
 		const nuetzlich = karteMitReglement(ergebniskarte(RW, n), { ...regel, geschaeftsart: n.geschaeftsart!, knotenId: 'k-baulich-nuetzlich' }, null, null, null, undefined, erfordernisAusKnoten(RW, n));
-		expect(nuetzlich.reglementsvorbehalt ?? '').not.toContain('Im Streit um die Zählweise der Köpfe');
+		expect(nuetzlich.reglementsvorbehalt ?? '').not.toContain('Weil die Zählweise der Köpfe umstritten ist');
+		expect(satz).not.toContain('Im Streit um die Zählweise der Köpfe');
 	});
 
 	it('unter einer Regel an der Wahl der erweiterten Bewirtschaftung: «sicher» mit der Zählweise, nicht rückwirkend (N2-F-5)', () => {
@@ -732,9 +741,9 @@ describe('L13, Behebungsrunde 2 der Prüfungen (Block C)', () => {
 
 describe('L13, Block D nach der Featureprüfung', () => {
 	const NACHHER =
-		'Dieses zweite Ergebnis zählt die Köpfe unter allen Eigentümern, wie es für diese Versammlung eingestellt war; die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.';
+		'Dieses zweite Ergebnis zählt die Köpfe unter allen Eigentümern, wie es für diese Versammlung eingestellt war. Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.';
 	const VORHER_SATZ =
-		'Das Ergebnis danach zählt die Köpfe unter allen Eigentümern, wie es für Ihre Gemeinschaft eingestellt ist; die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.';
+		'Das Ergebnis danach zählt die Köpfe unter allen Eigentümern, wie es für Ihre Gemeinschaft eingestellt ist. Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.';
 	const abgewichen = (id: string, wahl: Lesartenwahl) =>
 		uebersteuere(RW, hergeleitet(id, wahl), 'einfaches_mehr', 'So stand es in der Einladung', { kopfbasis: 'anwesend_vertreten' })
 			.ergebnis!;
@@ -743,7 +752,11 @@ describe('L13, Block D nach der Featureprüfung', () => {
 		const e = abgewichen('k-verwaltung-wichtig', ALLE);
 		expect(lesartKartensatz(e)).toContain(`nach der Auszählung nennt Votum Ihnen auch das Ergebnis danach. ${VORHER_SATZ} `);
 		const leitung = andereLesartInWorten(zaehleAus(lage(e, FUENF_JA)).nachGesetzUndReglement!, false).leitung;
-		expect(leitung).toContain(`600 Ja von 1000 Wertquoten, nötig 501. ${NACHHER} Verkündet bleibt`);
+		// Nr 20, Lage 3: dahinter der Ausgang nach der herrschenden Lehre (`drittes-ergebnis.test.ts`).
+		expect(leitung).toContain(
+			`600 Ja von 1000 Wertquoten, nötig 501. ${NACHHER} So gezählt hätte der Antrag auch dieses Mehr erreicht: ` +
+				'5 Ja von 7 Kopfstimmen, nötig 4; 600 Ja von 1000 Wertquoten, nötig 501. Verkündet bleibt'
+		);
 		// Gegenproben: nur die Zählweise weicht ab (eigener Wortlaut), und unter der Vorgabe der Bestand.
 		expect(lesartKartensatz(abgewichen('k-baulich-notwendig', ALLE))).not.toContain(VORHER_SATZ);
 		const vorgabe = abgewichen('k-verwaltung-wichtig', LESARTEN_VORGABE);
@@ -843,5 +856,82 @@ describe('L13 «Alle Eigentümer»: im Ausstand und zugleich als betroffen einge
 			const alle = zaehleAus(mitBetroffenem({ ...klage, kopfbasis: 'alle_eigentuemer' }, ['p6', 'p7'], ['p7']));
 			expect(alle.koepfe.basis).toBe(9);
 		}
+	});
+});
+
+describe('K5, Gruppe 2: Sätze an der Leitung zu L11 und L13, Siegelzeile', () => {
+	const VIER = ['p1', 'p2', 'p3', 'p4'];
+	const vorschau = (e: Erfordernis) => erreichbarkeitshinweis(e, zaehleAus({ ...lage(e, []), anwesende: VIER }), false)!;
+
+	it('L11 «Einfaches Mehr»: der Rat nach einer Annahme und der Weg mit allen in je zwei Sätzen (B1, B2)', () => {
+		const l = lesartVon('L11')!;
+		expect(l.ratNachAnnahme).toContain(
+			'Sicher ist die Ermächtigung im Streit um das Mehr, wenn eine weitere Versammlung sie mit dem qualifizierten Mehr bestätigt. ' +
+				'Stimmt dort mehr als die Hälfte aller Eigentümer zu, kommt es auch auf die Zählweise der Köpfe nicht an.'
+		);
+		expect(l.ratNachAnnahme).not.toContain('Im Streit um das Mehr sicher wird');
+		expect(l.stattNaechsterVersammlung).toMatch(
+			/Kommt auch diese Versammlung zu spät, bleibt in der Regel nur ein Weg mit allen Eigentümern. Alle stimmen schriftlich zu, wenn Ihr Reglement das nicht ausschliesst, oder alle nehmen an einer Versammlung teil \(ZGB Art\. 66 Abs\. 2; Rz\. 28 ad Art\. 712n; Rz\. 127 ad Art\. 712m\)\.$/
+		);
+		expect(l.stattNaechsterVersammlung).not.toContain('bleibt in der Regel nur, dass');
+	});
+
+	it('am Rückkommen unter «Alle Eigentümer»: abgelehnt «nach dieser Zählung» (B3, N3-L-02), sonst wie bisher', () => {
+		const ziel = hergeleitet('k-verwaltung-wichtig', ALLE);
+		const rk: Erfordernis = { ...ziel, titel: `${RUECKKOMMEN_TITEL}${ziel.titel}`, gemeinschaftslesart: undefined };
+		expect(kopfbasisStreit(rk)?.amRueckkommenNachZaehlweise).toBe(true);
+		expect(vorschau(rk)).toContain(
+			'wie am Beschluss selbst; die herrschende Lehre zählt nur die Anwesenden und Vertretenen. ' +
+				'Lassen Sie abstimmen, ist der Rückkommensantrag nach dieser Zählung abgelehnt, und der frühere Beschluss gilt.'
+		);
+		// Gegenprobe: am Rückkommen ohne L13 «Alle Eigentümer» (Reglement zählt alle) der Satz wie bisher.
+		const regel: Erfordernis = { ...rk, quelle: 'reglement', kopfbasis: 'alle_eigentuemer' };
+		expect(kopfbasisStreit(regel)?.amRueckkommenNachZaehlweise).toBeUndefined();
+		expect(vorschau(regel)).toContain('Lassen Sie abstimmen, ist der Rückkommensantrag abgelehnt, und der frühere Beschluss gilt.');
+		expect(vorschau(regel)).not.toContain('nach dieser Zählung');
+	});
+
+	it('am Sachbeschluss unter «Alle Eigentümer» ohne den Satz zur Einstellung, den der Kartensatz sagt (B4)', () => {
+		const e = hergeleitet('k-baulich-notwendig', ALLE);
+		expect(vorschau(e)).not.toContain('nach der Einstellung Ihrer Gemeinschaft');
+		// Dahinter wie bisher der Zirkulationsbeschluss und die Verschiebung.
+		expect(vorschau(e).startsWith(
+			'Mit den Anwesenden und Vertretenen ist diese Mehrheit nicht zu erreichen: nötig sind 6 von 10 Kopfstimmen, ' +
+				'im Saal stimmen können höchstens 4. Erreicht ein Antrag die Mehrheit der Anwesenden und Vertretenen, aber ' +
+				'nicht die aller Eigentümer, weist Votum ihn als abgelehnt aus; nach der herrschenden Lehre wäre er ' +
+				'bei den Köpfen angenommen. Bei notwendigen Arbeiten kann jeder Eigentümer beim Gericht verlangen, dass sie angeordnet ' +
+				'werden (ZGB Art. 647 Abs. 2 Ziff. 1). Lassen Sie abstimmen, ist der Antrag abgelehnt. Nachträgliche'
+		)).toBe(true);
+		// Der Kartensatz auf derselben Seite sagt die Zählung; der Satz der Funktion selbst bleibt ganz.
+		expect(lesartKartensatz(e)).toContain('Die Köpfe zählt Votum hier unter allen Eigentümern');
+		expect(kopfbasisStreit(e)?.satz).toMatch(/^Votum zählt die Köpfe hier nach der Einstellung Ihrer Gemeinschaft an allen Eigentümern\. Erreicht/);
+		// Gegenprobe ausserhalb von L13: der Satz zum Streit wie bisher.
+		const luxus = hergeleitet('k-baulich-luxurioes', LESARTEN_VORGABE);
+		expect(kopfbasisStreit(luxus)?.ohneZaehlweise).toBeUndefined();
+	});
+
+	it('Siegelzeile unter L4 oder L11 «Einfaches Mehr»: L13 für das Ergebnis nach dem anderen Mehr (C1)', () => {
+		const ZEILE = 'Zählweise der Köpfe (Lesart L13), nur für das Ergebnis nach dem anderen Mehr: ';
+		for (const [id, kennung] of [
+			['k-bewirtschaftung-waehlen-erweitert', 'L4'],
+			['k-prozessfuehrung', 'L11']
+		] as const) {
+			const alle = hergeleitet(id, { ...ALLE, [kennung]: 'einfach' });
+			expect(kopfzaehlweiseSiegelzeile(alle), id).toBe(`${ZEILE}Alle Eigentümer`);
+			const vorgabe = hergeleitet(id, { ...LESARTEN_VORGABE, [kennung]: 'einfach' });
+			expect(kopfzaehlweiseSiegelzeile(vorgabe), id).toBe(`${ZEILE}Anwesende und Vertretene (Vorgabe)`);
+			// Das Protokoll bleibt ohne Einstellung.
+			expect(kopfzaehlweiseProtokollsatz(alle), id).toBeNull();
+			// Unter dem qualifizierten Mehr die Zeile wie bisher.
+			expect(kopfzaehlweiseSiegelzeile(hergeleitet(id, ALLE)), id).toBe('Zählweise der Köpfe (Lesart L13): Alle Eigentümer');
+			// Nicht am Rückkommen und nicht im Miteigentum.
+			const rk: Erfordernis = { ...alle, titel: `${RUECKKOMMEN_TITEL}${alle.titel}`, gemeinschaftslesart: undefined };
+			expect(kopfzaehlweiseSiegelzeile(rk), id).toBeNull();
+			expect(kopfzaehlweiseSiegelzeile({ ...alle, miteigentum: true }), id).toBeNull();
+		}
+		// Unter der Enthaltungsklausel zählt das zweite Ergebnis nach L2 ebenso nach L13.
+		expect(kopfzaehlweiseSiegelzeile(hergeleitet('k-zustaendigkeit-gewoehnlich', ALLE, RW, KLAUSEL))).toBe(`${ZEILE}Alle Eigentümer`);
+		// Ohne Lesart am Mehr und ohne Wirkung von L13 keine Zeile.
+		expect(kopfzaehlweiseSiegelzeile(hergeleitet('k-baulich-nuetzlich', ALLE))).toBeNull();
 	});
 });

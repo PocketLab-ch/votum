@@ -228,6 +228,27 @@ describe('Eingewendete Bestimmung nach gezählter Abstimmung', () => {
 		).rejects.toMatchObject({ kennung: 'einwand_hier_nicht' });
 	});
 
+	// Block c2: An der Zustimmung aller bietet die Maske den Grund ab 2026-12-05 nicht an, und der Kern weist ihn ab
+	// (`einwandNurMilderAm`); davor gilt er dort wie an den übrigen Karten mit vereinbarter Ordnung.
+	it('weist den Grund an der Zweckbestimmung ab Fassung 2026-12-05 ab (Block c2)', async () => {
+		const zweck: Erfordernis = {
+			...ERFORDERNIS,
+			fassung: '2026-12-05',
+			astId: 'a-zweck',
+			knotenId: 'k-zweckbestimmung',
+			typ: 'einstimmigkeit',
+			titel: 'Zustimmung aller',
+			rechtsgrundlage: 'ZGB Art. 648 Abs. 2',
+			kopfbasis: 'alle_eigentuemer',
+			kopfSchwelle: { zaehler: 1, nenner: 1, art: 'mindestens' }
+		};
+		const s = await versammlung('Einwandweg 9', '2027-11-09', zweck);
+		await abstimmen(s);
+		await expect(
+			haltBeschlussVonHandFest(handelnder(), s.versammlung, s.traktandum, EINWAND)
+		).rejects.toMatchObject({ kennung: 'einwand_hier_nicht' });
+	});
+
 	it('weist ab, wenn das Gesetz den Antrag nicht angenommen hat (Featureprüfung Z2)', async () => {
 		const s = await versammlung('Einwandweg 6', '2027-11-06');
 		await stelleAufTraktandum(handelnder(), s.versammlung, s.traktandum);

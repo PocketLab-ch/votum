@@ -180,15 +180,28 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 	 * einem Rückzug zeigte die Wand den Antrag unverändert, als stünde er noch an.
 	 * Je Haus des Schrittes, ob sein Traktandum zurückgezogen ist; ohne Grund und
 	 * ohne Namen, die stehen im Protokoll. Dazu die Marke für den Nachzug, gleich
-	 * gebildet wie aus dem Strom (`zurueckgezogenAm` je Haus, in der Reihenfolge
+	 * gebildet wie aus dem Strom (`letzterRueckzugAm` je Haus, in der Reihenfolge
 	 * der Häuser).
 	 */
 	const rueckzugVon = (versammlungId: string, traktandumId: string | null | undefined) =>
 		traktandumId
 			? (traktandenJeHaus.get(versammlungId)?.find((t) => t.knoten.id === traktandumId)?.knoten.rueckzug ?? null)
 			: null;
+	/*
+	 * Die Marke aus dem jüngsten Rückzug je Haus, gleich wie `letzterRueckzugAm`
+	 * im Strom (Erhebung N10): Das Traktandum des Schrittes muss im Haus nicht
+	 * aufgerufen sein, und an der Marke des aufgerufenen sah die Wand dessen
+	 * Rückzug erst beim Neuladen.
+	 */
 	const rueckzugsmarke = haeuser
-		.map((h, i) => rueckzugVon(h.versammlungId, aufgerufene[i].traktandumId)?.am ?? '-')
+		.map(
+			(h) =>
+				(traktandenJeHaus.get(h.versammlungId) ?? [])
+					.map((t) => t.knoten.rueckzug?.am ?? null)
+					.filter((am): am is string => am !== null)
+					.sort()
+					.at(-1) ?? '-'
+		)
 		.join(',');
 	const kurzImSchritt = kurznamen(haeuser.map((h) => h.name));
 	const zurueckgezogen = haeuser
@@ -268,6 +281,11 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 						kopfstimmen: `${letzte.kopfstimmenAnwesend} von ${letzte.kopfstimmenGesamt}`,
 						wertquoten: `${letzte.quotenAnwesend} von ${letzte.gesamtquote}`,
 						fehlt: letzte.fehlt,
+						// Codeprüfung zu N6, C-11: ohne Regel der Ordnung nicht «beschlussfähig».
+						ohneSchwelle:
+							letzte.grundlage === 'miteigentum'
+								? { eigentuemer: `${letzte.eigentuemerAnwesend ?? 0} von ${letzte.eigentuemerGesamt ?? 0}` }
+								: null,
 						zeitpunkt: letzte.zeitpunkt
 					}
 				: null;

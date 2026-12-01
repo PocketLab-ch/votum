@@ -137,10 +137,11 @@ const KARTE_ALLE_2 = 'Wer fehlt, ohne eine Vollmacht zu geben, wirkt wie ein Nei
 const STAMM_KARTE = 'Die Köpfe zählt Votum hier';
 const STAMM_PROT = 'Köpfe gezählt unter';
 /** Abschnitt 3, Protokollzeilen (Zeilen 262 bis 265). */
-const PROT_ANWESENDE_1 = 'Köpfe gezählt unter den Anwesenden und Vertretenen, wie die herrschende Lehre, die Auffassung der meisten Fachleute (Vorgabe von Votum).';
+// Seit K5, Gruppe 1 (Entscheid 0062): ohne «Vorgabe von Votum» und «eingestellt».
+const PROT_ANWESENDE_1 = 'Köpfe gezählt unter den Anwesenden und Vertretenen, wie die herrschende Lehre, die Auffassung der meisten Fachleute.';
 const PROT_ANWESENDE_2 = 'Ob hier alle Eigentümer zählen, ist umstritten.';
-const PROT_ALLE_1 = 'Köpfe gezählt unter allen Eigentümern, wie es für diese Versammlung eingestellt war.';
-const PROT_ALLE_2 = 'Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen; das wäre auch die Vorgabe von Votum.';
+const PROT_ALLE_1 = 'Köpfe gezählt unter allen Eigentümern.';
+const PROT_ALLE_2 = 'Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.';
 /**
  * Allgemeiner Satz zum zweiten Ergebnis an L13, als Vorlage mit Zahlen des Wächters (Gruppe «Rückrichtung»),
  * mit dem, was die andere Zählweise an Art. 647b Abs. 1 verlangt (Auftrag «Texte nach 0047», Punkt 3a).
@@ -151,7 +152,8 @@ const VERLANGT_ANWESENDE = 'mehr als die Hälfte der Anwesenden oder Vertretenen
 /** Rat an die Leitung nach einer Annahme, die unter allen scheiterte (Zeilen 244, 166, 169). */
 const GERICHT_FOLGT = 'Folgt das Gericht der anderen Zählweise, hebt es ihn auf.';
 const NACH_ANNAHME_1 = 'Die Zählung folgt der herrschenden Lehre; ob Sie mit der Ausführung zuwarten, wägen Sie am Geschäft ab.';
-const NACH_ANNAHME_2 = 'Eilt die Arbeit, darf der Beschluss ausgeführt werden, denn er gilt.';
+// Seit Block c3b2 mit Umfang und Mass wie `wasEilt` (Fachfrage C3B2-F-3-1).
+const NACH_ANNAHME_2 = 'Was eilt, darf auch vor Ablauf der Frist ausgeführt werden, denn der Beschluss gilt, bis ein Gericht ihn aufhebt.';
 /** Rat an die Leitung nach einer Ablehnung, die unter den Anwesenden angenommen wäre (Zeilen 171, 172). */
 const NACH_ABLEHNUNG_1 = 'Für die nächste Versammlung: Holen Sie vorher Vollmachten ein.';
 const NACH_ABLEHNUNG_2 = 'Bei der Zählweise «Alle Eigentümer» wirkt jeder, der fehlt und niemanden bevollmächtigt, wie ein Nein.';
@@ -159,11 +161,12 @@ const NACH_ABLEHNUNG_2 = 'Bei der Zählweise «Alle Eigentümer» wirkt jeder, d
  * **Nicht aus dem Wächter:** der Satz der Ergebniskarte zum zweiten Ergebnis
  * nach L1 (Codeprüfung, Befund 2). L1 gehört nicht zur Endfassung Block C;
  * der Satz entsteht aus der Vorlage in `src/lib/domain/auszaehlung.ts`
- * (`leitung: \`Nach der anderen ${wort} («${r.wahl}») dasselbe Ergebnis.\``),
- * und an diese Vorlage bindet ihn Schritt 1 (`L1_GLEICH_VORLAGE`).
+ * (`leitung: \`Nach der anderen ${wort} («${r.wahl}») dasselbe Ergebnis${zahlenWennGleich(r, geheim)}.\``),
+ * und an diese Vorlage bindet ihn Schritt 1 (`L1_GLEICH_VORLAGE`). Seit der Fassung 2026-12-06 (Block c1) stehen
+ * dahinter die Zahlen; geprüft wird der Satz bis zum Doppelpunkt und dass Wertquoten folgen (L1 zählt nur sie).
  */
-const L1_GLEICH = 'Nach der anderen Lesart («Wertquote fällt heraus») dasselbe Ergebnis.';
-const L1_GLEICH_VORLAGE = 'leitung: `Nach der anderen ${wort} («${r.wahl}») dasselbe Ergebnis.`';
+const L1_GLEICH = 'Nach der anderen Lesart («Wertquote fällt heraus») dasselbe Ergebnis: ';
+const L1_GLEICH_VORLAGE = 'leitung: `Nach der anderen ${wort} («${r.wahl}») dasselbe Ergebnis${zahlenWennGleich(r, geheim)}.`';
 const AUSZAEHLUNG = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib', 'domain', 'auszaehlung.ts');
 /** Der Anfang jedes Satzes zum zweiten Ergebnis an L13, für die Prüfungen «fehlt» (Zeilen 252, 394). */
 const ZWEITES_ANFANG = 'Nach der anderen Zählweise';
@@ -173,9 +176,16 @@ const PROT_NACH_ANNAHME_2 = 'Das Bundesgericht hat für diese Art von Beschluss 
 /** `protokollNachAblehnung` (Zeilen 181, 183). */
 const PROT_NACH_ABLEHNUNG_1 = 'Die Ablehnung gilt, bis die Versammlung neu beschliesst oder ein Gericht sie aufhebt.';
 const PROT_NACH_ABLEHNUNG_2 = 'Hebt das Gericht die Ablehnung auf, ist der Antrag damit nicht angenommen.';
-/** Abschnitt 4a, Art. 647d (Zeilen 276, 277). */
-const W4A_1 = 'Gezählt werden trotzdem die Köpfe der Anwesenden und Vertretenen: So hat es das Bundesgericht für nützliche bauliche Massnahmen bestätigt, der herrschenden Lehre folgend (BGE 144 III 510 E. 2.2.4; SVIT-Kommentar Rz. 181 und 190 f. ad Art. 712m).';
+/** Abschnitt 4a, Art. 647d (Zeilen 276, 277); ab der Fassung 2026-11-29 in drei Sätzen (K5 Gruppe 2, A10). */
+const W4A_1 = 'Gezählt werden trotzdem die Köpfe der Anwesenden und Vertretenen. So hat es das Bundesgericht für nützliche bauliche Massnahmen bestätigt (BGE 144 III 510 E. 2.2.4). Das Bundesgericht folgt damit der herrschenden Lehre (SVIT-Kommentar Rz. 181 und 190 f. ad Art. 712m).';
 const W4A_2 = 'Die Einstellung Ihrer Gemeinschaft zur Zählweise gilt hier deshalb nicht.';
+/**
+ * Ab der Fassung 2026-12-18 (K6 vor Prod, Kriterium 3) steht an der Karte statt `W4A_2` dieser Satz, wörtlich aus
+ * `EINSTELLUNG_647D_NEU`; `W4A_2` bleibt für Schritt 1, der den Wortlaut der Fassung 2026-11-15 prüft.
+ */
+const W4A_2_AB_2026_12_18 =
+	'Ob Ihre Gemeinschaft die Köpfe unter den Anwesenden und Vertretenen oder unter allen Eigentümern zählt, spielt ' +
+	'hier deshalb keine Rolle.';
 /** Abschnitt 4c, nur unter «alle» (Zeilen 396, 280), {Gericht} zu Art. 647b Abs. 1 (Zeile 282). */
 const W4C_1 = 'Die Einstellung Ihrer Gemeinschaft, die Köpfe an allen Eigentümern zu zählen, ist keine Bestimmung Ihres Reglements und bindet ein Gericht nicht.';
 const W4C_2 = 'Soll diese Zählung unabhängig vom Streit gelten, gehört sie ins Reglement; dafür braucht es die Zustimmung aller Eigentümer (ZGB Art. 712m Abs. 2 i.V.m. Art. 67 Abs. 2; SVIT-Kommentar Rz. 186 ad Art. 712m) und eine klare Formulierung (BGE 144 III 510 E. 2.2.4).';
@@ -185,16 +195,19 @@ const KLAUSEL_KARTE_1 = 'Ihre Gemeinschaft hat für die Köpfe «Alle Eigentüme
 const KLAUSEL_KARTE_2 = 'Hier wirkt das nicht: Ihr Reglement zählt Enthaltungen beim einfachen Mehr nicht mit, und Votum wendet das an.';
 const KLAUSEL_KARTE_3 = 'Gezählt werden deshalb die Anwesenden und Vertretenen ohne die Enthaltungen.';
 const KLAUSEL_PROT_1 = 'Gezählt nach dem Reglement: die Anwesenden und Vertretenen ohne die Enthaltungen.';
-const KLAUSEL_PROT_2 = 'Die für die Gemeinschaft eingestellte Zählweise «Alle Eigentümer» wirkt hier nicht.';
+// Seit K5, Gruppe 1 entfällt dieser Satz im Protokoll; der Lauf prüft, dass er fehlt.
+const KLAUSEL_PROT_2 = 'eingestellte Zählweise';
 const KLAUSEL_NACHSATZ = 'Ihre Gemeinschaft hat eine solche Zählweise eingestellt (Art. 12 Abs. 3 Reglement (erfunden)); Votum zählt hier deshalb ohne Enthaltungen, siehe oben und den Absatz zum Reglement.';
 /** Abschnitt 7, R5-F-4: an den Reglementskarten der vier Artikel (Zeilen 320, 322). */
 const REGEL_VERGLEICH = 'Erreicht der Beschluss auch das gesetzliche Erfordernis, kommt es auf Ihre Bestimmung nicht an; den Vergleich rechnen Sie aus dem Stimmenspiegel selbst.';
-const REGEL_SICHER = 'Im Streit um die Zählweise der Köpfe sicher ist er, wenn mehr als die Hälfte aller Eigentümer zugestimmt hat.';
+const REGEL_SICHER = 'Weil die Zählweise der Köpfe umstritten ist, ist er bei den Köpfen nur ganz sicher, wenn mehr als die Hälfte aller Eigentümer zugestimmt hat.';
 /** Die zwei erklärenden Sätze am Rückkommen (Zeilen 385 und 356, dort mit «bei 10»). */
 const RUECKKOMMEN_STREIT = 'Votum zählt die Köpfe hier nach der Einstellung Ihrer Gemeinschaft an allen Eigentümern, wie am Beschluss selbst; die herrschende Lehre zählt nur die Anwesenden und Vertretenen.';
-const AUSSTAND_RUECKKOMMEN_VORLAGE = 'Wer im Ausstand ist, hier 1 Partei, bleibt bei der Zählweise «Alle Eigentümer», wie beim ursprünglichen Beschluss, in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt deshalb bei 10.';
+/** Die Folge dahinter, nach der Zählung, die der Satz davor nennt (K5 Gruppe 2, B3; N3-L-02). */
+const RUECKKOMMEN_FOLGE = 'Lassen Sie abstimmen, ist der Rückkommensantrag nach dieser Zählung abgelehnt, und der frühere Beschluss gilt.';
+const AUSSTAND_RUECKKOMMEN_VORLAGE = 'Die Köpfe wurden unter allen Eigentümern gezählt, wie beim ursprünglichen Beschluss. Wer im Ausstand ist, hier 1 Partei, bleibt dabei in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt bei 10.';
 /** Dieselbe Zeile am Beschluss (Zeile 355, «bei 10»). */
-const AUSSTAND_BESCHLUSS_VORLAGE = 'Wer im Ausstand ist, hier 1 Partei, bleibt bei der Zählweise «Alle Eigentümer» in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt deshalb bei 10.';
+const AUSSTAND_BESCHLUSS_VORLAGE = 'Die Köpfe wurden unter allen Eigentümern gezählt. Wer im Ausstand ist, hier 1 Partei, bleibt dabei in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt bei 10.';
 /**
  * Block D: Schluss der Anleitung der Mappe zur 9, wo eine Hauptspalte unter
  * allen zählt (aus Zeile 416). Nur der Schluss: Mit der Ausschlussklage in
@@ -210,8 +223,8 @@ const SAETZE = {
 	ZWEITES_ANFANG, GERICHT_FOLGT, NACH_ANNAHME_1, NACH_ANNAHME_2, NACH_ABLEHNUNG_1, NACH_ABLEHNUNG_2,
 	VERLANGT_ANWESENDE, PROT_NACH_ANNAHME_1, PROT_NACH_ANNAHME_2, PROT_NACH_ABLEHNUNG_1, PROT_NACH_ABLEHNUNG_2,
 	W4A_1, W4A_2, W4C_1, W4C_2, GERICHT_647B,
-	KLAUSEL_KARTE_1, KLAUSEL_KARTE_2, KLAUSEL_KARTE_3, KLAUSEL_PROT_1, KLAUSEL_PROT_2, KLAUSEL_NACHSATZ,
-	REGEL_VERGLEICH, REGEL_SICHER, RUECKKOMMEN_STREIT, AUSSTAND_RUECKKOMMEN_VORLAGE,
+	KLAUSEL_KARTE_1, KLAUSEL_KARTE_2, KLAUSEL_KARTE_3, KLAUSEL_PROT_1, KLAUSEL_NACHSATZ,
+	REGEL_VERGLEICH, REGEL_SICHER, RUECKKOMMEN_STREIT, RUECKKOMMEN_FOLGE, AUSSTAND_RUECKKOMMEN_VORLAGE,
 	AUSSTAND_BESCHLUSS_VORLAGE, MAPPE_NEUN
 };
 
@@ -832,8 +845,9 @@ try {
 		const nuetzlich = await kartentext(v2, T_NUETZLICH, 'ast=a-bauen&p=f1-0-nein,f1-1-nein,f1-2-ja');
 		await ablegen('v2-karte-nuetzlich', nuetzlich);
 		steht(nuetzlich, W4A_1, 'Karte 647d');
-		steht(nuetzlich, W4A_2, 'Karte 647d');
-		fehlt(nuetzlich, W4C_1, 'Karte 647d', W4A_2);
+		steht(nuetzlich, W4A_2_AB_2026_12_18, 'Karte 647d');
+		fehlt(nuetzlich, W4A_2, 'Karte 647d', W4A_2_AB_2026_12_18);
+		fehlt(nuetzlich, W4C_1, 'Karte 647d', W4A_2_AB_2026_12_18);
 
 		const reglement = await kartentext(v2, T_REGLEMENT, 'ast=a-nutzung&p=f5-1-weise');
 		await ablegen('v2-karte-reglement', reglement);
@@ -902,6 +916,10 @@ try {
 		);
 		steht(kasten, ZWEITES_ANFANG, 'Leitung 647b, zweites Ergebnis');
 		steht(kasten, L1_GLEICH, 'Leitung 647b, zweites Ergebnis nach L1');
+		behaupte(
+			/dasselbe Ergebnis: \d+ Ja von \d+ Wertquoten, nötig \d+\./.test(kasten.slice(kasten.indexOf(L1_GLEICH))),
+			`Hinter dem zweiten Ergebnis nach L1 stehen nicht die Wertquoten (Fassung 2026-12-06): ${kasten.slice(kasten.indexOf(L1_GLEICH), kasten.indexOf(L1_GLEICH) + 160)}`
+		);
 		steht(kasten, NACH_ABLEHNUNG_1, 'Leitung 647b, Rat nach der Ablehnung');
 		steht(kasten, NACH_ABLEHNUNG_2, 'Leitung 647b, Rat nach der Ablehnung');
 		return `${satz.slice(0, 100)}; Wertquoten 510 von 1000, nötig 501`;
@@ -969,6 +987,7 @@ try {
 		const jetzt = sauber(await seite.locator('li.jetzt, .jetzt').first().innerText());
 		behaupte(/Rückkommen auf/.test(jetzt), `Aufgerufen ist nicht das Rückkommen: ${jetzt.slice(0, 200)}`);
 		steht(vorher, RUECKKOMMEN_STREIT, 'Rückkommen vor der Abstimmung');
+		steht(vorher, RUECKKOMMEN_FOLGE, 'Rückkommen vor der Abstimmung');
 		fehlt(vorher, STAMM_KARTE, 'Rückkommen vor der Abstimmung', RUECKKOMMEN_STREIT);
 
 		await stimmeAb([
@@ -1017,7 +1036,7 @@ try {
 		}
 		const klausel = abschnitt(roh, T_KLAUSEL);
 		steht(klausel, KLAUSEL_PROT_1, 'Protokoll Klausel');
-		steht(klausel, KLAUSEL_PROT_2, 'Protokoll Klausel');
+		fehlt(klausel, KLAUSEL_PROT_2, 'Protokoll Klausel', KLAUSEL_PROT_1);
 
 		const rueck = abschnitt(roh, 'Rückkommen auf');
 		await ablegen('v2-protokoll-rueckkommen', rueck);

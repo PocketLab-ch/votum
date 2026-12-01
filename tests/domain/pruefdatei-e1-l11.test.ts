@@ -78,7 +78,7 @@ describe('Prüfdatei zu L11', () => {
 		for (const teil of faelle.split('### ').slice(1)) {
 			expect(teil, teil.slice(0, 40)).toContain('- **Ergebnis nach der eingestellten Wahl:**');
 			expect(teil, teil.slice(0, 40)).toContain('- **Leitung:** Nach der');
-			expect(teil, teil.slice(0, 40)).toContain('- **Protokoll am Ausgang:** Nach der anderen Lesart');
+			expect(teil, teil.slice(0, 40)).toContain('- **Protokoll am Ausgang:** Nach der anderen Auslegung');
 		}
 		const fallQualifiziert = faelle.split('### Eingestellt «Qualifiziertes Mehr»')[1].split('\n### ')[0];
 		expect(fallQualifiziert).toContain('- **Ergebnis nach der eingestellten Wahl:** abgelehnt');
@@ -90,12 +90,13 @@ describe('Prüfdatei zu L11', () => {
 		// Der eigene Rat der Lesart steht statt des allgemeinen (Fachprüfung E1 L11, F-2, F-7).
 		expect(fallEinfach).toContain('wann eine weitere Versammlung nötig wird, steht in den Hinweisen der Karte');
 		expect(fallEinfach).toContain('kann es ihn aufheben');
-		expect(fallEinfach).toContain('Nach der anderen Lesart («Qualifiziertes Mehr»: mehr als die Hälfte der Anwesenden oder Vertretenen und mehr als die Hälfte aller Wertquoten), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen');
+		expect(fallEinfach).toContain('Nach der anderen Auslegung («Qualifiziertes Mehr»: mehr als die Hälfte der Anwesenden oder Vertretenen und mehr als die Hälfte aller Wertquoten), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen');
 
 		// Die Zeile im Protokoll je Beschluss, mit Vorgabe und Einstellung.
 		expect(text).toContain('- **Vorgabe «Qualifiziertes Mehr»:** Gezählt nach dem qualifizierten Mehr.');
 		expect(text).toContain('- **Umgestellt auf «Einfaches Mehr»:** Gezählt nach dem einfachen Mehr.');
-		expect(text).toContain('So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet.');
+		// Entscheid 0062: ohne Herkunft im Protokoll.
+		expect(text).not.toContain('So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet.');
 
 		// Der Test schreibt keine Datei, und das Skript kann es auch nicht.
 		const quelle = readFileSync('scripts/pruefdatei-e1-l11.ts', 'utf8');

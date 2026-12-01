@@ -50,6 +50,27 @@ import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import { A4, mm, umbrich } from '$lib/domain/textsatz';
 import { GRAU, LINIE, SCHWARZ, hoeheVon, messer, neuesBlatt, zeichneText } from './basis';
 import { datumLang } from './traktandenliste';
+import { ZETTEL_AUFBEWAHREN } from '$lib/domain/auszaehlmappe';
+
+/**
+ * Der Absatz des Zählblatts zur geheimen Abstimmung (Block c1); auch im Handbuch, «Der Weg auf Papier». Block c3d
+ * (Laien C1-L-13): «Bei geheimer Abstimmung» statt «Dort», das keinen klaren Bezug hatte, und wer die Wertquote auf
+ * den Zettel schreibt, damit es im Ausfall vorbereitet ist.
+ */
+export const ZETTEL_GEHEIM =
+	'Die Zettel sind namentlich und taugen nicht für eine geheime Abstimmung. Bei geheimer Abstimmung zählen Sie Köpfe ' +
+	'auf neutralen Zetteln, ein Zettel je Kopfstimme. Zählt das Mehr auch die Wertquoten, genügt das nicht: Dann muss ' +
+	'jeder Zettel die Wertquote tragen, und wer wie gestimmt hat, ist oft erkennbar. Sagen Sie das vor der Abstimmung an. Schreibt ' +
+	'Ihr Reglement die geheime Abstimmung hier nicht vor, kann die Versammlung mit dem einfachen Mehr beschliessen, ' +
+	'offen abzustimmen. Sonst bleibt es bei den Zetteln mit der Wertquote. Schreiben Sie die Wertquoten vorher darauf, ' +
+	// Runde 1 (Laien C3D-L-9): wer mehrere Einheiten hat oder vertritt, sonst zählte er bei den Köpfen mehrfach.
+	// Runde 2 (Fach C3D-R2-F-5): die Summe nur bei einer Kopfstimme je Eigentümer; je Einheit (Rz. 186 ad Art. 712m)
+	// zählt jede Einheit eigens.
+	'ein Zettel je Kopfstimme mit deren Wertquote. Zählt Ihre Gemeinschaft eine Kopfstimme je Eigentümer, trägt sein ' +
+	'Zettel die Summe seiner Einheiten. Geben Sie jedem Stimmenden seine ' +
+	// Block c3g (Codeprüfung c3d, N6; Laien C3D-R3-L-6): derselbe Satz wie in der Auszählmappe, mit der Eigentümerin,
+	// die den Umschlag bei einem Geschäft der Bewirtschaftung aufbewahrt.
+	`Zettel, auch die der Vertretenen. ${ZETTEL_AUFBEWAHREN}`;
 
 /**
  * In welchen Teil ein Zettel gehört. `hand`: Handerheben genügt, der Teil wird
@@ -532,8 +553,10 @@ function zaehlblatt(
 			'ihrem Bündel sind Ersatzzettel für einen geänderten oder neuen Antrag.',
 		'Wo Handerheben genügt, stehen die Zettel in Teil 2. Drucken Sie ihn nur, wenn Sie auch dort ' +
 			'mit Zetteln abstimmen lassen.',
-		'Die Zettel sind namentlich und taugen nicht für eine geheime Abstimmung. Dort zählen Sie Köpfe ' +
-			'auf neutralen Zetteln.'
+		// Block c1 (Fachprüfung K5G6-R3-H-2, Laien R5-L-1; Fachfrage C1, Frage 4): beim Mehr nach Wertquoten
+		// braucht jeder Zettel die Wertquote (Rz. 162 ad Art. 712m); die offene Abstimmung nur unter Vorbehalt
+		// des Reglements (C1-F-4-1; Rz. 160 f. ad Art. 712m, Rz. 98a ad Art. 712n).
+		ZETTEL_GEHEIM
 	]) {
 		y = text(absatz, RAND, BREITE, { schrift: s.normal, groesse: 9 });
 		y -= mm(1.5);

@@ -238,7 +238,8 @@ async function abstimmungsstand(
 					basis: e.auszaehlung.quoten.basis,
 					schwelle: e.auszaehlung.quoten.schwelle
 				},
-		satz: ergebnisInWorten(e.auszaehlung, massgebend.erfordernis),
+		// An der Wand der Grund «Eingewendete Bestimmung» (Nr 53, K5 Gruppe 6).
+		satz: ergebnisInWorten(e.auszaehlung, massgebend.erfordernis, { namentlich: true, anDerWand: true }),
 		nachRueckkommen: await (async () => {
 			// Nach einem Rückkommen über einen Folgeantrag (Soll 6): am Folgeantrag,
 			// woran er ersetzt oder dass es ohne Beschluss beim alten bleibt.
@@ -314,6 +315,13 @@ export async function ermittleStand(
 	]);
 	const zurueckgezogenAm =
 		traktanden.find((t) => t.knoten.id === versammlung.aktuellesTraktandumId)?.knoten.rueckzug?.am ?? null;
+	// Der jüngste Rückzug an irgendeinem Traktandum, für die Wand des Abends (Erhebung N10).
+	const letzterRueckzugAm =
+		traktanden
+			.map((t) => t.knoten.rueckzug?.am ?? null)
+			.filter((am): am is string => am !== null)
+			.sort()
+			.at(-1) ?? null;
 	/*
 	 * **Die Marke der letzten Feststellung** (Auftraggeber, 25.08.2026): «Wenn
 	 * Beschlussfähigkeit festgehalten wird, also mit dem Button auf
@@ -340,6 +348,8 @@ export async function ermittleStand(
 			quotenAnwesend: 0,
 			gesamtquote: 0,
 			beschlussfaehig: false,
+			ohneRegel: false,
+			miteigentum: false,
 			// Vor der Freigabe gibt es keine Momentaufnahme und damit keine
 			// Schwellen — eine leere Liste statt erfundener Nullen.
 			bedingungen: [],
@@ -348,6 +358,7 @@ export async function ermittleStand(
 			aktuellesTraktandumId: versammlung.aktuellesTraktandumId ?? null,
 			aufgerufenSeit: versammlung.aufgerufenSeit ?? null,
 			zurueckgezogenAm,
+			letzterRueckzugAm,
 			festgestelltAm,
 			wandbild: wandbildmarke(versammlung),
 			pause: versammlung.pause?.seit ?? null,
@@ -378,12 +389,15 @@ export async function ermittleStand(
 		quotenAnwesend: uebersicht.quotenAnwesend,
 		gesamtquote: uebersicht.gesamtquote,
 		beschlussfaehig: b.beschlussfaehig,
+		ohneRegel: b.grundlage === 'miteigentum',
+		miteigentum: b.grundlage === 'ordnung' || b.grundlage === 'miteigentum',
 		bedingungen: b.bedingungen,
 		wartend: uebersicht.wartendeParteiIds.length,
 		saalmeldungen: (await holeOffeneSaalmeldungen(operatorId, meetingId)).length,
 		aktuellesTraktandumId: versammlung.aktuellesTraktandumId ?? null,
 		aufgerufenSeit: versammlung.aufgerufenSeit ?? null,
 		zurueckgezogenAm,
+		letzterRueckzugAm,
 		festgestelltAm,
 		wandbild: wandbildmarke(versammlung),
 		pause: versammlung.pause?.seit ?? null,

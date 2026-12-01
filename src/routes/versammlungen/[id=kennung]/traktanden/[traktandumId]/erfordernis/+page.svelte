@@ -1,5 +1,7 @@
 <script lang="ts">
 	import Hilfetext from '$lib/components/Hilfetext.svelte';
+	import HinterlegtAnDerFrage from '$lib/components/HinterlegtAnDerFrage.svelte';
+	import { PASST_ZUR_BESTIMMUNG, passtZurBestimmung } from '$lib/domain/fondsgrenze';
 	import { untrack } from 'svelte';
 	import { aufgeklappt } from '$lib/felder';
 	import { enhance } from '$app/forms';
@@ -576,55 +578,16 @@
 		{#if data.stand.frage.hilfeTeile}
 			<Hilfetext teile={data.stand.frage.hilfeTeile} />
 		{/if}
-		<!--
-			**Was die Gemeinschaft hinterlegt hat, steht an der Frage** (Auftraggeber,
-			28.08.2026, Migration 101).
-
-			Vorher musste man wissen, dass das eigene Reglement für seine Änderung
-			Einstimmigkeit verlangt — die Antwort dazu steht in dieser Liste unter
-			fünf anderen, und wer sie nicht kannte, wählte «gewöhnliche
-			Bestimmung». Der Hinweis nennt jetzt den Artikel.
-
-			**Mit Ausnahme** (Codeprüfung F4c Block 1, Befund 1; Lesart L6): Unter
-			«Nach dem Gesetz» rechnet die eigene Schranke das qualifizierte Mehr;
-			Quoren, Nutzungsrechte und die übrigen Bestimmungen mit eigener Antwort
-			gehören dorthin (`SELBST_HILFE`, Fassung 2026-11-05). Ohne Ausnahme schickte
-			der Satz sie zum milderen Mehr; «eine eigene Antwort» allein hätte auch die
-			gewöhnliche Bestimmung weggeschickt (Laien- und Fachprüfung, Nachtrag N-1).
-
-			**Gezeigt, nicht gesetzt**: Entschieden wird hier, nicht im Formular
-			der Gemeinschaft. Eine Antwort, die niemand getroffen hat, stünde
-			später im Protokoll als hätte sie jemand getroffen.
-		-->
-		{#if data.aenderungsschranke && data.stand.frage.antworten.some((a) => a.id === 'f3-1-selbst')}
-			<p class="meldung hinweis">
-				Diese Gemeinschaft hat hinterlegt: <strong>Das Reglement verlangt für seine eigene
-				Änderung Einstimmigkeit</strong>{#if data.aenderungsschranke.fundstelle}
-					({data.aenderungsschranke.fundstelle}){/if}. Geht es um eine Änderung des Reglements,
-				ist das die zutreffende Antwort, auch bei einer gewöhnlichen Bestimmung. Ausgenommen sind nur
-				die Bestimmungen, die die Hilfe an dieser Antwort nennt.
-			</p>
-		{/if}
-		<!--
-			**Die Bestimmung zur Einlage in den Erneuerungsfonds** (Migration 193),
-			nach demselben Muster: gezeigt, nicht gesetzt. Ob der Antrag über der
-			Grenze liegt, steht im Antrag, nicht in einem Feld; deshalb nennt die
-			Kachel nur, welche Antworten zur hinterlegten Art passen.
-		-->
-		{#if data.fondsgrenze && data.stand.frage.id === data.fondsgrenze.frage}
-			<p class="meldung hinweis">{data.fondsgrenze.satz}</p>
-		{/if}
-		{#if data.fondsgrenzeSchranke && data.stand.frage.id === data.fondsgrenzeSchranke.frage}
-			<p class="meldung hinweis">{data.fondsgrenzeSchranke.satz}</p>
-		{/if}
+		<!-- Änderungsschranke und Bestimmung zur Einlage: Begründung in der Komponente. -->
+		<HinterlegtAnDerFrage hinterlegt={data.hinterlegt} frage={data.stand.frage} />
 		<ul class="kacheln antworten">
 			{#each data.stand.frage.antworten as antwort (antwort.id)}
 				<li>
 					<a href={pfadUrl(data.stand.astId, [...bisherige, antwort.id])}>
 						<span class="titel">{antwort.text}</span>
 						{#if antwort.hilfe}<span class="unter">{antwort.hilfe}</span>{/if}
-						{#if data.fondsgrenze && data.stand.frage.id === data.fondsgrenze.frage && data.fondsgrenze.antworten.includes(antwort.id)}
-							<span class="unter">Passt zur Art der Bestimmung, die Ihre Gemeinschaft hinterlegt hat.</span>
+						{#if passtZurBestimmung(data.hinterlegt, data.stand.frage.id, antwort.id)}
+							<span class="unter">{PASST_ZUR_BESTIMMUNG}</span>
 						{/if}
 					</a>
 				</li>

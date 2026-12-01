@@ -23,6 +23,9 @@ import {
 	pruefeLesartenrecht,
 	pruefeLesartenwahl,
 	wahlInWorten,
+	LESARTEN_FEST_IM_MITEIGENTUM,
+	lesartenImMiteigentum,
+	type Lesartenlage,
 	type Lesartenrecht,
 	type Lesartenwahl
 } from '$lib/domain/lesarten';
@@ -30,6 +33,10 @@ import { FachlicherFehler } from '$lib/domain/fehler';
 import type { Rolle } from '$lib/domain/rollen';
 import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
 import type { Id } from '$lib/domain/types';
+
+/** Die Absage bei Miteigentum an L9 und L13 (Entscheid 0067); Wortlaut in `domain/miteigentum.ts`. */
+export { MITEIGENTUM_ZAEHLT_FEST } from '$lib/domain/miteigentum';
+import { MITEIGENTUM_ZAEHLT_FEST } from '$lib/domain/miteigentum';
 
 /** Die Absage, wenn die Sitzungsleitung umstellen will und es nicht darf. */
 export const LESARTEN_DER_VERWALTUNG_VORBEHALTEN =
@@ -108,29 +115,48 @@ function wahlAus(z: Wahlspalten): Lesartenwahl {
 export async function holeLesartenIn(
 	tx: postgres.TransactionSql,
 	wo: { meetingId: Id } | { stwegId: Id }
-): Promise<Lesartenwahl> {
+): Promise<Lesartenlage> {
+	/*
+	 * **Mit der Art der Gemeinschaft** (Entscheid 0067, `Lesartenlage`): Sie
+	 * steht nicht in der Momentaufnahme und kommt immer aus `stweg`. Ein
+	 * Wechsel der Art nach der Freigabe ist gesperrt (`bearbeiteGemeinschaft`),
+	 * vorher sagt die Freigabe zu einem veralteten Traktandum ab
+	 * (`zaehlweiseVeraltet`).
+	 */
 	if ('meetingId' in wo) {
-		const [s] = await tx<Wahlspalten[]>`
-			SELECT reading_l1, reading_l2, reading_l3, reading_l4, reading_l5, reading_l6, reading_l7, reading_l8, reading_l9, reading_l10, reading_l11, reading_l12, reading_l13, reading_l15, reading_l16, reading_l17 FROM snapshot WHERE meeting_id = ${wo.meetingId}
+		const [s] = await tx<(Wahlspalten & { gemeinschaftsart: string })[]>`
+			SELECT s.reading_l1, s.reading_l2, s.reading_l3, s.reading_l4, s.reading_l5, s.reading_l6, s.reading_l7, s.reading_l8, s.reading_l9, s.reading_l10, s.reading_l11, s.reading_l12, s.reading_l13, s.reading_l15, s.reading_l16, s.reading_l17, g.gemeinschaftsart
+			  FROM snapshot s JOIN meeting m ON m.id = s.meeting_id JOIN stweg g ON g.id = m.stweg_id
+			 WHERE s.meeting_id = ${wo.meetingId}
 		`;
-		if (s) return wahlAus(s);
-		const [g] = await tx<Wahlspalten[]>`
-			SELECT g.reading_l1, g.reading_l2, g.reading_l3, g.reading_l4, g.reading_l5, g.reading_l6, g.reading_l7, g.reading_l8, g.reading_l9, g.reading_l10, g.reading_l11, g.reading_l12, g.reading_l13, g.reading_l15, g.reading_l16, g.reading_l17 FROM meeting m JOIN stweg g ON g.id = m.stweg_id WHERE m.id = ${wo.meetingId}
+		if (s) return lageAus(s);
+		const [g] = await tx<(Wahlspalten & { gemeinschaftsart: string })[]>`
+			SELECT g.reading_l1, g.reading_l2, g.reading_l3, g.reading_l4, g.reading_l5, g.reading_l6, g.reading_l7, g.reading_l8, g.reading_l9, g.reading_l10, g.reading_l11, g.reading_l12, g.reading_l13, g.reading_l15, g.reading_l16, g.reading_l17, g.gemeinschaftsart FROM meeting m JOIN stweg g ON g.id = m.stweg_id WHERE m.id = ${wo.meetingId}
 		`;
 		if (!g) throw new FachlicherFehler('unbekannt', 'Versammlung nicht gefunden.', 'meetingId');
-		return wahlAus(g);
+		return lageAus(g);
 	}
-	const [g] = await tx<Wahlspalten[]>`
-		SELECT reading_l1, reading_l2, reading_l3, reading_l4, reading_l5, reading_l6, reading_l7, reading_l8, reading_l9, reading_l10, reading_l11, reading_l12, reading_l13, reading_l15, reading_l16, reading_l17 FROM stweg WHERE id = ${wo.stwegId}
+	const [g] = await tx<(Wahlspalten & { gemeinschaftsart: string })[]>`
+		SELECT reading_l1, reading_l2, reading_l3, reading_l4, reading_l5, reading_l6, reading_l7, reading_l8, reading_l9, reading_l10, reading_l11, reading_l12, reading_l13, reading_l15, reading_l16, reading_l17, gemeinschaftsart FROM stweg WHERE id = ${wo.stwegId}
 	`;
 	if (!g) throw new FachlicherFehler('unbekannt', 'Gemeinschaft nicht gefunden.', 'stwegId');
-	return wahlAus(g);
+	return lageAus(g);
+}
+
+/**
+ * Die Wahl mit der Art. **Bei Miteigentum L9 und L13 fest «alle»**, auch aus
+ * einer Momentaufnahme von vorher (Migration 201 hält es an `stweg`).
+ */
+function lageAus(z: Wahlspalten & { gemeinschaftsart: string }): Lesartenlage {
+	const miteigentum = z.gemeinschaftsart === 'miteigentum';
+	const wahl = wahlAus(z);
+	return miteigentum ? { ...lesartenImMiteigentum(wahl), miteigentum } : { ...wahl, miteigentum };
 }
 
 export async function holeLesarten(
 	operatorId: Id,
 	wo: { meetingId: Id } | { stwegId: Id }
-): Promise<Lesartenwahl> {
+): Promise<Lesartenlage> {
 	return alsBetreiber(operatorId, (tx) => holeLesartenIn(tx, wo));
 }
 
@@ -151,8 +177,8 @@ export interface Lesarteneinstellung {
 /** Was die Einstellungsseiten zeigen: Wahl, Recht und die letzte Änderung je Lesart. */
 export async function holeLesarteneinstellung(operatorId: Id, stwegId: Id): Promise<Lesarteneinstellung> {
 	return alsBetreiber(operatorId, async (tx) => {
-		const [z] = await tx<Lesartenzeile[]>`
-			SELECT reading_l1, reading_l2, reading_l3, reading_l4, reading_l5, reading_l6, reading_l7, reading_l8, reading_l9, reading_l10, reading_l11, reading_l12, reading_l13, reading_l15, reading_l16, reading_l17, reading_changer FROM stweg WHERE id = ${stwegId}
+		const [z] = await tx<(Lesartenzeile & { gemeinschaftsart: string })[]>`
+			SELECT reading_l1, reading_l2, reading_l3, reading_l4, reading_l5, reading_l6, reading_l7, reading_l8, reading_l9, reading_l10, reading_l11, reading_l12, reading_l13, reading_l15, reading_l16, reading_l17, reading_changer, gemeinschaftsart FROM stweg WHERE id = ${stwegId}
 		`;
 		if (!z) throw new FachlicherFehler('unbekannt', 'Gemeinschaft nicht gefunden.', 'stwegId');
 
@@ -182,7 +208,14 @@ export async function holeLesarteneinstellung(operatorId: Id, stwegId: Id): Prom
 			const kennung = e.detail.lesart as keyof Lesartenwahl | undefined;
 			if (kennung && lesartVon(kennung) && !geaendert[kennung]) geaendert[kennung] = aenderung;
 		}
-		return { wahl: wahlAus(z), recht: z.reading_changer, geaendert, rechtGeaendert };
+		// Im Miteigentum, was Votum rechnet (Codeprüfung Lauf 2, N3): Die Reglementsseite rechnet damit.
+		const wahl = wahlAus(z);
+		return {
+			wahl: z.gemeinschaftsart === 'miteigentum' ? lesartenImMiteigentum(wahl) : wahl,
+			recht: z.reading_changer,
+			geaendert,
+			rechtGeaendert
+		};
 	});
 }
 
@@ -206,8 +239,8 @@ export async function speichereLesarten(
 	}
 
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
-		const [vorher] = await tx<Lesartenzeile[]>`
-			SELECT reading_l1, reading_l2, reading_l3, reading_l4, reading_l5, reading_l6, reading_l7, reading_l8, reading_l9, reading_l10, reading_l11, reading_l12, reading_l13, reading_l15, reading_l16, reading_l17, reading_changer FROM stweg WHERE id = ${stwegId} FOR UPDATE
+		const [vorher] = await tx<(Lesartenzeile & { gemeinschaftsart: string })[]>`
+			SELECT reading_l1, reading_l2, reading_l3, reading_l4, reading_l5, reading_l6, reading_l7, reading_l8, reading_l9, reading_l10, reading_l11, reading_l12, reading_l13, reading_l15, reading_l16, reading_l17, reading_changer, gemeinschaftsart FROM stweg WHERE id = ${stwegId} FOR UPDATE
 		`;
 		if (!vorher) throw new FachlicherFehler('unbekannt', 'Gemeinschaft nicht gefunden.', 'stwegId');
 		if (!darfLesartenUmstellen(rolle, vorher.reading_changer)) {
@@ -216,6 +249,17 @@ export async function speichereLesarten(
 
 		const bisher = wahlAus(vorher);
 		const neu: Lesartenwahl = { ...bisher, ...aenderung };
+		/*
+		 * **Bei Miteigentum zählen L9 und L13 fest nach allen** (Entscheid 0067;
+		 * Migration 201 hält es mit `stweg_miteigentum_zaehlt_alle`). Die Absage
+		 * hier sagt den Weg, statt die Schranke der Datenbank roh zu melden.
+		 */
+		if (vorher.gemeinschaftsart === 'miteigentum') {
+			const fest = lesartenImMiteigentum(neu);
+			// Nur, was die Eingabe nennt: eine alte Wahl aus dem Stockwerkeigentum sperrt nichts.
+			const abweichend = LESARTEN_FEST_IM_MITEIGENTUM.find((k) => aenderung[k] !== undefined && aenderung[k] !== fest[k]);
+			if (abweichend) throw new FachlicherFehler('ungueltig', MITEIGENTUM_ZAEHLT_FEST, abweichend);
+		}
 
 		await tx`UPDATE stweg SET reading_l1 = ${neu.L1}, reading_l2 = ${neu.L2}, reading_l3 = ${neu.L3}, reading_l4 = ${neu.L4}, reading_l5 = ${neu.L5}, reading_l6 = ${neu.L6}, reading_l7 = ${neu.L7}, reading_l8 = ${neu.L8}, reading_l9 = ${neu.L9}, reading_l10 = ${neu.L10}, reading_l11 = ${neu.L11}, reading_l12 = ${neu.L12}, reading_l13 = ${neu.L13}, reading_l15 = ${neu.L15}, reading_l16 = ${neu.L16}, reading_l17 = ${neu.L17} WHERE id = ${stwegId}`;
 

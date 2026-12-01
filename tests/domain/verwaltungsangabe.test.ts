@@ -258,7 +258,17 @@ describe('Der Satz an die Leitung vor dem Eröffnen', () => {
 				'Votum lässt die Vollmachten der bisherigen Verwaltung hier deshalb nicht ruhen, obwohl die ' +
 				'Einladung bei diesem Traktandum sagt, dass sie nicht zählen. Sagen Sie der Versammlung vor der ' +
 				'Abstimmung, dass die bisherige Verwaltung von diesem Antrag nicht betroffen ist und ihre ' +
-				'Vollmachten deshalb zählen. Fragen Sie vor der Abstimmung, ob jemand diese Zählung beanstandet. ' +
+				'Vollmachten deshalb zählen. ' +
+				// K5 G4, Nr 78 (Fachprüfung F4c L8 R15-2).
+				// Fachprüfung K5 G4, F-5.
+				'Hält die Gewählte selbst Vollmachten, ruhen diese hier nicht von selbst. Ist sie Eigentümerin, ' +
+				'zählen hier weder ihre Stimme noch ihre Vollmachten (BGE 134 III 481 E. 3.6 und 3.8). Ist sie es ' +
+				'nicht, ist nicht geklärt, ob ihre Vollmachten zählen. ' +
+				// Fachprüfung K5 G4 Runde 2, F2-3.
+				'Ihr Ehegatte und ihre Verwandten in gerader Linie, die hier Eigentümer sind, stimmen in beiden ' +
+				'Fällen nicht mit (ZGB Art. 68). Erklären Sie den Ausstand von Hand, wie Ihre Gemeinschaft es für die ' +
+				'Verwaltung gewählt hat, und sagen Sie das der Versammlung. ' +
+				'Fragen Sie vor der Abstimmung, ob jemand diese Zählung beanstandet. ' +
 				'Sagen Sie dazu: Wer anwesend ist und nichts sagt, kann das Recht verlieren, den Beschluss ' +
 				'deswegen anzufechten. Halten Sie eine Beanstandung mit «Rüge festhalten» fest; sagt niemand ' +
 				'etwas, vermerken Sie das im Feld «Voten, Begründungen, Ordnungsentscheide». Beanstandet jemand, ' +

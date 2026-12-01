@@ -58,8 +58,13 @@ import {
 	nachQuorumSatz,
 	einwandSatz,
 	regelfassungSatz,
-	ersetztNachRueckkommenSatz,
+	fruehereDurchgaengeZeilen,
+	l16Beschlusssatz,
+	rueckzugNachKonsultativ,
+	rueckzugssatz,
 	stichentscheidZeile,
+	keinStichentscheidZeile,
+	ausstandsquotenzeile,
 	type BeschlussfaehigkeitFehlte,
 	folgeantraegeAngenommenSatz,
 	l8Protokollzeilen,
@@ -74,6 +79,24 @@ import {
 	MISCHFORM_MEHRERE_HAEUSER,
 	istMischform
 } from './stimmabgabe';
+
+/**
+ * Der Hinweis an der Begründung zum Stichentscheid am Abend (Erhebung N11,
+ * 19.11.2026): Seit B1 steht sie im Protokoll des Abends, das an alle
+ * beteiligten Gemeinschaften geht, und ein Name darin läge in jedem Haus.
+ */
+export const STICHENTSCHEID_BEGRUENDUNG_AM_ABEND =
+	'Die Begründung steht im Protokoll des Abends, das an alle beteiligten Gemeinschaften geht. Nennen Sie ' +
+	'darin keine Eigentümerinnen oder Eigentümer mit Namen.';
+
+/**
+ * Am Häkchen «selbst Eigentümerin oder Eigentümer» beim Stichentscheid des
+ * Vorsitzes: was ein leeres Häkchen im Protokoll bewirkt (Laienprüfung K3A, L-3
+ * und R2-L-1; Fachprüfung R2-F-2). Der Satz steht im Hausprotokoll wie am Abend.
+ */
+export const STICHENTSCHEID_OHNE_HAEKCHEN =
+	'Wenn Sie das Häkchen nicht setzen und die Person auf Annahme entscheidet, hält das Protokoll fest, dass sie ' +
+	'nicht als Eigentümerin vermerkt ist. Es nennt dazu, dass nicht geklärt ist, ob sie dann entscheiden darf.';
 
 /** Eine Gemeinschaft, die an diesem Abend getagt hat. */
 export interface Abendteilnahme {
@@ -122,6 +145,13 @@ export interface Abendteilnahme {
 	 * alle fünf von Hand, wären sonst als Mischform ausgewiesen worden.
 	 */
 	eingelassen: number;
+	/**
+	 * Die Stufe dieses Hauses an einer zweiten Versammlung, in Worten
+	 * (`stufeImProtokoll`, Erhebung N20); fehlt sie, tagt es als erste. Am Abend
+	 * führt das Haus kein eigenes Protokoll, und der Kopf des Hausprotokolls, der
+	 * die Stufe nennt, fehlte hier.
+	 */
+	stufe?: string | null;
 }
 
 /**
@@ -138,7 +168,29 @@ export interface Abendergebnis
 	extends Pick<
 		Protokollzeile,
 		'wahlTrotzHaekchen' | 'abberufungTrotzHaekchen' | 'abberufungAusstandErklaert' | 'verwaltungsangabe'
-	> {
+	>,
+	/*
+	 * **Die früheren Durchgänge wie im Hausprotokoll** (Erhebung N2 und N5,
+	 * 19.11.2026): Weggang, konsultative Abstimmung davor, Neuabstimmung und
+	 * Rückkommen ohne Beschluss, gesetzt mit `fruehereDurchgaengeZeilen`. Die
+	 * Namen in `nachWeggang` setzt die Schale durch Platzhalter, damit sie gar
+	 * nicht erst hierherkommen (wie bei `aufPapier`).
+	 */
+		Partial<
+			Pick<
+				Protokollzeile,
+				| 'durchgang'
+				| 'frueherenDurchgaenge'
+				| 'nachWeggang'
+				| 'konsultativFrueher'
+				| 'neuabstimmungen'
+				| 'neuabstimmungNachRueckkommen'
+				| 'rueckkommenErfolglos'
+				| 'rueckkommenStichentscheidOffen'
+				| 'vonHand'
+				| 'ausnahmeVermerk'
+			>
+		> {
 	/** Die Nummer des Abends — dieselbe, die im Saal aufgerufen wurde. */
 	nummer: string;
 	gemeinschaft: string;
@@ -216,8 +268,17 @@ export interface Abendergebnis
 	neuAnZweiterRegel?: Beschlussfaehigkeitsregel | null;
 	/** Wo Weg oder Frist der Anfechtung anders laufen (`anfechtungsabschnitt`). */
 	anfechtungssonderfall?: Anfechtungssonderfall | null;
+	/** Der Beschluss einer Miteigentümergemeinschaft (Entscheid 0067): der Absatz zur Anfechtung des Miteigentums. */
+	miteigentum?: boolean;
 	/** Wie `Protokollzeile.neuAnZweiterErsteFehlte`, für dieses Haus. */
 	neuAnZweiterErsteFehlte?: ErsteFehlte;
+	/**
+	 * Wie `Protokollzeile.nachLesartErsteFehlte` und `nachLesartAngenommen`, für
+	 * dieses Haus an einer zweiten nur nach L16 (Erhebung N20): Der Satz dazu
+	 * steht am Beschluss, weil nur er sagt, ob die Einstellung ihn trägt.
+	 */
+	nachLesartErsteFehlte?: ErsteFehlte;
+	nachLesartAngenommen?: boolean;
 	/**
 	 * Der zweite Durchgang nach Eintritt der Beschlussfähigkeit (Migration
 	 * 139, Codeprüfung 03.10.2026, zweiter Durchgang).
@@ -295,6 +356,8 @@ export interface Abendergebnis
 	 * dieses Dokument keinen Stimmenspiegel führt.
 	 */
 	stichentscheid?: Protokollzeile['stichentscheid'];
+	/** Block c3f (Migration 203): kein Stichentscheid in eigener Sache, wie im Hausprotokoll. */
+	keinStichentscheid?: Protokollzeile['keinStichentscheid'];
 	gleichstand?: string | null;
 	/**
 	 * Die Vermerke zum Ausgang, die keinen Namen tragen (`Protokollhinweis.ohneNamen`):
@@ -309,7 +372,6 @@ export interface Abendergebnis
 	 * Hausprotokoll»). Ohne die Zahlen des ersetzten, wie dort.
 	 */
 	ersetztNachRueckkommen?: Protokollzeile['ersetztNachRueckkommen'];
-	durchgangszeile?: number | null;
 	/**
 	 * Von Hand gezählt, mit dem Vermerk der Sitzungsleitung.
 	 *
@@ -327,6 +389,13 @@ export interface Abendergebnis
 	 * stünde sie ohne Erklärung da (Befund D-02, 22.08.2026).
 	 */
 	ausstandswirkung?: string | null;
+	/**
+	 * Die Wertquoten der Parteien im Ausstand, **ohne Namen** (Entscheid 0076;
+	 * die Namen nennt das Hausprotokoll, hier gilt dieselbe Grenze wie bei
+	 * `aufPapier`), mit dem Nenner für die Einheit.
+	 */
+	ausstandsquoten?: { quote: number }[] | null;
+	quotennenner?: number | null;
 	/**
 	 * Die Vermerke zur Bezugsgrösse in der Fassung ohne Eigentümernamen
 	 * (`Protokollhinweis.ohneNamen`, Codeprüfung P11, H1): bisher die Zeile,
@@ -508,6 +577,22 @@ function bloeckeDesPunkts(
 }
 
 /**
+ * «Bei diesem Traktandum …» unter einem Folgeantrag oder Rückkommen als «Bei
+ * diesem Folgeantrag …» und «Bei diesem Rückkommen …» (Laienprüfung R15-1;
+ * Erhebung N1, 19.11.2026). Am Abend stehen beide unter dem Punkt des
+ * Grundantrags, und zwei Zeilen «Bei diesem Traktandum» mit verschiedener
+ * Aussage unter demselben Punkt wirkten widersprüchlich. Im Hausprotokoll trägt
+ * jeder Antrag seine eigene Nummer; dort bleibt der Satz, wie er ist.
+ */
+function amAntrag(satz: string, folgeantrag: Abendfolgeantrag | null): string {
+	if (!folgeantrag) return satz;
+	return satz.replace(
+		/^Bei diesem Traktandum\b/,
+		folgeantrag.rueckkommen ? 'Bei diesem Rückkommen' : 'Bei diesem Folgeantrag'
+	);
+}
+
+/**
  * Die Zusammenstellung als Text.
  *
  * Dieselbe Auszeichnung wie beim Protokoll der einzelnen Versammlung
@@ -563,6 +648,7 @@ export function gemeinsamerProtokollentwurf(e: GemeinsamesProtokoll): string {
 	} else {
 		for (const t of e.teilnahme) {
 			const teile = [`${t.gemeinschaft} — ${t.zustand}`];
+			if (t.stufe) teile.push(t.stufe.replace(/\.$/, ''));
 			if (t.beschlussfaehigkeit) teile.push(t.beschlussfaehigkeit);
 			z.push(`- ${teile.join('. ')}`);
 		}
@@ -733,7 +819,21 @@ export function gemeinsamerProtokollentwurf(e: GemeinsamesProtokoll): string {
 				z.push('');
 			}
 			const wer2 = r.notiz ? '' : werNoch;
-			if (r.rueckzug) {
+			if (r.rueckzug && (r.konsultativFrueher ?? []).length > 0) {
+				// Nach einer konsultativen Abstimmung, wie im Hausprotokoll (Erhebung N2):
+				// «Vor der Abstimmung» stimmte dann nicht.
+				const nachKonsultativ = rueckzugNachKonsultativ({
+					konsultativFrueher: r.konsultativFrueher,
+					neuabstimmungen: r.neuabstimmungen,
+					nachWeggang: r.nachWeggang,
+					frueherenDurchgaenge: r.frueherenDurchgaenge ?? 0
+				});
+				z.push(`${wer2}${rueckzugssatz(r.rueckzug, true)}`);
+				z.push('');
+				z.push(...nachKonsultativ.saetze);
+				z.push('');
+				z.push(nachKonsultativ.schluss);
+			} else if (r.rueckzug) {
 				z.push(`${wer2}Vor der Abstimmung zurückgezogen: ${r.rueckzug}`);
 			} else if (!r.satz && r.ersetzung) {
 				// Der ersetzte Grundantrag: abgestimmt, nur trägt der Beschluss jetzt
@@ -779,7 +879,7 @@ export function gemeinsamerProtokollentwurf(e: GemeinsamesProtokoll): string {
 							);
 					z.push(`${r.gemeinschaft}: ${zeile}`);
 					if (r.neuAnZweiterWahl === 'erste' && fehlte && fehlte.angenommen && !r.beschlussfaehigkeitFehlte) {
-						z.push(neuAnZweiterAnfechtungssatz(fehlte.vonHand, r.gemeinschaft));
+						z.push(neuAnZweiterAnfechtungssatz(fehlte.vonHand, r.gemeinschaft, !!r.miteigentum));
 					}
 				}
 				// An derselben Stelle wie im Hausprotokoll: nach Ergebnis und
@@ -789,14 +889,21 @@ export function gemeinsamerProtokollentwurf(e: GemeinsamesProtokoll): string {
 					// Eigentümer der anderen Häuser (Begründung am Satz selbst).
 					z.push(beschlussfaehigkeitFehlteSatz(r.beschlussfaehigkeitFehlte, r.gemeinschaft));
 				}
+				// L16 wie im Hausprotokoll (Erhebung N20): nicht neben dem Satz zu L5
+				// und nicht, wo die Beschlussfähigkeit selbst fehlte.
+				const l16 =
+					r.neuAnZweiterVersammlung || r.beschlussfaehigkeitFehlte
+						? null
+						: l16Beschlusssatz(r.nachLesartErsteFehlte, r.nachLesartAngenommen === true, r.neuAnZweiterRegel ?? null);
+				if (l16) z.push(l16);
 				// L7, wie im Hausprotokoll direkt danach; nicht doppelt, wo die
 				// Beschlussfähigkeit selbst fehlte.
 				if (r.ohneAusstandFehlte && !r.beschlussfaehigkeitFehlte) {
-					z.push(ausstandFehlteSatz(r.ohneAusstandFehlte, r.gemeinschaft));
+					z.push(ausstandFehlteSatz(r.ohneAusstandFehlte, r.gemeinschaft, !!r.miteigentum));
 				}
 				// L8 wie im Hausprotokoll direkt danach: Wahl und Abberufung trotz
 				// Häkchen, die Angabe der Leitung (Codeprüfung P11, H1).
-				for (const s of l8Protokollzeilen(r)) z.push(s);
+				for (const s of l8Protokollzeilen(r)) z.push(amAntrag(s, folgeantrag));
 				// An derselben Stelle wie im Hausprotokoll: nach der fehlenden
 				// Beschlussfähigkeit, vor den Vermerken.
 				if (r.nachQuorum) z.push(nachQuorumSatz(r.nachQuorum));
@@ -827,6 +934,12 @@ export function gemeinsamerProtokollentwurf(e: GemeinsamesProtokoll): string {
 					z.push('');
 					z.push(`- ${r.ausstandswirkung}`);
 				}
+				// Entscheid 0076, wie im Hausprotokoll gleich unter der Wirkung, ohne Namen.
+				const imAusstand = ausstandsquotenzeile(r.ausstandsquoten, r.quotennenner, !!r.miteigentum, false);
+				if (imAusstand) {
+					if (!r.ausstandswirkung) z.push('');
+					z.push(`- ${imAusstand}`);
+				}
 				/*
 				 * Wie im Hausprotokoll unter den Zahlen, nach dem Ausstand und vor
 				 * den Betroffenen: die ruhenden Vollmachten der Verwaltung, ohne
@@ -834,8 +947,8 @@ export function gemeinsamerProtokollentwurf(e: GemeinsamesProtokoll): string {
 				 * sonst mit der Leerzeile davor.
 				 */
 				if (r.bezugsgroessenvermerke && r.bezugsgroessenvermerke.length > 0) {
-					if (!r.ausstandswirkung) z.push('');
-					for (const b of r.bezugsgroessenvermerke) z.push(`- ${b}`);
+					if (!r.ausstandswirkung && !imAusstand) z.push('');
+					for (const b of r.bezugsgroessenvermerke) z.push(`- ${amAntrag(b, folgeantrag)}`);
 				}
 				if (r.betroffenenzeilen && r.betroffenenzeilen.length > 0) {
 					// Dieselbe Leerzeile davor wie bei Handzählung und Ausstand.
@@ -852,9 +965,30 @@ export function gemeinsamerProtokollentwurf(e: GemeinsamesProtokoll): string {
 				 * Ergebnis (Bestand).
 				 */
 				const ausgang = [
-					...(r.durchgangszeile ? [`- ${r.durchgangszeile}. Durchgang.`] : []),
-					...(r.ersetztNachRueckkommen ?? []).map(ersetztNachRueckkommenSatz),
+					/*
+					 * Dieselben Zeilen wie im Hausprotokoll, ohne Namen und ohne
+					 * die drei Sätze, die hier schon unter dem Ergebnis stehen
+					 * (Erhebung N5, 19.11.2026).
+					 */
+					...fruehereDurchgaengeZeilen(
+						{
+							durchgang: r.durchgang ?? null,
+							frueherenDurchgaenge: r.frueherenDurchgaenge ?? 0,
+							nachWeggang: r.nachWeggang,
+							konsultativFrueher: r.konsultativFrueher,
+							neuabstimmungen: r.neuabstimmungen,
+							neuabstimmungNachRueckkommen: r.neuabstimmungNachRueckkommen,
+							ersetztNachRueckkommen: r.ersetztNachRueckkommen,
+							rueckkommenErfolglos: r.rueckkommenErfolglos ?? false,
+							rueckkommenStichentscheidOffen: r.rueckkommenStichentscheidOffen,
+							nachQuorum: r.nachQuorum,
+							vonHand: r.vonHand,
+							ausnahmeVermerk: r.ausnahmeVermerk
+						},
+						{ namentlich: false, ohneNachgang: true }
+					),
 					...(r.stichentscheid ? [stichentscheidZeile(r.stichentscheid, r.gleichstand ?? null)] : []),
+					...(r.keinStichentscheid ? [keinStichentscheidZeile(r.keinStichentscheid, r.gleichstand ?? null)] : []),
 					...(r.ausgangsvermerke ?? []).map((s) => `- ${s}`)
 				];
 				if (ausgang.length > 0) {
@@ -962,7 +1096,15 @@ export function gemeinsamerProtokollentwurf(e: GemeinsamesProtokoll): string {
 	if (mitBeschluss.length > 0) {
 		z.push('## Anfechtung');
 		z.push('');
-		z.push(anfechtungsabschnitt(mitBeschluss.map((r) => r.anfechtungssonderfall)));
+		z.push(
+			anfechtungsabschnitt(
+				mitBeschluss.map((r) => r.anfechtungssonderfall),
+				{
+					stockwerkeigentum: mitBeschluss.some((r) => !r.miteigentum),
+					miteigentum: mitBeschluss.some((r) => r.miteigentum)
+				}
+			)
+		);
 		z.push('');
 	}
 

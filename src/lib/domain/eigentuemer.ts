@@ -301,16 +301,37 @@ export function traegtKopfstimme(
  * Nebenobjekt ohne Kopfstimme hat je Einheit 0, je Eigentümer 1. Ein Wächter
  * (`scripts/check-kopfgewicht.mjs`) hält fest, dass der Ausdruck ausserhalb
  * dieser Funktion nicht wieder entsteht.
+ *
+ * **`mindestensEinKopf`** (Entscheid 0083, `quellen` Frage 104): die zweite
+ * Rechnung, in der eine Partei mit Einheiten, die je Einheit 0 Köpfe hätte,
+ * eine Kopfstimme trägt. Ob ein Reglement ihr die Kopfstimme nehmen kann, ist
+ * offen; Votum zählt nach dem Reglement und warnt die Leitung, wenn das
+ * Ergebnis davon abhängt (`ohneKopfstimme` in `auszaehlung.ts`).
  */
 export function kopfgewicht(
 	partei: { units: readonly Pick<StimmkraftEinheit, 'kind' | 'countsAsHead'>[] },
 	zaehlweise: HeadCountMode,
-	nebenobjekteZaehlen: boolean
+	nebenobjekteZaehlen: boolean,
+	mindestensEinKopf = false
 ): number {
 	if (zaehlweise === 'per_owner') {
 		return partei.units.length > 0 ? 1 : 0;
 	}
-	return partei.units.filter((u) => traegtKopfstimme(u, nebenobjekteZaehlen)).length;
+	const n = partei.units.filter((u) => traegtKopfstimme(u, nebenobjekteZaehlen)).length;
+	return n === 0 && mindestensEinKopf && partei.units.length > 0 ? 1 : n;
+}
+
+/**
+ * Ob eine Partei nach dieser Zählweise ohne Kopfstimme bleibt, obwohl ihr
+ * Einheiten gehören (Entscheid 0083): je Einheit, wo keine ihrer Einheiten eine
+ * Kopfstimme trägt, etwa weil ihr nur ein Nebenobjekt gehört.
+ */
+export function ohneKopfstimmeTrotzEinheit(
+	partei: { units: readonly Pick<StimmkraftEinheit, 'kind' | 'countsAsHead'>[] },
+	zaehlweise: HeadCountMode,
+	nebenobjekteZaehlen: boolean
+): boolean {
+	return partei.units.length > 0 && kopfgewicht(partei, zaehlweise, nebenobjekteZaehlen) === 0;
 }
 
 /**

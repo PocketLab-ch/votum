@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { VERTAGUNGSGRUND_GESETZ } from '$lib/domain/miteigentum';
+	import { VON_HAND_EINWAND_ZEIGER_TAG } from '$lib/domain/vonhand';
 	/**
 	 * Die Sitzungsleitung des gemeinsamen Abends.
 	 *
@@ -762,6 +764,7 @@
 						name={st.gemeinschaft}
 						bedingungen={st.beschlussfaehig?.bedingungen ?? []}
 						beschlussfaehig={Boolean(st.beschlussfaehig?.erfuellt)}
+						ohneSchwelle={st.beschlussfaehig?.grundlage === 'miteigentum'}
 					/>
 					{#if st.einzigerEigentuemer}
 						<p class="klein">{st.einzigerEigentuemer}</p>
@@ -1339,7 +1342,11 @@
 						</h4>
 						{#if e.stichentscheidOffen}
 							<p class="warnung">
-								{#if e.stichentscheidArt === 'verwalter' || e.stichentscheidArt === 'vorsitz'}
+								{#if e.inEigenerSache}
+									<!-- Block c3f (Codeprüfung M2): nicht «entscheidet der Verwalter», wie die Wand. -->
+									Stimmengleichheit{#if e.gleichstand}{' '}({e.gleichstand}){/if}: Das Traktandum betrifft die
+									Verwaltung selbst. Tragen Sie unten ein, ob es einen Stichentscheid gibt.
+								{:else if e.stichentscheidArt === 'verwalter' || e.stichentscheidArt === 'vorsitz'}
 									<!-- Mit Zahlen und Zählweise wie in der Leitung des Hauses (Probe Wertquotenmehr, B5). -->
 									Stimmengleichheit{#if e.gleichstand}{' '}({e.gleichstand}){/if}: Nach dem Reglement entscheidet {e.stichentscheidArt ===
 									'vorsitz'
@@ -1380,8 +1387,11 @@
 							stichentscheidOffen={e.stichentscheidOffen}
 							stichentscheidArt={e.stichentscheidArt}
 							stichentscheid={e.stichentscheid}
+							keinStichentscheid={e.keinStichentscheid}
+							inEigenerSache={e.inEigenerSache}
 							beschlusstext={e.beschlusstext}
 							mitVersammlungId={e.meetingId}
+							gemeinschaft={e.gemeinschaft}
 							ohneNeuabstimmung={!!e.offenNachRueckkommen}
 						/>
 						{#if e.offenNachRueckkommen}
@@ -1415,6 +1425,8 @@
 			Der Beschluss von Hand liegt bei jeder Gemeinschaft: Er gehört in ihre Leitung, auch am
 			Abend.
 		</p>
+		<!-- Der Hinweis zur eingewendeten Bestimmung auch hier (Erhebung Nr 57). -->
+		<p class="klein">{VON_HAND_EINWAND_ZEIGER_TAG}</p>
 	</section>
 </div>
 
@@ -1446,8 +1458,9 @@
 			</p>
 			<!-- C3, F4c: eine neue erste statt einer zweiten (`folgestufeNachVertagung`). -->
 			<p class="klein">
-				War eine Gemeinschaft heute schon beschlussfähig, legt Votum für sie nach der Vorgabe
-				keine zweite, sondern eine neue erste Versammlung an. Für deren Einladung gilt die Frist einer ersten.
+				Hat eine Gemeinschaft heute festgehalten, dass sie beschlussfähig ist, oder verbindlich abgestimmt,
+				legt Votum für sie nach der Vorgabe eine neue erste Versammlung an.
+				Ebenso, wenn sie beim Vertagen beschlussfähig ist. Für deren Einladung gilt die Frist einer ersten.
 				Prüfen Sie vor dem Versand, ob der gemeinsame Termin sie einhält und frühestens am elften
 				Tag nach heute liegt.
 			</p>
@@ -1473,7 +1486,11 @@
 						/>
 						<span>{h.gemeinschaft}</span>
 						<span class="klein" class:warnung={!h.beschlussfaehig?.erfuellt}>
-							{h.beschlussfaehig?.erfuellt ? 'beschlussfähig' : 'nicht beschlussfähig'}
+							{h.beschlussfaehig?.grundlage === 'miteigentum' && h.beschlussfaehig.erfuellt
+								? 'keine Mindestzahl erfasst'
+								: h.beschlussfaehig?.erfuellt
+									? 'beschlussfähig'
+									: 'nicht beschlussfähig'}
 						</span>
 					</label>
 				{/each}
@@ -1484,7 +1501,7 @@
 					Warum vertagt wird
 					<select name="grund" required>
 						<option value="">— wählen —</option>
-						<option value="Nicht beschlussfähig (ZGB Art. 712p Abs. 2).">
+						<option value={VERTAGUNGSGRUND_GESETZ}>
 							Nicht beschlussfähig
 						</option>
 						<option value="Die Versammlung hat die Vertagung beschlossen.">
@@ -1495,7 +1512,9 @@
 						Zwei verschiedene Sachverhalte; der Grund steht im Protokoll jeder Gemeinschaft.
 						Ob danach eine zweite Versammlung nach Abs. 3 oder eine neue erste entsteht,
 						richtet sich je Gemeinschaft danach, ob sie heute beschlussfähig war. Ist sie es
-						nicht mehr, zählt auch, wie sie die Lesart L16 eingestellt hat.
+						nicht mehr, zählt auch, wie sie die Lesart L16 eingestellt hat. Bei einer
+						Miteigentümergemeinschaft folgt die Stufe ihrer Ordnung: eine zweite nur, wenn für
+						sie eine eigene Regel erfasst ist, sonst eine neue erste.
 					</span>
 				</label>
 

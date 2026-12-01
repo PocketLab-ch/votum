@@ -979,9 +979,24 @@ async function main() {
 				'Über die Bezahlung aus dem Fonds',
 				'Ja, eine notwendige oder nützliche Arbeit'
 			]) {
+				/*
+				 * **Nach jedem Klick warten, bis die nächste Frage dasteht**
+				 * (23.11.2026, zweimal rot gesehen: Die Seite blieb bei der Frage
+				 * nach dem Beschluss stehen, obwohl der Finder von Hand mit Warten
+				 * bis zur Karte kommt). Die Ursache ist vermutet, nicht gemessen: ein
+				 * Klick, während die vorige Navigation noch zeichnete. Gewartet wird
+				 * deshalb auf die neue Überschrift, nicht auf die Adresse: SvelteKit
+				 * setzt die Adresse vor dem Zeichnen (Codeprüfung 23.11.2026).
+				 */
 				const a = leitung.locator('a', { hasText: antwort }).first();
 				await a.waitFor({ state: 'visible', timeout: 30000 });
+				const vorher = ((await leitung.locator('main h2').first().textContent()) ?? '').trim();
 				await a.click();
+				await leitung.waitForFunction(
+					(v) => (document.querySelector('main h2')?.textContent ?? '').trim() !== v,
+					vorher,
+					{ timeout: 30000 }
+				);
 			}
 			await leitung.getByText('Arbeit aus dem Erneuerungsfonds bezahlen').first().waitFor({ state: 'visible', timeout: 30000 });
 			const text = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
@@ -3908,12 +3923,32 @@ async function main() {
 			const passend = await leitung.getByText('Passt zur Art der Bestimmung, die Ihre Gemeinschaft hinterlegt hat.').count();
 			behaupte(passend === 2, `Bei fester Grenze passen zwei Antworten, markiert sind ${passend}`);
 
+			// Dasselbe im Finder `/quorum` mit gewählter Gemeinschaft (Erhebung Nr 8, K3 Block F).
+			await leitung.goto(`${ZIEL}/quorum?g=${gemeinschaftId}`, { waitUntil: 'domcontentloaded' });
+			const finderast = leitung.locator('a[href*="ast=a-geld"]').first();
+			await finderast.waitFor({ state: 'visible', timeout: 30000 });
+			await finderast.click();
+			await leitung.waitForURL(/ast=a-geld/, { timeout: 30000 });
+			behaupte(new URL(leitung.url()).searchParams.get('g') === gemeinschaftId, `Der Finder verliert die Gemeinschaft: ${leitung.url()}`);
+			await leitung.locator('a', { hasText: 'Einlage in den Erneuerungsfonds festsetzen oder ändern' }).first().click();
+			await leitung
+				.getByText('Was sagt Ihr Reglement zur Höhe der Einlage?')
+				.first()
+				.waitFor({ state: 'visible', timeout: 30000 });
+			const findertext = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+			behaupte(
+				/Ihre Gemeinschaft hat aus dem Reglement hinterlegt/.test(findertext) && /Reglement Ziff\. 9\.2 \(Prüflauf\)/.test(findertext),
+				`Die hinterlegte Bestimmung fehlt an der Frage im Finder: ${findertext.slice(0, 300)}`
+			);
+			const finderpassend = await leitung.getByText('Passt zur Art der Bestimmung, die Ihre Gemeinschaft hinterlegt hat.').count();
+			behaupte(finderpassend === 2, `Im Finder passen bei fester Grenze zwei Antworten, markiert sind ${finderpassend}`);
+
 			// Wieder herausnehmen.
 			await reglementseite();
 			await leitung.locator('input[name="fondsgrenzeArt"][value=""]').check();
 			await abschicken(leitung, leitung.locator('form[action="?/fondsgrenze"] button[type="submit"]'));
 			await behaupteText(leitung, 'Nicht hinterlegt. Nennt Ihr Reglement', 'Die Bestimmung liess sich nicht herausnehmen');
-			return 'hinterlegt, an der Frage sichtbar, zwei Antworten markiert, wieder herausgenommen';
+			return 'hinterlegt, an der Frage sichtbar, auch im Finder, je zwei Antworten markiert, wieder herausgenommen';
 		});
 
 		/*

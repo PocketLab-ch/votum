@@ -22,7 +22,8 @@
  *   - Bei der zweiten Versammlung entfällt die Anteilsbedingung ganz. Sie
  *     stehenzulassen, machte die Erleichterung wirkungslos.
  */
-import { FachlicherFehler } from './gemeinschaft';
+import { MITEIGENTUM_ANFECHTUNG } from './miteigentum';
+import { FachlicherFehler, mitQuelle } from './gemeinschaft';
 import { zeichenzahl } from './zeichenzahl';
 import { schwelle, type Schwelle } from './mehrheit';
 import { FRIST_KURZ } from './versammlung';
@@ -103,7 +104,71 @@ export interface Beschlussfaehigkeitsregel {
 	mindestens: number;
 	/** Fundstelle im Reglement. Pflicht, wo abgewichen wird. */
 	fundstelle: string;
+	/**
+	 * Die Regel einer Miteigentümergemeinschaft (Entscheid 0066). Gesetzt beim
+	 * Laden (`leseAnwesenheitsregeln`), nicht gespeichert: Es ist ein Merkmal
+	 * der Gemeinschaft, nicht der Regel. Dann gilt Art. 712p nicht, die Regel
+	 * stammt aus der Nutzungs- und Verwaltungsordnung und darf milder sein.
+	 */
+	miteigentum?: boolean;
+	/**
+	 * Miteigentum ohne eingetragene Regel für diese Stufe. Votum stellt dann
+	 * keine Schwelle fest; nötig ist nur, dass jemand da ist
+	 * (`MITEIGENTUM_OHNE_ORDNUNG`).
+	 */
+	ohneOrdnung?: boolean;
+	/**
+	 * Die Ordnung erklärt diese Versammlung in jedem Fall für beschlussfähig
+	 * (Fachprüfung 19.11.2026, MF-6; Laienprüfung L-5). Nur im Miteigentum und
+	 * nur mit Fundstelle. Votum rechnet dann keine Schwelle wie ohne Regel,
+	 * nennt aber die Fundstelle; Kopf und Mindestzahl tragen nichts.
+	 */
+	inJedemFall?: boolean;
+	/**
+	 * Im Miteigentum die Regel der ersten, an der zweiten angewandt, weil für
+	 * die zweite keine eigene erfasst ist (Fachprüfung 19.11.2026, MF-2;
+	 * Runde 2, R2-2). Gesetzt beim Laden, nicht gespeichert; die Masken der
+	 * Gemeinschaft laden ohne sie (`holeErfassteAnwesenheitsregeln`).
+	 */
+	vonDerErsten?: boolean;
 }
+
+/**
+ * **Ob aus der Ordnung oder dem Reglement eine Regel eingetragen ist.**
+ *
+ * Eine vorhandene Regel ist noch keine eingetragene: Bei Miteigentum liefert
+ * `leseAnwesenheitsregeln` je Stufe immer eine, ohne Eintrag
+ * `MITEIGENTUM_OHNE_ORDNUNG` (Codeprüfung zu N6: Zähler, Versammlungsmaske und
+ * Einladung lasen sie als eingetragen und nannten «Ihr Reglement verlangt
+ * 1/100»). Wer wissen will, ob es eine Fundstelle gibt, fragt hier, nicht
+ * `if (regel)`.
+ */
+export function eingetragen(
+	regel: Beschlussfaehigkeitsregel | null | undefined
+): regel is Beschlussfaehigkeitsregel {
+	return regel != null && !regel.ohneOrdnung;
+}
+
+/**
+ * Die Regel einer Miteigentümergemeinschaft, für deren Stufe keine Regel ihrer
+ * Ordnung eingetragen ist (Entscheid 0066).
+ *
+ * Die Bestimmungen über das gewöhnliche Miteigentum (Art. 646 bis 651 ZGB)
+ * kennen keine Anwesenheitsschwelle; sie stellen auf die Mehrheit aller
+ * Miteigentümer ab (Fachprüfung 17.11.2026, F4; Rz. 1 ad Art. 712p nennt das
+ * Stockwerkeigentum eine der seltenen Gemeinschaften mit einer
+ * Beschlussfähigkeit im Gesetz). Kopf und Mindestzahl stehen nur da, damit
+ * Aufrufer, die die Schwellen lesen, nichts Unmögliches finden; gerechnet wird
+ * im eigenen Zweig von `stelleBeschlussfaehigkeitFest`.
+ */
+export const MITEIGENTUM_OHNE_ORDNUNG: Beschlussfaehigkeitsregel = {
+	kopf: { zaehler: 1, nenner: 100, art: 'mindestens' },
+	quoten: null,
+	mindestens: 1,
+	fundstelle: '',
+	miteigentum: true,
+	ohneOrdnung: true
+};
 
 export interface Bedingung {
 	bezeichnung: string;
@@ -222,6 +287,119 @@ export function satzZumEinzigen(gemeinsam: boolean | undefined, mitFundstellen: 
 	return mitFundstellen ? EINZIGER_EIGENTUEMER : EINZIGER_EIGENTUEMER_KURZ;
 }
 
+/**
+ * Worauf eine Feststellung beruht (Entscheid 0066 für die zwei letzten):
+ *
+ *   - `gesetz`      Stockwerkeigentum, Art. 712p ZGB.
+ *   - `reglement`   Stockwerkeigentum, eine strengere Regel des Reglements.
+ *   - `ordnung`     Miteigentum, die eingetragene Regel seiner Nutzungs- und
+ *                   Verwaltungsordnung; sie darf milder sein als Art. 712p.
+ *   - `miteigentum` Miteigentum ohne eingetragene Regel. Votum stellt keine
+ *                   Schwelle fest; nötig ist nur, dass jemand da ist.
+ *
+ * Die Art steckt in der Grundlage und nicht in einem eigenen Merkmal, weil
+ * eine festgehaltene Feststellung sie mitnehmen muss (`quorum_finding.basis`):
+ * Die Art der Gemeinschaft von heute zu lesen, schriebe ein Protokoll mit einer
+ * späteren Einstellung um.
+ */
+export type Feststellungsgrundlage = 'gesetz' | 'reglement' | 'ordnung' | 'miteigentum';
+
+/** Ob die Feststellung eine Miteigentümergemeinschaft betrifft. */
+export function imMiteigentum(g: Feststellungsgrundlage): boolean {
+	return g === 'ordnung' || g === 'miteigentum';
+}
+
+/** Ob eine eingetragene Regel galt, deren Fundstelle sich nennen lässt. */
+export function nachEingetragenerRegel(g: Feststellungsgrundlage): boolean {
+	return g === 'reglement' || g === 'ordnung';
+}
+
+/**
+ * Die Grundlage für die Klammer hinter «beschlussfähig», ohne Klammer.
+ * `null` heisst: Es gibt keine, die sich nennen liesse (eingetragene Regel
+ * ohne Fundstelle). Eine Stelle für Protokoll, Leitung und Tafel.
+ *
+ * Den Wortlaut für Miteigentum ohne Regel prüfen Laien- und Fachprüfung
+ * (K3, Block A, N6).
+ */
+export function grundlageKurz(g: Feststellungsgrundlage, fundstelle: string | null | undefined): string | null {
+	if (nachEingetragenerRegel(g)) {
+		const f = fundstelle?.trim();
+		if (!f) return null;
+		// Die Fundstelle einer Ordnung mit «der Ordnung», sonst läse man sie im
+		// ZGB; beim Reglement bleibt sie, wie sie bisher stand.
+		return g === 'ordnung' ? mitQuelle(f, 'ordnung') : f;
+	}
+	if (g === 'miteigentum') return MITEIGENTUM_OHNE_ORDNUNG_KURZ;
+	return 'ZGB Art. 712p';
+}
+
+/**
+ * Die Klammer für eine Miteigentümergemeinschaft ohne eingetragene Regel.
+ * «erfasst», nicht «eingetragen»: Eingetragen wird im Grundbuch, und gerade
+ * dorthin schickt die Maske der Gemeinschaft (Fachprüfung 19.11.2026, MF-4;
+ * Laienprüfung L-6).
+ */
+export const MITEIGENTUM_OHNE_ORDNUNG_KURZ = 'Miteigentum, keine Regel der Ordnung erfasst';
+
+/**
+ * **Die Mehrheit aller Miteigentümer**, für Protokoll und Leitung
+ * (Fachprüfung 19.11.2026, MF-5; Laienprüfung L-7). Die Beschlussfähigkeit
+ * senkt sie nicht. «mindestens», weil Art. 647b, 647d und 647e Abs. 2 dazu
+ * den grösseren Teil der Sache verlangen und Art. 647e Abs. 1 die Zustimmung
+ * aller (Codeprüfung zu N6: die erste Fassung fasste die drei zu grob). Die
+ * Beispiele übersetzen die Artikel: 647c grössere, nicht bloss gewöhnliche
+ * Reparaturen (kleine darf jeder Miteigentümer selbst veranlassen, Art. 647a
+ * Abs. 1), 647d und 647e Umbauten, 647b die Wahl einer Verwaltung und andere
+ * wichtigere Verwaltungsgeschäfte (Fachprüfung Runde 2, R2-1).
+ */
+export const MEHRHEIT_ALLER_GESCHAEFTE =
+	'Grössere Reparaturen, Umbauten, die Wahl einer Verwaltung und andere wichtigere Verwaltungsgeschäfte';
+
+export const MEHRHEIT_ALLER_SATZ =
+	`${MEHRHEIT_ALLER_GESCHAEFTE} brauchen mindestens die Mehrheit aller Miteigentümer, auch der ` +
+	'abwesenden. So verlangen es ZGB Art. 647a Abs. 2 bis 647e. Manche verlangen zusätzlich, dass die ' +
+	// «den grösseren Teil der Sache» übersetzt (Laienprüfung Runde 3, L3-4).
+	'Zustimmenden zusammen mehr als die Hälfte der Anteile haben (Art. 647b, 647d, 647e Abs. 2), oder die ' +
+	'Zustimmung aller (Art. 647e Abs. 1).';
+
+/**
+ * **Nur ein Miteigentümer da** (Fachprüfung 19.11.2026, MF-9). Ob eine
+ * Person allein beschliessen kann, sagt im Miteigentum keine Stelle
+ * (Fachbericht Frage 2, Punkt 4); Rz. 33 ad Art. 712p stützt sich auf
+ * Art. 712p und trägt hier nicht. Der Satz zum einzigen Eigentümer im
+ * Stockwerkeigentum (`satzZumEinzigen`) gilt deshalb nicht.
+ */
+export const EINZIGER_MITEIGENTUEMER =
+	'Anwesend oder vertreten ist nur ein Miteigentümer. Ob eine Person allein Beschlüsse fassen ' +
+	'kann, ist für das Miteigentum nicht geklärt. Sicherer ist, die Geschäfte auf eine nächste ' +
+	'Versammlung zu verschieben und dafür Vollmachten einzuholen.';
+
+/**
+ * Derselbe Fall im Protokoll, nach der Sitzung (Laienprüfung Runde 2, L2-1):
+ * «vorher Vollmachten einholen» kommt dort zu spät, und die Leserin will
+ * wissen, was mit den gefassten Beschlüssen ist.
+ */
+export const EINZIGER_MITEIGENTUEMER_PROTOKOLL =
+	'Anwesend oder vertreten war nur ein Miteigentümer. Ob eine Person allein Beschlüsse fassen ' +
+	'kann, ist für das Miteigentum nicht geklärt; die Beschlüsse dieser Versammlung können deshalb ' +
+	'bestritten werden. Wer sicher gehen will, lässt sie an einer nächsten Versammlung bestätigen, an ' +
+	// Weg und Frist (Laienprüfung Runde 3, L3-2; Fachprüfung, M3).
+	`der mehr Miteigentümer anwesend oder vertreten sind. ${MITEIGENTUM_ANFECHTUNG}`;
+
+/**
+ * Was das Protokoll statt «beschlussfähig» sagt, wenn eine
+ * Miteigentümergemeinschaft ohne eingetragene Regel ihrer Ordnung tagt
+ * (Fachprüfung 19.11.2026, Frage 1: keine Feststellung «beschlussfähig» oder
+ * «nicht beschlussfähig», sondern die Mehrheit aller nennen; `quellen`
+ * `pruefung/berichte/2026-11-19-votum-miteigentum-fragen-fach.md`). Die
+ * Anwesenden nennt die Zeile davor.
+ */
+export const MITEIGENTUM_OHNE_ORDNUNG_SATZ =
+	'Das Gesetz schreibt für die Versammlung im Miteigentum keine Mindestzahl vor. Ob die Ordnung ' +
+	'der Gemeinschaft eine verlangt, ist in diesem Protokoll nicht geprüft; erfasst ist aus ihr ' +
+	`keine. Verlangt sie eine, ist diese massgebend. ${MEHRHEIT_ALLER_SATZ}`;
+
 export interface Beschlussfaehigkeit {
 	art: Versammlungsstufe;
 	beschlussfaehig: boolean;
@@ -236,8 +414,10 @@ export interface Beschlussfaehigkeit {
 	/** Was fehlt, in einem Satz. Leer, wenn nichts fehlt. */
 	fehlt: string;
 	/** Woher die angewandten Schwellen stammen. */
-	grundlage: 'gesetz' | 'reglement';
+	grundlage: Feststellungsgrundlage;
 	fundstelle?: string;
+	/** Nach der Ordnung in jedem Fall beschlussfähig (`Beschlussfaehigkeitsregel.inJedemFall`). */
+	inJedemFall?: boolean;
 }
 
 /**
@@ -254,6 +434,13 @@ export function stelleBeschlussfaehigkeitFest(
 	regel?: Beschlussfaehigkeitsregel | null
 ): Beschlussfaehigkeit {
 	const angewandt = regel ?? GESETZLICH[art];
+	const grundlage: Feststellungsgrundlage = regel?.ohneOrdnung
+		? 'miteigentum'
+		: regel?.miteigentum
+			? 'ordnung'
+			: regel
+				? 'reglement'
+				: 'gesetz';
 
 	/*
 	 * **Ohne Stimmberechtigte gibt es keine Beschlussfähigkeit** (23.08.2026,
@@ -282,8 +469,8 @@ export function stelleBeschlussfaehigkeitFest(
 			einzigerGemeinsam: false,
 			bedingungen: [],
 			fehlt: 'Es ist keine stimmberechtigte Partei erfasst — ohne sie kann nichts beschlossen werden.',
-			grundlage: regel ? 'reglement' : 'gesetz',
-			fundstelle: regel?.fundstelle
+			grundlage,
+			fundstelle: regel?.fundstelle || undefined
 		};
 	}
 
@@ -312,12 +499,39 @@ export function stelleBeschlussfaehigkeitFest(
 			fehlt:
 				'Keine Einheit trägt eine Kopfstimme — die Zählweise oder die Einstellung ' +
 				'zu den Nebenobjekten schliesst alle aus. Ohne Stimme kann nichts beschlossen werden.',
-			grundlage: regel ? 'reglement' : 'gesetz',
-			fundstelle: regel?.fundstelle
+			grundlage,
+			fundstelle: regel?.fundstelle || undefined
 		};
 	}
 
 	const bedingungen: Bedingung[] = [];
+
+	/*
+	 * **Miteigentum ohne Regel der Ordnung oder «in jedem Fall»: keine
+	 * Schwelle** (Entscheid 0066; MF-6). Nötig ist nur, dass jemand da ist;
+	 * ohne Anwesende gibt es keine Versammlung. Die Bedingung bleibt sichtbar,
+	 * damit Balken und Protokoll zeigen, wer da war.
+	 */
+	if (regel?.ohneOrdnung || regel?.inJedemFall) {
+		bedingungen.push({
+			bezeichnung: 'Miteigentümer anwesend oder vertreten',
+			noetig: 1,
+			vorhanden: beteiligung.eigentuemerAnwesend,
+			gesamt: beteiligung.eigentuemerGesamt,
+			erfuellt: beteiligung.eigentuemerAnwesend >= 1
+		});
+		const offenOhne = bedingungen.filter((b) => !b.erfuellt);
+		return {
+			art,
+			beschlussfaehig: offenOhne.length === 0,
+			einzigerEigentuemer: beteiligung.eigentuemerGesamt === 1,
+			einzigerGemeinsam: beteiligung.eigentuemerGesamt === 1 && beteiligung.einzigeParteiGemeinsam === true,
+			bedingungen,
+			fehlt: offenOhne.map(bedingungInWorten).join('; '),
+			grundlage,
+			...(regel.inJedemFall ? { fundstelle: regel.fundstelle || undefined, inJedemFall: true } : {})
+		};
+	}
 
 	/*
 	 * **Gezählt werden Stockwerkeigentümer, nicht Stimmen** (26.08.2026).
@@ -340,7 +554,9 @@ export function stelleBeschlussfaehigkeitFest(
 		Math.min(angewandt.mindestens, beteiligung.eigentuemerGesamt)
 	);
 	bedingungen.push({
-		bezeichnung: 'Stockwerkeigentümer anwesend oder vertreten',
+		bezeichnung: regel?.miteigentum
+			? 'Miteigentümer anwesend oder vertreten'
+			: 'Stockwerkeigentümer anwesend oder vertreten',
 		noetig: noetigeKoepfe,
 		vorhanden: beteiligung.eigentuemerAnwesend,
 		gesamt: beteiligung.eigentuemerGesamt,
@@ -350,7 +566,8 @@ export function stelleBeschlussfaehigkeitFest(
 	if (angewandt.quoten) {
 		const noetigeQuoten = schwelle(beteiligung.gesamtquote, angewandt.quoten);
 		bedingungen.push({
-			bezeichnung: 'Wertquoten anwesend oder vertreten',
+			// «Anteile» im Miteigentum (Fachprüfung 19.11.2026, MF-10).
+			bezeichnung: regel?.miteigentum ? 'Anteile anwesend oder vertreten' : 'Wertquoten anwesend oder vertreten',
 			noetig: noetigeQuoten,
 			vorhanden: beteiligung.quotenAnwesend,
 			gesamt: beteiligung.gesamtquote,
@@ -367,8 +584,8 @@ export function stelleBeschlussfaehigkeitFest(
 		einzigerGemeinsam: beteiligung.eigentuemerGesamt === 1 && beteiligung.einzigeParteiGemeinsam === true,
 		bedingungen,
 		fehlt: offen.map(bedingungInWorten).join('; '),
-		grundlage: regel ? 'reglement' : 'gesetz',
-		fundstelle: regel?.fundstelle
+		grundlage,
+		fundstelle: regel?.fundstelle || undefined
 	};
 }
 
@@ -383,7 +600,14 @@ export function stelleBeschlussfaehigkeitFest(
  */
 export function pruefeErschwerung(
 	art: Versammlungsstufe,
-	regel: Beschlussfaehigkeitsregel
+	regel: Beschlussfaehigkeitsregel,
+	/**
+	 * Bei Miteigentum (Entscheid 0066) entfällt der Vergleich mit Art. 712p:
+	 * Die Regel stammt aus der Nutzungs- und Verwaltungsordnung und darf
+	 * milder sein. Speicherbar und plausibel muss sie trotzdem sein, und
+	 * mindestens eine Person muss da sein.
+	 */
+	miteigentum = false
 ): Beschlussfaehigkeitsregel {
 	/*
 	 * **Die Stufe ist bis hierher eine Behauptung** (Sicherheitsdurchgang
@@ -402,12 +626,44 @@ export function pruefeErschwerung(
 		);
 	}
 
+	// Im Miteigentum heisst das Papier Ordnung (Codeprüfung zu N6, C-15).
+	const werk = miteigentum ? 'in der Ordnung' : 'im Reglement';
+	const beispiel = miteigentum ? 'Art. 18 lit. d' : 'Reglement Ziff. 8.1';
 	if (!regel.fundstelle?.trim()) {
-		throw new FachlicherFehler(
-			'fundstelle_fehlt',
-			'Die Fundstelle im Reglement ist anzugeben.',
-			'fundstelle'
-		);
+		throw new FachlicherFehler('fundstelle_fehlt', `Die Fundstelle ${werk} ist anzugeben.`, 'fundstelle');
+	}
+
+	/*
+	 * **«In jedem Fall beschlussfähig» nur im Miteigentum** (MF-6). Im
+	 * Stockwerkeigentum wäre es eine Erleichterung von Art. 712p, die das
+	 * Reglement nicht darf. Die Zahlen setzt die Prüfung selbst auf die
+	 * kleinsten Werte, die die Datenbank verlangt
+	 * (`bylaw_attendance_in_jedem_fall`): Was das Formular in den Feldern
+	 * stehen liess, gilt nicht.
+	 */
+	if (regel.inJedemFall) {
+		if (!miteigentum) {
+			throw new FachlicherFehler(
+				'erleichterung_unzulaessig',
+				'Das Reglement darf die Beschlussfähigkeit erschweren, nicht erleichtern (ZGB Art. 712p). ' +
+					'«In jedem Fall beschlussfähig» gibt es nur im Miteigentum.',
+				'inJedemFall'
+			);
+		}
+		if (zeichenzahl(regel.fundstelle.trim()) < 3) {
+			throw new FachlicherFehler(
+				'fundstelle_zu_kurz',
+				`Die Fundstelle braucht mindestens drei Zeichen, etwa «${beispiel}».`,
+				'fundstelle'
+			);
+		}
+		return {
+			kopf: { zaehler: 1, nenner: 100, art: 'mindestens' },
+			quoten: null,
+			mindestens: 1,
+			fundstelle: regel.fundstelle.trim(),
+			inJedemFall: true
+		};
 	}
 
 	/*
@@ -511,9 +767,22 @@ export function pruefeErschwerung(
 	if (zeichenzahl(regel.fundstelle.trim()) < 3) {
 		throw new FachlicherFehler(
 			'fundstelle_zu_kurz',
-			'Die Fundstelle braucht mindestens drei Zeichen — etwa «Reglement Ziff. 8.1».',
+			miteigentum
+				? `Die Fundstelle braucht mindestens drei Zeichen, etwa «${beispiel}».`
+				: 'Die Fundstelle braucht mindestens drei Zeichen — etwa «Reglement Ziff. 8.1».',
 			'fundstelle'
 		);
+	}
+
+	if (miteigentum) {
+		if (regel.mindestens < 1) {
+			throw new FachlicherFehler(
+				'mindestzahl_unter_eins',
+				'Ohne eine anwesende Person gibt es keine Versammlung. Tragen Sie mindestens 1 ein.',
+				'mindestens'
+			);
+		}
+		return { ...regel, fundstelle: regel.fundstelle.trim(), inJedemFall: false };
 	}
 
 	if (bruch(regel.kopf) < bruch(gesetz.kopf)) {
@@ -683,10 +952,12 @@ export interface Feststellung {
 	quotenAnwesend: number;
 	gesamtquote: number;
 	beschlussfaehig: boolean;
-	grundlage: 'gesetz' | 'reglement';
+	grundlage: Feststellungsgrundlage;
 	fundstelle: string | null;
 	/** Woran es fehlte. Null, wenn die Versammlung beschlussfähig war. */
 	fehlt: string | null;
+	/** Nach der Ordnung in jedem Fall beschlussfähig (Migration 200, `always_quorate`). */
+	inJedemFall?: boolean;
 }
 
 /**
@@ -710,6 +981,13 @@ export interface Hausbefund {
 	kopfstimmen: string;
 	wertquoten: string;
 	fehlt: string | null;
+	/**
+	 * Miteigentum ohne erfasste Regel der Ordnung (Grundlage `miteigentum`):
+	 * Votum stellt dann keine Beschlussfähigkeit fest, und der Satz sagt nicht
+	 * «beschlussfähig» (Codeprüfung zu N6, C-11; Fachprüfung MF-8; Laien
+	 * L-10). Dazu die Miteigentümer, «4 von 6».
+	 */
+	ohneSchwelle?: { eigentuemer: string } | null;
 }
 
 /**
@@ -730,7 +1008,29 @@ export function abendfeststellungssatz(befunde: Hausbefund[]): string {
 	if (befunde.length === 0) return 'Nichts festgestellt.';
 
 	const nicht = befunde.filter((b) => !b.beschlussfaehig);
-	const ja = befunde.filter((b) => b.beschlussfaehig);
+	const ohne = befunde.filter((b) => b.beschlussfaehig && b.ohneSchwelle);
+	const ja = befunde.filter((b) => b.beschlussfaehig && !b.ohneSchwelle);
+	const ohneSatz =
+		ohne.length > 0
+			? `Keine Mindestzahl erfasst: ${ohne
+					.map((b) => `${b.gemeinschaft} (${b.ohneSchwelle!.eigentuemer} Miteigentümern anwesend oder vertreten)`)
+					.join(', ')}.`
+			: null;
+
+	if (ohneSatz) {
+		const teile = [
+			...(nicht.length > 0
+				? [
+						`Nicht beschlussfähig: ${nicht
+							.map((b) => `${b.gemeinschaft} (${b.fehlt ?? 'Grund nicht vermerkt'})`)
+							.join(', ')}.`
+					]
+				: []),
+			...(ja.length > 0 ? [`Beschlussfähig: ${ja.map((b) => b.gemeinschaft).join(', ')}.`] : []),
+			ohneSatz
+		];
+		return teile.join(' ');
+	}
 
 	if (nicht.length === 0) {
 		return befunde.length === 1
@@ -810,6 +1110,14 @@ export function feststellungssatz(
 	f: Feststellung,
 	gemeinsam = f.einzigeParteiGemeinsam ?? false
 ): string {
+	/*
+	 * **Miteigentum** (Entscheid 0066; Fach- und Laienprüfung 19.11.2026): Die
+	 * nicht erfüllte Regel nennt ihre Fundstelle (L-11), die erfüllte den Satz
+	 * zur Mehrheit aller (MF-5), «in jedem Fall» steht in der Klammer (MF-6),
+	 * und statt des Satzes zum einzigen Eigentümer steht der zur
+	 * Einpersonenversammlung (MF-9).
+	 */
+	if (imMiteigentum(f.grundlage)) return miteigentumssatz(f);
 	if (!f.beschlussfaehig) {
 		return `Die Versammlung ist nicht beschlussfähig: ${f.fehlt}`;
 	}
@@ -827,6 +1135,29 @@ export function feststellungssatz(
 		f.grundlage === 'reglement' && f.fundstelle ? ` (${f.fundstelle})` : ' (ZGB 712p)';
 	const einzig = f.eigentuemerGesamt === 1 ? ` ${satzZumEinzigen(gemeinsam, true)}` : '';
 	return `Die Versammlung ist beschlussfähig${grund}.${einzig}`;
+}
+
+/**
+ * Der Feststellungssatz einer Miteigentümergemeinschaft (`feststellungssatz`).
+ * Eigens ausgewiesen, weil das Protokoll ihn auch für die laufende,
+ * nicht festgehaltene Feststellung braucht.
+ */
+export function miteigentumssatz(
+	f: Pick<Feststellung, 'beschlussfaehig' | 'grundlage' | 'fundstelle' | 'fehlt' | 'inJedemFall' | 'eigentuemerAnwesend'>
+): string {
+	const kurz = grundlageKurz(f.grundlage, f.fundstelle);
+	if (!f.beschlussfaehig) {
+		return f.grundlage === 'ordnung' && kurz
+			? `Die Versammlung ist nach ${kurz} nicht beschlussfähig: ${f.fehlt}`
+			: `Die Versammlung ist nicht beschlussfähig: ${f.fehlt}`;
+	}
+	const einzig = f.eigentuemerAnwesend === 1 ? ` ${EINZIGER_MITEIGENTUEMER_PROTOKOLL}` : '';
+	if (f.grundlage === 'miteigentum') return `${MITEIGENTUM_OHNE_ORDNUNG_SATZ}${einzig}`;
+	const klammer = kurz ? ` (${kurz}${f.inJedemFall ? ': in jedem Fall' : ''})` : '';
+	return (
+		`Die Versammlung ist beschlussfähig${klammer}. Das senkt die nötige Mehrheit nicht. ` +
+		`${MEHRHEIT_ALLER_SATZ}${einzig}`
+	);
 }
 
 /** Was an einem Abend festgehalten und abgestimmt wurde, für `warZeitweiseBeschlussfaehig`. */
@@ -863,6 +1194,22 @@ export function warZeitweiseBeschlussfaehig(spur: Beschlussfaehigkeitsspur): boo
 		spur.feststellungen.some((f) => f.beschlussfaehig) ||
 		spur.durchgaenge.some((d) => !d.konsultativ && !d.vonHandOhneQuorum)
 	);
+}
+
+/**
+ * Ob die vertagte erste an diesem Abend beschlussfähig war, für die Folgestufe:
+ * belegt (`warZeitweiseBeschlussfaehig`) **oder beim Vertagen selbst** nach der
+ * Anwesenheit gerechnet.
+ *
+ * **Der Anlass** (Fachprüfung zu L16, Runde 2, R2-F-1; Entscheid 0072): Hielt die
+ * Leitung weder die Beschlussfähigkeit fest noch stimmte sie verbindlich ab,
+ * legte Votum immer eine zweite an, auch bei voller Beteiligung. Art. 712p
+ * Abs. 2 knüpft die zweite an die ungenügende Beteiligung; die fehlt, wenn beim
+ * Vertagen genug da sind. Ohne Angabe gilt `jetzt` als beschlussfähig, die
+ * vorsichtige Seite: Eine neue erste verlangt das volle Quorum.
+ */
+export function warBeschlussfaehigBeimVertagen(zeitweise: boolean, jetzt: boolean): boolean {
+	return zeitweise || jetzt;
 }
 
 /**

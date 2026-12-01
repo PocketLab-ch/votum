@@ -545,7 +545,7 @@ describe('Der Stimmnachweis nennt die Lesart und das Ergebnis nach der anderen',
 		);
 		const flach = text.replace(/\s+/g, ' ');
 		expect(flach).toContain('Gezählt nach dem Gesetz: eine Stimme je Eigentümer');
-		expect(flach).toContain('Nach der anderen Lesart («Eine Stimme je Einheit»: die Zählung je Einheit), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen');
+		expect(flach).toContain('Nach der anderen Auslegung («Eine Stimme je Einheit»: die Zählung je Einheit), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen');
 		// Die Zählweise der Gemeinschaft steht hier nicht daneben (Codeprüfung der Korrektur, M1).
 		expect(flach).not.toContain('Eine Kopfstimme je Einheit.');
 	});

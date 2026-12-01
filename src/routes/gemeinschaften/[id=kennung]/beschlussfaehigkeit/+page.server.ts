@@ -12,7 +12,7 @@ import { holeGemeinschaft } from '$lib/server/gemeinschaften';
 import { stimmkraftAnsicht } from '$lib/server/eigentuemer';
 import {
 	erstelleAnwesenheitsregel,
-	holeAnwesenheitsregeln,
+	holeErfassteAnwesenheitsregeln,
 	loescheAnwesenheitsregel
 } from '$lib/server/reglement';
 import type { Actions, PageServerLoad } from './$types';
@@ -36,7 +36,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 
 	const [stimmkraft, regeln] = await Promise.all([
 		stimmkraftAnsicht(locals.benutzer.operatorId, params.id, heute()),
-		holeAnwesenheitsregeln(locals.benutzer.operatorId, params.id)
+		holeErfassteAnwesenheitsregeln(locals.benutzer.operatorId, params.id)
 	]);
 
 	const art = (url.searchParams.get('art') as Versammlungsstufe) === 'zweite' ? 'zweite' : 'erste';
@@ -136,7 +136,10 @@ export const actions: Actions = {
 						}
 					: null,
 				mindestens: ganzzahl(daten.get('mindestens')),
-				fundstelle: text(daten.get('fundstelle'))
+				fundstelle: text(daten.get('fundstelle')),
+				// «In jedem Fall beschlussfähig» (MF-6): Ob die Gemeinschaft
+				// Miteigentum ist, prüft der Kern, nicht das Formular.
+				inJedemFall: jaNein(daten.get('inJedemFall'))
 			});
 			return { gespeichert: true };
 		} catch (fehler) {

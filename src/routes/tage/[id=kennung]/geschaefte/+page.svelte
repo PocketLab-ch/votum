@@ -345,6 +345,10 @@
 								z.erfordernis}
 						</span>
 					{/if}
+					<!-- Was das Reglement je Haus bewirkt (Erhebung N12): Die Ergebniskarte steht nur auf der Seite «Erfordernis». -->
+					{#each z.regelhinweise as h (h.href)}
+						<span class="hilfe regel"><a href={h.href}>{h.satz}</a></span>
+					{/each}
 				</span>
 
 				<!--
@@ -783,6 +787,11 @@
 
 	.wonach {
 		font-style: italic;
+	}
+
+	/* Eine Zeile je Haus, in dem das Reglement am Erfordernis etwas bewirkt (Erhebung N12). */
+	.regel {
+		display: block;
 	}
 
 	.meldung {

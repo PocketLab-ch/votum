@@ -17,6 +17,7 @@ import { holeGemeinschaft } from '$lib/server/gemeinschaften';
 import { holeLesarten } from '$lib/server/lesarten';
 import { holeVersammlung } from '$lib/server/versammlungen';
 import { bestaetigeAnwesenheit, holeAnwesenheitsereignisse } from '$lib/server/anwesenheit';
+import { mitberechtigtenSaetze } from '$lib/server/einlassaktionen';
 import { verkuendeStand } from '$lib/server/versammlungsstand';
 import {
 	bestaetigeVollmacht,
@@ -279,6 +280,10 @@ export const actions: Actions = {
 			 * Anwesenheit entsteht.
 			 */
 			let nachgezogen: string[] = [];
+			// K5 G5, Nr 126: auch hier der Hinweis zu mehreren Mitberechtigten,
+			// wenn die bevollmächtigte Person erst jetzt eintrifft (Codeprüfung
+			// K5 G5, Runde 2).
+			let mitberechtigte = '';
 			if (v.bevollmaechtigtId) {
 				try {
 					const e = await bestaetigeAnwesenheit(
@@ -288,6 +293,7 @@ export const actions: Actions = {
 						'von_hand'
 					);
 					nachgezogen = e.mitgebracht ?? [];
+					mitberechtigte = mitberechtigtenSaetze(e);
 					if (nachgezogen.length > 0) await verkuendeStand(locals.benutzer.operatorId, params.id);
 				} catch {
 					// Die Versammlung läuft noch nicht — dann gibt es nichts nachzuziehen,
@@ -300,7 +306,8 @@ export const actions: Actions = {
 					`${v.bevollmaechtigtName} vertritt ${v.vertreteneName}.` +
 					(nachgezogen.length > 0
 						? ` ${nachgezogen.join(', ')} gilt damit als anwesend — die bevollmächtigte Person ist im Saal.`
-						: ' Trifft die bevollmächtigte Person ein, wird die Partei als anwesend geführt.')
+						: ' Trifft die bevollmächtigte Person ein, wird die Partei als anwesend geführt.') +
+					mitberechtigte
 			};
 		} catch (fehler) {
 			return fachlich(fehler);

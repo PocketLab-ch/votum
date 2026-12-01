@@ -35,11 +35,27 @@
 		name: string;
 		bedingungen: Bedingung[];
 		beschlussfaehig: boolean;
+		/**
+		 * **Miteigentum ohne erfasste Regel der Ordnung** (Entscheid 0066;
+		 * Codeprüfung zu N6). Votum rechnet dann keine Schwelle, und
+		 * `beschlussfaehig` heisst nur «jemand ist da». Die Anzeige sagt dann
+		 * nicht «Beschlussfähig» und färbt nicht grün. Pflicht und nicht
+		 * wahlfrei: Eine Seite, die das Merkmal vergässe, zeigte die Halle
+		 * wieder als beschlussfähig, und der Übersetzer soll das melden.
+		 */
+		ohneSchwelle: boolean;
 		/** `saal` macht die Kachel gross genug für die Leinwand. */
 		groesse?: 'normal' | 'saal';
 	}
 
-	let { name, bedingungen, beschlussfaehig, groesse = 'normal' }: Eigenschaften = $props();
+	let { name, bedingungen, beschlussfaehig, ohneSchwelle, groesse = 'normal' }: Eigenschaften = $props();
+	const urteil = $derived(
+		ohneSchwelle && beschlussfaehig
+			? 'Keine Mindestzahl erfasst'
+			: beschlussfaehig
+				? 'Beschlussfähig'
+				: 'Nicht beschlussfähig'
+	);
 
 	/** Wie weit eine Bedingung erfüllt ist — 1 heisst «genau die Schwelle». */
 	function grad(b: Bedingung): number {
@@ -83,18 +99,25 @@
 	 */
 	function kurz(bezeichnung: string): string {
 		const wort = bezeichnung.split(' ')[0];
-		return wort === 'Stockwerkeigentümer' ? 'Eigentümer' : wort;
+		return wort === 'Stockwerkeigentümer' || wort === 'Miteigentümer' ? 'Eigentümer' : wort;
 	}
 </script>
 
-<article class="kachel" class:saal={groesse === 'saal'} class:erfuellt={beschlussfaehig}>
+<article
+	class="kachel"
+	class:saal={groesse === 'saal'}
+	class:erfuellt={beschlussfaehig && !ohneSchwelle}
+	class:neutral={beschlussfaehig && ohneSchwelle}
+>
 	<h4>{name}</h4>
+	<!-- Ohne erfasste Regel weder Grün noch Rot, und das Urteil sichtbar (Codeprüfung zu N6, Durchgang 2). -->
+	{#if beschlussfaehig && ohneSchwelle}<p class="ohne">{urteil}</p>{/if}
 
 	{#if knappste}
 		<span
 			class="balken"
 			role="img"
-			aria-label="{beschlussfaehig ? 'Beschlussfähig' : 'Nicht beschlussfähig'} — {kurz(
+			aria-label="{urteil} — {kurz(
 				knappste.bezeichnung
 			)}: {knappste.gesamt > 0 && knappste.vorhanden <= knappste.gesamt
 				? `${knappste.vorhanden} von ${knappste.gesamt}`
@@ -155,6 +178,16 @@
 		border-left-color: var(--akzent);
 	}
 
+	.kachel.neutral {
+		border-left-color: var(--linie);
+	}
+
+	.ohne {
+		margin: 0;
+		font-size: 0.8rem;
+		color: var(--text-leise);
+	}
+
 	h4 {
 		margin: 0;
 		font-size: 0.95rem;
@@ -182,6 +215,10 @@
 
 	.kachel.erfuellt .fuellung {
 		background: var(--akzent);
+	}
+
+	.kachel.neutral .fuellung {
+		background: var(--text-leise);
 	}
 
 	.marke {
@@ -236,6 +273,10 @@
 	.kachel.saal {
 		padding: 0.8rem 1rem;
 		gap: 0.5rem;
+	}
+
+	.kachel.saal .ohne {
+		font-size: clamp(0.8rem, 1.2vw, 1.2rem);
 	}
 
 	.kachel.saal h4 {

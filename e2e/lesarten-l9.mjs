@@ -391,7 +391,7 @@ try {
 		const entwurf = (await seite.locator('textarea[name="body"]').first().inputValue()).replace(/\s+/g, ' ');
 		behaupte(
 			entwurf.includes(
-				'Gezählt nach der Mehrheit der Anwesenden und Vertretenen ohne den Beklagten. Ob die Ermächtigung zur Ausschlussklage die Mehrheit aller Eigentümer ohne den Beklagten braucht oder die Mehrheit der Anwesenden und Vertretenen genügt, ist umstritten. So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet.'
+				'Gezählt nach der Mehrheit der Anwesenden und Vertretenen ohne den Beklagten. Ob die Ermächtigung zur Ausschlussklage die Mehrheit aller Eigentümer ohne den Beklagten braucht oder die Mehrheit der Anwesenden und Vertretenen genügt, ist umstritten.'
 			),
 			`Die Lesart fehlt im Protokoll: ${entwurf.slice(0, 1500)}`
 		);

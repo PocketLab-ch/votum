@@ -21,6 +21,8 @@ import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
 import { Schreibkonflikt, veralteteFelder } from '$lib/domain/schreibstand';
 import {
 	feststellungssatz,
+	imMiteigentum,
+	miteigentumssatz,
 	satzZumEinzigen,
 	stelleBeschlussfaehigkeitFest,
 	type Beschlussfaehigkeitsregel,
@@ -58,6 +60,7 @@ import {
 	type Stimmenspiegel
 } from '$lib/domain/auszaehlung';
 import { holeAuswertung, holeBeschlussvermerke } from './auswertung';
+import type { Auswertungszeile } from './pdf/auswertung';
 import { holeSiegel } from './siegel';
 import { holeTeilentschieden, holeDurchgaenge, holeErgebnis, holeStellvertretendeStimmen, type Durchgangsstand } from './abstimmung';
 import { holeMomentaufnahme } from './freigabe';
@@ -1126,6 +1129,7 @@ export async function stelleEntwurfZusammen(
 			 */
 			quotenErhoben: z.auszaehlung?.quotenErhoben !== false,
 			ausstandswirkung: z.auszaehlung?.ausstandswirkung ?? null,
+			ausstandsquoten: z.auszaehlung?.ausstandsquoten ?? null,
 			/*
 			 * Die Vermerke fürs Protokoll, aus der Auszählung. Alte festgeschriebene
 			 * Ergebnisse tragen das Feld nicht; dann bleibt die Liste leer, und das
@@ -1257,16 +1261,7 @@ export async function stelleEntwurfZusammen(
 			frueherenDurchgaenge: z.frueherenDurchgaenge,
 			nachQuorum: t ? (nachQuorumJeTraktandum.get(t.knoten.id) ?? null) : null,
 			nachWeggang: z.nachWeggang ?? [],
-			konsultativFrueher: (z.konsultativFrueher ?? []).map((k) => ({
-				nummer: k.nummer,
-				neuAnZweiter: k.neuAnZweiter === true,
-				zahlen: k.zahlen
-					? {
-							koepfe: protokollspiegel(k.zahlen.koepfe),
-							quoten: k.zahlen.quoten ? protokollspiegel(k.zahlen.quoten) : null
-						}
-					: null
-			})),
+			konsultativFrueher: konsultativFrueherFuersProtokoll(z.konsultativFrueher),
 			neuabstimmungOffen: z.neuabstimmungOffen ?? null,
 			neuabstimmungen: z.neuabstimmungen ?? [],
 			neuabstimmungNachRueckkommen: z.neuabstimmungNachRueckkommen ?? null,
@@ -1281,8 +1276,13 @@ export async function stelleEntwurfZusammen(
 						wer: z.stichentscheid.wer,
 						wahl: z.stichentscheid.wahl,
 						begruendung: z.stichentscheid.begruendung ?? null,
-						...(z.stichentscheid.eigentuemer ? { eigentuemer: true } : {})
+						...(z.stichentscheid.eigentuemer ? { eigentuemer: true } : {}),
+						// Für den Vermerk «umstritten» an einer Annahme (Erhebung N8).
+						art: personDesStichentscheids(z.auszaehlung?.stichentscheidArt)
 					}
+				: null,
+			keinStichentscheid: z.keinStichentscheid
+				? { wer: z.keinStichentscheid.wer, begruendung: z.keinStichentscheid.begruendung ?? null }
 				: null,
 			stellvertretend: z.durchgangId ? (stellvertretend.get(z.durchgangId) ?? []) : [],
 			spontan: z.spontan,
@@ -1302,12 +1302,15 @@ export async function stelleEntwurfZusammen(
 
 	const eingabe: Protokolleingabe = {
 		gemeinschaft: gemeinschaft?.name ?? '',
+		...(gemeinschaft?.gemeinschaftsart === 'miteigentum' ? { miteigentum: true } : {}),
 		datum: versammlung.datum,
 		uhrzeit: versammlung.uhrzeit,
 		ort: versammlung.ort,
 		art: versammlung.art,
 		stufe: versammlung.stufe,
 		...(versammlung.stufeNachLesart ? { stufeNachLesart: true } : {}),
+		// K5 G1 N4: die Regel des Reglements für die zweite, für die L16-Sätze.
+		regelZweite: regeln.zweite ?? null,
 		fristvermerk: versammlung.fristvermerk ?? null,
 		universaleinstellung,
 		schlusszeit,
@@ -1326,6 +1329,7 @@ export async function stelleEntwurfZusammen(
 			? {
 					beschlussfaehig: erste.beschlussfaehig,
 					satz: feststellungssatz(erste, uebersicht?.einzigeParteiGemeinsam),
+					miteigentum: imMiteigentum(erste.grundlage),
 					kopfstimmenAnwesend: erste.kopfstimmenAnwesend,
 					kopfstimmenGesamt: erste.kopfstimmenGesamt,
 					// Null bei Feststellungen von vor dem 26.08.2026 — der Satz lässt sie
@@ -1340,9 +1344,22 @@ export async function stelleEntwurfZusammen(
 			? {
 					festgehalten: null,
 					beschlussfaehig: beschlussfaehigkeit.beschlussfaehig,
+					miteigentum: imMiteigentum(beschlussfaehigkeit.grundlage),
 					// Der Satz wird hier gebildet und nicht im Kern: Die Feststellung
 					// kennt ihre Bedingungen, aber nicht die Sprache des Protokolls.
-					satz: beschlussfaehigkeit.beschlussfaehig
+					satz: imMiteigentum(beschlussfaehigkeit.grundlage)
+						? // Im Miteigentum derselbe Satz wie für eine festgehaltene
+							// Feststellung (Entscheid 0066): Fundstelle, «in jedem Fall»,
+							// Mehrheit aller und Einpersonenversammlung an einer Stelle.
+							miteigentumssatz({
+								beschlussfaehig: beschlussfaehigkeit.beschlussfaehig,
+								grundlage: beschlussfaehigkeit.grundlage,
+								fundstelle: beschlussfaehigkeit.fundstelle ?? null,
+								fehlt: beschlussfaehigkeit.fehlt || null,
+								inJedemFall: beschlussfaehigkeit.inJedemFall === true,
+								eigentuemerAnwesend: uebersicht!.eigentuemerAnwesend
+							})
+						: beschlussfaehigkeit.beschlussfaehig
 						? `Die Versammlung ist beschlussfähig${
 								beschlussfaehigkeit.grundlage === 'reglement' && beschlussfaehigkeit.fundstelle
 									? // `mitQuelle`: «(Art. 18)» allein liesse den Leser im ZGB
@@ -1823,6 +1840,33 @@ export async function vermerkeAusgabe(
 	});
 }
 
+/** Wer nach dem Reglement bei Stimmengleichheit entscheidet, soweit eine Person (Erhebung N8). */
+export function personDesStichentscheids(
+	art: 'wertquote' | 'verwalter' | 'vorsitz' | null | undefined
+): 'verwalter' | 'vorsitz' | null {
+	return art === 'verwalter' || art === 'vorsitz' ? art : null;
+}
+
+/**
+ * Die früheren konsultativen Durchgänge einer Auswertungszeile für das
+ * Protokoll, mit dem Spiegel ohne Wertung. Eine Stelle für Haus und Abend
+ * (Erhebung N2, 19.11.2026).
+ */
+export function konsultativFrueherFuersProtokoll(
+	liste: Auswertungszeile['konsultativFrueher']
+): NonNullable<Protokollzeile['konsultativFrueher']> {
+	return (liste ?? []).map((k) => ({
+		nummer: k.nummer,
+		neuAnZweiter: k.neuAnZweiter === true,
+		zahlen: k.zahlen
+			? {
+					koepfe: protokollspiegel(k.zahlen.koepfe),
+					quoten: k.zahlen.quoten ? protokollspiegel(k.zahlen.quoten) : null
+				}
+			: null
+	}));
+}
+
 /**
  * Der Stimmenspiegel der Auszählung auf das, was ins Protokoll gehört.
  *
@@ -1838,6 +1882,9 @@ function protokollspiegel(sp: Stimmenspiegel): Protokollspiegel {
 		ohneAbgabe: sp.ohneAbgabe,
 		nichtAnwesend: sp.nichtAnwesend,
 		...(sp.stimmtNicht ? { stimmtNicht: sp.stimmtNicht } : {}),
+		// K5 G5, Nr 153: der Grund wandert mit, damit das Protokoll an der
+		// Einsprache keinen «Beklagten» nennt.
+		...(sp.stimmtNichtGrund ? { stimmtNichtGrund: sp.stimmtNichtGrund } : {}),
 		...(sp.imAusstand ? { imAusstand: sp.imAusstand } : {}),
 		basis: sp.basis,
 		schwelle: sp.schwelle

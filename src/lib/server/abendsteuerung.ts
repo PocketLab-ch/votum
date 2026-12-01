@@ -101,6 +101,8 @@ export interface Hausvertagung {
 	folgestufe: Versammlungsstufe;
 	/** Die zweite nur nach L16: Das Haus war schon beschlussfähig (Migration 194). */
 	nachLesart?: boolean;
+	/** Eine Miteigentümergemeinschaft (MF-2): `folgestufenSatz` nennt sie nach ihrer Ordnung. */
+	miteigentum?: boolean;
 }
 
 /** Ein Sammelergebnis fürs Vertagen — mit dem gemeinsamen Folgetermin. */
@@ -581,7 +583,11 @@ export async function halteAmAbendFest(
 				beschlussfaehig: f.beschlussfaehig,
 				kopfstimmen: `${f.kopfstimmenAnwesend} von ${f.kopfstimmenGesamt}`,
 				wertquoten: `${f.quotenAnwesend} von ${f.gesamtquote}`,
-				fehlt: f.fehlt
+				fehlt: f.fehlt,
+				ohneSchwelle:
+					f.grundlage === 'miteigentum'
+						? { eigentuemer: `${f.eigentuemerAnwesend ?? 0} von ${f.eigentuemerGesamt ?? 0}` }
+						: null
 			});
 			/*
 			 * **Verkünden, sonst erfährt es niemand** (Auftraggeber, 25.08.2026: «Wenn
@@ -792,7 +798,8 @@ export async function vertageAmAbend(
 				versammlungId: h.versammlungId,
 				folgeId: e.folge.id,
 				folgestufe: e.folgestufe,
-				...(e.nachLesart ? { nachLesart: true } : {})
+				...(e.nachLesart ? { nachLesart: true } : {}),
+				...(e.miteigentum ? { miteigentum: true } : {})
 			});
 		} catch (fehler) {
 			if (fehler instanceof FachlicherFehler) {

@@ -96,6 +96,7 @@ interface Rohzeile {
 	bylaw_reviewed_on: Date | null;
 	reglementsregeln: number;
 	anwesenheitsregeln: number;
+	gemeinschaftsart: string;
 	traktanden: number;
 	traktanden_aus_vorlage: number;
 	agenda_confirmed_at: Date | null;
@@ -224,6 +225,7 @@ async function holeRohzeilen(
 
 				s.bylaw_reviewed_on,
 				s.invitation_lead_days,
+				s.gemeinschaftsart,
 				(SELECT count(*)::int FROM bylaw_quorum_rule b WHERE b.stweg_id = s.id)
 					AS reglementsregeln,
 				(SELECT count(*)::int FROM bylaw_attendance_rule b WHERE b.stweg_id = s.id)
@@ -331,6 +333,7 @@ function lage(
 		reglementGeprueftAm: z.bylaw_reviewed_on ? kalendertag(z.bylaw_reviewed_on) : null,
 		anzahlReglementsregeln: z.reglementsregeln,
 		anzahlAnwesenheitsregeln: z.anwesenheitsregeln,
+		miteigentum: z.gemeinschaftsart === 'miteigentum',
 		anzahlTraktanden: z.traktanden,
 		traktandenAusVorlage: z.traktanden_aus_vorlage,
 		traktandenlisteBestaetigt: z.agenda_confirmed_at !== null,

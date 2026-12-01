@@ -20,6 +20,7 @@ import {
 import { gesetzesmassVon, uebersteuere, waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
 import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
 import { holeRegelwerk } from '$lib/rules';
+import { nachAblaufFuerAlle, WARTEZEIT_KURZ, WARTEZEIT_KURZ_WAHL } from '$lib/domain/wartezeit';
 
 const RW = holeRegelwerk('2026-10-28');
 
@@ -113,7 +114,7 @@ describe('Milder gewählt: die Annahme, die nach Gesetz eine Ablehnung wäre', (
 		expect(w.leitung).toContain('ist der Antrag angenommen. Nach dem Mehr aus Gesetz und Reglement');
 		expect(w.leitung).toContain('wäre er abgelehnt. Verkündet bleibt das Ergebnis nach dem hier gewählten Mehr');
 		expect(w.leitung).not.toContain('Wertquoten, nötig');
-		expect(w.leitung).toContain('Führen Sie ihn deshalb erst aus, wenn diese Fristen ohne Anfechtung abgelaufen sind');
+		expect(w.leitung).toContain('Führen Sie ihn deshalb erst aus, wenn diese Fristen abgelaufen sind. Warten Sie danach noch einige Wochen. Fragen Sie dann die Bewirtschaftung');
 	});
 
 	it('aus Summen von Hand nicht bestimmbar, weil die Wertquoten fehlen', () => {
@@ -236,5 +237,37 @@ describe('Codeprüfung der Review-Behebungen zu Block 6', () => {
 		const satz = lesartKartensatz(e) ?? '';
 		expect(satz).toContain('Nach Gesetz und Reglement gälte');
 		expect(satz).not.toContain('milder');
+	});
+});
+
+/**
+ * **K5 Gruppe 6, K4 Wahl** (Fachprüfung K4, K4-F-8): An einer Wahl der Bewirtschaftung sagt die Kurzform der
+ * Wartezeit, dass der bisherigen zugestellt wird; vorher stand dort «bei der Bewirtschaftung», als wäre klar,
+ * welche gemeint ist.
+ */
+describe('Milder gewählt an einer Wahl der Bewirtschaftung', () => {
+	const AKTUELL = holeRegelwerk();
+	const wahl = (id: string) => {
+		const e = waehleErfordernis(AKTUELL, id).ergebnis!;
+		const milder = uebersteuere(AKTUELL, e, 'einfaches_mehr', 'Entscheid der Leitung').ergebnis;
+		return zaehleAus(saal(milder)).nachGesetzUndReglement!;
+	};
+
+	it('nennt die bisherige Bewirtschaftung, an der Wahl und nur dort', () => {
+		const r = wahl('k-bewirtschaftung-waehlen-erweitert');
+		expect(r).toMatchObject({ kennung: 'A', abweichend: true, angenommen: false, wahlDerBewirtschaftung: true });
+		const w = andereLesartInWorten(r, false).leitung;
+		// Ab der Fassung 2026-12-08 hinter dem Eiligen mit «nach Ablauf der Frist» (Block c3a, Runde 1).
+		expect(w).toContain(nachAblaufFuerAlle(WARTEZEIT_KURZ_WAHL, 'der Fristen'));
+		expect(w).not.toContain(nachAblaufFuerAlle(WARTEZEIT_KURZ, 'der Fristen'));
+		const v = wahl('k-verwaltung-wichtig');
+		expect(v.wahlDerBewirtschaftung).toBeUndefined();
+		expect(andereLesartInWorten(v, false).leitung).toContain(nachAblaufFuerAlle(WARTEZEIT_KURZ, 'der Fristen'));
+	});
+
+	it('nimmt ein Ergebnis von vorher ohne die Kennung wie bisher', () => {
+		const { wahlDerBewirtschaftung: _w, ...alt } = wahl('k-bewirtschaftung-waehlen-erweitert');
+		void _w;
+		expect(andereLesartInWorten(alt, false).leitung).toContain(nachAblaufFuerAlle(WARTEZEIT_KURZ, 'der Fristen'));
 	});
 });

@@ -171,7 +171,8 @@ describe('1a umgekehrt: unter einer Regel der Anwesenden nennt Votum die Zahl al
 		const h = angehoerigenhinweis(ANWESENDE_REGEL)!;
 		expect(h).toContain('Nach der Auszählung nennt Ihnen die Anwendung auch das Ergebnis an dieser Zahl');
 		expect(h).not.toContain('Zählen Sie nach der Abstimmung alle');
-		expect(h).toContain('Ein Schlichtungsgesuch am letzten Tag genügt');
+		// Seit Block c3a im Rest zur Klage (C3A-F-4-2).
+		expect(h).toContain('Ein Gesuch vom letzten Tag der Frist kommt erst Wochen später.');
 	});
 });
 

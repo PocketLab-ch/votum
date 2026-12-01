@@ -187,7 +187,7 @@
 				`${data.wandbild?.art ?? 'traktanden'}@${data.wandbild?.geaendertAm ?? ''}`,
 				data.feststellung?.wann ?? '-',
 				data.laufendesTraktandum ?? '-',
-				// Der Rückzug am aufgerufenen Traktandum je Haus (Probe Wertquotenmehr, B4).
+				// Der jüngste Rückzug je Haus (Probe Wertquotenmehr, B4; Erhebung N10).
 				data.rueckzugsmarke
 			].join('|')
 		),
@@ -245,7 +245,8 @@
 				stromMarke ?? '-',
 				stromFest ?? '-',
 				juengsterPunkt ?? '-',
-				haeuser.map((h) => h.stand?.zurueckgezogenAm ?? '-').join(',')
+				// Der jüngste Rückzug je Haus, wie `rueckzugsmarke` (Erhebung N10).
+				haeuser.map((h) => h.stand?.letzterRueckzugAm ?? '-').join(',')
 			].join('|')
 		);
 	});
@@ -483,6 +484,7 @@
 					name={h.kurz}
 					bedingungen={h.stand?.bedingungen ?? []}
 					beschlussfaehig={Boolean(h.stand?.beschlussfaehig)}
+					ohneSchwelle={h.stand?.ohneRegel === true}
 					groesse="saal"
 				/>
 			{/each}
@@ -541,7 +543,7 @@
 		{#if gezeigtesHaus && !data.beschlussfaehigkeitImVordergrund}
 			<p
 				class="zeile"
-				class:ja={gezeigtesHaus.stand?.beschlussfaehig}
+				class:ja={gezeigtesHaus.stand?.beschlussfaehig && !gezeigtesHaus.stand?.ohneRegel}
 				class:nein={gezeigtesHaus.stand && !gezeigtesHaus.stand.beschlussfaehig}
 			>
 				<span class="wer">{gezeigtesHaus.kurz}</span>
@@ -552,12 +554,14 @@
 					>
 					<span class="wert"
 						><strong>{gezeigtesHaus.stand.quotenAnwesend}</strong>/{gezeigtesHaus.stand
-							.gesamtquote} Wertquoten</span
+							.gesamtquote} {gezeigtesHaus.stand.miteigentum ? 'Anteile' : 'Wertquoten'}</span
 					>
 					<span class="urteil"
-						>{gezeigtesHaus.stand.beschlussfaehig
-							? 'beschlussfähig'
-							: 'nicht beschlussfähig'}</span
+						>{gezeigtesHaus.stand.ohneRegel && gezeigtesHaus.stand.beschlussfaehig
+							? 'keine Mindestzahl erfasst'
+							: gezeigtesHaus.stand.beschlussfaehig
+								? 'beschlussfähig'
+								: 'nicht beschlussfähig'}</span
 					>
 				{:else}
 					<span class="wert leise">noch keine Zahlen</span>

@@ -18,6 +18,7 @@ import {
 	ausstandssaetzeVorDemEroeffnen,
 	AUSSTAND_NICHT_BESCHLUSSFAEHIG,
 	AUSSTAND_ZAEHLT_LEITUNG,
+	AUSSTAND_BESCHLUSSFAEHIGKEIT_OFFEN,
 	AUSSTAND_ZAEHLT_PROTOKOLL
 } from '$lib/domain/mehrhinweise';
 import { ausstandFehlteAmBeschluss, ausstandFehlteSatz } from '$lib/domain/protokoll';
@@ -162,18 +163,24 @@ describe('L7, die Sätze je Wahl und Lage', () => {
 	});
 
 	it('trägt die Tatsache am Beschluss ins Protokoll', () => {
+		// Entscheid 0062: wie gezählt wurde und die offene Frage, nicht die Einstellung; der Weg ohne «angreifbar».
 		expect(AUSSTAND_ZAEHLT_PROTOKOLL).toBe(
-			'Ohne die Personen im Ausstand wäre die Versammlung bei diesem Beschluss nicht beschlussfähig gewesen; nach der Einstellung der Gemeinschaft zählten sie mit.'
+			'Die Personen im Ausstand wurden für die Beschlussfähigkeit mitgezählt; ohne sie wäre die Versammlung bei diesem ' +
+				`Beschluss nicht beschlussfähig gewesen. ${AUSSTAND_BESCHLUSSFAEHIGKEIT_OFFEN} ` +
+				'Wie und bis wann ein Beschluss angefochten werden kann, steht unter «Anfechtung».'
 		);
+		expect(AUSSTAND_ZAEHLT_PROTOKOLL).not.toMatch(/Einstellung|Votum|angreifbar/);
+		expect(AUSSTAND_BESCHLUSSFAEHIGKEIT_OFFEN).toContain('Rz. 17 ad Art. 712p');
+		expect(AUSSTAND_BESCHLUSSFAEHIGKEIT_OFFEN).toContain('Handschin/Wyttenbach, S. 63');
 		expect(ausstandFehlteSatz({ wahl: 'zaehlt', angenommen: true })).toBe(AUSSTAND_ZAEHLT_PROTOKOLL);
 		expect(ausstandFehlteSatz({ wahl: 'zaehlt', angenommen: true }, 'STWEG Beispielweg 1')).toBe(
-			'Ohne die Personen im Ausstand wäre die Versammlung von STWEG Beispielweg 1 bei diesem Beschluss nicht beschlussfähig gewesen; nach der Einstellung der Gemeinschaft zählten sie mit.'
+			AUSSTAND_ZAEHLT_PROTOKOLL.replace('wäre die Versammlung bei', 'wäre die Versammlung von STWEG Beispielweg 1 bei')
 		);
 	});
 
 	it('nennt die Absage unter «Zählt nicht mit» ohne den unverbindlichen Weg (Entscheid 0043)', () => {
 		expect(AUSSTAND_NICHT_BESCHLUSSFAEHIG).toBe(
-			'Ohne die Personen im Ausstand ist die Versammlung bei diesem Traktandum nicht beschlussfähig. Nach der Einstellung Ihrer Gemeinschaft zählen sie dafür nicht mit; verbindlich abgestimmt wird deshalb nicht. Ist jemand im Saal, der nicht als anwesend erfasst ist, oder steht jemand irrtümlich im Ausstand, berichtigen Sie das. Sonst setzen Sie das Traktandum auf die Liste einer späteren Versammlung; besprechen darf die Versammlung es trotzdem.'
+			'Ohne die Personen im Ausstand ist die Versammlung bei diesem Traktandum nicht beschlussfähig. Nach der Einstellung Ihrer Gemeinschaft zählen sie dafür nicht mit; verbindlich abgestimmt wird deshalb nicht. Ist jemand im Saal, der nicht als anwesend erfasst ist, oder steht jemand irrtümlich im Ausstand, etwa die Verwaltung bei ihrer Wahl oder Wiederwahl, berichtigen Sie das. Einen Ausstand mit Grund heben Sie nicht auf, um abstimmen zu können. Sonst setzen Sie das Traktandum auf die Liste einer späteren Versammlung; besprechen darf die Versammlung es trotzdem.'
 		);
 		expect(AUSSTAND_NICHT_BESCHLUSSFAEHIG).not.toMatch(/unverbindlich|konsultativ|verschieben/);
 	});
@@ -181,16 +188,18 @@ describe('L7, die Sätze je Wahl und Lage', () => {
 	it('nennt unter «Zählt nicht mit» am Beschluss von Hand den Mangel und die Anfechtung', () => {
 		const an = ausstandFehlteSatz({ wahl: 'zaehlt_nicht', angenommen: true });
 		expect(an).toMatch(
-			/^Ohne die Personen im Ausstand war die Versammlung bei diesem Beschluss nicht beschlussfähig; nach der Einstellung der Gemeinschaft zählten sie dafür nicht mit\. /
+			/^Die Personen im Ausstand wurden für die Beschlussfähigkeit nicht mitgezählt; ohne sie war die Versammlung bei diesem Beschluss nicht beschlussfähig\. /
 		);
-		expect(an).toMatch(/nicht mit\. Der Beschluss gilt, bis ein Gericht ihn aufhebt\. Wer ihm nicht zugestimmt/);
+		expect(an).toContain(`beschlussfähig. ${AUSSTAND_BESCHLUSSFAEHIGKEIT_OFFEN} Das Ergebnis wurde trotzdem festgehalten. Der Beschluss gilt`);
+		expect(an).not.toContain('Einstellung');
+		expect(an).toMatch(/festgehalten\. Der Beschluss gilt, bis ein Gericht ihn aufhebt\. Wer ihm nicht zugestimmt/);
 		expect(an).toMatch(/ihm nicht zugestimmt hat, auch wer nicht dabei war, kann ihn innert eines Monats/);
 		const ab = ausstandFehlteSatz({ wahl: 'zaehlt_nicht', angenommen: false });
 		expect(ab).toMatch(/Die Ablehnung gilt, bis ein Gericht sie aufhebt\./);
 		expect(ab).not.toMatch(/Der Beschluss gilt/);
 		expect(ab).toMatch(/Der Antrag kann einer beschlussfähigen Versammlung erneut vorgelegt werden\./);
 		expect(ausstandFehlteSatz({ wahl: 'zaehlt_nicht', angenommen: true }, 'STWEG Beispielweg 1')).toMatch(
-			/^Ohne die Personen im Ausstand war die Versammlung von STWEG Beispielweg 1 bei diesem Beschluss/
+			/^Die Personen im Ausstand wurden für die Beschlussfähigkeit nicht mitgezählt; ohne sie war die Versammlung von STWEG Beispielweg 1 bei diesem Beschluss/
 		);
 	});
 });

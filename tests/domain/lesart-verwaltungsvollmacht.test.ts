@@ -37,6 +37,7 @@ import {
 	VERWALTUNG_ABBERUFUNG_AUSSTAND_PROTOKOLL,
 	VERWALTUNG_ABBERUFUNG_TROTZ_HAKEN_RUHEN,
 	AUSSTAND_NICHT_GEERBT,
+	verwaltungWahlTrotzHakenLeitung,
 	verwaltungWahlTrotzHakenRuhen,
 	verwaltungssaetzeVorDemEroeffnen,
 	VERWALTUNG_WAHL_TROTZ_HAKEN_LEITUNG,
@@ -45,7 +46,7 @@ import {
 } from '$lib/domain/mehrhinweise';
 import { pruefeEingabe, vertreterkennung } from '$lib/domain/vollmacht';
 import { legeTraktandumAn, pruefeTraktandum } from '$lib/domain/traktanden';
-import { mitKeinemBeschluss } from '$lib/domain/auszaehlung';
+import { L8_OHNE_ZAHLEN, mitKeinemBeschluss, VERWALTUNG_RUHEN_OFFEN } from '$lib/domain/auszaehlung';
 import {
 	andereLesartInWorten,
 	zaehleAus,
@@ -409,8 +410,19 @@ describe('Die Sätze zu L8', () => {
 			'Eine Erneuerung des Verwaltungsvertrags mit der bisherigen Verwaltung gilt in der Regel als ' +
 			'Ankündigung der Wiederwahl. ' +
 			'Kündigt sie sie nicht an, stimmen Sie die Wahl nicht ab, sondern setzen sie auf eine spätere ' +
-			'Versammlung, und stellen das nötige Mehr wieder auf das vorherige. Lautet der Antrag nur auf die ' +
-			'Wahl, stimmen Sie hier darüber ab. Stehen darin auch Entschädigung, Entlastung oder neue ' +
+			'Versammlung, und stellen das nötige Mehr wieder auf das vorherige. ' +
+			// K5 G4, Nr 72 (Laienprüfung R5-2, Punkt 3).
+			// Fachprüfung K5 G4, F-2 und F-3; Laienprüfung L-5 und L-6.
+			'Über Entschädigung oder neue Vertragsbedingungen, die erst mit der Wahl gelten sollen, etwa für ' +
+			'eine neue Amtsdauer, stimmen Sie dann ebenfalls nicht ab. Betreffen sie den laufenden Vertrag der ' +
+			'bisherigen Verwaltung, oder enthält der Antrag die Entlastung, nehmen Sie diese Teile je mit ' +
+			// Fachprüfung K5 G4 Runde 2, F2-2; Laienprüfung L2-3.
+			'«Gegenantrag» als eigenen Folgeantrag auf. Das geht nur, wenn die Einladung sie bei diesem ' +
+			'Traktandum ankündigt; sonst kommen auch sie auf eine spätere Versammlung. Über den ursprünglichen ' +
+			'Antrag stimmen Sie nicht ab, denn er enthält die Wahl. Ziehen Sie ihn nach den Folgeanträgen, ' +
+			'solange die Versammlung läuft, mit «Antrag zurückziehen» zurück. Als Grund tragen Sie ein, dass die ' +
+			'Wahl auf eine spätere Versammlung gesetzt ist, nicht ein Rückzug des Antragstellers. Kündigt die Einladung die Wahl an, gilt: ' +
+			'Lautet der Antrag nur auf sie, stimmen Sie hier darüber ab. Stehen darin auch Entschädigung, Entlastung oder neue ' +
 			'Vertragsbedingungen, stimmen Sie die Teile getrennt ab. Nehmen Sie dafür mit «Gegenantrag» einen ' +
 			'Folgeantrag mit der Wahl auf, mit dem nötigen Mehr «Bewirtschaftung wählen». Die Erneuerung des ' +
 			'Vertrags zu den bisherigen Bedingungen gehört zu ihm. Für die übrigen Teile nehmen Sie je einen ' +
@@ -426,7 +438,10 @@ describe('Die Sätze zu L8', () => {
 				ruege +
 				// Laienprüfung Runde 4, R4-3, Punkt 1.
 				' Beanstandet jemand, dass die Vollmachten hier zählen, halten Sie das fest; abstimmen können Sie ' +
-				'trotzdem.'
+				'trotzdem. ' +
+				// K5 G4, Nr 72 (Laienprüfung R3-2 Rest, Runde 4): der Zustellsatz.
+				'Für die Parteien, die über die Verwaltung vertreten sind, läuft die Anfechtungsfrist womöglich ' +
+				'schon ab heute; stellen Sie ihnen das Protokoll rasch zu.'
 		);
 		expect(VERWALTUNG_WAHL_TROTZ_HAKEN_LEITUNG).toBe(
 			'Bei Wahl und Wiederwahl der Verwaltung ruhen ihre Vollmachten nicht (BGE 134 III 481 E. 3.8). ' +
@@ -743,7 +758,7 @@ describe('L8, die Grenzen unter «Vollmachten ruhen» (Entscheid 2)', () => {
 		const worte = andereLesartInWorten(a.andereVerwaltungsvollmacht!, false);
 		expect(worte.leitung).toBe(
 			'Nach der anderen Lesart («Die Sitzungsleitung entscheidet») hätte die ruhende Vollmacht der Verwaltung gezählt. ' +
-				'Das Ergebnis wäre dasselbe, gleich wie die Verwaltung damit gestimmt hätte.'
+				`Das Ergebnis wäre dasselbe, gleich wie die Verwaltung damit gestimmt hätte. ${L8_OHNE_ZAHLEN}`
 		);
 		expect(worte.protokoll).toBeNull();
 	});
@@ -806,13 +821,13 @@ describe('L8, das Protokoll unter «Vollmachten ruhen» (Entscheid 3)', () => {
 		const a = zaehleAus(lage('ruhen', GESCHAEFT));
 		const zeilen = (a.protokollhinweise ?? []).map((h) => h.satz);
 		expect(zeilen).toEqual([
-			'Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft die Vollmachten der Verwaltung. ' +
-				'Für eine vertretene Partei (Hans Probe) zählte deshalb keine Stimme.'
+			'Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung; die Stimmen aus ihren Vollmachten wurden nicht gezählt. ' +
+				`Für eine vertretene Partei (Hans Probe) zählte deshalb keine Stimme. ${VERWALTUNG_RUHEN_OFFEN}`
 		]);
 		// Kein zweites Ergebnis im Protokoll, weder «dasselbe» noch «nicht
 		// bestimmbar», und keine Zeile aus `ruhendProtokollInWorten` zur
 		// selben Partei daneben.
-		expect(zeilen.join(' ')).not.toContain('Nach der anderen Lesart');
+		expect(zeilen.join(' ')).not.toMatch(/Nach der anderen (Lesart|Auslegung)/);
 		expect(zeilen.join(' ')).not.toContain('war nur über');
 		expect(andereLesartInWorten(a.andereVerwaltungsvollmacht!, false).protokoll).toBeNull();
 	});
@@ -842,8 +857,8 @@ describe('L8, das Protokoll unter «Vollmachten ruhen» (Entscheid 3)', () => {
 		expect(a.protokollhinweise?.length).toBe(1);
 		expect(a.protokollhinweise?.[0].ort).toBe('bezugsgroesse');
 		expect(a.protokollhinweise?.[0].satz).toBe(
-			'Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft die Vollmachten der Verwaltung. ' +
-				'Für 2 vertretene Parteien (Hans Probe, Kurt Beispiel) zählte deshalb keine Stimme.'
+			'Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung; die Stimmen aus ihren Vollmachten wurden nicht gezählt. ' +
+				`Für 2 vertretene Parteien (Hans Probe, Kurt Beispiel) zählte deshalb keine Stimme. ${VERWALTUNG_RUHEN_OFFEN}`
 		);
 	});
 
@@ -931,7 +946,7 @@ describe('L8, Summen unter «Die Sitzungsleitung entscheidet» (H1)', () => {
 				'beanstandet haben.'
 		);
 		expect(worte.protokoll).toBe(
-			'Nach der anderen Lesart («Vollmachten ruhen») lässt sich das Ergebnis nicht bestimmen: ' +
+			'Nach der anderen Auslegung («Vollmachten ruhen») lässt sich das Ergebnis nicht bestimmen: ' +
 				'Gezählt wurden nur die Summen, und darin ist nicht getrennt, wie die Verwaltung mit ihren ' +
 				'Vollmachten gestimmt hat.'
 		);
@@ -957,11 +972,11 @@ describe('L8, Summen unter «Die Sitzungsleitung entscheidet» (H1)', () => {
 		const worte = andereLesartInWorten(a.andereVerwaltungsvollmacht!, false);
 		expect(worte.leitung).toBe(
 			'Nach der anderen Lesart («Vollmachten ruhen») dasselbe Ergebnis, gleich wie die Verwaltung mit ' +
-				'ihren Vollmachten gestimmt hat.'
+				`ihren Vollmachten gestimmt hat. ${L8_OHNE_ZAHLEN}`
 		);
 		// Keine Abweichung, keine Zeile im Protokoll (wie unter der Vorgabe).
 		expect(worte.protokoll).toBeNull();
-		expect((a.protokollhinweise ?? []).map((h) => h.satz).join(' ')).not.toContain('Nach der anderen Lesart');
+		expect((a.protokollhinweise ?? []).map((h) => h.satz).join(' ')).not.toMatch(/Nach der anderen (Lesart|Auslegung)/);
 	});
 
 	it('sagt an der oberen Grenze «nicht bestimmbar», wenn nur sie das Ergebnis dreht (G-2)', () => {
@@ -1041,7 +1056,7 @@ describe('L8, Summen unter «Die Sitzungsleitung entscheidet» (H1)', () => {
 		});
 		expect(andereLesartInWorten(gegen.andereVerwaltungsvollmacht!, false).leitung).toBe(
 			'Nach der anderen Lesart («Vollmachten ruhen») dasselbe Ergebnis, gleich wie die Verwaltung mit ' +
-				'ihren Vollmachten gestimmt hat.'
+				`ihren Vollmachten gestimmt hat. ${L8_OHNE_ZAHLEN}`
 		);
 	});
 
@@ -1095,7 +1110,7 @@ describe('L8, das zweite Ergebnis nach der anderen Wahl', () => {
 		expect(worte.leitung).toMatch(
 			/^Nach der Lesart, die für Ihre Gemeinschaft eingestellt ist \(«Die Sitzungsleitung entscheidet»\), ist der Antrag angenommen\. Nach der anderen Lesart \(«Vollmachten ruhen»: das Ruhen der Vollmachten der Verwaltung\) wäre er abgelehnt/
 		);
-		expect(worte.protokoll).toMatch(/^Nach der anderen Lesart \(«Vollmachten ruhen»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/);
+		expect(worte.protokoll).toMatch(/^Nach der anderen Auslegung \(«Vollmachten ruhen»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/);
 	});
 
 	it('rechnet kein zweites Ergebnis, wo beide Wahlen dasselbe rechnen', () => {
@@ -1120,6 +1135,31 @@ describe('L8, das zweite Ergebnis nach der anderen Wahl', () => {
 		// liessen; der Ausgang allein bleibt (wie B3 bei `geheim`).
 		expect(worte.leitung).not.toMatch(/Ja von \d+ Kopfstimmen/);
 		expect(worte.protokoll).not.toMatch(/Ja von \d+ Kopfstimmen/);
+	});
+
+	it('nennt mit Einzelstimmen den sicheren Weg, wo «dasselbe Ergebnis» ohne Zahlen steht (Block c3g)', () => {
+		// Vier Anwesende; drei stimmen zu, die Verwaltung lehnt für Hans Probe ab. Nach beiden Wahlen angenommen.
+		const gleich = lage('leitung', { ...GESCHAEFT, vier: true });
+		const geheim = zaehleAus({ ...gleich, geheim: true });
+		expect(geheim.andereVerwaltungsvollmacht).toMatchObject({ abweichend: false, feststellbar: true, sichererWegOhneZahlen: true });
+		const worteGeheim = andereLesartInWorten(geheim.andereVerwaltungsvollmacht!, true);
+		expect(worteGeheim.leitung).toBe(`Nach der anderen Lesart («Vollmachten ruhen») dasselbe Ergebnis. ${L8_OHNE_ZAHLEN}`);
+		// Kein Protokollsatz zu L8 ohne Abweichung (`zweitesErgebnisImProtokoll`), auch jetzt nicht.
+		expect((geheim.protokollhinweise ?? []).map((h) => h.satz).join(' ')).not.toContain('sichere Weg');
+		// Vor `ZAHLEN_AUCH_GLEICH_AB` ohne Zahlen, ab `SICHERER_WEG_OHNE_ZAHLEN_AB` mit dem Satz.
+		const frueh = zaehleAus({ ...gleich, erfordernis: { ...gleich.erfordernis, fassung: '2026-12-03' } });
+		expect(andereLesartInWorten(frueh.andereVerwaltungsvollmacht!, false).leitung).toContain(L8_OHNE_ZAHLEN);
+		// Gegenproben: mit Zahlen nicht (der Satz sagt, Votum zeige keine), vor 2026-12-02 nicht, bei Abweichung nicht.
+		const offen = zaehleAus(gleich);
+		const worteOffen = andereLesartInWorten(offen.andereVerwaltungsvollmacht!, false);
+		expect(worteOffen.leitung).toBe('Nach der anderen Lesart («Vollmachten ruhen») dasselbe Ergebnis: 3 Ja von 3 Kopfstimmen, nötig 2.');
+		expect(worteOffen.leitung).not.toContain(L8_OHNE_ZAHLEN);
+		const alt = zaehleAus({ ...gleich, geheim: true, erfordernis: { ...gleich.erfordernis, fassung: '2026-12-01' } });
+		expect(alt.andereVerwaltungsvollmacht?.sichererWegOhneZahlen).toBeUndefined();
+		expect(andereLesartInWorten(alt.andereVerwaltungsvollmacht!, true).leitung).not.toContain(L8_OHNE_ZAHLEN);
+		const abweichend = zaehleAus({ ...lage('leitung', GESCHAEFT), geheim: true });
+		expect(abweichend.andereVerwaltungsvollmacht?.abweichend).toBe(true);
+		expect(abweichend.andereVerwaltungsvollmacht?.sichererWegOhneZahlen).toBeUndefined();
 	});
 
 	it('wirft bei konsultativer Abstimmung und nicht gehaltener Universalversammlung das zweite Ergebnis weg', () => {
@@ -1197,6 +1237,20 @@ describe('Entscheid 0045, Punkt 9: die Sätze vor dem Eröffnen je Lage', () => 
 			'Kündigt sie sie nicht an, stimmen Sie diesen Folgeantrag nicht ab; die Wahl kommt auf eine spätere Versammlung.'
 		);
 		expect(satz).not.toContain('«Gegenantrag»');
+		// Codeprüfung K5 G4, M1: was dann mit den übrigen Anträgen geschieht.
+		expect(satz).toContain(
+			'Dann stimmen Sie auch über Folgeanträge zu Entschädigung oder neuen Vertragsbedingungen nicht ab, ' +
+				'die erst mit der Wahl gelten sollen, und nicht über den ursprünglichen Antrag. Folgeanträge zum ' +
+				'laufenden Vertrag der bisherigen Verwaltung oder zur Entlastung stimmen Sie ab, wenn die Einladung ' +
+				'sie bei diesem Traktandum ankündigt. Alle übrigen Anträge ziehen Sie mit «Antrag zurückziehen» ' +
+				'zurück, solange die Versammlung läuft, diesen Folgeantrag eingeschlossen und den ursprünglichen ' +
+				'zuletzt. Als Grund tragen Sie ein, dass die Wahl auf eine spätere Versammlung gesetzt ist, nicht ein ' +
+				'Rückzug des Antragstellers. Kündigt die Einladung die Wahl an, stimmen Sie diesen Folgeantrag hier ab.'
+		);
+		// Codeprüfung K5 G4, Durchgang 2, N-2: derselbe Text unter «Die Sitzungsleitung entscheidet».
+		expect(verwaltungWahlTrotzHakenLeitung(true)).toContain(
+			'Rückzug des Antragstellers. Kündigt die Einladung die Wahl an, stimmen Sie diesen Folgeantrag hier ab.'
+		);
 	});
 
 	it('ersetzt mit dem Satz zur Sperre am Grundantrag alle übrigen, auch ohne Vollmachten der Verwaltung', () => {

@@ -66,7 +66,14 @@ const EINFACHES_MEHR: Erfordernis = {
  * werden muss: erledigt, zurückgezogen, spontan, offen — und ein Antrag mit
  * betroffenen Eigentümern, weil an denen das Erfordernis hängt.
  */
-async function aufbau(name: string, { abstimmen = true }: { abstimmen?: boolean } = {}) {
+/**
+ * `zuWenige`: Nur die Partei mit 400 von 1000 Wertquoten ist da, die Versammlung ist beim Vertagen nicht
+ * beschlussfähig. Seit Entscheid 0072 entscheidet das über die zweite, wenn nichts festgehalten ist.
+ */
+async function aufbau(
+	name: string,
+	{ abstimmen = true, zuWenige = false }: { abstimmen?: boolean; zuWenige?: boolean } = {}
+) {
 	const g = await erstelleGemeinschaft(handelnder(betreiber), {
 		name,
 		quotaDenominator: 1000,
@@ -149,13 +156,13 @@ async function aufbau(name: string, { abstimmen = true }: { abstimmen?: boolean 
 
 	await gibVersammlungFrei(handelnder(betreiber), v.id);
 	await eroeffneVersammlung(handelnder(betreiber), v.id);
-	for (const p of parteien) {
+	for (const p of zuWenige ? parteien.slice(1) : parteien) {
 		await bestaetigeAnwesenheit(handelnder(betreiber), v.id, p, 'von_hand');
 	}
 
 	// Über eines ist entschieden — der Durchgang ist geschlossen und nicht überholt.
-	// Ohne ihn war die Versammlung nie nachweislich beschlussfähig, und die
-	// Folgeversammlung wird eine zweite (C3, F4c); mit ihm eine neue erste.
+	// Mit ihm wird die Folgeversammlung eine neue erste (C3, F4c); ohne ihn
+	// entscheidet die Anwesenheit beim Vertagen (Entscheid 0072).
 	if (abstimmen) {
 		await oeffneAbstimmung(handelnder(betreiber), v.id, erledigt);
 		await schliesseAbstimmung(handelnder(betreiber), v.id);
@@ -201,7 +208,7 @@ describe('Vertagen legt die zweite Versammlung an', () => {
 	// 23.09.2026). Vorher stand hier der 30. Mai als «zehn Tage später», und das
 	// war genau der Tag, den Art. 712p Abs. 2 ausschliesst.
 	it('setzt Stufe, Vorgängerin und den ersten zulässigen Termin', async () => {
-		const a = await aufbau('Vertagungsweg 1', { abstimmen: false });
+		const a = await aufbau('Vertagungsweg 1', { abstimmen: false, zuWenige: true });
 		const { vertagt, folge } = await vertageVersammlung(handelnder(betreiber), a.versammlung, {
 			grund: 'nicht beschlussfähig'
 		});
@@ -468,18 +475,32 @@ describe('Vertagen nach zeitweiser Beschlussfähigkeit', () => {
 		expect(z.state).toBe('laufend');
 	});
 
-	it('legt ohne Feststellung und ohne verbindlichen Durchgang die zweite an', async () => {
-		const a = await aufbau('Vertagungsweg 14', { abstimmen: false });
+	it('legt ohne Feststellung und ohne verbindlichen Durchgang die zweite an, wenn zu wenige da sind', async () => {
+		const a = await aufbau('Vertagungsweg 14', { abstimmen: false, zuWenige: true });
 		const { folgestufe } = await vertageVersammlung(handelnder(betreiber), a.versammlung, {
 			grund: 'nicht beschlussfähig'
 		});
 		expect(folgestufe).toBe('zweite');
 	});
+
+	/*
+	 * **Bei voller Beteiligung eine neue erste, auch ohne Beleg** (Entscheid 0072; Fachprüfung zu L16,
+	 * Runde 2, R2-F-1). Bis dahin legte Votum hier eine zweite an, die keine Lesart trägt.
+	 */
+	it('legt ohne Feststellung und ohne Durchgang eine neue erste an, wenn beim Vertagen genug da sind', async () => {
+		const a = await aufbau('Vertagungsweg 15', { abstimmen: false });
+		const { folgestufe, folge, nachLesart } = await vertageVersammlung(handelnder(betreiber), a.versammlung, {
+			grund: 'Zeit reicht nicht'
+		});
+		expect(folgestufe).toBe('erste');
+		expect(folge.stufe).toBe('erste');
+		expect(nachLesart).toBe(false);
+	});
 });
 
 describe('Eine dritte Versammlung kennt das Gesetz nicht', () => {
 	it('weist das Vertagen einer zweiten Versammlung ab', async () => {
-		const a = await aufbau('Vertagungsweg 11', { abstimmen: false });
+		const a = await aufbau('Vertagungsweg 11', { abstimmen: false, zuWenige: true });
 		const { folge } = await vertageVersammlung(handelnder(betreiber), a.versammlung, {
 			grund: 'nicht beschlussfähig'
 		});

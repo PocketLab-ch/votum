@@ -293,6 +293,17 @@ const votumStellen = abzugText.match(/.{0,60}\bVotum\b.{0,20}/g) ?? [];
 if (votumStellen.length > 0) {
 	scheitere('Der Abzug nennt Votum.', votumStellen);
 }
+/*
+ * **Die Einstellungen der Gemeinschaft gibt es auf der Website nicht** (Block c3c, Codeprüfung H3). Der Satz zur
+ * Kopfstimme je Einheit nennt in der Anwendung die Einstellung und den Kasten «So wird gezählt»; der Export ersetzt
+ * ihn durch den Satz der Website (`JE_EINHEIT_WEBSITE`). Bliebe eine Stelle ohne Ersetzung, stünde hier eine Maske,
+ * die der Leser nicht hat.
+ */
+const einstellungsStellen =
+	abzugText.match(/.{0,60}(Seite der Gemeinschaft|Nebenobjekte tragen eine eigene Kopfstimme|«Eine Kopfstimme je Einheit» eingestellt).{0,20}/g) ?? [];
+if (einstellungsStellen.length > 0) {
+	scheitere('Der Abzug nennt eine Einstellung der Anwendung.', einstellungsStellen);
+}
 const lesartkarten = abzug.knoten.filter((k) => k.lesart);
 if (lesartkarten.length === 0) {
 	scheitere('Der Abzug kennzeichnet keine Karte mit einer Lesart (Feld `lesart`).', [

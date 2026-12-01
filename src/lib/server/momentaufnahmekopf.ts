@@ -22,6 +22,7 @@ export interface Momentaufnahmezeile {
 	taken_at: Date;
 	head_count_mode: HeadCountMode;
 	parking_counts_as_head: boolean;
+	qualified_per_unit: boolean;
 	head_count_rule_source: string | null;
 	tie_break: Stichentscheid | null;
 	total_quota: number | string;
@@ -54,6 +55,7 @@ export function momentaufnahmeKopf(k: Momentaufnahmezeile, meetingId: Id): Omit<
 		takenAt: k.taken_at.toISOString(),
 		headCountMode: k.head_count_mode,
 		parkingCountsAsHead: k.parking_counts_as_head,
+		qualifiedPerUnit: k.qualified_per_unit,
 		headCountRuleSource: k.head_count_rule_source,
 		tieBreak: k.tie_break ?? 'keiner',
 		totalQuota: Number(k.total_quota),

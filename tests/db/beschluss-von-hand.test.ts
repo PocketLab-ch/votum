@@ -478,7 +478,10 @@ describe('Das Protokoll trägt keinen Satz aus dem Verlauf', () => {
 		 * weiterhin nirgends, und die übergangene Absage auch nicht.
 		 */
 		expect(abschnitt).toContain(
-			'Die Versammlung war bei diesem Beschluss nicht beschlussfähig (ZGB Art. 712p). Wer ihm ' +
+			'Die Versammlung war bei diesem Beschluss nicht beschlussfähig (ZGB Art. 712p). Der ' +
+				'Beschluss gilt, bis ein Gericht ihn aufhebt; fehlte viel zur Beschlussfähigkeit, kann er ' +
+				'sogar von Anfang an ungültig sein. Wer ihn nicht gelten lassen will, verlässt sich darauf ' +
+				'nicht und ficht ihn innert der Frist an. Wer ihm ' +
 				'nicht zugestimmt hat, auch wer nicht dabei war, kann ihn innert eines Monats beim ' +
 				'Gericht anfechten (ZGB Art. 75). Die Frist beginnt für Anwesende und Vertretene mit ' +
 				'der Versammlung, für alle anderen, sobald sie vom Beschluss erfahren, spätestens mit ' +
@@ -530,8 +533,11 @@ describe('Das Protokoll trägt keinen Satz aus dem Verlauf', () => {
 		 * Fristbeginn. Der Wortlaut für «Angenommen» steht dort nicht.
 		 */
 		expect(abgelehnt).toContain(
-			'Die Versammlung war bei diesem Beschluss nicht beschlussfähig (Art. 18 des Reglements). Der ' +
-				'Antrag kann einer beschlussfähigen Versammlung erneut vorgelegt werden. Wer mit der ' +
+			'Die Versammlung war bei diesem Beschluss nicht beschlussfähig (Art. 18 des Reglements). Die ' +
+				'Ablehnung gilt, bis ein Gericht sie aufhebt. Der ' +
+				'Antrag kann einer beschlussfähigen Versammlung erneut vorgelegt werden. Wer ihn wieder ' +
+				'aufnehmen will, verlangt das rechtzeitig bei der Verwaltung, damit er auf die Einladung ' +
+				'der nächsten Versammlung kommt. Wer mit der ' +
 				'Ablehnung nicht einverstanden war, auch wer nicht dabei war, kann sie innert eines ' +
 				'Monats beim Gericht anfechten (ZGB Art. 75). Das Gericht hebt die Ablehnung in der ' +
 				'Regel nur auf; angenommen ist der Antrag damit nicht. Die Frist beginnt für Anwesende ' +
@@ -540,6 +546,7 @@ describe('Das Protokoll trägt keinen Satz aus dem Verlauf', () => {
 		);
 		expect(abgelehnt).not.toContain('Wer ihm nicht zugestimmt hat');
 		// Bei «Angenommen» bleibt der geprüfte Satz, ohne den Hinweis aufs Vorlegen.
+		expect(angenommen).toContain('Der Beschluss gilt, bis ein Gericht ihn aufhebt; fehlte viel');
 		expect(angenommen).toContain('Wer ihm nicht zugestimmt hat, auch wer nicht dabei war, kann ihn');
 		expect(angenommen).not.toContain('erneut vorgelegt');
 	});

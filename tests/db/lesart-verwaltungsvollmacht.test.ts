@@ -46,6 +46,7 @@ import {
 } from '$lib/server/vollmacht';
 import { erklaere } from '$lib/server/selbstvollmacht';
 import { vertreterkennung } from '$lib/domain/vollmacht';
+import { VERWALTUNG_RUHEN_OFFEN } from '$lib/domain/auszaehlung';
 import {
 	brecheAbstimmungAb,
 	erfasseSummen,
@@ -354,10 +355,10 @@ describe('Unter der Vorgabe «Vollmachten ruhen» (Kriterium 6)', () => {
 		// Das Protokoll trägt kein zweites Ergebnis, nur die Tatsache mit der
 		// Zahl der Vertretenen (Entscheid 3, 06.11.2026).
 		expect(text).toContain(
-			'Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft die Vollmachten der Verwaltung. ' +
-				'Für eine vertretene Partei (Hans Probe) zählte deshalb keine Stimme.'
+			'Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung; die Stimmen aus ihren Vollmachten wurden nicht gezählt. ' +
+				`Für eine vertretene Partei (Hans Probe) zählte deshalb keine Stimme. ${VERWALTUNG_RUHEN_OFFEN}`
 		);
-		expect(text).not.toContain('Nach der anderen Lesart («Die Sitzungsleitung entscheidet»)');
+		expect(text).not.toContain('Nach der anderen Auslegung («Die Sitzungsleitung entscheidet»)');
 	});
 
 	it('nimmt die Stimme an, wenn das Traktandum kein Häkchen trägt', async () => {
@@ -416,7 +417,7 @@ describe('Unter «Die Sitzungsleitung entscheidet» (Kriterium 7)', () => {
 			await stelleEntwurfZusammen(betreiber, a.versammlung, new Date().toISOString(), 'Prüflauf')
 		).replace(/\s+/g, ' ');
 		expect(text).toContain(
-			'Nach der anderen Lesart («Vollmachten ruhen»: das Ruhen der Vollmachten der Verwaltung), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen'
+			'Nach der anderen Auslegung («Vollmachten ruhen»: das Ruhen der Vollmachten der Verwaltung), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen'
 		);
 	});
 
@@ -653,7 +654,7 @@ describe('M2 an der Datenbank: die vertretene Partei selbst da', () => {
 		const text = (
 			await stelleEntwurfZusammen(betreiber, a.versammlung, new Date().toISOString(), 'Prüflauf')
 		).replace(/\s+/g, ' ');
-		expect(text).not.toContain('Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft');
+		expect(text).not.toContain('Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung');
 	});
 
 	it('rechnet kein zweites Ergebnis und nennt keinen Satz, wenn die Verwaltung nicht da ist', async () => {
@@ -694,7 +695,7 @@ describe('M2 an der Datenbank: die vertretene Partei selbst da', () => {
 		const text = (
 			await stelleEntwurfZusammen(betreiber, a.versammlung, new Date().toISOString(), 'Prüflauf')
 		).replace(/\s+/g, ' ');
-		expect(text).not.toContain('Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft');
+		expect(text).not.toContain('Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung');
 	});
 });
 
@@ -790,7 +791,7 @@ describe('H1: die Handzählung unter «Die Sitzungsleitung entscheidet»', () =>
 			await stelleEntwurfZusammen(betreiber, a.versammlung, new Date().toISOString(), 'Prüflauf')
 		).replace(/\s+/g, ' ');
 		expect(text).toContain(
-			'Nach der anderen Lesart («Vollmachten ruhen») lässt sich das Ergebnis nicht bestimmen: ' +
+			'Nach der anderen Auslegung («Vollmachten ruhen») lässt sich das Ergebnis nicht bestimmen: ' +
 				'Gezählt wurden nur die Summen, und darin ist nicht getrennt, wie die Verwaltung mit ihren ' +
 				'Vollmachten gestimmt hat.'
 		);
@@ -1182,7 +1183,7 @@ describe('Lauf 5, M-1: das Erfordernis des offenen Durchgangs', () => {
 		const text = (
 			await stelleEntwurfZusammen(betreiber, a.versammlung, new Date().toISOString(), 'Prüflauf')
 		).replace(/\s+/g, ' ');
-		expect(text).toContain('Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft');
+		expect(text).toContain('Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung');
 	});
 });
 

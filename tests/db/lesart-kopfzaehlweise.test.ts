@@ -279,7 +279,7 @@ describe('Im Saal und im Protokoll (Kriterium C5)', () => {
 		expect(auszaehlung?.angenommen).toBe(false);
 		expect(auszaehlung?.koepfe.basis).toBe(5);
 		expect(text).toContain(
-			'Köpfe gezählt unter allen Eigentümern, wie es für diese Versammlung eingestellt war. Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen; das wäre auch die Vorgabe von Votum.'
+			'Köpfe gezählt unter allen Eigentümern. Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.'
 		);
 		expect(text).toMatch(/Nach der anderen Zählweise \(«Anwesende und Vertretene»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen/);
 	});
@@ -288,7 +288,7 @@ describe('Im Saal und im Protokoll (Kriterium C5)', () => {
 		const { auszaehlung, text } = await abend('L13 im Saal, Vorgabe', 'anwesende');
 		expect(auszaehlung?.angenommen).toBe(true);
 		expect(text).toContain(
-			'Köpfe gezählt unter den Anwesenden und Vertretenen, wie die herrschende Lehre, die Auffassung der meisten Fachleute (Vorgabe von Votum). Ob hier alle Eigentümer zählen, ist umstritten.'
+			'Köpfe gezählt unter den Anwesenden und Vertretenen, wie die herrschende Lehre, die Auffassung der meisten Fachleute. Ob hier alle Eigentümer zählen, ist umstritten.'
 		);
 		expect(text).toMatch(/Nach der anderen Zählweise \(«Alle Eigentümer»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/);
 	});

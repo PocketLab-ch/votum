@@ -123,6 +123,10 @@
 						Es ist kein Zertifikat angeheftet — geprüft wird die Signatur, aber nicht, wer sie
 						geleistet hat.
 					{/if}
+					{#if data.ersatzdienst}
+						Liefert dieser Dienst keinen geprüften Stempel, fragt Votum den Ersatzdienst
+						<strong>{data.ersatzdienst.name}</strong>.
+					{/if}
 				{:else}
 					Es ist kein Dienst hinterlegt (<code>VERSAMMLUNG_ZEITSTEMPEL_URL</code>).
 				{/if}
@@ -261,13 +265,14 @@
 					gewicht="haupt"
 					gesperrt={laeuft}
 					frage="Jetzt versiegeln?"
-					folge="Danach lassen sich Abstimmungen, Anwesenheit, Vollmachten und Entscheidbaumpfade dieser Versammlung nicht mehr ändern. Das Protokoll bleibt bearbeitbar. Versiegeln ist unumkehrbar. Es dauert einen Augenblick: Das Paket entsteht, und der Zeitstempel wird geholt — ohne Netz bis zu fünfzehn Sekunden, bis die Versuche aufgeben."
+					folge="Danach lassen sich Abstimmungen, Anwesenheit, Vollmachten und Entscheidbaumpfade dieser Versammlung nicht mehr ändern. Das Protokoll bleibt bearbeitbar. Versiegeln ist unumkehrbar. Es dauert einen Augenblick: Das Paket entsteht, und der Zeitstempel wird geholt. Ohne Netz dauert das rund zwanzig Sekunden, antwortet ein Dienst nicht, bis zu einer Dreiviertelminute, bis die Versuche aufgeben."
 					bestaetigen="Versiegeln"
 				/>
 				{#if laeuft}
 					<p class="hilfe laeuft" role="status">
-						Das Paket entsteht und der Zeitstempel wird geholt. Ohne Netz dauert es bis zu
-						fünfzehn Sekunden — bitte nicht noch einmal klicken.
+						Das Paket entsteht und der Zeitstempel wird geholt. Ohne Netz dauert es rund
+						zwanzig Sekunden, antwortet ein Dienst nicht, bis zu einer Dreiviertelminute. Bitte
+						nicht noch einmal klicken.
 					</p>
 				{/if}
 

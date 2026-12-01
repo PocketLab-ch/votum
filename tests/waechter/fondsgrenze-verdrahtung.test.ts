@@ -28,22 +28,31 @@ const TRAKTANDEN = 'src/routes/versammlungen/[id=kennung]/traktanden/+page.serve
 const LEITUNG = 'src/routes/versammlungen/[id=kennung]/leitung/+page.server.ts';
 const ABEND = 'src/routes/tage/[id=kennung]/leitung/+page.server.ts';
 const REGLEMENT = 'src/routes/gemeinschaften/[id=kennung]/reglement';
+const QUORUM = 'src/routes/quorum';
 
 describe('Die Bestimmung zum Erneuerungsfonds an den Seiten', () => {
-	it('steht an der Frage im Entscheidbaum, mit Marke und Änderungsschranke', () => {
-		const server = lies(`${ERFORDERNIS}/+page.server.ts`);
-		expect(server).toMatch(/fondsgrenze: gemeinschaft\?\.fondsgrenze/);
-		expect(server).toMatch(/fondsgrenzeSatz\(gemeinschaft\.fondsgrenze\)/);
-		expect(server).toMatch(/FONDSGRENZE_ANTWORTEN\[gemeinschaft\.fondsgrenze\.art\]/);
-		expect(server).toMatch(/fondsgrenzeSchrankeSatz\(/);
-		// Ohne die Frage zeigt die Seite nichts (Codeprüfung des Fix-Blocks, N1).
-		expect(server.match(/frage: FONDSGRENZE_FRAGE/g)?.length).toBe(2);
-		const seite = lies(`${ERFORDERNIS}/+page.svelte`);
-		expect(seite).toContain('data.stand.frage.id === data.fondsgrenze.frage');
-		expect(seite).toContain('data.stand.frage.id === data.fondsgrenzeSchranke.frage');
-		expect(seite).toContain('{data.fondsgrenze.satz}');
-		expect(seite).toContain('data.fondsgrenze.antworten.includes(antwort.id)');
-		expect(seite).toContain('{data.fondsgrenzeSchranke.satz}');
+	it('steht an der Frage im Entscheidbaum, mit Marke und Änderungsschranke, an beiden Seiten des Baums', () => {
+		// Seit K3 Block F (Erhebung Nr 8) eine Stelle für Erfordernisseite und Finder `/quorum`;
+		// was sie liefert, prüft `tests/domain/fondsgrenze.test.ts`.
+		for (const pfad of [ERFORDERNIS, QUORUM]) {
+			expect(lies(`${pfad}/+page.server.ts`), pfad).toMatch(/hinterlegt(:| =) hinterlegtAnDerFrage\(gemeinschaft\)/);
+			const seite = lies(`${pfad}/+page.svelte`);
+			expect(seite, pfad).toContain('<HinterlegtAnDerFrage hinterlegt={data.hinterlegt} frage={data.stand.frage} />');
+			expect(seite, pfad).toContain('passtZurBestimmung(data.hinterlegt, data.stand.frage.id, antwort.id)');
+		}
+		const komponente = lies('src/lib/components/HinterlegtAnDerFrage.svelte');
+		expect(komponente).toContain('frage.id === hinterlegt.fondsgrenze.frage');
+		expect(komponente).toContain('frage.id === hinterlegt.fondsgrenzeSchranke.frage');
+		expect(komponente).toContain('{hinterlegt.fondsgrenze.satz}');
+		expect(komponente).toContain('{hinterlegt.fondsgrenzeSchranke.satz}');
+		expect(komponente).toContain("frage.antworten.some((a) => a.id === 'f3-1-selbst')");
+		// Ab der Fassung 2026-11-28 nimmt der Kasten die Rücknahme aus (Codeprüfung Auftrag D, M1). Bedingung und
+		// Satz zusammen, damit eine umgedrehte Bedingung oder ein Satz ausserhalb des Blocks rot wird
+		// (Featureprüfung, Gegenprobe B). Dargestellt wird die Komponente in keinem Test: Die Kerntests übersetzen
+		// kein Svelte (AD-1).
+		expect(komponente).toMatch(
+			/\{#if frage\.antworten\.some\(\(a\) => a\.id === 'f3-1-ruecknahme'\)\},\s+und die Rücknahme einer Übertragung[^{]*Dafür wählen Sie «Eine Übertragung[^{]*hinterlegte Antwort\{\/if\}/
+		);
 	});
 
 	it('steht an der Karte am Traktandum und vor der Abstimmung, in beiden Leitungen', () => {

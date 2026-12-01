@@ -50,7 +50,7 @@ const VEREINBART = NEU.knoten.filter((k) => k.reglementsverhalten === 'vereinbar
 
 describe('Fassung 2026-11-11', () => {
 	it('ist seit Block B (Entscheid 0048) nicht mehr die aktuelle und in sich stimmig', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-11-26');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
 		expect(EINWAND_STRENGER_AB).toBe('2026-11-11');
 		expect(pruefeRegelwerk(NEU)).toEqual([]);
 	});
@@ -93,7 +93,8 @@ describe('Fassung 2026-11-11', () => {
 			expect(karte.einwandImSaal, k.id).toMatch(/die Versammlung stimmt darüber nicht ab/);
 			expect(karte.einwandImSaal, k.id).toMatch(/Steht eines der drei nicht fest, bleibt es beim Ergebnis nach dem Gesetz/);
 			expect(karte.einwandImSaal, k.id).toMatch(/wenn die Anfechtungsfrist für alle abgelaufen ist, ausser es eilt/);
-			expect(karte.einwandImSaal, k.id).toMatch(/Ist ein Gesuch eingegangen, vollziehen Sie nur, was eilt, bis das Verfahren abgeschlossen ist/);
+			// Seit c3b2 «endgültig» wie die Kurzform (Laien C3B2-L-1); die lange Form ist Kerntext für alle Fassungen.
+			expect(karte.einwandImSaal, k.id).toMatch(/Ist ein Gesuch eingegangen, vollziehen Sie nur, was eilt, bis das Verfahren (endgültig )?abgeschlossen ist/);
 			expect(karte.reglementsvorbehalt, k.id).toContain(VERWEIS);
 			expect(karte.reglementsvorbehalt, k.id).not.toContain(ALTER_SATZ);
 			// Kein Weg «nicht abstimmen» (V1, R7-F-1).
@@ -215,7 +216,7 @@ describe('Fassung 2026-11-11', () => {
 			expect(karte.reglementsvorbehalt).toMatch(/lesen Sie den Abschnitt «Wird im Saal eine Bestimmung eingewendet»/);
 			expect(karte.reglementsvorbehalt).toMatch(/brauchen Sie für das Zählen nach dem Gesetz nicht nachzuforschen/);
 			expect(karte.reglementsvorbehalt).not.toContain(EINWAND_IM_SAAL);
-			expect(karte.einwandImSaal).toMatch(/Sie meint klar auch diese Erweiterung/);
+			expect(karte.einwandImSaal).toMatch(/Sie meint eindeutig auch diese Erweiterung und legt klar fest, wie gezählt wird/);
 			expect(karte.einwandImSaal).toContain(DREI_DINGE);
 			expect(karte.einwandImSaal).toContain(EINWAND_ABGELEHNT_FESTHALTEN);
 		});

@@ -1252,6 +1252,30 @@ describe('Das Siegel selbst', () => {
 			)
 		).rejects.toThrow(/nicht zurückgenommen/i);
 	});
+
+	it.each([
+		['timestamp_authority', "timestamp_authority = 'Andere Stelle'"],
+		['timestamp_at', "timestamp_at = now() + interval '1 hour'"],
+		['timestamp_hash', "timestamp_hash = repeat('b', 64)"],
+		['timestamp_note', "timestamp_note = 'nachträglich'"],
+		['timestamp_by_fallback', 'timestamp_by_fallback = true']
+	])('lässt %s eines vorhandenen Zeitstempels nicht ändern (Migration 202)', async (_, setze) => {
+		const { versammlung } = await abgeschlossen(`Siegelweg 14 ${_}`, '2026-12-14');
+		await versiegle(handelnder(betreiber), versammlung, '2026-12-14 21:30:00');
+		// Vor «vorhanden» darf die Stelle noch kommen und wechseln (Gegenprobe: der Auslöser sperrt nicht zu früh).
+		await imKontext(betreiber, (tx) => tx`UPDATE seal SET timestamp_authority = 'Erste' WHERE meeting_id = ${versammlung}`);
+		await imKontext(
+			betreiber,
+			(tx) => tx`
+				UPDATE seal SET timestamp_state = 'vorhanden', timestamp_at = now(),
+				                timestamp_hash = repeat('a', 64), timestamp_authority = 'Prüfstelle'
+				WHERE meeting_id = ${versammlung}
+			`
+		);
+		await expect(
+			imKontext(betreiber, (tx) => tx.unsafe(`UPDATE seal SET ${setze} WHERE meeting_id = $1`, [versammlung]))
+		).rejects.toThrow(/nicht geändert/i);
+	});
 });
 
 /**

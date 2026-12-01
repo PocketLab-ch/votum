@@ -15,7 +15,7 @@ import { holeAnwesenheitsregeln } from './reglement';
 import { neutraktandenFussnote } from '$lib/domain/einladung';
 import { neueTraktandenDerZweiten } from '$lib/domain/mehrhinweise';
 import { EREIGNISARTEN } from '$lib/domain/verlauf';
-import type { Versammlungsstufe } from '$lib/domain/beschlussfaehigkeit';
+import { eingetragen, type Versammlungsstufe } from '$lib/domain/beschlussfaehigkeit';
 import type { Id } from '$lib/domain/types';
 
 /*
@@ -156,5 +156,9 @@ export async function holeNeutraktandenfussnote(
 	});
 	if (!lage || lage.wahl !== 'erste' || lage.neue.size === 0) return null;
 	const regeln = await holeAnwesenheitsregeln(operatorId, lage.stwegId);
+	// Miteigentum ohne Regel der Ordnung oder «in jedem Fall» (Entscheid 0066;
+	// MF-6): An einer ersten Versammlung rechnet Votum dann keine Schwelle, und
+	// die Fussnote hätte keine Bedingung zu nennen, nur den Platzhalter.
+	if (regeln.erste?.miteigentum && (!eingetragen(regeln.erste) || regeln.erste.inJedemFall)) return null;
 	return { traktanden: lage.neue, satz: neutraktandenFussnote(regeln.erste ?? null) };
 }

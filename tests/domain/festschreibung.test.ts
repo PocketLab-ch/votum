@@ -224,16 +224,25 @@ describe('die festgeschriebene Auszählung', () => {
 		// `andereLesartenVon` (Probe darunter).
 		const fehlend = fehlendeFelder(einzeln(), ausFestschreibung(FORMAT_1_EINZELN));
 		// Ebenso der Eimer der Quote im Ausstand (Codeprüfung Teil 2, M1), optional
-		// und für Hüllen von vorher null.
+		// und für Hüllen von vorher null. Und wer im Ausstand war, mit Quote
+		// (Entscheid 0076): optional, eine Hülle von vorher trägt keine Zeile dazu.
 		expect(
-			fehlend.filter((f) => !f.startsWith('andereAusstandslesart') && !f.startsWith('quoten.imAusstand'))
+			fehlend.filter(
+				(f) =>
+					!f.startsWith('andereAusstandslesart') &&
+					!f.startsWith('quoten.imAusstand') &&
+					!f.startsWith('ausstandsquoten')
+			)
 		).toEqual([
 			'protokollhinweise[] (object)',
 			'protokollhinweise[].ort (string)',
 			'protokollhinweise[].satz (string)'
 		]);
 		expect(fehlend).toContain('andereAusstandslesart (object)');
-		expect(fehlendeFelder(vonHand(), ausFestschreibung(FORMAT_1_VON_HAND))).toEqual([]);
+		expect(fehlend).toContain('ausstandsquoten[].quote (number)');
+		expect(
+			fehlendeFelder(vonHand(), ausFestschreibung(FORMAT_1_VON_HAND)).filter((f) => !f.startsWith('ausstandsquoten'))
+		).toEqual([]);
 	});
 
 	it('eine Hülle von vor Migration 170 trägt kein zweites Ergebnis, und die Anzeigen kommen damit aus', () => {
@@ -251,6 +260,7 @@ describe('die festgeschriebene Auszählung', () => {
 			...e,
 			andereAusstandslesart: undefined,
 			quoten: { ...e.quoten, imAusstand: undefined },
+			ausstandsquoten: undefined,
 			neuesFeld: { art: 'x' }
 		};
 		expect(fehlendeFelder(frisch, ausFestschreibung(FORMAT_1_EINZELN))).toEqual([

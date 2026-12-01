@@ -301,6 +301,11 @@ for (const [titel, id, typ] of [
 	}).ergebnis!;
 	aus(`- **Kartensatz:** ${lesartKartensatz(gewaehlt) ?? '(keiner)'}`);
 	nachAuszaehlung('Fünf Ja, ein Nein, p7 im Ausstand', lage(gewaehlt, stimmen(5, 1, 0, ['p7']), ['p7']));
+	// Nr 20, Lage 3: Mit 480 Wertquoten verfehlt der Antrag das Mehr auch nach der herrschenden Lehre, und der
+	// Rat der Endfassung (Vollzugssperre) bleibt; mit 600 oben ist es erreicht, und der Rat ist der von L13.
+	if (typ === 'einfaches_mehr' && id === 'k-verwaltung-wichtig') {
+		nachAuszaehlung('Vier Ja, zwei Nein, p7 im Ausstand', lage(gewaehlt, stimmen(4, 2, 0, ['p7']), ['p7']));
+	}
 	nachAuszaehlung('Sechs Ja, ein Nein', lage(gewaehlt, stimmen(6, 1)));
 	aus('');
 }

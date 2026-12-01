@@ -24,7 +24,8 @@ import {
 	stelleBeschlussfaehigkeitFest,
 	type Beschlussfaehigkeitsregel,
 	type Beteiligung,
-	type Feststellung
+	type Feststellung,
+	type Feststellungsgrundlage
 } from '$lib/domain/beschlussfaehigkeit';
 import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
 import { FachlicherFehler } from '$lib/domain/gemeinschaft';
@@ -44,9 +45,10 @@ interface Zeile {
 	quota_present: string;
 	quota_total: string;
 	is_quorate: boolean;
-	basis: 'gesetz' | 'reglement';
+	basis: Feststellungsgrundlage;
 	reference: string | null;
 	shortfall: string | null;
+	always_quorate: boolean;
 }
 
 /**
@@ -76,7 +78,8 @@ function ausDb(z: Zeile): Feststellung {
 		beschlussfaehig: z.is_quorate,
 		grundlage: z.basis,
 		fundstelle: z.reference,
-		fehlt: z.shortfall
+		fehlt: z.shortfall,
+		inJedemFall: z.always_quorate
 	};
 }
 
@@ -189,7 +192,7 @@ export async function halteBeschlussfaehigkeitFest(
 				(operator_id, meeting_id, agenda_item_id, recorded_by,
 				 head_present, head_total, owner_present, owner_total,
 				 quota_present, quota_total,
-				 is_quorate, basis, reference, shortfall)
+				 is_quorate, basis, reference, shortfall, always_quorate)
 			VALUES (
 				${handelnder.operatorId},
 				${meetingId},
@@ -204,7 +207,8 @@ export async function halteBeschlussfaehigkeitFest(
 				${befund.beschlussfaehig},
 				${befund.grundlage},
 				${befund.fundstelle ?? null},
-				${befund.beschlussfaehig ? null : befund.fehlt}
+				${befund.beschlussfaehig ? null : befund.fehlt},
+				${befund.inJedemFall === true}
 			)
 			RETURNING *
 		`;

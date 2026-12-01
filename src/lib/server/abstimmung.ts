@@ -40,6 +40,7 @@ import {
 	einspracheZaehlhilfe,
 	type Handzaehlung,
 	type Auszaehlung,
+	type KeinStichentscheid,
 	type Stichentscheidbefund,
 	type Vertretung,
 	type Ausschlussgrund,
@@ -92,7 +93,7 @@ import {
 } from '$lib/domain/rueckkommen';
 import { verlangeFolgeantragNachRueckkommen } from '$lib/domain/folgeantrag';
 import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { betroffeneStimmenNichtMit, einwandLageAm, EINSPRACHE_KNOTEN, l3Wirkt, type Erfordernis } from '$lib/domain/entscheidbaum';
+import { betroffeneStimmenNichtMit, einwandLageAm, einwandNurMilderAm, EINSPRACHE_KNOTEN, l3Wirkt, type Erfordernis } from '$lib/domain/entscheidbaum';
 import { knotenDerFassung } from '$lib/rules';
 import { pruefstufeFuerTraktandumIn } from './neutraktanden';
 import { holeLesartenIn } from './lesarten';
@@ -181,11 +182,12 @@ interface Rundenzeile {
 		| null;
 	/** Die beim Schliessen festgeschriebenen Betroffenen (Migration 124). */
 	affected_json: BetroffeneImDurchgang[] | null;
-	tie_break_choice: 'yes' | 'no' | null;
+	/** Migration 203: `excluded`, wenn die Verwaltung in eigener Sache keinen Stichentscheid gibt. */
+	tie_break_choice: 'yes' | 'no' | 'excluded' | null;
 	tie_break_by: string | null;
 	tie_break_reason: string | null;
 	tie_break_at: Date | null;
-	/** Migration 150: die Person im Vorsitz ist selbst Stockwerkeigentümer. */
+	/** Migration 150: die Person im Vorsitz ist selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft. */
 	tie_break_by_owner: boolean;
 	decision_text: string | null;
 	tally_yes: number | null;
@@ -336,6 +338,13 @@ export interface Durchgangsstand extends Durchgang {
 	 */
 	stichentscheid: (Stichentscheidbefund & { entschiedenAm: Zeitpunkt }) | null;
 	/**
+	 * Kein Stichentscheid, weil es um die Verwaltung selbst geht (Block c3f,
+	 * Migration 203). Getrennt von `stichentscheid`, weil niemand entschieden
+	 * hat: Wer dieses Feld liest, findet keine Wahl, die er für einen Entscheid
+	 * der Verwaltung halten könnte. `wer` hat es festgestellt.
+	 */
+	keinStichentscheid: (KeinStichentscheid & { festgestelltAm: Zeitpunkt }) | null;
+	/**
 	 * Der angenommene Rückkommensantrag, auf den sich dieser Durchgang stützt
 	 * (FR-44). Null beim ersten Durchgang und bei einer Überholung, ausser
 	 * ein angenommenes Rückkommen wartet noch auf seinen Durchgang
@@ -409,13 +418,21 @@ function ausDb(z: Rundenzeile): Durchgangsstand {
 		ausstandVerwaltung: z.attendance_json?.ausstandVerwaltung ?? null,
 		betroffene: z.affected_json ?? null,
 		stichentscheid:
-			z.tie_break_choice && z.tie_break_by && z.tie_break_at
+			(z.tie_break_choice === 'yes' || z.tie_break_choice === 'no') && z.tie_break_by && z.tie_break_at
 				? {
 						wahl: z.tie_break_choice,
 						wer: z.tie_break_by,
 						begruendung: z.tie_break_reason ?? undefined,
 						...(z.tie_break_by_owner ? { eigentuemer: true } : {}),
 						entschiedenAm: z.tie_break_at.toISOString()
+					}
+				: null,
+		keinStichentscheid:
+			z.tie_break_choice === 'excluded' && z.tie_break_by && z.tie_break_at
+				? {
+						wer: z.tie_break_by,
+						begruendung: z.tie_break_reason ?? undefined,
+						festgestelltAm: z.tie_break_at.toISOString()
 					}
 				: null,
 		rueckkommensantragId: z.reconsideration_item_id,
@@ -1121,9 +1138,10 @@ export async function holeVerwaltungsausstand(
  *      über Betroffene, die nur eine Reglementsklausel aus der Kopfbasis nimmt
  *      (seit 27.09.2026): Sie stimmen nicht selbst, vertreten aber weiter.
  *
- * Beide Fälle gelten **nur für dieses Traktandum**. Beim nächsten stimmen beide
- * wieder mit — und weil das die Frage ist, die im Saal sofort kommt, steht sie
- * in jedem Satz, der daraus gebaut wird.
+ * Beide Fälle gelten **nur für dieses Traktandum**. Bei den übrigen stimmen
+ * beide wieder mit, ausser wo derselbe Grund wieder greift (seit K5 G4,
+ * Codeprüfung N2) — und weil das die Frage ist, die im Saal sofort kommt, steht
+ * sie in jedem Satz, der daraus gebaut wird.
  */
 export interface Stimmsperre {
 	parteiId: Id;
@@ -1153,7 +1171,8 @@ export interface Stimmsperre {
  * Der Satz für den Bildschirm. Aus der Sperre gebaut, damit er nur einmal existiert.
  *
  * **Die dritte Art trägt einen anderen Trost** (09.09.2026). Beide
- * Ausstandssätze enden mit «beim nächsten Traktandum geht es wieder», weil ein
+ * Ausstandssätze enden mit «bei den übrigen Traktanden … wieder» (seit K5 G4
+ * mit «ausser wo …», Codeprüfung N2), weil ein
  * Ausstand am einzelnen Geschäft hängt. Der Papiervermerk gilt die ganze
  * Versammlung; derselbe Satz wäre dort schlicht gelogen und liesse jemanden am
  * Telefon auf ein Traktandum warten, das nie kommt.
@@ -1168,8 +1187,11 @@ export function sperreInWorten(s: Stimmsperre): string {
 	}
 	if (s.art === 'selbst') {
 		return (
-			`«${s.name}» ist bei diesem Traktandum im Ausstand und stimmt darum nicht mit. Beim ` +
-			'nächsten Traktandum geht es wieder.'
+			`«${s.name}» ist bei diesem Traktandum im Ausstand und stimmt darum nicht mit. ` +
+			// Codeprüfung K5 G4, N2: wie der Satz zur ruhenden Vollmacht.
+			// Fachprüfung K5 G4 Runde 4, F4-2: beide Gründe in beiden Sätzen.
+			'Bei den übrigen Traktanden stimmt diese Partei wieder mit, ausser wo sie ebenfalls im Ausstand oder ' +
+			'ausgenommen ist.'
 		);
 	}
 	/*
@@ -1181,7 +1203,8 @@ export function sperreInWorten(s: Stimmsperre): string {
 	if (s.art === 'betroffen') {
 		return (
 			`«${s.name}» ist bei diesem Traktandum unmittelbar betroffen und von der Abstimmung ` +
-			'ausgenommen. Beim nächsten Traktandum geht es wieder.'
+			'ausgenommen. Bei den übrigen Traktanden stimmt diese Partei wieder mit, ausser wo sie ebenfalls ' +
+			'ausgenommen oder im Ausstand ist.'
 		);
 	}
 	const vertreter = s.ueber ? `«${s.ueber}»` : 'eine Person';
@@ -1197,8 +1220,9 @@ export function sperreInWorten(s: Stimmsperre): string {
 	if (s.wegen === 'betroffen' && s.knotenId === EINSPRACHE_KNOTEN) {
 		return (
 			`«${s.name}» ist über ${vertreter} vertreten, und diese Person stimmt bei der Einsprache ` +
-			'gegen das eigene Geschäft nicht mit; Votum zählt ihre Vollmachten hier nicht. Beim ' +
-			'nächsten Traktandum gilt die Vollmacht wieder.'
+			'gegen das eigene Geschäft nicht mit; Votum zählt ihre Vollmachten hier nicht. Bei den ' +
+			// K5 G4, Fachprüfung H-1: wie die übrigen Sätze zum Ruhen.
+			'übrigen Traktanden gilt die Vollmacht wieder, ausser wo sie ebenfalls ruht.'
 		);
 	}
 	const lage =
@@ -1207,8 +1231,10 @@ export function sperreInWorten(s: Stimmsperre): string {
 			: 'ist bei diesem Traktandum im Ausstand';
 	return (
 		`«${s.name}» ist über ${vertreter} vertreten, und die ${lage}. Wer vom Stimmrecht ` +
-		'ausgeschlossen ist, kann auch niemanden vertreten. Beim nächsten Traktandum übt ' +
-		'dieselbe Vollmacht wieder aus.'
+		'ausgeschlossen ist, kann auch niemanden vertreten. ' +
+		// K5 G4, Nr 92 und 83: mit Subjekt, und an einem weiteren Traktandum kann
+		// sie wieder ruhen (Laienprüfung F4c L8 R4-6, Featureprüfung 2, G8).
+		'Bei den übrigen Traktanden gilt die Vollmacht wieder, ausser wo sie ebenfalls ruht.'
 	);
 }
 
@@ -1487,6 +1513,10 @@ async function leseEroeffnungslage(
 		       -- trägt schon, was gerechnet wird, die Wahl steht für die Sätze daneben.
 		       || (CASE WHEN a.requirement_reading_l13 IS NULL THEN '{}'::jsonb
 		          ELSE jsonb_build_object('kopfzaehlweise', a.requirement_reading_l13) END)
+		       -- Und die Art der Gemeinschaft beim Herleiten (Migration 201): Bei
+		       -- Miteigentum zählt L13 fest nach allen, ohne zweites Ergebnis.
+		       || (CASE WHEN a.requirement_co_ownership IS NOT TRUE THEN '{}'::jsonb
+		          ELSE jsonb_build_object('miteigentum', true) END)
 		       -- Und das Mehr aus Gesetz und Reglement, wo die Leitung abgewichen ist
 		       -- (Migration 173): das zweite Ergebnis für die Leitung.
 		       || (CASE WHEN a.requirement_statutory IS NULL THEN '{}'::jsonb
@@ -3329,7 +3359,11 @@ export async function haltBeschlussVonHandFest(
 		verlangeEinwandOhneOffenenDurchgang({
 			grund: eingabe.grund,
 			durchgangOffen: offener != null,
-			amErfordernis: t.erfordernis != null && einwandLageDesErfordernisses(t.erfordernis) !== null,
+			// Ab 2026-12-05 nicht an der Zustimmung aller (`einwandNurMilderAm`, Block c2).
+			amErfordernis:
+				t.erfordernis != null &&
+				einwandLageDesErfordernisses(t.erfordernis) !== null &&
+				!einwandNurMilderAm(t.erfordernis),
 			nachGesetzAngenommen
 		});
 		const { uebergangen, rueckkommenId } = await fahreEroeffnungTrocken(
@@ -3636,17 +3670,20 @@ export async function haltStichentscheidFest(
 	handelnder: Handelnder & { operatorId: string },
 	meetingId: Id,
 	durchgangId: Id,
-	eingabe: { wahl: 'yes' | 'no'; wer: string; begruendung?: string; eigentuemer?: boolean }
+	eingabe: { wahl: 'yes' | 'no' | 'excluded'; wer: string; begruendung?: string; eigentuemer?: boolean }
 ): Promise<Durchgangsstand> {
 	const wer = eingabe.wer.trim();
+	const ohneStichentscheid = eingabe.wahl === 'excluded';
 	if (zeichenzahl(wer) < 2) {
 		throw new FachlicherFehler(
 			'ohne_namen',
-			'Wer entschieden hat, gehört ins Protokoll. Tragen Sie den Namen ein.',
+			ohneStichentscheid
+				? 'Wer festgestellt hat, dass es keinen Stichentscheid gibt, gehört ins Protokoll. Tragen Sie den Namen ein.'
+				: 'Wer entschieden hat, gehört ins Protokoll. Tragen Sie den Namen ein.',
 			'wer'
 		);
 	}
-	if (eingabe.wahl !== 'yes' && eingabe.wahl !== 'no') {
+	if (eingabe.wahl !== 'yes' && eingabe.wahl !== 'no' && eingabe.wahl !== 'excluded') {
 		throw new FachlicherFehler('unbekannt', 'Unbekannter Entscheid.', 'wahl');
 	}
 
@@ -3734,7 +3771,10 @@ export async function haltStichentscheidFest(
 			(ohne.auszaehlung?.stichentscheidArt === 'verwalter' ||
 				ohne.auszaehlung?.stichentscheidArt === 'vorsitz') &&
 			(ohne.auszaehlung?.stichentscheidOffen === true ||
-				(ohne.auszaehlung?.durchStichentscheid === true && z.tie_break_choice !== null));
+				// Block c3f: Auch «kein Stichentscheid» hat den Gleichstand erledigt; ein zweiter Eintrag hört
+				// dann «schon eingetragen», nicht «kein Gleichstand».
+				((ohne.auszaehlung?.durchStichentscheid === true || ohne.auszaehlung?.ohneStichentscheid === true) &&
+					z.tie_break_choice !== null));
 		if (!gleichstandOffen) {
 			throw new FachlicherFehler(
 				'kein_gleichstand',
@@ -3750,7 +3790,7 @@ export async function haltStichentscheidFest(
 		if (eigentuemer && ohne.auszaehlung?.stichentscheidArt !== 'vorsitz') {
 			throw new FachlicherFehler(
 				'nicht_vorsitz',
-				'Den Vermerk «selbst Stockwerkeigentümer» gibt es nur, wo das Reglement den ' +
+				'Den Vermerk «selbst Eigentümerin oder Eigentümer» gibt es nur, wo das Reglement den ' +
 					'Stichentscheid dem Vorsitz zuweist. Hier entscheidet der Verwalter.',
 				'eigentuemer'
 			);
@@ -3765,10 +3805,48 @@ export async function haltStichentscheidFest(
 		if (z.tie_break_choice !== null) {
 			throw new FachlicherFehler(
 				'schon_entschieden',
-				`Der Stichentscheid ist schon eingetragen: ${z.tie_break_by ?? 'ohne Namen'} hat ` +
-					`auf ${z.tie_break_choice === 'yes' ? 'Annahme' : 'Ablehnung'} entschieden. Das ` +
-					`Ergebnis gilt und ist verkündet. ${WEG_NACH_DER_VERKUENDUNG}`,
+				(z.tie_break_choice === 'excluded'
+					? `Schon eingetragen: ${z.tie_break_by ?? 'ohne Namen'} hat festgestellt, dass es keinen ` +
+						'Stichentscheid gibt. '
+					: `Der Stichentscheid ist schon eingetragen: ${z.tie_break_by ?? 'ohne Namen'} hat ` +
+						`auf ${z.tie_break_choice === 'yes' ? 'Annahme' : 'Ablehnung'} entschieden. `) +
+					`Das Ergebnis gilt und ist verkündet. ${WEG_NACH_DER_VERKUENDUNG}`,
 				'stichentscheid'
+			);
+		}
+		/*
+		 * Hinter «schon entschieden» (Codeprüfung c3f, N3): Ein zweiter Eintrag hört zuerst, dass schon eingetragen ist.
+		 *
+		 * **Kein Stichentscheid nur bei der Regel «der Verwalter entscheidet»**
+		 * (Block c3f, Entscheid des Auftraggebers 27.11.2026). Beim Vorsitz ist
+		 * der Weg ein anderer Vorsitz für das Traktandum (Hauslinie, Nachtrag
+		 * 07.10.2026); ein direkter POST bekäme sonst eine Ablehnung, die das
+		 * Reglement der Person im Vorsitz überlässt.
+		 */
+		if (ohneStichentscheid && ohne.auszaehlung?.stichentscheidArt !== 'verwalter') {
+			throw new FachlicherFehler(
+				'nicht_verwalter',
+				'«Kein Stichentscheid» gibt es nur, wo das Reglement den Stichentscheid dem Verwalter zuweist. Ist die ' +
+					'Person im Vorsitz bei diesem Geschäft ausgeschlossen, bestimmt die Versammlung für dieses Traktandum ' +
+					'einen anderen Vorsitz.',
+				'wahl'
+			);
+		}
+		/*
+		 * **Ohne Häkchen mit Grund** (Fach C3F-F-1-5): Hat niemand das Traktandum vorher als Geschäft der Verwaltung
+		 * bezeichnet, steht im Protokoll sonst nur der allgemeine Satz «weil es um sie selbst ging», und den kann dann
+		 * niemand prüfen.
+		 */
+		if (
+			ohneStichentscheid &&
+			!eingabe.begruendung?.trim() &&
+			!(await istVerwaltungsGeschaeft(tx, z.agenda_item_id))
+		) {
+			throw new FachlicherFehler(
+				'ohne_grund',
+				'Das Traktandum trägt nicht das Häkchen «Es geht um die Entschädigung der Verwaltung, einen Vertrag mit ihr ' +
+					'oder ihre Entlastung». Schreiben Sie kurz, worum es bei der Verwaltung geht; der Satz kommt ins Protokoll.',
+				'begruendung'
 			);
 		}
 
@@ -3834,12 +3912,17 @@ export async function haltStichentscheidFest(
 			tx,
 			handelnder,
 			ereignis(
-				EREIGNISARTEN.stichentscheidGefaellt,
+				ohneStichentscheid ? EREIGNISARTEN.keinStichentscheid : EREIGNISARTEN.stichentscheidGefaellt,
 				{ art: 'meeting', id: meetingId },
 				{
 					traktandum: t?.title ?? '',
 					durchgang: Number(z.ordinal),
-					entscheid: eingabe.wahl === 'yes' ? 'Annahme' : 'Ablehnung',
+					entscheid:
+						eingabe.wahl === 'yes'
+							? 'Annahme'
+							: eingabe.wahl === 'no'
+								? 'Ablehnung'
+								: 'Kein Stichentscheid, Ablehnung nach dem Gesetz',
 					wer,
 					begruendung: eingabe.begruendung?.trim() || null,
 					...(eigentuemer ? { zweiteStimme: true } : {})
@@ -4825,6 +4908,23 @@ async function angenommenIn(tx: Tx, meetingId: Id, durchgangId: Id): Promise<boo
 }
 
 /**
+ * Ob das Traktandum die Verwaltung selbst betrifft (L8, Häkchen «Es geht um die
+ * Entschädigung der Verwaltung, einen Vertrag mit ihr oder ihre Entlastung»,
+ * Migration 184). Gebraucht für die Warnung am offenen Gleichstand, die
+ * Begründungspflicht des Eintrags «Kein Stichentscheid» ohne Häkchen und den
+ * Vermerk im Protokoll bei einem Stichentscheid trotz Häkchen (Block c3f).
+ * Gelesen, nicht festgeschrieben: Der Vermerk geht mit dem Ergebnis in die
+ * Festschreibung, und das Häkchen lässt sich nach der Freigabe nicht mehr
+ * ändern (Codeprüfung c3f, N5).
+ */
+async function istVerwaltungsGeschaeft(tx: Tx, traktandumId: Id): Promise<boolean> {
+	const [t] = await tx<{ concerns_management: boolean }[]>`
+		SELECT concerns_management FROM agenda_item WHERE id = ${traktandumId}
+	`;
+	return t?.concerns_management === true;
+}
+
+/**
  * `holeErgebnis` innerhalb einer laufenden Transaktion.
  *
  * Gebraucht, wo vor einer Änderung geprüft werden muss, was gerade herauskäme —
@@ -5007,6 +5107,10 @@ async function ergebnisIn(
 			// Geheim ist eine Ausgaberegel; gerechnet wird gleich (Migration 141).
 			geheim: durchgang.geheim,
 			stichentscheid: durchgang.stichentscheid ?? undefined,
+			// Block c3f (Migration 203): kein Stichentscheid in eigener Sache, und ob das Traktandum
+			// die Verwaltung betrifft (L8), für die Warnung am offenen Gleichstand.
+			keinStichentscheid: durchgang.keinStichentscheid ?? undefined,
+			verwaltungsGeschaeft: await istVerwaltungsGeschaeft(tx, z.agenda_item_id),
 			// Nach einem Rückkommen auf einen angenommenen Beschluss (F4c B2b), am
 			// Durchgang gelesen: Gerechnet wird hier beim Schliessen, danach nur
 			// noch gelesen (`leseRueckkommenslage`).

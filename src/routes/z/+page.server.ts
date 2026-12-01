@@ -1,7 +1,6 @@
 import { KONSULTATIV_OFFEN, KONSULTATIV_OFFEN_NEU } from '$lib/domain/konsultativ';
 import { kopfstimmenAn } from '$lib/domain/auszaehlung';
-import { l3Wirkt } from '$lib/domain/entscheidbaum';
-import { einsprachelesartVon } from '$lib/domain/lesarten';
+import { zaehlweiseFuer } from '$lib/domain/entscheidbaum';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { keksSicher } from '$lib/server/keks';
 import { FachlicherFehler } from '$lib/domain/gemeinschaft';
@@ -24,7 +23,8 @@ import { holeMehrheitsvorschau, holeErgebnisse,
 	holeDurchgaenge,
 	holeEigeneStimmen,
 	holeStimmsperren,
-	sperreInWorten
+	sperreInWorten,
+	type Stimmsperre
 } from '$lib/server/abstimmung';
 import { holeAusuebbare } from '$lib/server/vollmacht';
 import { holeVeto, erfasseVeto } from '$lib/server/veto';
@@ -366,6 +366,10 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 	const traktandumVon = (id: string) => traktanden.find((t) => t.knoten.id === id);
 
 	let abstimmung = null;
+	// K5 G5, Nr 136: Die Sperre der eigenen Partei am offenen Traktandum, für
+	// den Kasten «Sie sind erkannt als»; wer als betroffen ausgenommen ist,
+	// stimmt nicht mit und soll dort keine Kopfstimmenzahl sehen.
+	let sperreDerEigenen: Stimmsperre | null = null;
 	if (offen) {
 		const t = traktandumVon(offen.traktandumId);
 
@@ -385,6 +389,7 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 		 */
 		const sperrliste = await holeStimmsperren(operatorId, meetingId, offen.traktandumId);
 		const sperren = new Map(sperrliste.map((s) => [s.parteiId, sperreInWorten(s)]));
+		sperreDerEigenen = sperrliste.find((s) => s.parteiId === befund.parteiId) ?? null;
 
 		/*
 		 * **Das Veto der Betroffenen im Ausstand** (26.09.2026). Wer bei
@@ -786,11 +791,13 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 			 * widersprach damit dem, was die Bestätigung nach der Stimmabgabe
 			 * sagt (`kopfstimmenHier`).
 			 */
-			einspracheJeEigentuemer:
+			// Seit Migration 204 auch am qualifizierten Mehr ohne das Häkchen `qualifiedPerUnit`: überall, wo das
+			// offene Traktandum je Eigentümer zählt, obwohl die Gemeinschaft je Einheit zählt (`zaehlweiseFuer`).
+			jeEigentuemerHier:
 				offen?.erfordernis !== null &&
 				offen?.erfordernis !== undefined &&
-				l3Wirkt(offen.erfordernis, momentaufnahme) &&
-				einsprachelesartVon(offen.erfordernis) === 'je_eigentuemer',
+				momentaufnahme.headCountMode === 'per_unit' &&
+				zaehlweiseFuer(offen.erfordernis, momentaufnahme) === 'per_owner',
 			wertquote: eigen.wertquote,
 			gesamtquote: momentaufnahme.totalQuota,
 			/*
@@ -800,7 +807,17 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 			 * Gemeinschaft, die je Einheit zählt, schlicht falsch. Dort steht er
 			 * ausgerechnet unter einer Zeile, die «2 Kopfstimmen» sagt.
 			 */
-			zaehlweise: momentaufnahme.headCountMode
+			zaehlweise: momentaufnahme.headCountMode,
+			// K5 G5, Nr 136: Wer als betroffen ausgenommen ist (Einsprache,
+			// Ausschlussklage), stimmt am offenen Traktandum nicht mit; der Kasten
+			// nennt dann keine Kopfstimmenzahl.
+			stimmtNichtMit: sperreDerEigenen !== null && sperreDerEigenen.art === 'betroffen',
+			// K5 G5, Nr 127: der Satz für gemeinsame Parteien, sich zu einigen.
+			// Nicht, wer am offenen Traktandum ohnehin nicht stimmt: betroffen, im
+			// Ausstand (`selbst`) oder auf Papier (Laien L-8; Codeprüfung K5 G5,
+			// Runde 3, N2). Ruht nur eine Vertretung, stimmt die Partei selbst.
+			gemeinsam:
+				eigen.isCommunity && (sperreDerEigenen === null || sperreDerEigenen.art === 'vertretung_ruht')
 		},
 		zustand: stand?.zustand ?? 'nicht_erschienen'
 	};

@@ -2,12 +2,16 @@
 	import { untrack } from 'svelte';
 	import type { HeadCountMode, Stichentscheid } from '$lib/domain/types';
 	import {
+		GEMEINSCHAFTSARTEN,
 		gemeinschaftsfelder,
+		QUALIFIZIERT_JE_EINHEIT_BESCHRIFTUNG,
+		QUALIFIZIERT_JE_EINHEIT_HILFE,
 		STICHENTSCHEID_EINFUEHRUNG,
 		TRAEGERSCHAFT_IN_WORTEN,
 		TRAEGERSCHAFTEN
 	} from '$lib/domain/gemeinschaft';
 	import { KI_FUNKTIONEN, KI_FUNKTIONSNAMEN } from '$lib/domain/ki';
+	import { STICHENTSCHEID_VERWALTER_UMSTRITTEN_EINSTELLUNG } from '$lib/domain/auszaehlung';
 	import { KLAUSEL_MIT_WENIGER_OFFEN, KLAUSEL_SICHER } from '$lib/domain/reglement';
 	import { anfangswert, angekreuzt } from '$lib/felder';
 	import Wahlliste from '$lib/components/Wahlliste.svelte';
@@ -32,6 +36,7 @@
 			// Leer, nicht vorbelegt: siehe den Hinweis im Formular.
 			headCountMode: '' as HeadCountMode | '',
 			parkingCountsAsHead: false,
+			qualifiedPerUnit: false,
 			parentStwegId: '',
 			headCountRuleSource: '',
 			tieBreak: 'keiner' as Stichentscheid,
@@ -44,7 +49,8 @@
 			proxyByAccessSource: '',
 			aiEnabled: false,
 			aiDisabledFunctions: [] as string[],
-			traegerschaft: '' as string | null
+			traegerschaft: '' as string | null,
+			gemeinschaftsart: 'stockwerkeigentum' as string
 		},
 		moeglicheEltern = [] as Moeglich[],
 		fehler = null as { nachricht: string; feld?: string } | null,
@@ -217,7 +223,8 @@
 			<input type="radio" name="art" value="eigene" bind:group={bauart} />
 			<span>
 				<strong>Eine Gemeinschaft mit eigenen Einheiten</strong>
-				<span class="hilfe">Der Normalfall. Sie hat Wertquoten, Eigentümer und tagt.</span>
+				<!-- «oder Anteile»: auch eine Halle im Miteigentum gehört hierher (Laienprüfung 19.11.2026, L-3). -->
+				<span class="hilfe">Der Normalfall. Sie hat Wertquoten oder Anteile, Eigentümer und tagt.</span>
 			</span>
 		</label>
 
@@ -258,6 +265,71 @@
 			</span>
 		</label>
 	</fieldset>
+
+	<!--
+		**Stockwerkeigentum oder Miteigentum** (Entscheid 0066, Migration 199). Eine
+		eigene Wahl neben der Bauart: Auch eine Gemeinschaft mit eigenen Einheiten
+		kann Miteigentum sein (eine Halle auf eigenem Grundstück, deren Anteile
+		Personen gehören), und bei der Bauart «meg» ist rechtlich offen, ob
+		Art. 712p gilt (Hinweis unter «Trägerschaft»); geraten wird dort nicht.
+		Bei der übergeordneten Gemeinschaft entfällt die Wahl, weil sie nicht tagt;
+		das Feld geht dann nicht mit, und der gespeicherte Wert bleibt.
+	-->
+	{#if !klammer}
+		<fieldset class="gemeinschaftsart">
+			<legend>Stockwerkeigentum oder Miteigentum?</legend>
+			{#each GEMEINSCHAFTSARTEN as wert (wert)}
+				<label class="wahl">
+					<input
+						type="radio"
+						name="gemeinschaftsart"
+						value={wert}
+						{...angekreuzt((werte.gemeinschaftsart || 'stockwerkeigentum') === wert)}
+					/>
+					{#if wert === 'stockwerkeigentum'}
+						<span>
+							<strong>Stockwerkeigentum</strong>
+							<span class="hilfe">
+								Die Gemeinschaft eines Hauses, das in Stockwerkeinheiten mit Wertquoten aufgeteilt ist.
+								Es gelten das Recht des Stockwerkeigentums (ZGB Art. 712a ff.) und das Reglement der
+								Gemeinschaft.
+							</span>
+						</span>
+					{:else}
+						<span>
+							<strong>Miteigentum</strong>
+							<span class="hilfe">
+								<!--
+									Fach- und Laienprüfung 19.11.2026 (MF-3, MF-11, L-1 bis L-4): der
+									häufigere Fall zuerst, die Halle als Einheit eines Stockwerkeigentums;
+									das Gesetz des Miteigentums neben der Ordnung; der Name des Papiers
+									entscheidet nicht; nach dem Speichern die Regel erfassen.
+								-->
+								Die Versammlung der Miteigentümer einer Sache, die selbst keine
+								Stockwerkeigentümergemeinschaft ist, etwa einer Einstellhalle, die mehreren nach
+								Anteilen gehört. Das gilt auch, wenn die Halle eine Einheit in einem Stockwerkeigentum
+								ist: Ihre eigene Versammlung ist dann die der Miteigentümer der Halle, nicht die des
+								Hauses. Für sie gelten die Regeln des Miteigentums im ZGB (Art. 646 bis 651) und, soweit
+								sie eine hat, ihre Nutzungs- und Verwaltungsordnung. Wie dieses Papier heisst, ob
+								Ordnung oder Reglement, spielt keine Rolle. Hat es eine Regel zur Beschlussfähigkeit,
+								erfassen Sie sie nach dem Speichern auf der Seite der Gemeinschaft unter
+								«Beschlussfähigkeit». Ohne erfasste Regel nennt Votum nur, wer da ist.
+							</span>
+						</span>
+					{/if}
+				</label>
+			{/each}
+			<p class="hilfe">
+				Welche Form gilt, steht im Grundbuchauszug der Sache, deren Versammlung Sie anlegen, etwa
+				der Halle; Sie erhalten ihn beim Grundbuchamt. Das Wort «Miteigentumsanteil» allein
+				entscheidet nicht: Es steht auch im Auszug jeder Stockwerkeinheit. Sind die Teile der Sache
+				eigene Stockwerkeinheiten mit eigener Wertquote, wählen Sie Stockwerkeigentum. Gehört die
+				Sache mehreren zu Bruchteilen, etwa 1/25 je Platz, wählen Sie Miteigentum. Eine Wertquote der
+				Halle selbst im Haus ändert daran nichts: Entscheidend ist, ob die Plätze eigene
+				Stockwerkeinheiten sind.
+			</p>
+		</fieldset>
+	{/if}
 
 	{#if klammer}
 		<!--
@@ -575,6 +647,9 @@
 		{#if werte.parkingCountsAsHead}
 			<input type="hidden" name="parkingCountsAsHead" value="true" />
 		{/if}
+		{#if werte.qualifiedPerUnit}
+			<input type="hidden" name="qualifiedPerUnit" value="true" />
+		{/if}
 		<input type="hidden" name="tieBreak" value={werte.tieBreak ?? 'keiner'} />
 		<input type="hidden" name="tieBreakRuleSource" value={werte.tieBreakRuleSource ?? ''} />
 		{#if werte.abstentionExcluded}
@@ -710,6 +785,25 @@
 					</span>
 				</span>
 			</label>
+
+			<!--
+				Migration 204, Entscheide 0084 und 0087: Eine allgemeine Klausel
+				«eine Stimme je Einheit» gilt für das qualifizierte Mehr nur bei klarer
+				Erstreckung (BGE 144 III 510 E. 2.2.4). Der Satz ist Rechtstext
+				(`QUALIFIZIERT_JE_EINHEIT_HILFE`, Laien- und Fachprüfung).
+			-->
+			<label class="nebenobjekte">
+				<input
+					type="checkbox"
+					name="qualifiedPerUnit"
+					value="true"
+					{...angekreuzt(istAn(werte.qualifiedPerUnit))}
+				/>
+				<span>
+					{QUALIFIZIERT_JE_EINHEIT_BESCHRIFTUNG}
+					<span class="hilfe">{QUALIFIZIERT_JE_EINHEIT_HILFE}</span>
+				</span>
+			</label>
 		{/if}
 	</fieldset>
 
@@ -748,13 +842,13 @@
 					Stimmengleichheit entscheidet der Verwalter». Votum hält beim Gleichstand an und lässt
 					den Entscheid eintragen. Votum wendet die Klausel nur beim einfachen Mehr an, nach Köpfen
 					ohne Wertquoten; zählt eine Regel Ihres Reglements die Köpfe nicht, auch nach Wertquoten
-					allein. Bei jedem anderen Mehr ist der Antrag bei Stimmengleichheit abgelehnt. Nennt das Reglement
-					ausdrücklich auch ein anderes Mehr, ist nicht geklärt, ob sie dort gilt. Empfohlen ist die
-					Ablehnung, weil der Beschluss nach dem Gesetz bei Stimmengleichheit nicht gefasst ist
-					und die Verwaltung so nicht Partei ergreift.
-					Ob die Klausel trägt, ist umstritten
-					(SVIT-Kommentar 2023, Art. 712m Rz. 187); eine Annahme lässt sich innert Monatsfrist
-					beim Gericht anfechten (ZGB Art. 75).
+					allein. Bei jedem anderen Mehr ist der Antrag bei Stimmengleichheit abgelehnt. Lässt eine Regel die
+					Hälfte genügen («mindestens die Hälfte»), reicht es bei den Köpfen, wenn die Ja-Stimmen genau die Hälfte erreichen. Angenommen ist
+					der Antrag dann, wenn er auch die übrigen Bedingungen der Regel erreicht, etwa die Wertquoten. Nennt das Reglement
+					ausdrücklich auch ein anderes Mehr, ist nicht geklärt, ob die Klausel dort gilt. Für den Entscheid des
+					Verwalters ist die Ablehnung empfohlen: Nach dem Gesetz ist der Beschluss bei Stimmengleichheit
+					nicht gefasst, und die Verwaltung ergreift so nicht Partei.
+					{STICHENTSCHEID_VERWALTER_UMSTRITTEN_EINSTELLUNG}
 				</span>
 			</span>
 		</label>
@@ -775,8 +869,10 @@
 					Saal führt. Votum hält beim Gleichstand an und lässt den Entscheid mit Namen eintragen.
 					Votum wendet die Klausel nur beim einfachen Mehr an, nach Köpfen ohne Wertquoten; zählt eine
 					Regel Ihres Reglements die Köpfe nicht, auch nach Wertquoten allein. Bei jedem anderen
-					Mehr ist der Antrag bei Stimmengleichheit abgelehnt. Nennt das Reglement ausdrücklich auch
-					ein anderes Mehr, ist nicht geklärt, ob sie dort gilt. Ist die Person im Vorsitz selbst
+					Mehr ist der Antrag bei Stimmengleichheit abgelehnt. Lässt eine Regel die Hälfte genügen
+					(«mindestens die Hälfte»), reicht es bei den Köpfen, wenn die Ja-Stimmen genau die Hälfte erreichen. Angenommen ist der Antrag
+					dann, wenn er auch die übrigen Bedingungen der Regel erreicht, etwa die Wertquoten. Nennt das Reglement ausdrücklich auch
+					ein anderes Mehr, ist nicht geklärt, ob die Klausel dort gilt. Ist die Person im Vorsitz selbst
 					Stockwerkeigentümer, gibt Votum ihr keine Richtung vor;
 					sonst ist die Ablehnung empfohlen. Eine Annahme lässt sich innert Monatsfrist beim
 					Gericht anfechten (ZGB Art. 75).

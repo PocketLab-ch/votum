@@ -321,7 +321,7 @@ describe('Das Ergebnis nach der anderen Wahl (W11, W13)', () => {
 		expect(offen.protokollhinweise).toContainEqual({
 			ort: 'ausgang',
 			satz:
-				'Nach der anderen Lesart («Fallen aus der Zahl»: die Rechnung ohne die Angehörigen), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen: ' +
+				'Nach der anderen Auslegung («Fallen aus der Zahl»: die Rechnung ohne die Angehörigen), die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen: ' +
 				'5 Ja von 9 Kopfstimmen, nötig 5. ' +
 				// Fachprüfung E1 L10, F-4: Die Ablehnung ermächtigt niemanden.
 				'Verkündet ist die Ablehnung; ermächtigt ist damit niemand, und auch eine Anfechtung der ' +
@@ -331,7 +331,7 @@ describe('Das Ergebnis nach der anderen Wahl (W11, W13)', () => {
 		expect(geheim.protokollhinweise).toContainEqual({
 			ort: 'ausgang',
 			satz:
-				'Nach der anderen Lesart («Fallen aus der Zahl»: die Rechnung ohne die Angehörigen), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen. ' +
+				'Nach der anderen Auslegung («Fallen aus der Zahl»: die Rechnung ohne die Angehörigen), die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen. ' +
 				'Verkündet ist die Ablehnung; ermächtigt ist damit niemand, und auch eine Anfechtung der ' +
 				'Ablehnung allein ermächtigt nicht zur Klage.'
 		});

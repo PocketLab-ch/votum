@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
 import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { gemeinsameListe } from '$lib/domain/gemeinsameliste';
+import { gemeinsameListe, regelAnDerListe } from '$lib/domain/gemeinsameliste';
 import { text } from '$lib/server/formular';
 import {
 	bearbeiteGeschaeft,
@@ -14,7 +14,8 @@ import {
 	verschiebeGeschaeft,
 	verschiebeInGeschaeft
 } from '$lib/server/geschaeft';
-import { waehlbareErfordernisse } from '$lib/domain/entscheidbaum';
+import { waehlbareErfordernisse, waehleErfordernis } from '$lib/domain/entscheidbaum';
+import { regelanwendungAmTraktandum } from '$lib/server/traktanden';
 import { holeRegelwerk } from '$lib/rules';
 import { fehlendeMuster, uebernimmMuster } from '$lib/server/vorlagen';
 import { holeTafel } from '$lib/server/versammlungstag';
@@ -60,8 +61,43 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		fehlendeMuster(op, params.id)
 	]);
 
+	/*
+	 * **Was das Reglement je Haus am gewählten Erfordernis bewirkt** (Erhebung
+	 * N12, 19.11.2026): dieselbe Rechnung wie auf der Seite «Erfordernis»
+	 * (`regelanwendungAmTraktandum`), nach der Freigabe mit dem Stand von damals.
+	 * Ohne sie sah die Leitung, die das Erfordernis hier wählt, weder eine
+	 * angewandte Regel noch eine, die nicht gilt.
+	 */
+	const regelwerk = holeRegelwerk();
+	const stwegJeVersammlung = new Map(tafel.map((z) => [z.meetingId, z.stwegId]));
+	const liste = await Promise.all(
+		gemeinsameListe(geschaefte).map(async (z) => {
+			if (z.art !== 'abstimmung' || !z.erfordernis) return { ...z, regelhinweise: [] as { satz: string; href: string }[] };
+			let hergeleitet;
+			try {
+				hergeleitet = waehleErfordernis(regelwerk, z.erfordernis).ergebnis;
+			} catch {
+				// Ein Fall aus einer älteren Fassung: Die Seite «Erfordernis» erklärt ihn.
+				return { ...z, regelhinweise: [] };
+			}
+			const regelhinweise: { satz: string; href: string }[] = [];
+			for (const t of z.traktanden) {
+				const stwegId = stwegJeVersammlung.get(t.meetingId);
+				if (!stwegId) continue;
+				const satz = regelAnDerListe(
+					t.gemeinschaft,
+					await regelanwendungAmTraktandum(op, { meetingId: t.meetingId, stwegId }, t.traktandumId, hergeleitet)
+				);
+				if (satz) {
+					regelhinweise.push({ satz, href: `/versammlungen/${t.meetingId}/traktanden/${t.traktandumId}/erfordernis` });
+				}
+			}
+			return { ...z, regelhinweise };
+		})
+	);
+
 	return {
-		liste: gemeinsameListe(geschaefte),
+		liste,
 		/** Mustertraktanden, die am Abend noch fehlen — leer heisst: alle da. */
 		muster: muster.fehlen.map((v) => ({
 			schluessel: v.schluessel,

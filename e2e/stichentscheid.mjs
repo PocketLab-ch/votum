@@ -21,7 +21,8 @@
  */
 import { playwrightPfad } from './playwright-pfad.mjs';
 import { createRequire } from 'node:module';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { rueckfragenBestaetigen } from './rueckfrage.mjs';
 import { nachAbsendung, nachladeWarter } from './absendung.mjs';
 import { warteNachNavigation } from './bereit.mjs';
@@ -36,9 +37,17 @@ const AUFNAHMEN = process.env.AUFNAHMEN ?? '/tmp/e2e-stichentscheid';
  * **Zwei Regeln, ein Weg** (07.10.2026, Auftrag «votum-stichentscheid-kaskade»).
  * `REGEL=vorsitz` fährt denselben Ablauf mit der Person im Vorsitz, die selbst
  * Eigentümerin ist und den Stichentscheid mit einer zweiten Stimme gibt.
+ *
+ * **`REGEL=eigene_sache`** (Block c3f, Migration 203): die Regel «der Verwalter
+ * entscheidet» an einem Traktandum mit dem Häkchen «Es geht um die Entschädigung
+ * der Verwaltung, einen Vertrag mit ihr oder ihre Entlastung». Die Maske warnt,
+ * wählt «Kein Stichentscheid» vor, und nach dem Eintrag ist der Antrag
+ * abgelehnt, mit dem Namen dessen, der es festgestellt hat.
  */
+const EIGENE_SACHE = process.env.REGEL === 'eigene_sache';
 const REGEL = process.env.REGEL === 'vorsitz' ? 'vorsitz' : 'verwalter';
-const ENTSCHEIDER = REGEL === 'vorsitz' ? 'Vorsitz Prüfhaus' : 'Verwaltung Prüfhaus';
+const ENTSCHEIDER = REGEL === 'vorsitz' || EIGENE_SACHE ? 'Vorsitz Prüfhaus' : 'Verwaltung Prüfhaus';
+const TITEL = EIGENE_SACHE ? 'Entlastung der Verwaltung' : 'Neue Veloständer';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(PLAYWRIGHT_PFAD);
@@ -222,14 +231,23 @@ try {
 		await seite.locator('.neu button.haupt').click();
 		await seite.waitForTimeout(250);
 		const tf = seite.locator('form[action="?/anlegen"]').first();
-		await tf.locator('input[name="titel"]').fill('Neue Veloständer');
+		await tf.locator('input[name="titel"]').fill(TITEL);
 		await tf.locator('input[name="art"][value="abstimmung"]').check();
 		await seite.waitForTimeout(200);
 		await tf
 			.locator('textarea[name="antragswortlaut"], input[name="antragswortlaut"]')
 			.first()
-			.fill('Vor dem Haus werden zwei Veloständer aufgestellt.');
+			.fill(
+				EIGENE_SACHE
+					? 'Der Verwaltung wird für das Rechnungsjahr Entlastung erteilt.'
+					: 'Vor dem Haus werden zwei Veloständer aufgestellt.'
+			);
 		await tf.locator('select[name="erfordernis"]').selectOption('k-verwaltung-gewoehnlich');
+		if (EIGENE_SACHE) {
+			const haekchen = tf.locator('input[name="verwaltungsGeschaeft"]');
+			behaupte(await haekchen.count(), 'Kein Häkchen für das Geschäft der Verwaltung');
+			await haekchen.check();
+		}
 		await abschicken(tf.locator('button[type="submit"]').first());
 
 		await gehe(`/versammlungen/${versammlung}/freigabe`);
@@ -268,7 +286,7 @@ try {
 		 * Fehlgriff an, nicht die Anwendung.
 		 */
 		await gehe(`/versammlungen/${versammlung}/leitung`);
-		const zeile = seite.locator('.baum li', { hasText: 'Neue Veloständer' }).first();
+		const zeile = seite.locator('.baum li', { hasText: TITEL }).first();
 		const aufrufen = zeile.locator('form[action="?/aufrufen"] button[type="submit"]').first();
 		behaupte(await aufrufen.count(), 'Kein Knopf zum Aufrufen der Veloständer');
 		await abschicken(aufrufen);
@@ -282,7 +300,7 @@ try {
 		await gehe(`/versammlungen/${versammlung}/leitung`);
 		const jetzt = await seite.locator('li.jetzt, .jetzt').first().innerText();
 		behaupte(
-			/Neue Veloständer/.test(jetzt.replace(/\s+/g, ' ')),
+			new RegExp(TITEL).test(jetzt.replace(/\s+/g, ' ')),
 			`Aufgerufen ist etwas anderes: ${jetzt.replace(/\s+/g, ' ').slice(0, 150)}`
 		);
 		return 'vier anwesend, Veloständer aufgerufen';
@@ -336,7 +354,7 @@ try {
 		 * das Auswahlfeld des Entscheids («Der Antrag ist angenommen») — eine
 		 * Textprobe, die anschlägt, wo nichts ist.
 		 */
-		const zeile = seite.locator('.baum li', { hasText: 'Neue Veloständer' }).first();
+		const zeile = seite.locator('.baum li', { hasText: TITEL }).first();
 		const marke = (await zeile.locator('.marke').first().innerText()).trim();
 		behaupte(
 			marke === 'Gleichstand offen',
@@ -353,7 +371,7 @@ try {
 			`Die Regel wird nicht genannt: ${text.slice(0, 400)}`
 		);
 		behaupte(
-			/Der Entscheid steht noch aus/.test(text),
+			(EIGENE_SACHE ? /Ein Ergebnis steht noch aus/ : /Der Entscheid steht noch aus/).test(text),
 			`Es steht nicht, dass der Entscheid aussteht: ${text.slice(0, 400)}`
 		);
 		return `angehalten, Marke «${marke}»`;
@@ -369,13 +387,35 @@ try {
 		behaupte(await form.count(), 'Kein Formular für den Stichentscheid');
 		const text = await form.innerText();
 		behaupte(
-			(REGEL === 'vorsitz' ? /keine Richtung vor/ : /empfiehlt die Ablehnung/).test(text),
+			// Mit dem Häkchen ein Weg, ohne die Empfehlung daneben (Block c3f, Laien C3F-L-2, L-4); seit c3g mit dem Satz
+			// zum Beharren der Verwaltung vor dem Eintrag (Laien C3F-R3-L-6).
+			(REGEL === 'vorsitz'
+				? /keine Richtung vor/
+				: EIGENE_SACHE
+					? /besteht auf ihrem Stichentscheid[\s\S]*Sonst tragen Sie nach der Frage «Kein Stichentscheid» ein/
+					: /empfiehlt die Ablehnung/
+			).test(text),
 			`Die Empfehlung fehlt im Formular: ${text.slice(0, 300)}`
 		);
 		if (REGEL === 'vorsitz') {
 			behaupte(
 				await form.locator('input[name="eigentuemer"]').count(),
 				'Beim Vorsitz fehlt der Haken für die zweite Stimme'
+			);
+		}
+		if (EIGENE_SACHE) {
+			behaupte(
+				/Dieses Traktandum betrifft die Entschädigung der Verwaltung/.test(text),
+				`Die Warnung zum Geschäft der Verwaltung fehlt: ${text.slice(0, 300)}`
+			);
+			behaupte(!/empfiehlt die Ablehnung/.test(text), 'Mit dem Häkchen steht die Empfehlung als zweiter Weg daneben');
+			const vor = await form.locator('select[name="wahl"]').inputValue();
+			behaupte(vor === 'excluded', `Vorausgewählt ist «${vor}», nicht «Kein Stichentscheid»`);
+			behaupte(/Wer das feststellt/.test(text), `Das Namensfeld heisst nicht «Wer das feststellt»: ${text.slice(0, 600)}`);
+		} else {
+			behaupte(
+				!/Dieses Traktandum betrifft die Entschädigung der Verwaltung/.test(text),
+				'Die Warnung steht an einem Traktandum ohne Häkchen'
 			);
 		}
 		behaupte(
@@ -397,42 +437,54 @@ try {
 		const wer = form.locator('input[name="wer"]');
 		behaupte(await wer.count(), 'Kein Feld für die entscheidende Person');
 		await wer.evaluate((el) => el.removeAttribute('required'));
-		await form.locator('select[name="wahl"]').selectOption('yes');
+		await form.locator('select[name="wahl"]').selectOption(EIGENE_SACHE ? 'excluded' : 'yes');
 		await abschicken(form.locator('button[type="submit"]').first());
 
 		const text = await seitentext();
 		behaupte(
-			/Wer entschieden hat, gehört ins Protokoll/.test(text),
+			(EIGENE_SACHE ? /Wer festgestellt hat, dass es keinen Stichentscheid gibt/ : /Wer entschieden hat, gehört ins Protokoll/).test(text),
 			`Die Absage ohne Namen fehlt: ${text.slice(0, 400)}`
 		);
 		return 'ohne Namen kein Entscheid';
 	});
 
-	await schritt(`${REGEL === 'vorsitz' ? 'Die Eigentümerin im Vorsitz' : 'Der Verwalter'} entscheidet für die Annahme`, async () => {
+	await schritt(
+		EIGENE_SACHE
+			? 'Kein Stichentscheid: der Antrag ist abgelehnt'
+			: `${REGEL === 'vorsitz' ? 'Die Eigentümerin im Vorsitz' : 'Der Verwalter'} entscheidet für die Annahme`,
+		async () => {
 		const form = seite.locator('form[action="?/stichentscheid"]').first();
-		await form.locator('select[name="wahl"]').selectOption('yes');
+		await form.locator('select[name="wahl"]').selectOption(EIGENE_SACHE ? 'excluded' : 'yes');
 		await form.locator('input[name="wer"]').fill(ENTSCHEIDER);
 		if (REGEL === 'vorsitz') await form.locator('input[name="eigentuemer"]').check();
 		const grund = form.locator('textarea[name="begruendung"]');
-		if (await grund.count()) await grund.fill('Die Veloständer stehen im Interesse aller.');
+		if (await grund.count()) {
+			await grund.fill(EIGENE_SACHE ? 'Es geht um die Entlastung der Verwaltung.' : 'Die Veloständer stehen im Interesse aller.');
+		}
 		await abschicken(form.locator('button[type="submit"]').first());
 		// Wie überall auf dieser Seite: erst neu laden, dann messen.
 		await gehe(`/versammlungen/${versammlung}/leitung`);
 
-		const zeile = seite.locator('.baum li', { hasText: 'Neue Veloständer' }).first();
+		const zeile = seite.locator('.baum li', { hasText: TITEL }).first();
 		const marke = (await zeile.locator('.marke').first().innerText()).trim();
-		behaupte(
-			marke === 'angenommen',
-			`Nach dem Entscheid steht am Traktandum «${marke}» statt «angenommen»`
-		);
+		const soll = EIGENE_SACHE ? 'abgelehnt' : 'angenommen';
+		behaupte(marke === soll, `Nach dem Entscheid steht am Traktandum «${marke}» statt «${soll}»`);
 
 		const text = await seitentext();
 		behaupte(
 			new RegExp(ENTSCHEIDER).test(text),
 			`Die entscheidende Person fehlt auf der Leitungsseite: ${text.slice(0, 400)}`
 		);
-		return 'angenommen durch Stichentscheid';
-	});
+		if (EIGENE_SACHE) {
+			behaupte(
+				/Kein Stichentscheid, festgestellt von Vorsitz Prüfhaus/.test(text),
+				`Der Eintrag fehlt auf der Leitungsseite: ${text.slice(0, 600)}`
+			);
+			behaupte(!/Stichentscheid durch Vorsitz Prüfhaus/.test(text), 'Die Leitungsseite nennt einen Stichentscheid');
+		}
+		return EIGENE_SACHE ? 'abgelehnt ohne Stichentscheid' : 'angenommen durch Stichentscheid';
+		}
+	);
 
 	await schritt('Die Auswertung nennt den Stichentscheid mit Person', async () => {
 		await gehe(`/versammlungen/${versammlung}/auswertung`);
@@ -487,9 +539,32 @@ try {
 			new RegExp(ENTSCHEIDER).test(entwurf),
 			`Der Stichentscheid steht nicht im Protokollentwurf: ${entwurf.slice(0, 600)}`
 		);
+		if (EIGENE_SACHE) {
+			behaupte(
+				/kein Stichentscheid, festgestellt von Vorsitz Prüfhaus/.test(entwurf) &&
+					/gab es keinen Stichentscheid der Verwaltung/.test(entwurf) &&
+					!/entschied nach dem Reglement der Verwalter/.test(entwurf),
+				`Der Eintrag steht nicht richtig im Protokollentwurf: ${entwurf.slice(0, 900)}`
+			);
+			/*
+			 * **Die Auswertung als PDF**, nicht als Seite: Die Seite zeigt den
+			 * Stichentscheid je Traktandum nicht, nur das PDF (Block c3f). Erst nach
+			 * dem Schliessen der Versammlung, wie oben.
+			 */
+			const antwort = await seite.request.get(`${ZIEL}/versammlungen/${versammlung}/auswertung.pdf`);
+			behaupte(antwort.ok(), `Kein Auswertungs-PDF: ${antwort.status()}`);
+			await mkdir(AUFNAHMEN, { recursive: true });
+			const pfad = `${AUFNAHMEN}/auswertung-${LAUF}.pdf`;
+			await writeFile(pfad, await antwort.body());
+			const pdf = execFileSync('pdftotext', ['-layout', pfad, '-'], { encoding: 'utf8' }).replace(/\s+/g, ' ');
+			behaupte(
+				/Kein Stichentscheid bei Stimmengleichheit, festgestellt von Vorsitz Prüfhaus/.test(pdf),
+				`Der Eintrag fehlt im Auswertungs-PDF: ${pdf.slice(0, 900)}`
+			);
+		}
 		if (REGEL === 'vorsitz') {
 			behaupte(
-				/selbst Stockwerkeigentümer \(der Stichentscheid ist in der Zählung nicht enthalten\)/.test(entwurf),
+				/selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft \(der Stichentscheid ist in der Zählung nicht enthalten\)/.test(entwurf),
 				`Die zweite Stimme steht nicht im Protokollentwurf: ${entwurf.slice(0, 900)}`
 			);
 		}

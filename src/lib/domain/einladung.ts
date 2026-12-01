@@ -12,7 +12,8 @@
  * zwischen Koordinaten und wäre nur über ein erzeugtes PDF prüfbar — also gar
  * nicht. Dasselbe Muster wie `erfordernisInWorten` und `antragstellerInWorten`.
  */
-import { anteilInWorten, GESETZLICH } from './beschlussfaehigkeit';
+import { zweiteNachRegelDerErsten } from './miteigentum';
+import { anteilInWorten, GESETZLICH, MEHRHEIT_ALLER_GESCHAEFTE } from './beschlussfaehigkeit';
 import type { Beschlussfaehigkeitsregel } from './beschlussfaehigkeit';
 import { mitQuelle } from './gemeinschaft';
 import { datumLang } from './datum';
@@ -216,9 +217,21 @@ export function gemeinschaftssatz(hatGemeinschaftlichesEigentum: boolean): strin
  */
 export function zweitversammlungssatz(
 	stufe: 'erste' | 'zweite',
-	regel?: { kopf: Schwelle; mindestens: number; fundstelle: string } | null
+	regel?: {
+		kopf: Schwelle;
+		mindestens: number;
+		fundstelle: string;
+		miteigentum?: boolean;
+		ohneOrdnung?: boolean;
+		inJedemFall?: boolean;
+		quoten?: Schwelle | null;
+	} | null
 ): string | null {
 	if (stufe !== 'zweite') return null;
+
+	// Miteigentum: kein Art. 712p (Entscheid 0066), Satz in `miteigentumssatz`.
+	if (regel?.miteigentum) return miteigentumssatz('zweite', regel);
+
 	const kopf = 'Diese Versammlung ist die zweite Versammlung nach ZGB Art. 712p Abs. 3.';
 
 	/*
@@ -285,8 +298,11 @@ export function beschlussfaehigkeitssatz(
 ): string | null {
 	if (stufe === 'zweite') {
 		const satz = zweitversammlungssatz(stufe, regel);
-		return satz && stufeNachLesart ? `${satz} ${L16_EINLADUNG}` : satz;
+		// L16 ist eine Lesart von Art. 712p Abs. 3, im Miteigentum ohne Belang (Entscheid 0066).
+		return satz && stufeNachLesart && !regel?.miteigentum ? `${satz} ${L16_EINLADUNG}` : satz;
 	}
+
+	if (regel?.miteigentum) return miteigentumssatz('erste', regel);
 
 	const gilt = regel ?? GESETZLICH.erste;
 	const woher = regel
@@ -306,6 +322,82 @@ export function beschlussfaehigkeitssatz(
 		`anwesend oder vertreten${quotensatz}. Ihre Teilnahme zählt also mit, auch dann, ` +
 		'wenn Sie sich vertreten lassen.'
 	);
+}
+
+/**
+ * **Die Mehrheit aller in der Einladung** (Fachprüfung 19.11.2026, MF-5;
+ * Laienprüfung L-8). In jeder Fassung, auch ohne erfasste Regel: Im
+ * Miteigentum wirkt das Fernbleiben bei diesen Geschäften wie ein Nein, gleich
+ * wie die Beschlussfähigkeit geregelt ist, und die Einladung entscheidet, ob
+ * jemand kommt oder eine Vollmacht gibt. «mindestens» aus demselben Grund wie
+ * in `MEHRHEIT_ALLER_SATZ` (`domain/beschlussfaehigkeit.ts`).
+ */
+export const MEHRHEIT_ALLER_EINLADUNG =
+	`${MEHRHEIT_ALLER_GESCHAEFTE} brauchen mindestens die Mehrheit aller Miteigentümer, auch der ` +
+	'abwesenden. So verlangen es ZGB Art. 647a Abs. 2 bis 647e. Wer nicht kommt und sich nicht vertreten lässt, zählt dort nicht als Ja. Wenn Sie ' +
+	'nicht kommen können, lassen Sie sich deshalb vertreten.';
+
+/**
+ * Der Satz zur Beschlussfähigkeit einer Miteigentümergemeinschaft
+ * (Entscheid 0066; Fach- und Laienprüfung 19.11.2026).
+ *
+ *   - Regel mit Mindestzahl: deren Wortlaut, «Miteigentümer» und «Anteile».
+ *   - «in jedem Fall» (MF-6, L-5): beschlussfähig, gleich wie viele kommen.
+ *   - ohne erfasste Regel: keine Schwelle, die zweite ohne die Erleichterung
+ *     des Stockwerkeigentums (L-9).
+ *
+ * Immer dahinter der Satz zur Mehrheit aller.
+ */
+function miteigentumssatz(
+	stufe: 'erste' | 'zweite',
+	regel: {
+		kopf: Schwelle;
+		mindestens: number;
+		fundstelle: string;
+		ohneOrdnung?: boolean;
+		inJedemFall?: boolean;
+		quoten?: Schwelle | null;
+		vonDerErsten?: boolean;
+	}
+): string {
+	const zweite =
+		stufe === 'zweite'
+			? 'Diese Versammlung ist die zweite Versammlung. ' +
+				// R2-2: Ohne eigene Regel für die zweite gilt die der ersten.
+				(regel.vonDerErsten ? `${zweiteNachRegelDerErsten(mitQuelle(regel.fundstelle, 'ordnung'))} ` : '')
+			: '';
+	const subjekt = stufe === 'zweite' ? 'sie' : 'die Versammlung';
+	let satz: string;
+	if (regel.ohneOrdnung) {
+		satz =
+			stufe === 'zweite'
+				? `${zweite}Die Erleichterungen des Stockwerkeigentums für eine zweite Versammlung gelten im ` +
+					'Miteigentum nicht; was gilt, sagt die Ordnung der Gemeinschaft.'
+				: '';
+	} else if (regel.inJedemFall) {
+		satz =
+			`${zweite}Nach ${mitQuelle(regel.fundstelle, 'ordnung')} ist ${subjekt} in jedem Fall ` +
+			'beschlussfähig, gleich wie viele Miteigentümer anwesend oder vertreten sind.';
+	} else {
+		const anteile = regel.quoten ? ` und ${anteilInWorten(regel.quoten)} der Anteile vertreten sind` : ' sind';
+		satz =
+			`${zweite}Nach ${mitQuelle(regel.fundstelle, 'ordnung')} ist ${subjekt} beschlussfähig, wenn ` +
+			`${eigentuemerbedingung(regel)} anwesend oder vertreten${anteile}. Ihre Teilnahme zählt also ` +
+			'mit, auch dann, wenn Sie sich vertreten lassen.';
+	}
+	return satz ? `${satz} ${MEHRHEIT_ALLER_EINLADUNG}` : MEHRHEIT_ALLER_EINLADUNG;
+}
+
+/**
+ * Die Kopfbedingung einer Ordnung im Miteigentum (Entscheid 0066). «mindestens
+ * aber eins» stünde da, wo die Ordnung keine Mindestzahl nennt; dann entfällt
+ * der Zusatz. Mit Mindestzahl endet die Bedingung auf ein Komma, damit der
+ * Einschub vor «anwesend» geschlossen ist; wer sie ohne Fortsetzung braucht,
+ * streicht es (`neutraktandenFussnote`).
+ */
+function eigentuemerbedingung(regel: { kopf: Schwelle; mindestens: number }): string {
+	const mindestens = regel.mindestens > 1 ? `, mindestens aber ${zahlwort(regel.mindestens)},` : '';
+	return `${anteilInWorten(regel.kopf)} der Miteigentümer${mindestens}`;
 }
 
 /** Das Zeichen am Titel eines neuen Traktandums und vor der Fussnote (L5). */
@@ -329,14 +421,20 @@ export const NEUTRAKTANDUM_ZEICHEN = '¹';
  */
 export function neutraktandenFussnote(regelErste?: Beschlussfaehigkeitsregel | null): string {
 	const gilt = regelErste ?? GESETZLICH.erste;
-	const quoten = gilt.quoten ? `, und ${anteilInWorten(gilt.quoten)} der Wertquoten` : '';
+	// Entscheid 0066: im Miteigentum «Anteile» und die Bedingung der Ordnung.
+	const mit = regelErste?.miteigentum === true;
+	const quoten = gilt.quoten
+		? `, und ${anteilInWorten(gilt.quoten)} der ${mit ? 'Anteile' : 'Wertquoten'}`
+		: '';
+	const bedingung = mit
+		? eigentuemerbedingung(gilt).replace(/,$/, '')
+		: `${anteilInWorten(gilt.kopf)} der Eigentümer, mindestens aber ${zahlwort(gilt.mindestens)}`;
 	// Laienprüfung Block 7, L7-1 und L7-10; Fachprüfung F7-3: was die Eigentümer
 	// tun können, und dass Vollmachten zählen.
 	return (
 		`${NEUTRAKTANDUM_ZEICHEN} Dieses Geschäft stand in der Einladung zur ersten Versammlung nicht zur Abstimmung. ` +
 		'Ihre Gemeinschaft beschliesst darüber nur, wenn so viele Eigentümer anwesend oder vertreten ' +
-		`sind wie an einer ersten Versammlung: ${anteilInWorten(gilt.kopf)} der Eigentümer, ` +
-		`mindestens aber ${zahlwort(gilt.mindestens)}${quoten}. Wer nicht kommen kann, kann sich mit ` +
+		`sind wie an einer ersten Versammlung: ${bedingung}${quoten}. Wer nicht kommen kann, kann sich mit ` +
 		'einer Vollmacht vertreten lassen; auch das zählt. Sonst kommt das Geschäft auf die Liste ' +
 		'einer späteren Versammlung.'
 	);

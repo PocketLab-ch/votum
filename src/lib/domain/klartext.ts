@@ -21,7 +21,8 @@
  * den Hintergrund, der zugeklappt wartet.
  */
 import { FRIST_KURZ, type Betriebsart, type Versammlungsart } from './versammlung';
-import { anteilInWorten, type Beschlussfaehigkeitsregel, type Versammlungsstufe } from './beschlussfaehigkeit';
+import { anteilInWorten, eingetragen, MEHRHEIT_ALLER_GESCHAEFTE, type Beschlussfaehigkeitsregel, type Versammlungsstufe } from './beschlussfaehigkeit';
+import { mitQuelle } from './gemeinschaft';
 
 export interface Klartextangabe {
 	/** Die Überschrift — eine Frage, wie sie jemand stellen würde. */
@@ -146,6 +147,7 @@ export function versammlungsstufe(
 	regel?: Beschlussfaehigkeitsregel | null
 ): Klartextangabe {
 	const grund = STUFE[s] ?? STUFE.erste;
+	if (regel?.miteigentum) return miteigentumsstufe(grund, s, regel);
 	if (!regel) return grund;
 
 	const kopf = anteilInWorten(regel.kopf);
@@ -158,6 +160,52 @@ export function versammlungsstufe(
 			`anwesend oder vertreten sein, mindestens aber ${regel.mindestens}. Fundstelle: ` +
 			`${regel.fundstelle}. Das Reglement darf die Beschlussfähigkeit nur erschweren, ` +
 			`nie erleichtern. ${grund.erklaerung}`
+	};
+}
+
+/**
+ * **Die Stufe einer Miteigentümergemeinschaft** (Entscheid 0066; Codeprüfung
+ * zu N6, C-3). Die gesetzlichen Sätze nennen Art. 712p, die Hälfte und das
+ * Drittel; nichts davon gilt hier. Ohne erfasste Regel nannte die Maske
+ * vorher «Ihr Reglement verlangt ein Hundertstel», den Platzhalter
+ * `MITEIGENTUM_OHNE_ORDNUNG`.
+ */
+function miteigentumsstufe(
+	grund: Klartextangabe,
+	s: Versammlungsstufe,
+	regel: Beschlussfaehigkeitsregel
+): Klartextangabe {
+	const kopf = anteilInWorten(regel.kopf);
+	const quoten = regel.quoten ? `, dazu ${anteilInWorten(regel.quoten)} der Anteile` : '';
+	const mindestens = regel.mindestens > 1 ? `, mindestens aber ${regel.mindestens},` : '';
+	const zusatz = !eingetragen(regel)
+		? 'Aus der Ordnung ist keine Regel erfasst.'
+		: regel.inJedemFall
+			? 'Nach der Ordnung in jedem Fall beschlussfähig.'
+			: `Ihre Ordnung verlangt ${kopf}${quoten}.`;
+	const regelsatz = !eingetragen(regel)
+		? 'Aus ihrer Ordnung ist für dieses Treffen keine Regel erfasst; Votum rechnet keine Schwelle.'
+		: regel.inJedemFall
+			? `Nach ihrer Ordnung ist dieses Treffen in jedem Fall beschlussfähig (${mitQuelle(regel.fundstelle, 'ordnung')}).`
+			: `Nach ihrer Ordnung ist dieses Treffen beschlussfähig, wenn ${kopf} der ` +
+				`Miteigentümer${mindestens}${regel.quoten ? ` und ${anteilInWorten(regel.quoten)} der Anteile` : ''} ` +
+				'anwesend oder vertreten sind ' +
+				`(${mitQuelle(regel.fundstelle, 'ordnung')}).`;
+	const zweites =
+		s === 'zweite'
+			? ' Die Erleichterung des Stockwerkeigentums für ein zweites Treffen gilt hier nicht.'
+			: '';
+	return {
+		...grund,
+		zusatz,
+		erklaerung:
+			'Ihre Gemeinschaft ist Miteigentum. Ob die Versammlung beschliessen kann, richtet sich nach ' +
+			`ihrer Nutzungs- und Verwaltungsordnung, nicht nach dem Recht des Stockwerkeigentums.${zweites} ` +
+			`${regelsatz} ` +
+			// «das Ja»: Nach «anwesend oder vertreten» las sich «die Mehrheit» als
+			// höhere Anwesenheit (Laienprüfung Runde 3, L3-1).
+			`${MEHRHEIT_ALLER_GESCHAEFTE} brauchen zudem mindestens das Ja der Mehrheit aller Miteigentümer, ` +
+			'auch der abwesenden (ZGB Art. 647a Abs. 2 bis 647e).'
 	};
 }
 

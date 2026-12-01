@@ -18,6 +18,7 @@
 	import Antragsvorschlag from './Antragsvorschlag.svelte';
 	import { anfangswert, angekreuzt } from '$lib/felder';
 	import { zeichenzahl } from '$lib/domain/zeichenzahl';
+	import { HAEKCHEN_VERWALTUNG_WIRKUNG } from '$lib/domain/auszaehlung';
 	import Suchauswahl from './Suchauswahl.svelte';
 
 	interface Wahl {
@@ -232,15 +233,22 @@
 			Absage, nicht hier. `kaestchen-eintrag` wie die Antragssteller
 			darunter: ein Häkchen mit Text daneben.
 		-->
-		<label class="kaestchen-eintrag">
-			<input
-				type="checkbox"
-				name="verwaltungsGeschaeft"
-				value="ja"
-				{...angekreuzt(traktandum?.verwaltungsGeschaeft === true)}
-			/>
-			<span>Es geht um die Entschädigung der Verwaltung, einen Vertrag mit ihr oder ihre Entlastung</span>
-		</label>
+		<!-- Block c3g (Laien C3F-L-13): was das Häkchen ausser dem Stichentscheid trägt, und der Rechtsstreit. Ausserhalb
+		     des Labels, sonst würde der lange Text zum Namen des Kästchens; verbunden über `aria-describedby`, die Kennung
+		     je Formular, weil Bearbeiten und Neu gleichzeitig offen sein können (Codeprüfung c3g, N3). -->
+		<div class="kaestchen-mit-hilfe">
+			<label class="kaestchen-eintrag">
+				<input
+					type="checkbox"
+					name="verwaltungsGeschaeft"
+					value="ja"
+					aria-describedby="verwaltung-wirkung-{traktandum?.id ?? 'neu'}"
+					{...angekreuzt(traktandum?.verwaltungsGeschaeft === true)}
+				/>
+				<span>Es geht um die Entschädigung der Verwaltung, einen Vertrag mit ihr oder ihre Entlastung</span>
+			</label>
+			<span class="hilfe" id="verwaltung-wirkung-{traktandum?.id ?? 'neu'}">{HAEKCHEN_VERWALTUNG_WIRKUNG}</span>
+		</div>
 	{/if}
 
 	<label>
@@ -401,8 +409,11 @@
 						Sie dazu die Anwältin oder den Anwalt, die für die Klage vorgesehen sind. Nach dem
 						SVIT-Kommentar richtet sich der Antrag bei Miteigentum an der Wohnung nur gegen die beklagte
 						Person. Bei Gesamteigentum, etwa einer Erbengemeinschaft oder Gütergemeinschaft, richtet
-						er sich gegen alle. Bei einer Familienwohnung ist umstritten, ob auch der Ehegatte oder die
-						eingetragene Partnerin einzubeziehen ist (Rz. 216 ad Art. 712a). Nennen Sie im Antrag
+						er sich gegen alle. Lebt der Beklagte mit seinem Ehegatten in der Wohnung, auch wenn sie nur
+						ihm gehört, ist es eine Familienwohnung. Dann empfiehlt der SVIT-Kommentar, in der Klage auch
+						zu verlangen, dass der Ehegatte dem Verkauf zustimmt (Rz. 216 ad Art. 712a, ZGB Art. 169). Für eingetragene Partner enthält das Partnerschaftsgesetz eine entsprechende Regel
+						für die gemeinsame Wohnung (Art. 14 PartG; Rz. 112 ad Art. 712c). Ob der Rat dann gleich
+						lautet, klären Sie mit der Anwältin oder dem Anwalt. Nennen Sie im Antrag
 						alle, gegen die geklagt werden soll. Richtet er sich gegen alle Eigentümer der Wohnung,
 						tragen Sie das nach der Freigabe unter «Jetzt möglich», «Betroffene» ein; vorher lässt es
 						sich dort nicht erfassen.
@@ -584,6 +595,17 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.35rem 1rem;
+	}
+
+	.kaestchen-mit-hilfe {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+
+	/* Kästchen 1.1rem und Abstand 0.45rem: der Text beginnt unter der Beschriftung. */
+	.kaestchen-mit-hilfe > .hilfe {
+		margin-left: 1.55rem;
 	}
 
 	.kaestchen-eintrag {

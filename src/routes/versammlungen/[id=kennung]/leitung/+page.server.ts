@@ -1,4 +1,4 @@
-import { lesartKartensatz, stichentscheidGrenzeKartensatz } from '$lib/domain/auszaehlung';
+import { lesartKartensatz, stichentscheidGrenzeKartensatz, eigeneSacheKartensatz } from '$lib/domain/auszaehlung';
 import { fondsgrenzeKartensatz } from '$lib/domain/fondsgrenze';
 import type { EinstimmigkeitImSaal } from '$lib/domain/entscheidbaum';
 import { error, fail } from '@sveltejs/kit';
@@ -32,13 +32,23 @@ import { naechsterPunkt } from '$lib/domain/traktandenbaum';
 import {
 	feststellungssatz,
 	satzZumEinzigen,
+	imMiteigentum,
+	EINZIGER_MITEIGENTUEMER,
 	stelleBeschlussfaehigkeitFest
 } from '$lib/domain/beschlussfaehigkeit';
 import { halteBeschlussfaehigkeitFest, holeFeststellungen, quorumEinerErstenErreicht } from '$lib/server/beschlussfaehigkeit';
 import { holeErfassungsstand } from '$lib/server/erfassungsliste';
 import { text } from '$lib/server/formular';
-import { fragtNachPapier, vertagtMeldung } from '$lib/domain/versammlung';
-import { einlassaktionen, papiervermerkAusFormular } from '$lib/server/einlassaktionen';
+import {
+	fragtNachPapier,
+	vertagtMeldung,
+	vertagtMeldungMiteigentum,
+	vertagungImMiteigentum
+} from '$lib/domain/versammlung';
+import { eingetragen, warBeschlussfaehigBeimVertagen } from '$lib/domain/beschlussfaehigkeit';
+import { l16SaalHinweis } from '$lib/domain/lesarten';
+import { mitQuelle } from '$lib/domain/gemeinschaft';
+import { einlassaktionen, mitberechtigtenSaetze, papiervermerkAusFormular } from '$lib/server/einlassaktionen';
 import { abendSperrt, holeTagDerVersammlung } from '$lib/server/versammlungstag';
 import { holeNotizen, setzeProtokollnotiz } from '$lib/server/protokoll';
 import {
@@ -86,7 +96,8 @@ import type { Wandbildart } from '$lib/domain/versammlung';
 import {
 	betroffenenlage,
 	bezeichnungMitBasis,
-	einspracheZaehlweiseHinweis
+	einspracheZaehlweiseHinweis,
+	einwandNurMilderAm
 } from '$lib/domain/entscheidbaum';
 import { stimmrechtBeiNutzniessung } from '$lib/domain/nutzniessung';
 import {
@@ -622,8 +633,11 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				 * (`vonHandStandSatz`, Block 6). `null` ohne Momentaufnahme.
 				 */
 				stand: string | null;
-				/** Wo der Grund «Eingewendete Bestimmung» gilt, mit der Ausnahme der Zustimmung aller. */
-				einwand: { einstimmigkeit: EinstimmigkeitImSaal | null } | null;
+				/**
+				 * Wo der Grund «Eingewendete Bestimmung» gilt, mit der Ausnahme der Zustimmung aller. `nurMilder`: an der
+				 * Zustimmung aller ab 2026-12-05 statt des Grundes nur der Hinweis, dass es beim Gesetz bleibt (Block c2).
+				 */
+				einwand: { einstimmigkeit: EinstimmigkeitImSaal | null; nurMilder: boolean } | null;
 				parteien: { id: string; name: string; einheiten: { label: string; quote: number }[] }[];
 		  }
 		| { moeglich: false; satz: string }
@@ -657,9 +671,10 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				ergebnisSteht: vorschau.ueberholt.some((u) => !u.offen && !u.traktandumId),
 				stand: vorschau.stand ? vonHandStandSatz(vorschau.stand) : null,
 				// Wo der Grund «Eingewendete Bestimmung» gilt (Auftrag E2, `einwandLageAm`).
-				einwand: ((e) => (e ? einwandLageDesErfordernisses(e) : null))(
-					traktanden.find((x) => x.knoten.id === aktuelles.id)?.knoten.erfordernis
-				),
+				einwand: ((e) => {
+					const lage = e ? einwandLageDesErfordernisses(e) : null;
+					return e && lage ? { ...lage, nurMilder: einwandNurMilderAm(e) } : null;
+				})(traktanden.find((x) => x.knoten.id === aktuelles.id)?.knoten.erfordernis),
 				parteien: (momentaufnahme?.parties ?? []).map((p) => ({
 					id: p.partyId,
 					name: p.displayName,
@@ -883,6 +898,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 			stichentscheidOffen: e?.auszaehlung?.stichentscheidOffen === true,
 			stichentscheidArt: e?.auszaehlung?.stichentscheidArt ?? null,
 			stichentscheid: m.stichentscheid,
+			// Block c3f (Migration 203): kein Stichentscheid in eigener Sache, und die Warnung am offenen Gleichstand.
+			keinStichentscheid: m.keinStichentscheid,
+			inEigenerSache: e?.auszaehlung?.stichentscheidInEigenerSache === true,
 			beschlusstext: m.beschlusstext,
 			satz:
 				e?.auszaehlung && m.erfordernis ? ergebnisInWorten(e.auszaehlung, m.erfordernis) : null,
@@ -1008,10 +1026,19 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	// Nur, wo vertagt werden kann: an einer laufenden ersten (Codeprüfung F4c
 	// Block 2, zweiter Durchgang, 7). Sonst gilt sie als beschlussfähig gewesen,
 	// was weder Rat noch Ausklapper zeigt.
-	const zeitweiseBeschlussfaehig =
+	/*
+	 * Seit Entscheid 0072 zählt auch, ob jetzt genug da sind: Dann legt das Vertagen eine neue erste an
+	 * (`warBeschlussfaehigBeimVertagen`, dieselbe Regel wie in `vertageVersammlung`). Rat, Ausklapper und
+	 * Miteigentum lesen diesen Wert, damit die Vorschau sagt, was das Vertagen tut.
+	 */
+	const beschlussfaehigkeitBelegt =
 		versammlung.stufe === 'erste' && versammlung.zustand === 'laufend'
 			? await warVersammlungZeitweiseBeschlussfaehig(op, params.id)
 			: true;
+	const zeitweiseBeschlussfaehig = warBeschlussfaehigBeimVertagen(
+		beschlussfaehigkeitBelegt,
+		beschlussfaehigkeit?.beschlussfaehig ?? true
+	);
 	const nieBeschlussfaehig = !zeitweiseBeschlussfaehig;
 	// L16 (Migration 194): «zweite» nur, wo die Wahl greift, also wenn die
 	// Beschlussfähigkeit jetzt fehlt (`zweiteNachLesart`, Fachprüfung F-1).
@@ -1041,6 +1068,12 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				aktuelles.id
 			)
 		: null;
+	// K5 G5, Nr 139: Der Satz zu L1 auf der Karte steht nur, wenn eine Partei
+	// im Ausstand ist; ein Vertreter ohne Partei bringt keine Wertquote mit
+	// (Entscheid 0020; Codeprüfung K5 G5, Runde 2). Dieselbe Quelle wie die
+	// Ausstandsliste unten.
+	const ausstandAmAktuellen = aktuelles ? await holeAusstand(op, aktuelles.id) : [];
+	const parteiImAusstand = ausstandAmAktuellen.some((a) => !a.vertreter);
 
 	/*
 	 * **L8, der Satz zu den Vollmachten der Verwaltung** (Migration 184), an
@@ -1080,7 +1113,22 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		nutzniessungen,
 		// Für den Ausklapper «Vertagen»: eine neue erste statt einer zweiten (C3, F4c).
 		zeitweiseBeschlussfaehig,
+		// Für seinen Satz: belegt oder nur jetzt beschlussfähig (K3C2-F-1).
+		beschlussfaehigkeitBelegt,
 		vertagung,
+		// Im Miteigentum Grund, Frist und Folgestufe nach der Ordnung (MF-2, MF-7; Codeprüfung M1).
+		miteigentum:
+			gemeinschaft?.gemeinschaftsart === 'miteigentum'
+				? vertagungImMiteigentum({
+						fundstelleErste: eingetragen(anwesenheitsregeln.erste)
+							? mitQuelle(anwesenheitsregeln.erste.fundstelle, 'ordnung')
+							: null,
+						eigeneZweite: eingetragen(anwesenheitsregeln.zweite) && !anwesenheitsregeln.zweite.vonDerErsten,
+						zeitweiseBeschlussfaehig,
+						fristTage: gemeinschaft.zweitversammlungsfristTage,
+						ersteAm: versammlung.datum
+					})
+				: null,
 		// Die Maske des Beschlusses von Hand, oder ihr Absagesatz, oder nichts.
 		vonHand,
 		/**
@@ -1207,8 +1255,29 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				neutraktandenwahl &&
 				neueAnZweiter.has(aktuelles.id) &&
 				(neutraktandenwahl === 'erste' || beschlussfaehigkeit?.beschlussfaehig === true)
-					? [neuAnZweiterHinweis(neutraktandenwahl, true)]
+					? [
+							neuAnZweiterHinweis(
+								neutraktandenwahl,
+								true,
+								true,
+								uebersicht
+									? {
+											quoten: uebersicht.quotenAnwesend,
+											gesamt: uebersicht.gesamtquote,
+											eigentuemer: uebersicht.eigentuemerAnwesend,
+											eigentuemerGesamt: uebersicht.eigentuemerGesamt
+										}
+									: null,
+								// K5 Gruppe 3, Nr 119: die Regel der ersten Stufe (die der Hinweis
+								// nennt), für den Zweig des Miteigentums.
+								anwesenheitsregeln.erste ?? null
+							)
+						]
 					: [];
+			// L16 (Entscheid 0073): an einer zweiten nur nach der Einstellung, ohne das
+			// Quorum einer ersten, vor jeder Abstimmung.
+			const l16 = aktuelles?.art === 'abstimmung' ? l16SaalHinweis(versammlung, ersteErreicht) : null;
+			if (l16) neu.push(l16);
 			// L7 (Migration 183): vor dem Eröffnen, auch ohne gesetztes
 			// Erfordernis; nur wo die Beschlussfähigkeit an den Personen im
 			// Ausstand hängt (`ausstandsbefund`).
@@ -1234,10 +1303,17 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				// ab der Fassung 2026-10-28 der Kartensatz L3.
 				einspracheZaehlweiseHinweis(e, momentaufnahme?.headCountMode ?? gemeinschaft?.headCountMode),
 				// Die Lesart der Gemeinschaft, wie sie am Erfordernis eingefroren ist (Migration 169).
-				lesartKartensatz(e),
+				// K5 G5, Nr 139: der Satz zu L1 nur, wenn jemand im Ausstand steht.
+				lesartKartensatz(e, undefined, undefined, parteiImAusstand),
 				// A5, Punkt 12b: Die hinterlegte Klausel gilt nicht an jedem Mehr;
 				// das sagt die Leitung vor der Abstimmung (Rz. 99 ad Art. 712n).
 				stichentscheidGrenzeKartensatz(e, momentaufnahme?.tieBreak ?? gemeinschaft?.tieBreak ?? 'keiner'),
+				// Block c3f, Runde 1 (Laien C3F-L-6): am Traktandum mit dem Häkchen L8 vor der Abstimmung, was am Gleichstand gilt.
+				eigeneSacheKartensatz(
+					e,
+					momentaufnahme?.tieBreak ?? gemeinschaft?.tieBreak ?? 'keiner',
+					traktanden.find((t) => t.knoten.id === aktuelles?.id)?.knoten.verwaltungsGeschaeft === true
+				),
 				// Die Bestimmung zur Einlage in den Erneuerungsfonds (Migration 193), wie am Traktandum.
 				fondsgrenzeKartensatz(e, gemeinschaft?.fondsgrenze),
 				...neu,
@@ -1470,7 +1546,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 			eigentuemerAnwesend: f.eigentuemerAnwesend,
 			eigentuemerGesamt: f.eigentuemerGesamt,
 			quotenAnwesend: f.quotenAnwesend,
-			gesamtquote: f.gesamtquote
+			gesamtquote: f.gesamtquote,
+			// Entscheid 0066: das Wort «Miteigentümern» an der Zeile.
+			grundlage: f.grundlage
 		})),
 		beschlussfaehigkeit,
 		/*
@@ -1480,7 +1558,14 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		 * Leitung nicht, dass das nur nach einer Lehrmeinung gilt.
 		 */
 		einzigerEigentuemer:
-			beschlussfaehigkeit?.beschlussfaehig && beschlussfaehigkeit.einzigerEigentuemer
+			beschlussfaehigkeit && imMiteigentum(beschlussfaehigkeit.grundlage)
+				? // Im Miteigentum trägt der Satz zu Art. 712p nicht; dafür der zur
+					// Einpersonenversammlung (Codeprüfung zu N6, C-5; Fachprüfung MF-9).
+					beschlussfaehigkeit.beschlussfaehig &&
+					beschlussfaehigkeit.bedingungen[0]?.vorhanden === 1
+					? EINZIGER_MITEIGENTUEMER
+					: null
+				: beschlussfaehigkeit?.beschlussfaehig && beschlussfaehigkeit.einzigerEigentuemer
 				? satzZumEinzigen(beschlussfaehigkeit.einzigerGemeinsam, false)
 				: null,
 		/*
@@ -1720,6 +1805,7 @@ export const actions: Actions = {
 			return {
 				hinweis:
 					(e.neu ? `${e.name} ist als anwesend erfasst.` : `${e.name} war bereits erfasst.`) +
+					mitberechtigtenSaetze(e) +
 					p.satz,
 				papier: p.papier
 			};
@@ -2057,7 +2143,8 @@ export const actions: Actions = {
 			// festgeschrieben und verkündet. Die Absage gehört hierher, nicht in
 			// den Eintrag.
 			const wahl = text(daten.get('wahl'));
-			if (wahl !== 'yes' && wahl !== 'no') {
+			// Block c3f (Migration 203): `excluded`, kein Stichentscheid der Verwaltung in eigener Sache.
+			if (wahl !== 'yes' && wahl !== 'no' && wahl !== 'excluded') {
 				throw new FachlicherFehler('unbekannt', 'Unbekannter Entscheid.', 'wahl');
 			}
 			await haltStichentscheidFest(handelnder(locals), params.id, text(daten.get('durchgang')), {
@@ -2070,8 +2157,11 @@ export const actions: Actions = {
 			await verkuendeStand(locals.benutzer.operatorId, params.id);
 			return {
 				hinweis:
-					'Der Stichentscheid ist festgehalten und das Ergebnis verkündet. Der Entscheid steht ' +
-					'mit Namen in der Auswertung und im Verlauf.'
+					wahl === 'excluded'
+						? 'Festgehalten: kein Stichentscheid, der Antrag ist abgelehnt. Das Ergebnis ist verkündet; ' +
+							'wer es festgestellt hat, steht mit Namen in der Auswertung und im Verlauf.'
+						: 'Der Stichentscheid ist festgehalten und das Ergebnis verkündet. Der Entscheid steht ' +
+							'mit Namen in der Auswertung und im Verlauf.'
 			};
 		} catch (fehler) {
 			return fachlich(fehler);
@@ -2264,7 +2354,11 @@ export const actions: Actions = {
 				grund: text(daten.get('grund'))
 			});
 			await verkuendeStand(locals.benutzer.operatorId, params.id);
-			return { hinweis: vertagtMeldung(e.folge, e.folgestufe, datumLang(e.folge.datum), e.nachLesart) };
+			return {
+				hinweis: e.miteigentum
+					? vertagtMeldungMiteigentum(e.folge, e.folgestufe, datumLang(e.folge.datum), e.ohneZweiteDerOrdnung)
+					: vertagtMeldung(e.folge, e.folgestufe, datumLang(e.folge.datum), e.nachLesart)
+			};
 		} catch (fehler) {
 			return fachlich(fehler);
 		}
@@ -2312,9 +2406,12 @@ export const actions: Actions = {
 					`Festgehalten: ${feststellungssatz(f)} ` +
 					(f.eigentuemerGesamt === null
 						? ''
-						: `${f.eigentuemerAnwesend} von ${f.eigentuemerGesamt} Stockwerkeigentümern, `) +
+						: // Codeprüfung zu N6, C-6: im Miteigentum Miteigentümer und Anteile.
+							`${f.eigentuemerAnwesend} von ${f.eigentuemerGesamt} ${
+								imMiteigentum(f.grundlage) ? 'Miteigentümern' : 'Stockwerkeigentümern'
+							}, `) +
 					`${f.kopfstimmenAnwesend} von ${f.kopfstimmenGesamt} Kopfstimmen, ` +
-					`${f.quotenAnwesend} von ${f.gesamtquote} Wertquoten. ` +
+					`${f.quotenAnwesend} von ${f.gesamtquote} ${imMiteigentum(f.grundlage) ? 'Anteilen' : 'Wertquoten'}. ` +
 					`Der Eintrag bleibt stehen — auch wenn nachher jemand geht.`
 			};
 		} catch (fehler) {

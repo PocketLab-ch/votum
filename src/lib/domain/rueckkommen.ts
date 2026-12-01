@@ -119,17 +119,23 @@ export function mindestensSoStreng(a: Erfordernis, b: Erfordernis): boolean | nu
  * wird, sähe später wie ein Versehen aus.
  */
 function regelvorbehalt(regel: Erfordernis, ziel: Erfordernis, vergleichbar: boolean): string {
-	const kopf = ` Ihr Reglement regelt das Rückkommen eigens (${regel.fundstelle ?? 'Reglement'}); `;
+	/*
+	 * «hinterlegt» statt «regelt eigens» (Erhebung N14, Fachprüfung Runde 4, R4-F1): Das Handbuch rät,
+	 * eine allgemeine Regel ohne Köpfe auch hier zu hinterlegen; dann ist die Fundstelle die allgemeine
+	 * Klausel, und «eigens» stimmte nicht. Votum kann das eine vom anderen nicht unterscheiden.
+	 */
+	const kopf = ` Für das Rückkommen ist eine Regel Ihres Reglements hinterlegt (${regel.fundstelle ?? 'Reglement'}); `;
 	if (!vergleichbar) {
 		return (
 			kopf +
-			'angewandt wird es hier nicht, weil sich seine Bezugsgrösse und die des Beschlusses ' +
+			// «sie», auf die Regel bezogen, nicht auf das Reglement (Laienprüfung K3B-L-2).
+			'angewandt wird sie hier nicht, weil sich ihre Bezugsgrösse und die des Beschlusses ' +
 			'nicht ordnen lassen. Im Zweifel bleibt es beim strengeren.'
 		);
 	}
 	return (
 		kopf +
-		'angewandt wird es hier nicht, weil es hinter dem Erfordernis des Beschlusses ' +
+		'angewandt wird sie hier nicht, weil sie hinter dem Erfordernis des Beschlusses ' +
 		'zurückbliebe. Sonst liesse sich über den Umweg des Rückkommens aufheben, was ohne ' +
 		'diesen Umweg nicht aufzuheben wäre.'
 	);

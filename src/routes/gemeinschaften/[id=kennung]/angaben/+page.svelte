@@ -57,6 +57,7 @@
 		headCountMode: data.gemeinschaft.headCountMode,
 		headCountRuleSource: data.gemeinschaft.headCountRuleSource ?? '',
 		parkingCountsAsHead: data.gemeinschaft.parkingCountsAsHead,
+		qualifiedPerUnit: data.gemeinschaft.qualifiedPerUnit ?? false,
 		tieBreak: data.gemeinschaft.tieBreak ?? 'keiner',
 		tieBreakRuleSource: data.gemeinschaft.tieBreakRuleSource ?? '',
 		abstentionExcluded: data.gemeinschaft.abstentionExcluded ?? false,
@@ -68,7 +69,8 @@
 		aiEnabled: data.gemeinschaft.aiEnabled ?? false,
 		aiDisabledFunctions: data.gemeinschaft.aiDisabledFunctions ?? [],
 		parentStwegId: data.gemeinschaft.parentStwegId ?? '',
-		traegerschaft: data.gemeinschaft.traegerschaft ?? ''
+		traegerschaft: data.gemeinschaft.traegerschaft ?? '',
+		gemeinschaftsart: data.gemeinschaft.gemeinschaftsart ?? 'stockwerkeigentum'
 	}}
 	mitHaeusern={data.mitHaeusern}
 	beschriftungKnopf="Speichern"

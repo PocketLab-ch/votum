@@ -8,6 +8,7 @@ import {
 	feststellungssatz,
 	satzZumEinzigen,
 	GESETZLICH,
+	MITEIGENTUM_OHNE_ORDNUNG,
 	pruefeErschwerung,
 	stelleBeschlussfaehigkeitFest,
 	type Beschlussfaehigkeitsregel,
@@ -145,8 +146,9 @@ describe('Reglementsregeln zur Beschlussfähigkeit', () => {
 	 * **Was hier durchkommt, muss die Datenbank annehmen können.**
 	 *
 	 * `bylaw_attendance_rule` trägt `bylaw_attendance_kopf_bruch` (Zähler ab 1,
-	 * Nenner 2 bis 100, Zähler nicht grösser als der Nenner), `min_heads >= 2`
-	 * und eine Mindestlänge der Fundstelle. Was die Fachprüfung durchlässt und
+	 * Nenner 2 bis 100, Zähler nicht grösser als der Nenner), `min_heads >= 1`
+	 * (Migration 199; die Zwei des Stockwerkeigentums hält der Kern) und eine
+	 * Mindestlänge der Fundstelle. Was die Fachprüfung durchlässt und
 	 * der CHECK nicht, endet in einer Fehlerseite statt in einer Feldmeldung —
 	 * die Aktion fängt nur `FachlicherFehler`.
 	 *
@@ -593,5 +595,62 @@ describe('Eigentümer ohne Kopfstimme', () => {
 			quotenAnwesend: 0
 		});
 		expect(ohne.fehlt).toContain('keine stimmberechtigte Partei');
+	});
+});
+
+/**
+ * **Miteigentum** (Entscheid 0066, K3 Block A, N6). Die Halle aus dem Anlass:
+ * sechs Miteigentümer, jede Ordnung verlangt «die Hälfte aller Miteigentümer»
+ * ohne Anteile und ohne «mindestens zwei», die zweite ist «in jedem Fall»
+ * beschlussfähig. Votum rechnete bis hierher nach Art. 712p und verlangte die
+ * Hälfte der Anteile dazu.
+ */
+describe('Miteigentümergemeinschaft (Entscheid 0066)', () => {
+	const halle = (anwesend: number, quotenAnwesend: number): Beteiligung => ({
+		eigentuemerGesamt: 6,
+		eigentuemerAnwesend: anwesend,
+		kopfstimmenGesamt: 6,
+		kopfstimmenAnwesend: anwesend,
+		gesamtquote: 600,
+		quotenAnwesend
+	});
+	const ordnung: Beschlussfaehigkeitsregel = {
+		kopf: { zaehler: 1, nenner: 2, art: 'mindestens' },
+		quoten: null,
+		mindestens: 1,
+		fundstelle: 'Ordnung Art. 18 lit. d',
+		miteigentum: true
+	};
+
+	it('stellt nach der Regel der Ordnung fest, ohne Anteile, wo Art. 712p ablehnte', () => {
+		// Drei von sechs, aber nur 250 von 600 Anteilen: nach Art. 712p nicht
+		// beschlussfähig, nach der Ordnung schon.
+		expect(stelleBeschlussfaehigkeitFest('erste', halle(3, 250)).beschlussfaehig).toBe(false);
+		const f = stelleBeschlussfaehigkeitFest('erste', halle(3, 250), ordnung);
+		expect(f.beschlussfaehig).toBe(true);
+		expect(f.grundlage).toBe('ordnung');
+		expect(f.bedingungen.map((b) => b.bezeichnung)).toEqual(['Miteigentümer anwesend oder vertreten']);
+	});
+
+	it('nennt ohne Regel der Ordnung keine Schwelle; einer genügt, keiner nicht', () => {
+		const ohne = stelleBeschlussfaehigkeitFest('zweite', halle(1, 100), MITEIGENTUM_OHNE_ORDNUNG);
+		expect(ohne).toMatchObject({ beschlussfaehig: true, grundlage: 'miteigentum' });
+		expect(ohne.fundstelle).toBeUndefined();
+		const leer = stelleBeschlussfaehigkeitFest('erste', halle(0, 0), MITEIGENTUM_OHNE_ORDNUNG);
+		expect(leer.beschlussfaehig).toBe(false);
+		expect(leer.fehlt).toBe('Miteigentümer anwesend oder vertreten: 0, mindestens 1 nötig');
+	});
+
+	it('lässt bei Miteigentum eine mildere Regel zu, beim Stockwerkeigentum nicht', () => {
+		expect(() => pruefeErschwerung('erste', ordnung)).toThrow(FachlicherFehler);
+		expect(pruefeErschwerung('erste', ordnung, true).mindestens).toBe(1);
+	});
+
+	it('verlangt auch bei Miteigentum mindestens eine Person und eine speicherbare Regel', () => {
+		expect(() => pruefeErschwerung('erste', { ...ordnung, mindestens: 0 }, true)).toThrow(/mindestens 1/);
+		expect(() =>
+			pruefeErschwerung('erste', { ...ordnung, kopf: { zaehler: 0, nenner: 2, art: 'mindestens' } }, true)
+		).toThrow(FachlicherFehler);
+		expect(() => pruefeErschwerung('erste', { ...ordnung, fundstelle: '' }, true)).toThrow(FachlicherFehler);
 	});
 });

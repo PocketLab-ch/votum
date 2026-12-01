@@ -385,8 +385,9 @@ try {
 			`Die Ausnahme fehlt: ${entwurf.slice(0, 900)}`
 		);
 		behaupte(
-			/diese Gemeinschaft zählt nur persönlich Anwesende/.test(entwurf),
-			'Die Einstellung der Gemeinschaft fehlt'
+			// Seit K5, Gruppe 1 (Entscheid 0062): wie gezählt wurde, nicht die Einstellung.
+			/als anwesend gezählt wurden hier nur persönlich Anwesende/.test(entwurf),
+			'Die Zählung der Anwesenden fehlt'
 		);
 		behaupte(
 			!/darf keine Beschlüsse fassen\. Werden trotzdem/.test(entwurf),

@@ -41,7 +41,7 @@ import { WEGNAMEN } from './anwesenheit';
 import { ARCHIVARTEN } from './archivieren';
 import { UNIVERSALVARIANTE_TEXT } from './ausnahmen';
 import { FONDSGRENZE_ART_TEXT } from './fondsgrenze';
-import { TRAEGERSCHAFT_IN_WORTEN } from './gemeinschaft';
+import { GEMEINSCHAFTSART_IN_WORTEN, TRAEGERSCHAFT_IN_WORTEN } from './gemeinschaft';
 import { KI_FUNKTIONSNAMEN } from './ki';
 import { abstimmungsweise } from './klartext';
 import { fristSatz, ZUSTANDSWORT } from './pendenz';
@@ -51,7 +51,7 @@ import { ANTRAGSTELLERARTEN } from './traktanden';
 import { FESTE_TRAKTANDEN, JAHRESGESCHAEFTE } from './traktandenvorlage';
 import { EREIGNISARTEN, GEGENSTANDSARTEN, type Wertwoerter } from './verlauf';
 import { WANDBILDARTEN } from './versammlung';
-import { MITBERECHTIGUNG_TEXT, nachweisInWorten, VERTRETUNGSGRUND_TEXT } from './vollmacht';
+import { MITBERECHTIGUNGSNACHWEIS_VORGELEGT, MITBERECHTIGUNG_TEXT, nachweisInWorten, VERTRETUNGSGRUND_TEXT } from './vollmacht';
 import { VERWALTUNGSANGABE_IM_VERLAUF } from './verwaltungsangabe';
 
 type Woerterbuch = Readonly<Record<string, string>>;
@@ -99,7 +99,10 @@ const ZAEHLWEISEN: Woerterbuch = {
 const GRUNDLAGEN: Woerterbuch = {
 	gesetzliche_auffangregel: 'Gesetz (keine abweichende Reglementsregel hinterlegt)',
 	gesetz: 'Gesetz (keine Reglementsregel hinterlegt)',
-	reglement: 'Reglement'
+	reglement: 'Reglement',
+	// Entscheid 0066: Miteigentum mit und ohne eingetragene Regel der Ordnung.
+	ordnung: 'Nutzungs- und Verwaltungsordnung (Miteigentum)',
+	miteigentum: 'Miteigentum (keine Regel der Ordnung erfasst)'
 };
 
 /** Aus einer Liste von Einträgen mit `art` ein Wörterbuch. */
@@ -189,7 +192,10 @@ const VOLLMACHTSHERKUNFT: Woerterbuch = {
 const VOLLMACHTSNACHWEIS: Woerterbuch = {
 	datei: 'hinterlegte Datei oder elektronische Erklärung, kein vorgelegtes Original vermerkt',
 	// Seit dem 03.11.2026: die eingetragene Mitberechtigte (`brauchtNachweis`).
-	nicht_noetig: 'keiner nötig, als Mitberechtigte im Register eingetragen'
+	nicht_noetig: 'keiner nötig, als Mitberechtigte im Register eingetragen',
+	// K5 G5, Nr 128: beim Nachweis der Mitberechtigung kein «Original»
+	// (`vorgelegterNachweisSchluessel` in `domain/vollmacht.ts`).
+	mitberechtigung_vorgelegt: MITBERECHTIGUNGSNACHWEIS_VORGELEGT
 };
 
 /** Die Haltung einer Weisung (`instruction.recorded`, `haltung`). */
@@ -361,6 +367,8 @@ const JE_SCHLUESSEL: Readonly<Record<string, Woerterbuch>> = {
 	zaehlweise: ZAEHLWEISEN,
 	// Beim Anlegen und als Feld einer Änderung (dort über `vorher`/`nachher`).
 	traegerschaft: TRAEGERSCHAFT_IN_WORTEN,
+	// Entscheid 0066, Migration 199: beim Anlegen und als geändertes Feld.
+	gemeinschaftsart: GEMEINSCHAFTSART_IN_WORTEN,
 	grundlage: GRUNDLAGEN,
 	frist: {
 		// `fristSatz` braucht für «datum» das Datum selbst; das steht in
@@ -370,8 +378,12 @@ const JE_SCHLUESSEL: Readonly<Record<string, Woerterbuch>> = {
 	},
 	// «datei» hat bei `vollmachtBestaetigt` einen eigenen Wortlaut
 	// (`VOLLMACHTSNACHWEIS` in `JE_ART`); hier bleibt nur `original_vorgelegt`,
-	// wie `nachweisInWorten` es schreibt.
-	nachweis: { original_vorgelegt: nachweisInWorten('leitung', true, 0) },
+	// wie `nachweisInWorten` es schreibt, und seit K5 G5 der Nachweis der
+	// Mitberechtigung (Nr 128).
+	nachweis: {
+		original_vorgelegt: nachweisInWorten('leitung', true, 0),
+		mitberechtigung_vorgelegt: MITBERECHTIGUNGSNACHWEIS_VORGELEGT
+	},
 	// Die Schwellenart, wie `schwelleInWorten` (domain/mehrheit.ts) sie
 	// schreibt; «mindestens» steht dort wie gespeichert.
 	kopfart: { mehr_als: 'mehr als' },
@@ -442,7 +454,11 @@ const JE_ART: Readonly<Record<string, Readonly<Record<string, Woerterbuch>>>> = 
 	[EREIGNISARTEN.anwesenheitVerlassen]: ERFASSUNGSWEG,
 	[EREIGNISARTEN.papierabgabeGesetzt]: ERFASSUNGSWEG,
 	[EREIGNISARTEN.vollmachtNachweisNachgereicht]: {
-		art: { original_vorgelegt: nachweisInWorten('leitung', true, 0) }
+		art: {
+			original_vorgelegt: nachweisInWorten('leitung', true, 0),
+			// K5 G5, Nr 128: beim Nachweis der Mitberechtigung kein «Original».
+			mitberechtigung_vorgelegt: MITBERECHTIGUNGSNACHWEIS_VORGELEGT
+		}
 	},
 	[EREIGNISARTEN.betriebsartGewechselt]: { vorher: BETRIEBSARTEN, nachher: BETRIEBSARTEN },
 	[EREIGNISARTEN.wandbildGesetzt]: { vorher: WANDBILDER, nachher: WANDBILDER },

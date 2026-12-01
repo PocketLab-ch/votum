@@ -496,8 +496,11 @@ describe('Die fehlende Beschlussfähigkeit im Protokoll des Abends (Block 6)', (
 		// dieses Hauses: Das Dokument lesen auch die Eigentümer des anderen.
 		expect(beimStrengen).toContain(
 			'Die Versammlung von Tagweg 9a war bei diesem Beschluss nicht ' +
-				'beschlussfähig (Reglement dieser Gemeinschaft, Art. 18). Der Antrag kann einer ' +
-				'beschlussfähigen Versammlung erneut vorgelegt werden. Wer in dieser Gemeinschaft ' +
+				'beschlussfähig (Reglement dieser Gemeinschaft, Art. 18). Die Ablehnung gilt, bis ein ' +
+				'Gericht sie aufhebt. Der Antrag kann einer ' +
+				'beschlussfähigen Versammlung erneut vorgelegt werden. Wer ihn wieder aufnehmen will, ' +
+				'verlangt das rechtzeitig bei der Verwaltung, damit er auf die Einladung der nächsten ' +
+				'Versammlung kommt. Wer in dieser Gemeinschaft ' +
 				'stimmberechtigt ist und mit der Ablehnung nicht einverstanden war, auch wer nicht dabei ' +
 				'war, kann sie innert eines Monats beim Gericht anfechten (ZGB Art. 75). Das Gericht hebt die ' +
 				'Ablehnung in der Regel nur auf; angenommen ist der Antrag damit nicht.'

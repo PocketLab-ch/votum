@@ -193,7 +193,7 @@ describe('Umstellen mit Verlauf (Kriterium 2)', () => {
 	it('hält Person, Rolle, Vorzustand und neuen Wert in Worten fest', async () => {
 		const g = await gemeinschaft('Lesarten Verlauf');
 		await speichereLesarten(handelnder(betreiber), 'admin', g.id, { L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
-		expect(await holeLesarten(betreiber, { stwegId: g.id })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
+		expect(await holeLesarten(betreiber, { stwegId: g.id })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng', miteigentum: false });
 
 		const eintraege = await verlaufVon(g.id, EREIGNISARTEN.lesartGesetzt);
 		expect(eintraege).toHaveLength(1);
@@ -231,14 +231,14 @@ describe('Rechte (Kriterium 17)', () => {
 		await expect(
 			speichereLesarten(handelnder(betreiber), 'chair', g.id, { L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' })
 		).rejects.toThrow(/nur die Verwaltung/);
-		expect(await holeLesarten(betreiber, { stwegId: g.id })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'qualifiziert', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
+		expect(await holeLesarten(betreiber, { stwegId: g.id })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'qualifiziert', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng', miteigentum: false });
 	});
 
 	it('mit «Verwaltung und Sitzungsleitung» stellt sie um, aber nicht das Recht selbst', async () => {
 		const g = await gemeinschaft('Lesarten Leitung erlaubt');
 		await speichereLesartenrecht(handelnder(betreiber), 'admin', g.id, 'verwaltung_und_leitung');
 		await speichereLesarten(handelnder(betreiber), 'chair', g.id, { L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
-		expect(await holeLesarten(betreiber, { stwegId: g.id })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
+		expect(await holeLesarten(betreiber, { stwegId: g.id })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng', miteigentum: false });
 
 		const [eintrag] = await verlaufVon(g.id, EREIGNISARTEN.lesartGesetzt);
 		expect(eintrag.detail.rolle).toBe('chair');
@@ -262,7 +262,7 @@ describe('Einfrieren bei der Freigabe (Kriterium 3)', () => {
 
 		await speichereLesarten(handelnder(betreiber), 'admin', a.gemeinschaft, { L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'qualifiziert', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
 
-		expect(await holeLesarten(betreiber, { meetingId: a.versammlung })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
+		expect(await holeLesarten(betreiber, { meetingId: a.versammlung })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng', miteigentum: false });
 		expect((await holeMomentaufnahme(betreiber, a.versammlung))?.lesarten).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
 
 		const [t] = (await holeTraktanden(betreiber, a.versammlung)).filter(
@@ -284,8 +284,8 @@ describe('Einfrieren bei der Freigabe (Kriterium 3)', () => {
 		await gibVersammlungFrei(handelnder(betreiber), a.versammlung);
 		await speichereLesarten(handelnder(betreiber), 'admin', a.gemeinschaft, { L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
 
-		expect(await holeLesarten(betreiber, { meetingId: a.versammlung })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'qualifiziert', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
-		expect(await holeLesarten(betreiber, { stwegId: a.gemeinschaft })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
+		expect(await holeLesarten(betreiber, { meetingId: a.versammlung })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'qualifiziert', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng', miteigentum: false });
+		expect(await holeLesarten(betreiber, { stwegId: a.gemeinschaft })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng', miteigentum: false });
 	});
 
 	it('beide Leser der Momentaufnahme liefern denselben Kopf, samt Ausnahmen', async () => {
@@ -316,7 +316,7 @@ describe('Einfrieren bei der Freigabe (Kriterium 3)', () => {
 		// Dieselbe Versammlung gibt frei, sobald die Wahl wieder zum Traktandum passt.
 		await speichereLesarten(handelnder(betreiber), 'admin', a.gemeinschaft, { L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
 		await gibVersammlungFrei(handelnder(betreiber), a.versammlung);
-		expect(await holeLesarten(betreiber, { meetingId: a.versammlung })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
+		expect(await holeLesarten(betreiber, { meetingId: a.versammlung })).toEqual({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'einfach', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng', miteigentum: false });
 	});
 });
 
@@ -509,12 +509,11 @@ describe('Mit dem Knoten der Fassung 2026-10-24', () => {
 			await stelleEntwurfZusammen(betreiber, a.versammlung, new Date().toISOString(), 'Prüflauf')
 		).replace(/\s+/g, ' ');
 		expect(text).toContain(
-			// A5, Punkt 1b: der Grund der Vorgabe statt der Software. Seit Block B ist
-			// «einfach» die eingestellte Wahl, nicht mehr die Vorgabe.
-			'Gezählt nach dem einfachen Mehr. Ob die Wahl einer Bewirtschaftung mit erweiterten Kompetenzen das qualifizierte Mehr braucht, ist umstritten. So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet. ' +
-				`Die Standardeinstellung wäre das qualifizierte Mehr: ${lesartVon('L4')!.vorgabeGrund}`
+			// Entscheid 0062 (K5, Gruppe 1): wie gezählt wurde und der Streit, ohne Herkunft und Grund der Vorgabe.
+			'Gezählt nach dem einfachen Mehr. Ob die Wahl einer Bewirtschaftung mit erweiterten Kompetenzen das qualifizierte Mehr braucht, ist umstritten.'
 		);
-		expect(text).toMatch(/Nach der anderen Lesart \(«Qualifiziertes Mehr»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/);
+		expect(text).not.toContain(lesartVon('L4')!.vorgabeGrund);
+		expect(text).toMatch(/Nach der anderen Auslegung \(«Qualifiziertes Mehr»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/);
 	});
 });
 

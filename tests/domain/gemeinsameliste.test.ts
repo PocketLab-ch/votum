@@ -16,6 +16,7 @@ import {
 	angehaengteAntraege,
 	fasseZusammen,
 	gemeinsameListe,
+	regelAnDerListe,
 	neueReihenfolge,
 	laufendeStelle,
 	nummernJeTraktandum,
@@ -696,5 +697,17 @@ describe('zielDesAntrags', () => {
 
 	it('lässt einen Folgeantrag ohne Grundantrag weg', () => {
 		expect(zielDesAntrags({ spontan: true, spontanart: 'folgeantrag', parentId: null })).toBeNull();
+	});
+});
+
+describe('regelAnDerListe (Erhebung N12)', () => {
+	it('nennt eine angewandte Regel und eine, die nicht gilt, und schweigt ohne Regel', () => {
+		expect(regelAnDerListe('Haus A', { regel: { fundstelle: 'Art. 9' }, vorbehalt: null })).toContain(
+			'Haus A: Hier gilt eine Regel des Reglements (Art. 9).'
+		);
+		expect(regelAnDerListe('Haus A', { regel: { fundstelle: 'Art. 9' }, vorbehalt: 'zwingend' })).toContain(
+			'gilt hier aber nicht'
+		);
+		expect(regelAnDerListe('Haus A', { regel: null, vorbehalt: null })).toBeNull();
 	});
 });

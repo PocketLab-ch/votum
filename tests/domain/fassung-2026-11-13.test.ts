@@ -63,7 +63,7 @@ function herleiten(rw: Regelwerk) {
 
 describe('Fassung 2026-11-13', () => {
 	it('ist seit Block C (Entscheid 0048) nicht mehr die aktuelle und besteht die Prüfungen', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-11-26');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
 		expect(pruefeRegelwerk(NEU)).toStrictEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toStrictEqual([]);
 		expect(NEU.freigabevermerk.startsWith(VOR.freigabevermerk)).toBe(true);
@@ -200,7 +200,9 @@ describe('Kriterium 4: die Texte an ihrem Ort', () => {
 		expect(L4.geltung).toMatch(/rechnet Votum nach ihr\.$/);
 		expect(L4.folgeMilderWahl).toMatch(/Wer das einfache Mehr wählt, folgt dem Kommentar\./);
 		expect(L4.folgeMilderWahl).toMatch(/Wer nicht zugestimmt hat, kann eine Wahl mit nur einfachem Mehr anfechten/);
-		expect(L4.folgeMilderWahl).toMatch(/nachdem auch die Abwesenden das Protokoll erhalten haben\.$/);
+		// Seit K4, T2 (20.11.2026) mit der Wartezeit danach, wie `REST_EINFACH` seit der Fassung 2026-11-17.
+		// Seit c3a dazwischen der Vertrag mit der neuen (C3A-F-2-1, C3A-L-1).
+		expect(L4.folgeMilderWahl).toMatch(/nachdem auch die Abwesenden das Protokoll erhalten haben\. Ist die bisherige Bewirtschaftung abberufen .*Warten Sie nach Ablauf der Frist für alle/);
 		// Was bleibt.
 		expect(L4.frage).toBe('Welches Mehr braucht die Wahl einer Bewirtschaftung, die schon Kompetenzen über die gewöhnliche Verwaltung hinaus hat?');
 		expect(L4.nachAblehnung).toMatch(/^Hat die Gemeinschaft danach keine Bewirtschaftung mehr/);
@@ -250,9 +252,9 @@ describe('Kriterium 4: die Texte an ihrem Ort', () => {
 		expect(lesartKartensatz(vorgabe)).not.toContain(L4.folgeMilderWahl!);
 		expect(lesartKartensatz(einfach)).toContain(`(die Standardeinstellung wäre die andere: ${grund})`);
 		expect(lesartKartensatz(einfach)).toContain(L4.folgeMilderWahl!);
+		// Entscheid 0062: im Protokoll ohne Herkunft und ohne Grund der Vorgabe.
 		expect(lesartProtokollsatz(vorgabe)).toBe(
-			'Gezählt nach dem qualifizierten Mehr. Ob die Wahl einer Bewirtschaftung mit erweiterten Kompetenzen das qualifizierte Mehr braucht, ist umstritten. ' +
-				`Das qualifizierte Mehr ist die Standardeinstellung: ${L4.vorgabeGrund}`
+			'Gezählt nach dem qualifizierten Mehr. Ob die Wahl einer Bewirtschaftung mit erweiterten Kompetenzen das qualifizierte Mehr braucht, ist umstritten.'
 		);
 	});
 
@@ -319,15 +321,11 @@ describe('Nachtrag: alte Traktanden L4 aus 2026-11-11 nach dem Wechsel der Vorga
 	const altQualifiziert = { ...q, gemeinschaftslesart: { ...q.gemeinschaftslesart!, vorgabe: false } };
 	const GEGENSTAND = 'Ob die Wahl einer Bewirtschaftung mit erweiterten Kompetenzen das qualifizierte Mehr braucht, ist umstritten.';
 
-	it('Punkt 1: Protokoll und Karte nennen nur die Herkunft, ohne den heutigen Grund', () => {
+	it('Punkt 1: die Karte nennt nur die Herkunft, ohne den heutigen Grund; das Protokoll keine (Entscheid 0062)', () => {
 		expect(altEinfach.gemeinschaftslesart).toMatchObject({ wahl: 'einfach', vorgabe: true });
 		expect(altQualifiziert.gemeinschaftslesart).toMatchObject({ wahl: 'qualifiziert', vorgabe: false });
-		expect(lesartProtokollsatz(altEinfach)).toBe(
-			`Gezählt nach dem einfachen Mehr. ${GEGENSTAND} Als dieses Traktandum zur Abstimmung bereitgestellt wurde, war das einfache Mehr die Standardeinstellung von Votum; seither hat Votum sie auf das qualifizierte Mehr umgestellt. Das Gesetz hat sich nicht geändert.`
-		);
-		expect(lesartProtokollsatz(altQualifiziert)).toBe(
-			`Gezählt nach dem qualifizierten Mehr. ${GEGENSTAND} So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet.`
-		);
+		expect(lesartProtokollsatz(altEinfach)).toBe(`Gezählt nach dem einfachen Mehr. ${GEGENSTAND}`);
+		expect(lesartProtokollsatz(altQualifiziert)).toBe(`Gezählt nach dem qualifizierten Mehr. ${GEGENSTAND}`);
 		const karteEinfach = lesartKartensatz(altEinfach)!;
 		const karteQualifiziert = lesartKartensatz(altQualifiziert)!;
 		expect(karteEinfach).toContain('nach der Lesart «Einfaches Mehr». Sie war bei der Freigabe dieses Traktandums die Standardeinstellung (heute ist es das qualifizierte Mehr): ');
@@ -340,14 +338,12 @@ describe('Nachtrag: alte Traktanden L4 aus 2026-11-11 nach dem Wechsel der Vorga
 		}
 		// Auf der Karte des qualifizierten steht danach der Satz zu L1 mit seiner eigenen
 		// Standardeinstellung; geprüft wird nur der Teil zum Mehr.
-		const zumMehr = karteQualifiziert.split('Tritt jemand in den Ausstand, rechnet')[0];
+		const zumMehr = karteQualifiziert.split('Steht jemand im Ausstand, rechnet')[0];
 		expect(zumMehr).not.toMatch(/Standardeinstellung/);
 		expect(karteEinfach.split('Das Ergebnis nach der anderen Lesart rechnet')[0]).not.toMatch(/\(Standardeinstellung|Standardeinstellung wäre/);
-		// Gegenrichtung: Passt die Herkunft zum heutigen Katalog, bleibt der Grund.
-		expect(lesartProtokollsatz(herleiten(NEU))).toContain(`Das qualifizierte Mehr ist die Standardeinstellung: ${L4.vorgabeGrund}`);
-		expect(lesartProtokollsatz(wendeLesartAn(herleiten(NEU), EINFACH))).toContain(
-			`Die Standardeinstellung wäre das qualifizierte Mehr: ${L4.vorgabeGrund}`
-		);
+		// Auch wo die Herkunft zum heutigen Katalog passt, nennt das Protokoll keinen Grund der Vorgabe.
+		expect(lesartProtokollsatz(herleiten(NEU))).not.toContain(L4.vorgabeGrund);
+		expect(lesartProtokollsatz(wendeLesartAn(herleiten(NEU), EINFACH))).not.toMatch(/Standardeinstellung|Votum/);
 	});
 
 	it('Punkt 1 als Klasse: auch an einer anderen Lesart (L11) fällt der Grund weg, wenn die Herkunft abweicht', () => {
@@ -355,7 +351,9 @@ describe('Nachtrag: alte Traktanden L4 aus 2026-11-11 nach dem Wechsel der Vorga
 		const e = erfordernisAusKnoten(rw, knoten(rw, 'k-prozessfuehrung'));
 		expect(e.gemeinschaftslesart).toMatchObject({ kennung: 'L11', wahl: 'qualifiziert', vorgabe: true });
 		const grund = lesartVon('L11')!.vorgabeGrund;
-		expect(lesartProtokollsatz(e)).toContain(grund);
+		// Entscheid 0062: das Protokoll nennt den Grund der Vorgabe nie, die Karte schon.
+		expect(lesartProtokollsatz(e)).not.toContain(grund);
+		expect(lesartKartensatz(e)).toContain(grund.replace(/\.$/, ''));
 		// Als wäre die Vorgabe damals eine andere gewesen.
 		const abweichend = { ...e, gemeinschaftslesart: { ...e.gemeinschaftslesart!, vorgabe: false } };
 		expect(lesartProtokollsatz(abweichend)).not.toContain(grund);

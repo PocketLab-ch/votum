@@ -60,12 +60,14 @@ import {
 	beklagtenwohnungZaehltMit,
 	betroffeneStimmenNichtMit,
 	zaehlweiseFuer,
+	qualifiziertJeEigentuemer,
 	type Erfordernis
 } from './entscheidbaum';
 import {
 	ausstandFaelltAusDemNenner,
 	stichentscheidMoeglich,
 	vergleicheZu,
+	VORLESEN_EIGENE_SACHE,
 	vollmachtenBetroffenerZaehlenNicht
 } from './auszaehlung';
 import { spaltenname, type Blatt, type Zelle } from './xlsx';
@@ -171,11 +173,19 @@ export interface Mappenposten {
 	 */
 	ausschlussklage?: boolean;
 	/**
-	 * Die Zählweise dieses Postens (L3, `zaehlweiseFuer`): an der Einsprache in
-	 * einer Gemeinschaft je Einheit `per_owner`, sonst die der Gemeinschaft.
-	 * Fehlt sie, zählt der Posten nach der Gemeinschaft.
+	 * Die Zählweise dieses Postens (`zaehlweiseFuer`): in einer Gemeinschaft je
+	 * Einheit `per_owner` an der Einsprache nach L3 und, seit Migration 204, am
+	 * qualifizierten Mehr ohne Häkchen; sonst die der Gemeinschaft. Fehlt sie,
+	 * zählt der Posten nach der Gemeinschaft.
 	 */
 	zaehlweise?: HeadCountMode;
+	/**
+	 * Ob diese Rechnung je Eigentümer zählt, weil das qualifizierte Mehr ohne das
+	 * Häkchen `qualifiedPerUnit` so zählt (`qualifiziertJeEigentuemer`, Migration
+	 * 204), nicht wegen L3 an der Einsprache. Für den Satz zur Spalte «Stimme je
+	 * Eigentümer» (Codeprüfung K6 Block B, H1).
+	 */
+	qualifiziertJeEigentuemer?: boolean;
 	/**
 	 * Ob ein Gleichstand der Köpfe hier durch Stichentscheid aufgelöst werden
 	 * kann (`stichentscheidMoeglich` im Kern, ohne Einstimmigkeit): nur beim
@@ -254,6 +264,12 @@ export interface Mappenangaben {
 	ersteVersammlung?: Beschlussfaehigkeitsregel | null;
 	/** Die Wahl zu L5 aus der Momentaufnahme, für den Satz am Fuss. */
 	neuAnZweiterWahl?: Neutraktandenwahl;
+	/**
+	 * Block c3g (Laien C3F-R2-L-8, R3-L-3): die Traktanden mit dem Häkchen L8, an denen der Gleichstand einer Person
+	 * zufällt, je mit dem Satz, den die Anwendung vor dem Eröffnen zeigt (`eigeneSacheKartensatz`). Auch Traktanden, die
+	 * die Mappe nicht rechnet: Auch dort kann es gleich stehen.
+	 */
+	vorDerAbstimmung?: readonly { nummer: string; titel: string; satz: string }[];
 }
 
 /** Was in eine Traktandumsspalte eingetragen wird. */
@@ -446,6 +462,40 @@ function stimmeJeEigentuemer(p: Mappenpartei): number {
 }
 
 /**
+ * Der Satz zur Spalte «Stimme je Eigentümer», wo ein qualifiziertes Mehr ohne das Häkchen `qualifiedPerUnit` je
+ * Eigentümer zählt (Migration 204; Codeprüfung K6 Block B, H1). **Mit dem sicheren Weg, ohne Verweis und ohne
+ * Rechnung** (Fach K6B-R5-F-1, zweiter Vorschlag; R5-F-2; Laien R4-L-1, R5-L-1): Im Totalausfall liegt die Karte
+ * nicht vor, und die Mappe rechnet dieses Traktandum nicht je Einheit. Eine Spalte «zum Vergleich» je Einheit wäre ein
+ * zweites Ergebnis (Entscheid 0084, verworfen); der Auftraggeber hat am 28.11.2026 den Satz gewählt (Auftrag
+ * `.auftraege/2026-11-28-votum-k6-vor-prod.md`, Kriterium 2). Die Vollmachten, weil der Rat vor der Versammlung nützt;
+ * die Mappe wird im Vorbereitungsschritt «Ausfallsicherung holen» geholt.
+ */
+export const MAPPE_QUALIFIZIERT_JE_EIGENTUEMER =
+	// Codeprüfung K6B, Durchgang 2, N4: die Fassungsgrenze wie im Kasten «So wird gezählt»; ältere Traktanden derselben
+	// Mappe zählen je Einheit.
+	'An Traktanden mit qualifiziertem Mehr nach dem Gesetz ab der Fassung 2026-12-16 zählt Votum hier eine Stimme je ' +
+	'Eigentümer, weil «Gilt auch für das qualifizierte Mehr» nicht eingestellt ist. Ihre Formeln rechnen mit der Spalte ' +
+	'«Stimme je Eigentümer». Ganz sicher ist ein solcher Beschluss nur, wenn er die Mehrheit je Eigentümer und je ' +
+	'Einheit gezählt erreicht. Holen Sie dafür vor der Versammlung Vollmachten ein. Die Zählung je Einheit rechnet diese ' +
+	'Mappe nicht.';
+
+/** Die Zeile unter «Nötiges Mehr», in der jede Spalte sagt, wie sie die Köpfe zählt (`koepfeGezaehlt`). */
+export const MAPPE_KOEPFE_GEZAEHLT = 'Köpfe gezählt';
+
+/**
+ * Wie eine Spalte die Köpfe zählt, für die Zeile `MAPPE_KOEPFE_GEZAEHLT`. Eine Spalte «zum Vergleich» kann anders zählen
+ * als ihr Traktandum; Leitung und Protokoll sagen es seit 2026-12-18 (`vergleichZaehlt`), im Totalausfall liegt die
+ * Mappe allein vor (Featureprüfung K6VP, M-2; Entscheid des Auftraggebers 29.11.2026, «vor Prod»). **In jeder Spalte
+ * und in eigener Zeile:** Ein Satz der Anleitung galt auch für ältere Traktanden derselben Mappe, die anders rechnen
+ * (Laien K6VPM-L-1); ein Zusatz in «Nötiges Mehr» war im Druck abgeschnitten (Codeprüfung K6VPM, H1, gerendert; Laien
+ * R2-L-1, Fach R2-F-1). Die Spalten sind 18 Zeichen breit. Ohne Kopfschwelle zählt die Spalte keine Köpfe (M1).
+ */
+export function koepfeGezaehlt(p: Mappenrechnung): string {
+	if (!p.kopfSchwelle) return 'nicht gezählt';
+	return p.zaehlweise === 'per_owner' ? 'je Eigentümer' : 'je Einheit';
+}
+
+/**
  * Der Satz zur Einsprache nach L3 in der Anleitung der Mappe (Abnahme Block 5;
  * Laien- und Fachprüfung Runden 1 bis 3).
  *
@@ -470,14 +520,19 @@ export function einspracheMappensatz(wahl: Einsprachewahl): string {
 	// trägt hier nicht (Rz. 190, 193 f. ad Art. 712c).
 	// A5, Punkt 13: beim Eigentümer, der verkauft, wie auf der Karte
 	// (`nachAnnahme` in `lesarten.ts`), und der Rat, die erste Mitteilung des
-	// Vertrags sofort zu klären, weil die Frist ab dann läuft. Wer die
-	// Einsprache überbringt, steht nicht da (nicht geprüft).
+	// Vertrags sofort zu klären, weil die Frist ab dann läuft.
+	// K5 G5, Nr 140: wer die Einsprache überbringt, wie die Karte nach der
+	// Annahme («Bestimmen Sie jetzt», `nachAnnahme` an L3): Die Mappe liest man
+	// nach der Abstimmung, «im Beschluss festlegen» käme dann zu spät
+	// (Laienprüfung K5 G5, L-10; Werk und Artikel, Fachprüfung, F-5).
 	return (
 		vorne +
 		' Ist die Einsprache beschlossen, muss sie innert 14 Tagen seit der ersten Mitteilung des ' +
 		'Vertrags beim Eigentümer sein, der verkauft, vermietet oder belastet. Das gilt auch, wenn die ' +
 		'Mitteilung nur an die Verwaltung ging oder von der Gegenpartei kam. Klären Sie sofort, wann der ' +
-		'Vertrag zum ersten Mal mitgeteilt wurde: Die Frist läuft ab dann. Für die Einsprache gilt nur ' +
+		'Vertrag zum ersten Mal mitgeteilt wurde: Die Frist läuft ab dann. Bestimmen Sie noch in der ' +
+		'Versammlung, wer die Einsprache überbringt. Halten Sie fest, wann sie zugegangen ist, etwa ' +
+		'mit Übergabe gegen Quittung (SVIT-Kommentar Rz. 192 ad Art. 712c). Für die Einsprache gilt nur ' +
 		'diese Frist, nicht die Monatsfrist der Anfechtung. Ob ein Fehler bei der Zählung danach noch ' +
 		'angefochten werden kann, ist nicht geklärt.'
 	);
@@ -551,6 +606,19 @@ export function baueAuszaehlmappe(a: Mappenangaben): Blatt {
 	zeilen.push([text(`Auszählung von Hand — ${a.gemeinschaftName}`, 'titel')]);
 	zeilen.push([text(`Versammlung vom ${a.datum}, ${a.uhrzeit} Uhr · ${a.ort}`, 'leise')]);
 	zeilen.push([]);
+
+	/*
+	 * **Was vor der Abstimmung zu sagen ist, steht vor der Rechnung** (Block c3g; Laien C3F-R2-L-8, R3-L-3): Die Ansage zum
+	 * Gleichstand an einem Geschäft der Verwaltung stand nur im Absatz «So lesen Sie das Ergebnis», den die Leitung erst
+	 * nach der Abstimmung liest. Hier steht sie je Traktandum mit dem Häkchen, im Wortlaut der Anwendung; ohne Häkchen
+	 * der Verweis auf den Absatz, denn die Mappe kennt das Geschäft dann nicht.
+	 */
+	if (personenstufe(stichentscheid)) {
+		zeilen.push([text('Vor der Abstimmung', 'fett')]);
+		for (const v of a.vorDerAbstimmung ?? []) zeilen.push([text(`${v.nummer} ${v.titel}: ${v.satz}`)]);
+		zeilen.push([text((a.vorDerAbstimmung ?? []).length > 0 ? VOR_DER_ABSTIMMUNG_SONST : VOR_DER_ABSTIMMUNG_OHNE)]);
+		zeilen.push([]);
+	}
 
 	/*
 	 * **Die Anleitung sagt, WO etwas hingehört, nicht nur was es bedeutet.**
@@ -643,14 +711,20 @@ export function baueAuszaehlmappe(a: Mappenangaben): Blatt {
 					? // Codeprüfung der Review-Behebung, N2: beide Fassungen der Zeile nennen eine 9.
 						', oder unmittelbar betroffen, wo die Zeile «Unmittelbar Betroffene» «stimmen nicht mit» sagt'
 					: '') +
-				'. Brauchen Sie selten; im Zweifel keine 9 setzen und den Zweifel im Protokoll festhalten.' +
 				/*
 				 * Fachprüfung Nachtrag Runde 3, N3-F-1, gefasst nach der Laienprüfung
 				 * Block D, D-L-1: Unter L13 «Alle Eigentümer» lässt die Hauptspalte die 9
 				 * in der Kopfzahl (`ausstandNachZaehlweise`); nur wo eine Hauptspalte so
-				 * zählt, sonst stimmte der Satz nicht.
+				 * zählt, sonst stimmte der Satz nicht. Dort steht der Zweifel am Schluss
+				 * (Kürzung K5 Gruppe 2, C2).
 				 */
-				(unterAllen ? ` ${MAPPE_NEUN_UNTER_ALLEN}` : '')
+				(unterAllen
+					? `. Brauchen Sie selten. ${MAPPE_NEUN_UNTER_ALLEN} Sind Sie unsicher, ob jemand im Ausstand ` +
+						// Laienprüfung K5G2-L-6: der Zweifel am Ausstand, nicht an der Zählweise; mit der
+						// Betroffenenzeile auch an der Betroffenheit, wie vorher «im Zweifel» (Codeprüfung K5 G2, 1).
+						`${mitBetroffenenzeile ? 'oder unmittelbar betroffen ' : ''}ist, setzen Sie keine 9 und halten den ` +
+						'Zweifel im Protokoll fest.'
+					: '. Brauchen Sie selten; im Zweifel keine 9 setzen und den Zweifel im Protokoll festhalten.')
 		)
 	);
 	zeilen.push(
@@ -727,6 +801,10 @@ export function baueAuszaehlmappe(a: Mappenangaben): Blatt {
 			)
 		)
 	]);
+	// Nur wo in einer Gemeinschaft je Einheit eine Spalte je Eigentümer zählt; sonst zählen alle gleich.
+	if (mitEigentuemerspalte) {
+		zeilen.push([text(MAPPE_KOEPFE_GEZAEHLT, 'leise'), ...VOR, ...spalten.map((s) => text(koepfeGezaehlt(s.r), 'leise'))]);
+	}
 	if (mitNeuen) {
 		zeilen.push([
 			text('Neu an der zweiten Versammlung', 'leise'),
@@ -1151,6 +1229,11 @@ export function baueAuszaehlmappe(a: Mappenangaben): Blatt {
 	zeilen.push([]);
 	zeilen.push([text('So lesen Sie das Ergebnis', 'fett')]);
 	zeilen.push([text(stichentscheidMappensatz(stichentscheid))]);
+	// K5 Gruppe 6 (Nr 157, Fachfrage B, Frage 4): der Rat, Einwände gegen das Mehr oder die Zählung im Protokoll
+	// festzuhalten, wie die Leitung ihn gibt (`WIDERSPRUCH_FRAGEN`, `WIDERSPRUCH_FESTHALTEN`). Ohne die Folge des
+	// Schweigens: Für ein falsches Mehr ist die Rügepflicht nicht geklärt (Frage 92), für einen Zählfehler greift
+	// sie nicht. Rz. 130 ad Art. 712n trägt den Inhalt.
+	zeilen.push([text(EINWAND_MAPPENSATZ)]);
 	if (mitVergleichen) zeilen.push([text(VERGLEICH_MAPPENSATZ)]);
 	if (mitNeuen) zeilen.push([text(neuAnZweiterMappensatz(a.neuAnZweiterWahl ?? 'erste'))]);
 
@@ -1159,8 +1242,18 @@ export function baueAuszaehlmappe(a: Mappenangaben): Blatt {
 	zeilen.push([text('Was diese Mappe nicht abbildet', 'fett')]);
 	zeilen.push([
 		text(
-			'Geheime Abstimmung — die Zeilen tragen Namen. Dafür zählen Sie neutrale Zettel und ' +
-				'halten nur das Ergebnis fest.'
+			// Block c1 (K5G6-R3-H-2; Fachfrage C1, Frage 4; Laien C1-L-6): beim Mehr auch nach Wertquoten Zettel mit
+			// der Wertquote, und die Zettel aufbewahren (Fach C1-R3-F-2). Block c3d (Laien C1-R3-L-6; Fachfrage
+			// C3D-F-3): die Zahlen statt «nur das Ergebnis», wo sie stehen und warum vertraulich (Rz. 162 ad
+			// Art. 712m); ins Protokoll nur «erreicht» wie in Votum (Produktentscheid 28.09.2026, Abweichung von
+			// Rz. 129 ad Art. 712n); zum Öffnen sagt der Kommentar nichts, der Satz folgt der Hauslinie (C3D-F-3-2).
+			'Geheime Abstimmung — die Zeilen tragen Namen. Dafür zählen Sie neutrale Zettel; zählt das Mehr ' +
+				'auch die Wertquoten, Zettel mit der Wertquote. Schreiben Sie Ja, Nein und Enthaltungen auf ein eigenes ' +
+				// Runde 1 (Laien C3D-L-10, Fach C3D-R1-F-5): ohne «bei der Verwaltung», die es nicht immer gibt und
+				// über die abgestimmt sein kann; L-11, F-6: nur die Zettel mit Wertquote verraten jemanden.
+				'Blatt, beim Mehr nach Wertquoten auch deren Summen. Die Summen verraten oft, wer wie gestimmt hat; legen ' +
+				'Sie das Blatt deshalb zu den Zetteln. Ins Protokoll gehört nur, dass geheim abgestimmt wurde und ob das ' +
+				`Mehr erreicht ist. ${ZETTEL_AUFBEWAHREN}`
 		)
 	]);
 	zeilen.push([
@@ -1203,9 +1296,15 @@ export function baueAuszaehlmappe(a: Mappenangaben): Blatt {
 	// nach der anderen Zählweise steht (Kriterien 4 und 6; seit A3 die Spalte
 	// «zum Vergleich»). Zählt ein Traktandum selbst je Eigentümer, ist es die
 	// Wahl «je Eigentümer»; sonst zählt nur sein Vergleich so.
-	if (mitEigentuemerspalte) {
-		const jeEigentuemer = a.posten.some((p) => p.zaehlweise === 'per_owner');
+	// Seit Migration 204 zählt auch das qualifizierte Mehr ohne Häkchen je Eigentümer; der Satz zur Einsprache gilt
+	// dann nur, wo eine Rechnung aus L3 je Eigentümer zählt (Codeprüfung K6 Block B, H1).
+	const ausL3 = (p: Mappenrechnung) => p.zaehlweise === 'per_owner' && !p.qualifiziertJeEigentuemer;
+	if (mitEigentuemerspalte && rechnungen.some(ausL3)) {
+		const jeEigentuemer = a.posten.some(ausL3);
 		zeilen.push([text(einspracheMappensatz(jeEigentuemer ? 'je_eigentuemer' : 'je_einheit'))]);
+	}
+	if (mitEigentuemerspalte && rechnungen.some((p) => p.qualifiziertJeEigentuemer)) {
+		zeilen.push([text(MAPPE_QUALIFIZIERT_JE_EIGENTUEMER)]);
 	}
 	if (ungleich) {
 		zeilen.push([
@@ -1245,6 +1344,48 @@ export function baueAuszaehlmappe(a: Mappenangaben): Blatt {
 	};
 }
 
+/** Block c3g: ohne Traktandum mit dem Häkchen L8 der Verweis auf den Absatz zum Gleichstand. */
+// Runde 1 (Laien C3G-L-8): was die Leitung tut, nicht nur, dass der Absatz gilt.
+// Runde 2 (Fach C3G-R2-F-3): auch der Rechtsstreit, wie am Häkchen (`HAEKCHEN_VERWALTUNG_WIRKUNG`).
+export const VOR_DER_ABSTIMMUNG_OHNE =
+	'Geht es bei einem Traktandum um die Entschädigung der Verwaltung, einen Vertrag oder Rechtsstreit mit ihr oder ihre ' +
+	'Entlastung, lesen Sie vorher den Absatz zum Gleichstand. Er steht unter «So lesen Sie das Ergebnis» und sagt, was ' +
+	'Sie der Versammlung vor der Abstimmung ansagen.';
+/**
+ * Block c3g: neben den bezeichneten Traktanden die übrigen. Runde 1 (Laien C3G-L-2, Fach C3G-F-5): die drei Geschäfte
+ * beim Namen, sonst las die Leitung es auch für die Jahresrechnung oder die Wiederwahl (BGE 134 III 481 E. 3.5).
+ */
+export const VOR_DER_ABSTIMMUNG_SONST =
+	// Runde 3 (Laien C3G-R3-L-1, Fach C3G-R3-F-2): die Geschäfte wieder beim Namen, «eines dieser» zeigte ins Leere.
+	'Geht es bei einem anderen Traktandum um die Entschädigung der Verwaltung, einen Vertrag oder Rechtsstreit mit ihr ' +
+	'oder ihre Entlastung, gilt dort dasselbe. Mehr dazu steht unter «So lesen Sie das Ergebnis».';
+
+/**
+ * Wie die Zettel aufbewahrt werden, in Auszählmappe und Zählblatt derselbe Satz (Block c3g; Codeprüfung c3d, N6; Laien
+ * C3D-R3-L-6): Bis dahin sagte nur die Mappe, wer den Umschlag bei einem Geschäft der Bewirtschaftung hat. Was nach Ablauf
+ * der Frist mit den Zetteln geschieht, regelt die Verwaltung (Entscheid des Auftraggebers 27.11.2026); der Satz sagt es
+ * deshalb nicht.
+ */
+export const ZETTEL_AUFBEWAHREN =
+	'Bewahren Sie die Zettel in einem verschlossenen Umschlag auf, bis die Anfechtungsfrist für alle abgelaufen ist und ' +
+	// Block c3d, Runde 2 (Fach C3D-R2-F-3, Laien R2-L-6): leitet die Bewirtschaftung, bestimmt die Versammlung eine
+	// Eigentümerin (Art. 712n Abs. 2 traut ihr das Protokoll an); F-9: auch die Schlichtungsbehörde (ZPO Art. 203 Abs. 2).
+	// Runde 3 (Fach C3D-R3-F-4): bestimmen lässt sie sich nur, solange die Versammlung tagt.
+	'feststeht, dass niemand angefochten hat. Geht es um die Bewirtschaftung selbst, bewahrt eine Eigentümerin den ' +
+	// Runde 2 (Laien C3G-R2-L-1): auf den Umschlag, denn das Blatt mit dem Absatz trägt auch die eigene Zählung.
+	'Umschlag auf; lassen Sie sie noch in der Versammlung bestimmen. Schreiben Sie die Sätze danach auf den Umschlag. ' +
+	// Block c3g (Laien C3D-R3-L-4, C3G-L-6): «Öffnen Sie» sprach die Leitung an, die den Umschlag dann nicht hat; wer ihn
+	// hat, erfährt hier, wofür. Runde 1 (Fach C3G-F-1): Nachzählen muss gehen. Runde 2 (Fach C3G-R2-F-1, Laien R2-L-2):
+	// nur wer an der Versammlung gezählt hat, sonst sähen der Bestreitende oder die Verwaltung die Zettel mit der
+	// Wertquote (Hauslinie zu Rz. 162 ad Art. 712m: «nicht für andere»).
+	'Wer den Umschlag hat, steht im Protokoll und öffnet ihn nur für ein Gericht oder die Schlichtungsbehörde oder zum ' +
+	// Runde 3 (Fach C3G-R3-F-1, Laien R3-L-2, R3-L-4): wer nachzählt, regelt die Verwaltung (Entscheid des Auftraggebers
+	// 27.11.2026, «Sache der Verwaltung»); Votum sagt nur, dass die Zettel mit der Wertquote sonst niemand sieht.
+	// Runde 4 (Fach C3G-R4-F-1): «nur, wer nachzählt» war ohne Inhalt; wer die Zettel nicht schon gesehen hat, sieht sie
+	// auch beim Nachzählen nicht (Hauslinie zu Rz. 162 ad Art. 712m).
+	'Nachzählen, wenn jemand die Zählung bestreitet. Wie nachgezählt wird, regelt die Verwaltung. Zettel mit der ' +
+	'Wertquote sieht dabei niemand, der sie nicht schon beim Zählen gesehen hat, ausser diesen Behörden.';
+
 /**
  * Der Satz zum Stichentscheid am Fuss der Mappe (A3, nach A1 Frage 1).
  *
@@ -1272,10 +1413,46 @@ export function stichentscheidMappensatz(s: Stichentscheid): string {
 	 */
 	// Runde 3, R3-L-2: Die Empfehlung gilt der Verwaltung, nicht einem
 	// Eigentümer im Vorsitz.
+	// Block c3d (Codeprüfung c3d, niedrig 3; Fachfrage C3D-F-2): umstritten nur ohne eigenes Eigentum (Rz. 75 ad Art. 712s).
 	const streitVerwalter = (wer: string) =>
-		`ist umstritten, ob ${wer === 'dem Verwalter' ? 'sein' : 'ihr'} Stichentscheid gilt; eine Annahme ` +
-		'dadurch lässt sich anfechten (SVIT-Kommentar Rz. 187 ad Art. 712m). ' +
-		`${wer === 'dem Verwalter' ? 'Dem Verwalter' : 'Der Verwaltung'} ist deshalb die Ablehnung empfohlen. `;
+		`ist umstritten, ob ${wer === 'dem Verwalter' ? 'sein' : 'ihr'} Stichentscheid gilt, wenn ` +
+		`${wer === 'dem Verwalter' ? 'er nicht selbst Eigentümer' : 'sie nicht selbst Eigentümerin'} in dieser Gemeinschaft ist; eine Annahme ` +
+		'dadurch lässt sich anfechten (SVIT-Kommentar Rz. 187 ad Art. 712m, Rz. 75 ad Art. 712s). ' +
+		// Runde 4 (Fach C3D-R4-F-2, Laien R4-L-2): der Grund trägt auch beim Eigentümer.
+		`${wer === 'dem Verwalter' ? 'Dem Verwalter' : 'Der Verwaltung'} ist die Ablehnung empfohlen; sie ergibt ` +
+		`dasselbe wie das Gesetz, und ${wer === 'dem Verwalter' ? 'er ergreift' : 'sie ergreift'} so nicht Partei. ` +
+		// Block c3f (Fach C3D-R5-F-1, Laien C3D-R5-L-2): die Firma wie in der Anwendung (`STICHENTSCHEID_VERWALTER_UMSTRITTEN`).
+		'Ist die Verwaltung eine Firma, zählt nur, ob der Firma selbst eine Einheit gehört. ';
+	/*
+	 * Block c3f (Fach C3D-R5-F-1; Fachfrage C3F-F-4): die eigene Sache. Unter der Regel «der Verwalter entscheidet» wie
+	 * der Eintrag «Kein Stichentscheid» der Anwendung, mit dem Satz für den Saal und der Rüge (C3F-F-4-2; Rz. 145 ad
+	 * Art. 712m, BGer 5A_709/2010 E. 4) und der Ersatzperson (C3F-F-1-6). Führt die Verwaltung unter der Regel «der Vorsitz
+	 * entscheidet» den Vorsitz, ein anderer Vorsitz (C3F-F-4-1; Rz. 76a ad Art. 712n; Hauslinie, Nachtrag 07.10.2026).
+	 */
+	// Runde 1 (Laien C3F-L-1, Fach C3F-R1-F-2): vor «lassen Sie den Verwalter entscheiden», sonst ist die Annahme in
+	// eigener Sache schon verkündet, wenn die Ausnahme kommt; der Satz für den Saal wie in der Anwendung (L-14).
+	// Runde 2 (Laien C3F-R2-L-4, L-8; Fach C3F-R2-F-3): wer feststellt, und die Ansage schon vor der Abstimmung.
+	// Block c3g, Runde 2 (Fach C3G-R2-F-3): auch der Rechtsstreit, sonst fiele er unter «In allen anderen Fällen».
+	const eigeneSacheVerwalter =
+		'Geht es um die Entschädigung der Verwaltung, einen Vertrag oder Rechtsstreit mit ihr oder ihre Entlastung, gibt ' +
+		'sie keinen Stichentscheid. Der Antrag ist dann abgelehnt; das ist eine Folgerung. Sagen Sie das der Versammlung ' +
+		'schon vor der Abstimmung. Ob es einen Stichentscheid gibt, stellt die Person im Vorsitz fest, nicht die Verwaltung als ' +
+		// Runde 3 (Fach C3F-R3-F-2): der Fall, dass sie selbst vorsitzt, wie in der Anwendung.
+		'Beteiligte (Folgerung). Führt die Verwaltung den Vorsitz und will sie entscheiden, lassen Sie für dieses ' +
+		'Traktandum einen anderen Vorsitz bestimmen. Nennt Ihr Reglement für diesen Fall eine andere Person, entscheidet sie. Sonst sagen Sie dem Saal ' +
+		`am Gleichstand: «${VORLESEN_EIGENE_SACHE}». ` +
+		'Schreiben Sie jeden Widerspruch mit Name und Uhrzeit auf das Blatt, und halten Sie im Protokoll fest, dass es ' +
+		'keinen Stichentscheid gab und warum. In allen anderen Fällen ';
+	// Runde 1 (Laien C3F-L-11; Fach C3F-R1-F-4): der andere Vorsitz zuerst vor der Abstimmung, «ausgeschlossen» erklärt,
+	// und was gilt, wenn sich keiner findet, als Folgerung.
+	const eigeneSacheImVorsitz =
+		'Geht es um die Entschädigung der Verwaltung, einen Vertrag oder Rechtsstreit mit ihr oder ihre Entlastung und führt ' +
+		'sie den Vorsitz, gibt sie den Stichentscheid nicht (Folgerung). Lassen Sie für ein solches Traktandum schon ' +
+		'vor der Abstimmung einen anderen Vorsitz bestimmen, sonst am Gleichstand; diese Person entscheidet nach dem ' +
+		// Runde 3 (Laien C3F-R3-L-4; Fach C3F-R3-F-2, F-3): wie er bestimmt wird, und die abgelehnte Wahl.
+		'Reglement. Die Versammlung bestimmt ihn mit dem einfachen Mehr, wenn das Reglement nichts anderes sagt, ohne ' +
+		'eigenes Traktandum. Findet sich keiner oder lehnt die Versammlung den Wechsel ab, ist der Antrag abgelehnt; auch ' +
+		'das ist eine Folgerung. ';
 	return (
 		'Nach der Einstellung Ihrer Gemeinschaft gilt ein Stichentscheid nur beim einfachen Mehr nach ' +
 		'Köpfen, ohne Wertquoten' +
@@ -1305,19 +1482,47 @@ export function stichentscheidMappensatz(s: Stichentscheid): string {
 		(person
 			? `Steht in der Zeile «Ergebnis» «GLEICHSTAND»${quoten ? ', weil auch die Wertquoten gleich sind' : ''}, ` +
 				(person === 'verwalter'
-					? 'lassen Sie den Verwalter gleich im Saal entscheiden und verkünden das Ergebnis. ' +
+					? 'sehen Sie zuerst, worum es geht. ' +
+						eigeneSacheVerwalter +
+						'lassen Sie den Verwalter gleich im Saal entscheiden und verkünden das Ergebnis. ' +
 						// Runde 3, R3-L-4: dasselbe Wort wie sonst.
 						'Ist er nicht im Saal, ist der Antrag abgelehnt. Beim Verwalter ' +
 						streitVerwalter('dem Verwalter')
-					: 'entscheidet, wer den Vorsitz führt, gleich im Saal; verkünden Sie das Ergebnis. ' +
-						'Führt ein Eigentümer den Vorsitz, gilt sein Entscheid. Führt ihn die Verwaltung, ' +
-						streitVerwalter('der Verwaltung')) +
+					: // Runde 2 (Laien C3F-R2-L-2): die Ausnahmen vor dem Entscheid, wie beim Verwalter.
+						'sehen Sie zuerst, worum es geht. ' +
+						eigeneSacheImVorsitz +
+						'Darf ein Eigentümer im Vorsitz hier nicht mitstimmen, etwa bei einem Auftrag an ihn selbst, lassen Sie ' +
+						'ebenso schon vor der Abstimmung einen anderen Vorsitz bestimmen. Findet ' +
+						// Runde 4 (Fach C3F-R4-F-3): auch die abgelehnte Wahl.
+						'sich keiner oder lehnt die Versammlung den Wechsel ab, ist der Antrag abgelehnt (Folgerung). ' +
+						'In allen anderen Fällen ' +
+						'entscheidet, wer den Vorsitz führt, gleich im Saal; verkünden Sie das Ergebnis. ' +
+						// K5 Gruppe 6 (Nr 159, Fachfrage B, Frage 5): «ein Eigentümer» ist am gemeinsamen Abend auch
+						// die Eigentümerin eines anderen Hauses; die Leitung sagt «dieser Gemeinschaft» (B5-2). Die
+						// Drittperson im Vorsitz fehlt und ist dort wie die Verwaltung zu behandeln (B5-1): zu ihrem
+						// Stichentscheid liegt keine Stelle vor, die Ablehnung ergibt dasselbe wie das Gesetz ohne ihn.
+						// Block c3f (Fach C3D-R4-F-3): der Ausstand des Eigentümers im Vorsitz, wie in der Anwendung.
+						// Runde 1 (Laien C3F-L-11; Fach C3F-R1-F-4): «ausgeschlossen» erklärt, und wenn sich keiner findet.
+						'Führt ein Eigentümer dieser Gemeinschaft den Vorsitz, gilt sein Entscheid. Führt ihn die Verwaltung, ' +
+						streitVerwalter('der Verwaltung') +
+						'Führt ihn jemand, der in dieser Gemeinschaft nicht Eigentümer ist, ist nicht geklärt, ' +
+						'ob der Stichentscheid gilt. Auch dieser Person ist die Ablehnung empfohlen, weil sie die Folgen ' +
+						'nicht trägt; das Ergebnis ist dann dasselbe wie nach dem Gesetz. ') +
 				'Tragen Sie das Ergebnis nach, sobald der Server wieder da ist. '
 			: '') +
 		'Für Traktanden, die diese Mappe nicht rechnet, prüfen Sie einen Gleichstand von Hand' +
 		(quoten ? ' und vergleichen die Wertquoten von Ja und Nein.' : '.')
 	);
 }
+
+/**
+ * Der Satz zu Einwänden am Fuss der Mappe (K5 Gruppe 6, Nr 157; Fachfrage B, Frage 4, Wortlaut). Ohne «Rüge»,
+ * weil das Wort in der Mappe ohne die Rubrik der Leitung als Fachbegriff mit Rechtsfolge gelesen würde, und mit
+ * der Uhrzeit, weil es bei einer Rüge darauf ankommt, ob sie vor der Beschlussfassung kam.
+ */
+export const EINWAND_MAPPENSATZ =
+	'Wendet jemand etwas gegen das Mehr oder die Zählung ein, prüfen Sie es gleich im Saal nach. Halten Sie den ' +
+	'Einwand mit Name und Uhrzeit im Protokoll fest, auch wenn das Ergebnis bleibt.';
 
 /**
  * Der Satz zu den Spalten «zum Vergleich» am Fuss der Mappe (A3). Fach- und
@@ -1403,7 +1608,7 @@ export function neuAnZweiterMappensatz(wahl: Neutraktandenwahl): string {
  */
 export function mappenrechnungAus(
 	e: Erfordernis,
-	m: Pick<Snapshot, 'headCountMode'>
+	m: Pick<Snapshot, 'headCountMode' | 'qualifiedPerUnit'>
 ): Mappenrechnung | null {
 	if (!e.kopfSchwelle && !nurNachWertquoten(e)) return null;
 	return {
@@ -1420,8 +1625,9 @@ export function mappenrechnungAus(
 		ausstandBleibtInDerZahl: ausstandBleibtInDerZahl(e),
 		ausstandNachZaehlweise: ausstandBleibtUnterAllen(e),
 		ausschlussklage: e.knotenId === AUSSCHLUSSKLAGE_KNOTEN,
-		// Die Zählweise dieses Postens (L3, die Einsprache je Eigentümer).
+		// Die Zählweise dieses Postens (L3, die Einsprache je Eigentümer; seit Migration 204 auch das qualifizierte Mehr).
 		zaehlweise: zaehlweiseFuer(e, m),
+		...(qualifiziertJeEigentuemer(e, m) ? { qualifiziertJeEigentuemer: true } : {}),
 		stichentscheidMoeglich: e.typ !== 'einstimmigkeit' && stichentscheidMoeglich(e)
 	};
 }
@@ -1435,7 +1641,7 @@ export function mappenrechnungAus(
 export function mappenpostenAus(
 	t: { nummer: string; titel: string },
 	e: Erfordernis,
-	m: Pick<Snapshot, 'headCountMode'>,
+	m: Pick<Snapshot, 'headCountMode' | 'qualifiedPerUnit'>,
 	l5: { neuAnZweiter: boolean; wahl: Neutraktandenwahl }
 ): Mappenposten | null {
 	const r = mappenrechnungAus(e, m);

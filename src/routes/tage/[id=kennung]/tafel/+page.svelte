@@ -66,6 +66,7 @@
 					<Beschlussfaehigkeitsanzeige
 						bedingungen={z.beschlussfaehig.bedingungen}
 						beschlussfaehig={z.beschlussfaehig.erfuellt}
+						ohneSchwelle={z.beschlussfaehig.grundlage === 'miteigentum'}
 						fehlt={z.beschlussfaehig.fehlt}
 					/>
 				{/if}
@@ -75,7 +76,13 @@
 						{#if z.beschlussfaehig}
 							Gerechnet nach {z.beschlussfaehig.grundlage === 'reglement'
 								? 'der Schwelle aus dem Reglement dieser Gemeinschaft'
-								: 'der gesetzlichen Schwelle (ZGB Art. 712p)'}. Jede Gemeinschaft rechnet mit
+								: z.beschlussfaehig.grundlage === 'ordnung'
+									? z.beschlussfaehig.inJedemFall
+										? 'der Ordnung dieser Gemeinschaft (Miteigentum): in jedem Fall beschlussfähig'
+										: 'der Schwelle aus der Ordnung dieser Gemeinschaft (Miteigentum)'
+									: z.beschlussfaehig.grundlage === 'miteigentum'
+										? 'keiner Schwelle: Für diese Miteigentümergemeinschaft ist keine Regel ihrer Ordnung erfasst. Für grössere Reparaturen, Umbauten, die Wahl einer Verwaltung und andere wichtigere Verwaltungsgeschäfte braucht es das Ja der Mehrheit aller Miteigentümer, auch der abwesenden'
+										: 'der gesetzlichen Schwelle (ZGB Art. 712p)'}. Jede Gemeinschaft rechnet mit
 							ihrer eigenen — eine gemeinsame Zahl über alle gäbe es nicht.
 						{/if}
 						{#if z.offeneTraktanden > 0}

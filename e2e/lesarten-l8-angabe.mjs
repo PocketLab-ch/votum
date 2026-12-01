@@ -157,7 +157,7 @@ const KUENDIGUNG_PROTOKOLL =
 const ANGABE_PROTOKOLL_ANFANG = 'Die Sitzungsleitung hat angegeben, dass';
 
 /** Rest der Ruhen-Zeile im Protokoll (`verwaltungsruhenProtokollInWorten`, src/lib/domain/auszaehlung.ts). */
-const RUHEN_PROTOKOLL_ANFANG = 'Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft die Vollmachten der Verwaltung.';
+const RUHEN_PROTOKOLL_ANFANG = 'Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung; die Stimmen aus ihren Vollmachten wurden nicht gezählt.';
 
 // ── Werkzeug ───────────────────────────────────────────────────────────────
 

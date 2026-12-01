@@ -390,7 +390,8 @@ try {
 			`Das Ergebnis mit ihr in der Zahl fehlt: ${kasten.slice(0, 1400)}`
 		);
 		behaupte(
-			/Geklagt wird frühestens einige Wochen nach Ablauf der Frist/.test(kasten),
+			// Seit Block c3a ohne «frühestens» (Fachfrage C3A-F-4-2).
+			/Geklagt wird einige Wochen nach Ablauf der Frist\./.test(kasten),
 			`Der Rat nach der Annahme fehlt: ${kasten.slice(0, 1800)}`
 		);
 		return 'angenommen; mit ihr in der Zahl abgelehnt';
@@ -404,7 +405,7 @@ try {
 			' '
 		);
 		behaupte(
-			/Nach der anderen Lesart \(«Bleiben in der Zahl»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 2 Ja von 4 Kopfstimmen, nötig 3\./.test(
+			/Nach der anderen Auslegung \(«Bleiben in der Zahl»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 2 Ja von 4 Kopfstimmen, nötig 3\./.test(
 				entwurf
 			),
 			`Die Feststellung am Ausgang fehlt: ${entwurf.slice(0, 1500)}`

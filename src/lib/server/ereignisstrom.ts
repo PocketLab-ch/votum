@@ -35,6 +35,14 @@ export interface Stromnachricht {
 	gesamtquote: number;
 	beschlussfaehig: boolean;
 	/**
+	 * Miteigentum ohne erfasste Regel der Ordnung (Entscheid 0066): keine
+	 * Schwelle gerechnet, `beschlussfaehig` heisst nur «jemand ist da». Nicht
+	 * `ohneSchwelle`: So heisst am Ergebnis der Beschluss von Hand.
+	 */
+	ohneRegel: boolean;
+	/** Miteigentum (Entscheid 0066): «Anteile» statt «Wertquoten» an der Wand. */
+	miteigentum: boolean;
+	/**
 	 * Die Bedingungen mit ihren Schwellen (23.08.2026).
 	 *
 	 * **Zahlen, keine Namen** (AD-11) — dieselbe Regel wie für den ganzen Strom.
@@ -82,6 +90,13 @@ export interface Stromnachricht {
 	 * (Probe Wertquotenmehr, 17.11.2026, B4).
 	 */
 	zurueckgezogenAm: string | null;
+	/**
+	 * Wann zuletzt irgendein Traktandum dieser Versammlung zurückgezogen wurde,
+	 * oder `null` (Erhebung N10, 19.11.2026). Die Wand des Abends zeigt je Haus
+	 * das Traktandum des Schrittes, das dort nicht aufgerufen sein muss; an
+	 * `zurueckgezogenAm` allein sah sie dessen Rückzug erst beim Neuladen.
+	 */
+	letzterRueckzugAm: string | null;
 	/**
 	 * Wann die Beschlussfähigkeit zuletzt festgehalten wurde — eine Uhrzeit,
 	 * kein Befund (AD-11).

@@ -127,7 +127,7 @@ describe('Prüfdatei zu L9', () => {
 		// vor dem Rat zum Zeitpunkt der Klage (Fachprüfung E1 L9, F-1, F-2).
 		expect(fallMild).toContain('Ob das Gericht im Ausschlussprozess trotzdem prüft, ob die Mehrheit aller erreicht war');
 		expect(fallMild).toContain('Den Streit um die Zahl vermeidet nur eine Ermächtigung mit der Mehrheit aller Eigentümer ohne den Beklagten');
-		expect(fallMild.indexOf('Den Streit um die Zahl vermeidet')).toBeLessThan(fallMild.indexOf('klagt frühestens'));
+		expect(fallMild.indexOf('Den Streit um die Zahl vermeidet')).toBeLessThan(fallMild.indexOf('klagt einige Wochen danach'));
 		// Laienprüfung Runde 2, R2-L-1: Warten ist unter L9 nicht mehr «am sichersten».
 		expect(fallMild).not.toContain('klagt am sichersten erst');
 		expect(fallMild).toContain('auch einer ausserordentlichen');
@@ -142,10 +142,9 @@ describe('Prüfdatei zu L9', () => {
 		expect(text).toContain(
 			'- **Umgestellt auf «Anwesende und Vertretene ohne den Beklagten»:** Gezählt nach der Mehrheit der Anwesenden und Vertretenen ohne den Beklagten.'
 		);
-		expect(text).toContain('So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet.');
-		expect(text).toContain(
-			'Die Standardeinstellung wäre die Mehrheit aller Eigentümer ohne den Beklagten: Der Wortlaut des Gesetzes nennt alle Eigentümer ohne den Beklagten'
-		);
+		// Entscheid 0062: Das Protokoll nennt die Einstellung und die Vorgabe nicht mehr.
+		expect(text).not.toContain('So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet.');
+		expect(text).not.toContain('Die Standardeinstellung wäre die Mehrheit aller Eigentümer ohne den Beklagten');
 
 		// Der Test schreibt keine Datei, und das Skript kann es auch nicht.
 		const quelle = readFileSync('scripts/pruefdatei-e1-l9.ts', 'utf8');

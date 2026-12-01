@@ -1862,7 +1862,7 @@ describe('Stichentscheid durch den Vorsitz und nach den Wertquoten', () => {
 		const ergebnis = await holeErgebnis(betreiber, a.versammlung, d.id);
 		expect(ergebnis.auszaehlung?.angenommen).toBe(true);
 		expect(ergebnis.auszaehlung?.koepfe.ja).toBe(1);
-		expect(ergebnis.auszaehlung?.hinweise.join(' ')).toContain('selbst Stockwerkeigentümer');
+		expect(ergebnis.auszaehlung?.hinweise.join(' ')).toContain('selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft');
 		const eintraege = await imKontext(
 			betreiber,
 			(tx) => tx`

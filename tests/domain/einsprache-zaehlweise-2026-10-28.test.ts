@@ -420,7 +420,7 @@ describe('Zahlenbeispiel nach der Zählweise der Einsprache', () => {
 	it('ohne Zahl der Eigentümer lieber kein Beispiel als ein falsches', () => {
 		const { eigentuemer: _weg, ...ohne } = zahlen;
 		expect(
-			kennzahlenNachZaehlweise({ knotenId: EINSPRACHE_KNOTEN, fassung: '2026-10-28' }, ohne)
+			kennzahlenNachZaehlweise({ knotenId: EINSPRACHE_KNOTEN, fassung: '2026-10-28', typ: 'einfaches_mehr' }, ohne)
 		).toBeNull();
 		expect(ergebniskarte(REGELWERK_2026_10_28, knoten, ohne, 'je_eigentuemer').zahlenbeispiel).toBeNull();
 	});

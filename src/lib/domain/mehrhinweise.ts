@@ -18,17 +18,20 @@
  * **Der Knoten kommt von aussen**, aus der Fassung des Erfordernisses, wie bei
  * `umstrittenSatz`: Der Kern darf das Regelwerk nicht laden.
  */
+import { MITEIGENTUM_KOEPFE_STREIT } from './miteigentum';
 import { fondsgrenzeKartensatz, type Fondsgrenze } from './fondsgrenze';
 import type { Ergebnisknoten } from './regelwerk';
 import { einspracheZaehlweiseHinweis, RUECKKOMMEN_TITEL, type Erfordernis } from './entscheidbaum';
 import type { HeadCountMode } from './types';
 import type { Versammlungsstufe } from './beschlussfaehigkeit';
-import { anteilInWorten, type Beschlussfaehigkeitsregel } from './beschlussfaehigkeit';
+import { anteilInWorten, eingetragen, type Beschlussfaehigkeitsregel } from './beschlussfaehigkeit';
 import { zahlwort } from './einladung';
 import { mitQuelle } from './gemeinschaft';
 import type { Schwelle } from './mehrheit';
 import {
 	ausstandslesartSatz,
+	ausstandslesartProtokollsatz,
+	L1_STELLE_ZUM_AUSSTAND,
 	lesartVon,
 	type Neutraktandenwahl,
 	type Verwaltungsvollmachtwahl
@@ -68,15 +71,28 @@ export function kopfbasisStreit(
 		Erfordernis,
 		'kopfbasis' | 'kopfSchwelle' | 'quelle' | 'knotenId' | 'gemeinschaftslesart' | 'lesartDesBeschlusses'
 	> &
-		Partial<Pick<Erfordernis, 'fassung' | 'typ' | 'rechtsgrundlage' | 'enthaltungZaehltMit' | 'titel'>>
+		Partial<Pick<Erfordernis, 'fassung' | 'typ' | 'rechtsgrundlage' | 'enthaltungZaehltMit' | 'titel' | 'miteigentum'>>
 ): {
 	satz: string;
 	streitig: boolean;
 	mildereBedingung?: 'qualifiziert';
 	/** Der Satz zu L13; neben dem Kartensatz zu L13 entfällt er (Endfassung Block C, Abschnitt 5). */
 	nachZaehlweise?: true;
+	/**
+	 * Unter L13 der Satz ohne den ersten Satz zur Einstellung, für die Warnung zur Erreichbarkeit auf der
+	 * Leitungsseite: Dort steht der Kartensatz zu L13 daneben (Kürzung K5 Gruppe 2, B4).
+	 */
+	ohneZaehlweise?: string;
+	/** Der eigene Satz am Rückkommen unter L13: Die Folge nennt die Zählung (N3-L-02, K5 Gruppe 2, B3). */
+	amRueckkommenNachZaehlweise?: true;
 } | null {
 	if (e.kopfbasis === 'anwesend_vertreten') return null;
+	// Im Miteigentum kein Streit der Lehre des Stockwerkeigentums (Fachprüfung Runde 1, Z-2).
+	// Nur am Mehr aller nach dem Gesetz, nicht unter einer Regel der Ordnung und nicht an der
+	// Ausschlussklage (Codeprüfung Lauf 2, N2).
+	if (e.miteigentum && e.quelle !== 'reglement' && e.kopfbasis === 'alle_eigentuemer') {
+		return { satz: MITEIGENTUM_KOEPFE_STREIT, streitig: false, nachZaehlweise: true };
+	}
 	/*
 	 * **Unter L13 «Alle Eigentümer» ist die Zählung die der Gemeinschaft**
 	 * (Fassung 2026-11-14; Endfassung Block C, Abschnitt 5), eigener Zweig wie
@@ -101,21 +117,25 @@ export function kopfbasisStreit(
 			satz:
 				'Votum zählt die Köpfe hier nach der Einstellung Ihrer Gemeinschaft an allen Eigentümern, wie am ' +
 				'Beschluss selbst; die herrschende Lehre zählt nur die Anwesenden und Vertretenen.',
-			streitig: false
+			streitig: false,
+			amRueckkommenNachZaehlweise: true
 		};
 	}
 	if (nachZaehlweise && e.rechtsgrundlage !== undefined) {
+		const einstellung = 'Votum zählt die Köpfe hier nach der Einstellung Ihrer Gemeinschaft an allen Eigentümern.';
+		const rest =
+			'Erreicht ein Antrag die Mehrheit der Anwesenden und Vertretenen, aber nicht die aller Eigentümer, weist ' +
+			// Fachprüfung K5G2-F-5: beim qualifizierten Mehr nur bei den Köpfen.
+			'Votum ihn als abgelehnt aus; nach der herrschenden Lehre wäre er bei den Köpfen angenommen.' +
+			(e.rechtsgrundlage.startsWith(NOTWENDIGE_ARBEITEN_ARTIKEL)
+				? ' Bei notwendigen Arbeiten kann jeder Eigentümer beim Gericht verlangen, dass sie angeordnet ' +
+					'werden (ZGB Art. 647 Abs. 2 Ziff. 1).'
+				: '');
 		return {
-			satz:
-				'Votum zählt die Köpfe hier nach der Einstellung Ihrer Gemeinschaft an allen Eigentümern. Erreicht ' +
-				'ein Antrag die Mehrheit der Anwesenden und Vertretenen, aber nicht die aller Eigentümer, weist ' +
-				'Votum ihn als abgelehnt aus; nach der herrschenden Lehre wäre er angenommen.' +
-				(e.rechtsgrundlage.startsWith(NOTWENDIGE_ARBEITEN_ARTIKEL)
-					? ' Bei notwendigen Arbeiten kann jeder Eigentümer beim Gericht verlangen, dass sie angeordnet ' +
-						'werden (ZGB Art. 647 Abs. 2 Ziff. 1).'
-					: ''),
+			satz: `${einstellung} ${rest}`,
 			streitig: false,
-			nachZaehlweise: true
+			nachZaehlweise: true,
+			ohneZaehlweise: rest
 		};
 	}
 	/*
@@ -287,10 +307,12 @@ export function zweitversammlungshinweis(
 		Erfordernis,
 		'typ' | 'kopfbasis' | 'quotenbasis' | 'kopfSchwelle' | 'quotenSchwelle' | 'quelle' | 'knotenId'
 	> &
-		Partial<Pick<Erfordernis, 'fassung' | 'rechtsgrundlage' | 'enthaltungZaehltMit' | 'titel'>>,
+		Partial<Pick<Erfordernis, 'fassung' | 'rechtsgrundlage' | 'enthaltungZaehltMit' | 'titel' | 'miteigentum'>>,
 	stufe: Versammlungsstufe
 ): string | null {
 	if (stufe !== 'zweite') return null;
+	// Im Miteigentum gilt das Drittel nach Art. 712p nicht; die Mehrheit aller nennt die Einladung (Entscheid 0067).
+	if (e.miteigentum) return null;
 	if (e.typ === 'keine_abstimmung' || e.typ === 'grenzfall') return null;
 	// Beim Zirkulationsbeschluss sagt dessen eigener Satz, was gilt (Codeprüfung
 	// 17.10.2026, M2): Ein Streit um die Anwesenden widerspräche ihm.
@@ -365,18 +387,35 @@ export function einstimmigkeitAusReglement(
 			: 'aller Eigentümer'
 		: 'aller Wertquoten';
 	/*
-	 * Fassung nach der Fachprüfung vom 17.10.2026 (Stelle 4): Rz. 196 empfiehlt
-	 * («sollte»), die Grenze liegt bei «alle Beschlüsse» (Rz. 173) und der
-	 * «systematischen» Einführung (Rz. 196), nicht bei «viele». Laienprüfung:
-	 * «die Lehre» ist kein Begriff, und die Leitung braucht, was sie tut.
+	 * Fassung nach der Fachfrage vom 21.11.2026 (K5 Gruppe 3, Nr 111): Rz. 173 ad
+	 * Art. 712m sagt «nicht zulässig, für alle Beschlüsse die Einstimmigkeit zu
+	 * fordern», Rz. 196 «systematische Einführung … führt in der Regel zur Lähmung …
+	 * und ist rechtsmissbräuchlich». «Systematisch» wird erklärt, weil die Leitung
+	 * an einem Traktandum nicht sieht, ob ihre Klausel darunterfällt (Laienprüfung
+	 * K5 G3, L-3). Das Ergebnis kann auch eine Ablehnung sein (Rz. 235a ad
+	 * Art. 712m), und das Schlichtungsgesuch wahrt die Frist (ZPO Art. 62 Abs. 1,
+	 * 64 Abs. 2; Fachprüfung K5 G3, F2-3). Der Fristbeginn für Anwesende und
+	 * Vertretene ab der Versammlung, sonst ab Erhalt des Protokolls (Rz. 230,
+	 * 230a ad Art. 712m; Fachprüfung K5 G3, F2-1, Laien L2-2).
 	 */
 	return (
 		`Das Reglement verlangt hier die Zustimmung ${wer}; das Gesetz liesse ein Mehr genügen. ` +
-		'Nach der Fachliteratur soll Einstimmigkeit die Ausnahme bleiben; für alle Geschäfte ' +
-		'oder systematisch eingeführt, lähmt sie die Gemeinschaft und ist unzulässig ' +
-		'(Wermelinger, Rz. 173 und 196 ad Art. 712m). Votum rechnet nach dem Reglement und ' +
-		'verkündet das Ergebnis danach. Halten Sie die Bestimmung für unzulässig, lassen Sie das ' +
-		'rechtlich prüfen; im Streitfall entscheidet das Gericht.'
+		// Fachprüfung Runde 1: «rechtsmissbräuchlich» und «in der Regel» aus Rz. 196.
+		// Laienprüfung L-3: «systematisch eingeführt» erklärt, der erste Satz geteilt.
+		'Nach der Fachliteratur soll Einstimmigkeit die Ausnahme bleiben. Für alle Geschäfte verlangt, ist sie ' +
+		'unzulässig. Systematisch eingeführt, lähmt sie in der Regel die Gemeinschaft und ist ' +
+		'rechtsmissbräuchlich (Wermelinger, Rz. 173 und 196 ad Art. 712m). Systematisch heisst: als Regel ' +
+		'verlangt, nicht nur ausnahmsweise. Votum rechnet nach dem Reglement und verkündet das Ergebnis danach. ' +
+		// Laienprüfung L-3: auch eine Ablehnung ist anfechtbar, und vor der Abstimmung
+		// gibt es noch keinen Beschluss; «dem Ergebnis nicht zugestimmt» ist der Kreis
+		// von Art. 75.
+		'Wer die Bestimmung für unzulässig hält und dem Ergebnis nicht zugestimmt hat, ficht es ' +
+		'vorsichtshalber an, auch eine Ablehnung. Für die Frist genügt es, innert eines Monats ein ' +
+		'Schlichtungsgesuch einzureichen. ' +
+		// Fachprüfung F2-1: Vertretene rechnen ab der Versammlung (Rz. 230, 230a).
+		'Wer da oder vertreten war, rechnet ab der Versammlung; wer weder da ' +
+		'noch vertreten war, in der Regel ab Erhalt des Protokolls (ZGB Art. 75). Lassen Sie die Bestimmung ' +
+		'sofort prüfen.'
 	);
 }
 
@@ -569,6 +608,9 @@ export const AUSSTAND_UNGEKLAERT = ausstandslesartSatz('bleibt', true);
 /** Dieselbe Aussage ohne Fundstellen, für Leitung, Wand und Telefone (Codeprüfung 3c, 18.10.2026). */
 export const AUSSTAND_UNGEKLAERT_KURZ = ausstandslesartSatz('bleibt', false);
 
+/** Die Protokollfassung nach der Vorgabe, ohne Einstellung (Entscheid 0062, K5 Gruppe 1). */
+export const AUSSTAND_UNGEKLAERT_PROTOKOLL = ausstandslesartProtokollsatz('bleibt');
+
 /**
  * Dasselbe im Protokoll, nur als Tatsache (Fachprüfung 18.10.2026): Das
  * Protokoll ist das Beweisstück; die offene Rechtsfrage gehört in
@@ -619,6 +661,69 @@ function neuAnZweiterAndereLesart(imSaal: boolean): string {
 }
 
 /**
+ * Der Satz mit den Anwesenden zum L5-Hinweis im Saal, mit Leerzeichen am Ende; leer ohne Zahlen.
+ * Köpfe und Wertquoten mit der Schwelle einer ersten (Laien K3C-L-8), ohne eine Schwelle der
+ * Nichtigkeit, die die Lehre nicht nennt (Fachprüfung K3C-F-2; Rz. 33 ad Art. 712p nennt nur ein
+ * Beispiel).
+ *
+ * **Im Miteigentum** (Entscheid 0066; K5 Gruppe 3, Nr 119, Fachprüfung F2, Laienprüfung L-9) bestimmt
+ * die Ordnung die Schwelle; mit erfasster Regel steht sie in Worten da, ohne erfasste Regel der
+ * Verweis auf die Ordnung, und das Gesetz schreibt keine Mindestzahl vor. Die Zahlen nennen Anteile
+ * statt Wertquoten.
+ */
+export function l5Vertreten(
+	v: { quoten: number; gesamt: number; eigentuemer?: number; eigentuemerGesamt?: number } | null | undefined,
+	/**
+	 * Die Anwesenheitsregel der ersten Stufe (die der Hinweis nennt), für den Zweig des Miteigentums. Ohne sie gilt die Form des
+	 * Stockwerkeigentums.
+	 */
+	regel?: Beschlussfaehigkeitsregel | null
+): string {
+	if (!v || v.gesamt <= 0) return '';
+	if (regel?.miteigentum) {
+		const koepfe =
+			v.eigentuemer !== undefined && v.eigentuemerGesamt !== undefined
+				? `${v.eigentuemer} von ${v.eigentuemerGesamt} Miteigentümern mit `
+				: '';
+		const jetzt = `Jetzt sind ${koepfe}${v.quoten} von ${v.gesamt} Anteilen anwesend oder vertreten. `;
+		// Ohne erfasste Regel stellt Votum keine Schwelle fest (Entscheid 0066).
+		if (!eingetragen(regel)) {
+			return (
+				jetzt +
+				'Ob das genügt, bestimmt die Ordnung der Gemeinschaft; erfasst ist aus ihr keine Regel. ' +
+				'Das Gesetz schreibt für das Miteigentum keine Mindestzahl vor. '
+			);
+		}
+		if (regel.inJedemFall) {
+			return jetzt + `Nach der Ordnung ist die Versammlung in jedem Fall beschlussfähig` +
+				(regel.fundstelle ? ` (${mitQuelle(regel.fundstelle, 'ordnung')})` : '') + '. ';
+		}
+		// Wie die Form des Stockwerkeigentums, mit der Regel der Ordnung; ohne
+		// Bedingung an die Anteile oder ohne Mindestzahl fallen die Teile weg
+		// (Fachprüfung K5 G3, Runde 2, Hinweis zur Codeprüfung).
+		return (
+			jetzt +
+			'Nach der Ordnung braucht eine erste: ' +
+			`${anteilInWorten(regel.kopf)} der Miteigentümer` +
+			(regel.mindestens > 1 ? `, mindestens aber ${zahlwort(regel.mindestens)}` : '') +
+			(regel.quoten ? `, und ${anteilInWorten(regel.quoten)} der Anteile` : '') +
+			(regel.fundstelle ? ` (${mitQuelle(regel.fundstelle, 'ordnung')})` : '') +
+			'. '
+		);
+	}
+	const koepfe =
+		v.eigentuemer !== undefined && v.eigentuemerGesamt !== undefined
+			? `${v.eigentuemer} von ${v.eigentuemerGesamt} Eigentümern mit `
+			: '';
+	return (
+		`Jetzt sind ${koepfe}${v.quoten} von ${v.gesamt} Wertquoten anwesend oder vertreten. Nach Gesetz braucht ` +
+		// K3C2-F-2: wie `NEUE_ERSTE_HUERDE`.
+		'eine erste die Hälfte aller Eigentümer, mindestens zwei, mit zusammen der Hälfte der Wertquoten; Ihr ' +
+		'Reglement kann mehr verlangen. '
+	);
+}
+
+/**
  * **L5, die Sätze je Wahl** (Migration 174, Konzept Lesarten Block 7). Ä-17 B
  * (Entscheid 0012) war ein Satz für alle; seit L5 steht er je Wahl und Ort.
  * Nach der Vorgabe `erste` sperrt das Eröffnen, und die Sätze sagen das
@@ -644,7 +749,18 @@ export function neuAnZweiterHinweis(
 	 * nicht (`oeffneAmAbend`); dort sagt der Satz sie nicht zu (Codeprüfung
 	 * Block 7, H1).
 	 */
-	konsultativ = true
+	konsultativ = true,
+	/**
+	 * Die Anwesenden mit ihren Wertquoten, im Saal unter der Wahl «drittel» (Entscheid 0074, K3 Block C,
+	 * Erhebung Nr 112; Fachprüfung F4a, F-3): Die Zahl hilft der Leitung mehr als ein Wort; eine feste
+	 * Grenze der Nichtigkeit nennt die Lehre nicht (K3C-F-2).
+	 */
+	vertreten?: { quoten: number; gesamt: number; eigentuemer?: number; eigentuemerGesamt?: number } | null,
+	/**
+	 * Die Anwesenheitsregel der ersten Stufe (die der Hinweis nennt), für den Zweig des Miteigentums im Satz zu den Anwesenden
+	 * (K5 Gruppe 3, Nr 119); ohne sie gilt die Form des Stockwerkeigentums.
+	 */
+	regel?: Beschlussfaehigkeitsregel | null
 ): string {
 	const kopf = 'Dieses Traktandum stand in der Einladung zur ersten Versammlung nicht zur Abstimmung.';
 	/*
@@ -658,7 +774,7 @@ export function neuAnZweiterHinweis(
 		return imSaal
 			? // Runde 2, L7-15: nachsehen statt «nur, wenn», und die Versammlung vorher unterrichten.
 				`${kopf} Die Versammlung ist jetzt nicht beschlussfähig wie eine erste; Ihre Gemeinschaft ` +
-					`lässt trotzdem abstimmen. ${offen} Sagen Sie das der Versammlung vor der Abstimmung. ` +
+					`lässt trotzdem abstimmen. ${offen} ${l5Vertreten(vertreten, regel)}Sagen Sie das der Versammlung vor der Abstimmung. ` +
 					'Abgestimmt werden darf nur, wenn das Geschäft in der Einladung zur zweiten Versammlung ' +
 					'stand; sehen Sie dort nach.'
 			: `${kopf} Beschliessen kann die Versammlung darüber nur, wenn es in der Einladung zur ` +
@@ -718,6 +834,24 @@ export function neuAnZweiterGesperrt(fehlt: string, konsultativ = true): string 
 }
 
 /**
+ * Die Regel des Reglements für die zweite Versammlung in Worten, ohne führendes Komma, für die
+ * L16-Sätze im Protokoll (K5 G1 N4): «die Hälfte der Eigentümer, mindestens aber zwei, und die
+ * Hälfte der Wertquoten (Art. 18 des Reglements)». Dieselben Glieder wie in `neuAnZweiterProtokoll`,
+ * in derselben Reihenfolge (Fachprüfung K5 G3, Runde 1, Teil D); dort übernimmt sie der Zweig des
+ * Stockwerkeigentums, damit Protokollzeile und L16-Sätze nicht auseinanderlaufen (Codeprüfung K5 G3,
+ * N5). `null` an einer Regel des Miteigentums (dort gilt L16 nicht) und ohne Regel.
+ */
+export function regelDerZweitenInWorten(regel: Beschlussfaehigkeitsregel | null | undefined): string | null {
+	if (!regel || regel.miteigentum) return null;
+	return (
+		`${anteilInWorten(regel.kopf)} der Eigentümer` +
+		(regel.mindestens > 0 ? `, mindestens aber ${zahlwort(regel.mindestens)}` : '') +
+		(regel.quoten ? `, und ${anteilInWorten(regel.quoten)} der Wertquoten` : '') +
+		(regel.fundstelle ? ` (${mitQuelle(regel.fundstelle)})` : '')
+	);
+}
+
+/**
  * Die Zeile im Protokoll je Wahl (F3: die Lesart je betroffenen Beschluss).
  * Ohne Wahl (Leser ohne Momentaufnahme) die bisherige Tatsache allein.
  *
@@ -742,12 +876,18 @@ export function neuAnZweiterProtokoll(
 	regelZweite?: Beschlussfaehigkeitsregel | null
 ): string {
 	if (wahl === 'erste') {
+		// Entscheid 0062: was verlangt war, nicht nach welcher Einstellung.
 		const regel =
-			`${NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL} Nach der Einstellung der Gemeinschaft wird darüber ` +
-			'nur abgestimmt, wenn die Versammlung beschlussfähig ist wie eine erste';
+			// Fachprüfung K5 G1, F-1 (Vorschlag B): «vorsichtshalber», sonst läse man nach einer
+			// Annahme ohne diese Beschlussfähigkeit eine gesicherte Anfechtung.
+			`${NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL} Für die Abstimmung darüber wurde vorsichtshalber die ` +
+			'Beschlussfähigkeit einer ersten Versammlung verlangt';
 		// Runde 2, F7-10 und L7-13: sonst liest man «erfüllt».
-		if (ersteFehlte === null) return `${regel}; ob sie es bei diesem Beschluss war, ist nicht festgehalten.`;
-		return ersteFehlte ? `${regel}; das war sie bei diesem Beschluss nicht.` : `${regel}; das war sie.`;
+		if (ersteFehlte === null) return `${regel}; ob sie bei diesem Beschluss erreicht war, ist nicht festgehalten.`;
+		// Laienprüfung K5 G1, L2-1: wie bei L7, sonst stehen «nicht erreicht» und der Beschluss unverbunden da.
+		return ersteFehlte
+			? `${regel}; sie war bei diesem Beschluss nicht erreicht. Das Ergebnis wurde trotzdem festgehalten.`
+			: `${regel}; sie war erreicht.`;
 	}
 	if (wahl === 'drittel') {
 		/*
@@ -756,11 +896,22 @@ export function neuAnZweiterProtokoll(
 		 * `anteilInWorten`); ohne Regel bleibt es beim Drittel nach Art. 712p
 		 * Abs. 3.
 		 */
-		const reglement = regelZweite
-			? `, nach dem Reglement: ${anteilInWorten(regelZweite.kopf)} der Eigentümer` +
-				(regelZweite.mindestens > 0 ? `, mindestens aber ${zahlwort(regelZweite.mindestens)}` : '') +
-				(regelZweite.quoten ? `, und ${anteilInWorten(regelZweite.quoten)} der Wertquoten` : '') +
-				(regelZweite.fundstelle ? ` (${mitQuelle(regelZweite.fundstelle)})` : '')
+		/*
+		 * Im Miteigentum (Entscheid 0066; Codeprüfung zu N6, C-9) ist eine Regel
+		 * vorhanden, auch ohne Eintrag (`MITEIGENTUM_OHNE_ORDNUNG`); dann nennt
+		 * die Zeile weder einen Platzhalter noch das Drittel des Gesetzes.
+		 */
+		const reglement = regelZweite?.miteigentum
+			? !eingetragen(regelZweite)
+				? ', ohne erfasste Regel der Ordnung'
+				: regelZweite.inJedemFall
+					? `, nach der Ordnung in jedem Fall beschlussfähig (${mitQuelle(regelZweite.fundstelle, 'ordnung')})`
+					: `, nach der Ordnung: ${anteilInWorten(regelZweite.kopf)} der Miteigentümer` +
+						(regelZweite.mindestens > 1 ? `, mindestens aber ${zahlwort(regelZweite.mindestens)}` : '') +
+						(regelZweite.quoten ? `, und ${anteilInWorten(regelZweite.quoten)} der Anteile` : '') +
+						` (${mitQuelle(regelZweite.fundstelle, 'ordnung')})`
+			: regelZweite
+			? `, nach dem Reglement: ${regelDerZweitenInWorten(regelZweite)}`
 			: ', nach Gesetz ein Drittel der Eigentümer';
 		// Fachprüfung Runde 8, Nachtrag: War sie es, liest sich die Zeile sonst wie
 		// ein Anfechtungsgrund, den es nicht gibt.
@@ -888,13 +1039,28 @@ export const AUSSTAND_ZAEHLT_LEITUNG =
 	'Ohne die Personen im Ausstand wäre die Versammlung bei diesem Traktandum nicht beschlussfähig. Votum zählt sie nach der Einstellung Ihrer Gemeinschaft mit (SVIT-Kommentar Rz. 17 ad Art. 712p). Nach einer anderen Lehrmeinung zählen sie nicht, und der Beschluss wäre angreifbar. Sicher ist er, wenn so viele weitere Eigentümer da oder vertreten sind, dass die Versammlung auch ohne die Personen im Ausstand beschlussfähig ist.';
 
 /**
+ * Die offene Frage zu L7 im Protokoll, unter beiden Wahlen wortgleich (Entscheid
+ * 0062; Fachprüfung Vorfrage K5 G1, Fragen 1 und 3): Das Protokoll sagt, wie
+ * gezählt wurde, und dass die Frage nicht geklärt ist, nicht wer eingestellt
+ * hat. Ohne sie träte «nicht beschlussfähig» unter «Zählt nicht mit» als
+ * gesichert auf.
+ */
+export const AUSSTAND_BESCHLUSSFAEHIGKEIT_OFFEN =
+	'Ob Personen im Ausstand für die Beschlussfähigkeit mitzählen, ist in der Lehre nicht einheitlich ' +
+	`beantwortet (dafür SVIT-Kommentar, Rz. 17 ad Art. 712p; dagegen ${L1_STELLE_ZUM_AUSSTAND}).`;
+
+/**
  * Die Zeile im Protokoll am Beschluss, unter der Vorgabe (gleiche Bedingung):
- * Die Tatsache, nicht die offene Frage; wer anficht, liest diesen einen
+ * wie gezählt wurde und die offene Frage (Entscheid 0062), ohne «angreifbar»
+ * (Fachprüfung Vorfrage K5 G1, Frage 3); wer anficht, liest diesen einen
  * Beschluss (wie die fehlende Beschlussfähigkeit daneben). Gerechnet aus dem
  * eingefrorenen `attendance_json` des Durchgangs.
  */
 export const AUSSTAND_ZAEHLT_PROTOKOLL =
-	'Ohne die Personen im Ausstand wäre die Versammlung bei diesem Beschluss nicht beschlussfähig gewesen; nach der Einstellung der Gemeinschaft zählten sie mit.';
+	'Die Personen im Ausstand wurden für die Beschlussfähigkeit mitgezählt; ohne sie wäre die Versammlung bei ' +
+	`diesem Beschluss nicht beschlussfähig gewesen. ${AUSSTAND_BESCHLUSSFAEHIGKEIT_OFFEN} ` +
+	// Laienprüfung K5 G1, L-1: der Weg, ohne «angreifbar» (Fachprüfung Vorfrage, Frage 3).
+	'Wie und bis wann ein Beschluss angefochten werden kann, steht unter «Anfechtung».';
 
 /**
  * Die Absage beim Eröffnen unter «Zählt nicht mit» (L7, Migration 183;
@@ -918,7 +1084,11 @@ export const AUSSTAND_NICHT_BESCHLUSSFAEHIG =
 	// (Laienprüfung Runde 3, N3-2: «irrtümlich», nicht «ohne Grund»);
 	// Laienprüfung Runde 2, N-4: besprechen bleibt erlaubt (Rz. 26 ad Art. 712p).
 	'deshalb nicht. Ist jemand im Saal, der nicht als anwesend erfasst ist, oder steht jemand ' +
-	'irrtümlich im Ausstand, berichtigen Sie das. Sonst setzen Sie das Traktandum auf die Liste einer ' +
+	'irrtümlich im Ausstand, etwa die Verwaltung bei ihrer Wahl oder Wiederwahl, berichtigen Sie das. ' +
+	// K5 G4, Nr 86: das Beispiel aus dem geprüften Vorschlag N3-2 und die Grenze
+	// (Fachprüfung K5 G4, F-7; Laienprüfung L-10).
+	'Einen Ausstand mit Grund heben Sie nicht auf, um abstimmen zu können. Sonst setzen Sie das ' +
+	'Traktandum auf die Liste einer ' +
 	'späteren Versammlung; besprechen darf die Versammlung es trotzdem.';
 
 // ── L8: Vollmachten der Verwaltung (Migration 184) ───────────────────────────
@@ -1096,15 +1266,47 @@ function verwaltungNurDieWahl(wahl: 'ruhen' | 'leitung', amFolgeantrag: boolean)
 		return (
 			ankuendigung +
 			'Kündigt sie sie nicht an, stimmen Sie diesen Folgeantrag nicht ab; die Wahl kommt auf eine ' +
-			'spätere Versammlung.'
+			'spätere Versammlung. ' +
+			// Codeprüfung K5 G4, M1: wer zuerst aufteilt, sieht den Satz am
+			// Grundantrag nie; derselbe Inhalt hier (Fachprüfung K5 G4, F-2, H3-1).
+			// Fachprüfung K5 G4 Runde 4, F4-1, wörtlich (Laienprüfung L4-1, L4-2):
+			// Votum lässt den Rückzug erst zu, wenn kein Folgeantrag offen ist.
+			'Dann stimmen Sie auch über Folgeanträge zu Entschädigung oder neuen Vertragsbedingungen nicht ab, ' +
+			'die erst mit der Wahl gelten sollen, und nicht über den ursprünglichen Antrag. Folgeanträge zum ' +
+			'laufenden Vertrag der bisherigen Verwaltung oder zur Entlastung stimmen Sie ab, wenn die Einladung ' +
+			'sie bei diesem Traktandum ankündigt. Alle übrigen Anträge ziehen Sie mit «Antrag zurückziehen» ' +
+			'zurück, solange die Versammlung läuft, diesen Folgeantrag eingeschlossen und den ursprünglichen ' +
+			'zuletzt. Als Grund tragen Sie ein, dass die Wahl auf eine spätere Versammlung gesetzt ist, nicht ein ' +
+			'Rückzug des Antragstellers. ' +
+			// Laienprüfung K5 G4 Runde 4, L4-3: der Übergang zur Rügefrage, die nur
+			// gilt, wenn abgestimmt wird.
+			'Kündigt die Einladung die Wahl an, stimmen Sie diesen Folgeantrag hier ab.'
 		);
 	}
 	return (
 		ankuendigung +
 		// R5-2: zurück auf das Mehr, das vorher galt.
 		'Kündigt sie sie nicht an, stimmen Sie die Wahl nicht ab, sondern setzen sie auf eine spätere ' +
-		'Versammlung, und stellen das nötige Mehr wieder auf das vorherige. Lautet der Antrag nur auf die ' +
-		'Wahl, stimmen Sie hier darüber ab. ' +
+		'Versammlung, und stellen das nötige Mehr wieder auf das vorherige. ' +
+		// K5 G4, Nr 72 (Laienprüfung F4c L8 R5-2, Punkt 3): was dann mit den
+		// übrigen Teilen geschieht. Fachprüfung K5 G4, F-2 und F-3: gesperrt nur,
+		// was an die Wahl gebunden ist; die bisherige Verwaltung bleibt im Amt.
+		// Laienprüfung L-5 (wie) und L-6 (Bezug des Folgenden).
+		'Über Entschädigung oder neue Vertragsbedingungen, die erst mit der Wahl gelten sollen, etwa für ' +
+		'eine neue Amtsdauer, stimmen Sie dann ebenfalls nicht ab. Betreffen sie den laufenden Vertrag der ' +
+		'bisherigen Verwaltung, oder enthält der Antrag die Entlastung, nehmen Sie diese Teile je mit ' +
+		// Fachprüfung K5 G4 Runde 2, F2-2 (Art. 67 Abs. 3); Laienprüfung L2-3: wie
+		// der ursprüngliche Antrag endet (`verlangeZurueckziehbar`).
+		'«Gegenantrag» als eigenen Folgeantrag auf. Das geht nur, wenn die Einladung sie bei diesem ' +
+		'Traktandum ankündigt; sonst kommen auch sie auf eine spätere Versammlung. Über den ursprünglichen ' +
+		// Laienprüfung K5 G4 Runde 3, L3-3, und Fachprüfung H3-1: wann, und dass
+		// es kein Rückzug des Antragstellers ist (wie im Handbuch beim Verschieben).
+		'Antrag stimmen Sie nicht ab, denn er enthält die Wahl. Ziehen Sie ihn nach den Folgeanträgen, ' +
+		'solange die Versammlung läuft, mit «Antrag zurückziehen» zurück. Als Grund tragen Sie ein, dass die ' +
+		'Wahl auf eine spätere Versammlung gesetzt ist, nicht ein Rückzug des Antragstellers. ' +
+		'Kündigt die Einladung die Wahl an, gilt: ' +
+		'Lautet der Antrag nur auf sie, ' +
+		'stimmen Sie hier darüber ab. ' +
 		// Fachprüfung Runde 5, R5-1: Die Erneuerung des Vertrags ist das
 		// Gegenstück der Wahl (Rz. 41a, 95 ad Art. 712q), kein eigener Teil.
 		'Stehen darin auch Entschädigung, Entlastung oder neue Vertragsbedingungen, stimmen Sie die Teile ' +
@@ -1141,7 +1343,13 @@ export const verwaltungWahlTrotzHakenRuhen = (amFolgeantrag: boolean): string =>
 	// Laienprüfung Runde 4, R4-3, Punkt 1: die umgekehrte Beanstandung, wie
 	// unter «ruhen» an den übrigen Traktanden.
 	' Beanstandet jemand, dass die Vollmachten hier zählen, halten Sie das fest; abstimmen können Sie ' +
-	'trotzdem.';
+	'trotzdem. ' +
+	// K5 G4, Nr 72 (Laienprüfung F4c L8 R3-2 Rest, Runde 4): Wer über die
+	// Verwaltung vertreten war, erfährt erst aus dem Protokoll, dass seine
+	// Stimme zählte; die Frist läuft für ihn ab heute, wie unter «ruhen»
+	// (`auszaehlung.ts`, Satz zum Ergebnis nach der anderen Lesart).
+	'Für die Parteien, die über die Verwaltung vertreten sind, läuft die Anfechtungsfrist womöglich ' +
+	'schon ab heute; stellen Sie ihnen das Protokoll rasch zu.';
 
 /**
  * Der Satz an die Leitung vor dem Eröffnen, Entscheid 8 (07.11.2026), unter
@@ -1233,6 +1441,18 @@ export const VERWALTUNG_ANGABE_ANDERE_LEITUNG =
 	'lässt die Vollmachten der bisherigen Verwaltung hier deshalb nicht ruhen, obwohl die Einladung bei ' +
 	'diesem Traktandum sagt, dass sie nicht zählen. Sagen Sie der Versammlung vor der Abstimmung, dass ' +
 	'die bisherige Verwaltung von diesem Antrag nicht betroffen ist und ihre Vollmachten deshalb zählen. ' +
+	// K5 G4, Nr 78 (Fachprüfung F4c L8 R15-2, Laienprüfung R15): die Gewählte
+	// mit eigenen Vollmachten, wie im Handbuch unter «Wahl angenommen».
+	// Fachprüfung K5 G4, F-5: für die Eigentümerin entschieden (BGE 134 III 481
+	// E. 3.6, 3.8, 3.9), offen nur für eine Gewählte ohne Eigentum.
+	'Hält die Gewählte selbst Vollmachten, ruhen diese hier nicht von selbst. Ist sie Eigentümerin, ' +
+	'zählen hier weder ihre Stimme noch ihre Vollmachten (BGE 134 III 481 E. 3.6 und 3.8). Ist sie es ' +
+	'nicht, ist nicht geklärt, ob ihre Vollmachten zählen. ' +
+	// Fachprüfung K5 G4 Runde 2, F2-3: die Angehörigen (BGE 134 III 481 E. 3.8
+	// ist dieser Fall).
+	'Ihr Ehegatte und ihre Verwandten in gerader Linie, die hier Eigentümer sind, stimmen in beiden ' +
+	'Fällen nicht mit (ZGB Art. 68). Erklären Sie den Ausstand von Hand, wie Ihre Gemeinschaft es für die ' +
+	'Verwaltung gewählt hat, und sagen Sie das der Versammlung. ' +
 	VERWALTUNG_RUEGE +
 	// Laienprüfung Runde 14, R14-2: wie an der Kündigung abstimmen trotz
 	// Beanstandung; Codeprüfung P11, M1: Zurücknehmen geht nur bis zur ersten
@@ -1244,7 +1464,9 @@ export const VERWALTUNG_ANGABE_ANDERE_LEITUNG =
 /**
  * Dasselbe mit der Angabe «Kündigung»: wie an der Abberufung als Folgeantrag
  * (Entscheid 0045, Punkt 9 und 11; als Folgerung aus Rz. 25b ad Art. 712r,
- * Fachprüfung Runde 14, H1: Rz. 20 und 25 tragen die Gleichstellung nicht), mit dem
+ * Fachprüfung Runde 14, H1: Rz. 20 und 25 tragen die Gleichstellung nicht; Rz. 13
+ * ad Art. 712r stellt Abberufung und Kündigung ebenfalls nebeneinander,
+ * Fachprüfung Runde 15, Frage 4, ohne Befund), mit dem
  * gemeinsamen Teil der Abberufungssätze.
  */
 export const VERWALTUNG_ANGABE_KUENDIGUNG_LEITUNG =
@@ -1417,6 +1639,12 @@ export const VERWALTUNG_KENNZEICHNUNG_GESPERRT =
  * Die Zeile im Protokoll, Entscheid 8 (07.11.2026), nur unter «Vollmachten
  * ruhen»: Das Protokoll hält fest, dass die Einladung etwas angekündigt hat,
  * das bei diesem Beschluss nicht galt.
+ *
+ * **Der Wortlaut stammt aus der Prüfdatei, nicht aus dem Auftrag** (K5 G4, Nr
+ * 86; Featureprüfung 2, G11): Der Auftrag Lauf 4 hatte «ihre Vollmachten
+ * zählten, anders als die Einladung angekündigt hatte»; geprüft wurde diese
+ * Fassung (`quellen`, `zu-pruefen-2026-11-07-votum-f4c-l8-runde3.md` Z. 162,
+ * Fachprüfung Runde 3: «trägt»; bis Runde 7 unverändert).
  */
 export const VERWALTUNG_WAHL_TROTZ_HAKEN_PROTOKOLL =
 	'Bei diesem Traktandum ging es um die Wahl der Verwaltung; anders als die Einladung angekündigt ' +

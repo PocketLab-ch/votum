@@ -121,7 +121,7 @@ describe('Vorgabe und Umstellen (Kriterien 1 und 2)', () => {
 	it('hält die Umstellung im Verlauf fest, mit Frage und Werten in Worten', async () => {
 		const g = await gemeinschaft('L2 Verlauf');
 		await speichereLesarten(handelnder(betreiber), 'admin', g.id, { L2: 'qualifiziert' });
-		expect(await holeLesarten(betreiber, { stwegId: g.id })).toEqual({ L1: 'bleibt', L2: 'qualifiziert', L3: 'je_eigentuemer', L4: 'qualifiziert', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' });
+		expect(await holeLesarten(betreiber, { stwegId: g.id })).toEqual({ L1: 'bleibt', L2: 'qualifiziert', L3: 'je_eigentuemer', L4: 'qualifiziert', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng', miteigentum: false });
 		const eintraege = await imKontext(betreiber, (tx) =>
 			tx<{ detail: Record<string, unknown> }[]>`
 				SELECT detail FROM audit_entry
@@ -285,8 +285,8 @@ describe('Im Saal (Kriterien 5, 6 und 8)', () => {
 		).replace(/\s+/g, ' ');
 		expect(text).toContain(
 			// A5, Punkt 1b: der Grund der Vorgabe statt der Software.
-			'Gezählt nach dem einfachen Mehr. Ob ein Beschluss, der die Zuständigkeit für gewöhnliche Verwaltungshandlungen anders regelt, das qualifizierte Mehr braucht, ist umstritten. Das einfache Mehr ist die Standardeinstellung: Der SVIT-Kommentar führt diesen Beschluss überwiegend beim einfachen Mehr auf; an einer Stelle verlangt er das qualifizierte.'
+			'Gezählt nach dem einfachen Mehr. Ob ein Beschluss, der die Zuständigkeit für gewöhnliche Verwaltungshandlungen anders regelt, das qualifizierte Mehr braucht, ist umstritten.'
 		);
-		expect(text).toMatch(/Nach der anderen Lesart \(«Qualifiziertes Mehr»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/);
+		expect(text).toMatch(/Nach der anderen Auslegung \(«Qualifiziertes Mehr»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/);
 	});
 });

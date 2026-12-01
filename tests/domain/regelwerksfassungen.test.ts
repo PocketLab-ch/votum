@@ -91,6 +91,27 @@ import { AUSWEG_HINWEISE, fassung20261017 } from '$lib/rules/quorum-2026-10-17';
 import { fassung20261018, GEGENMEINUNG, RANG } from '$lib/rules/quorum-2026-10-18';
 import { EINSPRACHE } from '$lib/rules/quorum-2026-10-20';
 import { GEGEN_EIGENTUEMER as GEGEN_EIGENTUEMER_2026_11_10 } from '$lib/rules/quorum-2026-11-10';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_12_01, nachDieserFassung } from '$lib/rules/quorum-2026-12-01';
+import { nachDieserFassung as nachDieserFassung_2026_12_06 } from '$lib/rules/quorum-2026-12-06';
+import { nachDieserFassung as nachDieserFassung_2026_12_09 } from '$lib/rules/quorum-2026-12-09';
+import { nachDieserFassung as nachDieserFassung_2026_12_12 } from '$lib/rules/quorum-2026-12-12';
+import { nachDieserFassung as nachDieserFassung_2026_12_13 } from '$lib/rules/quorum-2026-12-13';
+import { nachDieserFassung as nachDieserFassung_2026_12_14 } from '$lib/rules/quorum-2026-12-14';
+import { nachDieserFassung as nachDieserFassung_2026_12_15 } from '$lib/rules/quorum-2026-12-15';
+import { nachDieserFassung as nachDieserFassung_2026_12_16 } from '$lib/rules/quorum-2026-12-16';
+import {
+	ERSETZUNGEN as ERSETZUNGEN_2026_12_02,
+	nachDieserFassung as nachDieserFassung_2026_12_02
+} from '$lib/rules/quorum-2026-12-02';
+import { AUSSTEHENDE_BEITRAEGE as AUSSTEHENDE_BEITRAEGE_2026_11_27 } from '$lib/rules/quorum-2026-11-27';
+import {
+	EINSPRACHE_WIRKUNG as EINSPRACHE_WIRKUNG_2026_11_28,
+	ORGAN_AUFGABEN as ORGAN_AUFGABEN_2026_11_28,
+	ERSETZUNGEN as ERSETZUNGEN_2026_11_28,
+	ZUSTAENDIGKEIT_DRINGLICH as ZUSTAENDIGKEIT_DRINGLICH_2026_11_28
+} from '$lib/rules/quorum-2026-11-28';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_11_29 } from '$lib/rules/quorum-2026-11-29';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_11_30 } from '$lib/rules/quorum-2026-11-30';
 import { nachDieserFassung as nachDieserFassung_2026_11_15 } from '$lib/rules/quorum-2026-11-15';
 import { ABGRENZUNG as ABGRENZUNG_2026_11_03, GRENZE_NUTZNIESSUNG as GRENZE_2026_11_03, KLAEGER as KLAEGER_2026_11_03, KLAGE_UND_KOSTEN as KOSTEN_2026_11_03 } from '$lib/rules/quorum-2026-11-03';
 import {
@@ -162,6 +183,28 @@ describe('Die Fassung 2026-08-05 gegenüber 2026-07-30', () => {
 		// Sie trägt Beschlüsse, die schon gefasst sind.
 		expect(ALT.fragen.find((f) => f.id === 'f1-1')!.hilfe).not.toMatch(/Erhalten lässt sich nur/);
 		expect(alleFassungen().map((r) => r.fassung)).toEqual([
+			'2026-12-18',
+			'2026-12-17',
+			'2026-12-16',
+			'2026-12-15',
+			'2026-12-14',
+			'2026-12-13',
+			'2026-12-12',
+			'2026-12-11',
+			'2026-12-10',
+			'2026-12-09',
+			'2026-12-08',
+			'2026-12-07',
+			'2026-12-06',
+			'2026-12-05',
+			'2026-12-04',
+			'2026-12-03',
+			'2026-12-02',
+			'2026-12-01',
+			'2026-11-30',
+			'2026-11-29',
+			'2026-11-28',
+			'2026-11-27',
 			'2026-11-26',
 			'2026-11-25',
 			'2026-11-24',
@@ -1513,7 +1556,7 @@ describe('Die Fassung 2026-09-23 gegenüber 2026-09-22', () => {
 
 	it('ist nicht mehr die aktuelle Fassung und weiter als nicht gegengelesen gekennzeichnet', () => {
 		// Seit der Fassung 2026-09-24 leitet die Anwendung unter jener her.
-		expect(AKTUELLE_FASSUNG).toBe('2026-11-26');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
 		/*
 		 * **Und das bleibt so, obwohl gerade zwei Prüfungen gelaufen sind.**
 		 * Sie prüften die Vorfassung; die Texte hier sind neu und deshalb
@@ -3463,6 +3506,10 @@ describe('Die Fassung 2026-10-08 gegenüber 2026-10-07', () => {
 		// Ab der Fassung 2026-11-25 die Erklärung des qualifizierten Mehrs (Laien L2-5): Sie sagt, was das
 		// Gesetz unter dem Wort versteht, und gilt unter jeder Regel.
 		bekannt.get('k-bewirtschaftung-waehlen')!.add(QUALIFIZIERT_2026_11_25);
+		// Ab der Fassung 2026-12-13 (Block c3c) mit der Kopfstimme je Einheit hinter dem sicheren Weg (C3C-F-1-1).
+		bekannt.get('k-bewirtschaftung-waehlen')!.add(nachDieserFassung_2026_12_13(QUALIFIZIERT_2026_11_25));
+		// Ab der Fassung 2026-12-16 (Block B K6, Entscheid 0087) mit dem Häkchen zum qualifizierten Mehr.
+		bekannt.get('k-bewirtschaftung-waehlen')!.add(nachDieserFassung_2026_12_16(QUALIFIZIERT_2026_11_25));
 		// Ab der Fassung 2026-11-26 der Widerruf mit dem sicheren Weg beim anderen Mehr des Reglements und der
 		// später erweiterten Übertragung (Laien L5-2, L4-1), unter jeder Regel wie vorher.
 		bekannt.get('k-bewirtschaftung-waehlen')!.add(nachDerFassung_2026_11_26(HINWEIS_GEWOEHNLICH_2026_10_24));
@@ -3517,6 +3564,70 @@ describe('Die Fassung 2026-10-08 gegenüber 2026-10-07', () => {
 		bekannt.get('k-prozessfuehrung')!.add(GEGEN_EIGENTUEMER_2026_11_10);
 		// Ab der Fassung 2026-11-15 mit dem Satz zur Beratung der Angehörigen (Entscheid 0047, 4).
 		bekannt.get('k-prozessfuehrung')!.add(nachDieserFassung_2026_11_15(GEGEN_EIGENTUEMER_2026_11_10));
+		// Ab der Fassung 2026-12-01 der Schritt zur eingetragenen Partnerin (K5 Gruppe 6, Nr 47); der Hinweis
+		// gilt unter jeder Regel und erklärt das Mehr nicht.
+		bekannt.get('k-prozessfuehrung')!.add(nachDieserFassung(nachDieserFassung_2026_11_15(GEGEN_EIGENTUEMER_2026_11_10)));
+		// Ab der Fassung 2026-12-02 mit der Probe an jedem Ergebnis (Nr 47, K5G6-R6-F-1); das Mehr erklärt er weiter nicht.
+		bekannt
+			.get('k-prozessfuehrung')!
+			.add(nachDieserFassung_2026_12_02(nachDieserFassung_2026_11_15(GEGEN_EIGENTUEMER_2026_11_10)));
+		// Ab der Fassung 2026-12-06 (Block c1) der sichere Weg ohne Zahlen neu, «seine» Partnerin, die Probe für eine
+		// Ablehnung und die Eile; das Mehr erklärt er weiter nicht.
+		bekannt
+			.get('k-prozessfuehrung')!
+			.add(nachDieserFassung_2026_12_06(nachDieserFassung_2026_11_15(GEGEN_EIGENTUEMER_2026_11_10)));
+		// Ab der Fassung 2026-12-09 (Block c3b) der Hinweis zur Vollmacht mit E. 3.8 und 3.9; das Mehr erklärt er weiter nicht.
+		bekannt
+			.get('k-prozessfuehrung')!
+			.add(nachDieserFassung_2026_12_09(nachDieserFassung_2026_11_15(GEGEN_EIGENTUEMER_2026_11_10)));
+		// Ab der Fassung 2026-12-12 (Block c3b4) Ehegatte und Verwandte statt «Angehörige» und die Einladung (C3B4-F-1-3, F-1-4).
+		bekannt
+			.get('k-prozessfuehrung')!
+			.add(nachDieserFassung_2026_12_12(nachDieserFassung_2026_11_15(GEGEN_EIGENTUEMER_2026_11_10)));
+		// Ab der Fassung 2026-12-13 (Block c3c) die Proben, der Rat und die Vollmacht zur eingetragenen Partnerin und die
+		// Kopfstimme je Einheit im sicheren Weg ohne Zahlen (C3C-F-1, F-2, F-3).
+		bekannt
+			.get('k-prozessfuehrung')!
+			.add(nachDieserFassung_2026_12_13(nachDieserFassung_2026_11_15(GEGEN_EIGENTUEMER_2026_11_10)));
+		// Ab der Fassung 2026-12-14 (Block c3e) der Auftrag des Rats, die Erstreckung und die Vollmacht nach dem Reglement
+		// (C3E-F-6 bis F-8).
+		bekannt
+			.get('k-prozessfuehrung')!
+			.add(nachDieserFassung_2026_12_14(nachDieserFassung_2026_11_15(GEGEN_EIGENTUEMER_2026_11_10)));
+		// Ab der Fassung 2026-12-15 (Block c3h) Rat und Erstreckung ohne Bewirtschaftung (C3H-F-3-1, F-B-2).
+		bekannt
+			.get('k-prozessfuehrung')!
+			.add(nachDieserFassung_2026_12_15(nachDieserFassung_2026_11_15(GEGEN_EIGENTUEMER_2026_11_10)));
+		// Ab der Fassung 2026-12-16 (Block B K6, Entscheid 0087) mit dem Häkchen zum qualifizierten Mehr am sicheren Weg.
+		bekannt
+			.get('k-prozessfuehrung')!
+			.add(nachDieserFassung_2026_12_16(nachDieserFassung_2026_11_15(GEGEN_EIGENTUEMER_2026_11_10)));
+		// Ab der Fassung 2026-11-27 die ausstehenden Beiträge (VK-L-3): Verjährung, Pfandrecht und die Frist nach
+		// der vorläufigen Eintragung gelten unter jeder Regel; der Hinweis sagt nichts über das Mehr. Die Fassung
+		// 2026-12-01 lässt ihn, wie er ist: Antrag auf die definitive Eintragung und eigener Beschluss stehen nur
+		// auf der Website (F-1; Codeprüfung K5 G6, N1).
+		bekannt.get('k-prozessfuehrung')!.add(AUSSTEHENDE_BEITRAEGE_2026_11_27);
+		// Ab der Fassung 2026-12-15 (Block c3h) mit der vorläufigen Eintragung ohne Bewirtschaftung (C3H-F-B-1).
+		bekannt.get('k-prozessfuehrung')!.add(nachDieserFassung_2026_12_15(AUSSTEHENDE_BEITRAEGE_2026_11_27));
+		expect(ERSETZUNGEN_2026_12_01.reduce((t, [alt, neu]) => t.split(alt).join(neu), AUSSTEHENDE_BEITRAEGE_2026_11_27)).toBe(
+			AUSSTEHENDE_BEITRAEGE_2026_11_27
+		);
+		// Auch die Fassung 2026-12-02: F-1 steht dort in der Begründung, nicht in diesem Hinweis.
+		expect(ERSETZUNGEN_2026_12_02.reduce((t, [alt, neu]) => t.split(alt).join(neu), AUSSTEHENDE_BEITRAEGE_2026_11_27)).toBe(
+			AUSSTEHENDE_BEITRAEGE_2026_11_27
+		);
+		// Ab der Fassung 2026-11-28 (Auftrag D) aus den Antwort-Hilfen an die Karten: Wirkung der Einsprache gegen
+		// Dritte, Dringliches nach Art. 712s Abs. 1, die Aufgaben des Ausschusses und die Zusagen im Antrag gelten
+		// unter jeder Regel; keiner erklärt das gerechnete Mehr. `k-baulich-luxurioes` gehört nicht zu `MIT_REGEL`
+		// (Codeprüfung N4), ihr neuer Hinweis braucht hier keinen Eintrag.
+		for (const [id, h] of [
+			['k-einsprache', EINSPRACHE_WIRKUNG_2026_11_28],
+			['k-zustaendigkeit-gewoehnlich', ZUSTAENDIGKEIT_DRINGLICH_2026_11_28],
+			['k-organ-waehlen', ORGAN_AUFGABEN_2026_11_28]
+		] as const) {
+			if (!bekannt.has(id)) bekannt.set(id, new Set());
+			bekannt.get(id)!.add(h);
+		}
 		/*
 		 * **Erneuerungsfonds ab 2026-11-18:** Am Errichten gelten erste Einlage,
 		 * Inhalt des Beschlusses, Reglement, Delegation und Entnahme unter jeder
@@ -3588,6 +3699,20 @@ describe('Die Fassung 2026-10-08 gegenüber 2026-10-07', () => {
 			bekannt.get(id)!.add(
 				nachDerFassung_2026_11_25(ZWEI_BESCHLUESSE_2026_11_20).replace(ERSATZWEG_VORHER_2026_11_25, ERSATZWEG_JE_KARTE_2026_11_25[id])
 			);
+		}
+		// Ab der Fassung 2026-11-28 zeigt der Hinweis zur Rücknahme an den Wahlkarten auf die neue Antwort
+		// (Codeprüfung M2): derselbe Hinweis mit anderem Satz zu Votum, unter jeder Regel wie vorher.
+		for (const satz of bekannt.values()) {
+			for (const h of [...satz]) satz.add(ERSETZUNGEN_2026_11_28.reduce((t, [alt, neu]) => t.split(alt).join(neu), h));
+		}
+		// Ab der Fassung 2026-11-29 lange Sätze geteilt (K5 Gruppe 2, Teil A): derselbe Inhalt, unter jeder Regel wie vorher.
+		for (const satz of bekannt.values()) {
+			for (const h of [...satz]) satz.add(ERSETZUNGEN_2026_11_29.reduce((t, [alt, neu]) => t.split(alt).join(neu), h));
+		}
+		// Ab der Fassung 2026-11-30 die Karten zur Einstimmigkeitsklausel (K5 Gruppe 3, Teil B): derselbe Inhalt,
+		// unter jeder Regel wie vorher.
+		for (const satz of bekannt.values()) {
+			for (const h of [...satz]) satz.add(ERSETZUNGEN_2026_11_30.reduce((t, [alt, neu]) => t.split(alt).join(neu), h));
 		}
 		const erweitert = AKTUELL.knoten.find((k) => k.id === 'k-bewirtschaftung-erweitert')!;
 		expect(erweitert.hinweiseUnterRegel ?? []).toContainEqual({ hinweis: DELEGATION_RZ_115_2026_11_04, zumGesetz: true });

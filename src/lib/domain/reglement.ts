@@ -11,10 +11,12 @@
  * hinterlegt ist, und wird zur ausgewiesenen Anwendung, wo etwas hinterlegt ist.
  * Beides muss auf der Ergebniskarte unterscheidbar sein.
  */
+import { MITEIGENTUM_RECHTSGRUNDLAGE } from './miteigentum';
 import { FachlicherFehler } from './gemeinschaft';
 import { anteilInWorten } from './beschlussfaehigkeit';
 import { UNABHAENGIG_VON_KOEPFEN, schwelle as rechneSchwelle, schwelleInWorten, type Schwelle } from './mehrheit';
-import { AUSSCHLUSSKLAGE_KNOTEN, betroffeneStimmenNichtMit, EINSPRACHE_KNOTEN, EINWAND_IM_SAAL, einwandImSaal, einwandStrengerAb, kennzahlenNachZaehlweise, NACH_DER_ANFECHTUNGSFRIST, sperreNachLehre, vereinbartBedingung, type Erfordernis, type Ergebniskarte, type Kennzahlen } from './entscheidbaum';
+import { AUSSCHLUSSKLAGE_KNOTEN, betroffeneStimmenNichtMit, EINSPRACHE_KNOTEN, EINWAND_IM_SAAL, einwandImSaal, einwandStrengerAb, kennzahlenNachZaehlweise, NACH_DER_ANFECHTUNGSFRIST, sperreNachLehre, vereinbartBedingung, kastenEinmalAb, kastenResteAb, handUndAusstandAb, resteC2Ab, resteC3cAb, qualifiziertAbDerFassung, GESUCH_GENUEGT, GESUCH_RAT, NOTWENDIGE_MASSNAHME_KNOTEN, vollzugKlarAb, type Erfordernis, type Ergebniskarte, type Kennzahlen } from './entscheidbaum';
+import { nachAblaufDerFrist, WARTEZEIT_KURZ } from './wartezeit';
 import { bezugsgroessenHinweis, bezugsgroessensatz, GESCHAEFTSARTEN, quotenwirkungssatz, regelKannGreifen, regelNurFallgenau, UMSTRITTEN_SATZ, type Ergebnistyp, type Geschaeftsart, type Kopfbasis, type Quotenbasis, type Regelwerk, type Reglementsverhalten } from './regelwerk';
 import type { Id } from './types';
 import { EREIGNISARTEN, ereignis, uebergang, type Uebergang } from './verlauf';
@@ -27,12 +29,14 @@ import {
 	knotenNachLesart,
 	kopfzaehlweiseVerdraengt,
 	LESARTEN_VORGABE,
+	type Lesartenlage,
 	mitKopfzaehlweise,
 	wendeLesartAn,
 	type Einsprachewahl,
 	type Fondsentnahmewahl,
 	type Kopfzaehlweise,
-	type Lesartenwahl
+	type Lesartenwahl,
+	jeEinheitAmSicherenWeg
 } from './lesarten';
 
 /**
@@ -363,7 +367,9 @@ export function haekchenZusatz(gesichert: boolean | null): string {
 
 /** Das Häkchen in Worten, für Verlauf und Vergleich. */
 function gesichertInWorten(gesichert: boolean | undefined): string {
-	return gesichert ? 'im Begründungsakt oder mit Zustimmung aller' : 'nicht vermerkt';
+	// «nicht gesetzt» wie der Kasten (`haekchenZusatz`); «nicht vermerkt» heisst dort: kein Häkchen gespeichert
+	// (Codeprüfung Einfrieren, Durchgang 2, N-A; Erhebung N34).
+	return gesichert ? 'im Begründungsakt oder mit Zustimmung aller' : 'nicht gesetzt';
 }
 
 function pruefeSchwelle(s: Schwelle, feld: string): void {
@@ -1262,7 +1268,7 @@ export function wendeReglementAn(
 	 * Ersatzwert**, damit keine Herleitungsstelle sie vergisst; wo es keine
 	 * Gemeinschaft gibt, steht `LESARTEN_VORGABE` ausdrücklich da.
 	 */
-	lesarten: Lesartenwahl
+	lesarten: Lesartenlage
 ): Regelanwendung {
 	/*
 	 * **Erst die Lesart, dann die Regel.** Die Lesart sagt, was das Gesetz
@@ -1272,6 +1278,27 @@ export function wendeReglementAn(
 	 * Gemeinschaft und geht vor (Entscheid 0018).
 	 */
 	erfordernis = wendeLesartAn(erfordernis, lesarten);
+	/*
+	 * **Bei Miteigentum die Mehrheit aller, bevor eine Regel verglichen wird**
+	 * (Entscheid 0067; Fachprüfung 19.11.2026, M1): Art. 647a Abs. 2 bis 647e
+	 * Abs. 2 zählen dort die Köpfe aller Miteigentümer, auch an Art. 647d. Eine
+	 * Regel der Ordnung misst sich an diesem Mehr, nicht an dem der Anwesenden,
+	 * und die Enthaltungsklausel greift danach nicht mehr, weil sie nur das
+	 * einfache Mehr der Anwesenden betrifft (`mitEinstellungOhneLesart`): Wer
+	 * sich enthält, bleibt Miteigentümer. Zählt die Ordnung ausdrücklich anders,
+	 * hinterlegt die Gemeinschaft das als Regel; die geht dann vor (Art. 647
+	 * Abs. 1 ZGB).
+	 */
+	if (lesarten.miteigentum) {
+		// Ohne Lesart am Mehr (Z-4) und mit der Rechtsgrundlage des Miteigentums, wo sie umgestellt ist (Z-1).
+		const { gemeinschaftslesart: _lesart, ...ohne } = erfordernis;
+		void _lesart;
+		const grundlage = MITEIGENTUM_RECHTSGRUNDLAGE[erfordernis.knotenId];
+		erfordernis = mitKopfzaehlweise(
+			{ ...ohne, ...(grundlage ? { rechtsgrundlage: grundlage } : {}), miteigentum: true },
+			'alle'
+		);
+	}
 
 	/*
 	 * **Die genauere Regel schlägt die allgemeine** (22.08.2026, Befund B-02).
@@ -1766,8 +1793,16 @@ export const REICHWEITE_FONDSENTNAHME_AUSSERHALB =
 /** Der Satz der Reichweite an den Karten mit L17 nach der strengeren Auffassung, hinter «Bei «…»». */
 export const REICHWEITE_FONDSENTNAHME_STRENG =
 	'wird Ihre Regel nur angewandt, wenn sie in keiner Hinsicht milder ist als das gerechnete Mehr. Das gilt ' +
-	'auch für eine Regel, die alle Geschäfte dieser Geschäftsart erfasst. So ist es für Ihre Gemeinschaft auf der ' +
-	'Seite «Lesarten» eingestellt (strengere Auffassung).';
+	'auch für eine Regel, die alle Geschäfte dieser Geschäftsart erfasst. ' +
+	// Erhebung N33: Seit der Fassung 2026-11-21 gilt eine mildere Regel bei der Bezahlung im gewöhnlichen
+	// Zweck mit dem Häkchen (Entscheid 0057); die Bedingungen nennt die Hilfe am Häkchen (H2).
+	// Der Titel wörtlich, weil der Kern das Regelwerk nicht einbindet; der Wächter in
+	// `tests/domain/lesart-fondsentnahme.test.ts` vergleicht ihn mit der geltenden Fassung.
+	// «wendet an» statt «gilt»: Ob sie gilt, hängt an ihrer Herkunft, nicht am Häkchen (K3F-F-5, K3F-L-5).
+	'An der Karte «Arbeit aus dem Erneuerungsfonds bezahlen» wendet Votum aber auch eine mildere Regel an, wenn ' +
+	'Sie an ihr das Häkchen «Begründungsakt oder Zustimmung aller» setzen. Setzen Sie es nur, wenn zutrifft, was ' +
+	'die Hilfe am Häkchen nennt. ' +
+	'So ist es für Ihre Gemeinschaft auf der Seite «Lesarten» eingestellt (strengere Auffassung).';
 
 /** Derselbe Satz nach dem SVIT-Kommentar. */
 export const REICHWEITE_FONDSENTNAHME_SVIT =
@@ -1923,12 +1958,12 @@ export function l17Regelstaende(
  * eine (eindeutig nach Geschäftsart und Fall, Migration 076, `ON CONFLICT` in
  * `erstelleReglementsregel`). Nicht unterschieden wird eine solche Regel, die nach
  * der Freigabe gelöscht und neu hinterlegt wurde: Sie bekommt das Häkchen von
- * damals (Pendenz «Häkchen eingefroren, Restpunkte»).
+ * damals (gewollt, Entscheid 0068).
  *
  * **Wo es nicht greift** (N4): Ein Traktandum, das nach der Freigabe entsteht
  * (Folgeantrag, Aufnahme im Saal, Geschäft des Abends) oder auf eine andere
  * Karte wechselt, hat kein gespeichertes Häkchen dieser Karte und bekommt das
- * von heute.
+ * von heute (gewollt, Entscheid 0068).
  *
  * Das Mehr bleibt dabei dasselbe: `regelGesichert` gibt es nur, wo das Häkchen
  * allein den Satz ändert, an einer strengeren Regel im Zweck (sie gilt mit und
@@ -1944,7 +1979,7 @@ export function wendeReglementAnNachFreigabe(
 	erfordernis: Erfordernis,
 	regeln: Reglementsregel[],
 	einstellung: Enthaltungseinstellung | null,
-	lesarten: Lesartenwahl,
+	lesarten: Lesartenlage,
 	gespeichert: Pick<Erfordernis, 'knotenId' | 'quelle' | 'fundstelle' | 'regelGesichert'> | null
 ): Regelanwendung {
 	const live = wendeReglementAn(erfordernis, regeln, einstellung, lesarten);
@@ -2018,7 +2053,9 @@ export const FONDSENTNAHME_WEG_HAEKCHEN =
 	// Runde 3 (F3-2): der Knopf, wie er auf der Seite steht (`ErfordernisseNachziehen.svelte`).
 	'der Freigabe der Einladung. Ein bestehendes Traktandum leiten Sie danach auf derselben Seite mit «Erfordernis ' +
 	'neu herleiten» neu her; Votum zählt dann nach Ihrer Regel. Ist die Einladung schon freigegeben, zählt Votum ' +
-	'für diese Versammlung nach dieser Karte, bis Sie das Traktandum so neu herleiten. Ist sie auch schon ' +
+	// Erhebung N27 (Fachprüfung des Einfrierens F-2): «nach dieser Karte» stimmte nicht, wenn das Häkchen erst
+	// nach der Freigabe fiel; dann rechnet das Traktandum weiter nach der Regel. Das gespeicherte Mehr trifft beide.
+	'für diese Versammlung nach dem Mehr, das beim Traktandum steht, bis Sie es so neu herleiten. Ist sie auch schon ' +
 	'verschickt, kündigen Sie das geänderte Mehr mit einer berichtigten Einladung an alle nach. Nach dem letzten ' +
 	'Tag dafür sagt Votum das Neuherleiten nach der Vorgabe ab. Ist sie noch nicht verschickt, können Sie das Mehr ' +
 	'Ihrer Regel auch unter «Anderes Erfordernis setzen» wählen, wenn es sich dort wählen lässt, etwa das einfache ' +
@@ -2105,10 +2142,67 @@ export const FONDSREGEL_HAEKCHEN_HILFE =
 	// Fachprüfung des Einfrierens F-2, Runde 2 F2-2 (Laien L2-1), im Wortlaut der Fachprüfung: Nach der
 	// Freigabe rechnet ein Traktandum unter einer milderen Regel weiter nach ihr, auch wenn das Häkchen
 	// fällt; an einer strengeren bleibt das Mehr, und der Kasten bietet nichts an.
-	'nicht gilt, und der Beschluss ist anfechtbar. Entfernen Sie es nach der Freigabe an einer milderen Regel, ' +
-	'leiten Sie das Traktandum vor der Eröffnung im Kasten neu her. An einer strengeren Regel halten Sie dann ' +
-	'bei einer Ablehnung, die nur an ihr scheitert, im Protokoll fest, dass der Antrag das Mehr der Karte ' +
-	'erreicht hätte. An anderen Geschäften ändert das Häkchen nichts.';
+	'nicht gilt, und der Beschluss ist anfechtbar. An anderen Geschäften ändert das Häkchen nichts.';
+
+/**
+ * H6, ein eigener Absatz unter H2: was gilt, wenn das Häkchen nach der Freigabe entfernt wird
+ * (Entscheid 0070, ersetzt 0060; Erhebung N28). Bis K3 Block F stand der Fall an einer milderen
+ * Regel vor der Eröffnung am Ende von H2 (Fachprüfung des Einfrierens F-2, Runde 2 F2-2); die
+ * Textrunde K3F (zwei Runden Laien- und Fachprüfung) hat den Fall nach der Eröffnung und nach dem
+ * Schluss dazugenommen und ihn als eigenen Absatz abgesetzt (Laien K3F2-L-6).
+ *
+ * Am Code nachgemessen (`tests/db/fondsregel-haekchen.test.ts`, letzter Test): Nach der Eröffnung
+ * zeigt der Kasten nichts, das Traktandum rechnet nach der Regel, «Für dieses Traktandum
+ * übernehmen» setzt das strengere Mehr der Karte im Saal. Verlangt die Regel in einem Punkt mehr,
+ * sagt das Übernehmen ab (`milder_als_einladung`, K3F2-F-3; am Code gelesen, nicht durch einen Test
+ * belegt). Der Notweg berichtigt nur ein «angenommen» zu «abgelehnt» (K3F3-F-1). Der Beschluss von Hand geht nur in
+ * einer laufenden Versammlung; seine Maske zeigt das Mehr der Regel (K3F-F-3), nach einer
+ * Handzählung ohne Wertquoten (K3F2-F-2). Der Vermerk hält die Bestimmung des Mehrs durch den
+ * Vorsitz fest, nicht dass die Regel sicher nicht gilt (K3F2-F-5, Rz. 99 ad Art. 712n).
+ */
+export const FONDSREGEL_HAEKCHEN_ENTFERNT =
+	'Wenn Sie das Häkchen nach der Freigabe der Einladung entfernen, gilt Folgendes. An einer strengeren Regel ' +
+	'halten Sie bei einer Ablehnung, die nur an ihr scheitert, im Protokoll fest, dass der Antrag das Mehr der ' +
+	'Karte erreicht hätte. An einer milderen Regel zählt Votum weiter nach ihr, es gilt aber das Mehr der Karte. ' +
+	// K3F3-F-2, K3F2-L-4: das Mehr ausgeschrieben, Köpfe an den Anwesenden, Wertquoten an allen (`ENTNAHME_KARTE`).
+	// K3F4-L-1: die Zustimmenden, nicht die Anwesenden, und gegen die Hälfte aller Wertquoten.
+	'Das heisst: Mehr als die Hälfte der anwesenden und vertretenen Eigentümer stimmt zu, und diese Zustimmenden ' +
+	'haben zusammen mehr als die Hälfte aller Wertquoten, auch der Wertquoten der Abwesenden. Vergleichen Sie ' +
+	'die Ja-Wertquoten mit der Hälfte aller Wertquoten, nicht mit der Bezugsgrösse, die Votum daneben zeigt. Vor ' +
+	// K3F4-L-3: ansagen wie im Handbuch, nicht schriftlich ankündigen.
+	'der Eröffnung leiten Sie das Traktandum im Kasten auf dieser Seite neu her und sagen das strengere Mehr zu ' +
+	'Beginn des Traktandums an. Ist die Versammlung schon eröffnet, setzen Sie ' +
+	'das Mehr vor der Abstimmung am Traktandum. Klicken Sie dafür auf der Leitungsseite beim Traktandum auf sein ' +
+	'Mehr. Wählen Sie «Geld und Jahresgeschäfte», «Mittel des Erneuerungsfonds für ein konkretes Bauvorhaben ' +
+	'verwenden» und «Über die Bezahlung aus dem Fonds». Beantworten Sie dann die Frage zum Zweck. An der Karte ' +
+	'«Arbeit aus dem Erneuerungsfonds bezahlen» drücken Sie «Für dieses Traktandum übernehmen» und sagen das Mehr ' +
+	'vor der Abstimmung an. Was an der Karte zu Ihrer Regel steht, betrifft eine Regel, die im Begründungsakt ' +
+	'steht oder der alle zugestimmt haben; für Sie gilt das Mehr der Karte. ' +
+	// K3F3-F-1: Das Mehr der Einladung bleibt im Saal die Untergrenze; der Notweg macht nur aus «angenommen»
+	// ein «abgelehnt» (`quellen` `fragen.md`, das gedruckte Mehr als Untergrenze).
+	'Sagt Votum das Übernehmen ab, weil Ihre Regel in einem Punkt mehr verlangt als die Karte, gilt beides: ' +
+	'Angenommen ist der Antrag nur, wenn er Ihre Regel und das Mehr der Karte erreicht. Sagen Sie das an und ' +
+	'lassen Sie abstimmen. Zeigt Votum danach «angenommen», prüfen Sie selbst, ob der Antrag auch das Mehr der ' +
+	'Karte erreicht; ebenso, wenn schon abgestimmt war. Erreicht er es nicht, halten Sie mit «Beschluss von Hand ' +
+	'festhalten», Grund «Notweg», die Ablehnung fest. Der Notweg ist hier der Weg, das Ergebnis zu berichtigen; ' +
+	'sagen Sie das der Versammlung vor dem Festhalten. Tragen Sie in der Maske die Köpfe und Wertquoten ein, die ' +
+	'Votum angezeigt hat; das Mehr, das die Maske nennt, ist das Ihrer Regel. Wurden die Hände gezählt, kennt Votum ' +
+	'die Wertquoten nicht: Stellen Sie fest, welche Eigentümer zugestimmt haben, und erfassen Sie die Stimmen unter ' +
+	'«Je Partei». Ein «abgelehnt» bleibt stehen. ' +
+	// K3F3-F-3: ob das Mehr der Karte erreicht ist; K3F3-F-5, K3F3-L-4: der Beleg fehlt, nicht die Tatsache.
+	'Schreiben Sie in jedem dieser Fälle auf der Seite «Protokoll» beim Traktandum die Köpfe und die Wertquoten ' +
+	// K3F4-F-3, K3F4-L-2: «gemessen», weil es an der strengeren Regel und nach dem Schluss nicht angewandt wird.
+	'dazu und ob der Antrag das Mehr der Karte erreicht hat. Halten Sie dort auch fest, dass Sie das Ergebnis am ' +
+	'Mehr der Karte gemessen haben, weil sich nicht belegen lässt, dass Ihre Regel im Begründungsakt steht oder alle ' +
+	'Eigentümer ihr zugestimmt haben. Ist die Versammlung schon geschlossen, lässt sich das Ergebnis in Votum ' +
+	'nicht mehr ändern; den Vermerk können Sie noch dazuschreiben, bevor Sie das Protokoll verschicken. Erreicht ' +
+	// K5 Gruppe 6 (K4): Fristbeginn und Wartezeit mit demselben Baustein wie die drei Reglementskarten
+	// (`NACH_DER_ANFECHTUNGSFRIST`), statt der blossen Frist. Er trägt die Wochen und die Frage nach der Post
+	// der Schlichtungsbehörde und damit, was hier «und niemand angefochten hat» sagte (K3F3-F-4, Rz. 233a
+	// und 234 ad Art. 712m). Er beginnt klein («erst nach Ablauf …») und steht deshalb am Ende des Satzes;
+	// das neue Abstimmen kommt nach vorn.
+	'ein angenommener Antrag nur das Mehr Ihrer Regel, lassen Sie an der nächsten Versammlung neu abstimmen ' +
+	`oder bezahlen aus dem Fonds ${NACH_DER_ANFECHTUNGSFRIST}`;
 
 /** Der Satz zur fallgenauen Regel, an deren Stelle eine strengere allgemeine gilt (L17 «streng»). */
 export const FONDSENTNAHME_VERDRAENGT =
@@ -2332,6 +2426,186 @@ export const FONDSENTNAHME_NUR_FALLGENAU =
 	'Einladung. Für ein bestehendes Traktandum leiten Sie danach auf der Reglementseite das Erfordernis neu her ' +
 	'und kündigen das geänderte Mehr nach. Ausgezählt wird nach dem Erfordernis dieser Karte.';
 
+/**
+ * Unter einer angewandten Regel an einer Karte mit vereinbarter Ordnung, ab 2026-12-03 vor dem Vollzug
+ * (Nr 133; Fachprüfung NR133-F-6, Laienprüfung L-5): Bis dahin stand der Satz im Rechtssatz
+ * (`VOLLZUG_VORHER` der Fassung 2026-12-03), ohne Regel und unter ihr, und nannte die Wartezeit nicht. Ist die
+ * Einführung selbst noch anfechtbar, kann die Bestimmung noch fallen.
+ */
+export const EINFUEHRUNG_NOCH_ANFECHTBAR =
+	// Runde 2 (NR133-R2-F-6, R2-L-3): massgebend ist, ob die Frist noch läuft, mit den Beispielen der Website.
+	'Läuft die Frist noch, die Einführung Ihrer Bestimmung anzufechten, gilt das Folgende auch für diese Frist. ' +
+	'Das ist etwa so, wenn sie vor weniger als einem Monat beschlossen wurde oder ein Abwesender ohne Vertretung ' +
+	'das Protokoll dazu nicht nachweislich erhalten hat.';
+
+/**
+ * Ab 2026-12-04 (`vollzugKlarAb`) mit dem Weg hinaus (Laienprüfung NR133-R3-L-1: Für fast jede ältere Regel lässt
+ * sich die Zustellung nicht belegen, und die Frist lief scheinbar ohne Ende). Fachfrage B2A-F-4: Rechtlich zählt der
+ * Erhalt (Rz. 230 ad Art. 712m), «nie erhalten» wie die Website; wer ihn nicht belegen kann, stellt jetzt nachweisbar
+ * zu, und die Frist endet einen Monat danach, es ist eine Verwirkungsfrist. Hat die Einheit seither den Eigentümer
+ * gewechselt, ist der heutige die sichere Seite (nicht im Bestand).
+ */
+export const EINFUEHRUNG_NOCH_ANFECHTBAR_ZUSTELLEN =
+	'Läuft die Frist noch, die Einführung Ihrer Bestimmung anzufechten, gilt das Folgende auch für diese Frist. ' +
+	'Das ist etwa so, wenn sie vor weniger als einem Monat beschlossen wurde oder ein Abwesender ohne Vertretung ' +
+	'das Protokoll dazu nie erhalten hat. Lässt sich nicht belegen, dass er es erhalten hat, stellen Sie dieses ' +
+	// Runde 1: wann (L-5: «jetzt» hiess nach der Auszählung), wem, wenn unbekannt ist, wer fehlte (L-4), und was der
+	// Ablauf bewirkt und was nicht (L-3: Er klang, als gelte die Regel danach sicher).
+	// Runde 2: bei mehreren jedem (R2-F-2, R1-L-4), und was die Zustellung bringt (R2-L-3).
+	'Protokoll dem heutigen Eigentümer seiner Einheit nachweisbar zu, möglichst schon vor der Einladung. Gehört sie ' +
+	'mehreren, stellen Sie es jedem zu. Wissen Sie nicht, wer damals fehlte, stellen Sie es allen heutigen Eigentümern zu. Einen Monat nach ' +
+	// Runde 3 (Fach B2A-R3-F-1): «nicht mehr abwarten» widersprach der Wartezeit, die auch für diese Frist gilt.
+	'Erhalt kann die Einführung dann in der Regel nicht mehr angefochten werden. Geht das Protokoll vor der ' +
+	'Versammlung zu, endet diese Frist vor der Frist für den neuen Beschluss, und Sie warten nur diese ab. Ob die ' +
+	'Bestimmung gilt, ist damit nicht geklärt.';
+
+/**
+ * Ab 2026-12-05 (`kastenResteAb`) auch an Nutzniesser und Wohnberechtigte, und die Frist ab dem Erhalt durch den
+ * Letzten (Fachfrage B2B-F-5; Fachprüfung B2A-R2-F-2): Sie stimmen bei einstimmigen Beschlüssen nach Art. 712g Abs. 2
+ * mit und können anfechten (Rz. 45 ad Art. 712o, Rz. 31 ad Art. 712o, Rz. 223a ad Art. 712m), und die Frist läuft je
+ * Person (Rz. 230a ad Art. 712m). Ob es einen gibt, zeigt der Grundbuchauszug (ZGB Art. 746 Abs. 1).
+ * Runde 1: «Haben es alle vor der Versammlung erhalten» statt «Geht das Protokoll vor der Versammlung zu», die
+ * abzuwartende Frist beim Namen (Laienprüfung B2B-R1-L-1), und das nicht abgeholte Einschreiben (L-10, Fach F-7).
+ */
+export const EINFUEHRUNG_NOCH_ANFECHTBAR_ALLE =
+	'Läuft die Frist noch, die Einführung Ihrer Bestimmung anzufechten, gilt das Folgende auch für diese Frist. ' +
+	'Das ist etwa so, wenn sie vor weniger als einem Monat beschlossen wurde oder ein Abwesender ohne Vertretung ' +
+	'das Protokoll dazu nie erhalten hat. Lässt sich nicht belegen, dass er es erhalten hat, stellen Sie dieses ' +
+	'Protokoll dem heutigen Eigentümer seiner Einheit nachweisbar zu, möglichst schon vor der Einladung. Gehört sie ' +
+	'mehreren, stellen Sie es jedem zu. Hat jemand an der Einheit eine Nutzniessung oder ein Wohnrecht, stellen Sie ' +
+	'es auch ihm zu; das zeigt der Grundbuchauszug. Wissen Sie nicht, wer damals fehlte, stellen Sie es allen ' +
+	'heutigen Eigentümern zu und ebenso den Nutzniessern und Wohnberechtigten. Holt jemand ein Einschreiben nicht ab, ' +
+	'stellen Sie es noch einmal so zu, dass der Tag belegt ist, etwa gegen Quittung, und rechnen ab diesem Tag. Einen Monat, ' +
+	'nachdem der Letzte von ihnen es erhalten hat, kann die Einführung dann in der Regel nicht mehr angefochten werden. ' +
+	'Haben es alle vor der Versammlung erhalten, endet die Frist für die Einführung vor der für den neuen Beschluss, ' +
+	'und Sie warten nur die Frist für den neuen Beschluss ab. Ob die Bestimmung gilt, ist damit nicht geklärt.';
+
+/**
+ * Kern und Rest des Rechtssatzes an einer Karte mit vereinbarter Ordnung ab 2026-12-03 (Nr 133), sonst
+ * `null`. Der Kern sagt, was das Reglement hier darf, und die Bedingung; er steht vor dem, was die Leitung tut,
+ * der Rest mit Streit, Belegen und Anfechtung danach (Laienprüfung NR133-L-1: Wer bei den Klammern aufhört,
+ * liest sonst die Handlung nicht).
+ */
+function kernUndRest(
+	karte: Ergebniskarte,
+	e?: Partial<Pick<Erfordernis, 'reglementsverhalten' | 'fassung'>>
+): { kern: string; rest: string } | null {
+	if (e?.reglementsverhalten !== 'vereinbart' || !kastenEinmalAb(e?.fassung)) return null;
+	const { reglementskern: kern, reglementsrecht: recht } = karte;
+	if (!kern || !recht?.startsWith(kern)) return null;
+	return { kern, rest: recht.slice(kern.length).trim() };
+}
+
+/**
+ * Was die Leitung unter einer angewandten Regel im Saal und danach tut, an `vereinbart` und am Ausweg mit
+ * Rechtssatz (`nur_mildern`). `neu` ab 2026-12-03 an `vereinbart` (Nr 133): mit dem milderen Fall im
+ * Protokollsatz und dem Satz zur noch anfechtbaren Einführung vor dem Vollzug.
+ */
+function saalUndVollzug(karte: Ergebniskarte, neu: boolean, fassung?: string, knotenId?: string): string {
+	const koepfeUmstritten = KOPFZAEHLWEISE_ARTIKEL.some((a) => karte.rechtsgrundlage.startsWith(a));
+	// Ab 2026-12-09 (Block c3b): der Protokollsatz nach beiden Zählweisen der Köpfe (Laien C2-L-13), der Beginn der Frist
+	// für Abwesende (Laien C2-R2-L-11) und an der notwendigen Massnahme, dass das Gesuch allein genügt (C3B-F-1);
+	// Fachfrage C3B-F-6 ohne Befund.
+	const resteC2 = resteC2Ab(fassung);
+	return (
+		' Wie Ihre Regel zustande kam, kann dieses Werkzeug nicht prüfen. ' +
+		/*
+		 * **Was die Leitung im Saal und danach tut** (Laien- und
+		 * Fachprüfung nach dem Bau, Runden 1 und 2: B3, A6, B6, B9). Ein
+		 * Rechtssatz, der «umstritten» sagt, ohne Handlung, lässt sie mit
+		 * «angenommen» allein; und den Vergleich mit dem Gesetz rechnet
+		 * Votum nicht aus.
+		 */
+		'Sagen Sie vor der Abstimmung an, nach welcher Bestimmung gezählt wird. Erreicht ' +
+		// Endfassung Block C, Abschnitt 7: nicht «nach jeder Lesart»; an den
+		// Karten der Zählweise der Köpfe dazu der sichere Weg (R5-F-4).
+		'der Beschluss auch das gesetzliche Erfordernis, kommt es auf Ihre Bestimmung nicht an; den ' +
+		'Vergleich rechnen Sie aus dem Stimmenspiegel selbst. Sonst ist er angreifbarer. ' +
+		// Hinter dem «Sonst», damit es sich auf das gesetzliche Erfordernis bezieht
+		// (Codeprüfung Block C, N4); und vor der Wartezeit, damit das «er» beim Beschluss
+		// bleibt und der Ausweg vor der Anweisung zu warten steht (Laien- und Fachprüfung
+		// 17.11.2026, L-5, F-4).
+		(koepfeUmstritten
+			? // Wie 4b und T4 seit der Fassung 2026-11-17 (L7): «Im Streit … sicher» las sich als
+				// «nur, wenn es Streit gibt» (Codeprüfung der Fassung 2026-11-17, N2; K4, T2).
+				'Weil die Zählweise der Köpfe umstritten ist, ist er bei den Köpfen nur ganz sicher, wenn ' +
+				'mehr als die Hälfte aller Eigentümer zugestimmt hat. ' +
+				// Ab 2026-12-13 (Block c3c, Fachfrage C1-F-N-1, C3C-F-1-1): wie am sicheren Weg an L11. Die Kernkonstante
+				// hinter dem Schalter wie bei den übrigen Schaltern (`UNSICHERHEIT_BEENDEN_NOTWENDIG_C3B4`): Ändert sie
+				// sich, braucht der Kasten ab dann einen eigenen Schalter (Codeprüfung c3c, H2).
+				// Block B K6 (Entscheid 0087): am gesetzlichen qualifizierten Mehr ab 2026-12-16 mit dem Häkchen.
+				(resteC3cAb(fassung)
+					? `${jeEinheitAmSicherenWeg(qualifiziertAbDerFassung({ typ: karte.typ, fassung: fassung ?? '' }))} `
+					: '')
+			: '') +
+		// Die Sätze für das Protokoll vor der Wartezeit, an deren Ende man aufhört zu
+		// lesen; die Wartezeit nur für einen angreifbaren Beschluss (Laien- und
+		// Fachprüfung 17.11.2026, Runde 2: L2-4, L2-1, F2-3).
+		// Ab 2026-12-03 auch der mildere Fall (Nr 133, Fachprüfung NR133-F-5): Er stand an zwei
+		// Karten im Rechtssatz und fehlte an den übrigen.
+		// Ab 2026-12-05 an einer Karte mit Zustimmung aller nur der mildere Fall (Codeprüfung Nr 133, N1;
+		// Fachfrage B2B-F-1-4): Eine strengere Bestimmung gibt es dort nicht.
+		(neu && karte.typ === 'einstimmigkeit' && kastenResteAb(fassung)
+			? 'Erreicht ein Antrag nur Ihre Bestimmung, nicht die Zustimmung aller, halten Sie das im Protokoll fest. '
+			: // Ab 2026-12-07 auch die gemischte Bestimmung (Fachprüfung NR133-R3-F-5; Fachfrage C2-F-2-1): Sie kann
+				// einen Antrag scheitern lassen, der das Gesetz erreicht, und umgekehrt.
+				neu && handUndAusstandAb(fassung)
+				? 'Fällt das Ergebnis nach Ihrer Bestimmung anders aus als nach dem Gesetz, halten Sie im Protokoll ' +
+					'fest, ob der Antrag das gesetzliche Erfordernis erreicht hätte. ' +
+					(resteC2 && koepfeUmstritten ? 'Rechnen Sie dabei die Köpfe nach den Anwesenden und nach allen Eigentümern. ' : '') +
+					// Laien C2-L-2: die Folge, wenn eine gemischte Bestimmung einen Antrag scheitern lässt.
+					'Scheitert ein Antrag an Ihrer Bestimmung, obwohl er das Gesetz erreicht, ist er abgelehnt; wer meint, ' +
+					'sie gelte nicht, kann die Ablehnung innert eines Monats anfechten. ' +
+					(resteC2 ? 'Für Abwesende ohne Vertretung beginnt die Frist in der Regel mit dem Erhalt des Protokolls. ' : '') +
+					// Fach C2-R2-F-5 (Rz. 234, 235 ad Art. 712m); an der notwendigen Massnahme ersetzt das Urteil den
+					// Beschluss (Fach C2-R3-F-1; Rz. 235a ad Art. 712m, ZGB Art. 647 Abs. 2 Ziff. 1).
+					(knotenId === NOTWENDIGE_MASSNAHME_KNOTEN
+						? // Runde 4 (Fach C2-R4-F-2): ein eigenes Gesuch, nicht in der Anfechtung (C2-F-5-1).
+							// Runde 5 (Fach C2-R5-F-1): auch wenn die Bestimmung gilt (ZGB Art. 647 Abs. 2).
+							'Das Gericht hebt die Ablehnung dann auf. Zudem kann jeder Eigentümer, auch wenn die Bestimmung gilt, ' +
+							'mit einem eigenen Gesuch verlangen, dass das Gericht die notwendigen Arbeiten anordnet. Das Gesuch ' +
+							'geht ohne Schlichtung an das Gericht am Ort der Liegenschaft und nennt die Arbeiten genau (ZGB ' +
+							'Art. 647 Abs. 2 Ziff. 1; Rz. 101, 103 ad Art. 712a). ' +
+							// Ab 2026-12-09 der Beginn, auch für Abwesende (Fach C3B-R1-F-2, Laien C3B-L-5): Direkt davor steht
+							// jetzt der spätere Beginn der Anfechtung für Abwesende.
+							(resteC2
+								? // Runde 2 (Laien C3B-R2-L-4, Fach C3B-R2-F-3): ab der Versammlung, und was danach offen ist.
+									// Codeprüfung c3b (Rand): der abwesende Eigentümer in der dritten Person.
+									'Sicher ist es innert eines Monats ab der Versammlung, auch für Eigentümer, die dort fehlten (Rz. 235a ad ' +
+									// Runde 3 (Fach C3B-R3-F-3, Laien C3B-R3-L-2): wer das Protokoll spät erhält, reicht trotzdem ein.
+									// Codeprüfung c3b, Durchgang 2, B1: die dritte Person, wie im Satz davor.
+									'Art. 712m). Ist der Monat vorbei, etwa weil das Protokoll spät kam, reicht er es trotzdem ein; ' +
+									'ob es dann noch geht, ist nicht geklärt. ' +
+									`${GESUCH_GENUEGT} ${GESUCH_RAT} `
+								: 'Sicher ist es innert eines Monats (Rz. 235a ad Art. 712m). ')
+						: 'Das Gericht hebt die Ablehnung dann nur auf; angenommen ist der Antrag erst mit einem neuen ' +
+							'Beschluss (Rz. 234, 235 ad Art. 712m). ')
+				: 'Scheitert ein Antrag nur an ' +
+					(neu
+						? 'einer strengeren Bestimmung oder erreicht er nur eine mildere, halten Sie im Protokoll fest, ' +
+							'ob er das gesetzliche Erfordernis erreicht hätte. '
+						: 'einer strengeren Bestimmung, halten Sie im Protokoll fest, ob er das gesetzliche ' +
+							'Erfordernis erreicht hätte. ')) +
+		'Wird im Saal bestritten, dass Ihre Bestimmung so ' +
+		'eingeführt wurde, halten Sie den Einwand im Protokoll fest. ' +
+		// Ab 2026-12-03 vor dem Vollzug, damit die Wartezeit auch für diese Frist gilt (NR133-F-6, L-5).
+		// Ab 2026-12-04 mit dem Weg hinaus, wenn sich der Erhalt nicht belegen lässt (NR133-R3-L-1, B2A-F-4).
+		// Ab 2026-12-05 auch an Nutzniesser und Wohnberechtigte, Frist ab dem Letzten (B2B-F-5).
+		(neu
+			? `${
+					kastenResteAb(fassung)
+						? EINFUEHRUNG_NOCH_ANFECHTBAR_ALLE
+						: vollzugKlarAb(fassung)
+							? EINFUEHRUNG_NOCH_ANFECHTBAR_ZUSTELLEN
+							: EINFUEHRUNG_NOCH_ANFECHTBAR
+				} `
+			: '') +
+		// «nicht sicher» statt «angreifbar» (Runde 3, F3-1, L3-1): «sicher» zur Zählweise allein heisst
+		// an Art. 647b Abs. 1 und 647e Abs. 2 nicht, dass die Wertquoten erreicht sind.
+		`Erreicht ein angenommener Beschluss das gesetzliche Erfordernis nicht sicher und ist die Sache nicht dringlich, vollziehen Sie ihn ${NACH_DER_ANFECHTUNGSFRIST}`
+	);
+}
+
 /** Warum die hinterlegte Regel danebensteht statt zu gelten — je Grund ein Satz. */
 function vorbehaltInWorten(
 	vorbehalt: Regelvorbehalt,
@@ -2492,7 +2766,14 @@ function vorbehaltInWorten(
 					// Prüfrunde 8 (R8-F-5): nach dem Wortlaut, nicht nach dem Gedächtnis;
 					// Prüfrunde 9 (R9-L-2): im Zweifel warten.
 					'Bestimmung nach ihrem Wortlaut im Reglement. Halten Sie dann im Protokoll fest, dass und mit ' +
-					'welchen Zahlen er sie erreicht. Können Sie das nicht sicher nachrechnen, warten Sie die Frist ab.' +
+					// Mit der Wartezeit nach der Frist (K4, T2).
+					// Block b2b (Fachprüfung B2A-R2-F-1): der Fristbeginn für Abwesende vor der Kurzform wie an den übrigen
+					// Stellen; ohne ihn zählte die Leitung den Monat ab der Versammlung, und die Kurzform sagt seit
+					// 2026-12-04 «Ist nichts gekommen, vollziehen Sie». Nur Fassungen vor 2026-11-11; bewusste Ausnahme
+					// von AD-4 (Entscheid des Auftraggebers 25.11.2026).
+					`welchen Zahlen er sie erreicht. Können Sie das nicht sicher nachrechnen, warten Sie die Frist ab. ` +
+					'Für Abwesende ohne Vertretung beginnt sie in der Regel erst, wenn sie das Protokoll erhalten haben. ' +
+					nachAblaufDerFrist(WARTEZEIT_KURZ) +
 					// Prüfrunde 8 (R8-L-4): Der Rechtssatz rät auch, die Frist der Einführung
 					// abzuwarten; das betrifft nur eine hinterlegte Regel.
 					(recht ? ` Der folgende Rechtssatz betrifft nur eine Regel, die Sie für genau diesen Fall hinterlegen. ${recht}` : ''))
@@ -2586,10 +2867,17 @@ function vorbehaltInWorten(
 			return (
 				kopf +
 				'Sie wird hier nicht angewandt: Sie lässt sich nicht eindeutig als strenger oder als ' +
-				'milder einordnen als das Gesetz, zum Beispiel weil sie bei den Köpfen mehr verlangt, ' +
-				'bei den Wertquoten aber weniger, oder weil sie einen höheren Anteil verlangt, ihn aber ' +
-				// Endfassung Block C, Abschnitt 7: nicht «nach jeder Lesart».
-				'nur an den Anwesenden misst. Das Werkzeug rechnet deshalb nach dem Gesetz. Erreicht ein ' +
+				// Erhebung N16 (K3 Block B): Eine Regel ohne Köpfe ist hier gemischt, und das Beispiel mit
+				// «bei den Köpfen mehr» passte nur halb; sie bekommt ihren eigenen Grund.
+				(regel.kopfSchwelle
+					? 'milder einordnen als das Gesetz, zum Beispiel weil sie bei den Köpfen mehr verlangt, ' +
+						'bei den Wertquoten aber weniger, oder weil sie einen höheren Anteil verlangt, ihn aber ' +
+						// Endfassung Block C, Abschnitt 7: nicht «nach jeder Lesart».
+						'nur an den Anwesenden misst. '
+					: 'milder einordnen als das Gesetz, weil sie die Köpfe nicht zählt, die das Gesetz hier ' +
+						// K3B-F-5, K3B-L-6: auch die strengere Hälfte nennen.
+						'verlangt, dafür aber Wertquoten, die das Gesetz hier nicht zählt. ') +
+				'Das Werkzeug rechnet deshalb nach dem Gesetz. Erreicht ein ' +
 				'Beschluss auch Ihre Regel, kommt es auf die Regel nicht an. Hinterlegen Sie die Regel so, ' +
 				'wie sie im Reglement steht, auch wenn sie dort unvollständig ist.'
 			);
@@ -3104,41 +3392,14 @@ export function karteMitReglement(
 			 */
 			(e?.reglementsverhalten === 'vereinbart' ||
 			(e?.reglementsverhalten === 'nur_mildern' && karte.reglementsrecht)
-				? (e?.reglementsverhalten === 'vereinbart'
-						? ` ${vereinbartBedingung(karte.rechtsgrundlage)}`
-						: '') +
-					(karte.reglementsrecht ? ` ${karte.reglementsrecht}` : '') +
-					' Wie Ihre Regel zustande kam, kann dieses Werkzeug nicht prüfen. ' +
-					/*
-					 * **Was die Leitung im Saal und danach tut** (Laien- und
-					 * Fachprüfung nach dem Bau, Runden 1 und 2: B3, A6, B6, B9). Ein
-					 * Rechtssatz, der «umstritten» sagt, ohne Handlung, lässt sie mit
-					 * «angenommen» allein; und den Vergleich mit dem Gesetz rechnet
-					 * Votum nicht aus.
-					 */
-					'Sagen Sie vor der Abstimmung an, nach welcher Bestimmung gezählt wird. Erreicht ' +
-					// Endfassung Block C, Abschnitt 7: nicht «nach jeder Lesart»; an den
-					// Karten der Zählweise der Köpfe dazu der sichere Weg (R5-F-4).
-					'der Beschluss auch das gesetzliche Erfordernis, kommt es auf Ihre Bestimmung nicht an; den ' +
-					'Vergleich rechnen Sie aus dem Stimmenspiegel selbst. Sonst ist er angreifbarer. ' +
-					// Hinter dem «Sonst», damit es sich auf das gesetzliche Erfordernis bezieht
-					// (Codeprüfung Block C, N4); und vor der Wartezeit, damit das «er» beim Beschluss
-					// bleibt und der Ausweg vor der Anweisung zu warten steht (Laien- und Fachprüfung
-					// 17.11.2026, L-5, F-4).
-					(KOPFZAEHLWEISE_ARTIKEL.some((a) => karte.rechtsgrundlage.startsWith(a))
-						? 'Im Streit um die Zählweise der Köpfe sicher ist er, wenn mehr als die Hälfte aller ' +
-							'Eigentümer zugestimmt hat. '
-						: '') +
-					// Die Sätze für das Protokoll vor der Wartezeit, an deren Ende man aufhört zu
-					// lesen; die Wartezeit nur für einen angreifbaren Beschluss (Laien- und
-					// Fachprüfung 17.11.2026, Runde 2: L2-4, L2-1, F2-3).
-					'Scheitert ein Antrag nur an ' +
-					'einer strengeren Bestimmung, halten Sie im Protokoll fest, ob er das gesetzliche ' +
-					'Erfordernis erreicht hätte. Wird im Saal bestritten, dass Ihre Bestimmung so ' +
-					'eingeführt wurde, halten Sie den Einwand im Protokoll fest. ' +
-					// «nicht sicher» statt «angreifbar» (Runde 3, F3-1, L3-1): «sicher» zur Zählweise allein heisst
-					// an Art. 647b Abs. 1 und 647e Abs. 2 nicht, dass die Wertquoten erreicht sind.
-					`Erreicht ein angenommener Beschluss das gesetzliche Erfordernis nicht sicher und ist die Sache nicht dringlich, vollziehen Sie ihn ${NACH_DER_ANFECHTUNGSFRIST}`
+				? // Ab 2026-12-03 (Nr 133): der Kern des Rechtssatzes mit der Bedingung, dann was die Leitung tut,
+					// dann der Rest des Rechtssatzes (`reglementskern`); bis dahin die Bedingung, der ganze Rechtssatz
+					// und das Tun.
+					kernUndRest(karte, e)
+						? ` ${kernUndRest(karte, e)!.kern}${saalUndVollzug(karte, true, e?.fassung, e?.knotenId)} ${kernUndRest(karte, e)!.rest}`
+						: (e?.reglementsverhalten === 'vereinbart' ? ` ${vereinbartBedingung(karte.rechtsgrundlage)}` : '') +
+							(karte.reglementsrecht ? ` ${karte.reglementsrecht}` : '') +
+							saalUndVollzug(karte, false)
 				: '') +
 			/*
 			 * An der Einsprache (ab 2026-10-20) der Rechtssatz, warum nur eine
@@ -3233,7 +3494,9 @@ export function zahlenbeispielNachZaehlweise(
 	e: Pick<Erfordernis, 'knotenId' | 'fassung'>,
 	wahl: Einsprachewahl | undefined
 ): string | null {
-	const nachZaehlweise = kennzahlenNachZaehlweise({ ...e, einspracheLesart: wahl }, zahlen);
+	// Das Beispiel rechnet die angewandte Regel, also ein Reglementsmehr: Das Häkchen zum qualifizierten Mehr wirkt
+	// dort nicht (Migration 204, Entscheid 0087, «Nur Gesetzesmehr»), auch wenn die Regel ein solches Geschäft regelt.
+	const nachZaehlweise = kennzahlenNachZaehlweise({ ...e, einspracheLesart: wahl, typ: 'reglementsmehr' }, zahlen);
 	return nachZaehlweise ? zahlenbeispielFuerRegel(regel, nachZaehlweise, e) : null;
 }
 

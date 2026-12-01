@@ -46,7 +46,7 @@ function herleiten(rw: typeof NEU, wahlen: Lesartenwahl = LESARTEN_VORGABE) {
 
 describe('Fassung 2026-10-26 gegenüber 2026-10-25', () => {
 	it('ist in sich stimmig, mit L2 am Knoten, und seit Lesarten Block 4 nicht mehr die aktuelle', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-11-26');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
 		expect(pruefeRegelwerk(NEU)).toEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toEqual([]);
 		expect(NEU.knoten.filter((k) => k.lesart?.kennung === 'L2').map((k) => k.id)).toEqual([ZUSTAENDIGKEIT_ID]);
@@ -170,7 +170,7 @@ describe('L2 im Saal (Kriterien 4 bis 6)', () => {
 		);
 		expect(satz).toMatch(/Die andere Lesart \(«Qualifiziertes Mehr»\) verlangt/);
 		// Die andere braucht die Wertquoten, die Vorgabe nicht: der Rat vor der Abstimmung.
-		expect(satz).toMatch(/Erfassen Sie dafür die Stimme jedes Eigentümers/);
+		expect(satz).toMatch(/Erfassen Sie dafür die Stimmen einzeln, nicht nur als Summen von Hand, und entscheiden Sie das vor der Abstimmung/);
 	});
 
 	it('rechnet das zweite Ergebnis nach dem qualifizierten Mehr und hält es im Protokoll fest', () => {
@@ -188,13 +188,11 @@ describe('L2 im Saal (Kriterien 4 bis 6)', () => {
 			/^Nach der Lesart, die für Ihre Gemeinschaft eingestellt ist \(«Einfaches Mehr»\), ist der Antrag angenommen\./
 		);
 		expect((a.protokollhinweise ?? []).filter((h) => h.ort === 'ausgang').map((h) => h.satz)).toContainEqual(
-			expect.stringMatching(/^Nach der anderen Lesart \(«Qualifiziertes Mehr»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/)
+			expect.stringMatching(/^Nach der anderen Auslegung \(«Qualifiziertes Mehr»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/)
 		);
 		expect(lesartProtokollsatz(herleiten(NEU))).toBe(
 			'Gezählt nach dem einfachen Mehr. Ob ein Beschluss, der die Zuständigkeit für gewöhnliche ' +
-				'Verwaltungshandlungen anders regelt, das qualifizierte Mehr braucht, ist umstritten. Das ' +
-				'einfache Mehr ist die Standardeinstellung: Der SVIT-Kommentar führt diesen Beschluss ' +
-				'überwiegend beim einfachen Mehr auf; an einer Stelle verlangt er das qualifizierte.'
+				'Verwaltungshandlungen anders regelt, das qualifizierte Mehr braucht, ist umstritten.'
 		);
 	});
 

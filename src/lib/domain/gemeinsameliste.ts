@@ -885,3 +885,24 @@ export function abendschritte(
 
 	return raus;
 }
+
+/**
+ * Was das Reglement eines Hauses am gewählten Erfordernis bewirkt, als Satz
+ * für die Liste des Abends (Erhebung N12, 19.11.2026); `null`, wo es nichts
+ * bewirkt. Die Ergebniskarte mit dem Reglementsvorbehalt steht nur auf der
+ * Seite «Erfordernis» des Traktandums und im Finder. Wählt die Leitung das
+ * Erfordernis in der Liste des Abends, sah sie die Karte nicht, und nach der
+ * Freigabe verwies die Liste nicht mehr darauf.
+ */
+export function regelAnDerListe(
+	gemeinschaft: string,
+	a: { regel: { fundstelle: string } | null; vorbehalt: string | null }
+): string | null {
+	if (!a.regel) return null;
+	return a.vorbehalt
+		? `${gemeinschaft}: Eine Regel des Reglements ist hinterlegt (${a.regel.fundstelle}), gilt hier aber ` +
+				'nicht. Warum, steht auf der Seite «Erfordernis» des Traktandums.'
+		: // Laienprüfung K3A, L-8: was zu tun ist.
+			`${gemeinschaft}: Hier gilt eine Regel des Reglements (${a.regel.fundstelle}). Das Mehr kann vom ` +
+				'gewählten Fall abweichen; lesen Sie es vor der Abstimmung auf der Seite «Erfordernis» des Traktandums nach.';
+}

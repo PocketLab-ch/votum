@@ -197,6 +197,7 @@
 				name={s.gemeinschaft}
 				bedingungen={s.beschlussfaehig?.bedingungen ?? []}
 				beschlussfaehig={Boolean(s.beschlussfaehig?.erfuellt)}
+				ohneSchwelle={s.beschlussfaehig?.grundlage === 'miteigentum'}
 			/>
 		{/each}
 	</div>

@@ -267,7 +267,7 @@ describe('Die Wahl kommt ans Traktandum und in den Durchgang (Kriterium 3)', () 
 		const text = (
 			await stelleEntwurfZusammen(betreiber, a.versammlung, new Date().toISOString(), 'Prüflauf')
 		).replace(/\s+/g, ' ');
-		expect(text).toContain('Gezählt je Einheit nach dem Reglement, wie es für diese Versammlung eingestellt war.');
+		expect(text).toContain('Gezählt je Einheit nach dem Reglement. Ob bei der Einsprache');
 		expect(text).not.toContain('Gezählt nach dem Gesetz: eine Stimme je Eigentümer');
 	});
 });

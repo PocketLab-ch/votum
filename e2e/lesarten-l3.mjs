@@ -518,7 +518,7 @@ try {
 			`Die Zählweise fehlt im Protokoll: ${entwurf.slice(0, 1500)}`
 		);
 		behaupte(
-			/Nach der anderen Lesart \(«Eine Stimme je Einheit»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 2 Ja von 5 Kopfstimmen, nötig 3\./.test(entwurf),
+			/Nach der anderen Auslegung \(«Eine Stimme je Einheit»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 2 Ja von 5 Kopfstimmen, nötig 3\./.test(entwurf),
 			`Die Feststellung am Ausgang fehlt: ${entwurf.slice(0, 1500)}`
 		);
 		// A5, Punkt 2: Anfechtung einmal, mit dem eigenen Weg der Einsprache.

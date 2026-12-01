@@ -111,7 +111,7 @@ describe('B2b, Karte des Rückkommens: der Satz zur Lesart', () => {
 
 	it('mit einer Zeile im Protokoll in beiden Wahlen', () => {
 		expect(lesartProtokollsatz(erfordernisFuerRueckkommen(KLAUSEL, true))).toBe(
-			'Gezählt wie beim Beschluss nach der Zustimmung aller nach Ihrem Reglement, weil das Rückkommen dasselbe ' +
+			'Gezählt wie beim Beschluss nach der Zustimmung aller nach dem Reglement, weil das Rückkommen dasselbe ' +
 				'Mehr braucht. Ob eine Klausel gilt, nach der das Reglement nur mit der Zustimmung aller geändert werden ' +
 				'kann, ist umstritten.'
 		);
@@ -168,7 +168,7 @@ describe('B2b, zweiter Durchgang nach dem Rückkommen', () => {
 		const lage = { nachRueckkommen: { traktandum: '1.2', geltenderDurchgang: 2, beschlussMitAllen: true, rueckkommenMitAllen: false } };
 		const s = andereLesartInWorten(zaehle(GESETZ, ZWEI_ZU_DREI, FUENF, lage).andereLesart!, false);
 		expect(s.protokoll).toBe(
-			'Nach der anderen Lesart («Klausel anwenden») wäre schon das Rückkommen abgelehnt gewesen, und es gälte ' +
+			'Nach der anderen Auslegung («Klausel anwenden») wäre schon das Rückkommen abgelehnt gewesen, und es gälte ' +
 				'der Beschluss aus dem 2. Durchgang (siehe Traktandum 1.2).'
 		);
 	});
@@ -204,7 +204,7 @@ describe('B2b, die Warnung, wenn die Mehrheit im Saal nicht zu erreichen ist', (
 		const ohneTitel = { ...KLAUSEL, titel: 'Regel des Reglements zum Rückkommen' };
 		const w = erreichbarkeitshinweis(ohneTitel, LAGE, false, false, 0, false, { rueckkommenAufAnnahme: true })!;
 		expect(w).toContain('Lassen Sie abstimmen, ist der Rückkommensantrag abgelehnt, und der frühere Beschluss gilt.');
-		expect(w).toContain('Die Versammlung kann den Rückkommensantrag auf Antrag ans Ende des Abends verschieben');
+		expect(w).toContain('Die Versammlung kann den Rückkommensantrag deshalb auf Antrag ans Ende des Abends verschieben');
 		// Gegenstück: dieselbe Karte ohne die Angabe.
 		expect(erreichbarkeitshinweis(ohneTitel, LAGE, false)).toContain('Lassen Sie abstimmen, ist der Antrag abgelehnt.');
 	});
@@ -218,6 +218,69 @@ describe('B2b, die Warnung, wenn die Mehrheit im Saal nicht zu erreichen ist', (
 		expect(w).toContain('an eine spätere Versammlung geht das Rückkommen nicht mit');
 		expect(w).not.toContain('oder auf eine spätere Versammlung');
 		expect(erreichbarkeitshinweis(KLAUSEL, LAGE, false)).toContain('ans Ende des Abends oder auf eine spätere Versammlung');
+	});
+
+	it('nennt nach dem Rückkommen das Verschieben vor dem Zirkulationsbeschluss (K5G6-L-4, wie B2b-L-8)', () => {
+		const w = erreichbarkeitshinweis(KLAUSEL, LAGE, false, false, 0, false, NACH_RK(true))!;
+		const aufgehoben = w.indexOf('Er ist dann aufgehoben.');
+		const verschieben = w.indexOf('Die Versammlung kann diesen Durchgang auf Antrag ans Ende des Abends verschieben');
+		expect(aufgehoben).toBeGreaterThan(-1);
+		expect(verschieben).toBeGreaterThan(aufgehoben);
+		expect(verschieben).toBeLessThan(w.indexOf('Nachträgliche schriftliche Zustimmungen'));
+		expect(w.indexOf('bleibt der Beschluss aus dem 1. Durchgang')).toBeLessThan(w.indexOf('Zirkulationsbeschluss'));
+		// Ohne Rückkommen bleibt die Reihenfolge wie bisher.
+		const ohne = erreichbarkeitshinweis(KLAUSEL, LAGE, false)!;
+		expect(ohne.indexOf('Nachträgliche schriftliche Zustimmungen')).toBeLessThan(ohne.indexOf('stattdessen auf Antrag verschieben'));
+	});
+
+	it('nennt die Wege für heute vor den späteren (B2b-L-8)', () => {
+		const w = erreichbarkeitshinweis(KLAUSEL, LAGE, false, false, 0, false, { rueckkommenAufAnnahme: true })!;
+		const erst = w.indexOf('Erscheinen weitere Eigentümer');
+		expect(erst).toBeGreaterThan(w.indexOf('Lassen Sie abstimmen'));
+		expect(w.indexOf('ans Ende des Abends')).toBeGreaterThan(erst);
+		expect(w.indexOf('ans Ende des Abends')).toBeLessThan(w.indexOf('Nachträgliche schriftliche Zustimmungen'));
+		expect(w.indexOf('An einer späteren Versammlung')).toBeGreaterThan(w.indexOf('Zirkulationsbeschluss'));
+		expect(w.split('Erscheinen weitere Eigentümer').length - 1).toBe(1);
+	});
+
+	it('nennt bis zur späteren Versammlung die eigene Frist und den Vollzug, nicht unter der Klausel (B2b-F-7)', () => {
+		// Das Erfordernis des Rückkommens, wie es die Anwendung baut: mit der Lesart des Beschlusses.
+		const lux = waehleErfordernis(RW, 'k-baulich-luxurioes').ergebnis!;
+		const w = erreichbarkeitshinweis(erfordernisFuerRueckkommen(lux, true), LAGE, false, false, 0, false, { rueckkommenAufAnnahme: true })!;
+		expect(w).toContain('kann ihn unabhängig vom Rückkommen beim Gericht anfechten: innert eines Monats ab heute');
+		// K5 Gruppe 6 (K4): «Willensmangel» an Beispielen erklärt, nicht abschliessend, samt der Drohung (K5G6-F-7).
+		expect(w).toContain(
+			'nur noch wegen eines Willensmangels anfechten (Rz. 223 ad Art. 712m). Das ist etwa ein wesentlicher Irrtum, eine Täuschung oder eine Drohung (OR Art. 23 bis 30).'
+		);
+		expect(w).toContain('eine Abberufung ebenso wenig, sie wirkt mit dem Beschluss (Rz. 4 ad Art. 712r)');
+		expect(w).toContain('Nach dem heutigen Abend: An einer späteren Versammlung');
+		expect(w).toContain('die Bewirtschaftung führt ihn bis dahin aus (ZGB Art. 712s Abs. 1)');
+		expect(w).toContain('Die Bewirtschaftung kann sie selbst einberufen');
+		expect(w).toContain('lässt sich nicht mehr widerrufen (Rz. 202a ad Art. 712g)');
+		expect(w).toContain('verlangt mindestens ein Fünftel der Eigentümer sie, muss sie es');
+		// Unter «Klausel anwenden» hatte der Beschluss alle, und ausgeführt wird eine Reglementsbestimmung nicht.
+		const klausel = erreichbarkeitshinweis(erfordernisFuerRueckkommen(KLAUSEL, true), LAGE, false, false, 0, false, { rueckkommenAufAnnahme: true })!;
+		expect(klausel).not.toContain('unabhängig vom Rückkommen beim Gericht anfechten');
+		expect(klausel).not.toContain('Fünftel');
+		// An einer Reglementsänderung ohne die Klausel die Frist, nicht der Vollzug.
+		const reglement = waehleErfordernis(RW, 'k-reglement-normal').ergebnis!;
+		const r = erreichbarkeitshinweis(erfordernisFuerRueckkommen(reglement, true), LAGE, false, false, 0, false, { rueckkommenAufAnnahme: true })!;
+		// Unter «Nach dem Gesetz» auch an der Karte mit der Klausel die Frist, nicht der Vollzug.
+		const gesetz = erreichbarkeitshinweis(erfordernisFuerRueckkommen(GESETZ, true), LAGE, false, false, 0, false, { rueckkommenAufAnnahme: true })!;
+		expect(gesetz).toContain('unabhängig vom Rückkommen beim Gericht anfechten');
+		expect(gesetz).not.toContain('Fünftel');
+		expect(r).toContain('unabhängig vom Rückkommen beim Gericht anfechten');
+		expect(r).not.toContain('Fünftel');
+		// Gegenstück: am Beschluss selbst, ohne Rückkommen, keiner der Sätze.
+		expect(erreichbarkeitshinweis(lux, LAGE, false)).not.toContain('Fünftel');
+		// Mit einer Regel des Reglements zum Rückkommen (eigene Kennung): die Frist ja, der Vollzug nicht,
+		// weil die Geschäftsart des Beschlusses nicht eingefroren wird (Codeprüfung K4, M2; Pendenz).
+		const regel = (ziel: Erfordernis) =>
+			erfordernisFuerRueckkommen(ziel, true, { ...ziel, knotenId: 'k-reglement-rueckkommen', titel: 'Regel des Reglements zum Rückkommen' });
+		const mitRegel = erreichbarkeitshinweis(regel(lux), LAGE, false, false, 0, false, { rueckkommenAufAnnahme: true })!;
+		expect(regel(lux).knotenId).toBe('k-reglement-rueckkommen');
+		expect(mitRegel).toContain('unabhängig vom Rückkommen beim Gericht anfechten');
+		expect(mitRegel).not.toContain('Fünftel');
 	});
 
 	it('in den Zweigen mit Streit die Folge statt der Anfechtung (R2-L-1)', () => {

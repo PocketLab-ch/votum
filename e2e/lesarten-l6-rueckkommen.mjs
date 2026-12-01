@@ -459,12 +459,14 @@ try {
 			`Die Zeile zur Lesart des Beschlusses fehlt am Rückkommen: ${abschnitt.slice(0, 1500)}`
 		);
 		behaupte(
-			!/Nach der anderen Lesart/.test(abschnitt),
+			!/Nach der anderen (Lesart|Auslegung)/.test(abschnitt),
 			`Am Rückkommen steht im Protokoll ein zweites Ergebnis: ${abschnitt.slice(0, 1500)}`
 		);
 		behaupte(
-			!abschnitt.includes('So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet'),
-			`Am Rückkommen steht die Herkunft der Lesart, die zum Beschluss gehört: ${abschnitt.slice(0, 1500)}`
+			// Entscheid 0062: Das Protokoll nennt die Einstellung nirgends mehr.
+			// «Berechnungsregeln der Software Votum» bleibt (Entscheid 0062); gesucht sind die Wörter der Einstellung.
+			!/Einstellung|Votum zählt|Vorgabe von Votum|So hat Votum/.test(abschnitt),
+			`Am Rückkommen nennt das Protokoll eine Einstellung: ${abschnitt.slice(0, 1500)}`
 		);
 		// Der Beschluss selbst behält Lesart und Feststellung.
 		behaupte(
@@ -472,7 +474,7 @@ try {
 			`Die Lesart des Beschlusses fehlt im Protokoll: ${vorRueckkommen.slice(0, 1500)}`
 		);
 		behaupte(
-			/Nach der anderen Lesart \(«Klausel anwenden»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 5 Ja von 6 Kopfstimmen, nötig 6\./.test(vorRueckkommen),
+			/Nach der anderen Auslegung \(«Klausel anwenden»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 5 Ja von 6 Kopfstimmen, nötig 6\./.test(vorRueckkommen),
 			`Die Feststellung am Ausgang des Beschlusses fehlt: ${vorRueckkommen.slice(0, 1500)}`
 		);
 		return 'Zeile am Rückkommen, Beschluss mit Lesart und Feststellung';

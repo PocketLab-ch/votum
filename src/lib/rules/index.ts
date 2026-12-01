@@ -75,6 +75,28 @@ import { REGELWERK_2026_11_23 } from './quorum-2026-11-23';
 import { REGELWERK_2026_11_24 } from './quorum-2026-11-24';
 import { REGELWERK_2026_11_25 } from './quorum-2026-11-25';
 import { REGELWERK_2026_11_26 } from './quorum-2026-11-26';
+import { REGELWERK_2026_11_27 } from './quorum-2026-11-27';
+import { REGELWERK_2026_11_28 } from './quorum-2026-11-28';
+import { REGELWERK_2026_11_29 } from './quorum-2026-11-29';
+import { REGELWERK_2026_12_01 } from './quorum-2026-12-01';
+import { REGELWERK_2026_12_02 } from './quorum-2026-12-02';
+import { REGELWERK_2026_12_03 } from './quorum-2026-12-03';
+import { REGELWERK_2026_12_04 } from './quorum-2026-12-04';
+import { REGELWERK_2026_12_05 } from './quorum-2026-12-05';
+import { REGELWERK_2026_12_06 } from './quorum-2026-12-06';
+import { REGELWERK_2026_12_07 } from './quorum-2026-12-07';
+import { REGELWERK_2026_12_08 } from './quorum-2026-12-08';
+import { REGELWERK_2026_12_09 } from './quorum-2026-12-09';
+import { REGELWERK_2026_12_10 } from './quorum-2026-12-10';
+import { REGELWERK_2026_12_11 } from './quorum-2026-12-11';
+import { REGELWERK_2026_12_12 } from './quorum-2026-12-12';
+import { REGELWERK_2026_12_13 } from './quorum-2026-12-13';
+import { REGELWERK_2026_12_14 } from './quorum-2026-12-14';
+import { REGELWERK_2026_12_15 } from './quorum-2026-12-15';
+import { REGELWERK_2026_12_16 } from './quorum-2026-12-16';
+import { REGELWERK_2026_12_17 } from './quorum-2026-12-17';
+import { REGELWERK_2026_12_18 } from './quorum-2026-12-18';
+import { REGELWERK_2026_11_30 } from './quorum-2026-11-30';
 
 /** Alle bekannten Fassungen, nach Kennung. */
 export const FASSUNGEN: Record<string, Regelwerk> = {
@@ -140,11 +162,33 @@ export const FASSUNGEN: Record<string, Regelwerk> = {
 	[REGELWERK_2026_11_23.fassung]: REGELWERK_2026_11_23,
 	[REGELWERK_2026_11_24.fassung]: REGELWERK_2026_11_24,
 	[REGELWERK_2026_11_25.fassung]: REGELWERK_2026_11_25,
-	[REGELWERK_2026_11_26.fassung]: REGELWERK_2026_11_26
+	[REGELWERK_2026_11_26.fassung]: REGELWERK_2026_11_26,
+	[REGELWERK_2026_11_27.fassung]: REGELWERK_2026_11_27,
+	[REGELWERK_2026_11_28.fassung]: REGELWERK_2026_11_28,
+	[REGELWERK_2026_11_29.fassung]: REGELWERK_2026_11_29,
+	[REGELWERK_2026_11_30.fassung]: REGELWERK_2026_11_30,
+	[REGELWERK_2026_12_01.fassung]: REGELWERK_2026_12_01,
+	[REGELWERK_2026_12_02.fassung]: REGELWERK_2026_12_02,
+	[REGELWERK_2026_12_03.fassung]: REGELWERK_2026_12_03,
+	[REGELWERK_2026_12_04.fassung]: REGELWERK_2026_12_04,
+	[REGELWERK_2026_12_05.fassung]: REGELWERK_2026_12_05,
+	[REGELWERK_2026_12_06.fassung]: REGELWERK_2026_12_06,
+	[REGELWERK_2026_12_07.fassung]: REGELWERK_2026_12_07,
+	[REGELWERK_2026_12_08.fassung]: REGELWERK_2026_12_08,
+	[REGELWERK_2026_12_09.fassung]: REGELWERK_2026_12_09,
+	[REGELWERK_2026_12_10.fassung]: REGELWERK_2026_12_10,
+	[REGELWERK_2026_12_11.fassung]: REGELWERK_2026_12_11,
+	[REGELWERK_2026_12_12.fassung]: REGELWERK_2026_12_12,
+	[REGELWERK_2026_12_13.fassung]: REGELWERK_2026_12_13,
+	[REGELWERK_2026_12_14.fassung]: REGELWERK_2026_12_14,
+	[REGELWERK_2026_12_15.fassung]: REGELWERK_2026_12_15,
+	[REGELWERK_2026_12_16.fassung]: REGELWERK_2026_12_16,
+	[REGELWERK_2026_12_17.fassung]: REGELWERK_2026_12_17,
+	[REGELWERK_2026_12_18.fassung]: REGELWERK_2026_12_18
 };
 
 /** Die Fassung, unter der neue Herleitungen laufen. */
-export const AKTUELLE_FASSUNG = REGELWERK_2026_11_26.fassung;
+export const AKTUELLE_FASSUNG = REGELWERK_2026_12_18.fassung;
 
 /**
  * Holt eine Fassung. Ohne Angabe die aktuelle.

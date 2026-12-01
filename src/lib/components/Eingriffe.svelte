@@ -478,9 +478,15 @@
 											Massgebend ist, gegen wen sich der Antrag richtet, wie ihn die Einladung angekündigt
 											hat: nur gegen den Beklagten oder gegen alle Eigentümer der Wohnung. Beschränkt die
 											Versammlung ihn auf den Beklagten, halten Sie das fest, bevor Sie die Abstimmung
-											eröffnen. Gegen wen sich die Klage richten muss, hängt von der Eigentumsform ab und
-											ist bei einer Familienwohnung umstritten (SVIT-Kommentar Rz. 216 ad Art. 712a); das
-											gehört vor der Einladung geklärt.
+											eröffnen. Gegen wen sich die Klage richten muss, hängt von der Eigentumsform ab
+											(SVIT-Kommentar Rz. 216 ad Art. 712a). Lebt der Beklagte mit seinem Ehegatten in der
+											Wohnung, auch wenn sie nur ihm gehört, ist es eine Familienwohnung. Dann empfiehlt
+											der Kommentar, in der Klage auch zu verlangen, dass der Ehegatte dem Verkauf zustimmt;
+											ausgeschlossen wird nur der Beklagte. Nach einer anderen Lehrmeinung richtet sich der
+											Ausschluss auch gegen den Ehegatten. Gehört die Wohnung beiden in Gütergemeinschaft,
+											im Grundbuch als Gesamteigentum, richtet sich die Klage ohnehin gegen beide. Gehört sie beiden zu Miteigentum, entscheidet das, ob sie in der Zahl
+											bleibt. Wird vom Ehegatten sonst nur die Zustimmung zum Verkauf verlangt, bleibt es bei
+											«nur eine Person beklagt». Das gehört vor der Einladung geklärt.
 										</p>
 									{/if}
 								{/if}

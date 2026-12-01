@@ -7,6 +7,7 @@
  * «Abnahme»).
  */
 import { describe, expect, it, vi } from 'vitest';
+import { AUSSTAND_ZAEHLT_PROTOKOLL } from '$lib/domain/mehrhinweise';
 
 describe('Prüfdatei zu L7 und L8', () => {
 	it('läuft und hat je Wahl und jede Lage einen Abschnitt', async () => {
@@ -24,7 +25,7 @@ describe('Prüfdatei zu L7 und L8', () => {
 
 		expect(text).toContain('# Prüfdatei: Votum F4c, B2 und B4 (L7 Ausstand und Beschlussfähigkeit, L8 Vollmachten der Verwaltung)');
 		// «Texte nach 0047», Punkt 2: Auswertung und Stimmnachweis nennen zu L8 kein gleiches zweites Ergebnis mehr.
-		expect(text).not.toContain('**Zeile in der Auswertung:** Nach der anderen Lesart («Vollmachten ruhen») wäre das Ergebnis dasselbe gewesen.');
+		expect(text).not.toContain('**Zeile in der Auswertung:** Nach der anderen Auslegung («Vollmachten ruhen») wäre das Ergebnis dasselbe gewesen.');
 		expect(text).toContain('## 1. Katalog: Seite «Lesarten»');
 		expect(text).toContain('- **Frage:** Zählt für die Beschlussfähigkeit mit, wer bei einem Traktandum im Ausstand ist?');
 		expect(text).toContain('- **Wahl «Zählt mit» (Vorgabe):** Wer bei einem Traktandum im Ausstand ist oder nur über einen Vertreter im Ausstand vertreten');
@@ -60,7 +61,7 @@ describe('Prüfdatei zu L7 und L8', () => {
 			'- **Satz an die Leitung vor dem Eröffnen:** Ohne die Personen im Ausstand wäre die Versammlung bei diesem Traktandum nicht beschlussfähig. Votum zählt sie nach der Einstellung Ihrer Gemeinschaft mit (SVIT-Kommentar Rz. 17 ad Art. 712p). Nach einer anderen Lehrmeinung zählen sie nicht, und der Beschluss wäre angreifbar. Sicher ist er, wenn so viele weitere Eigentümer da oder vertreten sind, dass die Versammlung auch ohne die Personen im Ausstand beschlussfähig ist.'
 		);
 		expect(haengt).toContain(
-			'- **Zeile im Protokoll am Beschluss:** Ohne die Personen im Ausstand wäre die Versammlung bei diesem Beschluss nicht beschlussfähig gewesen; nach der Einstellung der Gemeinschaft zählten sie mit.'
+			`- **Zeile im Protokoll am Beschluss:** ${AUSSTAND_ZAEHLT_PROTOKOLL}`
 		);
 		const vertreten = vorgabe.split('### Lage: Die Partei ist nur über einen Vertreter im Ausstand vertreten')[1].split('\n### ')[0];
 		expect(vertreten).toContain('- **Ohne die Personen im Ausstand:** nicht beschlussfähig');
@@ -89,15 +90,15 @@ describe('Prüfdatei zu L7 und L8', () => {
 		const gesperrt = sperrt.split('### Lage: Die Beschlussfähigkeit hängt an den Personen im Ausstand')[1].split('\n### ')[0];
 		expect(gesperrt).toContain('- **Ohne die Personen im Ausstand:** nicht beschlussfähig');
 		expect(gesperrt).toContain(
-			'(im Haus und am gemeinsamen Abend gleich): Ohne die Personen im Ausstand ist die Versammlung bei diesem Traktandum nicht beschlussfähig. Nach der Einstellung Ihrer Gemeinschaft zählen sie dafür nicht mit; verbindlich abgestimmt wird deshalb nicht. Ist jemand im Saal, der nicht als anwesend erfasst ist, oder steht jemand irrtümlich im Ausstand, berichtigen Sie das. Sonst setzen Sie das Traktandum auf die Liste einer späteren Versammlung; besprechen darf die Versammlung es trotzdem.'
+			'(im Haus und am gemeinsamen Abend gleich): Ohne die Personen im Ausstand ist die Versammlung bei diesem Traktandum nicht beschlussfähig. Nach der Einstellung Ihrer Gemeinschaft zählen sie dafür nicht mit; verbindlich abgestimmt wird deshalb nicht. Ist jemand im Saal, der nicht als anwesend erfasst ist, oder steht jemand irrtümlich im Ausstand, etwa die Verwaltung bei ihrer Wahl oder Wiederwahl, berichtigen Sie das. Einen Ausstand mit Grund heben Sie nicht auf, um abstimmen zu können. Sonst setzen Sie das Traktandum auf die Liste einer späteren Versammlung; besprechen darf die Versammlung es trotzdem.'
 		);
 		expect(gesperrt).toContain('- **Unverbindlich abstimmen:** nicht angeboten');
 		expect(gesperrt).toContain('- **Beschluss von Hand, Warnung vor dem Festhalten:** Ohne die Personen im Ausstand ist');
 		expect(gesperrt).toContain('- **Beschluss von Hand, Quittung danach:** Ohne die Personen im Ausstand war');
 		expect(gesperrt).toContain(
-			'- **Zeile im Protokoll, Beschluss von Hand angenommen:** Ohne die Personen im Ausstand war die Versammlung bei diesem Beschluss nicht beschlussfähig; nach der Einstellung der Gemeinschaft zählten sie dafür nicht mit. Der Beschluss gilt, bis ein Gericht ihn aufhebt.'
+			'- **Zeile im Protokoll, Beschluss von Hand angenommen:** Die Personen im Ausstand wurden für die Beschlussfähigkeit nicht mitgezählt; ohne sie war die Versammlung bei diesem Beschluss nicht beschlussfähig.'
 		);
-		expect(gesperrt).toContain('- **Zeile im Protokoll, Beschluss von Hand abgelehnt:** Ohne die Personen im Ausstand war');
+		expect(gesperrt).toContain('- **Zeile im Protokoll, Beschluss von Hand abgelehnt:** Die Personen im Ausstand wurden für die Beschlussfähigkeit nicht mitgezählt');
 		const ohneAusstand = sperrt.split('### Lage: Niemand ist im Ausstand, und die Beschlussfähigkeit fehlt')[1].split('\n### ')[0];
 		expect(ohneAusstand).toContain('- **Absage beim Eröffnen:** die gewöhnliche zur fehlenden Beschlussfähigkeit');
 		const offen = sperrt.split('### Lage: Genug weitere Eigentümer sind da oder vertreten')[1].split('\n### ')[0];
@@ -172,13 +173,13 @@ describe('Prüfdatei zu L7 und L8', () => {
 			'- **Zweites Ergebnis, Zeile im Protokoll:** keine; unter der Vorgabe trägt das Protokoll kein zweites Ergebnis (Entscheid 3, 06.11.2026).'
 		);
 		expect(geschaeft).toContain(
-			'- **Zeilen im Protokoll zu den ruhenden Vollmachten:** Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft die Vollmachten der Verwaltung. Für eine vertretene Partei (Hans Probe) zählte deshalb keine Stimme.'
+			'- **Zeilen im Protokoll zu den ruhenden Vollmachten:** Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung; die Stimmen aus ihren Vollmachten wurden nicht gezählt. Für eine vertretene Partei (Hans Probe) zählte deshalb keine Stimme. Ob die Vollmachten'
 		);
 		// M-2 und M-4 (Lauf 4): B3 besteht an Traktanden mit Ausstand aus L8
 		// weiter und liefert hier dasselbe Ergebnis; die Auswertung schweigt,
-		// weil kein Satz davon abweicht.
+		// weil kein Satz davon abweicht. Seit Block c1 (Fassung 2026-12-06) mit den Zahlen.
 		expect(geschaeft).toContain(
-			'- **B3, Satz an die Leitung:** Zählen die Parteien, deren einziger Vertreter im Ausstand ist, ohne Stimme mit, wie ungültige Stimmen (SVIT-Kommentar Rz. 181 ad Art. 712m), wirken sie wie ein Nein. Das Ergebnis wäre dasselbe.'
+			'- **B3, Satz an die Leitung:** Zählen die Parteien, deren einziger Vertreter im Ausstand ist, ohne Stimme mit, wie ungültige Stimmen (SVIT-Kommentar Rz. 181 ad Art. 712m), wirken sie wie ein Nein. Das Ergebnis wäre dasselbe: 1 Ja von 3 Kopfstimmen, nötig 2.'
 		);
 		expect(geschaeft).toContain('- **B3, Zeile im Protokoll:** keine; das Ergebnis wäre dasselbe.');
 		expect(geschaeft).toContain('- **Zeile in der Auswertung:** keine.');
@@ -252,12 +253,12 @@ describe('Prüfdatei zu L7 und L8', () => {
 		// Beim erklärten Ausstand steht der gewöhnliche Satz zu den ruhenden
 		// Vollmachten, nicht der aus L8 (M-5).
 		expect(erklaert).toContain(
-			'- **Hinweise der Auszählung:** «Hans Probe» war nur über Grosse Verwaltung AG vertreten; wer im Ausstand ist, kann niemanden vertreten (BGE 134 III 481 E. 3.8). Diese Partei konnte hier keine Stimme abgeben; bei den übrigen übt dieselbe Vollmacht wieder aus.'
+			'- **Hinweise der Auszählung:** «Hans Probe» war nur über Grosse Verwaltung AG vertreten; wer im Ausstand ist, kann niemanden vertreten (BGE 134 III 481 E. 3.8). Diese Partei konnte hier keine Stimme abgeben; bei den übrigen Traktanden gilt die Vollmacht wieder, ausser wo sie ebenfalls ruht.'
 		);
 		// M-2 (Lauf 4): wie bei einem erklärten Ausstand liefert B3 auch hier
 		// dasselbe Ergebnis, ohne Zeile im Protokoll.
 		expect(erklaert).toContain(
-			'- **B3, Satz an die Leitung:** Zählen die Parteien, deren einziger Vertreter im Ausstand ist, ohne Stimme mit, wie ungültige Stimmen (SVIT-Kommentar Rz. 181 ad Art. 712m), wirken sie wie ein Nein. Das Ergebnis wäre dasselbe.'
+			'- **B3, Satz an die Leitung:** Zählen die Parteien, deren einziger Vertreter im Ausstand ist, ohne Stimme mit, wie ungültige Stimmen (SVIT-Kommentar Rz. 181 ad Art. 712m), wirken sie wie ein Nein. Das Ergebnis wäre dasselbe: 1 Ja von 3 Kopfstimmen, nötig 2.'
 		);
 		expect(erklaert).toContain('- **B3, Zeile im Protokoll:** keine; das Ergebnis wäre dasselbe.');
 
@@ -283,12 +284,12 @@ describe('Prüfdatei zu L7 und L8', () => {
 			'- **Zweites Ergebnis, an die Leitung:** Nach der Lesart, die für Ihre Gemeinschaft eingestellt ist («Die Sitzungsleitung entscheidet»), ist der Antrag angenommen. Nach der anderen Lesart («Vollmachten ruhen»: das Ruhen der Vollmachten der Verwaltung) wäre er abgelehnt'
 		);
 		expect(geschaeftLeitung).toContain(
-			'- **Zweites Ergebnis, Zeile im Protokoll:** Nach der anderen Lesart («Vollmachten ruhen»: das Ruhen der Vollmachten der Verwaltung), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen'
+			'- **Zweites Ergebnis, Zeile im Protokoll:** Nach der anderen Auslegung («Vollmachten ruhen»: das Ruhen der Vollmachten der Verwaltung), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen'
 		);
 		// M-4 (Lauf 4): dieselbe Zeile drucken Auswertungsseite, Auswertungs-PDF
 		// und Stimmnachweis.
 		expect(geschaeftLeitung).toContain(
-			'- **Zeile in der Auswertung:** Nach der anderen Lesart («Vollmachten ruhen»: das Ruhen der Vollmachten der Verwaltung), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 1 Ja von 2 Kopfstimmen, nötig 2.'
+			'- **Zeile in der Auswertung:** Nach der anderen Auslegung («Vollmachten ruhen»: das Ruhen der Vollmachten der Verwaltung), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 1 Ja von 2 Kopfstimmen, nötig 2.'
 		);
 		// Ohne erklärten Ausstand ruht unter «Die Sitzungsleitung entscheidet»
 		// nichts; der Hinweis entsteht nicht (M-5).
@@ -300,7 +301,8 @@ describe('Prüfdatei zu L7 und L8', () => {
 			.split('\n### ')[0];
 		expect(grenzenLeitung).toContain('- **Ergebnis:** Angenommen');
 		expect(grenzenLeitung).toContain(
-			'- **Zweites Ergebnis, an die Leitung:** Nach der anderen Lesart («Vollmachten ruhen») dasselbe Ergebnis.'
+			// Seit Block c1 (Fassung 2026-12-06) mit den Zahlen der anderen Wahl.
+			'- **Zweites Ergebnis, an die Leitung:** Nach der anderen Lesart («Vollmachten ruhen») dasselbe Ergebnis: 3 Ja von 3 Kopfstimmen, nötig 2.'
 		);
 		expect(grenzenLeitung).toContain(
 			'- **Zweites Ergebnis, Zeile im Protokoll:** keine; das andere Ergebnis weicht nicht ab.'
@@ -325,7 +327,7 @@ describe('Prüfdatei zu L7 und L8', () => {
 		);
 		expect(wiederwahlRuhen).toContain('- **Ergebnis:** Angenommen: 2 Ja von 3 Kopfstimmen, nötig 2.');
 		expect(wiederwahlRuhen).toContain(
-			'- **Satz an die Leitung vor dem Eröffnen:** Bei Wahl und Wiederwahl der Verwaltung ruhen ihre Vollmachten nicht (BGE 134 III 481 E. 3.8). Votum zählt sie hier, obwohl die Einladung bei diesem Traktandum sagt, dass sie nicht zählen; sagen Sie das der Versammlung vor der Abstimmung. Votum prüft nicht, ob die Einladung die Wahl bei diesem Traktandum ankündigt; das prüfen Sie. Eine Erneuerung des Verwaltungsvertrags mit der bisherigen Verwaltung gilt in der Regel als Ankündigung der Wiederwahl. Kündigt sie sie nicht an, stimmen Sie die Wahl nicht ab, sondern setzen sie auf eine spätere Versammlung, und stellen das nötige Mehr wieder auf das vorherige. Lautet der Antrag nur auf die Wahl, stimmen Sie hier darüber ab. Stehen darin auch Entschädigung, Entlastung oder neue Vertragsbedingungen, stimmen Sie die Teile getrennt ab. Nehmen Sie dafür mit «Gegenantrag» einen Folgeantrag mit der Wahl auf, mit dem nötigen Mehr «Bewirtschaftung wählen». Die Erneuerung des Vertrags zu den bisherigen Bedingungen gehört zu ihm. Für die übrigen Teile nehmen Sie je einen eigenen auf; dort ruhen die Vollmachten der Verwaltung. Über diesen Antrag stimmen Sie danach nicht mehr ab. Fragen Sie vor der Abstimmung, ob jemand diese Zählung beanstandet. Sagen Sie dazu: Wer anwesend ist und nichts sagt, kann das Recht verlieren, den Beschluss deswegen anzufechten. Halten Sie eine Beanstandung mit «Rüge festhalten» fest; sagt niemand etwas, vermerken Sie das im Feld «Voten, Begründungen, Ordnungsentscheide». Beanstandet jemand, dass die Vollmachten hier zählen, halten Sie das fest; abstimmen können Sie trotzdem.'
+			'- **Satz an die Leitung vor dem Eröffnen:** Bei Wahl und Wiederwahl der Verwaltung ruhen ihre Vollmachten nicht (BGE 134 III 481 E. 3.8). Votum zählt sie hier, obwohl die Einladung bei diesem Traktandum sagt, dass sie nicht zählen; sagen Sie das der Versammlung vor der Abstimmung. Votum prüft nicht, ob die Einladung die Wahl bei diesem Traktandum ankündigt; das prüfen Sie. Eine Erneuerung des Verwaltungsvertrags mit der bisherigen Verwaltung gilt in der Regel als Ankündigung der Wiederwahl. Kündigt sie sie nicht an, stimmen Sie die Wahl nicht ab, sondern setzen sie auf eine spätere Versammlung, und stellen das nötige Mehr wieder auf das vorherige. Über Entschädigung oder neue Vertragsbedingungen, die erst mit der Wahl gelten sollen, etwa für eine neue Amtsdauer, stimmen Sie dann ebenfalls nicht ab. Betreffen sie den laufenden Vertrag der bisherigen Verwaltung, oder enthält der Antrag die Entlastung, nehmen Sie diese Teile je mit «Gegenantrag» als eigenen Folgeantrag auf. Das geht nur, wenn die Einladung sie bei diesem Traktandum ankündigt; sonst kommen auch sie auf eine spätere Versammlung. Über den ursprünglichen Antrag stimmen Sie nicht ab, denn er enthält die Wahl. Ziehen Sie ihn nach den Folgeanträgen, solange die Versammlung läuft, mit «Antrag zurückziehen» zurück. Als Grund tragen Sie ein, dass die Wahl auf eine spätere Versammlung gesetzt ist, nicht ein Rückzug des Antragstellers. Kündigt die Einladung die Wahl an, gilt: Lautet der Antrag nur auf sie, stimmen Sie hier darüber ab. Stehen darin auch Entschädigung, Entlastung oder neue Vertragsbedingungen, stimmen Sie die Teile getrennt ab. Nehmen Sie dafür mit «Gegenantrag» einen Folgeantrag mit der Wahl auf, mit dem nötigen Mehr «Bewirtschaftung wählen». Die Erneuerung des Vertrags zu den bisherigen Bedingungen gehört zu ihm. Für die übrigen Teile nehmen Sie je einen eigenen auf; dort ruhen die Vollmachten der Verwaltung. Über diesen Antrag stimmen Sie danach nicht mehr ab. Fragen Sie vor der Abstimmung, ob jemand diese Zählung beanstandet. Sagen Sie dazu: Wer anwesend ist und nichts sagt, kann das Recht verlieren, den Beschluss deswegen anzufechten. Halten Sie eine Beanstandung mit «Rüge festhalten» fest; sagt niemand etwas, vermerken Sie das im Feld «Voten, Begründungen, Ordnungsentscheide». Beanstandet jemand, dass die Vollmachten hier zählen, halten Sie das fest; abstimmen können Sie trotzdem. Für die Parteien, die über die Verwaltung vertreten sind, läuft die Anfechtungsfrist womöglich schon ab heute; stellen Sie ihnen das Protokoll rasch zu.'
 		);
 		// Die Einladung hatte das Ruhen angekündigt; ihr Satz steht deshalb auch
 		// hier, und die Zeile am Beschluss hebt es ins Protokoll.
@@ -340,7 +342,7 @@ describe('Prüfdatei zu L7 und L8', () => {
 			.split('### Lage: Wiederwahl nach der Freigabe')[1]
 			.split('\n### ')[0];
 		expect(wiederwahlLeitung).toContain(
-			'- **Satz an die Leitung vor dem Eröffnen:** Bei Wahl und Wiederwahl der Verwaltung ruhen ihre Vollmachten nicht (BGE 134 III 481 E. 3.8). Votum prüft nicht, ob die Einladung die Wahl bei diesem Traktandum ankündigt; das prüfen Sie. Eine Erneuerung des Verwaltungsvertrags mit der bisherigen Verwaltung gilt in der Regel als Ankündigung der Wiederwahl. Kündigt sie sie nicht an, stimmen Sie die Wahl nicht ab, sondern setzen sie auf eine spätere Versammlung, und stellen das nötige Mehr wieder auf das vorherige. Lautet der Antrag nur auf die Wahl, stimmen Sie hier darüber ab. Stehen darin auch Entschädigung, Entlastung oder neue Vertragsbedingungen, stimmen Sie die Teile getrennt ab. Nehmen Sie dafür mit «Gegenantrag» einen Folgeantrag mit der Wahl auf, mit dem nötigen Mehr «Bewirtschaftung wählen». Die Erneuerung des Vertrags zu den bisherigen Bedingungen gehört zu ihm. Für die übrigen Teile nehmen Sie je einen eigenen auf; dort entscheiden Sie dann selbst, ob die Vollmachten der Verwaltung ruhen. Über diesen Antrag stimmen Sie danach nicht mehr ab.'
+			'- **Satz an die Leitung vor dem Eröffnen:** Bei Wahl und Wiederwahl der Verwaltung ruhen ihre Vollmachten nicht (BGE 134 III 481 E. 3.8). Votum prüft nicht, ob die Einladung die Wahl bei diesem Traktandum ankündigt; das prüfen Sie. Eine Erneuerung des Verwaltungsvertrags mit der bisherigen Verwaltung gilt in der Regel als Ankündigung der Wiederwahl. Kündigt sie sie nicht an, stimmen Sie die Wahl nicht ab, sondern setzen sie auf eine spätere Versammlung, und stellen das nötige Mehr wieder auf das vorherige. Über Entschädigung oder neue Vertragsbedingungen, die erst mit der Wahl gelten sollen, etwa für eine neue Amtsdauer, stimmen Sie dann ebenfalls nicht ab. Betreffen sie den laufenden Vertrag der bisherigen Verwaltung, oder enthält der Antrag die Entlastung, nehmen Sie diese Teile je mit «Gegenantrag» als eigenen Folgeantrag auf. Das geht nur, wenn die Einladung sie bei diesem Traktandum ankündigt; sonst kommen auch sie auf eine spätere Versammlung. Über den ursprünglichen Antrag stimmen Sie nicht ab, denn er enthält die Wahl. Ziehen Sie ihn nach den Folgeanträgen, solange die Versammlung läuft, mit «Antrag zurückziehen» zurück. Als Grund tragen Sie ein, dass die Wahl auf eine spätere Versammlung gesetzt ist, nicht ein Rückzug des Antragstellers. Kündigt die Einladung die Wahl an, gilt: Lautet der Antrag nur auf sie, stimmen Sie hier darüber ab. Stehen darin auch Entschädigung, Entlastung oder neue Vertragsbedingungen, stimmen Sie die Teile getrennt ab. Nehmen Sie dafür mit «Gegenantrag» einen Folgeantrag mit der Wahl auf, mit dem nötigen Mehr «Bewirtschaftung wählen». Die Erneuerung des Vertrags zu den bisherigen Bedingungen gehört zu ihm. Für die übrigen Teile nehmen Sie je einen eigenen auf; dort entscheiden Sie dann selbst, ob die Vollmachten der Verwaltung ruhen. Über diesen Antrag stimmen Sie danach nicht mehr ab.'
 		);
 		expect(wiederwahlLeitung).toContain(
 			'- **Zeile im Protokoll am Beschluss:** keine; sie steht nur unter der Vorgabe «Vollmachten ruhen».'
@@ -356,10 +358,10 @@ describe('Prüfdatei zu L7 und L8', () => {
 			'- **Zweites Ergebnis, an die Leitung:** Nach der anderen Lesart («Vollmachten ruhen»: das Ruhen der Vollmachten der Verwaltung) lässt sich das Ergebnis nicht bestimmen: Gezählt wurden nur die Summen, und darin ist nicht getrennt, wie die Verwaltung mit ihren Vollmachten gestimmt hat. Der Beschluss gilt wie gezählt. Wer ihm nicht zugestimmt hat und meint, diese Stimmen hätten ruhen müssen, kann ihn beim Gericht anfechten, innert eines Monats, seit er davon weiss: wer hier oder vertreten ist, ab heute, wer weder da noch vertreten war, in der Regel ab Erhalt des Protokolls (ZGB Art. 712m Abs. 2 i.V.m. Art. 75). Wer an der Versammlung war, muss die Zählung dafür in der Regel schon vor der Abstimmung beanstandet haben.'
 		);
 		expect(summen).toContain(
-			'- **Zweites Ergebnis, Zeile im Protokoll:** Nach der anderen Lesart («Vollmachten ruhen») lässt sich das Ergebnis nicht bestimmen: Gezählt wurden nur die Summen, und darin ist nicht getrennt, wie die Verwaltung mit ihren Vollmachten gestimmt hat.'
+			'- **Zweites Ergebnis, Zeile im Protokoll:** Nach der anderen Auslegung («Vollmachten ruhen») lässt sich das Ergebnis nicht bestimmen: Gezählt wurden nur die Summen, und darin ist nicht getrennt, wie die Verwaltung mit ihren Vollmachten gestimmt hat.'
 		);
 		expect(summen).toContain(
-			'- **Zeile in der Auswertung:** Nach der anderen Lesart («Vollmachten ruhen») lässt sich das Ergebnis nicht bestimmen: Gezählt wurden nur die Summen, und darin ist nicht getrennt, wie die Verwaltung mit ihren Vollmachten gestimmt hat.'
+			'- **Zeile in der Auswertung:** Nach der anderen Auslegung («Vollmachten ruhen») lässt sich das Ergebnis nicht bestimmen: Gezählt wurden nur die Summen, und darin ist nicht getrennt, wie die Verwaltung mit ihren Vollmachten gestimmt hat.'
 		);
 		// N-4 (Lauf 4): In der zweiten Handzählung tragen beide Grenzen das
 		// Ergebnis, und der Satz sagt «dasselbe Ergebnis» statt «nicht

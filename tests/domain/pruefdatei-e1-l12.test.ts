@@ -101,7 +101,7 @@ describe('Prüfdatei zu L12', () => {
 		for (const teil of faelle.split('### ').slice(1)) {
 			expect(teil, teil.slice(0, 40)).toContain('- **Ergebnis nach der eingestellten Wahl:**');
 			expect(teil, teil.slice(0, 40)).toContain('- **Leitung:** Nach der');
-			expect(teil, teil.slice(0, 40)).toContain('- **Protokoll am Ausgang:** Nach der anderen Lesart');
+			expect(teil, teil.slice(0, 40)).toContain('- **Protokoll am Ausgang:** Nach der anderen Auslegung');
 		}
 		const fallVorgabe = faelle.split('### Eingestellt «Alle eingetragenen Eigentümer»')[1].split('\n### ')[0];
 		expect(fallVorgabe).toContain('- **Ergebnis nach der eingestellten Wahl:** abgelehnt');
@@ -118,7 +118,8 @@ describe('Prüfdatei zu L12', () => {
 		// Die Zeile im Protokoll je Beschluss, mit Vorgabe und Einstellung.
 		expect(text).toContain('- **Vorgabe «Alle eingetragenen Eigentümer»:** Gezählt nach der Zustimmung aller eingetragenen Eigentümer.');
 		expect(text).toContain('- **Umgestellt auf «Alle Anwesenden und Vertretenen»:** Gezählt nach der Zustimmung aller Anwesenden und Vertretenen.');
-		expect(text).toContain('So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet.');
+		// Entscheid 0062: ohne Herkunft im Protokoll.
+		expect(text).not.toContain('So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet.');
 
 		// Der Test schreibt keine Datei, und das Skript kann es auch nicht.
 		const quelle = readFileSync('scripts/pruefdatei-e1-l12.ts', 'utf8');

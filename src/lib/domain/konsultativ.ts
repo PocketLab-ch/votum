@@ -58,8 +58,9 @@ export const KONSULTATIV_KURZ = 'konsultative Abstimmung';
 export const KONSULTATIV_SATZ =
 	'Kein Beschluss: Die Versammlung war nicht beschlussfähig, abgestimmt wurde nur konsultativ. ' +
 	'Das Ergebnis zeigt, wie die Anwesenden zum Antrag stehen, und bewirkt nichts. Beschliessen ' +
-	'kann eine beschlussfähige Versammlung oder ein schriftlicher Beschluss, dem alle Eigentümer ' +
-	'zustimmen.';
+	// Block c3b (Fachfrage C2-F-4-2, C3B-F-5): der Vorbehalt des Reglements (Rz. 127 ad Art. 712m).
+	'kann eine beschlussfähige Versammlung oder, wenn das Reglement das nicht ausschliesst, ein schriftlicher ' +
+	'Beschluss, dem alle Eigentümer zustimmen.';
 
 /**
  * Die Wertung im Protokoll, ohne Zahlen; der Spiegel darunter trägt sie, ohne
@@ -72,8 +73,9 @@ export const KONSULTATIV_SATZ =
 export const KONSULTATIV_WERTUNG =
 	'Kein Beschluss: Die Abstimmung wurde konsultativ eröffnet, weil die Versammlung nicht ' +
 	'beschlussfähig war. Das Ergebnis zeigt nur, wie die Anwesenden und Vertretenen zum Antrag ' +
-	'standen, und bewirkt nichts. Beschliessen kann eine beschlussfähige Versammlung oder ein ' +
-	'schriftlicher Beschluss, dem alle Eigentümer zustimmen.';
+	// Block c3b (Fachfrage C2-F-4-2, C3B-F-5): der Vorbehalt des Reglements (Rz. 127 ad Art. 712m).
+	'standen, und bewirkt nichts. Beschliessen kann eine beschlussfähige Versammlung oder, wenn das ' +
+	'Reglement das nicht ausschliesst, ein schriftlicher Beschluss, dem alle Eigentümer zustimmen.';
 
 /**
  * Der Weg danach auf der Leitungsseite. «Neue Versammlung, die Sie
@@ -93,6 +95,8 @@ export const KONSULTATIV_WEG =
 	'einberufen. Ohne Versammlung entsteht ein Beschluss nur, wenn alle Eigentümer dem Antrag ' +
 	'schriftlich mit Unterschrift zustimmen, eine E-Mail genügt nicht; das konsultative Ergebnis ' +
 	'ersetzt diese Zustimmung nicht.';
+// Block c3b (Fachfrage C3B-F-5 (f)): «nur, wenn» nennt eine notwendige Bedingung und bleibt unter einem Ausschluss im
+// Reglement wahr; ohne Vorbehalt.
 
 /**
  * Ob ein Durchgang das Geschäft entschieden hat: geschlossen, nicht überholt
@@ -289,8 +293,9 @@ export function verlangeKonsultativZulaessig(e: {
  */
 const SPAETER_BESCHLIESSEN =
 	'Beschliessen kann darüber eine spätere Versammlung, auf deren Liste es von Anfang an steht, ' +
-	'oder ohne Versammlung ein schriftlicher Beschluss, dem alle Eigentümer mit Unterschrift ' +
-	'zustimmen.';
+	// Block c3b (Fachfrage C2-F-4-2, C3B-F-5): der Vorbehalt des Reglements (Rz. 127 ad Art. 712m).
+	'oder ohne Versammlung, wenn das Reglement das nicht ausschliesst, ein schriftlicher Beschluss, ' +
+	'dem alle Eigentümer mit Unterschrift zustimmen.';
 
 const NEU_GRUND =
 	'Das Geschäft stand in der Einladung zur ersten Versammlung nicht zur Abstimmung, und die Versammlung ist nicht ' +
@@ -307,8 +312,9 @@ export const KONSULTATIV_SATZ_NEU =
 
 export const KONSULTATIV_WERTUNG_NEU =
 	'Kein Beschluss: Die Abstimmung wurde konsultativ eröffnet. Das Geschäft stand in der Einladung ' +
-	'zur ersten Versammlung nicht zur Abstimmung, und die Versammlung war nach der Einstellung der Gemeinschaft ' +
-	'nicht beschlussfähig wie eine erste. Das Ergebnis zeigt nur, wie die Anwesenden und ' +
+	// Entscheid 0062: ohne «nach der Einstellung der Gemeinschaft».
+	'zur ersten Versammlung nicht zur Abstimmung, und die Versammlung war nicht beschlussfähig wie eine erste, ' +
+	'wie es dafür verlangt wurde. Das Ergebnis zeigt nur, wie die Anwesenden und ' +
 	'Vertretenen zum Antrag standen, und bewirkt nichts. ' +
 	SPAETER_BESCHLIESSEN;
 

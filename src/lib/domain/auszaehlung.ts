@@ -29,7 +29,7 @@
  * dass «mehr als die Hälfte» die gesetzliche Mehrheit ist.
  */
 import { istKalendertag } from './datum';
-import { kopfgewicht, traegtKopfstimme } from './eigentuemer';
+import { kopfgewicht, ohneKopfstimmeTrotzEinheit, traegtKopfstimme } from './eigentuemer';
 import { FachlicherFehler, personenstufe, quotenstufe } from './gemeinschaft';
 import { UNABHAENGIG_VON_KOEPFEN, nurNachWertquoten, schwelle as schwellenwert, schwelleInWorten } from './mehrheit';
 export { nurNachWertquoten } from './mehrheit';
@@ -47,9 +47,24 @@ import {
 	gesetzesmassZaehlbar,
 	RUECKKOMMEN_TITEL,
 	zaehlweiseFuer,
+	qualifiziertJeEigentuemer,
+	qualifiziertAbDerFassung,
 	type Erfordernis,
 	type Gesetzesmass
 } from './entscheidbaum';
+import {
+	ABBERUFUNG_WIRKT,
+	KLAGE_BESTAETIGT,
+	KLAGE_NACH_DER_ANFECHTUNG,
+	KOSTEN_DER_AUFHEBUNG,
+	nachAblaufDerFrist,
+	nachAblaufFuerAlle,
+	RAT_AN_DIE_BEWIRTSCHAFTUNG,
+	VERTRAG_MIT_DER_NEUEN,
+	wasEilt,
+	WARTEZEIT_KURZ,
+	WARTEZEIT_KURZ_WAHL
+} from './wartezeit';
 import type { Betroffenenzustimmung, Kopfbasis, Quotenbasis } from './regelwerk';
 import type { HeadCountMode, Id, Snapshot, SnapshotParty, Stichentscheid, Vote, VoteChoice } from './types';
 import { erfordernisluecke } from './abstimmung';
@@ -66,6 +81,8 @@ import {
 	angehoerigenlesartVon,
 	ausstandBleibtNachZaehlweise,
 	ausstandFestSatz,
+	ausstandFestProtokollsatz,
+	ausstandslesartProtokollsatz,
 	ausstandslesartKartensatz,
 	ausstandslesartSatz,
 	ausstandswahlVon,
@@ -74,6 +91,7 @@ import {
 	kopfzaehlweiseDesMehrs,
 	kopfzaehlweiseVerdraengt,
 	kopfzaehlweiseWirkt,
+	zaehltNachMiteigentum,
 	lesartVon,
 	NOTWENDIGE_ARBEITEN_ARTIKEL,
 	wahlInWorten,
@@ -83,8 +101,19 @@ import {
 	type Ausstandswahl,
 	type Einsprachewahl,
 	type Kopfzaehlweise,
-	type Verwaltungsvollmachtwahl
+	type Verwaltungsvollmachtwahl,
+	RAT_WEITERGEBEN,
+	zweiteErmaechtigung,
+	L9_JE_EINHEIT,
+	jeEinheitAmSicherenWeg
 } from './lesarten';
+import {
+	KARTEN_MEHRHEIT_ALLER,
+	MITEIGENTUM_KOEPFE_KARTE,
+	MITEIGENTUM_KOEPFE_PROTOKOLL,
+	MITEIGENTUM_KOEPFE_SIEGEL,
+	ORDNUNG_ZAEHLT_ANDERS
+} from './miteigentum';
 import { istVertreterkennung } from './vollmacht';
 
 export interface Auszaehlungslage {
@@ -201,6 +230,14 @@ export interface Auszaehlungslage {
 	 */
 	vertretungImAusstandInDerZahl?: boolean;
 	/**
+	 * Nur für die zweite Rechnung zur Kopfstimme (Entscheid 0083,
+	 * `mitOhneKopfstimme`): Eine Partei mit Einheiten, die je Einheit keine
+	 * Kopfstimme hätte, etwa weil ihr nur ein Nebenobjekt gehört, zählt mit
+	 * einer (`kopfgewicht`, `mindestensEinKopf`). Wird nie gespeichert und nie
+	 * verkündet; deshalb an der Lage, wie `vertretungImAusstandInDerZahl`.
+	 */
+	kopfFuerParteienOhneKopfstimme?: boolean;
+	/**
 	 * Der Entscheid einer Person bei Stimmengleichheit, wo das Reglement ihn
 	 * vorsieht (Stichentscheid `verwalter`).
 	 *
@@ -211,6 +248,20 @@ export interface Auszaehlungslage {
 	 * (`stichentscheidOffen`).
 	 */
 	stichentscheid?: Stichentscheidbefund;
+	/**
+	 * Kein Stichentscheid, weil es um die Verwaltung selbst geht (Block c3f,
+	 * Migration 203). Wirkt nur bei der Regel «der Verwalter entscheidet»: Der
+	 * Gleichstand ist dann nicht mehr offen, und es gilt das Gesetz, der Antrag
+	 * ist abgelehnt. Getrennt von `stichentscheid`, weil niemand entschieden hat.
+	 */
+	keinStichentscheid?: KeinStichentscheid;
+	/**
+	 * Das Traktandum betrifft die Verwaltung selbst (L8, `concerns_management`):
+	 * ihre Entschädigung, einen Vertrag mit ihr oder ihre Entlastung. Nur für die
+	 * Warnung am offenen Gleichstand (Block c3f, Entscheid 27.11.2026: warnen,
+	 * nicht sperren); gerechnet wird damit nichts.
+	 */
+	verwaltungsGeschaeft?: boolean;
 	/**
 	 * Die Abstimmung ist geheim (Migration 141, Produktentscheid 28.09.2026).
 	 *
@@ -334,13 +385,19 @@ export interface Vertretung {
 	bevollmaechtigtName?: string;
 }
 
+/** Block c3f (Migration 203): Es gab keinen Stichentscheid; `wer` hat das festgestellt. */
+export interface KeinStichentscheid {
+	wer: string;
+	begruendung?: string;
+}
+
 export interface Stichentscheidbefund {
 	wahl: 'yes' | 'no';
 	/** Wer entschieden hat. Im Protokoll der Nachweis der Befugnis. */
 	wer: string;
 	begruendung?: string;
 	/**
-	 * Die Person im Vorsitz ist selbst Stockwerkeigentümer (Migration 150).
+	 * Die Person im Vorsitz ist selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft (Migration 150).
 	 * Ihr Stichentscheid, den manche Reglemente eine zweite Stimme nennen,
 	 * geht nicht in die Zählung ein; sonst stünde bei drei Einheiten «2 zu 1»
 	 * im Protokoll.
@@ -374,12 +431,19 @@ export interface Stimmenspiegel {
 	 *
 	 * Bei den Wertquoten unter dem Mehr aller Wertquoten auch die eigene Quote
 	 * des Beklagten, in jeder Fassung (seit 30.10.2026, A2): Sie steht im
-	 * Nenner und stimmt nicht ab.
+	 * Nenner und stimmt nicht ab. Seit K5 G5 auch die Quote des Betroffenen an
+	 * der Einsprache unter einer Regel über alle Wertquoten (Nr 153).
 	 *
 	 * Fehlt der Wert, war er null. So lesen sich Ergebnisse, die vorher
 	 * festgeschrieben wurden.
 	 */
 	stimmtNicht?: number;
+	/**
+	 * Wessen Quote in `stimmtNicht` liegt (K5 G5, Nr 153): `einsprache` an der
+	 * Einsprache, sonst die Wohnung oder Quote des Beklagten an der
+	 * Ausschlussklage. Fehlt der Wert, gilt der Beklagte, wie vor dem Feld.
+	 */
+	stimmtNichtGrund?: 'beklagter' | 'einsprache';
 	/**
 	 * Im Ausstand, ohne abzustimmen. Zwei Fälle: bei den Köpfen und Wertquoten
 	 * die Angehörigen des Beklagten an der Ausschlussklage ab Fassung
@@ -749,6 +813,20 @@ export interface Auszaehlung {
 	 */
 	stichentscheidArt: 'wertquote' | 'verwalter' | 'vorsitz' | null;
 	/**
+	 * Beim Gleichstand unter der Regel «der Verwalter entscheidet» gab es keinen
+	 * Stichentscheid, weil es um die Verwaltung selbst ging (Block c3f, Migration
+	 * 203). Der Antrag ist dann nach dem Gesetz abgelehnt; `durchStichentscheid`
+	 * ist falsch, denn niemand hat entschieden. Fehlt in Ergebnissen von vorher.
+	 */
+	ohneStichentscheid?: boolean;
+	/**
+	 * Der Gleichstand beim Verwalter ist offen, und das Traktandum betrifft die
+	 * Verwaltung selbst (Häkchen L8). Die Maske warnt dann und wählt «Kein
+	 * Stichentscheid» vor (Block c3f, Entscheid 27.11.2026: warnen, nicht
+	 * sperren). Nur solange offen; ein festgeschriebenes Ergebnis trägt es nie.
+	 */
+	stichentscheidInEigenerSache?: boolean;
+	/**
 	 * Die Wertquoten von Ja und Nein, wo sie bei einer Kaskade ebenfalls gleich
 	 * standen und deshalb eine Person entschied (Laienprüfung 07.10.2026, L9).
 	 * Ohne die Angabe läse niemand im Protokoll, warum die Wertquoten nichts
@@ -778,6 +856,13 @@ export interface Auszaehlung {
 	 * vom Protokoll. Fehlt der Wert, gab es ihn beim Rechnen noch nicht.
 	 */
 	ausstandswirkung?: string | null;
+	/**
+	 * Wer im Ausstand war, je Partei mit ihrer Wertquote (Entscheid 0076), in
+	 * der Reihenfolge der Momentaufnahme. Fehlt ohne Ausstand. Gebildet von
+	 * `ausstandsquoten()`, gelesen vom Protokoll; ältere festgeschriebene
+	 * Ergebnisse tragen das Feld nicht.
+	 */
+	ausstandsquoten?: Ausstandsquote[];
 	/**
 	 * Ob die Wertquoten überhaupt erhoben wurden.
 	 *
@@ -892,6 +977,20 @@ export interface Auszaehlung {
 	 */
 	vertretungImAusstand?: ErgebnisNachAndererLesart | null;
 	/**
+	 * Das Ergebnis mit je einer Kopfstimme für die Parteien, die nach dem
+	 * Reglement keine haben (Entscheid 0083, `quellen` Frage 104; Kennung `K0`).
+	 * Keine Lesart: Votum verkündet nach dem Reglement. Steht nur, wenn es
+	 * abweicht oder sich nicht bestimmen lässt, und **nur für die Leitung**,
+	 * ohne Protokollsatz (Entscheid 0086, «nur Leitung»).
+	 */
+	ohneKopfstimme?: ErgebnisNachAndererLesart | null;
+	/**
+	 * Nur in der zweiten Rechnung zu K0 aus einer Handzählung: die Parteien ohne Kopfstimme, die mit der zusätzlichen
+	 * im Saal stimmen konnten (`zaehleSummenOhneLesart`). Gelangt nie in ein verkündetes Ergebnis; `mitOhneKopfstimme`
+	 * nimmt daraus nur die Namen.
+	 */
+	mitKopfImSaal?: Id[];
+	/**
 	 * Das Ergebnis nach der anderen Wahl zu L8 (Migration 184): gezählt mit den
 	 * Vollmachten der Verwaltung, die diesmal ruhen, oder umgekehrt ohne die,
 	 * die diesmal zählen. Leitung immer; im Protokoll nur bei Abweichung
@@ -920,6 +1019,7 @@ export function andereLesartenVon(
 			Pick<
 				Auszaehlung,
 				| 'vertretungImAusstand'
+				| 'ohneKopfstimme'
 				| 'andereVerwaltungsvollmacht'
 				| 'andereAngehoerigenlesart'
 				| 'andereKopfzaehlweise'
@@ -934,6 +1034,7 @@ export function andereLesartenVon(
 		a.andereZaehlbasis,
 		a.andereAngehoerigenlesart,
 		a.vertretungImAusstand,
+		a.ohneKopfstimme,
 		a.andereVerwaltungsvollmacht,
 		a.nachGesetzUndReglement
 	].filter(
@@ -956,6 +1057,19 @@ export interface Spiegelauszug {
  */
 export interface ErgebnisNachAndererLesart {
 	kennung: string;
+	/**
+	 * Unter «A» an einer Wahl der Bewirtschaftung (`k-bewirtschaftung-waehlen*`): Die Kurzform der
+	 * Wartezeit sagt dann, dass der bisherigen zugestellt wird (`WARTEZEIT_KURZ_WAHL`; K5 Gruppe 6, K4,
+	 * Fachprüfung K4-F-8). Fehlt in Ergebnissen von vorher; dann die gewöhnliche Kurzform. Seit Nr 20 auch
+	 * unter «L13», für den Rat `nachAnnahmeBeiDerWahl` (`l13NachAnnahme`; Codeprüfung Nr 20, M1).
+	 */
+	wahlDerBewirtschaftung?: true;
+	/**
+	 * Unter «A» an `k-bewirtschaftung-abberufen` (Block c3a; Fachfrage C3A-F-3-3): Mit `eilAusnahme` (ab 2026-12-08)
+	 * steht dann vor der Kurzform, dass die Abberufung sofort wirkt und was deshalb eilt (`ABBERUFUNG_WIRKT`); ohne
+	 * es fehlt der Satz (Codeprüfung c3a, 3). Gesetzt unabhängig von der Fassung; fehlt in Ergebnissen von vorher.
+	 */
+	abberufungDerBewirtschaftung?: true;
 	/** Die eigene Wahl dieser Versammlung in Worten (Laienprüfung Runde 5). */
 	eigeneWahl: string;
 	/** Die andere Wahl in Worten, aus dem Katalog. */
@@ -1001,10 +1115,10 @@ export interface ErgebnisNachAndererLesart {
 	 */
 	ruhendeVollmachten?: number;
 	/**
-	 * Nur L8: das eigene, gezählte Ergebnis. Der Rat im Satz zum offenen
+	 * Nur L8 und K0: das eigene, gezählte Ergebnis. Der Rat im Satz zum offenen
 	 * Ausgang hängt an seiner Richtung, Beschluss oder Ablehnung, und
 	 * `andereLesartInWorten` erhält nur dieses Ergebnis, nicht die Auszählung;
-	 * deshalb trägt es das Feld. Setzt allein
+	 * deshalb trägt es das Feld. Setzen `mitOhneKopfstimme` (K0, immer) und
 	 * `mitAndererVerwaltungsvollmacht`: unter der Vorgabe immer, unter
 	 * «Die Sitzungsleitung entscheidet» mit Summen, wo der Satz zum offenen
 	 * Ausgang steht (Lauf 5, 07.11.2026).
@@ -1024,6 +1138,23 @@ export interface ErgebnisNachAndererLesart {
 	quoten: Spiegelauszug | null;
 	/** Ob das Ergebnis vom gerechneten abweicht. Nicht feststellbar heisst: nein. */
 	abweichend: boolean;
+	/**
+	 * Zahlen auch ohne Abweichung (Block c1; Laien F1-L-1, Fach F1-F-1): gesetzt beim Auszählen, wenn das
+	 * Erfordernis aus der Fassung `ZAHLEN_AUCH_GLEICH_AB` oder später stammt. Fehlt das Feld, steht
+	 * «dasselbe Ergebnis» ohne Zahlen wie vorher; so bleiben Protokoll und Auswertung eines früheren Abends
+	 * gleich, auch wo sie den Satz neu bilden.
+	 */
+	zahlenAuchGleich?: true;
+	/** Nur L8: Die Fassung kennt den sicheren Weg ohne Zahlen (`SICHERER_WEG_OHNE_ZAHLEN_AB`, Block c3d). */
+	sichererWegOhneZahlen?: true;
+	/**
+	 * Die Ausnahme für Eiliges vor Ablauf der Frist auch ohne den Zweig der Lehre (Block c3a; Fach B2A-R2-F-3,
+	 * Entscheid des Auftraggebers 25.11.2026): gesetzt beim Auszählen, wenn das Erfordernis aus der Fassung
+	 * `EILAUSNAHME_AB` oder später stammt. Fehlt das Feld, bleibt an «Mehr nicht feststellbar» und «Mehr verfehlt»
+	 * die Vollzugssperre ohne Ausnahme, wie der Abend sie damals gezeigt hat (Bestand vor Block c3a; K4-F-4 verlangte
+	 * nur, dass die Sperre für beide Wege gilt, Fachfrage C3A-F-N-1).
+	 */
+	eilAusnahme?: true;
 	/**
 	 * Nur B3: Misst eine der beiden Seiten über alle, steht die Partei dort schon
 	 * in der Zahl, und die zweite Rechnung ändert nur die andere. Köpfe über alle,
@@ -1055,15 +1186,116 @@ export interface ErgebnisNachAndererLesart {
 	 */
 	anderesNachZaehlweiseAlle?: true;
 	/**
+	 * Nur wo das Mehr der anderen Lesart oder aus Gesetz und Reglement die Köpfe anders zählt als das gezählte, weil
+	 * genau eines von beiden das gesetzliche qualifizierte Mehr ab der Fassung 2026-12-16 ist und die Gemeinschaft je
+	 * Einheit ohne «Gilt auch für das qualifizierte Mehr» zählt (`qualifiziertJeEigentuemer`; Auftrag
+	 * `.auftraege/2026-11-28-votum-k6-vor-prod.md`, Kriterium 4, Featureprüfung K6, M1). Die Zählweise dieses Ergebnisses;
+	 * die Sätze an Leitung und Protokoll nennen sie (`vergleichZaehltLeitung`, `VERGLEICH_ZAEHLT_PROTOKOLL`).
+	 * Nicht an der Einsprache (L3 geht vor) und nicht, wo eine Seite keine Köpfe zählt. Fehlt in Ergebnissen von vorher und
+	 * überall sonst.
+	 */
+	vergleichZaehlt?: 'je_eigentuemer' | 'je_einheit';
+	/**
+	 * **Das dritte Ergebnis** (Nr 20; `quellen`
+	 * `pruefung/berichte/2026-11-20-votum-k5-g2-fachfrage-fach.md`): dasselbe
+	 * andere Mehr, die Köpfe aber nur unter den Anwesenden und Vertretenen, wie
+	 * die herrschende Lehre zählt. An L4 und L11 «Einfaches Mehr» unter
+	 * «Alle Eigentümer» (`anderesNachZaehlweiseAlle`, Lage 2; seit Block c1
+	 * auch an L17 «Nach dem SVIT-Kommentar» an `k-erneuerungsfonds-entnahme`) und an der
+	 * Abweichung der Leitung mit anderem Mehr (`nachZaehlweise` `mit`, Lage 3).
+	 * Ohne den Satz zur Lehre mit seinem Ausgang las die Leitung Sicherheit, wo
+	 * die Wertquoten fehlten, und bekam einen Rat, als hätte der Beschluss das
+	 * Mehr verfehlt, wo er es nach der Lehre erreicht (F-2, F-3).
+	 *
+	 * Festgeschrieben, weil es eine Rechnung ist (`festschreibung.ts`). Fehlt es,
+	 * stammt das Ergebnis von vorher oder liess sich das dritte nicht bestimmen;
+	 * dann stehen die Sätze von vorher.
+	 */
+	nachDerLehre?: DrittesErgebnis;
+	/**
+	 * **Das dritte Ergebnis an L13 unter L2 «Qualifiziertes Mehr»** (Nr 20,
+	 * Lage 1, F-1): beide Standardeinstellungen zusammen, das einfache Mehr und
+	 * die Köpfe der Anwesenden und Vertretenen. Jedes der beiden zweiten
+	 * Ergebnisse ändert nur eine Einstellung; zweimal «dasselbe» las sich als
+	 * «nach jeder Auslegung abgelehnt». Am Ergebnis zu L13, weil sein Satz nach
+	 * dem zu L2 steht. Wie `nachDerLehre` festgeschrieben.
+	 */
+	nachBeidenVorgaben?: DrittesErgebnis & {
+		/** Die andere Wahl am Mehr in Worten, etwa «Einfaches Mehr». */
+		wahlAmMehr: string;
+		/** Ob schon das zweite Ergebnis am Mehr (L2) vom verkündeten abweicht; dann steht sein Satz mit Rat. */
+		amMehrAbweichend: boolean;
+	};
+	/**
 	 * Nur L13 an den notwendigen baulichen Massnahmen (Art. 647c; Endfassung
 	 * Block C, Abschnitt 1): Rat und Protokoll nach einer Ablehnung nennen den
 	 * Weg ans Gericht (ZGB Art. 647 Abs. 2 Ziff. 1).
 	 */
 	notwendigeArbeiten?: true;
+	/**
+	 * Nur `K0` (Entscheid 0083): wie viele Parteien der Momentaufnahme nach dem
+	 * Reglement keine Kopfstimme haben, obwohl ihnen Einheiten gehören.
+	 */
+	parteienOhneKopfstimme?: number;
+	/** Nur `K0`: ihre Namen, in der Reihenfolge der Momentaufnahme (Laienprüfung K6A-L-8). */
+	namenOhneKopfstimme?: string[];
+	/**
+	 * Nur `K0` aus einer Handzählung: die Namen derer unter ihnen, die im Saal stimmen konnten (`mitKopfImSaal`), nicht
+	 * abwesend, im Ausstand oder ruhend vertreten. Nur sie hätten gestimmt, nur sie lassen sich fragen (Codeprüfung
+	 * K0, M1 und R1).
+	 */
+	namenImSaal?: string[];
+	/**
+	 * Nur `K0` aus einer Handzählung: Wie diese Parteien gestimmt haben, ist
+	 * nicht erfasst, und die Grenzen (alle Ja, alle Nein) ergeben verschiedene
+	 * Ausgänge. Dann ist `feststellbar` falsch und der Satz sagt, dass das
+	 * Ergebnis anders lauten könnte.
+	 */
+	offenNachHandzaehlung?: true;
+}
+
+/**
+ * Ein drittes Ergebnis (Nr 20): Ausgang und Zahlen, wie beim zweiten. Nur wo
+ * es sich bestimmen liess; sonst fehlt das Feld, das es trägt.
+ */
+export interface DrittesErgebnis {
+	angenommen: boolean;
+	/** Ob es vom verkündeten Ergebnis abweicht. */
+	abweichend: boolean;
+	koepfe: Spiegelauszug | null;
+	quoten: Spiegelauszug | null;
 }
 
 function auszug(s: Stimmenspiegel): Spiegelauszug {
 	return { ja: s.ja, basis: s.basis, schwelle: s.schwelle, erreicht: s.erreicht };
+}
+
+/**
+ * Wie das zweite Ergebnis die Köpfe zählt, wo es anders zählt als das gezählte (`vergleichZaehlt`), sonst `null`.
+ * Nur der Wechsel am gesetzlichen qualifizierten Mehr; an der Einsprache geht L3 vor und hat ihren eigenen Satz, auch
+ * mit einem von Hand gesetzten qualifizierten Mehr (`qualifiziertJeEigentuemer`). Nicht, wo eine Seite keine Köpfe
+ * zählt (Regel nur nach Wertquoten; Codeprüfung K6VPM, M1; Fach K6VPM-R2-F-2).
+ */
+export function vergleichZaehlt(
+	e: Pick<Erfordernis, 'knotenId' | 'typ' | 'fassung' | 'kopfSchwelle'>,
+	anderes: Pick<Erfordernis, 'knotenId' | 'typ' | 'fassung' | 'kopfSchwelle'>,
+	m: Pick<Snapshot, 'headCountMode' | 'qualifiedPerUnit'> | undefined
+): 'je_eigentuemer' | 'je_einheit' | null {
+	if (!m || !e.kopfSchwelle || !anderes.kopfSchwelle) return null;
+	const eigen = qualifiziertJeEigentuemer(e, m);
+	const vergleich = qualifiziertJeEigentuemer(anderes, m);
+	if (eigen === vergleich) return null;
+	return vergleich ? 'je_eigentuemer' : 'je_einheit';
+}
+
+function mitVergleichZaehlt(
+	r: ErgebnisNachAndererLesart,
+	e: Erfordernis,
+	anderes: Erfordernis,
+	m: Pick<Snapshot, 'headCountMode' | 'qualifiedPerUnit'> | undefined
+): ErgebnisNachAndererLesart {
+	const z = vergleichZaehlt(e, anderes, m);
+	return z ? { ...r, vergleichZaehlt: z } : r;
 }
 
 /**
@@ -1080,12 +1312,21 @@ function mitAndererLesart(
 	a: Auszaehlung,
 	e: Erfordernis,
 	zaehle: (anderes: Erfordernis) => Auszaehlung,
-	nachRueckkommen?: Auszaehlungslage['nachRueckkommen']
+	nachRueckkommen?: Auszaehlungslage['nachRueckkommen'],
+	m?: Pick<Snapshot, 'headCountMode' | 'qualifiedPerUnit'>
 ): Auszaehlung {
 	const v = vergleichNachAndererLesart(e) ?? vergleichAmRueckkommen(e);
 	if (!v) return a;
-	const roh = zweitesErgebnis(a, v.erfordernis, zaehle, v.worte);
-	if (!roh) return a;
+	const zweites = zweitesErgebnis(a, v.erfordernis, zaehle, v.worte);
+	if (!zweites) return a;
+	// Nr 20, Lage 2: das dritte Ergebnis am Satz zur herrschenden Lehre.
+	const lehre = drittesErgebnis(a, e, 'andereLesart', zaehle);
+	const roh: ErgebnisNachAndererLesart = mitVergleichZaehlt(
+		lehre ? { ...zweites, nachDerLehre: lehre } : zweites,
+		e,
+		v.erfordernis,
+		m
+	);
 	/*
 	 * **Am Rückkommen nur, wo es eine Folge hat** (B2b; B2-F-2, B2-F-4): Hatte
 	 * der Beschluss die Ja-Stimmen aller und geht das Rückkommen nach der
@@ -1170,7 +1411,10 @@ type Vergleichsworte =
 	| 'verlangt'
 	| 'ausLesart'
 	| 'nachZaehlweise'
-	| 'anderesNachZaehlweiseAlle';
+	| 'anderesNachZaehlweiseAlle'
+	// K5 Gruppe 6 (K4 Wahl); ohne den Eintrag behauptete der Typ, das Feld gebe es nicht (Codeprüfung K5 G6, N4).
+	| 'wahlDerBewirtschaftung'
+	| 'abberufungDerBewirtschaftung';
 
 export interface Vergleichserfordernis {
 	worte: Pick<ErgebnisNachAndererLesart, Vergleichsworte>;
@@ -1216,6 +1460,127 @@ function nurAnderesNachZaehlweiseAlle(e: Erfordernis, anderes: Erfordernis): boo
 	return !kopfzaehlweiseWirkt(e) && kopfzaehlweiseWirkt(anderes) && kopfzaehlweiseDesMehrs(anderes) === 'alle';
 }
 
+// ── Das dritte Ergebnis (Nr 20) ─────────────────────────────────────────────
+
+/** Wo das dritte Ergebnis hängt: am zweiten Ergebnis, dessen Satz es ergänzt. */
+type DrittesAn = 'andereLesart' | 'andereKopfzaehlweise' | 'nachGesetzUndReglement';
+
+/**
+ * Das Erfordernis eines dritten Ergebnisses mit seinen Worten (Nr 20). **Eine
+ * Stelle für Kern und Auszählmappe**, wie `vergleicheZu`: Die Mappe rechnet
+ * dieselbe Spalte, die Leitung liest dasselbe Ergebnis.
+ */
+export interface DrittesVergleichserfordernis extends Vergleichserfordernis {
+	an: DrittesAn;
+	/** Die Wahl am Mehr, das das dritte Ergebnis rechnet, etwa «Einfaches Mehr». */
+	wahlAmMehr: string;
+}
+
+/** Wie die Mappe die Köpfe des dritten Ergebnisses im Kopf der Spalte nennt. */
+const KOEPFE_DER_ANWESENDEN = 'Köpfe nur der Anwesenden und Vertretenen';
+
+/** Dasselbe Erfordernis, die Köpfe nur unter den Anwesenden und Vertretenen (L13 «Anwesende und Vertretene»). */
+function mitKoepfenDerAnwesenden(e: Erfordernis): Erfordernis {
+	return { ...e, kopfbasis: 'anwesend_vertreten', kopfzaehlweise: 'anwesende' };
+}
+
+/** Ob ein Mehr die Köpfe nach L13 unter allen Eigentümern zählt, im Stockwerkeigentum. */
+function zaehltKoepfeNachL13Alle(e: Erfordernis): boolean {
+	// Im Miteigentum zählen alle fest (Entscheid 0067); die herrschende Lehre zur Zählweise der Köpfe ist die des Stockwerkeigentums.
+	return kopfzaehlweiseWirkt(e) && kopfzaehlweiseDesMehrs(e) === 'alle' && !zaehltNachMiteigentum(e) && zaehlweiseSaetzeAm(e);
+}
+
+/**
+ * Lage 1 (F-1): L2 «Qualifiziertes Mehr» unter «Alle Eigentümer». Die andere
+ * Wahl zu L2 ist die Standardeinstellung, die andere zu L13 ebenso; zusammen
+ * zählen sie das einfache Mehr unter den Anwesenden und Vertretenen.
+ */
+function nachBeidenVorgabenWirkt(e: Erfordernis, anderes: Erfordernis): boolean {
+	const l = e.gemeinschaftslesart;
+	return l?.kennung === 'L2' && l.andere.wahl === lesartVon('L2')?.vorgabe && zaehltKoepfeNachL13Alle(e) && zaehltKoepfeNachL13Alle(anderes);
+}
+
+/** Die Karte zur Bezahlung aus dem Erneuerungsfonds im gewöhnlichen Zweck (`ENTNAHME_ID` der Fassung 2026-11-20). */
+const FONDSENTNAHME_IM_ZWECK = 'k-erneuerungsfonds-entnahme';
+
+/**
+ * Die dritten Ergebnisse eines Erfordernisses (Nr 20), in der Folge der
+ * Fachfrage: Lage 2 (L4, L11 «Einfaches Mehr», seit Block c1 L17 «Nach dem
+ * SVIT-Kommentar» an der Fondsentnahme, je unter «Alle Eigentümer»), Lage 1
+ * (L2 «Qualifiziertes Mehr» unter «Alle Eigentümer»), Lage 3 (Abweichung der
+ * Leitung mit anderem Mehr unter «Alle Eigentümer»). Jedes zählt das andere
+ * Mehr des zweiten Ergebnisses mit den Köpfen der Anwesenden und Vertretenen.
+ *
+ * **Nicht an L2 «Einfaches Mehr» unter «Alle Eigentümer»** (Fachprüfung
+ * Runde 1, Lage 4): Das eigene Mehr zählt die Köpfe schon unter allen. Nach
+ * einer Annahme kann das zweite Ergebnis nur an den Wertquoten scheitern, die
+ * in beiden Zählweisen gleich zählen; das dritte fiele immer gleich aus wie ein
+ * Ergebnis, das schon dasteht, und ein Satz zur Lehre wäre irreführend.
+ */
+function vergleicheDritte(e: Erfordernis): DrittesVergleichserfordernis[] {
+	const liste: DrittesVergleichserfordernis[] = [];
+	const zu = (v: Vergleichserfordernis, an: DrittesAn, wahlAmMehr: string): DrittesVergleichserfordernis => {
+		const erfordernis = mitKoepfenDerAnwesenden(v.erfordernis);
+		return {
+			an,
+			wahlAmMehr,
+			erfordernis,
+			worte: {
+				kennung: `${v.worte.kennung}+L13`,
+				eigeneWahl: v.worte.eigeneWahl,
+				wahl: `${wahlAmMehr}, ${KOEPFE_DER_ANWESENDEN}`,
+				verlangt: erfordernisInWorten(erfordernis)
+			}
+		};
+	};
+	const l = vergleichNachAndererLesart(e);
+	/*
+	 * **Nur diese Lesarten** (Codeprüfung Nr 20, H1 und Durchgang 2, N1): `anderesNachZaehlweiseAlle` trägt mit der
+	 * Enthaltungsklausel auch L2 «Einfaches Mehr» unter «Alle Eigentümer», die Lage 4, die die Fachprüfung Runde 1
+	 * ausschliesst. Der Wächter in `tests/domain/drittes-ergebnis.test.ts` hält die Liste der Lagen fest, mit und ohne
+	 * Klausel.
+	 *
+	 * **L17 an der Bezahlung im gewöhnlichen Zweck, seit Block c1** (Fachfrage C1, Frage 7): zwei unabhängige
+	 * Streitfragen wie an L4 und L11, das Mehr der Fondsentnahme (Rz. 139 ad Art. 712l) und die Zählweise der Köpfe
+	 * (Rz. 190 f. ad Art. 712m). Nicht an der vereinbarten weiteren Verwendung (`k-erneuerungsfonds-entnahme-vereinbart`):
+	 * Dort verlangt die strengere Auffassung die Zustimmung aller, und die Zählweise der Köpfe zählt nicht.
+	 */
+	const lage2 =
+		l?.worte.kennung === 'L4' ||
+		l?.worte.kennung === 'L11' ||
+		(l?.worte.kennung === 'L17' && e.knotenId === FONDSENTNAHME_IM_ZWECK);
+	if (lage2 && l.worte.anderesNachZaehlweiseAlle && zaehltKoepfeNachL13Alle(l.erfordernis)) liste.push(zu(l, 'andereLesart', l.worte.wahl));
+	else if (l && nachBeidenVorgabenWirkt(e, l.erfordernis)) liste.push(zu(l, 'andereKopfzaehlweise', l.worte.wahl));
+	const g = vergleichNachGesetz(e);
+	if (g?.worte.nachZaehlweise === 'mit' && zaehltKoepfeNachL13Alle(g.erfordernis)) {
+		liste.push(zu(g, 'nachGesetzUndReglement', 'Mehr aus Gesetz und Reglement'));
+	}
+	return liste;
+}
+
+/**
+ * Das dritte Ergebnis aus derselben Zählung (Nr 20), wie `zweitesErgebnis`.
+ * `null`, wo es sich nicht bestimmen lässt (Summen ohne Wertquoten, offener
+ * Stichentscheid); dann bleiben die Sätze von vorher.
+ */
+function drittesErgebnis(
+	a: Auszaehlung,
+	e: Erfordernis,
+	an: DrittesAn,
+	zaehle: (anderes: Erfordernis) => Auszaehlung
+): DrittesErgebnis | null {
+	const v = vergleicheDritte(e).find((x) => x.an === an);
+	if (!v) return null;
+	const r = zweitesErgebnis(a, v.erfordernis, zaehle, v.worte);
+	if (!r?.feststellbar || r.angenommen === null) return null;
+	return { angenommen: r.angenommen, abweichend: r.abweichend, koepfe: r.koepfe, quoten: r.quoten };
+}
+
+/** Die Worte zur Wahl am Mehr des dritten Ergebnisses an L13 (Lage 1). */
+function wahlAmMehrDesDritten(e: Erfordernis, an: DrittesAn): string {
+	return vergleicheDritte(e).find((x) => x.an === an)?.wahlAmMehr ?? '';
+}
+
 /**
  * Der Satz gleichen Inhalts vor der Abstimmung, an der Abweichung der Leitung
  * mit anderem Mehr (Fachprüfung Nachtrag Runde 3, N3-F-2): «eingestellt ist»
@@ -1223,13 +1588,165 @@ function nurAnderesNachZaehlweiseAlle(e: Erfordernis, anderes: Erfordernis): boo
  */
 const ZWEITES_NACH_ZAEHLWEISE_VORHER =
 	// «Das Ergebnis danach» wie im Satz davor (Laienprüfung Block D, D-L-2).
+	// Geteilt, höchstens 180 Zeichen je Satz (K5 Gruppe 2, Nr 38).
 	'Das Ergebnis danach zählt die Köpfe unter allen Eigentümern, wie es für Ihre Gemeinschaft eingestellt ' +
-	'ist; die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.';
+	'ist. Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.';
+
+/**
+ * Derselbe Satz im Protokoll (Entscheid 0062, K5 Gruppe 1): ohne «wie es für
+ * diese Versammlung eingestellt war». Die Leitungsseite behält den Satz darunter.
+ */
+const ZWEITES_NACH_ZAEHLWEISE_IM_PROTOKOLL =
+	'Dieses zweite Ergebnis zählt die Köpfe unter allen Eigentümern; die herrschende Lehre, die Auffassung ' +
+	'der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.';
 
 /** Der Satz nach der Auszählung zu `anderesNachZaehlweiseAlle` (Fachprüfung Nachtrag Runde 2, N2-F-2). */
 const ZWEITES_NACH_ZAEHLWEISE_NACHHER =
+	// Geteilt wie `ZWEITES_NACH_ZAEHLWEISE_VORHER` (K5 Gruppe 2, Nr 38).
 	'Dieses zweite Ergebnis zählt die Köpfe unter allen Eigentümern, wie es für diese Versammlung eingestellt ' +
-	'war; die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.';
+	'war. Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.';
+
+/*
+ * **Der Ausgang des Satzes zur Lehre** (Nr 20, Lage 2 und 3; Fachfrage K5
+ * Gruppe 2, F-2 und F-3): Er stand gleich da, ob das andere Mehr unter den
+ * Anwesenden erreicht war oder nicht, und kippte je nach Zahlen zu streng oder
+ * zu locker. Hinter den geprüften Satz, nicht an seine Stelle; «So gezählt»
+ * nimmt die Zählung der Lehre aus dem Satz davor auf.
+ */
+const NACH_DER_LEHRE_ERREICHT = 'So gezählt wäre auch das qualifizierte Mehr erreicht';
+const NACH_DER_LEHRE_VERFEHLT = 'Auch so gezählt wäre das qualifizierte Mehr nicht erreicht';
+/*
+ * Wo die Köpfe reichen und nur die Wertquoten fehlen, sagt der Satz das (Laienprüfung Runde 1 und 2, DE-L-4 und
+ * DE-L-R2-1): Sonst las die Leitung «nicht erreicht» neben «5 Ja von 7, nötig 4» und zweifelte an den Zahlen.
+ */
+const NACH_DER_LEHRE_AN_DEN_WERTQUOTEN = 'Auch so gezählt wäre das qualifizierte Mehr an den Wertquoten gescheitert';
+/**
+ * Nur an der Leitung, nach erreichtem drittem Ergebnis in Lage 2: was dann noch angreifbar ist. «Wegen des
+ * Mehrs» grenzt andere Mängel ab, «in der Regel» das vor der Abstimmung zu mild genannte Mehr, das Lage 3 als
+ * Restrisiko nennt (Fachprüfung Runde 1, DE-F-1).
+ */
+const NACH_DER_LEHRE_AUFHEBEN =
+	// Block c3d (Laien C1-L-8): «wie die andere Lesart» verbindet das qualifizierte Mehr mit der Wahl in der Klammer
+	// davor (an L17 «Strengere Auffassung»), und «deshalb» statt «dann», das erst beim dritten Lesen trug.
+	'Ein Gericht würde den Beschluss wegen des Mehrs deshalb in der Regel nur aufheben, wenn es wie die andere Lesart ' +
+	'das qualifizierte Mehr verlangt und dabei die Köpfe aller Eigentümer zählt.';
+/** Lage 3, an der Abweichung der Leitung: «dieses Mehr» ist das hergeleitete. */
+const HERGELEITET_NACH_DER_LEHRE_ERREICHT = 'So gezählt hätte der Antrag auch dieses Mehr erreicht';
+const HERGELEITET_NACH_DER_LEHRE_VERFEHLT = 'Auch so gezählt hätte der Antrag dieses Mehr nicht erreicht';
+const HERGELEITET_NACH_DER_LEHRE_AN_DEN_WERTQUOTEN = 'Auch so gezählt hätte der Antrag dieses Mehr an den Wertquoten verfehlt';
+
+/** Ob ein drittes Ergebnis allein an den Wertquoten scheitert (DE-L-4, DE-L-R2-1). */
+function nurAnDenWertquoten(d: DrittesErgebnis): boolean {
+	return !d.angenommen && d.koepfe?.erreicht === true && d.quoten?.erreicht === false;
+}
+/*
+ * Lage 3, erreicht (F-3): statt «Führen Sie ihn deshalb erst aus, …» der Grund,
+ * der bleibt, und danach der abwägende Rat von L13 (`nachAnnahme`). Der zweite
+ * Satz ist eine Übertragung aus dem Vereinsrecht (BGE 114 II 193 E. 6, BGE 132
+ * III 503 E. 5.3), deshalb «in der Regel»; ein Entscheid zum Fall liegt nicht
+ * vor (Fachfrage, «Belege, die nicht vorliegen»).
+ */
+// Der letzte Satz macht die Lücke sichtbar, die «in der Regel» allein nicht trug (Laienprüfung Runde 1, DE-L-5).
+const HERGELEITET_ANGREIFBAR =
+	'Angreifbar bleibt er vor allem, weil die Zählweise der Köpfe umstritten ist. Dass vor der Abstimmung ein ' +
+	'milderes Mehr genannt war, führt in der Regel nur zur Aufhebung, wenn es das Ergebnis beeinflussen konnte. ' +
+	// «ist uns nicht bekannt»: belegt ist nur, dass im Bestand keines liegt (Fachprüfung Runde 2, DE-F-R2-1).
+	'Ein Urteil genau zu diesem Fall ist uns nicht bekannt.';
+/*
+ * Lage 3, verfehlt (Fachprüfung Runde 1, DE-F-3; Fachfrage F-5): die Vollzugssperre, wo es nicht eilt, und die
+ * Folge, wo es eilt. Bis zur Fassung 2026-12-07 nur mit dem dritten Ergebnis, ohne es die Sperre ohne Ausnahme; ab
+ * 2026-12-08 auch ohne es (`eilAusnahme`; Fach B2A-R2-F-3, Entscheid des Auftraggebers 25.11.2026). Seit Block c1 mit dem Vertrag
+ * wie der Rat im Fall «erreicht» (`L13_AN_DER_ABWEICHUNG`; Codeprüfung c1, 11; Fachfrage C1-F-8-1).
+ */
+const EILT_VORHER =
+	'Eilt die Sache, darf er ausgeführt werden, denn er gilt. Hebt ein Gericht ihn auf, kann das Kosten nach sich ' +
+	'ziehen, etwa für einen Rückbau oder für die Auflösung eines schon geschlossenen Vertrags.';
+const HERGELEITET_VERFEHLT = 'Das hergeleitete Mehr verfehlt er nach jeder Zählweise der Köpfe.';
+const HERGELEITET_VERFEHLT_WERTQUOTEN =
+	'Das hergeleitete Mehr verfehlt er an den Wertquoten, wie auch immer die Köpfe gezählt werden.';
+/*
+ * Ergebnisse ohne `eilAusnahme` (vor 2026-12-08) behalten diesen Satz; ab 2026-12-08 steht im Zweig der Lehre `wasEilt`
+ * vor der Kurzform (`eiligesZuerst`; Fachfrage C3A-F-1-1, mittel: auch dieser Zweig gab den ganzen Beschluss frei).
+ */
+const HERGELEITET_EILT = `${EILT_VORHER} ${HERGELEITET_VERFEHLT}`;
+/** Dasselbe, wo nur die Wertquoten fehlen (DE-L-R2-1). */
+const HERGELEITET_EILT_WERTQUOTEN = `${EILT_VORHER} ${HERGELEITET_VERFEHLT_WERTQUOTEN}`;
+
+/**
+ * Die Kurzform nach der Auszählung **für Ergebnisse ohne `eilAusnahme`** (vor 2026-12-08), samt dem Vertrag mit der neuen
+ * an der Wahl dahinter (Codeprüfung b2a, 2; C3A-F-2-1; Kerntext für alle Fassungen). An der Abberufung ohne Zusatz:
+ * Hinter der Kurzform verwiese er auf Nachfragen, die davor stehen (Codeprüfung c3a, 3). Mit `eilAusnahme` gilt
+ * `eiligesZuerst`, das den Zusatz vor die Kurzform setzt.
+ */
+function kurzformNachDerAuszaehlung(
+	r: Pick<ErgebnisNachAndererLesart, 'wahlDerBewirtschaftung' | 'abberufungDerBewirtschaftung'>,
+	form: (kurz: string) => string = (k) => k
+): string {
+	const { kurz, zusatz } = kurzformUndZusatz(r, form);
+	return zusatz && !r.abberufungDerBewirtschaftung ? `${kurz} ${zusatz}` : kurz;
+}
+function kurzformUndZusatz(
+	r: Pick<ErgebnisNachAndererLesart, 'wahlDerBewirtschaftung' | 'abberufungDerBewirtschaftung'>,
+	form: (kurz: string) => string
+): { kurz: string; zusatz: string } {
+	if (r.wahlDerBewirtschaftung) return { kurz: form(WARTEZEIT_KURZ_WAHL), zusatz: VERTRAG_MIT_DER_NEUEN };
+	if (r.abberufungDerBewirtschaftung) return { kurz: form(WARTEZEIT_KURZ), zusatz: ABBERUFUNG_WIRKT };
+	return { kurz: form(WARTEZEIT_KURZ), zusatz: '' };
+}
+
+/**
+ * Ab Fassung 2026-12-08 (`eilAusnahme`): was eilt, gleich hinter «wo es nicht eilt», samt Vertrag oder Abberufung,
+ * danach die Kurzform (Laienprüfung Runde 1, C3A-L-1: zehn Sätze dahinter las sich die Sperre ohne Ausnahme).
+ * `lehre` ist der Satz zum hergeleiteten Mehr im Zweig der Lehre; am Ende der Rat an die Bewirtschaftung (C3A-L-2).
+ */
+function eiligesZuerst(
+	r: Pick<ErgebnisNachAndererLesart, 'wahlDerBewirtschaftung' | 'abberufungDerBewirtschaftung'>,
+	frist: 'der Frist' | 'der Fristen',
+	form: (kurz: string) => string,
+	lehre = ''
+): string {
+	const { kurz, zusatz } = kurzformUndZusatz(r, form);
+	return (
+		`${wasEilt(frist)} ${KOSTEN_DER_AUFHEBUNG} ${zusatz ? `${zusatz} ` : ''}${kurz} ${lehre ? `${lehre} ` : ''}` +
+		// An der Abberufung führt keine Bewirtschaftung den Beschluss aus (Laien C3A-R2-L-5).
+		`Ohne Anfechtung bleibt der Beschluss in der Regel bestehen. ${r.abberufungDerBewirtschaftung ? '' : `${RAT_AN_DIE_BEWIRTSCHAFTUNG} `}`
+	);
+}
+
+/** Der abwägende Rat von L13, an der Wahl einer Bewirtschaftung mit der Zustellung an die bisherige (DE-F-4, K4-F-8). */
+function l13NachAnnahme(r: Pick<ErgebnisNachAndererLesart, 'wahlDerBewirtschaftung'>): string {
+	const l = lesartVon('L13');
+	return (r.wahlDerBewirtschaftung ? l?.nachAnnahmeBeiDerWahl : undefined) ?? l?.nachAnnahme ?? '';
+}
+
+/**
+ * Lage 3, erreicht: der Rat von L13 ohne «Die Zählung folgt der herrschenden Lehre», das neben dem Mehr der Leitung
+ * keinen Bezug hat, und mit einem Schluss, der auch zu einem Vertrag passt (Laienprüfung Nr 20, DE-L-6; Fachfrage
+ * C1, Frage 8 und C1-F-8-1: Rz. 234 ad Art. 712m betrifft den Beschluss, einen Vertrag mit einem Dritten löst die
+ * Aufhebung nicht sicher auf). Kerntext, nur an dieser Stelle; der Test hält fest, dass jede Ersetzung greift.
+ */
+export const L13_AN_DER_ABWEICHUNG: readonly (readonly [string, string])[] = [
+	[
+		'Die Zählung folgt der herrschenden Lehre; ob Sie mit der Ausführung zuwarten, wägen Sie am Geschäft ab.',
+		'Ob Sie mit der Ausführung zuwarten, wägen Sie am Geschäft ab.'
+	],
+	// Seit Block c3b2 sagt L13 «Was eilt» mit dem Mass (Fachfrage C3B2-F-3-1); «Eilt die Arbeit» gibt es nicht mehr.
+	[
+		'Hebt ein Gericht den Beschluss später auf, kann das Kosten oder einen Rückbau nach sich ziehen.',
+		'Hebt ein Gericht den Beschluss später auf, kann das Kosten nach sich ziehen, etwa für einen Rückbau oder für die ' +
+			'Auflösung eines schon geschlossenen Vertrags.'
+	]
+];
+function l13NachAnnahmeAnDerAbweichung(r: Pick<ErgebnisNachAndererLesart, 'wahlDerBewirtschaftung'>): string {
+	return L13_AN_DER_ABWEICHUNG.reduce((t, [alt, neu]) => t.split(alt).join(neu), l13NachAnnahme(r));
+}
+
+/** Der Satz zum dritten Ergebnis in Lage 2, an der Leitung und im Protokoll (`gewesen`). */
+function satzNachDerLehre(d: DrittesErgebnis, geheim: boolean, gewesen: boolean): string {
+	if (nurAnDenWertquoten(d)) return `${NACH_DER_LEHRE_AN_DEN_WERTQUOTEN}${zahlenZumErgebnis(d, geheim)}.`;
+	const kopf = d.angenommen ? NACH_DER_LEHRE_ERREICHT : NACH_DER_LEHRE_VERFEHLT;
+	return `${kopf}${gewesen ? ' gewesen' : ''}${zahlenZumErgebnis(d, geheim)}.`;
+}
 
 /**
  * Das Erfordernis nach der anderen Wahl zu L1, oder `null`, wo L1 nicht wirken
@@ -1259,7 +1776,8 @@ function vergleichNachAndererAusstandslesart(e: Erfordernis): Vergleichserforder
  * (`ausstandInDerZahlBei`).
  */
 function vergleichNachAndererKopfzaehlweise(e: Erfordernis): Vergleichserfordernis | null {
-	if (!kopfzaehlweiseWirkt(e) || !zaehlweiseSaetzeAm(e)) return null;
+	// Bei Miteigentum kein zweites Ergebnis nach den Anwesenden (Entscheid 0067; Fachprüfung, M2).
+	if (!kopfzaehlweiseWirkt(e) || !zaehlweiseSaetzeAm(e) || zaehltNachMiteigentum(e)) return null;
 	const eigene = kopfzaehlweiseDesMehrs(e);
 	const andere = andereKopfzaehlweise(eigene);
 	const anderes: Erfordernis = {
@@ -1272,7 +1790,10 @@ function vergleichNachAndererKopfzaehlweise(e: Erfordernis): Vergleichserfordern
 			kennung: 'L13',
 			eigeneWahl: ohneVorgabe('L13', eigene),
 			wahl: ohneVorgabe('L13', andere),
-			verlangt: erfordernisInWorten(anderes)
+			verlangt: erfordernisInWorten(anderes),
+			// Codeprüfung Nr 20, M1: an der Wahl einer Bewirtschaftung der Rat mit der Zustellung an die bisherige
+			// (`l13NachAnnahme`), wie unter Anhang A. Ergebnisse von vorher tragen das Feld nicht.
+			...(e.knotenId.startsWith('k-bewirtschaftung-waehlen') ? { wahlDerBewirtschaftung: true as const } : {})
 		},
 		erfordernis: anderes
 	};
@@ -1293,9 +1814,21 @@ function mitAndererKopfzaehlweise(
 	if (!v) return a;
 	const roh = zweitesErgebnis(a, v.erfordernis, zaehle, v.worte);
 	if (!roh) return a;
-	const ergebnis: ErgebnisNachAndererLesart = e.rechtsgrundlage.startsWith(NOTWENDIGE_ARBEITEN_ARTIKEL)
-		? { ...roh, notwendigeArbeiten: true }
+	// Nr 20, Lage 1: beide Standardeinstellungen zusammen, nach dem Satz zu L2 und diesem.
+	const beide = drittesErgebnis(a, e, 'andereKopfzaehlweise', zaehle);
+	const mitBeiden: ErgebnisNachAndererLesart = beide
+		? {
+				...roh,
+				nachBeidenVorgaben: {
+					...beide,
+					wahlAmMehr: wahlAmMehrDesDritten(e, 'andereKopfzaehlweise'),
+					amMehrAbweichend: a.andereLesart?.abweichend === true
+				}
+			}
 		: roh;
+	const ergebnis: ErgebnisNachAndererLesart = e.rechtsgrundlage.startsWith(NOTWENDIGE_ARBEITEN_ARTIKEL)
+		? { ...mitBeiden, notwendigeArbeiten: true }
+		: mitBeiden;
 	return mitProtokollsatz({ ...a, andereKopfzaehlweise: ergebnis }, ergebnis);
 }
 
@@ -1323,7 +1856,7 @@ function vergleichNachAndererAngehoerigenlesart(e: Erfordernis): Vergleichserfor
 /** Das Erfordernis nach der anderen Zählweise zu L3, oder `null`, wo L3 nicht wirkt. */
 function vergleichNachAndererZaehlweise(
 	e: Erfordernis,
-	m: Pick<Snapshot, 'headCountMode'>
+	m: Pick<Snapshot, 'headCountMode' | 'qualifiedPerUnit'>
 ): Vergleichserfordernis | null {
 	if (!l3Wirkt(e, m)) return null;
 	const eigene = einsprachelesartVon(e);
@@ -1441,7 +1974,16 @@ function mitAndererZaehlweise(
 	return mitProtokollsatz({ ...a, andereZaehlweise: ergebnis }, ergebnis);
 }
 
-/** Die zwei Zählbasen an der Ermächtigung zur Ausschlussklage, in Worten (1a). */
+/**
+ * Die zwei Zählbasen an der Ermächtigung zur Ausschlussklage, in Worten (1a).
+ *
+ * **Wortlaut nicht ändern, ohne den alten weiter zu erkennen:** Beide stehen
+ * wörtlich in jedem festgeschriebenen Ergebnis (`andereZaehlbasis.wahl` in
+ * `result_json`), und `zaehlbasisInWorten` wählt den Zweig am Wortlaut. K5 G5
+ * stellte sie auf die Mehrzahl um; die Codeprüfung fand, dass alte Ergebnisse
+ * dann ohne den Protokollsatz zur Ablehnung gelesen würden (H1), und die
+ * Umstellung wurde zurückgenommen.
+ */
 export const ZAEHLBASIS_ALLE = 'an allen Eigentümern ausser dem Beklagten';
 export const ZAEHLBASIS_ANWESENDE = 'an den Anwesenden und Vertretenen ausser dem Beklagten';
 
@@ -1498,7 +2040,9 @@ export const ZAEHLBASIS_WEG =
 	'Beklagten. Fehlt sie, holen Sie sie bald an einer weiteren Versammlung, auch einer ausserordentlichen. ' +
 	'Sagen Sie mit der Einladung allen, dass Fernbleiben wie ein Nein wirkt und wer nicht kommen kann, eine ' +
 	'Vollmacht geben kann. Eine Vollmacht an den Beklagten oder an Angehörige im Ausstand wirkt dabei wie ' +
-	'ein Nein.';
+	// Block c3c (Fachfrage C3C-F-1-2; Codeprüfung c3c, M1): auch nach einer Annahme, wo der sichere Weg am meisten
+	// zählt; am Schluss, damit «Fehlt sie» die Ermächtigung behält (Codeprüfung c3c, N8).
+	`ein Nein. ${L9_JE_EINHEIT}`;
 
 /**
  * Wer trotzdem mit der schwächeren Ermächtigung klagt: welche Frist, auch die
@@ -1508,8 +2052,9 @@ export const ZAEHLBASIS_WEG =
  */
 const ZAEHLBASIS_FRUEHESTENS =
 	'bis die Frist für alle abgelaufen ist, für Abwesende und den Beklagten gerechnet ab Zustellung des ' +
-	'Protokolls. Er klagt frühestens einige Wochen danach, wenn die Bewirtschaftung bestätigt, dass keine ' +
-	'Vorladung und keine Klage zu einer Anfechtung eingegangen ist.';
+	// Block c3a (Fachfrage C3A-F-4-2): nicht «frühestens» (zu streng), aber auch nicht «am sichersten», denn unter L9 ist
+	// der sichere Weg die zweite Ermächtigung (Laienprüfung Runde 2, R2-L-2); mit der bisherigen und der Anfechtung.
+	`Protokolls. Er klagt einige Wochen danach. ${KLAGE_BESTAETIGT} ${KLAGE_NACH_DER_ANFECHTUNG}`;
 
 /**
  * Der Zusatz nach einer Annahme, die nur die Anwesenden tragen (E1, Block C):
@@ -1704,12 +2249,17 @@ export function erfordernisNachGesetz(e: Erfordernis | null | undefined): Erford
 function mitMehrNachGesetz(
 	a: Auszaehlung,
 	e: Erfordernis,
-	zaehle: (anderes: Erfordernis) => Auszaehlung
+	zaehle: (anderes: Erfordernis) => Auszaehlung,
+	m?: Pick<Snapshot, 'headCountMode' | 'qualifiedPerUnit'>
 ): Auszaehlung {
 	const v = vergleichNachGesetz(e);
 	if (!v) return a;
-	const ergebnis = zweitesErgebnis(a, v.erfordernis, zaehle, v.worte);
-	return ergebnis ? { ...a, nachGesetzUndReglement: ergebnis } : a;
+	const zweites = zweitesErgebnis(a, v.erfordernis, zaehle, v.worte);
+	if (!zweites) return a;
+	const ergebnis = mitVergleichZaehlt(zweites, e, v.erfordernis, m);
+	// Nr 20, Lage 3: das hergeleitete Mehr mit den Köpfen der Anwesenden und Vertretenen.
+	const lehre = drittesErgebnis(a, e, 'nachGesetzUndReglement', zaehle);
+	return { ...a, nachGesetzUndReglement: lehre ? { ...ergebnis, nachDerLehre: lehre } : ergebnis };
 }
 
 /** Das Erfordernis nach Gesetz und Reglement (Anhang A), oder `null`. */
@@ -1724,7 +2274,9 @@ function vergleichNachGesetz(e: Erfordernis): Vergleichserfordernis | null {
 			// In der Auszählmappe der Kopf der Spalte zum Vergleich (N2-F-1).
 			wahl: zaehlweise === 'nur' ? 'Alle Eigentümer' : zaehlweise === 'mit' ? MEHR_MIT_ZAEHLWEISE : 'Mehr aus Gesetz und Reglement',
 			verlangt: erfordernisInWorten(anderes),
-			...(zaehlweise ? { nachZaehlweise: zaehlweise } : {})
+			...(zaehlweise ? { nachZaehlweise: zaehlweise } : {}),
+			...(e.knotenId.startsWith('k-bewirtschaftung-waehlen') ? { wahlDerBewirtschaftung: true as const } : {}),
+			...(e.knotenId === 'k-bewirtschaftung-abberufen' ? { abberufungDerBewirtschaftung: true as const } : {})
 		},
 		erfordernis: anderes
 	};
@@ -1777,7 +2329,7 @@ function mitBezeichnungNachZaehlweise(satz: string): string {
  * vorrechnet. L1 steht hier auch ohne Ausstand; die Zählung nennt es erst,
  * wenn eine Quote im Ausstand steht, und ohne Ausstand ergibt es dasselbe.
  */
-export function vergleicheZu(e: Erfordernis, m: Pick<Snapshot, 'headCountMode'>): Vergleichserfordernis[] {
+export function vergleicheZu(e: Erfordernis, m: Pick<Snapshot, 'headCountMode' | 'qualifiedPerUnit'>): Vergleichserfordernis[] {
 	return [
 		vergleichNachAndererLesart(e),
 		vergleichNachAndererKopfzaehlweise(e),
@@ -1785,17 +2337,34 @@ export function vergleicheZu(e: Erfordernis, m: Pick<Snapshot, 'headCountMode'>)
 		vergleichNachAndererZaehlweise(e, m),
 		vergleichNachAndererZaehlbasis(e),
 		vergleichNachAndererAngehoerigenlesart(e),
-		vergleichNachGesetz(e)
+		vergleichNachGesetz(e),
+		// Nr 20: die dritten Ergebnisse, je eine Spalte (Fachfrage K5 Gruppe 2, «Für den Bau»).
+		...vergleicheDritte(e)
 	].filter((v): v is Vergleichserfordernis => v !== null);
+}
+
+/**
+ * Die dritten Ergebnisse einer Auszählung mit der Kennung ihrer Spalte in der
+ * Auszählmappe (`vergleicheZu`), für den Abgleich in `scripts/mappe-nachrechnen.mjs`.
+ */
+export function dritteErgebnisseVon(a: Auszaehlung): { kennung: string; ergebnis: DrittesErgebnis }[] {
+	const liste: { kennung: string; ergebnis: DrittesErgebnis }[] = [];
+	if (a.andereLesart?.nachDerLehre) liste.push({ kennung: `${a.andereLesart.kennung}+L13`, ergebnis: a.andereLesart.nachDerLehre });
+	if (a.andereKopfzaehlweise?.nachBeidenVorgaben && a.andereLesart) {
+		liste.push({ kennung: `${a.andereLesart.kennung}+L13`, ergebnis: a.andereKopfzaehlweise.nachBeidenVorgaben });
+	}
+	if (a.nachGesetzUndReglement?.nachDerLehre) liste.push({ kennung: 'A+L13', ergebnis: a.nachGesetzUndReglement.nachDerLehre });
+	return liste;
 }
 
 /** Die zweiten Ergebnisse zu 1a und Anhang A (Lesarten Block 6). */
 function mitFestenVergleichen(
 	a: Auszaehlung,
 	e: Erfordernis,
-	zaehle: (anderes: Erfordernis) => Auszaehlung
+	zaehle: (anderes: Erfordernis) => Auszaehlung,
+	m?: Pick<Snapshot, 'headCountMode' | 'qualifiedPerUnit'>
 ): Auszaehlung {
-	return mitMehrNachGesetz(mitAndererZaehlbasis(a, e, zaehle), e, zaehle);
+	return mitMehrNachGesetz(mitAndererZaehlbasis(a, e, zaehle), e, zaehle, m);
 }
 
 /** Ab dieser Fassung trägt eine Auszählung das zweite Ergebnis zu B3 (F4c). */
@@ -1877,6 +2446,155 @@ function mitVertretungImAusstand(
 				: undefined;
 	const r = nurBei ? { ...ergebnis, nurBei } : ergebnis;
 	return mitProtokollsatz({ ...a, vertretungImAusstand: r }, r);
+}
+
+// ── K0: die Kopfstimme der Partei ohne kopfstimmentragende Einheit ──────────
+
+/** Die Kennung des zweiten Ergebnisses mit je einer Kopfstimme für die Parteien ohne (Entscheid 0083). */
+export const OHNE_KOPFSTIMME_KENNUNG = 'K0';
+
+/**
+ * Wie viele Parteien der Momentaufnahme an diesem Erfordernis keine Kopfstimme haben, obwohl ihnen Einheiten
+ * gehören (Entscheid 0083). **0, wo die zweite Rechnung nicht wirkt:** ohne Mehr nach Köpfen, und überall, wo das
+ * Erfordernis je Eigentümer zählt (`zaehlweiseFuer`, auch L3 an der Einsprache). Für alle Fassungen (Entscheid 0086): Es ist eine Rechnung, kein Text der Fassung, und verkündete Ergebnisse sind festgeschrieben.
+ */
+export function parteienOhneKopfstimme(lage: Pick<Auszaehlungslage, 'erfordernis' | 'momentaufnahme'>): number {
+	return parteienOhneKopfstimmeIn(lage).length;
+}
+
+/** Die Parteien zu `parteienOhneKopfstimme`, für ihre Namen im Satz an die Leitung. */
+function parteienOhneKopfstimmeIn(lage: Pick<Auszaehlungslage, 'erfordernis' | 'momentaufnahme'>): SnapshotParty[] {
+	const { erfordernis: e, momentaufnahme: m } = lage;
+	if (e.typ === 'keine_abstimmung' || e.typ === 'grenzfall' || !e.kopfSchwelle) return [];
+	const zaehlweise = zaehlweiseFuer(e, m);
+	return m.parties.filter((p) => ohneKopfstimmeTrotzEinheit(p, zaehlweise, m.parkingCountsAsHead));
+}
+
+/**
+ * Hängt das Ergebnis mit je einer Kopfstimme für die Parteien an, die nach dem Reglement keine haben
+ * (Entscheid 0083: «Votum rechnet mit und ohne seinen Kopf und warnt, wenn das Ergebnis davon abhängt»).
+ *
+ * **Nur bei Abweichung oder offenem Ausgang** (Kriterium 3): Sonst ändert sich an Anzeige und Protokoll nichts.
+ * **Ohne Protokollsatz** (Entscheid 0086, «nur Leitung»): `andereLesartInWorten` gibt
+ * für `K0` kein `protokoll`, und `mitProtokollsatz` wird hier nicht gerufen.
+ *
+ * Aus Summen (`ausSummen`) sind die Stimmen dieser Parteien nicht erfasst. Dann rechnet `zaehleGrenze` zweimal,
+ * als hätten alle, die im Saal stehen, Ja gestimmt, und als hätten sie Nein gestimmt; dazwischen liegt jeder andere
+ * Ausgang. Gleichen sich die Grenzen, ist das Ergebnis bestimmt, sonst offen (`offenNachHandzaehlung`).
+ */
+function mitOhneKopfstimme(
+	a: Auszaehlung,
+	lage: Omit<Auszaehlungslage, 'stimmen'>,
+	zaehle: (richtung?: 'yes' | 'no') => Auszaehlung,
+	ausSummen = false
+): Auszaehlung {
+	const ohne = parteienOhneKopfstimmeIn(lage);
+	if (ohne.length === 0) return a;
+	const worte = {
+		kennung: OHNE_KOPFSTIMME_KENNUNG,
+		eigeneWahl: 'nach dem Reglement, ohne Kopfstimme für diese Parteien',
+		wahl: 'mit je einer Kopfstimme für diese Parteien',
+		verlangt: erfordernisInWorten(lage.erfordernis)
+	};
+	const e = lage.erfordernis;
+	let r: ErgebnisNachAndererLesart | null;
+	let mitKopf = new Set<Id>();
+	if (!ausSummen) {
+		r = zweitesErgebnis(a, e, () => zaehle(), worte);
+	} else {
+		// Wer im Saal mitzählt, aus derselben Zählung wie die Grenze (Codeprüfung K0, R1).
+		mitKopf = new Set(zaehle().mitKopfImSaal ?? []);
+		const ja = zweitesErgebnis(a, e, () => zaehle('yes'), worte);
+		const nein = zweitesErgebnis(a, e, () => zaehle('no'), worte);
+		if (!ja || !nein) return a;
+		const gleich = ja.feststellbar && nein.feststellbar && ja.angenommen === nein.angenommen;
+		// Fallen beide Grenzen zusammen, weil niemand dieser Parteien im Saal steht, gelten die Zahlen.
+		const zahlenGelten = gleich && ja.koepfe?.ja === nein.koepfe?.ja && ja.koepfe?.basis === nein.koepfe?.basis;
+		r = gleich
+			? zahlenGelten
+				? ja
+				: { ...ja, koepfe: null, quoten: null }
+			: { ...ja, feststellbar: false, angenommen: null, abweichend: false, koepfe: null, quoten: null, offenNachHandzaehlung: true };
+	}
+	if (!r || (!r.abweichend && r.feststellbar)) return a;
+	// Das eigene Ergebnis dazu, wie bei L8: Der Satz hängt an seiner Richtung, auch wo das zweite offen ist.
+	return {
+		...a,
+		ohneKopfstimme: {
+			...r,
+			parteienOhneKopfstimme: ohne.length,
+			namenOhneKopfstimme: ohne.map((p) => p.displayName),
+			...(r.offenNachHandzaehlung
+				? { namenImSaal: ohne.filter((p) => mitKopf.has(p.partyId)).map((p) => p.displayName) }
+				: {}),
+			eigenesErgebnis: a.angenommen
+		}
+	};
+}
+
+/*
+ * Fach K6A-F-3: «nicht geklärt» ist die Folgerung des Hauses aus dem Gegeneinander der beiden Randziffern (Frage 104),
+ * keine steht so im Kommentar.
+ */
+const OHNE_KOPFSTIMME_OFFEN =
+	'Ob ein Reglement einem Eigentümer die Kopfstimme so nehmen kann, ist nicht geklärt: Der SVIT-Kommentar hält das ' +
+	'Stimmrecht für unentziehbar (Rz. 139 ad Art. 712m), erlaubt aber, die Stimmen anders zu bemessen (Rz. 186). Zu ' +
+	'einer solchen Klausel sagt er nichts.';
+
+/** Laien K6A-L-1, Fach K6A-F-5: was die Leitung im Saal tut, wie bei B3; neu zu zählen hiesse, vom Reglement abzuweichen. */
+const OHNE_KOPFSTIMME_IM_SAAL = 'Im Saal ist dazu nichts zu entscheiden und nicht neu zu zählen; Einwände nimmt das Protokoll auf.';
+
+/*
+ * Nach einer Annahme (Fach K6A-F-1, F-4; Laien K6A-L-2, L-7): die Frist mit Beginn (`ANFECHTUNGSFRIST`), die Zustellung,
+ * die die Frist der Abwesenden in Gang setzt, und das Zuwarten über das Fristende hinaus, weil ein Gesuch vom letzten Tag
+ * erst Wochen später ankommt (Rz. 230, 230a ad Art. 712m; ZPO Art. 62 Abs. 1). «In der Regel», weil der Entzug des
+ * Stimmrechts auch nichtig machen kann (Rz. 212 ad Art. 712m); «lassen ausführen», weil oft die Verwaltung ausführt.
+ */
+// Als Funktion: `ANFECHTUNGSFRIST` steht weiter unten im Modul.
+const ohneKopfstimmeNachAnnahme = (): string =>
+	'Der Beschluss gilt in der Regel, bis ein Gericht ihn aufhebt. Wer nicht zugestimmt hat, kann ihn beim Gericht ' +
+	`anfechten, ${ANFECHTUNGSFRIST}. Stellen Sie das Protokoll deshalb rasch und nachweisbar allen zu. Wenn es nicht ` +
+	'eilt, lassen Sie den Beschluss erst einige Wochen nach Ablauf dieser Frist ausführen, wenn feststeht, dass keine ' +
+	'Anfechtung eingegangen ist.';
+
+/**
+ * Was die Leitung zu `K0` hört (Entscheid 0083), mit dem Ergebnis; **kein Satz fürs Protokoll**. Rechtstext: Laien- und
+ * Fachprüfung in `quellen/pruefung/berichte/2026-11-27-votum-k6a-*.md`. Nach einer Ablehnung der Rat des Hauses ohne
+ * Lesart (`ratNachAblehnungZu`; Fach K6A-F-2: wer anficht und dass die Aufhebung den Antrag nicht annimmt).
+ */
+function ohneKopfstimmeInWorten(r: ErgebnisNachAndererLesart, geheim: boolean): string {
+	const n = r.parteienOhneKopfstimme ?? 0;
+	const einer = n === 1;
+	const wer = einer ? 'ein Eigentümer' : `${n} Eigentümer`;
+	// Laien K6A-L-8: die Namen, damit die Leitung eine falsche Erfassung erkennt.
+	const namen = r.namenOhneKopfstimme?.length ? ` (${r.namenOhneKopfstimme.join(', ')})` : '';
+	const fuerSie = einer ? 'ihn' : 'sie';
+	// Das eigene Ergebnis steht fest, auch wo das zweite offen ist; ohne das Feld folgt es aus dem abweichenden zweiten.
+	const angenommen = r.eigenesErgebnis ?? r.angenommen === false;
+	const anders = angenommen ? 'abgelehnt' : 'angenommen';
+	// Laien K6A-L-5: «Nach diesem Reglement», nicht «Danach», das sich zeitlich las.
+	const vorn =
+		`Votum verkündet die ${angenommen ? 'Annahme' : 'Ablehnung'} nach Ihrem Reglement. Nach diesem Reglement ` +
+		`${einer ? 'hat' : 'haben'} ${wer}${namen} keine Kopfstimme, etwa weil ${einer ? 'ihm' : 'ihnen'} nur ein ` +
+		`Nebenobjekt gehört. ${OHNE_KOPFSTIMME_IM_SAAL}`;
+	// Codeprüfung K0, M1: gestimmt haben und zu fragen sind nur, die im Saal sind oder vertreten.
+	const imSaal = r.namenImSaal ?? r.namenOhneKopfstimme ?? [];
+	// Codeprüfung K0, R2: die letzten zwei mit «und».
+	const aufgezaehlt = imSaal.length > 1 ? `${imSaal.slice(0, -1).join(', ')} und ${imSaal.at(-1)}` : (imSaal[0] ?? '');
+	const wieImSaal = `wie ${aufgezaehlt} gestimmt ${imSaal.length === 1 ? 'hat' : 'haben'}`;
+	const mitte = r.offenNachHandzaehlung
+		? // Laien K6A-L-3, Fach K6A-F-6: die Nachfrage, mit der Antwort festgehalten (Fach K6A-R2-F-2); nie bei geheimer
+			// Abstimmung, dort bräche sie das Stimmgeheimnis (Fach K6A-R2-F-1; Rz. 160 f. ad Art. 712m).
+			`Bei der Handzählung ist nicht festgehalten, ${wieImSaal}. Mit je einer Kopfstimme für ${fuerSie} könnte der ` +
+			`Antrag ${anders} sein.` +
+			(geheim ? '' : ` Fragen Sie gleich im Saal nach, ${wieImSaal}, und halten Sie die Antwort fest.`)
+		: !r.feststellbar
+			? // Laien K6A-L-4: welcher Stichentscheid, und dass ihn jetzt niemand gibt.
+				`Mit je einer Kopfstimme für ${fuerSie} stünden die Kopfstimmen gleich, und es entschiede der ` +
+				'Stichentscheid, den Ihr Reglement vorsieht. Geben Sie ihn nicht: Verkündet ist das Ergebnis nach dem Reglement.'
+			: `Mit je einer Kopfstimme für ${fuerSie} wäre der Antrag ${anders}${zahlenZumErgebnis(r, geheim)}.`;
+	const rat = angenommen ? ohneKopfstimmeNachAnnahme() : ratNachAblehnungZu(r);
+	return `${vorn} ${mitte} ${OHNE_KOPFSTIMME_OFFEN} ${rat}`;
 }
 
 /**
@@ -1976,6 +2694,7 @@ function mitAndererVerwaltungsvollmacht(
 			...worte,
 			ruhendeVollmachten: ruhend.length,
 				eigenesErgebnis: a.angenommen,
+			...(dasselbe && sichererWegOhneZahlenAb(lage.erfordernis) ? { sichererWegOhneZahlen: true as const } : {}),
 			feststellbar: dasselbe,
 			angenommen: dasselbe ? a.angenommen : null,
 			koepfe: null,
@@ -2077,6 +2796,7 @@ function mitAndererVerwaltungsvollmacht(
 			const ergebnis: ErgebnisNachAndererLesart = {
 				...worte,
 				summenGrenzen: true,
+				...(sichererWegOhneZahlenAb(lage.erfordernis) ? { sichererWegOhneZahlen: true as const } : {}),
 				feststellbar: true,
 				angenommen: a.angenommen,
 				koepfe: null,
@@ -2121,8 +2841,17 @@ function mitAndererVerwaltungsvollmacht(
 		);
 		if (!ruhenWuerde) return a;
 	}
-	const ergebnis = zweitesErgebnis(a, lage.erfordernis, () => zaehleMit([...(lage.imAusstand ?? []), ...ausL8]), worte);
-	if (!ergebnis) return a;
+	const gezaehlt = zweitesErgebnis(a, lage.erfordernis, () => zaehleMit([...(lage.imAusstand ?? []), ...ausL8]), worte);
+	if (!gezaehlt) return a;
+	/*
+	 * Block c3g (Codeprüfung c3d, Hinweis): Auch mit Einzelstimmen stecken die Vollmachten der Verwaltung im Ja. Wo
+	 * «dasselbe Ergebnis» ohne Zahlen steht, gehört deshalb der Verweis auf den sicheren Weg ohne Zahlen dazu, wie
+	 * unter «Vollmachten ruhen» und bei Summen (`L8_OHNE_ZAHLEN`); ob Zahlen stehen, entscheidet `andereLesartInWorten`.
+	 */
+	const ergebnis: ErgebnisNachAndererLesart =
+		gezaehlt.feststellbar && !gezaehlt.abweichend && sichererWegOhneZahlenAb(lage.erfordernis)
+			? { ...gezaehlt, sichererWegOhneZahlen: true as const }
+			: gezaehlt;
 	const mit = { ...a, andereVerwaltungsvollmacht: ergebnis };
 	return zweitesErgebnisImProtokoll(ergebnis) ? mitProtokollsatz(mit, ergebnis) : mit;
 }
@@ -2140,6 +2869,8 @@ function mitAndererVerwaltungsvollmacht(
  * wo das Hausprotokoll schweigt.
  */
 export function zweitesErgebnisImProtokoll(r: ErgebnisNachAndererLesart): boolean {
+	// K0 nie (Entscheid 0086, «nur Leitung»): `andereLesartInWorten` gibt dazu kein `protokoll` (Codeprüfung K0, N2).
+	if (r.kennung === OHNE_KOPFSTIMME_KENNUNG) return false;
 	return (r.kennung !== 'L8' && r.kennung !== 'L10') || r.abweichend || !r.feststellbar;
 }
 
@@ -2206,8 +2937,40 @@ function zweitesErgebnis(
 		// Ohne Köpfe keine Kopfzeile mit «nötig» (Codeprüfung Block A, M4).
 		koepfe: b && anderes.kopfSchwelle ? auszug(b.koepfe) : null,
 		quoten: b && anderes.quotenbasis !== 'keine' && anderes.quotenSchwelle ? auszug(b.quoten) : null,
-		abweichend: b !== null && !offen && b.angenommen !== a.angenommen
+		abweichend: b !== null && !offen && b.angenommen !== a.angenommen,
+		...(zahlenAuchGleichAb(anderes) ? { zahlenAuchGleich: true as const } : {}),
+		...(eilAusnahmeAb(anderes) ? { eilAusnahme: true as const } : {})
 	};
+}
+
+/** Ab dieser Fassung gilt «wo es nicht eilt» auch an «Mehr nicht feststellbar» und «Mehr verfehlt» (Block c3a). */
+export const EILAUSNAHME_AB = '2026-12-08';
+
+function eilAusnahmeAb(e: Pick<Erfordernis, 'fassung'>): boolean {
+	return !!e.fassung && istKalendertag(e.fassung) && e.fassung >= EILAUSNAHME_AB;
+}
+
+/** Ab dieser Fassung nennt Votum die Zahlen auch zu einem gleich ausfallenden weiteren Ergebnis (Block c1). */
+export const ZAHLEN_AUCH_GLEICH_AB = '2026-12-06';
+
+/**
+ * Ab welcher Fassung die Karte `k-prozessfuehrung` den sicheren Weg ohne Zahlen nennt (`OHNE_ZAHLEN`, Fassung
+ * 2026-12-02). Davor verwiese `L8_OHNE_ZAHLEN` auf einen Weg, den die Karte nicht hat (Codeprüfung c3d, M1).
+ */
+export const SICHERER_WEG_OHNE_ZAHLEN_AB = '2026-12-02';
+/** Ob ein Erfordernis aus der Fassung `SICHERER_WEG_OHNE_ZAHLEN_AB` oder später stammt; nur Fassungen mit Datum. */
+export function sichererWegOhneZahlenAb(e: Pick<Erfordernis, 'fassung'>): boolean {
+	return !!e.fassung && istKalendertag(e.fassung) && e.fassung >= SICHERER_WEG_OHNE_ZAHLEN_AB;
+}
+
+/** Ob ein Erfordernis aus dieser Fassung oder später stammt; nur Fassungen mit Datum (wie `vertretungImAusstandWirkt`). */
+function zahlenAuchGleichAb(e: Pick<Erfordernis, 'fassung'>): boolean {
+	return !!e.fassung && istKalendertag(e.fassung) && e.fassung >= ZAHLEN_AUCH_GLEICH_AB;
+}
+
+/** Die Zahlen hinter «dasselbe», nur an Ergebnissen mit `zahlenAuchGleich`; bei geheimer Abstimmung keine. */
+function zahlenWennGleich(r: Pick<ErgebnisNachAndererLesart, 'koepfe' | 'quoten' | 'zahlenAuchGleich'>, geheim: boolean): string {
+	return r.zahlenAuchGleich ? zahlenZumErgebnis(r, geheim) : '';
 }
 
 /**
@@ -2265,7 +3028,9 @@ function rueckkommenKartensatz(e: Erfordernis | null | undefined): string | null
 			'Dem Beschluss haben alle Eigentümer zugestimmt, er besteht nach beiden Lesarten. Seine Aufhebung ' +
 				'mit diesem Mehr besteht nur nach «Nach dem Gesetz»: Gilt die Klausel, braucht auch sie die ' +
 				'Zustimmung aller, und ohne sie kann sie angefochten werden. Sicher ist die Aufhebung nur mit der ' +
-				'Zustimmung aller Eigentümer, im Saal, vertreten oder in einem schriftlichen Beschluss aller. Eine ' +
+				// Block c3b (Fachfrage C2-F-4-2, C3B-F-5): der Vorbehalt des Reglements (Rz. 127 ad Art. 712m).
+				'Zustimmung aller Eigentümer, im Saal, vertreten oder, wenn Ihr Reglement das nicht ausschliesst, in ' +
+				'einem schriftlichen Beschluss aller. Eine ' +
 				'nachträgliche Zustimmung ergänzt die Abstimmung im Saal nicht.'
 		);
 	}
@@ -2297,11 +3062,19 @@ export function lesartKartensatz(
 	 * eigenen Mehr nicht wirkt, also unter der Enthaltungsklausel und am anderen
 	 * Mehr von L2, L4 und L11; wo L13 wirkt, sagt die Kopfbasis die Wahl.
 	 */
-	kopfzaehlweise?: Kopfzaehlweise
+	kopfzaehlweise?: Kopfzaehlweise,
+	/**
+	 * Ob jemand bei diesem Traktandum im Ausstand steht (K5 G5, Nr 139): Nur
+	 * dann nennt die Karte den Satz zu L1. Ohne Angabe steht er, so auf der
+	 * Traktandenseite in der Vorbereitung: Dort liest die Leitung die Lesart,
+	 * bevor jemand den Ausstand erklärt (Laienprüfung K5 G5, Antwort zu C2;
+	 * Codeprüfung, N3).
+	 */
+	mitAusstand = true
 ): string | null {
 	const saetze = [
 		rueckkommenKartensatz(e),
-		lesartenDerGemeinschaftKartensatz(e, ausstandswahl, kopfzaehlweise),
+		lesartenDerGemeinschaftKartensatz(e, ausstandswahl, kopfzaehlweise, mitAusstand),
 		festerVergleichKartensatz(e)
 	].filter(
 		(t): t is string => t !== null
@@ -2326,7 +3099,7 @@ const STICHENTSCHEID_NICHT_ANGEWANDT =
  */
 function stichentscheidNichtAngewandt(
 	lage: Pick<Auszaehlungslage, 'momentaufnahme' | 'erfordernis' | 'geheim'>,
-	koepfe: { ja: number; nein: number; erreicht: boolean }
+	koepfe: { ja: number; nein: number; erreicht: boolean; basis: number }
 ): boolean {
 	return (
 		lage.geheim !== true &&
@@ -2335,7 +3108,38 @@ function stichentscheidNichtAngewandt(
 		!stichentscheidMoeglich(lage.erfordernis) &&
 		koepfe.ja > 0 &&
 		koepfe.ja === koepfe.nein &&
+		// Ein echter Gleichstand, wie in Einzel- und Handzählung: Zählen Enthaltungen oder Abwesende mit,
+		// scheitert der Antrag an der Hälfte, nicht an der Klausel (Fachprüfung K3B Runde 2, K3B2-F-2).
+		koepfe.ja * 2 === koepfe.basis &&
 		!koepfe.erreicht
+	);
+}
+
+/**
+ * Der Satz vor der Abstimmung an einer Regel «mindestens die Hälfte der Köpfe» mit Wertquoten
+ * (Fachprüfung K3 Block B, K3B-F-2, K3B2-F-1). **Mit der Bezugsgrösse aufgelöst** (Laien K3B3-L-1):
+ * Ob ein Gleichstand von Ja und Nein die Hälfte erreicht, hängt daran, wer mitzählt; die Leitung kennt
+ * das nicht, Votum schon (Rz. 181 ad Art. 712m).
+ */
+export function stichentscheidHaelfteMitQuotenKarte(e: Pick<Erfordernis, 'kopfbasis' | 'enthaltungZaehltMit'>): string {
+	const wer =
+		e.kopfbasis === 'alle_eigentuemer'
+			? 'aller Eigentümer, auch der abwesenden'
+			: e.kopfbasis === 'alle_ausser_betroffene'
+				? 'aller Eigentümer ausser der Betroffenen, auch der abwesenden'
+				: 'der anwesenden und vertretenen Eigentümer';
+	// Wie der Kern (`enthaltungAusBasis`): Enthaltungen fallen nur aus einer Basis der Anwesenden heraus
+	// (Fachprüfung K3B3-F-2).
+	const enthaltung =
+		e.enthaltungZaehltMit === false && !abwesendeZaehlenMit(e.kopfbasis)
+			? ', ohne die Enthaltungen'
+			: ', Enthaltungen eingerechnet';
+	return (
+		'Ihre Gemeinschaft hat bei Stimmengleichheit einen Stichentscheid hinterlegt. Bei diesem Traktandum gilt ' +
+		'er nicht: Nach der Regel, nach der Votum hier zählt, genügt die Hälfte der Köpfe, gemessen an den Köpfen ' +
+		`${wer}${enthaltung}. Erreichen die Ja-Stimmen genau diese Hälfte, ist der Antrag angenommen, wenn er auch ` +
+		'die Wertquoten erreicht, die diese Regel verlangt; sonst ist er abgelehnt. Sagen Sie das der Versammlung, ' +
+		'bevor Sie abstimmen lassen.'
 	);
 }
 
@@ -2369,6 +3173,13 @@ export function stichentscheidGrenzeKartensatz(
 		return null;
 	}
 	if ((!e.kopfSchwelle && !nurNachWertquoten(e)) || stichentscheidMoeglich(e)) return null;
+	/*
+	 * **«Mindestens die Hälfte» der Köpfe mit Wertquoten** (Fachprüfung K3 Block B, K3B-F-2): Der
+	 * Kopfgleichstand erfüllt die Kopfschwelle, es entscheiden die Wertquoten; «abgelehnt» stimmte nicht.
+	 */
+	if (e.kopfSchwelle && e.kopfSchwelle.zaehler * 2 === e.kopfSchwelle.nenner && e.kopfSchwelle.art === 'mindestens') {
+		return stichentscheidHaelfteMitQuotenKarte(e);
+	}
 	return (
 		'Ihre Gemeinschaft hat bei Stimmengleichheit einen Stichentscheid hinterlegt. Nach ihrer Einstellung gilt die Klausel bei ' +
 		'diesem Traktandum nicht: Es verlangt ein anderes Mehr als das einfache ohne Wertquoten, und das ' +
@@ -2423,7 +3234,11 @@ function festerVergleichKartensatz(e: Erfordernis | null | undefined): string | 
 			// Zwei Sätze statt des einen der Fachprüfung (Textwächter, 180 Zeichen); der Inhalt ist derselbe.
 			'Gesetzes. Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und ' +
 			'Vertretenen; das Bundesgericht hat für diese Art von Beschluss nicht entschieden. Ein angenommener ' +
-			'Beschluss, dem nicht mehr als die Hälfte aller Eigentümer zugestimmt hat, kann angefochten werden.'
+			'Beschluss, dem nicht mehr als die Hälfte aller Eigentümer zugestimmt hat, kann angefochten werden. ' +
+			// Block c3c (Fachfrage C1-F-N-1, C3C-F-1-1): wie am sicheren Weg an L11. Bedingt, nicht mit der Zahl der
+			// Gemeinschaft (Codeprüfung c3c, H1): Der Satz steht auf der Karte vor der Abstimmung, wie an L11.
+			// Block B K6 (Entscheid 0087): am gesetzlichen qualifizierten Mehr ab 2026-12-16 mit dem Häkchen.
+			jeEinheitAmSicherenWeg(qualifiziertAbDerFassung(gesetz))
 		);
 	}
 	const satz =
@@ -2481,6 +3296,7 @@ export function kopfzaehlweiseKartensatz(
 			: null;
 	}
 	if (!kopfzaehlweiseWirkt(e)) return null;
+	if (zaehltNachMiteigentum(e)) return { satz: MITEIGENTUM_KOEPFE_KARTE, verdraengt: false };
 	return {
 		satz:
 			kopfzaehlweiseDesMehrs(e) === 'anwesende'
@@ -2535,7 +3351,8 @@ function andererMehrZaehltNachL13(e: Erfordernis): boolean {
 function lesartenDerGemeinschaftKartensatz(
 	gespeichert: Erfordernis | null | undefined,
 	ausstandswahl?: Ausstandswahl,
-	kopfzaehlweise?: Kopfzaehlweise
+	kopfzaehlweise?: Kopfzaehlweise,
+	mitAusstand = true
 ): string | null {
 	if (!gespeichert) return null;
 	/*
@@ -2550,12 +3367,12 @@ function lesartenDerGemeinschaftKartensatz(
 		kopfzaehlweise !== undefined && gespeichert.kopfzaehlweise !== undefined && !kopfzaehlweiseWirkt(gespeichert)
 			? { ...gespeichert, kopfzaehlweise }
 			: gespeichert;
-	const ohneL13 = lesartenOhneZaehlweiseKartensatz(e, ausstandswahl);
+	const ohneL13 = lesartenOhneZaehlweiseKartensatz(e, ausstandswahl, mitAusstand);
 	const l13 = kopfzaehlweiseKartensatz(e, kopfzaehlweise);
 	if (!l13) return ohneL13;
 	if (!ohneL13 || l13.verdraengt) return ohneL13 ? `${ohneL13} ${l13.satz}` : l13.satz;
 	const wahl1 = ausstandswahl ?? wahlL1(e);
-	const l1 = ausstandslesartWirkt(e) ? ausstandslesartKartensatz(wahl1) : null;
+	const l1 = ausstandslesartWirkt(e) && mitAusstand ? ausstandslesartKartensatz(wahl1) : null;
 	const mehr = lesartKartensatzAmMehrTeile(e);
 	// Endet der Satz zu L1 anders (etwa nach einer Textänderung), bleiben die
 	// Sätze ganz stehen, statt die Seite im Saal abzubrechen; der Test wird rot.
@@ -2577,7 +3394,9 @@ function lesartenDerGemeinschaftKartensatz(
 	const anderes = erfordernisNachAndererLesart(e);
 	const danach = [
 		mehr?.erfassen,
-		mehr && !l1 && anderes && ausstandslesartWirkt(anderes) ? l1AmAnderenMehrSatz(wahl1, true) : null,
+		mehr && !l1 && anderes && ausstandslesartWirkt(anderes) && mitAusstand
+			? l1AmAnderenMehrSatz(wahl1, true)
+			: null,
 		mehr?.folge
 	].filter((t): t is string => !!t);
 	if (!l1) return [mehr!.kopf, koepfe, schluss, ...danach].join(' ');
@@ -2603,7 +3422,7 @@ const L1_SCHLUSS = ' Nach der Auszählung nennt Votum dann auch das Ergebnis nac
  */
 function l1AmAnderenMehrSatz(wahl1: Ausstandswahl, gebunden: boolean): string {
 	return (
-		'Das Ergebnis nach der anderen Lesart rechnet über alle Wertquoten. Tritt jemand in den Ausstand, ' +
+		'Das Ergebnis nach der anderen Lesart rechnet über alle Wertquoten. Steht jemand im Ausstand, ' +
 		(wahl1 === 'bleibt'
 			? 'bleibt in diesem Ergebnis seine Wertquote nach der Einstellung Ihrer Gemeinschaft in der Zahl und wirkt wie ein Nein.'
 			: 'wird in diesem Ergebnis die Zahl aller Wertquoten nach der Einstellung Ihrer Gemeinschaft um seine Wertquote kleiner.') +
@@ -2616,10 +3435,12 @@ function l1AmAnderenMehrSatz(wahl1: Ausstandswahl, gebunden: boolean): string {
 /** Die Sätze zu L1 und zur Lesart am Mehr, wie bis Block C. */
 function lesartenOhneZaehlweiseKartensatz(
 	e: Erfordernis,
-	ausstandswahl?: Ausstandswahl
+	ausstandswahl?: Ausstandswahl,
+	mitAusstand = true
 ): string | null {
-	// L1 an jedem Traktandum, an dem sie wirken kann (Review DeepSeek Block 2, Befund 6).
-	const l1 = ausstandslesartWirkt(e)
+	// L1 an jedem Traktandum, an dem sie wirken kann (Review DeepSeek Block 2,
+	// Befund 6), seit K5 G5 nur, wenn jemand im Ausstand steht (Nr 139).
+	const l1 = ausstandslesartWirkt(e) && mitAusstand
 		? ausstandslesartKartensatz(ausstandswahl ?? wahlL1(e))
 		: null;
 	const l4 = lesartKartensatzAmMehr(e);
@@ -2633,10 +3454,11 @@ function lesartenOhneZaehlweiseKartensatz(
 		 * Die Karte sagte das bisher nicht. Nur wo es zutrifft: nicht, wenn das
 		 * Traktandum selbst schon über alle Wertquoten rechnet (dann steht L1 als
 		 * eigener Satz da), und nicht ohne Lesart am Mehr. Mit der Wahl, die
-		 * wirklich eingestellt ist: «fällt heraus» zählt eben nicht mit.
+		 * wirklich eingestellt ist: «fällt heraus» zählt eben nicht mit. Seit
+		 * K5 G5 nur, wenn jemand im Ausstand steht (Nr 139).
 		 */
 		const anderes = erfordernisNachAndererLesart(e);
-		if (l4 && anderes && ausstandslesartWirkt(anderes)) {
+		if (l4 && anderes && ausstandslesartWirkt(anderes) && mitAusstand) {
 			return `${l4} ${l1AmAnderenMehrSatz(ausstandswahl ?? wahlL1(e), false)}`;
 		}
 		return nur;
@@ -2790,8 +3612,10 @@ function lesartKartensatzAmMehrTeile(e: Erfordernis): {
 			: {}),
 		// Braucht nur die andere die Wertquoten, fehlen sie einer Summenzählung
 		// (Codeprüfung Teil 3, M4; Laienprüfung M2): der Rat gehört vor die Abstimmung.
+		// K5 G5, Nr 138: der Satz sagt ausdrücklich, dass die Erfassung vor der
+		// Abstimmung nötig ist (Laienprüfung A5).
 		...(anderes.quotenbasis !== 'keine' && e.quotenbasis === 'keine'
-			? { erfassen: 'Erfassen Sie dafür die Stimme jedes Eigentümers; aus Summen von Hand fehlen die Wertquoten.' }
+			? { erfassen: 'Erfassen Sie dafür die Stimmen einzeln, nicht nur als Summen von Hand, und entscheiden Sie das vor der Abstimmung: Aus Summen fehlen die Wertquoten.' }
 			: {}),
 		/*
 		 * **Die Folge der milden Wahl** (E1, L11; Entscheid 0044, zweiter
@@ -2805,16 +3629,6 @@ function lesartKartensatzAmMehrTeile(e: Erfordernis): {
 }
 
 /**
- * Der Satz zur Herkunft unter der Wahl, die nicht die Vorgabe ist, ohne
- * Schlusspunkt (Auftrag «Texte nach 0047», Punkt 1; Fachprüfung E1, L12 F-3
- * und L9 R2-F-3): Nicht Votum entscheidet, was gilt, deshalb nicht mehr
- * «… galt für diese Versammlung». Was gerechnet wurde, nennt der erste Satz
- * der Zeile («Gezählt nach …»).
- */
-export const GERECHNET_NACH_EINSTELLUNG =
-	'So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet';
-
-/**
  * Die Zeile zur Lesart im Protokoll, je betroffenen Beschluss (Entscheid 0018,
  * F3; Kriterium 6), oder `null` ohne Lesart. Eine Feststellung ohne
  * Fundstellen, wie die übrigen Zeilen des Protokolls. Das Ergebnis nach der
@@ -2825,12 +3639,12 @@ export function lesartProtokollsatz(e: Erfordernis | null | undefined): string |
 	const amRueckkommen = e ? l6AmRueckkommen(e) : null;
 	if (amRueckkommen) {
 		// Die Zeile am Rückkommen (B2b; B2-F-3, B2-L-6): wie beim Beschluss gezählt
-		// und umstritten. Wer eingestellt hat, steht am Beschluss.
+		// und umstritten.
 		const lesart = lesartVon('L6');
 		const dativ = lesart?.wahlen.find((w) => w.wert === amRueckkommen.wahl)?.imSatzDativ;
 		if (!lesart || !dativ) return null;
 		return (
-			`Gezählt wie beim Beschluss nach ${dativ}, weil das Rückkommen dasselbe Mehr braucht. ` +
+			`Gezählt wie beim Beschluss nach ${imProtokoll(dativ)}, weil das Rückkommen dasselbe Mehr braucht. ` +
 			`${grossAnfang(lesart.gegenstand)}, ist umstritten.`
 		);
 	}
@@ -2839,52 +3653,55 @@ export function lesartProtokollsatz(e: Erfordernis | null | undefined): string |
 	const lesart = lesartVon(l.kennung);
 	const gewaehlt = wahlInWorten(l.kennung, l.wahl).replace(/ \(Vorgabe\)$/, '');
 	const andere = lesart?.wahlen.find((w) => w.wert === l.andere.wahl)?.imSatz ?? l.andere.wahl;
+	const dativ = lesart?.wahlen.find((w) => w.wert === l.wahl)?.imSatzDativ ?? gewaehlt;
 	/*
-	 * Wer eingestellt hat und worum es geht (Fachprüfung 20.10.2026, Befund 10;
-	 * Laienprüfung H3, M5): Bei L4 stellt die Verwaltung die Lesart für ihre
-	 * eigene Wahl ein, und das sollen Eigentümer im Protokoll erkennen.
+	 * **Was gezählt wurde und dass es umstritten ist, nicht wer eingestellt hat**
+	 * (Entscheid 0062, K5 Gruppe 1). Bis dahin folgte ein dritter Satz zur
+	 * Herkunft («So hat Votum … nach der Einstellung Ihrer Gemeinschaft
+	 * gerechnet», «… ist die Standardeinstellung»). Die Fachprüfung zur Vorfrage
+	 * (Frage 4) hält die Zählweise, die offene Frage und das zweite Ergebnis für
+	 * genug; das «Warum» braucht das Protokoll nicht, und «eingestellt» konnte
+	 * einen Beschluss der Gemeinschaft vortäuschen, den es nicht gibt.
 	 */
-	const eigene = lesart?.wahlen.find((w) => w.wert === l.wahl);
-	const imSatz = eigene?.imSatz ?? gewaehlt;
-	const dativ = eigene?.imSatzDativ ?? gewaehlt;
-	const vorgabeImSatz = heutigeVorgabeImSatz(l.kennung);
-	// Runde 2 (Laien B8, Fach G): erst was gezählt wurde, dann warum die Zeile
-	// steht, dann wer eingestellt hat; ohne «Lesart» als Fachwort im ersten Satz.
-	// Codeprüfung Teil 4, M1 und M2: was für diese Versammlung galt, nicht was
-	// heute eingestellt ist, und keine Behauptung über frühere Umstellungen.
-	// A5, Punkt 1b: der Grund der Vorgabe statt der Software. Ohne Schlusspunkt,
-	// der Satz hinter der Klammer und dem Doppelpunkt geht weiter.
-	const grund = (lesartVon(l.kennung)?.vorgabeGrund ?? '').replace(/\.$/, '');
-	/*
-	 * Nachtrag Block B: Weicht die eingefrorene Herkunft vom heutigen Katalog ab,
-	 * nur die Herkunft, ohne den heutigen Grund
-	 * (`herkunftWieHeute`).
-	 */
-	const herkunft = !herkunftWieHeute(l)
-		? l.vorgabe
-			? `Als dieses Traktandum zur Abstimmung bereitgestellt wurde, war ${imSatz} die Standardeinstellung von Votum; seither hat Votum sie auf ${vorgabeImSatz ?? 'die andere'} umgestellt. Das Gesetz hat sich nicht geändert`
-			: GERECHNET_NACH_EINSTELLUNG
-		: l.vorgabe
-			? `${grossAnfang(imSatz)} ist die Standardeinstellung: ${grund}`
-			: `${GERECHNET_NACH_EINSTELLUNG}. ` +
-				`Die Standardeinstellung wäre ${vorgabeImSatz ?? 'die andere'}: ${grund}`;
 	return (
-		`Gezählt nach ${dativ}. ` +
-		(lesart ? `${grossAnfang(lesart.gegenstand)}, ist umstritten. ` : `Nach der anderen Lesart gälte ${andere}. `) +
-		`${herkunft}.`
+		`Gezählt nach ${imProtokoll(dativ)}. ` +
+		(lesart
+			? `${grossAnfang(lesart.gegenstand)}, ist umstritten.`
+			: `Nach der anderen Auslegung gälte ${imProtokoll(andere)}.`)
 	);
 }
 
 /**
- * Die Zeile zu L13 im Entscheidungsweg des Siegelpakets, oder `null`: wie L1
- * nur, wo L13 wirkt, nach dem Mehr, das gerechnet wurde
- * (`kopfzaehlweiseDesMehrs`), und nicht am Rückkommen (Codeprüfung Block C,
- * M1). Wo die Enthaltungsklausel sie verdrängt, nennt es das Protokoll
- * (`kopfzaehlweiseProtokollsatz`). Hier statt in `server/siegel.ts`, damit der
- * Prüflauf sie fasst (Codeprüfung Block C, Lauf 2, M-C).
+ * Ein Name aus dem Katalog der Lesarten, wie ihn das Protokoll führt: ohne die
+ * Anrede «Ihrem Reglement» (L6, «Klausel anwenden»), denn das Protokoll lesen
+ * die Eigentümer und spricht niemanden an (Laienprüfung F4c L6, Laien 7; K5
+ * Gruppe 1). Karte und Leitungsseite behalten den Namen, wie er ist.
+ */
+function imProtokoll(name: string): string {
+	return name.replace('nach Ihrem Reglement', 'nach dem Reglement');
+}
+
+/**
+ * Die Zeile zu L13 im Entscheidungsweg des Siegelpakets, oder `null`: wo L13
+ * am gerechneten Mehr wirkt, nach diesem Mehr (`kopfzaehlweiseDesMehrs`); wo sie
+ * nur am anderen Mehr nach L2, L4 oder L11 wirkt, mit «nur für das Ergebnis nach
+ * dem anderen Mehr» (K5 Gruppe 2, C1), auch unter der Enthaltungsklausel. Nie am
+ * Rückkommen (Codeprüfung Block C, M1). Hier statt in `server/siegel.ts`, damit
+ * der Prüflauf sie fasst (Codeprüfung Block C, Lauf 2, M-C).
  */
 export function kopfzaehlweiseSiegelzeile(e: Erfordernis): string | null {
-	if (!kopfzaehlweiseWirkt(e) || !zaehlweiseSaetzeAm(e)) return null;
+	if (!zaehlweiseSaetzeAm(e)) return null;
+	/*
+	 * **Wirkt L13 nur am anderen Mehr** (L2, L4 oder L11; K5 Gruppe 2, C1): Das zweite Ergebnis zählt nach
+	 * ihr, auch wo die Enthaltungsklausel sie am gerechneten Mehr verdrängt. Nicht im Miteigentum: Dort gibt
+	 * es keine Wahl zu L13, und eine Zeile dafür ist nicht geprüft.
+	 */
+	if (!kopfzaehlweiseWirkt(e)) {
+		return e.kopfzaehlweise && !e.miteigentum && andererMehrZaehltNachL13(e)
+			? `Zählweise der Köpfe (Lesart L13), nur für das Ergebnis nach dem anderen Mehr: ${wahlInWorten('L13', e.kopfzaehlweise)}`
+			: null;
+	}
+	if (zaehltNachMiteigentum(e)) return MITEIGENTUM_KOEPFE_SIEGEL;
 	return `Zählweise der Köpfe (Lesart L13): ${wahlInWorten('L13', kopfzaehlweiseDesMehrs(e))}`;
 }
 
@@ -2896,23 +3713,36 @@ export function kopfzaehlweiseSiegelzeile(e: Erfordernis): string | null {
  */
 export function kopfzaehlweiseProtokollsatz(e: Erfordernis | null | undefined): string | null {
 	if (!e || !zaehlweiseSaetzeAm(e)) return null;
+	// Eine Regel der Ordnung zählt an einem Geschäft der Mehrheit aller nach den Anwesenden (R2-4;
+	// Codeprüfung N3: nur dann, eine strengere nach allen braucht den Satz nicht).
+	if (
+		e.miteigentum &&
+		e.quelle === 'reglement' &&
+		e.kopfbasis === 'anwesend_vertreten' &&
+		KARTEN_MEHRHEIT_ALLER.includes(e.knotenId)
+	) {
+		return ORDNUNG_ZAEHLT_ANDERS;
+	}
 	if (kopfzaehlweiseVerdraengt(e)) {
 		if (e.kopfzaehlweise !== 'alle') return null;
 		// Fachprüfung Nachtrag, N-F-11: neben dem zweiten Ergebnis nach L2 unter allen Eigentümern.
+		// Entscheid 0062: wie gezählt wurde, nicht welche Zählweise eingestellt war und dass sie nicht wirkt.
 		return andererMehrZaehltNachL13(e)
-			? 'Gezählt nach dem Reglement: die Anwesenden und Vertretenen ohne die Enthaltungen. Die für die ' +
-					'Gemeinschaft eingestellte Zählweise «Alle Eigentümer» wirkt am einfachen Mehr hier nicht; das ' +
-					'Ergebnis nach dem qualifizierten Mehr zählt nach ihr.'
-			: 'Gezählt nach dem Reglement: die Anwesenden und Vertretenen ohne die Enthaltungen. Die für die ' +
-					'Gemeinschaft eingestellte Zählweise «Alle Eigentümer» wirkt hier nicht.';
+			? // Laienprüfung K5 G1, L-5: welches Ergebnis verkündet ist.
+				'Gezählt nach dem Reglement: die Anwesenden und Vertretenen ohne die Enthaltungen; danach ist das ' +
+					'Ergebnis verkündet. Das zweite Ergebnis, nach dem qualifizierten Mehr, zählt die Köpfe unter allen ' +
+					'Eigentümern.'
+			: 'Gezählt nach dem Reglement: die Anwesenden und Vertretenen ohne die Enthaltungen.';
 	}
 	if (!kopfzaehlweiseWirkt(e)) return null;
+	if (zaehltNachMiteigentum(e)) return MITEIGENTUM_KOEPFE_PROTOKOLL;
+	// Entscheid 0062: ohne «Vorgabe von Votum» und «wie es eingestellt war» (Fachprüfung Vorfrage
+	// K5 G1, Frage 4: Zählweise, Streit mit der herrschenden Lehre, zweites Ergebnis genügen).
 	return kopfzaehlweiseDesMehrs(e) === 'anwesende'
 		? 'Köpfe gezählt unter den Anwesenden und Vertretenen, wie die herrschende Lehre, die Auffassung der ' +
-				'meisten Fachleute (Vorgabe von Votum). Ob hier alle Eigentümer zählen, ist umstritten.'
-		: 'Köpfe gezählt unter allen Eigentümern, wie es für diese Versammlung eingestellt war. Die herrschende ' +
-				'Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen; das wäre ' +
-				'auch die Vorgabe von Votum.';
+				'meisten Fachleute. Ob hier alle Eigentümer zählen, ist umstritten.'
+		: 'Köpfe gezählt unter allen Eigentümern. Die herrschende Lehre, die Auffassung der meisten Fachleute, ' +
+				'zählt nur die Anwesenden und Vertretenen.';
 }
 
 /**
@@ -2925,7 +3755,7 @@ export function kopfzaehlweiseProtokollsatz(e: Erfordernis | null | undefined): 
  */
 export function einsprachelesartProtokollsatz(
 	e: Erfordernis | null | undefined,
-	m: Pick<Snapshot, 'headCountMode'> | null | undefined
+	m: Pick<Snapshot, 'headCountMode' | 'qualifiedPerUnit'> | null | undefined
 ): string | null {
 	if (!e || !m || !l3Wirkt(e, m)) return null;
 	// Laienprüfung Block 5, L5-9: der Grund statt «Voreinstellung von Votum»;
@@ -2934,9 +3764,32 @@ export function einsprachelesartProtokollsatz(
 	return einsprachelesartVon(e) === 'je_eigentuemer'
 		? 'Gezählt nach dem Gesetz: eine Stimme je Eigentümer, auch wer mehrere Einheiten hat. Ob bei ' +
 				'der Einsprache stattdessen die Zählung je Einheit aus dem Reglement gilt, ist nicht geklärt.'
-		: // Laienprüfung Runde 2, R2-1: kein Entscheid «der Gemeinschaft» behaupten.
-			'Gezählt je Einheit nach dem Reglement, wie es für diese Versammlung eingestellt war. Ob bei ' +
+		: // Laienprüfung Runde 2, R2-1: kein Entscheid «der Gemeinschaft» behaupten; Entscheid 0062:
+			// auch keine Einstellung.
+			'Gezählt je Einheit nach dem Reglement. Ob bei ' +
 				'der Einsprache stattdessen nach Gesetz jeder Eigentümer eine Stimme hat, ist nicht geklärt.';
+}
+
+/**
+ * Die Zeile im Protokoll, wo ein qualifiziertes Mehr die Köpfe je Eigentümer
+ * zählt, obwohl die Gemeinschaft je Einheit zählt (`qualifiziertJeEigentuemer`;
+ * Migration 204, Entscheide 0084 und 0087). Wie `einsprachelesartProtokollsatz`
+ * eine Feststellung ohne Einstellung (Entscheid 0062). Die Grundlage ist die
+ * Auslegung nach BGE 144 III 510 E. 2.2.4: Eine Stimme je Einheit gilt für das
+ * qualifizierte Mehr nur, wo das Reglement sie klar darauf erstreckt.
+ */
+export const QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL =
+	// Runde 1 (Fach K6B-F-4; Laien K6B-L-7): was getan wurde und nach welcher Regel, keine Auslegung des Reglements.
+	'Die Köpfe gezählt nach dem Gesetz: eine Stimme je Eigentümer, auch wer mehrere Einheiten hat. Die Zählung je ' +
+	'Einheit aus dem Reglement gilt beim qualifizierten Mehr nur, wenn das Reglement es klar vorsieht; hier wurde sie ' +
+	'nicht angewendet.';
+
+export function qualifiziertProtokollsatz(
+	e: Erfordernis | null | undefined,
+	m: Pick<Snapshot, 'headCountMode' | 'qualifiedPerUnit'> | null | undefined
+): string | null {
+	if (!e || !m || !qualifiziertJeEigentuemer(e, m)) return null;
+	return QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL;
 }
 
 function grossAnfang(t: string): string {
@@ -2981,17 +3834,67 @@ function rueckkommensfolgeInWorten(r: ErgebnisNachAndererLesart): { leitung: str
 			'Erhalt des Protokolls. Folgt das Gericht der Klausel, gilt nach dem Wortlaut des Rückkommens ' +
 			'wieder der frühere Beschluss, rückwirkend (Rz. 234 ad Art. 712m). Stellen Sie das Protokoll ' +
 			'rasch und nachweisbar zu und setzen Sie den neuen Beschluss erst um, wenn die Fristen ' +
-			'abgelaufen sind (Rz. 231 ad Art. 712m).',
+			// Mit der Wartezeit nach der Frist (K4, T2). Block c3b2 (Codeprüfung c3a, Hinweis; Fachfrage C3B2-F-5-1, mittel):
+			// keine Ausnahme für Eiliges, denn der neue Beschluss ändert hier ein Reglement, und daran eilt nichts im Sinn
+			// eines drohenden Schadens (Hauslinie Frage 86; Rz. 109b ad Art. 712n). Was einen Schaden abwehrt, braucht ihn
+			// nicht (ZGB Art. 712s Abs. 1).
+			`abgelaufen sind (Rz. 231 ad Art. 712m). ${WARTEZEIT_KURZ} ` +
+			// Runde 1 (Fach C3B2-R1-F-1, Hinweis) und Runde 2 (C3B2-R2-F-2, Wortlaut der Fachprüfung): jeder Eigentümer,
+			// wenn die Bewirtschaftung nicht kann oder nicht will (Rz. 15, 27 ad Art. 712s).
+			'Was zur Abwehr eines drohenden Schadens sofort nötig ist, darf die Bewirtschaftung trotzdem tun; kann oder ' +
+			'will sie nicht, jeder Eigentümer. Dafür braucht es den neuen Beschluss nicht (ZGB Art. 712s Abs. 1, 647 ' +
+			'Abs. 2 Ziff. 2; SVIT-Kommentar Rz. 15 ad Art. 712s).',
 		protokoll:
 			'Dem Beschluss hatten alle Eigentümer zugestimmt, dem Rückkommen nicht alle. Gilt die Klausel, ' +
 			'kann man den Beschluss im Durchgang nach dem Rückkommen beim Gericht anfechten, wenn er den ' +
 			'früheren ändert oder aufhebt (ZGB Art. 712m Abs. 2 i.V.m. Art. 75). Klagen kann, wer diesem ' +
 			'Beschluss nicht zugestimmt hat, nach einer Ablehnung also auch, wer Ja gestimmt hat. Haben ihm alle ' +
-			'Eigentümer zugestimmt, besteht er nach beiden Lesarten. Die Frist ist ein Monat, seit man ' +
+			'Eigentümer zugestimmt, besteht er nach beiden Auslegungen. Die Frist ist ein Monat, seit man ' +
 			'davon weiss; wer weder da noch vertreten war, weiss es in der Regel ab Erhalt dieses ' +
 			'Protokolls (Wermelinger, Rz. 230 ad Art. 712m).'
 	};
 }
+
+/**
+ * Hinter «dasselbe Ergebnis» an L8 (Entscheid des Auftraggebers 26.11.2026; Fachfrage C3D-F-4): Die Grenzen werden nicht
+ * gespeichert, deshalb nennt der Satz den sicheren Weg ohne Zahlen (`OHNE_ZAHLEN` an `k-prozessfuehrung`), der an allen
+ * Eigentümern und Wertquoten misst. Mit Summen stecken die Vollmachten der Verwaltung im Ja; für den sicheren Weg
+ * zählen sie wie ein Nein (C3D-F-4-1). Ohne Bedingung an jeder Karte, weil er nur dort greift, wo eine Probe verlangt ist.
+ */
+export const L8_OHNE_ZAHLEN =
+	// Runde 1 (Laien C3D-L-7): die Karte beim Namen, sonst suchte die Leitung an jeder Karte nach einer Probe.
+	'Zahlen zum Ergebnis nach dieser Lesart zeigt Votum nicht. Nur an der Karte «Bewirtschaftung zur Prozessführung ' +
+	'ermächtigen» verlangen die Hinweise dafür eine Probe. Dort gilt dann der sichere Weg ohne Zahlen aus diesen ' +
+	'Hinweisen; die Stimmen aus den Vollmachten der Verwaltung zählen dabei wie ein Nein.';
+
+/**
+ * Der Satz zur Zählweise eines zweiten Ergebnisses, das die Köpfe anders zählt als das gezählte (`vergleichZaehlt`;
+ * Auftrag `.auftraege/2026-11-28-votum-k6-vor-prod.md`, Kriterium 4). An die Leitung mit dem Häkchen, das es ändert;
+ * im Protokoll ohne Einstellung (Entscheid 0062), wie `QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL`.
+ */
+export function vergleichZaehltLeitung(wahl: string, z: 'je_eigentuemer' | 'je_einheit'): string {
+	const [vergleich, gezaehlt] = z === 'je_eigentuemer' ? ['je Eigentümer', 'je Einheit'] : ['je Einheit', 'je Eigentümer'];
+	/*
+	 * Der Wortlaut, den Laien- und Fachprüfung in Runde 2 gesehen haben («gesetzlichen» nach Fach K6VP-F-3 aus Runde 1,
+	 * denn eine Regel des Reglements zählt, wie die Gemeinschaft eingestellt ist). Mit dem Namen der Wahl, weil der Satz hinter dem ganzen Text zum
+	 * zweiten Ergebnis steht (Featureprüfung K6VP, M-1: eine Fassung ohne Namen war ungeprüft). Mit `MEHR_MIT_ZAEHLWEISE`
+	 * hat der erste Satz 189 Zeichen (Codeprüfung K6VP, N7; Pendenz).
+	 */
+	return (
+		`Dabei zählen die Köpfe nach «${wahl}» ${vergleich}, im gezählten Ergebnis ${gezaehlt}. Am gesetzlichen ` +
+		'qualifizierten Mehr zählt Votum je Eigentümer, weil «Gilt auch für das qualifizierte Mehr» nicht eingestellt ist.'
+	);
+}
+
+export const VERGLEICH_ZAEHLT_PROTOKOLL: Record<'je_eigentuemer' | 'je_einheit', string> = {
+	// Runde 1 (Laien K6VP-L-2; Fach K6VP-F-2): auch beim verkündeten Ergebnis die Grundlage, sonst wirkt es gesetzwidrig.
+	je_eigentuemer:
+		'Dieses Ergebnis zählt die Köpfe nach dem Gesetz, eine Stimme je Eigentümer; das verkündete Ergebnis zählt sie ' +
+		'je Einheit nach dem Reglement.',
+	je_einheit:
+		'Dieses Ergebnis zählt die Köpfe je Einheit nach dem Reglement; das verkündete Ergebnis zählt nach dem Gesetz ' +
+		'eine Stimme je Eigentümer.'
+};
 
 /**
  * Was Leitung und Protokoll zum Ergebnis nach der anderen Lesart sagen.
@@ -3003,8 +3906,22 @@ export function andereLesartInWorten(
 	r: ErgebnisNachAndererLesart,
 	geheim: boolean
 ): { leitung: string; protokoll: string | null } {
+	const worte = andereLesartInWortenOhneZaehlweise(r, geheim);
+	const z = r.vergleichZaehlt;
+	if (!z || !r.feststellbar) return worte;
+	return {
+		leitung: `${worte.leitung} ${vergleichZaehltLeitung(r.wahl, z)}`,
+		protokoll: worte.protokoll === null ? null : `${worte.protokoll} ${VERGLEICH_ZAEHLT_PROTOKOLL[z]}`
+	};
+}
+
+function andereLesartInWortenOhneZaehlweise(
+	r: ErgebnisNachAndererLesart,
+	geheim: boolean
+): { leitung: string; protokoll: string | null } {
 	if (r.kennung === '1a') return zaehlbasisInWorten(r, geheim);
 	if (r.kennung === 'B3') return vertretungImAusstandInWorten(r, geheim);
+	if (r.kennung === OHNE_KOPFSTIMME_KENNUNG) return { leitung: ohneKopfstimmeInWorten(r, geheim), protokoll: null };
 	if (r.kennung === 'A') return { leitung: mehrNachGesetzInWorten(r, geheim), protokoll: null };
 	if (r.amRueckkommen) return rueckkommensfolgeInWorten(r);
 	if (r.schonRueckkommenAbgelehnt) {
@@ -3015,12 +3932,12 @@ export function andereLesartInWorten(
 		 * Ebenso ersetzt der Satz bei einer Annahme den Rat zur Anfechtung: Was
 		 * daraus folgt, steht am Rückkommen (B2-F-4).
 		 */
-		const satz =
-			`Nach der anderen Lesart («${r.wahl}») wäre schon das Rückkommen abgelehnt gewesen, und es ` +
+		const satz = (wort: string) =>
+			`Nach der anderen ${wort} («${r.wahl}») wäre schon das Rückkommen abgelehnt gewesen, und es ` +
 			`gälte der Beschluss aus dem ${r.fruehererDurchgang ?? 1}. Durchgang`;
 		return {
-			leitung: `${satz}. Was daraus folgt, steht beim Rückkommen (Traktandum ${r.schonRueckkommenAbgelehnt}).`,
-			protokoll: `${satz} (siehe Traktandum ${r.schonRueckkommenAbgelehnt}).`
+			leitung: `${satz('Lesart')}. Was daraus folgt, steht beim Rückkommen (Traktandum ${r.schonRueckkommenAbgelehnt}).`,
+			protokoll: `${satz('Auslegung')} (siehe Traktandum ${r.schonRueckkommenAbgelehnt}).`
 		};
 	}
 	/*
@@ -3044,7 +3961,7 @@ export function andereLesartInWorten(
 			return {
 				leitung:
 					`Nach der anderen Lesart («${r.wahl}») ${verb} ${wer} gezählt. Das Ergebnis wäre dasselbe, ` +
-					'gleich wie die Verwaltung damit gestimmt hätte.',
+					`gleich wie die Verwaltung damit gestimmt hätte.${r.sichererWegOhneZahlen ? ` ${L8_OHNE_ZAHLEN}` : ''}`,
 				protokoll: null
 			};
 		}
@@ -3084,7 +4001,7 @@ export function andereLesartInWorten(
 		return {
 			leitung:
 				`Nach der anderen Lesart («${r.wahl}») dasselbe Ergebnis, gleich wie die Verwaltung mit ` +
-				'ihren Vollmachten gestimmt hat.',
+				`ihren Vollmachten gestimmt hat.${r.sichererWegOhneZahlen ? ` ${L8_OHNE_ZAHLEN}` : ''}`,
 			protokoll: null
 		};
 	}
@@ -3094,6 +4011,12 @@ export function andereLesartInWorten(
 	 * «Lesart».
 	 */
 	const wort = r.kennung === 'L13' ? 'Zählweise' : 'Lesart';
+	/*
+	 * **Im Protokoll «Auslegung» statt «Lesart»** (Entscheid 0062, K5 Gruppe 1;
+	 * Laienprüfung F4c L6, Laien 7): «Lesart» ist das Wort der Einstellung in
+	 * Votum, das Protokoll lesen die Eigentümer. An L13 bleibt «Zählweise».
+	 */
+	const wortImProtokoll = r.kennung === 'L13' ? 'Zählweise' : 'Auslegung';
 	/*
 	 * **Auch ohne Abweichung eine Zeile im Protokoll** (Laien- und Fachprüfung
 	 * 20.10.2026, M4 und Befund 11): Schweigen läse sich als «gleiches
@@ -3140,22 +4063,43 @@ export function andereLesartInWorten(
 			: '');
 		return {
 			leitung: `Nach der anderen ${wort} («${r.wahl}»: ${r.verlangt}) ${grund}.${rat}`,
-			protokoll: `Nach der anderen ${wort} («${r.wahl}») ${grund}.`
+			protokoll: `Nach der anderen ${wortImProtokoll} («${r.wahl}») ${grund}.`
 		};
 	}
 	if (!r.abweichend) {
-		return {
+		const dasselbe = {
 			// Mit der Lesart beim Namen (Codeprüfung Block 2, Teil 2, H1): Stehen L4
 			// und L1 an einem Traktandum, stünde derselbe Satz sonst zweimal da.
-			leitung: `Nach der anderen ${wort} («${r.wahl}») dasselbe Ergebnis.`,
-			protokoll: `Nach der anderen ${wort} («${r.wahl}») wäre das Ergebnis dasselbe gewesen.`
+			// Block c3d (Laien C1-L-10): Zählt nur das andere Mehr die Köpfe aller Eigentümer, sagt derselbe geprüfte Satz
+			// wie bei Abweichung, woher die grössere Zahl kommt; sonst stand «3 Ja von 10» bei sieben Anwesenden ohne Grund.
+			// Nur an der Leitung, damit ein schon erstelltes Protokoll seinen Wortlaut behält.
+			leitung:
+				`Nach der anderen ${wort} («${r.wahl}») dasselbe Ergebnis${zahlenWennGleich(r, geheim)}.` +
+				(r.anderesNachZaehlweiseAlle && r.koepfe && zahlenWennGleich(r, geheim)
+					? ` ${ZWEITES_NACH_ZAEHLWEISE_NACHHER}`
+					: '') +
+				// Block c3g: L8 mit Einzelstimmen, wo keine Zahlen stehen (geheim oder vor `ZAHLEN_AUCH_GLEICH_AB`).
+				(r.sichererWegOhneZahlen && !zahlenWennGleich(r, geheim) ? ` ${L8_OHNE_ZAHLEN}` : ''),
+			protokoll: `Nach der anderen ${wortImProtokoll} («${r.wahl}») wäre das Ergebnis dasselbe gewesen${zahlenWennGleich(r, geheim)}.`
 		};
+		return mitBeidenVorgaben(r, geheim, dasselbe);
 	}
 	const eigener = r.angenommen ? 'abgelehnt' : 'angenommen';
 	const ausgang = r.angenommen ? 'angenommen' : 'abgelehnt';
 	const mitZahlen = zahlenZumErgebnis(r, geheim);
 	// Fachprüfung Block C, Nachtrag Runde 2, N2-F-2: woher die Zahl aller Eigentümer kommt.
-	const zweitesNachZaehlweise = r.anderesNachZaehlweiseAlle ? ` ${ZWEITES_NACH_ZAEHLWEISE_NACHHER}` : '';
+	// Nr 20, Lage 2 (F-2): dahinter der Ausgang nach der Lehre, nach einer Annahme, die das andere Mehr verfehlte.
+	const lehre = r.anderesNachZaehlweiseAlle && r.angenommen === false ? r.nachDerLehre : undefined;
+	const lehreErreicht = lehre?.angenommen === true;
+	const zweitesNachZaehlweise = r.anderesNachZaehlweiseAlle
+		? ` ${ZWEITES_NACH_ZAEHLWEISE_NACHHER}` +
+			(lehre ? ` ${satzNachDerLehre(lehre, geheim, false)}${lehreErreicht ? ` ${NACH_DER_LEHRE_AUFHEBEN}` : ''}` : '')
+		: '';
+	const zweitesNachZaehlweiseImProtokoll = r.anderesNachZaehlweiseAlle
+		? ` ${ZWEITES_NACH_ZAEHLWEISE_IM_PROTOKOLL}${lehre ? ` ${satzNachDerLehre(lehre, geheim, true)}` : ''}`
+		: '';
+	// «einer Auslegung, die …» hinter «Auslegung» doppelte das Wort; an L13 bleibt der Einschub.
+	const ebenfalls = r.kennung === 'L13' ? AUSLEGUNG_EBENFALLS_VERTRETEN : 'die ebenfalls in Frage kommt';
 	/*
 	 * **Je Richtung ein eigener Rat**, mit Frist und Wirkung (Codeprüfung
 	 * Teil 3, N5; Fachprüfung 20.10.2026, Befunde 8 und 9; Laienprüfung H1).
@@ -3164,18 +4108,13 @@ export function andereLesartInWorten(
 	 * hebt das Gericht in der Regel nur auf (Rz. 234 f. ad Art. 712m); wo das
 	 * Gesetz einen eigenen Weg kennt, nennt ihn der Katalog (Rz. 235a).
 	 */
-	const nachAblehnung = lesartVon(r.kennung)?.nachAblehnung;
-	const nachAnnahme = lesartVon(r.kennung)?.nachAnnahme;
-	const stattNaechsterVersammlung = lesartVon(r.kennung)?.stattNaechsterVersammlung;
-	// Bei L6 ersetzt der Rat der Lesart den allgemeinen (Fach- und Laienprüfung 05.11.2026, F1).
-	// An L13 bei den notwendigen Arbeiten der ganze Rat mit dem Weg ans Gericht (Block C).
-	const ratNachAblehnung =
-		(r.nachRueckkommen ? lesartVon(r.kennung)?.ratNachAblehnungNachRueckkommen : undefined) ??
-		(r.notwendigeArbeiten ? lesartVon(r.kennung)?.ratNachAblehnungBeiNotwendigenArbeiten : undefined) ??
-		lesartVon(r.kennung)?.ratNachAblehnung;
+	// An L13 an der Wahl einer Bewirtschaftung mit der Zustellung an die bisherige (Codeprüfung Nr 20, M1; DE-F-4).
+	const nachAnnahme = r.kennung === 'L13' ? l13NachAnnahme(r) || undefined : lesartVon(r.kennung)?.nachAnnahme;
 	const frist = ANFECHTUNGSFRIST;
 	// Der ganze Rat der Lesart, wo der allgemeine nicht trägt (E1, L11; Fachprüfung F-2, F-7).
-	const ratNachAnnahme = lesartVon(r.kennung)?.ratNachAnnahme;
+	// Nr 20, Lage 2 (F-2): An L11 ohne den Rat zur weiteren Versammlung, wo das qualifizierte Mehr nach der Lehre erreicht ist.
+	const ratNachAnnahme =
+		(lehreErreicht ? lesartVon(r.kennung)?.ratNachAnnahmeNachDerLehre : undefined) ?? lesartVon(r.kennung)?.ratNachAnnahme;
 	/*
 	 * **Was verkündet wird, vor dem Rat** (L10; Laienprüfung E1 L10, L-1; Auftrag
 	 * «Texte nach 0047», Punkt 3b): nur nach einer Ablehnung, die nach der
@@ -3184,15 +4123,13 @@ export function andereLesartInWorten(
 	const verkuendetGrund = r.angenommen ? lesartVon(r.kennung)?.verkuendetNachAblehnung : undefined;
 	const verkuendet = verkuendetGrund ? `${ZAEHLBASIS_VERKUENDET} ${verkuendetGrund} ` : '';
 	const rat = r.angenommen
-		? ratNachAblehnung ??
-			`Wer nicht Nein gestimmt hat, kann auch die Ablehnung beim Gericht anfechten, ${frist}. ` +
-			'Das Gericht hebt sie dann in der Regel nur auf; angenommen ist der Antrag damit nicht. ' +
-			(stattNaechsterVersammlung ?? 'Sie können ihn an einer nächsten Versammlung wieder traktandieren.') +
-			(nachAblehnung ? ` ${nachAblehnung}` : '')
+		? ratNachAblehnungZu(r)
 		: ratNachAnnahme ??
-			`Wer nicht zugestimmt hat, kann den Beschluss beim Gericht anfechten, ${frist}. Folgt das ` +
-			// Er wirkt sofort (Rz. 234; Fachprüfung Runde 3, Befund 4; Laien N1).
-			`Gericht der anderen ${wort}, hebt es ihn auf. Er gilt ab heute; ohne Anfechtung ist er nach ` +
+			`Wer nicht zugestimmt hat, kann den Beschluss beim Gericht anfechten, ${frist}. ` +
+			// Er wirkt sofort (Rz. 234; Fachprüfung Runde 3, Befund 4; Laien N1). Nr 20, Lage 2 (F-2): Ist
+			// das qualifizierte Mehr nach der Lehre erreicht, sagt `NACH_DER_LEHRE_AUFHEBEN`, wann ein Gericht aufhebt.
+			(lehreErreicht ? '' : `Folgt das Gericht der anderen ${wort}, hebt es ihn auf. `) +
+			'Er gilt ab heute; ohne Anfechtung ist er nach ' +
 			'Ablauf dieser Fristen nicht mehr angreifbar.' +
 			// Laienprüfung Block 2, M3; Fachprüfung Runde 2, A: je Lesart, bei L4
 			// nicht, weil die Gemeinschaft sonst ohne Verwaltung dastünde.
@@ -3206,16 +4143,72 @@ export function andereLesartInWorten(
 			`Nach der ${wort}, die für Ihre Gemeinschaft eingestellt ist («${r.eigeneWahl}»), ist der Antrag ${eigener}. Nach der anderen ${wort} ` +
 			`(«${r.wahl}»: ${r.verlangt}) wäre er ${ausgang}${mitZahlen}.${zweitesNachZaehlweise} ${verkuendet}${rat}`,
 		protokoll:
-			`Nach der anderen ${wort} («${r.wahl}»: ${verlangtImProtokoll(r)}), ${AUSLEGUNG_EBENFALLS_VERTRETEN}, wäre der Antrag ${ausgang} gewesen${mitZahlen}.${zweitesNachZaehlweise}` +
+			`Nach der anderen ${wortImProtokoll} («${r.wahl}»: ${verlangtImProtokoll(r)}), ${ebenfalls}, wäre der Antrag ${ausgang} gewesen${mitZahlen}.${zweitesNachZaehlweiseImProtokoll}` +
 			// Nur nach einer Annahme, die nach der anderen Lesart scheiterte (E1, L12).
 			(!r.angenommen && lesartVon(r.kennung)?.protokollNachAnnahme ? ` ${lesartVon(r.kennung)!.protokollNachAnnahme}` : '') +
 			// Nur nach einer Ablehnung, die nach der anderen Lesart angenommen wäre
-			// (Fachprüfung E1 L10, F-4).
-			(r.angenommen && lesartVon(r.kennung)?.protokollNachAblehnung ? ` ${lesartVon(r.kennung)!.protokollNachAblehnung}` : '') +
-			// An L13 bei den notwendigen Arbeiten der Weg ans Gericht (Block C).
-			(r.angenommen && r.notwendigeArbeiten && lesartVon(r.kennung)?.protokollNachAblehnungBeiNotwendigenArbeiten
-				? ` ${lesartVon(r.kennung)!.protokollNachAblehnungBeiNotwendigenArbeiten}`
-				: '')
+			// (Fachprüfung E1 L10, F-4); an L13 bei den notwendigen Arbeiten der Weg ans Gericht (Block C).
+			(r.angenommen ? protokollNachAblehnungZu(r) : '')
+	};
+}
+
+/**
+ * Der Rat nach einer Ablehnung, die nach der anderen Wahl angenommen wäre, je
+ * Richtung mit Frist und Wirkung (Codeprüfung Teil 3, N5; Fachprüfung
+ * 20.10.2026, Befunde 8 und 9). Bei L6 ersetzt der Rat der Lesart den
+ * allgemeinen (Fach- und Laienprüfung 05.11.2026, F1), an L13 bei den
+ * notwendigen Arbeiten der ganze Rat mit dem Weg ans Gericht (Block C). Eine
+ * Stelle für das zweite Ergebnis und das dritte an L13 (Nr 20, Lage 1).
+ */
+function ratNachAblehnungZu(r: ErgebnisNachAndererLesart): string {
+	const l = lesartVon(r.kennung);
+	return (
+		(r.nachRueckkommen ? l?.ratNachAblehnungNachRueckkommen : undefined) ??
+		(r.notwendigeArbeiten ? l?.ratNachAblehnungBeiNotwendigenArbeiten : undefined) ??
+		l?.ratNachAblehnung ??
+		`Wer nicht Nein gestimmt hat, kann auch die Ablehnung beim Gericht anfechten, ${ANFECHTUNGSFRIST}. ` +
+			'Das Gericht hebt sie dann in der Regel nur auf; angenommen ist der Antrag damit nicht. ' +
+			(l?.stattNaechsterVersammlung ?? 'Sie können ihn an einer nächsten Versammlung wieder traktandieren.') +
+			(l?.nachAblehnung ? ` ${l.nachAblehnung}` : '')
+	);
+}
+
+/** Der Protokollsatz nach einer Ablehnung, die nach der anderen Wahl angenommen wäre (Fachprüfung E1 L10, F-4; Block C). */
+function protokollNachAblehnungZu(r: ErgebnisNachAndererLesart): string {
+	const l = lesartVon(r.kennung);
+	return (
+		(l?.protokollNachAblehnung ? ` ${l.protokollNachAblehnung}` : '') +
+		(r.notwendigeArbeiten && l?.protokollNachAblehnungBeiNotwendigenArbeiten ? ` ${l.protokollNachAblehnungBeiNotwendigenArbeiten}` : '')
+	);
+}
+
+/**
+ * **Nr 20, Lage 1 (F-1):** Hinter «dasselbe Ergebnis» zu L13 unter L2
+ * «Qualifiziertes Mehr» die Zeile nach beiden Standardeinstellungen zusammen,
+ * nur wo sie vom verkündeten Ergebnis abweicht und keines der beiden zweiten
+ * Ergebnisse es schon tut; sonst sind die beiden «dasselbe» vollständig, oder
+ * der Satz mit Rat steht schon. Mit dem Rat nach einer Ablehnung, wie ihn das
+ * zweite Ergebnis zu L13 gäbe; kein eigener (Fachfrage, Lage 1, «Form»).
+ */
+function mitBeidenVorgaben(
+	r: ErgebnisNachAndererLesart,
+	geheim: boolean,
+	dasselbe: { leitung: string; protokoll: string | null }
+): { leitung: string; protokoll: string | null } {
+	const d = r.nachBeidenVorgaben;
+	if (r.kennung !== 'L13' || !d || !d.abweichend || !d.angenommen || d.amMehrAbweichend) return dasselbe;
+	const zahlen = zahlenZumErgebnis(d, geheim);
+	return {
+		leitung:
+			`${dasselbe.leitung} Nach beiden Standardeinstellungen zusammen («${d.wahlAmMehr}» und «${r.wahl}») wäre der ` +
+			`Antrag angenommen${zahlen}. ${ratNachAblehnungZu(r)}`,
+		protokoll:
+			// Laienprüfung Runde 1, DE-L-8: erst der Ausgang, dann in einem eigenen Satz, was gezählt ist.
+			`${dasselbe.protokoll} Nach beiden anderen Auslegungen zusammen wäre der Antrag angenommen gewesen${zahlen}. ` +
+			// Nur L2 mit der Standardeinstellung «Einfaches Mehr» (`nachBeidenVorgabenWirkt`).
+			'Gezählt ist dabei nach dem einfachen Mehr, mit den Köpfen nur der Anwesenden und Vertretenen, wie die herrschende ' +
+			'Lehre, die Auffassung der meisten Fachleute, sie zählt.' +
+			protokollNachAblehnungZu(r)
 	};
 }
 
@@ -3245,7 +4238,7 @@ export const AUSLEGUNG_EBENFALLS_VERTRETEN = 'einer Auslegung, die ebenfalls in 
  */
 function verlangtImProtokoll(r: ErgebnisNachAndererLesart): string {
 	const wahl = lesartVon(r.kennung)?.wahlen.find((w) => w.bezeichnung === r.wahl);
-	if (wahl && (r.kennung === 'L12' || (r.kennung === 'L6' && wahl.wert === 'klausel'))) return wahl.imSatz;
+	if (wahl && (r.kennung === 'L12' || (r.kennung === 'L6' && wahl.wert === 'klausel'))) return imProtokoll(wahl.imSatz);
 	return r.verlangt
 		.replace(' (unabhängig davon, wer erscheint)', ', auch der abwesenden,')
 		.replace(/ — unabhängig davon, wer erscheint$/, ', auch der abwesenden');
@@ -3258,7 +4251,7 @@ export const ANFECHTUNGSFRIST =
 	'noch vertreten war, in der Regel ab Erhalt des Protokolls (ZGB Art. 712m Abs. 2 i.V.m. Art. 75)';
 
 /** Die Zahlen zum zweiten Ergebnis mit Doppelpunkt, bei geheimer Abstimmung keine. */
-function zahlenZumErgebnis(r: ErgebnisNachAndererLesart, geheim: boolean): string {
+function zahlenZumErgebnis(r: Pick<ErgebnisNachAndererLesart, 'koepfe' | 'quoten'>, geheim: boolean): string {
 	// Geheim: der Ausgang allein, ohne Zahlen (wie `geheimeWertung`).
 	if (geheim) return '';
 	const zahlen = [
@@ -3300,15 +4293,17 @@ function zaehlbasisInWorten(
 	if (!r.abweichend) {
 		return {
 			leitung: anwesende
-				? `Gezählt ${r.wahl}, wäre das Ergebnis dasselbe.`
-				: `Gezählt ${r.wahl}, wäre das Ergebnis dasselbe.` +
+				? `Gezählt ${r.wahl}, wäre das Ergebnis dasselbe${zahlenWennGleich(r, geheim)}.`
+				: `Gezählt ${r.wahl}, wäre das Ergebnis dasselbe${zahlenWennGleich(r, geheim)}.` +
 					// Fachprüfung F6-4, Laienprüfung L6-5: gesichert nur gegen den Streit um die Zahl.
 					(r.angenommen
 						? ' Damit ist die Ermächtigung gegen den Einwand gesichert, an der falschen Zahl gemessen ' +
 							'worden zu sein. Aus anderen Gründen kann sie trotzdem angefochten werden. Wer zur Klage ' +
 							'ermächtigt ist, klagt deshalb am sichersten erst einige Wochen nach Ablauf der ' +
-							'Anfechtungsfrist, für Abwesende ohne Vertretung in der Regel ab Erhalt des Protokolls, ' +
-							'wenn die Bewirtschaftung bestätigt, dass keine Anfechtung eingegangen ist.'
+							'Anfechtungsfrist, für Abwesende ohne Vertretung in der Regel ab Erhalt des Protokolls. ' +
+							// Codeprüfung K5 G4, N1: auch hier liest die Klagende nur das Protokoll.
+							// Block c3a (C3A-F-4-2): mit der bisherigen und dem Fall einer Anfechtung.
+							`${KLAGE_BESTAETIGT} ${KLAGE_NACH_DER_ANFECHTUNG} ${RAT_WEITERGEBEN}`
 						: ''),
 			protokoll: null
 		};
@@ -3329,9 +4324,16 @@ function zaehlbasisInWorten(
 				(r.ausLesart ? `${ZAEHLBASIS_OFFEN_NACH_ABLEHNUNG} ` : '') +
 				'Wer nicht Nein gestimmt hat, kann auch ' +
 				`die Ablehnung beim Gericht anfechten, ${ANFECHTUNGSFRIST}. Das Gericht hebt sie dann in der ` +
-				'Regel nur auf; ermächtigt ist damit niemand. Sicherer ist, den Antrag an einer weiteren ' +
-				'Versammlung erneut zu stellen, auch einer ausserordentlichen, und dafür zu sorgen, dass mehr ' +
-				'als die Hälfte aller Eigentümer ausser dem Beklagten zustimmt, auch über Vollmachten.',
+				'Regel nur auf; ermächtigt ist damit niemand. ' +
+				// K5 G4, Nr 61: Vollmachten neutral an alle, wie unter L10
+				// (`stattNaechsterVersammlung`; Fachprüfung E1 L9 R3-F-4, L10 F-3).
+				'Sicherer ist, den Antrag an einer weiteren Versammlung erneut zu stellen, auch einer ' +
+				'ausserordentlichen; nötig ist dann mehr als die Hälfte aller Eigentümer ausser dem Beklagten. ' +
+				// Block c3c (Fachfrage C3C-F-1-2), wie unter L10.
+				`${L9_JE_EINHEIT} ` +
+				'Sagen Sie mit der Einladung allen, dass Fernbleiben wie ein Nein wirkt und wer nicht kommen ' +
+				'kann, eine Vollmacht geben kann. Eine Vollmacht an den Beklagten oder an Angehörige im Ausstand ' +
+				'wirkt dabei wie ein Nein.',
 			protokoll:
 				`Verkündet ist die Ablehnung, gezählt ${r.eigeneWahl}. Gezählt nur ${r.wahl}, wäre der Antrag ` +
 				`angenommen gewesen${zahlen}. Eine Anfechtung der Ablehnung allein ermächtigt niemanden zur Klage.`
@@ -3353,11 +4355,13 @@ function zaehlbasisInWorten(
 				(r.ausLesart
 					? `${ZAEHLBASIS_ANWESENDE_FOLGE} Das Protokoll nennt beide Ergebnisse und die offene Frage, ` +
 						'damit die Klagenden das Risiko kennen; stellen Sie es rasch und nachweisbar allen zu, auch ' +
-						`dem Beklagten. Wer trotzdem mit der heutigen Ermächtigung klagt, wartet, ${ZAEHLBASIS_FRUEHESTENS}`
+						`dem Beklagten. Wer trotzdem mit der heutigen Ermächtigung klagt, wartet, ${ZAEHLBASIS_FRUEHESTENS} ` +
+						// K5 G4, Nr 66 und 60 (Laienprüfung K5 G4, L-1: nach den Schritten für heute).
+						`${RAT_WEITERGEBEN} ${zweiteErmaechtigung('die Mehrheit aller')}`
 					: 'Das Protokoll nennt beide Ergebnisse; stellen Sie es rasch und nachweisbar allen zu, auch dem ' +
 						'Beklagten. Wer zur Klage ermächtigt ist, klagt am sichersten erst einige Wochen nach Ablauf ' +
-						'der Frist, wenn die Bewirtschaftung bestätigt, dass keine Vorladung und keine Klage zu einer ' +
-						'Anfechtung eingegangen ist.'),
+						// K5 G4, Nr 66: auch hier liest die Klagende nur das Protokoll. Block c3a (C3A-F-4-2).
+						`der Frist. ${KLAGE_BESTAETIGT} ${KLAGE_NACH_DER_ANFECHTUNG} ${RAT_WEITERGEBEN}`),
 			protokoll:
 				`Verkündet ist die Annahme, gezählt ${r.eigeneWahl}. Gezählt ${r.wahl}, wäre der Antrag ` +
 				`abgelehnt gewesen${zahlen}. Welche Zahl gilt, ist umstritten; die Ermächtigung kann deshalb ` +
@@ -3438,7 +4442,7 @@ function vertretungImAusstandInWorten(
 		const leitung = r.nurBei
 			? `Votum zählt ${ohneBei} ${lang.slice(0, -1)}.${schonMit} ${mitIhnen('diese Parteien')}.`
 			: `${mitIhnen(lang)}.`;
-		return { leitung: `${leitung} Das Ergebnis wäre dasselbe.`, protokoll: null };
+		return { leitung: `${leitung} Das Ergebnis wäre dasselbe${zahlenWennGleich(r, geheim)}.`, protokoll: null };
 	}
 	// Die Zahlen in einem eigenen Satz, sonst wird er mit beiden Spiegeln zu lang.
 	const zahlen = zahlenZumErgebnis(r, geheim);
@@ -3492,18 +4496,33 @@ function mehrNachGesetzInWorten(r: ErgebnisNachAndererLesart, geheim: boolean): 
 			`Gemeinschaft zur Zählweise der Köpfe («Alle Eigentümer») wäre er abgelehnt${zahlenZumErgebnis(r, geheim)}. ` +
 			`${VERKUENDET_BLEIBT} Der Beschluss gilt, bis ein Gericht ihn aufhebt. Wer nicht zugestimmt hat, kann ihn ` +
 			`beim Gericht anfechten, ${ANFECHTUNGSFRIST}; hebt das Gericht ihn auf, gilt er als nicht gefasst, auch ` +
-			`rückwirkend. ${lesartVon('L13')?.nachAnnahme ?? ''}`
+			`rückwirkend. ${l13NachAnnahme(r)}`
 		).trim();
 	}
 	if (r.nachZaehlweise === 'nur' && r.feststellbar && !r.abweichend) {
-		return 'Nach der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe («Alle Eigentümer») wäre das Ergebnis dasselbe.';
+		return `Nach der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe («Alle Eigentümer») wäre das Ergebnis dasselbe${zahlenWennGleich(r, geheim)}.`;
 	}
 	// Fachprüfung Nachtrag Runde 3, N3-F-2: im Zweig `mit` nach den Zahlen der Satz aus N2-F-2.
-	const satz = mehrNachGesetzImBestand(r, geheim, r.nachZaehlweise === 'mit' ? `${ZWEITES_NACH_ZAEHLWEISE_NACHHER} ` : '');
+	// Nr 20, Lage 3 (F-3): dahinter der Ausgang nach der Lehre, nach einer Annahme, die das hergeleitete Mehr verfehlte.
+	const lehre = r.nachZaehlweise === 'mit' && r.feststellbar && r.abweichend && r.angenommen === false ? r.nachDerLehre : undefined;
+	const ausgang = lehre
+		? `${lehre.angenommen ? HERGELEITET_NACH_DER_LEHRE_ERREICHT : nurAnDenWertquoten(lehre) ? HERGELEITET_NACH_DER_LEHRE_AN_DEN_WERTQUOTEN : HERGELEITET_NACH_DER_LEHRE_VERFEHLT}${zahlenZumErgebnis(lehre, geheim)}. `
+		: '';
+	const satz = mehrNachGesetzImBestand(
+		r,
+		geheim,
+		r.nachZaehlweise === 'mit' ? `${ZWEITES_NACH_ZAEHLWEISE_NACHHER} ${ausgang}` : '',
+		lehre ? (lehre.angenommen ? 'erreicht' : nurAnDenWertquoten(lehre) ? 'an_den_wertquoten' : 'verfehlt') : undefined
+	);
 	return r.nachZaehlweise ? mitBezeichnungNachZaehlweise(satz) : satz;
 }
 
-function mehrNachGesetzImBestand(r: ErgebnisNachAndererLesart, geheim: boolean, nachDenZahlen = ''): string {
+function mehrNachGesetzImBestand(
+	r: ErgebnisNachAndererLesart,
+	geheim: boolean,
+	nachDenZahlen = '',
+	nachDerLehre?: 'erreicht' | 'verfehlt' | 'an_den_wertquoten'
+): string {
 	/*
 	 * **Verkündet bleibt, was nach dem gewählten Mehr gezählt ist**, denn das Mehr
 	 * wird vor der Abstimmung bestimmt (Rz. 99 ad Art. 712n; Laienprüfung R2-1,
@@ -3521,15 +4540,28 @@ function mehrNachGesetzImBestand(r: ErgebnisNachAndererLesart, geheim: boolean, 
 					(geheim
 						? 'Bei geheimer Abstimmung bleibt das offen. '
 						: 'Fragen Sie gleich im Saal nach, wer Ja gestimmt hat, halten Sie es fest und messen ' +
-							'Sie daran das Mehr aus Gesetz und Reglement. ') +
+							'Sie daran das Mehr aus Gesetz und Reglement. ' +
+							// Ab 2026-12-08 (Laien C3A-R2-L-9): was gilt, wenn die Nachfrage das Mehr ergibt.
+							(r.eilAusnahme ? 'Ist es erreicht, betrifft Sie der Rest dieses Hinweises nicht. ' : '')) +
 					'Ist der Antrag angenommen und dieses Mehr verfehlt oder nicht feststellbar, ist der ' +
-					// Laienprüfung R3-1: beide Fristbeginne, wie in den übrigen Sätzen.
-					'Beschluss anfechtbar: Führen Sie ihn erst aus, wenn die Anfechtungsfrist ohne Anfechtung ' +
-					'abgelaufen ist, ein Monat ab heute, für Abwesende ohne Vertretung in der Regel ab Erhalt ' +
-					'des Protokolls, oder stellen Sie den Antrag an einer weiteren Versammlung ' +
-					'erneut, mit dem Mehr aus Gesetz und Reglement in der Einladung.';
+					// Laienprüfung R3-1: beide Fristbeginne, wie in den übrigen Sätzen. Die Wartezeit direkt
+					// an der Frist (K4, T2), der zweite Weg danach mit «auch» (Fachprüfung K4, K4-F-4).
+					// Ab Fassung 2026-12-08 «wo es nicht eilt» und was eilt (Block c3a; B2A-R2-F-3, C3A-F-1-1).
+					(r.eilAusnahme
+						? // Ab 2026-12-08 mit der Nachfrage dazwischen (Laien C3A-R3-L-1).
+							'Beschluss anfechtbar. Führen Sie ihn, wo es nicht eilt, erst aus, wenn die Anfechtungsfrist ' +
+							'abgelaufen ist und die Nachfrage unten nichts ergeben hat. Die Frist beträgt einen Monat ab heute, ' +
+							'für Abwesende ohne Vertretung in der Regel ab Erhalt des Protokolls. '
+						: 'Beschluss anfechtbar. Führen Sie ihn erst aus, wenn die Anfechtungsfrist abgelaufen ist: ein ' +
+							'Monat ab heute, für Abwesende ohne Vertretung in der Regel ab Erhalt des Protokolls. ') +
+					// «nach Ablauf der Frist» statt «danach» hinter dem Erhalt des Protokolls (Codeprüfung K5 G6, N10).
+					(r.eilAusnahme
+						? eiligesZuerst(r, 'der Frist', (k) => nachAblaufFuerAlle(k, 'der Frist'))
+						: `${kurzformNachDerAuszaehlung(r, nachAblaufDerFrist)} `) +
+					'Sie können den Antrag auch an einer weiteren Versammlung erneut stellen, ' +
+					'mit dem Mehr aus Gesetz und Reglement in der Einladung.';
 	}
-	if (!r.abweichend) return 'Nach dem Mehr aus Gesetz und Reglement wäre das Ergebnis dasselbe.';
+	if (!r.abweichend) return `Nach dem Mehr aus Gesetz und Reglement wäre das Ergebnis dasselbe${zahlenWennGleich(r, geheim)}.`;
 	const zahlen = zahlenZumErgebnis(r, geheim);
 	if (r.angenommen) {
 		// Laienprüfung L6-1: kein Vorwurf an eine Leitung, die sich an die Einladung hält.
@@ -3549,9 +4581,38 @@ function mehrNachGesetzImBestand(r: ErgebnisNachAndererLesart, geheim: boolean, 
 		`${nachDenZahlen}${VERKUENDET_BLEIBT} ` +
 		`${GUELTIGES_MEHR} Wer nicht zugestimmt hat, kann den Beschluss beim Gericht anfechten, ` +
 		`${ANFECHTUNGSFRIST}; hebt das Gericht ihn auf, gilt er als nicht gefasst, auch rückwirkend. ` +
-		'Führen Sie ihn deshalb erst aus, wenn diese Fristen ohne Anfechtung abgelaufen sind, oder ' +
-		'stellen Sie den Antrag an einer weiteren Versammlung erneut, mit dem Mehr aus Gesetz und ' +
-		'Reglement in der Einladung. Ohne Anfechtung bleibt der Beschluss in der Regel bestehen.'
+		// Nr 20, Lage 3 (F-3): Erreicht er das hergeleitete Mehr nach der Lehre, bleibt im Wesentlichen der
+		// Streit um die Zählweise, und dafür gilt der abwägende Rat von L13 statt der Vollzugssperre.
+		(nachDerLehre === 'erreicht'
+			? `${HERGELEITET_ANGREIFBAR} ${l13NachAnnahmeAnDerAbweichung(r)} `
+			: // Die Wartezeit direkt an den Fristen (K4, T2), der zweite Weg danach mit «auch», damit die
+				// Vollzugssperre für beide Wege gilt (Fachprüfung K4, K4-F-4).
+				// Ab Fassung 2026-12-08 auch ohne den Zweig der Lehre (Block c3a; B2A-R2-F-3, C3A-F-1-1).
+				// Ab 2026-12-08 mit der Nachfrage, die zwischen Fristablauf und Vollzug liegt (Laien C3A-R3-L-1).
+				`Führen Sie ihn deshalb${nachDerLehre || r.eilAusnahme ? ', wo es nicht eilt,' : ''} erst aus, wenn diese Fristen abgelaufen sind` +
+				`${r.eilAusnahme ? ' und die Nachfrage unten nichts ergeben hat' : ''}. ` +
+				(r.eilAusnahme
+					? eiligesZuerst(
+							r,
+							'der Fristen',
+							// Hinter dem Eiligen bezöge «danach» sich auf dieses (Runde 1); deshalb ausgeschrieben (N10), in der
+							// Mehrzahl und «für alle» (Runde 2, Fach C3A-R2-F-2, Laien C3A-R2-L-2).
+							(k) => nachAblaufFuerAlle(k, 'der Fristen'),
+							nachDerLehre === 'verfehlt'
+								? HERGELEITET_VERFEHLT
+								: nachDerLehre === 'an_den_wertquoten'
+									? HERGELEITET_VERFEHLT_WERTQUOTEN
+									: ''
+						)
+					: `${kurzformNachDerAuszaehlung(r)} ` +
+						(nachDerLehre === 'verfehlt'
+							? `${HERGELEITET_EILT} `
+							: nachDerLehre === 'an_den_wertquoten'
+								? `${HERGELEITET_EILT_WERTQUOTEN} `
+								: '') +
+						'Ohne Anfechtung bleibt der Beschluss in der Regel bestehen. ')) +
+		'Sie können den Antrag auch an einer weiteren Versammlung erneut stellen, mit dem Mehr aus Gesetz und ' +
+		'Reglement in der Einladung.'
 	);
 }
 
@@ -3603,6 +4664,7 @@ export function mitKeinemBeschluss(a: Auszaehlung, k: KeinBeschluss): Auszaehlun
 		andereZaehlweise: null,
 		andereZaehlbasis: null,
 		vertretungImAusstand: null,
+		ohneKopfstimme: null,
 		andereVerwaltungsvollmacht: null,
 		nachGesetzUndReglement: null,
 		protokollhinweise: a.protokollhinweise?.filter((h) => !ohne.has(h.satz))
@@ -3781,6 +4843,19 @@ export function stimmtNichtInWorten(anzahl: number): string {
 }
 
 /**
+ * Der Eimer `stimmtNicht` bei den Wertquoten in Worten, für Protokoll und
+ * Auswertung. K5 G5, Nr 153: An der Einsprache liegt dort die Quote des
+ * Betroffenen, der nicht mitstimmt, und der Satz nennt keinen «Beklagten»
+ * (wer verkauft, vermietet oder belastet). Der Wortlaut des Beklagten ist der
+ * geprüfte von A2.
+ */
+export function stimmtNichtQuotenInWorten(anzahl: number, grund: 'beklagter' | 'einsprache' = 'beklagter'): string {
+	return grund === 'einsprache'
+		? `${anzahl} beim Eigentümer, der verkauft, vermietet oder belastet und nicht mitstimmt`
+		: `${anzahl} bei der Wohnung des Beklagten, die nicht abstimmt`;
+}
+
+/**
  * Der Eimer `imAusstand` in Worten (1e, ab Fassung 2026-10-25), für Ergebnis,
  * Auswertung und Protokoll, wie `stimmtNichtInWorten`.
  */
@@ -3941,7 +5016,9 @@ export function angehoerigenhinweis(
 		: votumNenntAlle
 			? 'Hier misst sie an den Anwesenden und Vertretenen. Sicher ist die Ermächtigung aber erst mit ' +
 				'der Mehrheit aller Eigentümer ohne den Beklagten, und aus dieser Zahl nimmt Art. 649b Abs. 2 ' +
-				'nur ihn. Nach der Auszählung nennt Ihnen die Anwendung auch das Ergebnis an dieser Zahl. ' +
+				// Block c3c (Codeprüfung c3c, N7): der Satz zur Kopfstimme je Einheit; unter L9 steht er in `ZAEHLBASIS_WEG`.
+				`nur ihn. ${e.gemeinschaftslesart?.kennung === 'L9' ? '' : `${L9_JE_EINHEIT} `}` +
+				'Nach der Auszählung nennt Ihnen die Anwendung auch das Ergebnis an dieser Zahl. ' +
 				// Laienprüfung L6-9: die Folge ausschreiben.
 				'Dort bleiben die Angehörigen im Ausstand in der Zahl und wirken wie ein Nein; es braucht also ' +
 				'mehr Ja-Stimmen, auch über Vollmachten. Ist die Mehrheit dort nicht erreicht, ist ' +
@@ -3955,12 +5032,12 @@ export function angehoerigenhinweis(
 				(e.gemeinschaftslesart?.kennung === 'L9'
 					? `${ZAEHLBASIS_RISIKO} ${ZAEHLBASIS_WEG} Stellen Sie das Protokoll rasch und nachweisbar ` +
 						'allen zu, auch dem Beklagten. Wer mit einer Ermächtigung nur der Anwesenden trotzdem ' +
-						`klagt, wartet, ${ZAEHLBASIS_FRUEHESTENS} Ein Schlichtungsgesuch am letzten Tag genügt, ` +
-						'die Vorladung kommt erst danach.'
+						// Block c3a: der Satz zum Gesuch vom letzten Tag steht jetzt in `KLAGE_NACH_DER_ANFECHTUNG`.
+						`klagt, wartet, ${ZAEHLBASIS_FRUEHESTENS}`
 					: 'Stellen Sie das Protokoll rasch und nachweisbar allen zu, auch dem Beklagten. Wer zur Klage ' +
-						'ermächtigt ist, klagt am sichersten erst einige Wochen nach Ablauf der Frist, wenn ' +
-						'die Bewirtschaftung bestätigt, dass keine Vorladung und keine Klage zu einer Anfechtung ' +
-						'eingegangen ist: Ein Schlichtungsgesuch am letzten Tag genügt, die Vorladung kommt erst danach.')
+						// Block c3a (C3A-F-4-2): der Satz zum Gesuch vom letzten Tag steht jetzt im Rest.
+						`ermächtigt ist, klagt am sichersten erst einige Wochen nach Ablauf der Frist. ${KLAGE_BESTAETIGT} ` +
+						KLAGE_NACH_DER_ANFECHTUNG)
 		: e.kopfbasis === 'anwesend_vertreten'
 			? 'Hier misst sie an den Anwesenden und Vertretenen. Sicher ist die ' +
 				'Ermächtigung aber erst mit der Mehrheit aller Eigentümer ohne den Beklagten, und aus ' +
@@ -3969,16 +5046,16 @@ export function angehoerigenhinweis(
 				'auch wer nicht erschienen ist; gehört die Wohnung des Beklagten mehreren und richtet sich ' +
 				'der Antrag nur gegen ihn, zählt sie dabei als eine Wohnung mit. Hat die Anwendung den ' +
 				'Beschluss angenommen und sind die ' +
-				'Ja-Stimmen mehr als die Hälfte dieser Zahl, ist die Ermächtigung sicher. Sonst ist ein ' +
+				// Block c3c (Codeprüfung c3c, N7): «sicher» nur, wenn auch je Einheit gezählt reicht.
+				`Ja-Stimmen mehr als die Hälfte dieser Zahl, ist die Ermächtigung sicher. ${L9_JE_EINHEIT} Sonst ist ein ` +
 				'angenommener Beschluss angreifbar, bis die Anfechtungsfrist von einem ' +
 				'Monat ungenutzt abgelaufen ist, für Abwesende ohne Vertretung in der Regel ab ' +
 				'Zustellung des Protokolls. Halten Sie im Protokoll fest, wie viele Ja-Stimmen es waren, ' +
 				'wie viele Eigentümer ohne den Beklagten es sind und ob die Ermächtigung damit sicher oder ' +
 				'angreifbar ist, und stellen Sie es rasch und nachweisbar allen zu, auch dem Beklagten. ' +
 				'Die ermächtigten Eigentümer klagen am sichersten erst einige Wochen nach Ablauf der ' +
-				'Frist, wenn die Bewirtschaftung bestätigt, dass keine Vorladung und keine Klage zu einer ' +
-				'Anfechtung eingegangen ist: Ein Schlichtungsgesuch am letzten Tag genügt, die Vorladung ' +
-				'kommt erst danach.'
+				// Block c3a (C3A-F-4-2).
+				`Frist. ${KLAGE_BESTAETIGT} ${KLAGE_NACH_DER_ANFECHTUNG}`
 			: zaehltSelbst
 				? 'Art. 649b Abs. 2 nimmt nur die Beklagten aus der Zahl: Zählen Sie die Angehörigen mit ' +
 					'eigener Wohnung nach der Abstimmung zur Zahl der Eigentümer hinzu, nicht zu den ' +
@@ -4238,7 +5315,8 @@ function ruhendInWorten(
 		return (
 			`«${vertreten}» war nur über ${bevollmaechtigt} vertreten, der bei der Einsprache gegen das ` +
 			'eigene Geschäft nicht mitstimmt; Votum zählt seine Vollmachten hier nicht. Diese Partei ' +
-			'konnte hier keine Stimme abgeben; bei den übrigen Traktanden gilt die Vollmacht wieder.'
+			'konnte hier keine Stimme abgeben; bei den übrigen Traktanden gilt die Vollmacht wieder, ausser wo ' +
+			'sie ebenfalls ruht.'
 		);
 	}
 	const warum =
@@ -4249,7 +5327,9 @@ function ruhendInWorten(
 	return (
 		`«${vertreten}» war nur über ${bevollmaechtigt} vertreten; ${warum}, kann niemanden ` +
 		'vertreten (BGE 134 III 481 E. 3.8). Diese Partei konnte hier keine ' +
-		'Stimme abgeben; bei den übrigen übt dieselbe Vollmacht wieder aus.'
+		// K5 G4, Nr 92 (Laienprüfung F4c L8 R2, K3A-L-11): mit Subjekt; Nr 83
+		// (Laienprüfung R4-6): an einem weiteren Traktandum kann sie wieder ruhen.
+		'Stimme abgeben; bei den übrigen Traktanden gilt die Vollmacht wieder, ausser wo sie ebenfalls ruht.'
 	);
 }
 
@@ -4279,8 +5359,11 @@ export interface Protokollhinweis {
 	 * beteiligten Gemeinschaften und trägt keine Namen (10.09.2026); eine
 	 * Zeile, die das Hausprotokoll mit Namen führt, steht dort nur, wo sie
 	 * diese Fassung hat. Gesetzt an den ruhenden Vollmachten der Verwaltung
-	 * (Entscheid 3) und an den Vermerken zum Ausgang, die keinen Namen tragen
-	 * (`namensfrei`); fehlt sie, fehlt die Zeile im Abenddokument.
+	 * (Entscheid 3), an den Vermerken zum Ausgang, die keinen Namen tragen
+	 * (`namensfrei`), und seit der Erhebung Nr 75 (19.11.2026) an jeder Zeile
+	 * der Bezugsgrösse und des Ausgangs ausser dem Ergebnis nach der anderen
+	 * Lesart (`mitProtokollsatz`), das das Abenddokument als `nachAndererLesart`
+	 * eigens führt; fehlt sie, fehlt die Zeile im Abenddokument.
 	 */
 	ohneNamen?: string;
 }
@@ -4310,7 +5393,8 @@ function namensfrei(satz: string): Protokollhinweis {
  * Patt ist eine Angabe über die Verteilung (Produktentscheid 28.09.2026).
  */
 export function gleichstandInZahlen(a: Auszaehlung): string | null {
-	if ((!a.durchStichentscheid && !a.stichentscheidOffen) || a.geheim) return null;
+	// Block c3f (Codeprüfung N1): auch ohne Stichentscheid, für die Zeile am Abend, das keinen Stimmenspiegel hat.
+	if ((!a.durchStichentscheid && !a.stichentscheidOffen && !a.ohneStichentscheid) || a.geheim) return null;
 	if (a.stichentscheidArt !== 'verwalter' && a.stichentscheidArt !== 'vorsitz') return null;
 	const koepfe = `${a.koepfe.ja} zu ${a.koepfe.nein} Kopfstimmen`;
 	if (a.wertquotenGleich) {
@@ -4335,17 +5419,34 @@ function ruhendProtokollInWorten(vertreten: string, bevollmaechtigt: string, ein
 	if (einsprache) {
 		return (
 			`«${vertreten}» war nur über ${bevollmaechtigt} vertreten; ${bevollmaechtigt} stimmte bei ` +
-			'der Einsprache gegen das eigene Geschäft nicht mit, und Votum zählte die Vollmacht nicht. ' +
+			'der Einsprache gegen das eigene Geschäft nicht mit, und die Vollmacht wurde nicht gezählt. ' +
 			'Die Partei konnte hier keine Stimme abgeben. Bei den übrigen Traktanden gilt die Vollmacht ' +
-			'wieder.'
+			'wieder, ausser wo sie ebenfalls ruht.'
 		);
 	}
 	return (
 		`«${vertreten}» war nur über ${bevollmaechtigt} vertreten; ${bevollmaechtigt} durfte bei ` +
 		'diesem Traktandum niemanden vertreten. Die Partei konnte hier keine Stimme abgeben. ' +
-		'Bei den übrigen Traktanden übt dieselbe Vollmacht wieder aus.'
+		// K5 G4, Nr 92 (K3A-L-11): wie am Abend (`ruhendProtokollOhneNamen`);
+		// Laienprüfung K5 G4, L-4: mit der Ausnahme, sonst verspricht bei zwei
+		// Traktanden mit Häkchen jede Zeile die andere.
+		'Bei den übrigen Traktanden gilt die Vollmacht wieder, ausser wo sie ebenfalls ruht.'
 	);
 }
+
+/**
+ * Die offene Frage am Satz zu den ruhenden Vollmachten der Verwaltung (Fachprüfung
+ * K5 G1, Runde 2, F2-1): Unter «Vollmachten ruhen» steht kein zweites Ergebnis
+ * (Entscheid 3); ohne «nach der Einstellung» klänge der Satz sonst wie eine
+ * gesicherte Regel, und die vertretene Partei erführe nicht, dass ihre Stimme
+ * umstritten ist.
+ */
+export const VERWALTUNG_RUHEN_OFFEN =
+	'Ob die Vollmachten einer Verwaltung, die nicht Eigentümerin ist, bei solchen Geschäften ruhen, ist nicht ' +
+	'ausdrücklich geklärt. Entschieden ist es für einen Vertreter, der selbst Eigentümer und vom Stimmrecht ' +
+	'ausgeschlossen ist (BGE 134 III 481 E. 3.8). ' +
+	// Laienprüfung K5 G1, Runde 3, L3-1: der Weg wie bei L7 (P4), ohne zweites Ergebnis (Entscheid 3).
+	'Wie und bis wann ein Beschluss angefochten werden kann, steht unter «Anfechtung».';
 
 /**
  * Die Protokollfassung zu den Vollmachten der Verwaltung, die aus L8 ruhen
@@ -4361,10 +5462,13 @@ function ruhendProtokollInWorten(vertreten: string, bevollmaechtigt: string, ein
 function verwaltungsruhenProtokollInWorten(namen: string[], klammern = true, namentlich = true): string {
 	const liste = namentlich ? ` (${namen.map((n) => (klammern ? `«${n}»` : n)).join(', ')})` : '';
 	return (
-		'Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft die Vollmachten der Verwaltung. ' +
+		// Laienprüfung K5 G1, L-7, und Fachprüfung zu P12: der Anlass und die Tatsache, nicht «ruhten».
+		'Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung; die Stimmen aus ' +
+		'ihren Vollmachten wurden nicht gezählt. ' +
 		(namen.length === 1
 			? `Für eine vertretene Partei${liste} zählte deshalb keine Stimme.`
-			: `Für ${namen.length} vertretene Parteien${liste} zählte deshalb keine Stimme.`)
+			: `Für ${namen.length} vertretene Parteien${liste} zählte deshalb keine Stimme.`) +
+		` ${VERWALTUNG_RUHEN_OFFEN}`
 	);
 }
 
@@ -4382,20 +5486,50 @@ function verwaltungsruhenProtokollhinweis(namen: string[]): Protokollhinweis {
  * «Als beklagte Partei», weil die Daten das Geschlecht nicht hergeben; die
  * Anzeige-Fassung spricht vom «Beklagten».
  */
-function beklagterAndereBasisProtokollInWorten(name: string, knotenId: string): string {
+function beklagterAndereBasisProtokollInWorten(name: string | null, knotenId: string): string {
 	// An der Einsprache derselbe Inhalt wie der Satz im Saal (ab Fassung
 	// 2026-10-20; Laienprüfung des Nachtrags zur Featureprüfung, 19.10.2026).
+	// Ohne Namen (`name` null) für das Abenddokument (Erhebung Nr 75).
 	if (knotenId === EINSPRACHE_KNOTEN) {
 		return (
-			`«${name}» zählte nicht mit: Wer verkauft, vermietet oder belastet, stimmt hier nicht mit ` +
-			'(Art. 712c Abs. 2 ZGB).'
+			`${name ? `«${name}»` : 'Eine Partei'} zählte nicht mit: Wer verkauft, vermietet oder belastet, ` +
+			'stimmt hier nicht mit (Art. 712c Abs. 2 ZGB).'
 		);
 	}
-	return (
-		`«${name}» ist als beklagte Partei bezeichnet und zählte bei diesem Traktandum nicht mit ` +
-		'(Art. 649b Abs. 2 ZGB).'
-	);
+	return name
+		? `«${name}» ist als beklagte Partei bezeichnet und zählte bei diesem Traktandum nicht mit ` +
+				'(Art. 649b Abs. 2 ZGB).'
+		: 'Die beklagte Partei zählte bei diesem Traktandum nicht mit (Art. 649b Abs. 2 ZGB).';
 }
+
+/**
+ * Die Zeilen ohne Eigentümernamen für das gemeinsame Abenddokument (Erhebung
+ * Nr 75, 19.11.2026): Bis dahin fehlten sie dort, weil es nur die Fassung mit
+ * Namen gab (`Protokollhinweis.ohneNamen`). Je Partei eine Zeile wie im
+ * Hausprotokoll; die Namen stehen dort und im Abschlusspaket des Hauses.
+ */
+function ruhendProtokollOhneNamen(einsprache: boolean): string {
+	return einsprache
+		? 'Eine vertretene Partei konnte bei der Einsprache keine Stimme abgeben. Wer sie vertrat, stimmte bei ' +
+				'der Einsprache gegen das eigene Geschäft nicht mit, und die Vollmacht wurde nicht gezählt. Bei den ' +
+				'übrigen Traktanden gilt die Vollmacht wieder, ausser wo sie ebenfalls ruht.'
+		: 'Eine vertretene Partei konnte hier keine Stimme abgeben: Wer sie vertrat, durfte bei diesem ' +
+				'Traktandum niemanden vertreten. Bei den übrigen Traktanden gilt die Vollmacht wieder, ausser ' +
+				'wo sie ebenfalls ruht.';
+}
+
+function stimmeNichtGezaehltOhneNamen(vertreten: boolean): string {
+	// Laienprüfung K3A, L-9: der Bezug zur Zeile darüber, sonst las man zwei Parteien.
+	return vertreten
+		? // Fachprüfung K3A, R2-F-1: an der Einsprache ist offen, ob die Vertretung durfte; Laien R2-L-3: wer.
+			'Für eine Partei, deren Vollmacht hier nicht zählte, hat die Vertretung trotzdem eine Stimme ' +
+				'abgegeben. Sie ist bei diesem Traktandum nicht gezählt.'
+		: 'Für eine Partei, die hier nicht mitstimmt, wurde eine Stimme erfasst. Sie zählt nicht.';
+}
+
+const UNEINHEITLICH_OHNE_NAMEN =
+	'Eine Partei hat je Einheit verschieden gestimmt. Bei der Zählung je Eigentümer lässt sich daraus keine ' +
+	'Kopfstimme bilden; die Wertquoten sind aufgeteilt gezählt.';
 
 /**
  * Einstimmig ist auch ein Reglementsmehr aller Stimmen, das `typ` nicht nennt.
@@ -4713,8 +5847,15 @@ export function ausstandshinweis(
 	const ausstandsquote = ausstandsquoteVon(m, ausstandsmenge);
 	// Wo L1 nicht wirkt, nennt der Satz keine Lesart der Versammlung
 	// (Codeprüfung Block 2, Teil 2, N3).
+	// Im Protokoll die Fassung ohne Einstellung (Entscheid 0062, K5 Gruppe 1).
 	const satz = (wahl: Ausstandswahl) =>
-		ausstandslesartWirkt(e) ? ausstandslesartSatz(wahl, protokoll) : ausstandFestSatz();
+		ausstandslesartWirkt(e)
+			? protokoll
+				? ausstandslesartProtokollsatz(wahl)
+				: ausstandslesartSatz(wahl, false)
+			: protokoll
+				? ausstandFestProtokollsatz()
+				: ausstandFestSatz();
 
 	/*
 	 * **Nach der Wahl «fällt heraus»** (L1, Migration 170) sinkt die Schranke
@@ -4856,7 +5997,8 @@ export function erreichbarkeitshinweis(
 	// Ob die Köpfe aller umstritten sind, sagt `kopfbasisStreit` je Karte
 	// (Fachprüfung 17.10.2026, Stelle 3; eingeschränkt am 22.10.2026).
 	const streit = kopfFehlt ? kopfbasisStreit(e) : null;
-	if (streit) saetze.push(streit.satz);
+	// Unter L13 ohne den Satz zur Einstellung: Der Kartensatz daneben sagt ihn (K5 Gruppe 2, B4).
+	if (streit) saetze.push(streit.ohneZaehlweise ?? streit.satz);
 	// An der Kennung, nicht an der Kopfbasis (Codeprüfung 17.10.2026, M-B): Eine
 	// Reglementsklausel ersetzt die Kopfbasis, der Fall bleibt.
 	const ausschlussklage = e.knotenId === AUSSCHLUSSKLAGE_KNOTEN;
@@ -4952,7 +6094,11 @@ export function erreichbarkeitshinweis(
 		 */
 		saetze.push(
 			amRueckkommen
-				? 'Lassen Sie abstimmen, ist der Rückkommensantrag abgelehnt, und der frühere Beschluss gilt.'
+				? // Unter L13 «Alle Eigentümer» nach der Zählung, die der Satz davor nennt (N3-L-02, K5 Gruppe 2, B3).
+					streit?.amRueckkommenNachZaehlweise
+					? 'Lassen Sie abstimmen, ist der Rückkommensantrag nach dieser Zählung abgelehnt, und der frühere ' +
+						'Beschluss gilt.'
+					: 'Lassen Sie abstimmen, ist der Rückkommensantrag abgelehnt, und der frühere Beschluss gilt.'
 				: nachRueckkommen
 					? // «Nein heisst Nein» nach dem Rückkommen (B2b, Befund zur Prüfdatei B2-F-6):
 						// Wer geht, macht die Mehrheit unerreichbar, und die Ablehnung hebt den Beschluss auf.
@@ -4971,11 +6117,22 @@ export function erreichbarkeitshinweis(
 		 * Aufhebung ein eigenes, angekündigtes Traktandum (Art. 67 Abs. 3 ZGB;
 		 * Rz. 38 und 40 ad Art. 712n); Rz. 98a trägt nur die Verschiebung im Abend.
 		 */
+		/*
+		 * **Die Wege, die heute noch gehen, vorn** (Laienprüfung B2b, B2b-L-8): Im Saal liest
+		 * die Leitung bis «der frühere Beschluss gilt» und hört auf; der Grund für das
+		 * Verschieben stand als letzter Satz, das Verschieben als zehnter.
+		 */
+		saetze.push(
+			'Erscheinen weitere Eigentümer oder werden weitere Vollmachten vorgelegt, ändert sich die Rechnung. ' +
+				'Die Versammlung kann den Rückkommensantrag deshalb auf Antrag ans Ende des Abends verschieben ' +
+				'(Wermelinger, Rz. 98a ad Art. 712n).'
+		);
 		saetze.push('Nachträgliche schriftliche Zustimmungen der Abwesenden ergänzen die Abstimmung im Saal nicht.');
 		if (!ausschlussklage) {
 			saetze.push(
 				'Möglich bleibt ein schriftlicher Beschluss (Zirkulationsbeschluss), den alle Eigentümer ' +
-					'unterschreiben, auch die anwesenden (ZGB Art. 66 Abs. 2; Wermelinger, Rz. 127 ad Art. 712m). ' +
+					// Block c3b (Fachfrage C2-F-N-2): Rz. 127 trägt den Ausschluss, die Möglichkeit tragen Rz. 124 und 126.
+					'unterschreiben, auch die anwesenden (ZGB Art. 66 Abs. 2; Wermelinger, Rz. 124, 126 ad Art. 712m). ' +
 					'Er steht dem Beschluss der Versammlung gleich (Rz. 124 ad Art. 712m); auf das Blatt gehört ' +
 					'deshalb der Wortlaut der Aufhebung, nicht der Rückkommensantrag. Bis zur letzten Unterschrift gilt der frühere Beschluss (Rz. 128 ad Art. 712m). ' +
 					'Wie das Blatt vorzubereiten ist und ob Ihr Reglement den Weg ausschliessen kann, sagt die ' +
@@ -4983,14 +6140,74 @@ export function erreichbarkeitshinweis(
 			);
 		}
 		const klausel = e.lesartDesBeschlusses?.kennung === 'L6' && e.lesartDesBeschlusses.wahl !== 'gesetz';
+		/*
+		 * **Bis zur späteren Versammlung: eigene Frist und Vollzug** (Fachprüfung B2b,
+		 * B2b-F-7; `quellen` Frage 96). Unter «Klausel anwenden» hatte der Beschluss die
+		 * Zustimmung aller, und eine Reglementsbestimmung wird nicht ausgeführt; dort
+		 * fehlt beides nicht. Sonst läuft die Frist zur Anfechtung des Beschlusses
+		 * unberührt weiter (Art. 75 ZGB; Rz. 230 ad Art. 712m), und was ausgeführt ist,
+		 * lässt sich nicht mehr widerrufen (Rz. 202a ad Art. 712g). Ob die Bewirtschaftung
+		 * mit dem Vollzug zuwartet, gibt Votum nicht vor (ebenda).
+		 */
+		/*
+		 * **An der Kennung, nicht an der Geschäftsart.** Eine Regel des Reglements zum Rückkommen
+		 * trägt ihre eigene Kennung (`k-reglement-rueckkommen`) und vom Beschluss nur die
+		 * Geschäftsart, und die steht nicht im Erfordernis, das beim Öffnen eingefroren wird
+		 * (`check:erfordernisweg`). Dort fehlen die Sätze zum Vollzug deshalb; der zur Frist
+		 * steht (Codeprüfung K4, M2; Pendenz «Rückkommensregel»).
+		 */
+		const ausfuehrbar = !klausel && !e.knotenId.startsWith('k-reglement') && e.knotenId !== 'k-hausordnung';
 		saetze.push(
-			'Die Versammlung kann den Rückkommensantrag auf Antrag ans Ende des Abends verschieben ' +
-				'(Wermelinger, Rz. 98a ad Art. 712n). An einer späteren Versammlung ist die Aufhebung ein ' +
+			// Vorspann aus der Laienprüfung K4, Runde 2 (K4-L2-3): Ab hier gilt, was nach dem Abend zählt.
+			'Nach dem heutigen Abend: An einer späteren Versammlung ist die Aufhebung ein ' +
 				'eigenes Traktandum, das die Einladung nennen muss (ZGB Art. 67 Abs. 3 i.V.m. Art. 712m ' +
 				'Abs. 2; Wermelinger, Rz. 38 und 40 ad Art. 712n).' +
 				(klausel ? ' Unter «Klausel anwenden» braucht sie dort wieder die Zustimmung aller Eigentümer.' : '') +
-				' Das Mehr dafür nennt dann seine Karte, und bis dahin gilt der frühere Beschluss. Erscheinen ' +
-				'weitere Eigentümer oder werden weitere Vollmachten vorgelegt, ändert sich die Rechnung.'
+				' Das Mehr dafür nennt dann seine Karte, und bis dahin gilt der frühere Beschluss' +
+				/*
+				 * Der Vollzug am «bis dahin», die Frist danach, damit kein «bis dahin» auf sie zeigt.
+				 * Laien- und Fachprüfung K4 (K4-L-3, K4-F-9): «führt aus» mit Beleg statt «darf», und wer
+				 * über das Zuwarten entscheidet; K4-F-7, K4-L-5: auch was mit dem Beschluss selbst wirkt,
+				 * und offen, ab wann etwas ausgeführt ist (`quellen` Frage 53); K4-F-6, K4-L-4: die
+				 * Bewirtschaftung beruft selbst ein, ein Fünftel kann es verlangen.
+				 */
+				(ausfuehrbar
+					? '; die Bewirtschaftung führt ihn bis dahin aus (ZGB Art. 712s Abs. 1). Ob sie damit zuwartet, ' +
+						// Runde 2 wörtlich übernommen: K4-F2-1 (die Abberufung mit ihrem eigenen Beleg) und
+						// K4-F2-2 (Rücktritt vom Werkvertrag).
+						'etwa bis die Anfechtungsfrist abgelaufen ist, entscheidet sie. ' +
+						// K5 Gruppe 6 (K4 Weisung, Fachfrage C, Frage 7): «entscheidet sie» allein las sich als
+						// «da können wir nichts machen» (Laienprüfung K4, K4-L2-1). Die Bitte bindet nicht, der
+						// Beschluss schon; das Mehr und das Traktandum stehen im Bestand nicht, sicher ist der
+						// strengere Weg (Rz. 202a ad Art. 712g; Art. 67 Abs. 3 ZGB).
+						'Sie können sie bitten, damit zu warten. Verbindlich wird das erst mit einem Beschluss der ' +
+						'Versammlung, der sie dazu anweist (ZGB Art. 712s Abs. 1). Auf der sicheren Seite ist er mit ' +
+						// «des Beschlusses selbst» liess offen, welcher der zwei gemeint ist (K5G6-L-14).
+						'demselben Mehr wie der frühere Beschluss und in einem Traktandum, das die Einladung nennt. Ob ' +
+						'weniger genügt, ist nicht geklärt. Was schon umgesetzt ist, etwa ' +
+						'eine ausgeführte bauliche Massnahme, lässt sich nicht mehr widerrufen (Rz. 202a ad Art. 712g); ' +
+						'eine Abberufung ebenso wenig, sie wirkt mit dem Beschluss (Rz. 4 ad Art. 712r). Ob dafür schon ' +
+						'der unterschriebene Vertrag oder erst der Baubeginn zählt, ist nicht geklärt; ist der Vertrag ' +
+						'unterschrieben, kostet ein Rücktritt in jedem Fall (OR Art. 377). ' +
+						'Rascher als die nächste ordentliche Versammlung ist eine ausserordentliche. Die Bewirtschaftung ' +
+						'kann sie selbst einberufen; verlangt mindestens ein Fünftel der Eigentümer sie, muss sie es ' +
+						'(ZGB Art. 712n Abs. 1, Art. 64 Abs. 3 i.V.m. Art. 712m Abs. 2; Rz. 4 ad Art. 712n).'
+					: '.') +
+				/*
+				 * Die eigene Frist nur für den, der nicht zugestimmt hat (Fachprüfung K4, K4-F-1: braucht das
+				 * Rückkommen die Zustimmung aller, hatte sie auch der Beschluss), mit dem Beginn für Anwesende
+				 * (K4-F-5, K4-L-6). Rückkommen gibt es in Votum nur am selben Abend, die Frist läuft also noch.
+				 */
+				(klausel
+					? ''
+					: ' Wer dem Beschluss nicht zugestimmt hat und meint, er verletze Gesetz oder Reglement, kann ihn ' +
+						'unabhängig vom Rückkommen beim Gericht anfechten: innert eines Monats ab heute, für Abwesende ' +
+						'ohne Vertretung in der Regel ab Erhalt des Protokolls (ZGB Art. 712m Abs. 2 i.V.m. Art. 75; ' +
+						'Wermelinger, Rz. 230 ad Art. 712m). Wer zugestimmt hat, kann ihn nur noch wegen eines ' +
+						// K5 Gruppe 6 (K4): «Willensmangel» an Beispielen erklärt, nicht abschliessend; Rz. 223 nennt
+						// nur den Begriff, die drei Fälle stehen im OR, samt der Drohung (K5G6-F-7).
+						'Willensmangels anfechten (Rz. 223 ad Art. 712m). Das ist etwa ein wesentlicher Irrtum, eine ' +
+						'Täuschung oder eine Drohung (OR Art. 23 bis 30).')
 		);
 		return saetze.join(' ');
 	}
@@ -5014,21 +6231,26 @@ export function erreichbarkeitshinweis(
 			' Das Mehr dafür nennt dann ihre Karte. '
 		: 'Die Versammlung kann das Traktandum stattdessen auf Antrag verschieben, ans Ende des ' +
 			'Abends oder auf eine spätere Versammlung (Wermelinger, Rz. 98a ad Art. 712n). ';
-	saetze.push(
+	const schriftlich =
 		'Nachträgliche schriftliche Zustimmungen der Abwesenden ergänzen die Abstimmung im Saal ' +
-			'nicht' +
-			(ausschlussklage
-				? '.'
-				: '; möglich bleibt ein schriftlicher Beschluss (Zirkulationsbeschluss), den alle ' +
-					'Eigentümer unterschreiben, auch die anwesenden (ZGB Art. 66 Abs. 2; Wermelinger, ' +
-					'Rz. 127 ad Art. 712m). Ob Ihr Reglement ihn ausschliessen kann und wie er ' +
-					'vorzubereiten ist, sagt die Karte des Traktandums.')
-	);
-	saetze.push(
+		'nicht' +
+		(ausschlussklage
+			? '.'
+			: '; möglich bleibt ein schriftlicher Beschluss (Zirkulationsbeschluss), den alle ' +
+				// Block c3b (Fachfrage C2-F-N-2): Rz. 124 und 126 tragen die Möglichkeit, Rz. 127 den Ausschluss.
+				'Eigentümer unterschreiben, auch die anwesenden (ZGB Art. 66 Abs. 2; Wermelinger, ' +
+				'Rz. 124, 126 ad Art. 712m). Ob Ihr Reglement ihn ausschliessen kann und wie er ' +
+				'vorzubereiten ist, sagt die Karte des Traktandums.');
+	const verschieben =
 		verschiebung +
-			'Erscheinen weitere Eigentümer oder werden weitere Vollmachten vorgelegt, ändert sich ' +
-			'die Rechnung.'
-	);
+		'Erscheinen weitere Eigentümer oder werden weitere Vollmachten vorgelegt, ändert sich ' +
+		'die Rechnung.';
+	/*
+	 * **Nach dem Rückkommen das Verschieben vorn** (Laienprüfung K5 G6, K5G6-L-4, wie B2b-L-8 am
+	 * Rückkommen): Gleich nach «Er ist dann aufgehoben.» hört die Leitung auf zu lesen; dass der
+	 * Beschluss mit dem Verschieben bleibt, stand hinter dem Zirkulationsbeschluss. Sonst wie bisher.
+	 */
+	saetze.push(...(nachRueckkommen ? [verschieben, schriftlich] : [schriftlich, verschieben]));
 	return saetze.join(' ');
 }
 
@@ -5276,8 +6498,355 @@ export const WIDERSPRUCH_FESTHALTEN =
 	'Halten Sie jeden Widerspruch mit Name und Uhrzeit als Rüge fest, am Traktandum unter «Rüge festhalten». ' +
 	'Am gemeinsamen Abend tun Sie das auf der Leitungsseite des Hauses, erreichbar unter «Es tagen mit».';
 /** S10, F4a (E5), die Folge (BGE 136 III 174, Regeste und E. 5.1; Rz. 230b ad Art. 712m). */
-export const WIDERSPRUCH_FOLGE_SCHWEIGEN = 'Wer schweigt, kann das Recht zur Anfechtung verlieren.';
-const WIDERSPRUCH = `${WIDERSPRUCH_FRAGEN} ${WIDERSPRUCH_FESTHALTEN} ${WIDERSPRUCH_FOLGE_SCHWEIGEN}`;
+// Block c3b (Laien C2-L-17; Fachfrage C3B-F-8 ohne Befund): Die Folge trifft den Saal, nicht die Leitung; sie sagt sie
+// ihm deshalb, und zwar schon mit der Frage.
+export const WIDERSPRUCH_FOLGE_SCHWEIGEN =
+	'Sagen Sie dem Saal schon bei der Frage, dass wer jetzt schweigt, das Recht zur Anfechtung verlieren kann.';
+/**
+ * Block c3b4 (Laien C3B-L-15; Fachfrage C3B4-F-4-1): was nach einem Widerspruch geschieht. Die Rüge dient der Korrektur,
+ * sie sperrt nicht (BGE 136 III 174 E. 5.1); wer widersprochen hat, kann anfechten (Rz. 223 ad Art. 712m).
+ */
+export const WIDERSPRUCH_DANACH =
+	// Runde 1 (Laien C3B4-L-9): «ihn» war doppeldeutig, und bis wann; Fach C3B4-R1-F-7: «deswegen», sonst las es sich,
+	// als könne nur anfechten, wer widersprochen hat.
+	// Runde 2 (Fach C3B4-R2-F-2, Laien R2-L-6): in der Regel zuerst die Schlichtung, wie `FOLGE_DER_WAHL_UNKLAR_NOTWENDIG_GESUCH`.
+	// Codeprüfung c3b4, C-7: ohne die Monatsfrist, die am Verwalter und im Eintrag der Satz daneben nennt; am Vorsitz
+	// steht im Hinweis ein eigener Satz dazu (Fach C3B4-R3-F-3, Codeprüfung D-3).
+	'Ein Widerspruch hält den Stichentscheid nicht auf: Tragen Sie den Stichentscheid danach ein. Wer widersprochen ' +
+	'hat, kann den Beschluss deswegen anfechten, in der Regel zuerst mit einem Gesuch an die Schlichtungsbehörde.';
+/**
+ * Block c3b4 (Laien C3B-L-15: aus dem eigenen Mund klingt die Folge wie eine Drohung; Fachfrage C3B4-F-4-2): ein Satz
+ * zum Vorlesen. «umstritten» nur am Verwalter (Rz. 187 ad Art. 712m); am Vorsitz ohne Eigentum ist es eine Folgerung,
+ * dort deshalb «nicht geklärt» wie im Protokoll (der Satz steht nur hinter «Ist sie es nicht»). Gerügt wird die Regel, nicht der Antrag
+ * (E. 5.1, «le défaut invoqué»); «deswegen» begrenzt den Verlust auf diesen Grund (Hauslinie Frage 92).
+ */
+export function widerspruchVorlesen(wer: 'die Verwaltung' | 'die Person im Vorsitz'): string {
+	// Block c3d (Codeprüfung c3b4; Entscheid des Auftraggebers 26.11.2026; Fachfrage C3D-F-2): an der Verwaltung bedingt,
+	// weil Votum ihr Eigentum nicht kennt; ist sie Eigentümerin, fällt der Satz weg, das genügt für die Rüge.
+	// Runde 1 (Laien C3D-L-13): Vorgelesen hörte der Saal die Bedingung, ohne die Antwort zu kennen; die Leitung liest
+	// den Satz deshalb nur, wenn er zutrifft (Hinweis dahinter).
+	const zweiter =
+		wer === 'die Verwaltung'
+			? 'Ob sie hier so entscheiden darf, ist umstritten.'
+			: 'Ob jemand ohne Eigentum hier so entscheiden darf, ist nicht geklärt.';
+	return (
+		`Sie können sagen: «Bei Stimmengleichheit entscheidet nach unserem Reglement ${wer}. ${zweiter} Wer meint, diese ` +
+		// Runde 1 (Laien C3B4-L-8): mit dem Grund, sonst klingt das Festhalten wie eine Liste der Unbequemen.
+		'Regel gelte hier nicht, sagt es bitte jetzt; ich ' +
+		'halte es mit Namen fest, damit Ihr Recht zur Anfechtung erhalten bleibt. Wer schweigt, kann das Recht verlieren, ' +
+		'den Beschluss deswegen anzufechten.»' +
+		(wer === 'die Verwaltung' ? ` ${VORLESEN_OHNE_ZWEITEN_SATZ}` : '')
+	);
+}
+
+/**
+ * Block c3f, Runde 1 (Laien C3F-L-2, L-14; Fach C3F-R1-F-1): der Satz für den Saal in eigener Sache, in Anwendung und
+ * Auszählmappe derselbe. Ersetzt dort den Satz zum Vorlesen, der ankündigt, die Verwaltung entscheide.
+ */
+export const VORLESEN_EIGENE_SACHE =
+	'Bei diesem Traktandum geht es um die Verwaltung selbst. Sie gibt deshalb keinen Stichentscheid, und der Antrag ist ' +
+	// Runde 2 (Laien C3F-R2-L-6): die Folge des Schweigens, wie im Satz zum Vorlesen des Bestands.
+	'abgelehnt. Wer das anders sieht, sagt es jetzt; ich halte es mit Namen fest. Wer schweigt, kann das Recht ' +
+	'verlieren, den Beschluss deswegen anzufechten';
+
+/**
+ * Block c3g (Laien C3F-R3-L-6): Widerspricht die Verwaltung schon bei der Frage an den Saal, steht der Weg gleich
+ * dahinter, nicht erst nach dem Eintrag. Wortlaut aus `EIGENE_SACHE_IM_VORSITZ` (c3f), dazu der Satz für den Saal, wenn
+ * die Leitung ihren Stichentscheid trotzdem einträgt (Laien C3F-R3-L-5), gebaut wie `VORLESEN_EIGENE_SACHE`.
+ */
+export const VORLESEN_TROTZDEM =
+	'Die Verwaltung besteht auf ihrem Stichentscheid, und ich trage ihn ein, obwohl es um sie selbst geht. Wer das ' +
+	'anders sieht, sagt es jetzt; ich halte es mit Namen fest. Wer schweigt, kann das Recht verlieren, den Beschluss ' +
+	'deswegen anzufechten';
+/**
+ * Block c3h (Fach C3H-R2-F-3, Laien R2-L-2; Codeprüfung c3h, M3): Über das Beharren entscheidet nur ein anderer Vorsitz,
+ * mit Häkchen und ohne; die Verwaltung im Vorsitz trägt «Kein Stichentscheid» ein (Rz. 76a ad Art. 712n).
+ */
+export const EIGENE_SACHE_BEHARREN =
+	'Führt eine andere Person als die Verwaltung den Vorsitz, gilt: Widerspricht die Verwaltung und besteht auf ihrem Stichentscheid, halten Sie ihren Widerspruch als Rüge fest. Ob ' +
+	'Sie ihn trotzdem eintragen, entscheiden Sie im Vorsitz; empfohlen ist es nicht. Tun Sie es, sagen Sie das dem Saal ' +
+	`vorher und fragen Sie erneut nach Widerspruch. Sie können sagen: «${VORLESEN_TROTZDEM}». Eine Annahme lässt sich ` +
+	'dann innert eines Monats beim Gericht anfechten (ZGB Art. 75).';
+
+/** Block c3h: der Wechsel des Vorsitzes am Gleichstand ohne Häkchen, vor dem Satz für den Saal (Gründe dort). */
+export const VORSITZ_WECHSEL_OHNE_HAEKCHEN =
+	'Führt die Verwaltung den Vorsitz und will sie den Stichentscheid geben, wählt die Versammlung jetzt für dieses ' +
+	// Runde 3 (Laien C3H-R3-L-5): wer den Wechsel beantragen kann (Rz. 76a, Ordnungsantrag); L-6: wo er weiterliest.
+	// Runde 4 (Fach C3H-R4-F-4): auch wer eine vertritt; Laien R4-L-4: «Sie» zeigte auf die Eigentümerin.
+	'Traktandum einen anderen Vorsitz (Art. 712n Rz. 76a). Beantragen kann das jede Eigentümerin im Saal oder wer eine ' +
+	'vertritt. Die Versammlung wählt ihn mit dem einfachen Mehr, ' +
+	'wenn das Reglement nichts anderes sagt, ohne eigenes Traktandum; neu abgestimmt wird nicht. Steht es dabei gleich, ' +
+	'ist der Wechsel abgelehnt; einen Stichentscheid gibt die Verwaltung auch dabei nicht. Findet sich keiner oder lehnt ' +
+	'die Versammlung den Wechsel ab, gehen Sie die Schritte unten selbst, bis zum Eintrag «Kein Stichentscheid». Das ' +
+	'gilt auch, wenn die Verwaltung widerspricht (Rz. 76a ad Art. 712n). Ist ein anderer Vorsitz gewählt, liest er ab ' +
+	'hier. ';
+/**
+ * Block c3d (Fachfrage C3D-F-2, Frage 4): Ist der Verwalter Eigentümer, liest die Leitung den bedingten Satz nicht.
+ * Block c3g: bei einem Geschäft der Verwaltung ohne Häkchen der Weg in eigener Sache statt des Satzes zum Vorlesen.
+ */
+export const VORLESEN_OHNE_ZWEITEN_SATZ =
+	// Runde 2 (Fach C3D-R2-F-7): im Zweifel bleibt «umstritten» stehen.
+	'Den zweiten Satz lassen Sie nur weg, wenn Sie wissen, dass die Verwaltung selbst Eigentümerin in dieser ' +
+	// Runde 4 (Fach C3D-R4-F-1): bei ihrer Entschädigung immer.
+	// Block c3g, Runde 3 (Fach C3G-R3-F-3): auch beim Rechtsstreit, wie am Häkchen (`HAEKCHEN_VERWALTUNG_WIRKUNG`). Runde 4
+	// (Laien C3G-R4-L-1): «nie bei …» liess die Leitung den ganzen Satz lesen und die Verwaltung entscheiden; dort gibt es
+	// keinen Stichentscheid, wie im Weg mit Häkchen.
+	// Runde 5 (Laien C3G-R5-L-1): «diesen Text», nicht «den Satz», der sich als der zweite las; ein Satz für den Saal; und
+	// der Widerspruch danach gilt nicht dem Eintrag eines Stichentscheids.
+	'Gemeinschaft ist. Geht es um ihre Entschädigung, einen Vertrag oder Rechtsstreit mit ihr oder ihre Entlastung, lesen ' +
+	'Sie diesen Text nicht vor: Sie gibt dann keinen Stichentscheid. ' +
+	// Block c3h (Fach C3G-R7-F-1, Laien C3G-R6-L-4; Wortlaut des Prüfers): der andere Vorsitz wie mit Häkchen
+	// (`EIGENE_SACHE_IM_VORSITZ`), wenn die Verwaltung selbst vorsitzt und entscheiden will. Runde 1 (Laien C3H-L-6):
+	// «vorher» las sich am Gleichstand als «vor der Abstimmung»; wie und was, wenn niemand übernimmt, wie
+	// `eigeneSacheKartensatz` (Rz. 75, 76a ad Art. 712n). Fach C3H-R1-F-9: ein Ordnungsantrag geht auch nach der
+	// Auszählung; lehnt die Versammlung ab, gilt «Kein Stichentscheid». Runde 2 (Laien C3H-R2-L-4): vor dem Satz für den
+	// Saal, wie mit Häkchen, und wer ab hier liest; L-3: Gleichstand bei der Wahl (Folgerung aus Rz. 76a, eigene Sache);
+	// Fach R2-F-3, Laien R2-L-2: auch wenn die Verwaltung widerspricht, und das Beharren nur an einen anderen Vorsitz.
+	VORSITZ_WECHSEL_OHNE_HAEKCHEN +
+	`Sagen Sie statt des Satzes zum Vorlesen: «${VORLESEN_EIGENE_SACHE}». ` +
+	'Tragen Sie dann nach der Frage «Kein Stichentscheid» ein, nicht den Stichentscheid. ' +
+	// Runde 5 (Fach C3G-R5-F-1), Runde 6 (Fach C3G-R6-F-2): das Beharren der Verwaltung wie im Weg mit Häkchen, ganz.
+	EIGENE_SACHE_BEHARREN;
+
+/**
+ * Block c3g, Runde 6 (Laien C3G-R6-L-1, Fach C3G-R6-F-1): beim Verwalter nach dem Weg in eigener Sache; ohne die
+ * Beschränkung las sich «Tragen Sie den Stichentscheid danach ein» als Antwort auf das Beharren der Verwaltung.
+ */
+export const WIDERSPRUCH_DANACH_UEBRIGE = `Bei allen anderen Traktanden gilt: ${WIDERSPRUCH_DANACH}`;
+
+/**
+ * Ob die Klausel «der Verwalter entscheidet» trägt (Block c3d; Codeprüfung c3b4; Fachfrage C3D-F-2): umstritten nur für
+ * den Verwalter, der nicht selbst Eigentümer ist (Rz. 187 ad Art. 712m, Rz. 75 ad Art. 712s); den Eigentümer nimmt der
+ * Kommentar aus, ohne die Frage zu erörtern (F-2-3). Bei einer Firma ihr eigenes Eigentum, nicht das ihres Inhabers, und
+ * nur in dieser Gemeinschaft (F-2-1, Folgerung aus den Gründen in Rz. 187; Rz. 17 ad Art. 712q). Eine Stelle für
+ * Hinweis an der Leitung, Ergebnisnachgang und Handbuch; die Maske der Gemeinschaft nimmt die Fassung mit dem Häkchen
+ * (`STICHENTSCHEID_VERWALTER_UMSTRITTEN_EINSTELLUNG`). Seit Block c3f (Migration 203) mit dem Eintrag «Kein
+ * Stichentscheid» für die eigene Sache (C3D-F-2-2; Codeprüfung c3d, H1; Entscheid des Auftraggebers 27.11.2026).
+ */
+const STICHENTSCHEID_VERWALTER_UMSTRITTEN_KERN =
+	'Ist der Verwalter nicht selbst Eigentümer in dieser Gemeinschaft, ist umstritten, ob die Klausel trägt ' +
+	'(SVIT-Kommentar 2023, Art. 712m Rz. 187, Art. 712s Rz. 75). Ist er es, richtet der Kommentar den Einwand nicht gegen ' +
+	'ihn; geklärt ist die Frage damit nicht. Ist die Verwaltung eine Firma, zählt nur, ob der Firma selbst eine Einheit ';
+
+/*
+ * Block c3f (Fach C3D-R5-F-2; Fachfrage C3F-F-3, F-3-1): Der Ausschluss vom Stimmrecht nur für die Eigentümerin, wo er
+ * getragen ist (BGE 134 III 481 E. 3.6; Rz. 145 ad Art. 712q); ohne Eigentum der Interessenkonflikt, auf dem Art. 68
+ * beruht (Rz. 142 ad Art. 712m). Folgerung ist für beide, dass sie keinen Stichentscheid gibt, als eigener Satz.
+ */
+const EIGENE_SACHE_VERWALTER =
+	'Geht es um ihre Entschädigung, einen Vertrag mit ihr oder ihre Entlastung, gibt sie keinen Stichentscheid. Als ' +
+	'Eigentümerin ist sie dabei vom Stimmrecht ausgeschlossen (BGE 134 III 481; Art. 712q Rz. 145). Ist sie nicht ' +
+	// Runde 1 (Laien C3F-L-9): «ginge es um ihre eigene Sache» liess stocken.
+	'Eigentümerin, entschiede sie in eigener Sache. Dass sie dann keinen Stichentscheid gibt, ist eine Folgerung.';
+const STICHENTSCHEID_ANNAHME_ANFECHTEN = 'Eine Annahme lässt sich innert Monatsfrist beim Gericht anfechten (ZGB Art. 75).';
+
+export const STICHENTSCHEID_VERWALTER_UMSTRITTEN =
+	STICHENTSCHEID_VERWALTER_UMSTRITTEN_KERN +
+	'gehört. ' +
+	EIGENE_SACHE_VERWALTER +
+	// Block c3g, Runde 4 (Fach C3G-R4-F-2): der Rechtsstreit auch hier, wo die Leitung ohne Häkchen liest; in der Maske der
+	// Gemeinschaft steht er beim Häkchen (`HAEKCHEN_VERWALTUNG_WIRKUNG`).
+	' Dasselbe gilt bei einem Rechtsstreit mit ihr (ZGB Art. 68).' +
+	' Votum hat dafür den Eintrag «Kein Stichentscheid»; der Antrag ist dann abgelehnt. ' +
+	STICHENTSCHEID_ANNAHME_ANFECHTEN;
+
+/**
+ * Block c3g (Laien C3F-L-13; Entscheid des Auftraggebers 27.11.2026: das Häkchen nennt den Rechtsstreit nicht): wo das
+ * Häkchen sitzt, dass es auch die Einstellung L8 zu den Vollmachten trägt (`geltung` an L8) und was beim Rechtsstreit
+ * gilt (Fach C3F-F-1-5, R1-F-5: Art. 68 nennt ihn, das Ergebnis ändert sich nicht).
+ */
+export const HAEKCHEN_VERWALTUNG_ORT = 'Das Häkchen steht beim Traktandum in der Traktandenliste.';
+export const HAEKCHEN_VERWALTUNG_WIRKUNG =
+	// Runde 1 (Laien C3G-L-3, Fach C3G-F-4): die Einstellung unter der Frage, die die Seite «Lesarten» zeigt, und beide
+	// Bedingungen der Geltung; die Einladung sagt es den Vertretenen (`verwaltungssatzEinladung`).
+	'An solchen Traktanden ruhen je nach Einstellung die Vollmachten, die als Vollmachten der Verwaltung vermerkt sind. ' +
+	'Eingestellt ist das auf der Seite «Lesarten» bei der Frage «Ruhen die Vollmachten der Verwaltung …?»; die ' +
+	'Einladung sagt es den Eigentümern beim Traktandum. ' +
+	// Fach C3G-F-3: Art. 68 nennt den Rechtsstreit. Runde 2 (Fach C3G-R2-F-2): Art. 68 schliesst nur die Eigentümerin
+	// aus, ohne Eigentum ist es die eigene Sache (Rz. 187 ad Art. 712m, Rz. 75 ad Art. 712s), als Folgerung; Laien
+	// R2-L-4: ohne «Auch», das am Traktandum ins Leere zeigte; R2-L-3: was die Leitung dann tut, weil Votum nicht warnt.
+	'Wie bei den drei Geschäften des Häkchens gibt die Verwaltung auch bei einem Rechtsstreit mit ihr keinen ' +
+	'Stichentscheid. Als Eigentümerin schliesst ZGB Art. 68 sie aus, sonst entschiede sie in eigener Sache (Folgerung). ' +
+	'Das Häkchen erfasst den Rechtsstreit nicht, und Votum warnt dort nicht; erklären Sie den Ausstand selbst. Entscheidet ' +
+	'bei Ihnen der Verwalter bei Stimmengleichheit, sagen Sie vor der Abstimmung an, dass er hier keinen Stichentscheid ' +
+	'gibt. Am Gleichstand tragen Sie dann «Kein Stichentscheid» ein, mit einem kurzen Satz, worum es bei der Verwaltung geht.';
+
+/** Dasselbe für die Maske der Gemeinschaft, vor jeder Versammlung: dort das Häkchen statt des Eintrags (Fach C3F, 3.2). */
+export const STICHENTSCHEID_VERWALTER_UMSTRITTEN_EINSTELLUNG =
+	STICHENTSCHEID_VERWALTER_UMSTRITTEN_KERN +
+	'gehört. ' +
+	EIGENE_SACHE_VERWALTER +
+	' Setzen Sie an solchen Traktanden das Häkchen «Es geht um die Entschädigung der Verwaltung, einen Vertrag mit ihr ' +
+	'oder ihre Entlastung». Votum bietet dann am Gleichstand den Eintrag «Kein Stichentscheid» an; der Antrag ist damit ' +
+	// Runde 1 (Laien C3G-L-5): die Anfechtung wieder hinter der Annahme durch den Verwalter, das Häkchen danach.
+	`abgelehnt. ${STICHENTSCHEID_ANNAHME_ANFECHTEN} ${HAEKCHEN_VERWALTUNG_ORT} ${HAEKCHEN_VERWALTUNG_WIRKUNG}`;
+/**
+ * Block c3f (Fachfrage C3F-F-2; Fach C3D-R4-F-1; Entscheid des Auftraggebers 27.11.2026: warnen, nicht sperren): vor
+ * dem Hinweis am offenen Gleichstand, wenn das Traktandum das Häkchen L8 trägt. Steht auch in der Maske.
+ */
+export const WARNUNG_VERWALTUNG_IN_EIGENER_SACHE =
+	'Dieses Traktandum betrifft die Entschädigung der Verwaltung, einen Vertrag mit ihr oder ihre Entlastung. Dabei ' +
+	'gibt sie keinen Stichentscheid. Ist sie Eigentümerin, ist sie hier vom Stimmrecht ausgeschlossen (BGE 134 III 481; ' +
+	'SVIT-Kommentar 2023, Art. 712q Rz. 145). Ihr Stichentscheid wäre eine Ausübung dieses Stimmrechts (Art. 712s ' +
+	'Rz. 75). ' +
+	// Fach C3F-F-2-1: auch der häufigste Fall, die Verwaltung ohne Eigentum; F-3-1: die Folgerung für beide.
+	'Ist sie es nicht, ist ihr Stichentscheid schon sonst umstritten (Art. 712m Rz. 187), und hier entschiede ' +
+	'sie in eigener Sache. Dass sie deshalb keinen Stichentscheid gibt, ist eine Folgerung: So steht es an keiner ' +
+	// Runde 3 (Laien C3F-R3-L-2): was «Folgerung» heisst, einmal, an der ersten Stelle; Runde 4 (Fach C3F-R4-F-1):
+	// Keine Stelle zieht den Schluss, er ruht auch auf dem BGE.
+	'Stelle wörtlich; Votum leitet es aus den genannten Stellen ab.';
+
+/**
+ * Block c3f, Runde 2 (Laien C3F-R2-L-5): der Eintrag nach der Frage an den Saal, nicht davor. Block c3g (Laien
+ * C3F-R3-L-6): hinter dem Satz zum Beharren der Verwaltung, deshalb «sonst».
+ */
+export const EIGENE_SACHE_EINTRAG =
+	'Sonst tragen Sie nach der Frage «Kein Stichentscheid» ein; der Antrag ist dann abgelehnt, wie nach dem Gesetz.';
+
+/**
+ * Block c3f, Runde 1 (Laien C3F-L-3) und Runde 2 (Fach C3F-R2-F-1, R2-F-2; Laien C3F-R2-L-1): wer feststellt, als
+ * Folgerung (Fachfrage C3F-F-1-2; Rz. 99, 101 ad Art. 712n), der andere Vorsitz, wenn die Verwaltung selbst vorsitzt
+ * (Rz. 76a ad Art. 712n). Das Beharren der Verwaltung steht seit c3g in `EIGENE_SACHE_BEHARREN`, gleich hinter der Frage
+ * an den Saal.
+ */
+export const EIGENE_SACHE_IM_VORSITZ =
+	// Runde 3 (Fach C3F-R3-F-1): der Wechsel nur, wenn die Verwaltung im Vorsitz den Stichentscheid geben will; sonst
+	// ist ihr Eintrag «Kein Stichentscheid» ein unbedenklicher Verzicht. Laien C3F-R3-L-2: «nicht die Verwaltung».
+	'Ob es einen Stichentscheid gibt, stellt die Person im Vorsitz fest, nicht die Verwaltung als Beteiligte; das ist ' +
+	'eine Folgerung (Art. 712n Rz. 99, 101). Führt die Verwaltung selbst den Vorsitz und will sie den Stichentscheid ' +
+	// Block c3g, Runde 1 (Laien C3G-L-4): ohne «Sonst … sie», das vor der Frage an den Saal auch die Eigentümerin im
+	// Vorsitz traf.
+	// Codeprüfung c3g, N2: kein Eintrag vor der Frage an den Saal (Laien C3F-R2-L-5).
+	'geben, bestimmt die Versammlung für dieses Traktandum zuerst einen anderen Vorsitz (Art. 712n Rz. 76a). ' +
+	// Block c3h, Runde 5 (Laien C3H-R5-L-3, Fach R5-F-2): wer beantragt, Gleichstand und wer weiterliest, wie ohne Häkchen.
+	// Codeprüfung c3h, Durchgang 2 (N-a): wie gewählt wird und dass nicht neu abgestimmt wird, wie ohne Häkchen.
+	'Beantragen kann das jede Eigentümerin im Saal oder wer eine vertritt. Die Versammlung wählt ihn mit dem einfachen ' +
+	'Mehr, wenn das Reglement nichts anderes sagt, ohne eigenes Traktandum; neu abgestimmt wird nicht. Steht es bei der ' +
+	'Wahl gleich, ist der Wechsel abgelehnt; einen Stichentscheid gibt die Verwaltung auch dabei nicht. Will sie ' +
+	'nicht entscheiden, geht die Verwaltung im Vorsitz die Schritte unten selbst, bis zum Eintrag «Kein Stichentscheid». ' +
+	// Block c3h (Codeprüfung c3h, M3): wie ohne Häkchen (`VORSITZ_WECHSEL_OHNE_HAEKCHEN`; Fach C3H-R2-F-3).
+	'Ebenso, wenn sich kein anderer Vorsitz findet oder die Versammlung den Wechsel ablehnt, auch wenn die Verwaltung ' +
+	'widerspricht (Rz. 76a ad Art. 712n). Ist ein anderer Vorsitz gewählt, liest er ab hier.';
+
+
+/**
+ * Block c3f, Runde 1 (Laien C3F-L-6): vor der Abstimmung, an einem Traktandum mit dem Häkchen L8, wo der Gleichstand
+ * einer Person zufällt. Die Leitung sagt vor der Abstimmung, was gilt (Rz. 99 ad Art. 712n), und widerspricht sich
+ * sonst am Gleichstand. Beim Vorsitz der andere Vorsitz vor der Abstimmung (Fach C3F-F-4-1; Rz. 76a ad Art. 712n).
+ */
+export function eigeneSacheKartensatz(
+	e: Erfordernis | null | undefined,
+	tieBreak: Stichentscheid,
+	verwaltungsGeschaeft: boolean
+): string | null {
+	const person = personenstufe(tieBreak);
+	if (!e || !verwaltungsGeschaeft || !person || !stichentscheidMoeglich(e)) return null;
+	// Codeprüfung M1: Bei der Kaskade entscheiden zuerst die Wertquoten; erst wenn auch sie gleich stehen, die Person.
+	// Codeprüfung c3f, N7: Wo nur die Wertquoten zählen, ist die Bedingung allein ihr Gleichstand.
+	const wenn = nurNachWertquoten(e)
+		? 'Stehen bei der Abstimmung die Wertquoten gleich, nach denen hier allein gezählt wird'
+		: quotenstufe(tieBreak)
+			? 'Stehen bei der Abstimmung Köpfe und Wertquoten gleich'
+			: 'Steht es bei der Abstimmung gleich';
+	const wennSaal = nurNachWertquoten(e)
+		? 'Stehen die Wertquoten gleich'
+		: quotenstufe(tieBreak)
+			? 'Stehen Köpfe und Wertquoten gleich'
+			: 'Steht es gleich';
+	// Runde 2 (Laien C3F-R2-L-3, L-7, L-9; Fach C3F-R2-F-2): mit Satz für den Saal, beim Vorsitz bedingt, und wie der
+	// andere Vorsitz bestimmt wird (Rz. 75, 76a ad Art. 712n, wie das Handbuch).
+	const andererVorsitz =
+		'Die Versammlung bestimmt ihn mit dem einfachen Mehr, wenn das Reglement nichts anderes sagt, ohne eigenes ' +
+		'Traktandum (Art. 712n Rz. 75, 76a).';
+	return person === 'verwalter'
+		? `Dieses Traktandum betrifft die Verwaltung selbst. ${wenn}, gibt sie keinen ` +
+				'Stichentscheid, und der Antrag ist abgelehnt; das ist eine Folgerung. Sagen Sie das der Versammlung, bevor ' +
+				`Sie abstimmen lassen. Sie können sagen: «${wennSaal}, gibt die Verwaltung hier keinen Stichentscheid, ` +
+				'und der Antrag ist abgelehnt». Führt die Verwaltung selbst den Vorsitz und will sie den Stichentscheid geben, ' +
+				`lassen Sie vorher einen anderen Vorsitz bestimmen. ${andererVorsitz}`
+		: 'Dieses Traktandum betrifft die Verwaltung selbst. Führt die Verwaltung den Vorsitz, gibt sie hier keinen ' +
+				'Stichentscheid; das ist eine Folgerung. Lassen Sie dann vor der Abstimmung für dieses Traktandum einen ' +
+				`anderen Vorsitz bestimmen. ${andererVorsitz} Findet sich keiner oder lehnt die Versammlung den Wechsel ab, ` +
+				// Runde 3 (Fach C3F-R3-F-3): auch die abgelehnte Wahl.
+				'ist der Antrag bei Stimmengleichheit abgelehnt (Folgerung). Führt eine Eigentümerin den Vorsitz, die hier ' +
+				'mitstimmen darf, ändert sich nichts.';
+}
+
+/** Block c3f (Fachfrage C3F-F-1): der Satz an der Leitung nach dem Eintrag «kein Stichentscheid». */
+export const KEIN_STICHENTSCHEID_FOLGE =
+	// Fach C3F-F-1-1: das Ergebnis, nicht «nicht gefasst», das sich an der Rückkommensregel stösst («kommt gar kein
+	// Beschluss zustande, bleibt er in Kraft»).
+	// Runde 1 (Laien C3F-L-7): nicht wie ein Verzicht der Verwaltung, festgestellt hat es der Vorsitz.
+	'Es gibt keinen Stichentscheid der Verwaltung, weil es um sie selbst geht. Ohne Stichentscheid ist der Antrag bei ' +
+	'Stimmengleichheit abgelehnt, wie nach dem Gesetz.';
+
+/**
+ * Block c3f, in der Maske bei der Wahl «Kein Stichentscheid» (Fach C3F-F-1-6, F-1-5): Eine Ersatzperson im Reglement
+ * geht vor, und ohne eigene Sache ist es kein Ausschluss, sondern ein Verzicht, zu dem der Bestand nichts sagt.
+ */
+export const KEIN_STICHENTSCHEID_ERSATZPERSON =
+	// Runde 1 (Fach C3F-R1-F-3): Votum kennt die Ersatzperson nicht; Person und Stelle gehören deshalb in die Begründung.
+	'Nennt Ihr Reglement für den Fall, dass die Verwaltung nicht entscheiden kann, eine andere Person, entscheidet sie. ' +
+	// Codeprüfung M3: Votum hat für sie keinen eigenen Eintrag (Pendenz); der Satz sagt, was dann im Protokoll steht.
+	// Runde 4 (Laien C3F-R4-L-1): wohin ihr Name gehört, und dass das Protokoll ihn nennt.
+	'Votum kennt diese Person nicht: Tragen Sie ihren Namen unter «Wer entscheidet» ein. Das Protokoll nennt sie mit ' +
+	'Namen, aber unter der Regel für den Verwalter; schreiben Sie deshalb unter «Begründung», nach welcher Stelle im ' +
+	'Reglement sie entscheidet.';
+
+export const KEIN_STICHENTSCHEID_RAT =
+	`${KEIN_STICHENTSCHEID_ERSATZPERSON} ` +
+	'Betrifft das Traktandum die Verwaltung nicht selbst, tragen Sie ihren Entscheid ein; empfohlen ist die Ablehnung.';
+
+/**
+ * Block c3f (Fach C3F-F-2-2): im Protokoll, wenn die Verwaltung an einem Traktandum mit dem Häkchen L8 trotzdem
+ * entschieden hat. Neutral, ohne Rechtsfolge: Wer abwesend war, kann sich ohne eigene Rüge auf Art. 68 berufen
+ * (BGE 134 III 481 E. 3.9) und erfährt nur aus dem Protokoll, dass es die Verwaltung betraf.
+ */
+export const VERMERK_GESCHAEFT_DER_VERWALTUNG =
+	'Das Traktandum ist als Geschäft der Verwaltung bezeichnet (Entschädigung, Vertrag mit ihr oder Entlastung).';
+
+function keinStichentscheidHinweis(k: KeinStichentscheid): string {
+	return (
+		`${k.wer} hat festgestellt: ${KEIN_STICHENTSCHEID_FOLGE}` + (k.begruendung ? ` Begründung: ${k.begruendung}` : '')
+	);
+}
+
+const widerspruch = (wer: 'die Verwaltung' | 'die Person im Vorsitz'): string =>
+	`${WIDERSPRUCH_FRAGEN} ${WIDERSPRUCH_FESTHALTEN} ${WIDERSPRUCH_FOLGE_SCHWEIGEN} ${widerspruchVorlesen(wer)} ` +
+	// Block c3g, Runde 6: beim Verwalter nur für die übrigen Traktanden (`WIDERSPRUCH_DANACH_UEBRIGE`).
+	(wer === 'die Verwaltung' ? WIDERSPRUCH_DANACH_UEBRIGE : WIDERSPRUCH_DANACH);
+
+/** Block c3f (Fach C3F-F-2-2): der Vermerk, wenn die Verwaltung an einem Traktandum mit dem Häkchen L8 entschieden hat. */
+function vermerkeGeschaeftDerVerwaltung(
+	p: { durch: boolean },
+	person: 'verwalter' | 'vorsitz',
+	lage: Pick<Auszaehlungslage, 'verwaltungsGeschaeft'>,
+	protokollhinweise: Protokollhinweis[]
+): void {
+	if (p.durch && person === 'verwalter' && lage.verwaltungsGeschaeft === true) {
+		protokollhinweise.push(namensfrei(VERMERK_GESCHAEFT_DER_VERWALTUNG));
+	}
+}
+
+/**
+ * Was am Gleichstand unter einer Person gilt (Block c3f): noch offen, durch die Person entschieden, oder ohne
+ * Stichentscheid, weil es um die Verwaltung selbst geht. Eine Stelle für die drei Zweige (Köpfe, Wertquoten allein,
+ * Handzählung). «Ohne» gibt es nur bei der Regel «der Verwalter entscheidet» (Entscheid des Auftraggebers 27.11.2026);
+ * beim Vorsitz ist der Weg ein anderer Vorsitz, und ein Eintrag dort bliebe wirkungslos, wie ihn der Server auch
+ * abweist (`haltStichentscheidFest`).
+ */
+function personenlage(
+	lage: Pick<Auszaehlungslage, 'stichentscheid' | 'keinStichentscheid'>,
+	person: 'verwalter' | 'vorsitz'
+): { offen: boolean; durch: boolean; ja: boolean; ohne: boolean } {
+	if (lage.stichentscheid) {
+		return { offen: false, durch: true, ja: lage.stichentscheid.wahl === 'yes', ohne: false };
+	}
+	if (person === 'verwalter' && lage.keinStichentscheid) {
+		return { offen: false, durch: false, ja: false, ohne: true };
+	}
+	return { offen: true, durch: false, ja: false, ohne: false };
+}
 
 /*
  * **Seit dem 07.10.2026 auch für den Vorsitz und nach den Wertquoten**
@@ -5293,25 +6862,52 @@ function verwalterKlauselHinweis(
 	person: 'verwalter' | 'vorsitz' = 'verwalter',
 	quoten?: { ja: number; nein: number },
 	/** Wo die Köpfe nicht zählen, liegt der Gleichstand bei den Wertquoten (16.11.2026). */
-	ohneKoepfe = false
+	ohneKoepfe = false,
+	/**
+	 * **Geheim ohne Zahlen** (Entscheid 0071, K3 Block B, Erhebung N13): Der Hinweis geht ungefiltert ins
+	 * Auswertungs-PDF, und aus Wertquoten liesse sich auf einzelne Stimmen schliessen. Der Entscheidweg
+	 * bleibt, die Zahlen nicht, wie im Protokoll (Ä-38).
+	 */
+	geheim = false,
+	/** Block c3f: der Eintrag «kein Stichentscheid» und das Häkchen L8 am Traktandum. */
+	lage?: Pick<Auszaehlungslage, 'keinStichentscheid' | 'verwaltungsGeschaeft'>
 ): string {
+	const zahl = (a: number, b: number) => (geheim ? '' : ` (${a} zu ${b})`);
 	const gleich = ohneKoepfe
-		? `Gleichstand bei den Wertquoten (${ja} zu ${nein}), nach denen hier allein gezählt wird. ` +
+		? `Gleichstand bei den Wertquoten${zahl(ja, nein)}, nach denen hier allein gezählt wird. ` +
 			'Nach dem Reglement dieser Gemeinschaft '
 		: quoten
-		? `Gleichstand bei den Kopfstimmen (${ja} zu ${nein}) und bei den Wertquoten ` +
-			`(${quoten.ja} zu ${quoten.nein}). Nach dem Reglement dieser Gemeinschaft `
-		: `Gleichstand bei den Kopfstimmen (${ja} zu ${nein}). Nach dem Reglement dieser Gemeinschaft `;
+		? `Gleichstand bei den Kopfstimmen${zahl(ja, nein)} und bei den Wertquoten` +
+			`${zahl(quoten.ja, quoten.nein)}. Nach dem Reglement dieser Gemeinschaft `
+		: `Gleichstand bei den Kopfstimmen${zahl(ja, nein)}. Nach dem Reglement dieser Gemeinschaft `;
 	const wer = person === 'verwalter' ? 'der Verwalter' : 'die Person im Vorsitz';
+	if (!entscheid && person === 'verwalter' && lage?.keinStichentscheid) {
+		return gleich + `entscheidet ${quoten ? 'dann ' : ''}${wer}. ${keinStichentscheidHinweis(lage.keinStichentscheid)}`;
+	}
+	if (!entscheid && person === 'verwalter' && lage?.verwaltungsGeschaeft) {
+		/*
+		 * **Ein Weg statt zwei** (Runde 1, Laien C3F-L-2 und L-4; Fach C3F-R1-F-1): Mit dem Häkchen sagt der Hinweis nur
+		 * den Eintrag «Kein Stichentscheid», mit dem Satz für den Saal dazu. Der allgemeine Text darunter empfahl die
+		 * Ablehnung als zweiten Weg und kündigte dem Saal an, die Verwaltung entscheide.
+		 */
+		return (
+			gleich +
+			// Runde 3 (Laien C3F-R3-L-1): nicht «der Entscheid steht noch aus», das lud die Verwaltung zum Entscheiden ein.
+			`entscheidet ${quoten ? 'dann ' : ''}${wer}. Ein Ergebnis steht noch aus; bis der Eintrag gemacht ist, gibt es ` +
+			// Block c3g (Laien C3F-R3-L-6): wer feststellt und der andere Vorsitz vor der Frage an den Saal, das Beharren
+			// der Verwaltung gleich dahinter, der Eintrag zuletzt.
+			`keines zu verkünden. ${WARNUNG_VERWALTUNG_IN_EIGENER_SACHE} ${EIGENE_SACHE_IM_VORSITZ} ` +
+			`${WIDERSPRUCH_FRAGEN} ${WIDERSPRUCH_FESTHALTEN} ${WIDERSPRUCH_FOLGE_SCHWEIGEN} ` +
+			`Sie können sagen: «${VORLESEN_EIGENE_SACHE}». ${EIGENE_SACHE_BEHARREN} ${EIGENE_SACHE_EINTRAG}`
+		);
+	}
 	if (!entscheid && person === 'verwalter') {
 		return (
 			gleich +
 			`entscheidet ${quoten ? 'dann ' : ''}${wer}. Der Entscheid steht noch aus; bis er eingetragen ist, gibt es ` +
 			'kein Ergebnis zu verkünden. Votum empfiehlt die Ablehnung: Nach dem Gesetz ist der Beschluss ' +
-			'bei Stimmengleichheit nicht gefasst. Ob die Klausel trägt, ist umstritten (SVIT-Kommentar ' +
-			'2023, Art. 712m Rz. 187); eine Annahme lässt sich innert Monatsfrist beim Gericht ' +
-			'anfechten (ZGB Art. 75). ' +
-			WIDERSPRUCH
+			`bei Stimmengleichheit nicht gefasst. ${STICHENTSCHEID_VERWALTER_UMSTRITTEN} ` +
+			widerspruch('die Verwaltung')
 		);
 	}
 	if (!entscheid) {
@@ -5335,12 +6931,16 @@ function verwalterKlauselHinweis(
 			gleich +
 			`entscheidet ${quoten ? 'dann ' : ''}${wer}. Der Entscheid steht noch aus; bis er ` +
 			'eingetragen ist, gibt es kein Ergebnis zu verkünden. Ist die Person im Vorsitz selbst ' +
-			'Stockwerkeigentümer, entscheidet sie nach dem Reglement; Votum gibt ihr keine Richtung ' +
-			'vor und hält fest, was sie entscheidet. Ist sie es nicht, empfiehlt Votum ' +
+			// Wie Häkchen und Protokoll (Fachprüfung 17.11.2026, F1; Codeprüfung K3A, Befund 3).
+			'Eigentümerin oder Eigentümer in dieser Gemeinschaft, entscheidet sie nach dem Reglement. Votum gibt ihr ' +
+			'keine Richtung vor und hält fest, was sie entscheidet. Ist sie es nicht, empfiehlt Votum ' +
 			'die Ablehnung, weil sie die Folgen des Beschlusses nicht trägt und nach dem Gesetz der ' +
 			'Beschluss bei Stimmengleichheit nicht gefasst ist (SVIT-Kommentar 2023, Art. 712m Rz. 187); ' +
 			'dann gilt auch: ' +
-			WIDERSPRUCH +
+			widerspruch('die Person im Vorsitz') +
+			// Runde 3 (Fach C3B4-R3-F-3, Laien R3-L-4): hier nennt kein Satz daneben die Frist, anders als am Verwalter.
+			// Codeprüfung c3b4, D-2: wie der Satz im Eintrag (`Ergebnisnachgang.svelte`).
+			' Eine Annahme lässt sich innert eines Monats beim Gericht anfechten (ZGB Art. 75).' +
 			' Ist die Person im Vorsitz bei diesem Geschäft vom Stimmrecht ausgeschlossen, etwa weil ' +
 			'es um einen Auftrag an sie selbst geht, kann sie den Stichentscheid nicht geben. Das ist ' +
 			'eine Folgerung; getragen ist der Vorsitzwechsel (Rz. 76a ad Art. 712n). Dann bestimmt ' +
@@ -5351,7 +6951,7 @@ function verwalterKlauselHinweis(
 		person === 'verwalter'
 			? 'als Verwalter'
 			: entscheid.eigentuemer
-				? 'im Vorsitz, selbst Stockwerkeigentümer,'
+				? 'im Vorsitz, selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft,'
 				: 'im Vorsitz';
 	/*
 	 * Der Stichentscheid ändert die Zählung oben nicht; der Satz sagt das, damit
@@ -5379,9 +6979,11 @@ function verwalterKlauselHinweis(
 function quotengleichstandPersonHinweis(
 	quote: number,
 	entscheid: Stichentscheidbefund | undefined,
-	person: 'verwalter' | 'vorsitz'
+	person: 'verwalter' | 'vorsitz',
+	geheim: boolean,
+	lage?: Pick<Auszaehlungslage, 'keinStichentscheid' | 'verwaltungsGeschaeft'>
 ): string {
-	return verwalterKlauselHinweis(quote, quote, entscheid, person, undefined, true);
+	return verwalterKlauselHinweis(quote, quote, entscheid, person, undefined, true, geheim, lage);
 }
 
 /**
@@ -5418,6 +7020,8 @@ const QUOTENGLEICHSTAND_OHNE_PERSON_KARTE =
 export function zaehleAus(lage: Auszaehlungslage): Auszaehlung {
 	const a = zaehleOhneWirkung(lage);
 	a.ausstandswirkung = ausstandswirkung(lage, a.koepfe.basis, a.quoten.basis);
+	const quoten = ausstandsquoten(lage);
+	if (quoten) a.ausstandsquoten = quoten;
 	const zaehle = (anderes: Erfordernis) => zaehleOhneWirkung({ ...lage, erfordernis: anderes });
 	/*
 	 * Die Grenze unter «Vollmachten ruhen» (Entscheid 2, 06.11.2026): dieselbe
@@ -5428,14 +7032,16 @@ export function zaehleAus(lage: Auszaehlungslage): Auszaehlung {
 	 * für die Partei schon eine (ungültige) erfasst wäre.
 	 */
 	const spaeteste = lage.stimmen.reduce((bisher, s) => (s.castAt > bisher ? s.castAt : bisher), '');
-	return mitAndererVerwaltungsvollmacht(
+	// K0 zuletzt (Entscheid 0083): dieselben Stimmen, je eine Kopfstimme für die Parteien ohne.
+	const mitKopf = () => zaehleOhneWirkung({ ...lage, kopfFuerParteienOhneKopfstimme: true });
+	return mitOhneKopfstimme(mitAndererVerwaltungsvollmacht(
 		mitVertretungImAusstand(
 			mitFestenVergleichen(
 				mitAndererZaehlweise(
 					mitAndererAngehoerigenlesart(
 						mitAndererAusstandslesart(
 							mitAndererKopfzaehlweise(
-								mitAndererLesart(a, lage.erfordernis, zaehle, lage.nachRueckkommen),
+								mitAndererLesart(a, lage.erfordernis, zaehle, lage.nachRueckkommen, lage.momentaufnahme),
 								lage.erfordernis,
 								zaehle
 							),
@@ -5449,7 +7055,8 @@ export function zaehleAus(lage: Auszaehlungslage): Auszaehlung {
 					zaehle
 				),
 				lage.erfordernis,
-				zaehle
+				zaehle,
+				lage.momentaufnahme
 			),
 			lage,
 			() => zaehleOhneWirkung({ ...lage, vertretungImAusstandInDerZahl: true })
@@ -5473,7 +7080,7 @@ export function zaehleAus(lage: Auszaehlungslage): Auszaehlung {
 					)
 				]
 			})
-	);
+	), lage, mitKopf);
 }
 
 /**
@@ -5547,10 +7154,12 @@ function ausstandswirkung(
 				// (Codeprüfung Lauf 2, N-F), am Rückkommen mit dem Bezug auf den Beschluss
 				// (Laienprüfung Nachtrag Runde 2, N2-L-04).
 				zaehlweiseImAusstand
-				? `Wer im Ausstand ist, hier ${wer}, bleibt bei der Zählweise «Alle Eigentümer»` +
-					`${amRueckkommen ? ', wie beim ursprünglichen Beschluss,' : ''} in der Zahl aller Eigentümer ` +
-					`und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt deshalb bei ${kopfbasis}. ` +
-					'Geklärt ist das nicht.'
+				// Entscheid 0062 (K5 Gruppe 1): wie gezählt wurde statt des Namens der Einstellung.
+				? `Die Köpfe wurden unter allen Eigentümern gezählt${amRueckkommen ? ', wie beim ursprünglichen Beschluss' : ''}. ` +
+					// Laienprüfung K5 G1, L-8, und Fachprüfung zu P15: die offene Frage beim Namen, «dabei» statt «deshalb».
+					`Wer im Ausstand ist, hier ${wer}, bleibt dabei in der Zahl aller Eigentümer ` +
+					`und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt bei ${kopfbasis}. ` +
+					'Ob jemand im Ausstand so mitgezählt wird, ist nicht geklärt.'
 				: `Der Ausstand von ${wer} ändert die Bezugsgrösse der Kopfstimmen hier nicht.`
 	);
 
@@ -5593,6 +7202,31 @@ function ausstandswirkung(
 		if (schranke) saetze.push(schranke);
 	}
 	return saetze.join(' ');
+}
+
+/** Eine Partei im Ausstand mit ihrer Wertquote, für die Zeile im Protokoll (Entscheid 0076). */
+export interface Ausstandsquote {
+	name: string;
+	quote: number;
+}
+
+/**
+ * Wer im Ausstand war und mit welcher Wertquote (Entscheid 0076, 20.11.2026).
+ *
+ * **Unter jeder Quotenbasis**, nicht nur dort, wo die Quote in der Zahl bleibt:
+ * Unter `keine` und `anwesend_vertreten` fällt sie aus Eimern und Basis, und
+ * wer den Beschluss nachrechnet, sähe sonst nicht, warum die Zahlen nicht
+ * aufgehen. Ohne Vertreter, die nicht Eigentümer sind: Sie haben keine eigene
+ * Quote, ihre ruhenden Vollmachten nennen die Vermerke zur Bezugsgrösse.
+ * `null` ohne Ausstand.
+ */
+function ausstandsquoten(lage: Pick<Auszaehlungslage, 'momentaufnahme' | 'imAusstand'>): Ausstandsquote[] | null {
+	const menge = parteienImAusstand(lage.imAusstand);
+	if (menge.size === 0) return null;
+	const liste = lage.momentaufnahme.parties
+		.filter((p) => menge.has(p.partyId))
+		.map((p) => ({ name: p.displayName, quote: p.units.reduce((q, u) => q + u.quota, 0) }));
+	return liste.length > 0 ? liste : null;
 }
 
 /*
@@ -5657,6 +7291,8 @@ function verlangeBezeichneteBetroffene(e: Erfordernis, betroffene: readonly Id[]
 
 function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 	const { momentaufnahme: m, erfordernis: e } = lage;
+	// Nur in der zweiten Rechnung zu K0 (Entscheid 0083, `mitOhneKopfstimme`).
+	const einKopfFuerAlle = lage.kopfFuerParteienOhneKopfstimme === true;
 
 	// Die Zählweise dieses Erfordernisses: sonst die der Gemeinschaft, an der
 	// Einsprache ab 2026-10-28 die Wahl L3 (`zaehlweiseFuer`).
@@ -5769,7 +7405,8 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 			);
 			protokollhinweise.push({
 				ort: 'bezugsgroesse',
-				satz: beklagterAndereBasisProtokollInWorten(p.displayName, e.knotenId)
+				satz: beklagterAndereBasisProtokollInWorten(p.displayName, e.knotenId),
+				ohneNamen: beklagterAndereBasisProtokollInWorten(null, e.knotenId)
 			});
 		}
 	}
@@ -5809,7 +7446,8 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 				name(r.vertreteneId),
 				ueber,
 				r.grund === 'betroffen' && e.knotenId === EINSPRACHE_KNOTEN
-			)
+			),
+			ohneNamen: ruhendProtokollOhneNamen(r.grund === 'betroffen' && e.knotenId === EINSPRACHE_KNOTEN)
 		});
 	}
 	if (ruhenAusVerwaltung.length > 0) {
@@ -5883,7 +7521,7 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 		 * gemeinsame Wohnung des Beklagten; ihr Ausstand steht schon oben.
 		 */
 		if (ausstandInDerZahl.has(p.partyId)) {
-			const gewicht = kopfgewicht(p, zaehlweise, m.parkingCountsAsHead);
+			const gewicht = kopfgewicht(p, zaehlweise, m.parkingCountsAsHead, einKopfFuerAlle);
 			koepfe.imAusstand = (koepfe.imAusstand ?? 0) + gewicht;
 			/*
 			 * **Nicht, wo die Quote nach L1 «fällt heraus» den Nenner verlassen hat**
@@ -5916,7 +7554,8 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 			);
 			protokollhinweise.push({
 				ort: 'ausgang',
-				satz: stimmeNichtGezaehltProtokollInWorten(p.displayName)
+				satz: stimmeNichtGezaehltProtokollInWorten(p.displayName),
+				ohneNamen: stimmeNichtGezaehltOhneNamen(false)
 			});
 		}
 
@@ -5933,12 +7572,13 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 				satz: stimmeNichtGezaehltProtokollInWorten(
 					p.displayName,
 					ruht.bevollmaechtigtName ?? name(ruht.bevollmaechtigtId)
-				)
+				),
+				ohneNamen: stimmeNichtGezaehltOhneNamen(true)
 			});
 		}
 
 		// ── Köpfe ──────────────────────────────────────────────────────────
-		const gewicht = kopfgewicht(p, zaehlweise, m.parkingCountsAsHead);
+		const gewicht = kopfgewicht(p, zaehlweise, m.parkingCountsAsHead, einKopfFuerAlle);
 
 		if (still) {
 			koepfe.stimmtNicht = (koepfe.stimmtNicht ?? 0) + gewicht;
@@ -5958,13 +7598,18 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 					if (lage.geheim !== true) {
 						protokollhinweise.push({
 							ort: 'bezugsgroesse',
-							satz: uneinheitlichProtokollInWorten(p.displayName)
+							satz: uneinheitlichProtokollInWorten(p.displayName),
+							ohneNamen: UNEINHEITLICH_OHNE_NAMEN
 						});
 					}
 				}
 			} else {
 				lege(koepfe, wahl, gewicht);
 			}
+		} else if (einKopfFuerAlle && ohneKopfstimmeTrotzEinheit(p, zaehlweise, m.parkingCountsAsHead)) {
+			// Die zweite Rechnung zu K0 (Entscheid 0083): Die Partei trägt keine Einheit mit Kopfstimme und zählt
+			// mit einer, wie je Eigentümer. Je Einheit verschieden gestimmt, lässt sich daraus keine bilden.
+			lege(koepfe, wahl === undefined || wahl === 'uneinheitlich' ? 'ohne_abgabe' : wahl, gewicht);
 		} else {
 			// Je Einheit: Jede kopfstimmentragende Einheit landet in ihrem eigenen
 			// Eimer, denn sie kann verschieden gestimmt haben.
@@ -6351,6 +7996,9 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 	 * nichts entschieden.
 	 */
 	let stichentscheidOffen = false;
+	/** Block c3f: Gleichstand beim Verwalter, aber kein Stichentscheid in eigener Sache. */
+	let ohneStichentscheid = false;
+	let inEigenerSache = false;
 
 	/*
 	 * **Die Stufen der Regel** (Auftrag 07.10.2026). Erst die Wertquoten, wo das
@@ -6387,10 +8035,14 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 				quotenJa,
 				quotenNein
 			};
+			// Geheim ohne Zahlen, wie im Protokoll (Entscheid 0071).
 			hinweise.push(
-				`Gleichstand bei den Kopfstimmen (${koepfe.ja} zu ${koepfe.nein}). Nach dem Reglement ` +
-					`dieser Gemeinschaft entscheidet die Anteilsberechtigung: ${quotenJa} Wertquoten dafür, ` +
-					`${quotenNein} dagegen — der Antrag ist damit angenommen.`
+				lage.geheim === true
+					? 'Gleichstand bei den Kopfstimmen. Nach dem Reglement dieser Gemeinschaft entscheidet die ' +
+						'Anteilsberechtigung, und der Antrag ist damit angenommen.'
+					: `Gleichstand bei den Kopfstimmen (${koepfe.ja} zu ${koepfe.nein}). Nach dem Reglement ` +
+						`dieser Gemeinschaft entscheidet die Anteilsberechtigung: ${quotenJa} Wertquoten dafür, ` +
+						`${quotenNein} dagegen — der Antrag ist damit angenommen.`
 			);
 			protokollhinweise.push(namensfrei(
 				quotenstichentscheidProtokollInWorten(
@@ -6404,9 +8056,12 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 			));
 		} else {
 			hinweise.push(
-				`Gleichstand bei den Kopfstimmen (${koepfe.ja} zu ${koepfe.nein}). Nach dem Reglement ` +
-					`entscheidet die Anteilsberechtigung, und auch dort führt der Antrag nicht: ` +
-					`${quotenJa} Wertquoten dafür, ${quotenNein} dagegen.`
+				lage.geheim === true
+					? 'Gleichstand bei den Kopfstimmen. Nach dem Reglement entscheidet die Anteilsberechtigung, und ' +
+						'auch dort führt der Antrag nicht; er ist abgelehnt.'
+					: `Gleichstand bei den Kopfstimmen (${koepfe.ja} zu ${koepfe.nein}). Nach dem Reglement ` +
+						`entscheidet die Anteilsberechtigung, und auch dort führt der Antrag nicht: ` +
+						`${quotenJa} Wertquoten dafür, ${quotenNein} dagegen.`
 			);
 			protokollhinweise.push(namensfrei(
 				quotenstichentscheidProtokollInWorten(
@@ -6430,19 +8085,23 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 		 */
 		stichentscheidArt = person;
 		const entscheid = lage.stichentscheid;
-		if (!entscheid) {
-			stichentscheidOffen = true;
-		} else {
-			durchStichentscheid = true;
-			if (entscheid.wahl === 'yes') koepfe.erreicht = true;
-		}
+		const p = personenlage(lage, person);
+		stichentscheidOffen = p.offen;
+		durchStichentscheid = p.durch;
+		ohneStichentscheid = p.ohne;
+		vermerkeGeschaeftDerVerwaltung(p, person, lage, protokollhinweise);
+		inEigenerSache = p.offen && lage.verwaltungsGeschaeft === true && person === 'verwalter';
+		if (p.ja) koepfe.erreicht = true;
 		hinweise.push(
 			verwalterKlauselHinweis(
 				koepfe.ja,
 				koepfe.nein,
 				entscheid,
 				person,
-				quotenGleich ? { ja: quotenJa, nein: quotenNein } : undefined
+				quotenGleich ? { ja: quotenJa, nein: quotenNein } : undefined,
+				false,
+				lage.geheim === true,
+				lage
 			)
 		);
 	}
@@ -6483,13 +8142,28 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 	 * Protokollzeile nannte die 100 nirgends. Sie liegt nun bei der Wohnung, die
 	 * nicht abstimmt, wo schon die gemeinsame Wohnung liegt; Schwelle und
 	 * Ergebnis ändern sich nicht.
+	 *
+	 * **K5 G5, Nr 153: dasselbe an der Einsprache.** Eine Regel, die an
+	 * `k-einsprache` zusätzlich eine Mehrheit aller Wertquoten verlangt, wird
+	 * angewandt (`vergleicheMasse`: die Quotenbedingung macht sie strenger), und
+	 * die Quote des Betroffenen lag dort in keinem Eimer (900 von 1000, wie bis
+	 * A2 an der Ausschlussklage). Sie liegt nun auch dort im Eimer `stimmtNicht`;
+	 * die `stumme` Wohnung gibt es an der Einsprache nicht (`beklagtenwohnung-
+	 * ZaehltMit` nur an der Ausschlussklage).
 	 */
-	if (e.quotenbasis === 'alle_quoten' && e.knotenId === AUSSCHLUSSKLAGE_KNOTEN && !ausstandAusNenner) {
+	if (
+		e.quotenbasis === 'alle_quoten' &&
+		(e.knotenId === AUSSCHLUSSKLAGE_KNOTEN || e.knotenId === EINSPRACHE_KNOTEN) &&
+		!ausstandAusNenner
+	) {
 		for (const p of m.parties) {
 			if (!betroffeneMenge.has(p.partyId) || stumm.has(p.partyId)) continue;
 			const q = p.units.reduce((summe, u) => summe + u.quota, 0);
 			if (q > 0) quoten.stimmtNicht = (quoten.stimmtNicht ?? 0) + q;
 		}
+		// Der Grund, wessen Quote hier liegt, für die Sätze, die den Eimer in
+		// Worten nennen (Protokoll, Auswertung): an der Einsprache kein «Beklagter».
+		if (e.knotenId === EINSPRACHE_KNOTEN) quoten.stimmtNichtGrund = 'einsprache';
 	}
 
 	quoten.basis = quotenbasisWert(
@@ -6534,13 +8208,14 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 		if (wer) {
 			stichentscheidArt = wer;
 			const entscheid = lage.stichentscheid;
-			if (!entscheid) {
-				stichentscheidOffen = true;
-			} else {
-				durchStichentscheid = true;
-				if (entscheid.wahl === 'yes') quoten.erreicht = true;
-			}
-			hinweise.push(quotengleichstandPersonHinweis(quotenJa, entscheid, wer));
+			const p = personenlage(lage, wer);
+			stichentscheidOffen = p.offen;
+			durchStichentscheid = p.durch;
+			ohneStichentscheid = p.ohne;
+			vermerkeGeschaeftDerVerwaltung(p, wer, lage, protokollhinweise);
+			inEigenerSache = p.offen && lage.verwaltungsGeschaeft === true && wer === 'verwalter';
+			if (p.ja) quoten.erreicht = true;
+			hinweise.push(quotengleichstandPersonHinweis(quotenJa, entscheid, wer, lage.geheim === true, lage));
 		} else {
 			const satz = quotengleichstandOhnePersonHinweis(quotenJa, lage.geheim === true);
 			hinweise.push(satz);
@@ -6567,9 +8242,11 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 					`${m.totalQuota}. Gerechnet wird auf der Gesamtquote — die Differenz von ` +
 					`${Math.abs(m.totalQuota - erfasst)} kann keine Zustimmung geben.`
 			);
+			// Ohne Namen schon so; auch ins Abenddokument (Erhebung Nr 75).
 			protokollhinweise.push({
 				ort: 'bezugsgroesse',
-				satz: quotendifferenzProtokollInWorten(erfasst, m.totalQuota)
+				satz: quotendifferenzProtokollInWorten(erfasst, m.totalQuota),
+				ohneNamen: quotendifferenzProtokollInWorten(erfasst, m.totalQuota)
 			});
 		}
 	}
@@ -6586,7 +8263,7 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 	// keine Annahme, also nur am angenommenen Antrag.
 	if (angenommen && ausgetreten && e.kopfbasis === 'alle_eigentuemer' && !verlangtEinstimmigkeit(e)) {
 		hinweise.push(AUSGETRETENE_MEHRHEIT);
-		protokollhinweise.push({ ort: 'bezugsgroesse', satz: AUSGETRETENE_MEHRHEIT });
+		protokollhinweise.push({ ort: 'bezugsgroesse', satz: AUSGETRETENE_MEHRHEIT, ohneNamen: AUSGETRETENE_MEHRHEIT });
 	}
 	// E3 (11.11.2026), Fachprüfung A5: Bei der Einstimmigkeit ebenso nur am
 	// angenommenen Antrag. «Danach wäre der Beschluss nicht zustande gekommen»
@@ -6599,7 +8276,7 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 				'WISS-Skript stellt auf sämtliche im Grundbuch aufgeführten Eigentümer ab — danach ' +
 				'wäre der Beschluss nicht zustande gekommen. Die Frage ist nicht entschieden.'
 		);
-		protokollhinweise.push({ ort: 'bezugsgroesse', satz: lesartProtokollInWorten() });
+		protokollhinweise.push({ ort: 'bezugsgroesse', satz: lesartProtokollInWorten(), ohneNamen: lesartProtokollInWorten() });
 	}
 	if (quotenstichentscheidJa && !angenommen) {
 		const q = quotenstichentscheidJa;
@@ -6627,7 +8304,9 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 		angenommen,
 		durchStichentscheid,
 		stichentscheidOffen,
-		stichentscheidArt: durchStichentscheid || stichentscheidOffen ? stichentscheidArt : null,
+		stichentscheidArt: durchStichentscheid || stichentscheidOffen || ohneStichentscheid ? stichentscheidArt : null,
+		...(ohneStichentscheid ? { ohneStichentscheid: true } : {}),
+		...(inEigenerSache ? { stichentscheidInEigenerSache: true } : {}),
 		...(gleichstand && person && quotenGleich
 			? { wertquotenGleich: { ja: quotenJa, nein: quotenNein } }
 			: {}),
@@ -6771,6 +8450,24 @@ export function geheimeWertung(a: Auszaehlung, e: Erfordernis): string {
 }
 
 /**
+ * Block c3d (Laien C1-R6-L-5; Fachfrage C3D-F-5): Unter «Nach dem SVIT-Kommentar» ist die Bezahlung aus dem Fonds ein
+ * Beschluss nach Köpfen, nach der strengeren Auffassung auch nach Wertquoten; mit neutralen Zetteln sagt Votum dazu nur
+ * «lässt sich nicht bestimmen». Ohne «knapp» (C3D-F-5-1), mit den drei Wegen und ihrem Preis (C3D-F-5-2; Rz. 162 ad
+ * Art. 712m). Auch im Handbuch, «Wann geheim wenig nützt».
+ */
+export const AUSWEG_ANDERE_LESART =
+	// Runde 1 (Laien C3D-L-8): «auf Papier ohne Namen» als Bezug; Fach C3D-R1-F-3: offen nur, wenn das Reglement die
+	// geheime Abstimmung nicht vorschreibt (Rz. 161 ad Art. 712m), wie das Zählblatt.
+	'Zählt eine andere Lesart auch Wertquoten, etwa die strengere Auffassung zum Erneuerungsfonds, lässt sich ' +
+	'auf Papier ohne Namen nicht prüfen, ob der Beschluss nach ihr besteht. Soll er nach ' +
+	// Runde 2 (Laien C3D-R2-L-5, Fach C3D-R2-F-8): die Versammlung beschliesst das offene Abstimmen, wie das Zählblatt.
+	'beiden Lesarten sicher sein, stimmen Sie in Votum geheim oder auf Zetteln mit der Wertquote ab. Offen abzustimmen ' +
+	'kann die Versammlung mit dem einfachen Mehr beschliessen, wenn Ihr Reglement die geheime Abstimmung hier nicht ' +
+	// Codeprüfung c3d (Hinweis), Laien C3D-R3-L-5: wer was sieht, wie der Hinweis davor und das Zählblatt («oft»).
+	'vorschreibt. In Votum sehen Verwaltung und Leitung die Einzelstimmen; auf Zetteln mit der Wertquote ist oft ' +
+	'erkennbar, wer wie gestimmt hat.';
+
+/**
  * Der Hinweis beim Häkchen «geheim» auf beiden Leitungsseiten (Ä-38, Punkt 1
  * der Fachprüfung vom 28.09.2026: Hinweis bei Einstimmigkeit und kleinen
  * Gemeinschaften). Votum empfiehlt, die Leitung entscheidet (Produktentscheid
@@ -6787,7 +8484,7 @@ export const GEHEIM_HINWEIS_LEITUNG =
 	'eine Eigentümerin die Versammlung in Votum, sehen Beteiligte die Einzelstimmen. Ausweg, nur ' +
 	'bei Beschlüssen nach Köpfen wie der Abberufung der Verwaltung: auf Papier ohne Namen ' +
 	'abstimmen; dann gibt es keinen Nachweis je Person, und ein Gleichstand lässt sich nicht ' +
-	'nach Wertquoten entscheiden.';
+	`nach Wertquoten entscheiden. ${AUSWEG_ANDERE_LESART}`;
 
 /**
  * Das erste der beiden Häkchen zur Grundlage (Ä-38, Punkt 8, Migration 165):
@@ -6830,7 +8527,16 @@ export const GEHEIM_REGLEMENT_HAKEN = 'Das Reglement sieht die geheime Abstimmun
 export function ergebnisInWorten(
 	a: Auszaehlung,
 	e: Erfordernis,
-	art: { namentlich: boolean } = { namentlich: true }
+	art: {
+		namentlich: boolean;
+		/**
+		 * Nur für den Saal (`ermittleStand` in `versammlungsstand.ts`: die Wand, auch die des gemeinsamen
+		 * Abends, und die Telefone unter `/z`): am Beschluss von Hand mit dem Grund «Eingewendete
+		 * Bestimmung» der Satz `EINWAND_WAND_SATZ` (Nr 53). Auswertung und Protokoll nennen die Bestimmung
+		 * selbst; dort sagte der Satz «nennt das Protokoll» neben ihr (Codeprüfung K5 G6, M1; K5G6-L-12).
+		 */
+		anDerWand?: boolean;
+	} = { namentlich: true }
 ): string {
 	const personen = (n: number) =>
 		n === 1 ? 'eine betroffene Person' : `${n} betroffene Personen`;
@@ -6838,7 +8544,7 @@ export function ergebnisInWorten(
 	if (a.keinBeschluss) return keinBeschlussSatz(a.keinBeschluss);
 	// Von Hand festgehalten: ohne Erfordernis und ohne Wertung gegen eine
 	// Schwelle, weil keine angewandt wurde (`vonHandInWorten`).
-	if (a.vonHand) return vonHandInWorten(a);
+	if (a.vonHand) return vonHandInWorten(a, art.anDerWand === true);
 	// Ein offener Stichentscheid ist kein Ergebnis. Hier «abgelehnt» zu schreiben
 	// wäre die schlimmste Antwort: Der Satz wird auf der Leinwand vorgelesen, und
 	// dann stünde im Saal eine Ablehnung, die niemand beschlossen hat.
@@ -6848,13 +8554,15 @@ export function ergebnisInWorten(
 	// Quotenstichentscheid über einer Handzählung, dessen Anteile sich nicht
 	// ablesen lassen.
 	if (a.stichentscheidOffen) {
-		// Bei geheimer Abstimmung ohne die Kopfzahlen: Auch ein Patt ist eine
-		// Angabe über die Verteilung, und sie gehört nicht in den Saal.
-		const gleichstand = a.geheim
-			? 'Stimmengleichheit.'
-			: nurNachWertquoten(e)
-				? `Stimmengleichheit bei ${a.quoten.ja} zu ${a.quoten.nein} Wertquoten.`
-				: `Stimmengleichheit bei ${a.koepfe.ja} zu ${a.koepfe.nein} Kopfstimmen.`;
+		const gleichstand = gleichstandMitZahlen(a, e);
+		// Block c3f (Codeprüfung M2): mit dem Häkchen nicht «entscheidet der Verwalter», während die Leitung im Saal sagt,
+		// die Verwaltung gebe hier keinen Stichentscheid.
+		if (a.stichentscheidInEigenerSache) {
+			return (
+				`${gleichstand} Das Traktandum betrifft die Verwaltung selbst; die Sitzungsleitung hält fest, ob es einen ` +
+				'Stichentscheid gibt. Bis dahin steht kein Ergebnis fest.'
+			);
+		}
 		if (a.stichentscheidArt === 'verwalter' || a.stichentscheidArt === 'vorsitz') {
 			return (
 				`${gleichstand} Nach dem Reglement ` +
@@ -7011,6 +8719,14 @@ export function ergebnisInWorten(
 		// eine Person entschieden hat.
 		return `Abgelehnt: ${stichentscheidsatz(a)}. Nötig war ${erfordernisInWorten(e)}${klammer(herleitung(e.titel, e.rechtsgrundlage, mehrheitGesetzt(e)))}.`;
 	}
+	if (a.ohneStichentscheid) {
+		// Block c3f: Niemand hat entschieden; der Satz nennt den Gleichstand und warum er nicht aufgelöst wurde.
+		return (
+			`Abgelehnt: ${gleichstandMitZahlen(a, e)}${wertquotenGleichSatz(a)} ${KEIN_STICHENTSCHEID_FOLGE} ` +
+			`Nötig war ${erfordernisInWorten(e)}` +
+			`${klammer(herleitung(e.titel, e.rechtsgrundlage, mehrheitGesetzt(e)))}.`
+		);
+	}
 	return `Abgelehnt: ${fehlt.join('; ')}. Nötig war ${erfordernisInWorten(e)}${klammer(herleitung(e.titel, e.rechtsgrundlage, mehrheitGesetzt(e)))}.`;
 }
 
@@ -7042,7 +8758,7 @@ export function vonHandZahlen(
  * Beschluss: das Ergebnis und die Zahlen, soweit eingetragen. Kein
  * Erfordernis, keine Schwelle, kein Grund der Ablehnung.
  */
-function vonHandInWorten(a: Auszaehlung): string {
+function vonHandInWorten(a: Auszaehlung, anDerWand: boolean): string {
 	const koepfe = vonHandZahlen(a.koepfe);
 	const quoten = a.quotenErhoben === false ? null : vonHandZahlen(a.quoten);
 	const teile = [
@@ -7050,8 +8766,19 @@ function vonHandInWorten(a: Auszaehlung): string {
 		...(quoten ? [`Wertquoten: ${quoten}`] : [])
 	];
 	const wort = a.angenommen ? 'Angenommen' : 'Abgelehnt';
-	return teile.length > 0 ? `${wort}. ${teile.join('; ')}.` : `${wort}.`;
+	const satz = teile.length > 0 ? `${wort}. ${teile.join('; ')}.` : `${wort}.`;
+	return anDerWand && a.vonHand?.einwand ? `${satz} ${EINWAND_WAND_SATZ}` : satz;
 }
+
+/**
+ * Was die Wand zum Beschluss von Hand mit dem Grund «Eingewendete Bestimmung» sagt (K5 Gruppe 6, Nr 53;
+ * Featureprüfung E2: «Die Wand nennt den Einwand nicht»), und nur im Saal (`anDerWand`: Wand und
+ * Telefone). Ohne den Text der Bestimmung: Der steht im Protokoll, und wer den Beschluss anficht, braucht ihn
+ * dort. Nur der Grund und die Folge, damit der Saal nicht die Ablehnung als Beschluss des Gesetzes liest.
+ */
+export const EINWAND_WAND_SATZ =
+	'Der Antrag erreicht das Gesetz, aber nicht eine strengere Bestimmung des Reglements; deshalb ist er ' +
+	'abgelehnt. Die Bestimmung und ihre Einführung nennt das Protokoll.';
 
 /** Die Wertung ohne Beschluss unter der Universalversammlung (Schritt F2). */
 export const UNIVERSAL_NICHT_ERFUELLT =
@@ -7144,7 +8871,17 @@ export function ergebniswertung(a: Auszaehlung, e: Erfordernis): string {
 						? 'nach dem Reglement die Person im Vorsitz'
 						: 'nach dem Reglement der Verwalter'
 			}.`
-		: '';
+		: a.ohneStichentscheid
+			? // Block c3f: ohne Namen, wie der Satz darüber; wer es festgestellt hat, steht in der Zeile darunter.
+				// Fach C3F-F-1-1: «abgelehnt» statt «nicht gefasst».
+				// Codeprüfung N2: bei der Kaskade die gleichen Wertquoten wie beim Stichentscheid.
+				` Bei Stimmengleichheit${
+					a.wertquotenGleich
+						? ` und gleichen Wertquoten (${a.wertquotenGleich.ja} zu ${a.wertquotenGleich.nein})`
+						: ''
+				} gab es keinen Stichentscheid der Verwaltung, weil es um sie selbst ging; ohne ` +
+				'Stichentscheid ist der Antrag abgelehnt, wie nach dem Gesetz.'
+			: '';
 	if (a.angenommen) {
 		/*
 		 * **Dieselbe Auskunft wie im Leinwandsatz, ohne Namen und Zahlen.** Bei
@@ -7249,6 +8986,26 @@ export function ergebniswertung(a: Auszaehlung, e: Erfordernis): string {
 	 */
 	if (fehlt.length === 0) return `Abgelehnt; der Grund ist nicht festgehalten.${gleichstand}`;
 	return `Abgelehnt: ${fehlt.join('; ')}.${gleichstand}`;
+}
+
+/**
+ * «Stimmengleichheit bei 3 zu 3 Kopfstimmen.» Bei geheimer Abstimmung ohne die Zahlen: Auch ein Patt ist eine Angabe
+ * über die Verteilung, und sie gehört nicht in den Saal.
+ */
+/** Block c3f (Codeprüfung N2): bei der Kaskade, dass auch die Wertquoten gleich standen; geheim ohne Zahlen. */
+function wertquotenGleichSatz(a: Auszaehlung): string {
+	if (!a.wertquotenGleich) return '';
+	return a.geheim
+		? ' Auch die Wertquoten standen gleich.'
+		: ` Auch die Wertquoten standen gleich, ${a.wertquotenGleich.ja} zu ${a.wertquotenGleich.nein}.`;
+}
+
+function gleichstandMitZahlen(a: Auszaehlung, e: Erfordernis): string {
+	return a.geheim
+		? 'Stimmengleichheit.'
+		: nurNachWertquoten(e)
+			? `Stimmengleichheit bei ${a.quoten.ja} zu ${a.quoten.nein} Wertquoten.`
+			: `Stimmengleichheit bei ${a.koepfe.ja} zu ${a.koepfe.nein} Kopfstimmen.`;
 }
 
 /**
@@ -8031,7 +9788,22 @@ export function zaehleSummenAus(
 	// unter «Vollmachten ruhen» (Entscheid 2, 06.11.2026) addiert die Köpfe der
 	// ruhenden Vertretungen zu Ja bzw. Nein; die Wertquoten bleiben, wie sie
 	// bei einer Handzählung immer bleiben, unerhoben (`summenhindernis`).
-	return mitAndererVerwaltungsvollmacht(
+	/*
+	 * K0 aus denselben Summen (Entscheid 0083): Wie die Parteien ohne Kopfstimme gestimmt haben, ist nicht
+	 * erfasst. Die zusätzlichen Köpfe im Saal (`dazu`) kommen einmal ganz zu Ja, einmal ganz zu Nein; ohne
+	 * Abgabe zählen sie nach `zaehleSummenOhneLesart` von selbst, wenn die Summe sie nicht nennt.
+	 */
+	const mitKopfLage = { ...lage, kopfFuerParteienOhneKopfstimme: true };
+	const grenze = (richtung?: 'yes' | 'no') => {
+		const roh = zaehleSummenOhneLesart(mitKopfLage, summe);
+		const dazu = roh.koepfe.ohneAbgabe - zaehleSummenOhneLesart(lage, summe).koepfe.ohneAbgabe;
+		if (!richtung || dazu === 0) return roh;
+		return zaehleSummenOhneLesart(
+			mitKopfLage,
+			richtung === 'yes' ? { ...summe, ja: summe.ja + dazu } : { ...summe, nein: summe.nein + dazu }
+		);
+	};
+	return mitOhneKopfstimme(mitAndererVerwaltungsvollmacht(
 		mitVertretungImAusstand(mitFesten, lage, () =>
 			zaehleSummenOhneLesart({ ...lage, vertretungImAusstandInDerZahl: true }, summe)
 		),
@@ -8062,7 +9834,7 @@ export function zaehleSummenAus(
 					enthaltung: summe.enthaltung - weg.enthaltung
 				}
 			)
-	);
+	), lage, grenze, true);
 }
 
 /**
@@ -8106,8 +9878,8 @@ export function pruefeAndereDreizahl(lage: Omit<Auszaehlungslage, 'stimmen'>, su
  */
 export function kopfstimmenAn(
 	partei: { units: Snapshot['parties'][number]['units'] },
-	e: Pick<Erfordernis, 'knotenId' | 'fassung' | 'einspracheLesart'> | null | undefined,
-	m: Pick<Snapshot, 'headCountMode' | 'parkingCountsAsHead'>
+	e: Pick<Erfordernis, 'knotenId' | 'fassung' | 'einspracheLesart' | 'typ'> | null | undefined,
+	m: Pick<Snapshot, 'headCountMode' | 'parkingCountsAsHead' | 'qualifiedPerUnit'>
 ): number {
 	const zaehlweise = e ? zaehlweiseFuer(e, m) : m.headCountMode;
 	return kopfgewicht(partei, zaehlweise, m.parkingCountsAsHead);
@@ -8179,7 +9951,8 @@ function zaehleSummenOhneLesart(
 				name(r.vertreteneId),
 				ueber,
 				r.grund === 'betroffen' && e.knotenId === EINSPRACHE_KNOTEN
-			)
+			),
+			ohneNamen: ruhendProtokollOhneNamen(r.grund === 'betroffen' && e.knotenId === EINSPRACHE_KNOTEN)
 		});
 	}
 	if (ruhenAusVerwaltung.length > 0) {
@@ -8202,15 +9975,20 @@ function zaehleSummenOhneLesart(
 	// Im Ausstand, aber in der Zahl (1e): stimmt nicht und steht in der Basis.
 	let ausstandKoepfe = 0;
 	const ausstandInDerZahl = ausstandInDerZahlBei(e, ausstandsmenge, betroffeneMenge);
+	const mitKopfImSaal: Id[] = [];
 	for (const p of m.parties) {
 		if (!kommtInDerZaehlungVor(p.partyId, e, ausstandsmenge, betroffeneMenge, stumm, ausstandInDerZahl))
 			continue;
 		if (stumm.has(p.partyId)) hinweise.push(beklagtenwohnungInWorten(p.displayName));
-		const gewicht = kopfgewicht(p, zaehlweise, m.parkingCountsAsHead);
+		const gewicht = kopfgewicht(p, zaehlweise, m.parkingCountsAsHead, lage.kopfFuerParteienOhneKopfstimme === true);
 		if (stumm.has(p.partyId)) stummeKoepfe += gewicht;
 		else if (ausstandInDerZahl.has(p.partyId)) ausstandKoepfe += gewicht;
-		else if (anwesend.has(p.partyId) && !ruht.has(p.partyId)) anwesendeKoepfe += gewicht;
-		else if (
+		else if (anwesend.has(p.partyId) && !ruht.has(p.partyId)) {
+			anwesendeKoepfe += gewicht;
+			// K0: wer mit der zusätzlichen Kopfstimme im Saal stimmen konnte, aus derselben Bedingung (Codeprüfung K0, R1).
+			if (lage.kopfFuerParteienOhneKopfstimme && ohneKopfstimmeTrotzEinheit(p, zaehlweise, m.parkingCountsAsHead))
+				mitKopfImSaal.push(p.partyId);
+		} else if (
 			lage.vertretungImAusstandInDerZahl &&
 			anwesend.has(p.partyId) &&
 			ruhend.get(p.partyId)?.grund === 'ausstand'
@@ -8335,6 +10113,8 @@ function zaehleSummenOhneLesart(
 
 	let durchStichentscheid = false;
 	let stichentscheidOffen = false;
+	let ohneStichentscheid = false;
+	let inEigenerSache = false;
 
 	/*
 	 * Bei einer Kaskade gilt dasselbe wie beim Quotenstichentscheid allein: Ob
@@ -8349,9 +10129,15 @@ function zaehleSummenOhneLesart(
 		stichentscheidArt = 'wertquote';
 		stichentscheidOffen = true;
 		hinweise.push(
-			`Gleichstand bei den Kopfstimmen (${koepfe.ja} zu ${koepfe.nein}). Nach dem Reglement ` +
+			// Geheim ohne Zahlen (Entscheid 0071).
+			`Gleichstand bei den Kopfstimmen${lage.geheim === true ? '' : ` (${koepfe.ja} zu ${koepfe.nein})`}. Nach dem Reglement ` +
 				'entscheidet die Anteilsberechtigung; sie lässt sich aus einer Handzählung nicht ' +
-				'ablesen. Mit einer Neuabstimmung und einzeln erfassten Stimmen steht das Ergebnis.'
+				'ablesen. Mit einer Neuabstimmung und einzeln erfassten Stimmen steht das Ergebnis.' +
+				// Fachprüfung K3B-F-6 (Rz. 161, 162 und 187 ad Art. 712m): geheim bleibt möglich, entscheidet aber nicht.
+				(lage.geheim === true
+					? ' Die Neuabstimmung kann geheim bleiben. Auf Zetteln ohne Namen lässt sich die Anteilsberechtigung ' +
+						'aber nicht feststellen; bleibt es dabei, ist der Antrag nicht angenommen.'
+					: '')
 		);
 	} else if (gleichstand && person) {
 		/*
@@ -8362,27 +10148,34 @@ function zaehleSummenOhneLesart(
 		 */
 		stichentscheidArt = person;
 		const entscheid = lage.stichentscheid;
-		if (!entscheid) {
-			stichentscheidOffen = true;
-		} else {
-			durchStichentscheid = true;
-			if (entscheid.wahl === 'yes') koepfe.erreicht = true;
-		}
-		hinweise.push(verwalterKlauselHinweis(koepfe.ja, koepfe.nein, entscheid, person));
+		const p = personenlage(lage, person);
+		stichentscheidOffen = p.offen;
+		durchStichentscheid = p.durch;
+		ohneStichentscheid = p.ohne;
+		vermerkeGeschaeftDerVerwaltung(p, person, lage, protokollhinweise);
+		inEigenerSache = p.offen && lage.verwaltungsGeschaeft === true && person === 'verwalter';
+		if (p.ja) koepfe.erreicht = true;
+		hinweise.push(
+			verwalterKlauselHinweis(koepfe.ja, koepfe.nein, entscheid, person, undefined, false, lage.geheim === true, lage)
+		);
 	}
 
 	// A5, Punkt 12b: wie in der Einzelzählung, für beide Zählwege.
 	if (stichentscheidNichtAngewandt(lage, koepfe)) {
 		protokollhinweise.push(namensfrei(STICHENTSCHEID_NICHT_ANGEWANDT));
 	}
+	// Die Quote steht in der Momentaufnahme, auch wenn die Hände sie nicht zählen.
+	const imAusstandMitQuote = ausstandsquoten(lage);
 
 	return {
 		koepfe,
 		quoten,
 		...(beklagtenwohnungen.length > 0 ? { beklagtenwohnungen } : {}),
+		...(mitKopfImSaal.length > 0 ? { mitKopfImSaal } : {}),
 		quotenErhoben: false,
 		// Nur die Köpfe: Die Wertquoten sind bei der Handzählung nicht erhoben.
 		ausstandswirkung: ausstandswirkung(lage, koepfe.basis, null),
+		...(imAusstandMitQuote ? { ausstandsquoten: imAusstandMitQuote } : {}),
 		/*
 		 * **Die Betroffenen trotzdem führen** (Block A3c). `summenhindernis`
 		 * lässt die Handzählung bei nötiger Zustimmung nur bei `nachher` zu, und
@@ -8407,7 +10200,9 @@ function zaehleSummenOhneLesart(
 		angenommen: koepfe.erreicht && !stichentscheidOffen,
 		durchStichentscheid,
 		stichentscheidOffen,
-		stichentscheidArt: durchStichentscheid || stichentscheidOffen ? stichentscheidArt : null,
+		stichentscheidArt: durchStichentscheid || stichentscheidOffen || ohneStichentscheid ? stichentscheidArt : null,
+		...(ohneStichentscheid ? { ohneStichentscheid: true } : {}),
+		...(inEigenerSache ? { stichentscheidInEigenerSache: true } : {}),
 		geheim: lage.geheim === true,
 		hinweise,
 		protokollhinweise

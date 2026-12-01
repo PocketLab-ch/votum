@@ -1,4 +1,4 @@
-import { FONDSGRENZE_ANTWORTEN, FONDSGRENZE_FRAGE, fondsgrenzeSatz, fondsgrenzeSchrankeSatz } from '$lib/domain/fondsgrenze';
+import { hinterlegtAnDerFrage } from '$lib/domain/fondsgrenze';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { FREMDES_TRAKTANDUM } from '$lib/domain/fehler';
 import { pruefeRueckweg } from '$lib/domain/rueckweg';
@@ -22,6 +22,7 @@ import {
 	ANFECHTUNGSHINWEIS,
 	erfordernisAus,
 	ergebniskarte,
+	karteImMiteigentum,
 	laufe,
 	REGLEMENTSBRUCHHINWEIS,
 	setzeErfordernis,
@@ -149,6 +150,8 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 			eigentuemer: stimmkraft.summeEigentuemer,
 			gesamtquote: gemeinschaft.quotaDenominator,
 			zaehlweise: gemeinschaft.headCountMode,
+			// Migration 204: das qualifizierte Mehr ohne Häkchen je Eigentümer (`kennzahlenNachZaehlweise`).
+			qualifiedPerUnit: gemeinschaft.qualifiedPerUnit,
 			betroffene: betroffene || undefined,
 			beklagtenwohnungen: beklagtenwohnungen || undefined
 		};
@@ -247,33 +250,12 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 		 */
 		einladungsmehrGemildert: einladungsmehr?.gemildert ?? false,
 		/**
-		 * Was die Gemeinschaft zur Änderung ihres Reglements hinterlegt hat
-		 * (Migration 101, Auftraggeber 28.08.2026).
-		 *
-		 * **Gezeigt, nicht gesetzt.** Die Antwort bliebe sonst eine, die niemand
-		 * getroffen hat — und der Baum ist der Ort, an dem die Sitzungsleitung
-		 * entscheidet. Der Hinweis steht an der Frage, zu der er gehört; wer ihn
-		 * liest, weiss, welche Antwort das Reglement dieser Gemeinschaft verlangt.
+		 * Was die Gemeinschaft hinterlegt hat (Änderungsschranke, Migration 101;
+		 * Bestimmung zur Einlage, Migration 193), gezeigt an der Frage, zu der es
+		 * gehört, nicht gesetzt: Die Antwort bliebe sonst eine, die niemand getroffen
+		 * hat. Dieselbe Stelle wie im Finder `/quorum` (`hinterlegtAnDerFrage`).
 		 */
-		aenderungsschranke: gemeinschaft?.aenderungsschranke
-			? { fundstelle: gemeinschaft.aenderungsschrankeFundstelle ?? null }
-			: null,
-		/**
-		 * Was das Reglement zur Höhe der Einlage in den Erneuerungsfonds sagt
-		 * (Migration 193). Gezeigt an der Frage, mit den Antworten, die zur Art
-		 * passen; gesetzt wird nichts, aus demselben Grund wie oben.
-		 */
-		fondsgrenze: gemeinschaft?.fondsgrenze
-			? {
-					frage: FONDSGRENZE_FRAGE,
-					satz: fondsgrenzeSatz(gemeinschaft.fondsgrenze),
-					antworten: FONDSGRENZE_ANTWORTEN[gemeinschaft.fondsgrenze.art]
-				}
-			: null,
-		/** Die Änderungsschranke auch an der Frage zur Einlage (Codeprüfung M3). */
-		fondsgrenzeSchranke: gemeinschaft?.aenderungsschranke
-			? { frage: FONDSGRENZE_FRAGE, satz: fondsgrenzeSchrankeSatz(gemeinschaft.aenderungsschrankeFundstelle ?? null) }
-			: null,
+		hinterlegt: hinterlegtAnDerFrage(gemeinschaft),
 		ki
 	};
 
@@ -314,7 +296,8 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 			...gemeinsam,
 			stand: {
 				art: 'ergebnis' as const,
-				karte: karteMitEnthaltung(
+				karte: ((k) => (lesarten.miteigentum ? karteImMiteigentum(k, angewandt.regel !== null) : k))(
+					karteMitEnthaltung(
 					karteMitReglement(
 						gesetzliche,
 						angewandt.regel,
@@ -329,7 +312,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 						angewandt.fondsregel
 					),
 					angewandt.enthaltung
-				),
+				)),
 				schritte: lauf.schritte,
 				astId,
 				erfordernis: angewandt.erfordernis,

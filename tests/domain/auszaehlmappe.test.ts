@@ -832,14 +832,27 @@ describe('Anleitung zur 9 unter L13 (Fachprüfung Nachtrag Runde 3, N3-F-1)', ()
 
 	it('steht an der Zeile zur 9, wo eine Hauptspalte unter allen zählt', () => {
 		// Laienprüfung Block D, D-L-1: dort «Stimme zählt nicht», damit sich die Zeile nicht widerspricht.
+		// Kürzung K5 Gruppe 2 (C2): der Zweifel am Schluss, als eigener Satz.
 		expect(text(mappe([ALLE]))).toContain(
-			`Stimme zählt bei DIESEM Traktandum nicht: im Ausstand. Brauchen Sie selten; im Zweifel keine 9 setzen und den Zweifel im Protokoll festhalten. ${SATZ}`
+			`Stimme zählt bei DIESEM Traktandum nicht: im Ausstand. Brauchen Sie selten. ${SATZ} Sind Sie unsicher, ob jemand im Ausstand ist, setzen Sie keine 9 und halten den Zweifel im Protokoll fest.`
+		);
+		expect(text(mappe([ALLE]))).not.toContain('im Zweifel keine 9 setzen');
+	});
+
+	it('nennt im Rat beim Zweifel auch die Betroffenheit, wo die Mappe eine Zeile dafür hat (Codeprüfung K5 G2, 1)', () => {
+		const klage: Mappenposten = { ...QUALI, erfordernis: 'Ermächtigung zur Ausschlussklage', ohneBetroffene: true };
+		expect(text(mappe([ALLE, klage]))).toContain(
+			'Sind Sie unsicher, ob jemand im Ausstand oder unmittelbar betroffen ist, setzen Sie keine 9 und halten den Zweifel im Protokoll fest.'
 		);
 	});
 
 	it('fehlt, wo nur eine Spalte zum Vergleich unter allen zählt, und unter der Vorgabe', () => {
 		expect(text(mappe([QUALI]))).not.toContain(SATZ);
 		expect(text(mappe([QUALI]))).toContain('zählt bei DIESEM Traktandum nicht mit: im Ausstand.');
+		// Sonst bleibt die Zeile wie vor der Kürzung K5 Gruppe 2.
+		expect(text(mappe([QUALI]))).toContain(
+			'zählt bei DIESEM Traktandum nicht mit: im Ausstand. Brauchen Sie selten; im Zweifel keine 9 setzen und den Zweifel im Protokoll festhalten.'
+		);
 		expect(text(mappe([QUALI]))).not.toContain('Stimme zählt bei DIESEM Traktandum nicht');
 		const mitVergleich: Mappenposten = {
 			...QUALI,

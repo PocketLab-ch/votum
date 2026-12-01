@@ -377,6 +377,16 @@ export function zurKontrolle(
 }
 
 /**
+ * Nur die Hinweise zu mehreren Mitberechtigten (`mitberechtigtenhinweis`), für
+ * die Freigaben, das Einlesen am gemeinsamen Abend und das Bestätigen einer
+ * Vollmacht, die ihren Satz ohne `mitVertretung` bauen (K5 G5, Nr 126; Codeprüfung K5 G5, M1): Der Hinweis
+ * kam auf dem Scanweg nur am Einlass im Haus an.
+ */
+export function mitberechtigtenSaetze(e: { mitberechtigte?: string[] }): string {
+	return e.mitberechtigte && e.mitberechtigte.length > 0 ? ' ' + e.mitberechtigte.join(' ') : '';
+}
+
+/**
  * Ergänzt die Rückmeldung um das, was die Vollmacht mit ausgelöst hat.
  *
  * Ohne diesen Satz geschähe es lautlos: Wer eine Person einlässt, sieht die

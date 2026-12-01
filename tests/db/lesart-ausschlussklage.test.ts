@@ -161,7 +161,7 @@ describe('Vorgabe und Umstellen (Kriterien 1 und 2)', () => {
 			L12: 'alle', L13: 'anwesende',
 			L15: 'ausserhalb',
 			L16: 'neue_erste',
-			L17: 'streng'
+			L17: 'streng', miteigentum: false
 		});
 		const eintraege = await imKontext(betreiber, (tx) =>
 			tx<{ detail: Record<string, unknown> }[]>`
@@ -294,7 +294,7 @@ describe('Im Saal (Kriterien 5, 6 und 8)', () => {
 			await stelleEntwurfZusammen(betreiber, a.versammlung, new Date().toISOString(), 'Prüflauf')
 		).replace(/\s+/g, ' ');
 		expect(text).toContain(
-			'Gezählt nach der Mehrheit der Anwesenden und Vertretenen ohne den Beklagten. Ob die Ermächtigung zur Ausschlussklage die Mehrheit aller Eigentümer ohne den Beklagten braucht oder die Mehrheit der Anwesenden und Vertretenen genügt, ist umstritten. So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet. Die Standardeinstellung wäre die Mehrheit aller Eigentümer ohne den Beklagten: Der Wortlaut des Gesetzes nennt alle Eigentümer ohne den Beklagten, und eine so erteilte Ermächtigung besteht nach beiden Lesarten.'
+			'Gezählt nach der Mehrheit der Anwesenden und Vertretenen ohne den Beklagten. Ob die Ermächtigung zur Ausschlussklage die Mehrheit aller Eigentümer ohne den Beklagten braucht oder die Mehrheit der Anwesenden und Vertretenen genügt, ist umstritten.'
 		);
 		expect(text).toMatch(
 			/Verkündet ist die Annahme, gezählt an den Anwesenden und Vertretenen ausser dem Beklagten\. Gezählt an allen Eigentümern ausser dem Beklagten, wäre der Antrag abgelehnt gewesen/

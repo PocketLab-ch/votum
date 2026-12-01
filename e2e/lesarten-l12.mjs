@@ -336,12 +336,12 @@ try {
 		const entwurf = (await seite.locator('textarea[name="body"]').first().inputValue()).replace(/\s+/g, ' ');
 		behaupte(
 			entwurf.includes(
-				'Gezählt nach der Zustimmung aller Anwesenden und Vertretenen. Ob eine luxuriöse bauliche Massnahme die Zustimmung aller eingetragenen Eigentümer braucht oder die aller Anwesenden und Vertretenen genügt, ist umstritten. So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet.'
+				'Gezählt nach der Zustimmung aller Anwesenden und Vertretenen. Ob eine luxuriöse bauliche Massnahme die Zustimmung aller eingetragenen Eigentümer braucht oder die aller Anwesenden und Vertretenen genügt, ist umstritten.'
 			),
 			`Die Lesart fehlt im Protokoll: ${entwurf.slice(0, 1500)}`
 		);
 		behaupte(
-			/Nach der anderen Lesart \(«Alle eingetragenen Eigentümer»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 2 Ja von 3 Kopfstimmen, nötig 3\./.test(
+			/Nach der anderen Auslegung \(«Alle eingetragenen Eigentümer»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 2 Ja von 3 Kopfstimmen, nötig 3\./.test(
 				entwurf
 			),
 			`Die Feststellung am Ausgang fehlt: ${entwurf.slice(0, 1500)}`

@@ -6,8 +6,12 @@
  */
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
+import { leseAnwesenheitsregeln } from './reglement';
+import { pruefeErschwerung } from '$lib/domain/beschlussfaehigkeit';
 import { schreibeUebergang, schreibeVerlauf, type Handelnder } from './audit';
 import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+import { LESARTEN_VORGABE, lesartVon, wahlInWorten } from '$lib/domain/lesarten';
+import { MITEIGENTUM_ZAEHLT_FEST } from './lesarten';
 import { fremdeGemeinschaft } from '$lib/domain/fehler';
 import {
 	aendereGemeinschaft,
@@ -15,6 +19,7 @@ import {
 	legeGemeinschaftAn,
 	type AngelegteGemeinschaft,
 	type GemeinschaftEingabe,
+	type Gemeinschaftsart,
 	type Traegerschaft
 } from '$lib/domain/gemeinschaft';
 import type { HeadCountMode, Id, Stichentscheid } from '$lib/domain/types';
@@ -55,6 +60,7 @@ interface DbZeile {
 	quota_denominator: number;
 	head_count_mode: HeadCountMode;
 	parking_counts_as_head: boolean;
+	qualified_per_unit: boolean;
 	head_count_rule_source: string | null;
 	tie_break: Stichentscheid;
 	tie_break_rule_source: string | null;
@@ -85,6 +91,7 @@ interface DbZeile {
 	archived_at: Date | null;
 	archived_note: string | null;
 	traegerschaft: Traegerschaft | null;
+	gemeinschaftsart: Gemeinschaftsart;
 }
 
 function ausDb(z: DbZeile): AngelegteGemeinschaft {
@@ -99,6 +106,7 @@ function ausDb(z: DbZeile): AngelegteGemeinschaft {
 		quotaDenominator: z.quota_denominator,
 		headCountMode: z.head_count_mode,
 		parkingCountsAsHead: z.parking_counts_as_head,
+		qualifiedPerUnit: z.qualified_per_unit,
 		headCountRuleSource: z.head_count_rule_source ?? undefined,
 		tieBreak: z.tie_break,
 		tieBreakRuleSource: z.tie_break_rule_source ?? undefined,
@@ -132,7 +140,8 @@ function ausDb(z: DbZeile): AngelegteGemeinschaft {
 				: null,
 		archiviertAm: z.archived_at?.toISOString() ?? null,
 		archivnotiz: z.archived_note,
-		traegerschaft: z.traegerschaft
+		traegerschaft: z.traegerschaft,
+		gemeinschaftsart: z.gemeinschaftsart
 	};
 }
 
@@ -296,15 +305,16 @@ export async function erstelleGemeinschaft(
 
 		await tx`
 			INSERT INTO stweg (id, operator_id, parent_stweg_id, name, strasse, plz, ort,
-			                   quota_denominator, head_count_mode, parking_counts_as_head,
+			                   quota_denominator, head_count_mode, parking_counts_as_head, qualified_per_unit,
 			                   head_count_rule_source, tie_break, tie_break_rule_source,
 			                   abstention_excluded, abstention_excluded_source,
 			                   proxy_limit, proxy_limit_rule_source,
 		                   proxy_by_access, proxy_by_access_source,
-			                   ai_enabled, ai_disabled_functions, traegerschaft)
+			                   ai_enabled, ai_disabled_functions, traegerschaft, gemeinschaftsart,
+			                   reading_l9, reading_l13)
 			VALUES (${g.id}, ${g.operatorId}, ${g.parentStwegId}, ${g.name},
 			        ${g.strasse ?? null}, ${g.plz ?? null}, ${g.ort ?? null},
-			        ${g.quotaDenominator}, ${g.headCountMode}, ${g.parkingCountsAsHead},
+			        ${g.quotaDenominator}, ${g.headCountMode}, ${g.parkingCountsAsHead}, ${g.qualifiedPerUnit ?? false},
 			        ${g.headCountRuleSource ?? null}, ${g.tieBreak ?? 'keiner'},
 		        ${g.tieBreakRuleSource ?? null},
 		        ${g.abstentionExcluded ?? false}, ${g.abstentionExcludedSource ?? null},
@@ -312,7 +322,10 @@ export async function erstelleGemeinschaft(
 		        ${g.proxyLimitRuleSource ?? null},
 		        ${g.proxyByAccess ?? false}, ${g.proxyByAccessSource ?? null},
 		        ${g.aiEnabled ?? false}, ${g.aiDisabledFunctions ?? []},
-		        ${g.traegerschaft ?? null})
+		        ${g.traegerschaft ?? null}, ${g.gemeinschaftsart ?? 'stockwerkeigentum'},
+		        -- Bei Miteigentum fest «alle» (Migration 201), sonst die Vorgabe der Spalte.
+		        ${g.gemeinschaftsart === 'miteigentum' ? 'alle' : LESARTEN_VORGABE.L9},
+		        ${g.gemeinschaftsart === 'miteigentum' ? 'alle' : LESARTEN_VORGABE.L13})
 		`;
 
 		return schreibeUebergang(tx, handelnder, u);
@@ -325,7 +338,12 @@ export async function bearbeiteGemeinschaft(
 	eingabe: GemeinschaftEingabe
 ): Promise<AngelegteGemeinschaft> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
-		const [zeile] = await tx<DbZeile[]>`SELECT * FROM stweg WHERE id = ${id}`;
+		// `FOR NO KEY UPDATE`: Die Wechselsperre unten liest danach die Regeln; ein
+		// gleichzeitiges Eintragen sperrt dieselbe Zeile `FOR SHARE` und wartet
+		// (Codeprüfung zu N6, C-14). Dieselbe Stärke, die das `UPDATE` unten
+		// ohnehin nimmt; `FOR UPDATE` hielte zudem jedes `INSERT` eines Kindes
+		// (Versammlung, Einheit) bis zum Ende auf.
+		const [zeile] = await tx<DbZeile[]>`SELECT * FROM stweg WHERE id = ${id} FOR NO KEY UPDATE`;
 		if (!zeile) throw new Error('Gemeinschaft nicht gefunden');
 
 		const kette = await vorfahren(tx, eingabe.parentStwegId);
@@ -352,8 +370,82 @@ export async function bearbeiteGemeinschaft(
 		);
 		const g = u.ergebnis;
 
+		/*
+		 * **Zurück zum Stockwerkeigentum nur ohne mildere Regel** (Entscheid
+		 * 0066; Sicherheitsprüfung zu N6, fachliche Beobachtung). Im Miteigentum
+		 * darf die Regel der Ordnung milder sein als Art. 712p. Bliebe sie beim
+		 * Wechsel stehen, stellte Votum ein Stockwerkeigentum danach unter
+		 * Art. 712p beschlussfähig fest, was `pruefeErschwerung` beim Eintragen
+		 * abweist. Die Regel ohne Ordnung (`ohneOrdnung`) ist keine eingetragene.
+		 */
+		if (zeile.gemeinschaftsart === 'miteigentum' && g.gemeinschaftsart === 'stockwerkeigentum') {
+			const regeln = await leseAnwesenheitsregeln(tx, id, false);
+			for (const stufe of ['erste', 'zweite'] as const) {
+				const r = regeln[stufe];
+				if (!r || r.ohneOrdnung) continue;
+				try {
+					pruefeErschwerung(stufe, r, false);
+				} catch (fehler) {
+					// Nur die fachliche Absage heisst «milder»; alles andere ist ein Fehler.
+					if (!(fehler instanceof FachlicherFehler)) throw fehler;
+					throw new FachlicherFehler(
+						'mildere_regel_beim_wechsel',
+						`Für die ${stufe === 'erste' ? 'erste' : 'zweite'} Versammlung ist eine Regel aus der ` +
+							'Ordnung erfasst, die milder ist als das Gesetz des Stockwerkeigentums (ZGB ' +
+							'Art. 712p). Heben Sie sie unter «Beschlussfähigkeit» zuerst auf.',
+						'gemeinschaftsart'
+					);
+				}
+			}
+		}
+
+		/*
+		 * **Kein Wechsel der Art von der Freigabe bis zum Siegel** (Entscheid
+		 * 0067): Die Art steht nicht in der Momentaufnahme, Herleitung und Sätze
+		 * lesen sie aus `stweg` (`holeLesartenIn`). Wechselte sie nach der
+		 * Freigabe, rechnete der Abend anders, als die Einladung sagte; wechselte
+		 * sie nach dem Schliessen, nennte das Protokoll eine andere Art als die
+		 * Feststellung und die Beschlüsse (Codeprüfung N6, zweiter Schnitt, M2).
+		 * Vor der Freigabe sagt die Freigabe zu den veralteten Traktanden ab
+		 * (`zaehlweiseVeraltet`).
+		 */
+		const neueArt = g.gemeinschaftsart ?? 'stockwerkeigentum';
+		if (zeile.gemeinschaftsart !== neueArt) {
+			const [offen] = await tx<{ datum: string; state: string }[]>`
+				SELECT to_char(meeting_date, 'DD.MM.YYYY') AS datum, state FROM meeting
+				 WHERE stweg_id = ${id} AND state IN ('freigegeben', 'laufend', 'geschlossen')
+				 ORDER BY state = 'geschlossen', meeting_date LIMIT 1
+			`;
+			if (offen) {
+				// Den Weg je Zustand: Eine geschlossene hat keine Rücknahme (Codeprüfung Lauf 2, N1).
+				throw new FachlicherFehler(
+					'art_nach_freigabe',
+					offen.state === 'geschlossen'
+						? `Die Versammlung vom ${offen.datum} ist geschlossen, ihr Protokoll aber noch nicht ` +
+								'versiegelt. Die Art der Gemeinschaft lässt sich erst ändern, wenn es versiegelt ist.'
+						: `Die Einladung zur Versammlung vom ${offen.datum} ist schon freigegeben. Die Art der ` +
+								'Gemeinschaft lässt sich erst ändern, wenn das Protokoll dieser Versammlung versiegelt ' +
+								'oder die Freigabe zurückgenommen ist.',
+					'gemeinschaftsart'
+				);
+			}
+		}
+		/*
+		 * **Zum Miteigentum gehen L9 und L13 auf «alle»** (Migration 201,
+		 * `stweg_miteigentum_zaehlt_alle`), im selben Befehl, sonst wiese die
+		 * Schranke die Art ab. Der Verlauf nennt die Änderung wie ein Umstellen
+		 * auf der Seite «Lesarten». Zurück zum Stockwerkeigentum bleiben sie; dort
+		 * ist «alle» eine zulässige Wahl.
+		 */
+		const [lesartenVorher] = await tx<{ reading_l9: string; reading_l13: string }[]>`
+			SELECT reading_l9, reading_l13 FROM stweg WHERE id = ${id}
+		`;
+		const zuMiteigentum = neueArt === 'miteigentum';
+
 		await tx`
 			UPDATE stweg SET
+				reading_l9 = CASE WHEN ${zuMiteigentum} THEN 'alle' ELSE reading_l9 END,
+				reading_l13 = CASE WHEN ${zuMiteigentum} THEN 'alle' ELSE reading_l13 END,
 				parent_stweg_id = ${g.parentStwegId},
 				name = ${g.name},
 				strasse = ${g.strasse ?? null},
@@ -362,6 +454,7 @@ export async function bearbeiteGemeinschaft(
 				quota_denominator = ${g.quotaDenominator},
 				head_count_mode = ${g.headCountMode},
 				parking_counts_as_head = ${g.parkingCountsAsHead},
+				qualified_per_unit = ${g.qualifiedPerUnit ?? false},
 				head_count_rule_source = ${g.headCountRuleSource ?? null},
 				tie_break = ${g.tieBreak ?? 'keiner'},
 				tie_break_rule_source = ${g.tieBreakRuleSource ?? null},
@@ -373,9 +466,31 @@ export async function bearbeiteGemeinschaft(
 				proxy_by_access_source = ${g.proxyByAccessSource ?? null},
 				ai_enabled = ${g.aiEnabled ?? false},
 				ai_disabled_functions = ${g.aiDisabledFunctions ?? []},
-				traegerschaft = ${g.traegerschaft ?? null}
+				traegerschaft = ${g.traegerschaft ?? null},
+				gemeinschaftsart = ${neueArt}
 			WHERE id = ${id}
 		`;
+		if (zuMiteigentum && lesartenVorher) {
+			for (const k of ['L9', 'L13'] as const) {
+				const bisher = k === 'L9' ? lesartenVorher.reading_l9 : lesartenVorher.reading_l13;
+				if (bisher === 'alle') continue;
+				await schreibeVerlauf(
+					tx,
+					handelnder,
+					ereignis(
+						EREIGNISARTEN.lesartGesetzt,
+						{ art: 'stweg', id },
+						{
+							lesart: k,
+							frage: lesartVon(k)?.frage ?? k,
+							vorher: wahlInWorten(k, bisher),
+							nachher: wahlInWorten(k, 'alle'),
+							grund: MITEIGENTUM_ZAEHLT_FEST
+						}
+					)
+				);
+			}
+		}
 
 		return schreibeUebergang(tx, handelnder, u);
 	});

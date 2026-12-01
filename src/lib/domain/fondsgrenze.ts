@@ -161,3 +161,44 @@ export function fondsgrenzeKartensatz(
 	if (!(FONDSGRENZE_KARTEN as readonly string[]).includes(e.knotenId)) return null;
 	return fondsgrenzeSatz(g);
 }
+
+/**
+ * Was eine Gemeinschaft hinterlegt hat und an einer Frage des Entscheidbaums
+ * steht: die Änderungsschranke (Migration 101) und die Bestimmung zur Einlage
+ * (Migration 193), je gezeigt, nicht gesetzt. Eine Stelle für die
+ * Erfordernisseite und den Finder `/quorum`; bis zum 19.11.2026 kannte der
+ * Finder beides nicht (Erhebung Nr 8, K3 Block F), obwohl er dieselbe
+ * Gemeinschaft lädt. Die Bestimmung kommt live aus der Gemeinschaft, auch nach
+ * der Freigabe (Entscheid 0069).
+ */
+export interface HinterlegtAnDerFrage {
+	aenderungsschranke: { fundstelle: string | null } | null;
+	fondsgrenze: { frage: string; satz: string; antworten: string[] } | null;
+	fondsgrenzeSchranke: { frage: string; satz: string } | null;
+}
+
+export function hinterlegtAnDerFrage(
+	g:
+		| { aenderungsschranke?: boolean; aenderungsschrankeFundstelle?: string | null; fondsgrenze?: Fondsgrenze | null }
+		| null
+		| undefined
+): HinterlegtAnDerFrage {
+	return {
+		aenderungsschranke: g?.aenderungsschranke ? { fundstelle: g.aenderungsschrankeFundstelle ?? null } : null,
+		fondsgrenze: g?.fondsgrenze
+			? { frage: FONDSGRENZE_FRAGE, satz: fondsgrenzeSatz(g.fondsgrenze), antworten: FONDSGRENZE_ANTWORTEN[g.fondsgrenze.art] }
+			: null,
+		// Die Änderungsschranke auch an der Frage zur Einlage (Codeprüfung M3).
+		fondsgrenzeSchranke: g?.aenderungsschranke
+			? { frage: FONDSGRENZE_FRAGE, satz: fondsgrenzeSchrankeSatz(g.aenderungsschrankeFundstelle ?? null) }
+			: null
+	};
+}
+
+/** Der Zusatz an der Kachel einer Antwort, die zur hinterlegten Bestimmung passt. */
+export const PASST_ZUR_BESTIMMUNG = 'Passt zur Art der Bestimmung, die Ihre Gemeinschaft hinterlegt hat.';
+
+/** Ob eine Antwort zur Art der hinterlegten Bestimmung passt, für den Zusatz an der Kachel. */
+export function passtZurBestimmung(h: HinterlegtAnDerFrage, frageId: string, antwortId: string): boolean {
+	return h.fondsgrenze !== null && frageId === h.fondsgrenze.frage && h.fondsgrenze.antworten.includes(antwortId);
+}

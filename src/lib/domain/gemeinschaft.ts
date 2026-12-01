@@ -76,6 +76,32 @@ export function istTraegerschaft(wert: unknown): wert is Traegerschaft {
 }
 
 /**
+ * Die Art der Gemeinschaft (Entscheid 0066, Migration 199).
+ *
+ * **Eine Rechenregel, anders als die Trägerschaft.** Bei Miteigentum gilt
+ * Art. 712p ZGB nicht: Ob die Versammlung beschliessen kann, sagt die Nutzungs-
+ * und Verwaltungsordnung (Art. 647 ZGB; Rz. 26 bis 27a ad Art. 712b;
+ * Fachprüfung 17.11.2026, F4). Deshalb darf die hinterlegte Regel dort milder
+ * sein als das Gesetz des Stockwerkeigentums (`pruefeErschwerung` mit `miteigentum` in
+ * `domain/beschlussfaehigkeit.ts`), und ohne Regel stellt Votum keine Schwelle
+ * fest. Die «Mehrheit aller Miteigentümer» zählt dort nach allen, nicht nach den
+ * Anwesenden (Entscheid 0067): Die Zählung nach Anwesenden stützt sich auf
+ * Art. 712m Abs. 2 und 712p, die nur im Stockwerkeigentum gelten.
+ */
+export const GEMEINSCHAFTSARTEN = ['stockwerkeigentum', 'miteigentum'] as const;
+export type Gemeinschaftsart = (typeof GEMEINSCHAFTSARTEN)[number];
+
+/** Die zwei Werte in Worten, für Formular und Verlauf. */
+export const GEMEINSCHAFTSART_IN_WORTEN: Readonly<Record<Gemeinschaftsart, string>> = {
+	stockwerkeigentum: 'Stockwerkeigentum',
+	miteigentum: 'Miteigentum (etwa eine Einstellhalle, die mehreren nach Anteilen gehört)'
+};
+
+export function istGemeinschaftsart(wert: unknown): wert is Gemeinschaftsart {
+	return typeof wert === 'string' && (GEMEINSCHAFTSARTEN as readonly string[]).includes(wert);
+}
+
+/**
  * Verlangt die Trägerschaft, wenn Gemeinschaften Mitglied sind.
  *
  * **Beim Anlegen und beim nächsten Bearbeiten, nicht rückwirkend**
@@ -102,6 +128,12 @@ export interface GemeinschaftEingabe {
 	quotaDenominator: number;
 	headCountMode: HeadCountMode;
 	parkingCountsAsHead: boolean;
+	/**
+	 * Bei `per_unit`: ob die Zählung je Einheit auch für das Kopfmehr des
+	 * qualifizierten Mehrs gilt (Migration 204, Entscheid 0084). Fehlt es, gilt
+	 * «nein», wie die Vorgabe.
+	 */
+	qualifiedPerUnit?: boolean;
 	parentStwegId: Id | null;
 	/**
 	 * Wo die Zählweise im Reglement steht, etwa «Reglement Ziff. 14.2».
@@ -184,6 +216,12 @@ export interface GemeinschaftEingabe {
 	 * und lässt den gespeicherten Wert stehen.
 	 */
 	traegerschaft?: Traegerschaft | null;
+	/**
+	 * Stockwerkeigentum oder Miteigentum (Entscheid 0066). `undefined` heisst
+	 * «nicht mitgeschickt» und lässt den gespeicherten Wert stehen, beim
+	 * Anlegen gilt dann die Vorgabe der Datenbank, Stockwerkeigentum.
+	 */
+	gemeinschaftsart?: Gemeinschaftsart;
 }
 
 /**
@@ -239,6 +277,9 @@ export function pruefeGemeinschaft(eingabe: GemeinschaftEingabe): GemeinschaftEi
 	// Sinn: Bei einer Kopfstimme je Eigentümer ändert die Zahl seiner Einheiten
 	// ohnehin nichts.
 	const nebenobjekte = eingabe.headCountMode === 'per_unit' ? eingabe.parkingCountsAsHead : false;
+	// Ebenso das Häkchen zum qualifizierten Mehr (Migration 204): Je Eigentümer
+	// gibt es nichts zu erstrecken, und die Datenbank lehnt es dort ab.
+	const qualifiziert = eingabe.headCountMode === 'per_unit' ? eingabe.qualifiedPerUnit === true : false;
 
 	// Die Fundstelle nur dort führen, wo sie etwas belegt. Bei der gesetzlichen
 	// Auffangregel wäre ein Verweis aufs Reglement irreführend.
@@ -363,6 +404,13 @@ export function pruefeGemeinschaft(eingabe: GemeinschaftEingabe): GemeinschaftEi
 			'traegerschaft'
 		);
 	}
+	if (eingabe.gemeinschaftsart !== undefined && !istGemeinschaftsart(eingabe.gemeinschaftsart)) {
+		throw new FachlicherFehler(
+			'gemeinschaftsart_unbekannt',
+			'Diese Art kennt Votum nicht. Wählen Sie Stockwerkeigentum oder Miteigentum.',
+			'gemeinschaftsart'
+		);
+	}
 
 	return {
 		name,
@@ -372,6 +420,7 @@ export function pruefeGemeinschaft(eingabe: GemeinschaftEingabe): GemeinschaftEi
 		quotaDenominator: nenner,
 		headCountMode: eingabe.headCountMode,
 		parkingCountsAsHead: nebenobjekte,
+		qualifiedPerUnit: qualifiziert,
 		parentStwegId: eingabe.parentStwegId,
 		headCountRuleSource: fundstelle,
 		tieBreak: stichentscheid,
@@ -387,7 +436,8 @@ export function pruefeGemeinschaft(eingabe: GemeinschaftEingabe): GemeinschaftEi
 		// Nur, wenn mitgeschickt: Das Formular zeigt das Feld nur bei
 		// Gemeinschaften mit Häusern, und ein fehlendes Feld darf den
 		// gespeicherten Wert beim Ändern nicht überschreiben.
-		...(eingabe.traegerschaft !== undefined ? { traegerschaft: eingabe.traegerschaft } : {})
+		...(eingabe.traegerschaft !== undefined ? { traegerschaft: eingabe.traegerschaft } : {}),
+		...(eingabe.gemeinschaftsart !== undefined ? { gemeinschaftsart: eingabe.gemeinschaftsart } : {})
 	};
 }
 
@@ -478,9 +528,17 @@ export function personenstufe(s: Stichentscheid): 'verwalter' | 'vorsitz' | null
 const NUR_GLIEDERUNG =
 	/^(?:art\.?|artikel|ziff\.?|ziffer|§)\s*\d+[a-z]?(?:\s*(?:abs\.?|absatz)\s*\d+)?(?:\s*(?:lit\.?|bst\.?|buchstabe)\s*[a-z])?\.?$/i;
 
-export function mitQuelle(fundstelle: string): string {
+export function mitQuelle(
+	fundstelle: string,
+	/**
+	 * Die Ordnung einer Miteigentümergemeinschaft heisst nicht Reglement
+	 * (Entscheid 0066); ihre Fundstelle bekommt «der Ordnung».
+	 */
+	werk: 'reglement' | 'ordnung' = 'reglement'
+): string {
 	const f = fundstelle.trim();
-	return NUR_GLIEDERUNG.test(f) ? `${f} des Reglements` : f;
+	if (!NUR_GLIEDERUNG.test(f)) return f;
+	return werk === 'ordnung' ? `${f} der Ordnung` : `${f} des Reglements`;
 }
 
 /**
@@ -499,7 +557,13 @@ export function mitQuelle(fundstelle: string): string {
  */
 export function stichentscheidInWorten(
 	stichentscheid: Stichentscheid,
-	fundstelle: string | null
+	fundstelle: string | null,
+	/**
+	 * Block c3f (Fach C3F-F-5-1, 5.2): In dieser Versammlung gab es ein Traktandum, das die Verwaltung selbst betrifft
+	 * (Häkchen L8), oder den Eintrag «Kein Stichentscheid». Nur dann der Satz zur eigenen Sache; sonst wäre er im
+	 * Protokoll Lesestoff ohne Anlass.
+	 */
+	eigeneSache = false
 ): string | null {
 	if (stichentscheid === 'keiner') return null;
 	const beleg = fundstelle?.trim()
@@ -529,8 +593,16 @@ export function stichentscheidInWorten(
 		const empfehlung =
 			person === 'verwalter'
 				? 'Dem Verwalter wird empfohlen, den Antrag abzulehnen, weil der Beschluss nach dem Gesetz bei Stimmengleichheit ' +
-					'nicht gefasst ist; ob ein Verwalter den ' +
-					'Stichentscheid haben darf, ist umstritten (SVIT-Kommentar 2023, Art. 712m Rz. 187)'
+					// Block c3f (Codeprüfung c3d, N3; Fach C3F-F-5-1): bedingt wie an der Leitung, mit dem Eigentümer.
+					'nicht gefasst ist. Umstritten ist der Stichentscheid eines Verwalters, der nicht selbst Eigentümer in ' +
+					'dieser Gemeinschaft ist (SVIT-Kommentar 2023, Art. 712m Rz. 187, Art. 712s Rz. 75). Ist er es, richtet der ' +
+					'Kommentar den Einwand nicht gegen ihn; geklärt ist die Frage damit nicht' +
+					(eigeneSache
+						? // Runde 1 (Laien C3F-L-8): ohne «nach dieser Auslegung», das keinen Bezug hatte.
+							'. Bei seiner Entschädigung, einem Vertrag mit ihm oder seiner Entlastung gibt er keinen Stichentscheid, ' +
+							'weil es dann um seine eigene Sache geht; das ist eine Folgerung. Der Antrag ist dann bei ' +
+							'Stimmengleichheit abgelehnt'
+						: '')
 				: 'Der Kommentar nennt den Stichentscheid des Vorsitzenden als zulässige Lösung im ' +
 					'Reglement (SVIT-Kommentar 2023, Art. 712m Rz. 187). Ist die Person im Vorsitz selbst ' +
 					'Stockwerkeigentümer, wird ihr keine Richtung empfohlen; ist sie es nicht, wird ihr ' +
@@ -577,8 +649,14 @@ export function stichentscheidInWorten(
 export function zaehlweiseInWorten(
 	modus: HeadCountMode,
 	nebenobjekteZaehlen: boolean,
-	fundstelle: string | null
+	fundstelle: string | null,
+	/** Eine Miteigentümergemeinschaft: kein Art. 712m (Entscheid 0067). */
+	miteigentum = false
 ): string {
+	if (miteigentum && modus === 'per_owner') {
+		// Die Mehrheit aller zählt Personen; Art. 712m Abs. 2 gilt im Miteigentum nicht.
+		return 'Gezählt wird eine Kopfstimme je Miteigentümer. Wer mehrere Anteile hat, hat eine Stimme.';
+	}
 	if (modus === 'per_owner') {
 		return (
 			'Gezählt wird eine Kopfstimme je Eigentümer — die gesetzliche Auffangregel ' +
@@ -592,7 +670,8 @@ export function zaehlweiseInWorten(
 
 	return (
 		`Gezählt wird eine Kopfstimme je Einheit, ${beleg}. Das weicht von der gesetzlichen ` +
-		'Auffangregel ab und gilt nur, soweit das Reglement es vorsieht. ' +
+		// Im Miteigentum die Ordnung (Codeprüfung N6, zweiter Schnitt, N10).
+		`Auffangregel ab und gilt nur, soweit ${miteigentum ? 'die Ordnung' : 'das Reglement'} es vorsieht. ` +
 		(nebenobjekteZaehlen
 			? 'Nebenobjekte tragen dabei eine eigene Kopfstimme.'
 			: 'Nebenobjekte tragen dabei keine Kopfstimme.')
@@ -600,20 +679,65 @@ export function zaehlweiseInWorten(
 }
 
 /**
+ * Das Häkchen «gilt auch für das qualifizierte Mehr» an der Maske (Migration
+ * 204; Entscheide 0084 und 0087). **Rechtstext** (Auftrag
+ * `.auftraege/2026-11-27-votum-k6-zaehlpunkte-bau.md`, Block B, Kriterium 2):
+ * Laien- und Fachprüfung. Der Satz sagt, wann es gesetzt wird: wenn das
+ * Reglement die Stimme je Einheit klar auch auf das qualifizierte Mehr
+ * erstreckt (BGE 144 III 510 E. 2.2.4; Rz. 105 ad Art. 712g); ob eine allgemeine
+ * Klausel genügt, ist nicht entschieden (`quellen` Frage 25, Nachtrag 27.11.2026).
+ */
+export const QUALIFIZIERT_JE_EINHEIT_BESCHRIFTUNG = 'Gilt auch für das qualifizierte Mehr';
+export const QUALIFIZIERT_JE_EINHEIT_HILFE =
+	// Runde 1 (Laien K6B-L-1, Fach K6B-F-5): ein Beispiel für «klar», und der allgemeine Satz als Fall für «leer»; offen
+	// ist er, nicht ausgeschlossen (Fach K6B-F-3), deshalb «nicht sicher».
+	'Setzen Sie den Haken nur, wenn Ihr Reglement die Stimme je Einheit klar auch für das qualifizierte Mehr vorsieht, ' +
+	'etwa weil es diese Beschlüsse nennt oder sie ausdrücklich für alle Beschlüsse gibt. ' +
+	'Ein allgemeiner Satz wie «Jede Einheit hat eine Stimme» genügt dafür nicht sicher; lassen Sie den Haken dann leer, ' +
+	'und Votum zählt dort eine Kopfstimme je Eigentümer.';
+
+/**
+ * Der Satz im Kasten «So wird gezählt» der Gemeinschaft, nur bei «je Einheit»
+ * (Migration 204). Nicht in `zaehlweiseInWorten`: Die steht auch im Kopf jedes
+ * Protokolls, und dort zählten ältere Traktanden auch ohne Häkchen je Einheit.
+ */
+export function qualifiziertInWorten(qualifiedPerUnit: boolean): string {
+	// Runde 1 (Fach K6B-F-7; Laien K6B-L-2): nur das Mehr nach dem Gesetz, und ab welcher Fassung.
+	return qualifiedPerUnit
+		? 'Die Zählung je Einheit gilt auch für das qualifizierte Mehr.'
+		: 'Beim qualifizierten Mehr nach dem Gesetz zählt eine Kopfstimme je Eigentümer, an Traktanden ab der Fassung ' +
+				// Runde 2 (Laien K6B-R2-L-2): wo die Fassung eines Traktandums steht; Runde 3 (R3-L-2): die Zeile
+				// «Bisher gesetzt», nicht die Fusszeile mit der aktuellen Fassung.
+				'2026-12-16 des Regelwerks. Die Fassung eines Traktandums steht auf der Seite zu seinem Erfordernis unter ' +
+				'«Bisher gesetzt».';
+}
+
+/**
  * Die Zählweise im Kopf von Protokoll und Auswertung (A5, Punkt 4): als die der
  * Gemeinschaft bezeichnet und mit der Ausnahme an der Einsprache, die nur bei
- * «je Einheit» vorkommt (`l3Wirkt`). Die Seite der Gemeinschaft nennt weiter
+ * «je Einheit» vorkommt (`l3Wirkt`), und am qualifizierten Mehr ohne das
+ * Häkchen `qualifiedPerUnit` (`qualifiziertJeEigentuemer`). Die Seite der Gemeinschaft nennt weiter
  * nur die Einstellung; dort gibt es weder Versammlung noch Traktandum.
  */
 export function zaehlweiseImKopf(
 	modus: HeadCountMode,
 	nebenobjekteZaehlen: boolean,
-	quelle: string | null
+	quelle: string | null,
+	miteigentum = false,
+	/**
+	 * Ob an dieser Versammlung ein qualifiziertes Mehr je Eigentümer zählt
+	 * (`qualifiziertJeEigentuemer`, Migration 204). Nur dann nennt der Kopf es:
+	 * Das Protokoll einer Versammlung ohne ein solches Traktandum bleibt
+	 * zeichengleich.
+	 */
+	qualifiziertAnders = false
 ): string {
-	const grund = `${zaehlweiseInWorten(modus, nebenobjekteZaehlen, quelle)} Das ist die Zählweise der Gemeinschaft an dieser Versammlung.`;
-	return modus === 'per_unit'
-		? `${grund} Nur an der Einsprache kann nach der Einstellung der Gemeinschaft eine andere gelten; die Zeile des Traktandums sagt es.`
-		: grund;
+	const grund = `${zaehlweiseInWorten(modus, nebenobjekteZaehlen, quelle, miteigentum)} Das ist die Zählweise der Gemeinschaft an dieser Versammlung.`;
+	if (modus !== 'per_unit') return grund;
+	// Entscheid 0062: ohne «nach der Einstellung der Gemeinschaft»; dieselbe Zeile steht in der Auswertung.
+	return qualifiziertAnders
+		? `${grund} An der Einsprache und beim qualifizierten Mehr kann eine andere gelten; die Zeile des Traktandums sagt es.`
+		: `${grund} Nur an der Einsprache kann eine andere gelten; die Zeile des Traktandums sagt es.`;
 }
 
 /**
@@ -816,7 +940,9 @@ export function legeGemeinschaftAn(
 				// Zählung je Einheit, wo sie im Reglement steht.
 				grundlage: grundlageDerZaehlweise(geprueft.headCountMode),
 				fundstelle: geprueft.headCountRuleSource ?? null,
-				...(geprueft.traegerschaft ? { traegerschaft: geprueft.traegerschaft } : {})
+				...(geprueft.traegerschaft ? { traegerschaft: geprueft.traegerschaft } : {}),
+				// Nur die Abweichung von der Vorgabe: Sie ändert die Feststellung.
+				...(geprueft.gemeinschaftsart === 'miteigentum' ? { gemeinschaftsart: 'miteigentum' } : {})
 			}
 		)
 	);
@@ -886,13 +1012,17 @@ export function aendereGemeinschaft(
 		'quotaDenominator',
 		'headCountMode',
 		'parkingCountsAsHead',
+		// Migration 204: ändert, wie das qualifizierte Mehr zählt.
+		'qualifiedPerUnit',
 		'parentStwegId',
 		'headCountRuleSource',
 		// Seit dem 07.10.2026: Die Einstellung ändert, wie gezählt wird, und
 		// gehört deshalb in den Verlauf wie die Zählweise.
 		'abstentionExcluded',
 		'abstentionExcludedSource',
-		'traegerschaft'
+		'traegerschaft',
+		// Entscheid 0066: Die Art ändert, wie die Beschlussfähigkeit festgestellt wird.
+		'gemeinschaftsart'
 	] as const) {
 		if (bisher[feld] !== geaendert[feld]) {
 			felder[feld] = { vorher: bisher[feld], nachher: geaendert[feld] };

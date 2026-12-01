@@ -1,8 +1,27 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { absenden } from '$lib/absenden';
-	// S10, F4a (E5): derselbe Satz wie im Hinweis zum Stichentscheid.
-	import { WIDERSPRUCH_FESTHALTEN } from '$lib/domain/auszaehlung';
+	import { gefuehrteWahl } from '$lib/felder';
+	// S10, F4a (E5): dieselben Sätze wie im Hinweis zum Stichentscheid. Ab (c2) alle drei, beim Verwalter wie beim
+	// Vorsitz (Fachfrage K5 G6 B, Nebenbefund): Die Leitungsseite hatte sie, der Eintrag nicht.
+	import {
+		WIDERSPRUCH_DANACH,
+		WIDERSPRUCH_DANACH_UEBRIGE,
+		WIDERSPRUCH_FESTHALTEN,
+		WIDERSPRUCH_FOLGE_SCHWEIGEN,
+		STICHENTSCHEID_VERWALTER_UMSTRITTEN,
+		WARNUNG_VERWALTUNG_IN_EIGENER_SACHE,
+		KEIN_STICHENTSCHEID_FOLGE,
+		KEIN_STICHENTSCHEID_RAT,
+		VORLESEN_EIGENE_SACHE,
+		EIGENE_SACHE_EINTRAG,
+		EIGENE_SACHE_IM_VORSITZ,
+		EIGENE_SACHE_BEHARREN,
+		KEIN_STICHENTSCHEID_ERSATZPERSON,
+		WIDERSPRUCH_FRAGEN,
+		widerspruchVorlesen
+	} from '$lib/domain/auszaehlung';
+	import { STICHENTSCHEID_BEGRUENDUNG_AM_ABEND, STICHENTSCHEID_OHNE_HAEKCHEN } from '$lib/domain/gemeinsamesprotokoll';
 	/**
 	 * Was nach dem Schliessen einer Abstimmung noch geschehen kann — an **einer**
 	 * Stelle gebaut, in beiden Sitzungsleitungen gezeigt.
@@ -60,10 +79,23 @@
 			/** Selbst Stockwerkeigentümer im Vorsitz (Migration 150). */
 			eigentuemer?: boolean;
 		} | null;
+		/**
+		 * Kein Stichentscheid, weil es um die Verwaltung selbst ging (Block c3f, Migration 203). `wer` hat es
+		 * festgestellt.
+		 */
+		keinStichentscheid?: { wer: string; begruendung?: string | null } | null;
+		/**
+		 * Der Gleichstand beim Verwalter ist offen, und das Traktandum betrifft die Verwaltung selbst (Häkchen L8):
+		 * Die Maske warnt und wählt «Kein Stichentscheid» vor (Entscheid des Auftraggebers 27.11.2026: warnen, nicht
+		 * sperren).
+		 */
+		inEigenerSache?: boolean;
 		/** Der Text zum Beschluss dieses Durchgangs, soweit einer festgehalten ist. */
 		beschlusstext?: string | null;
 		/** Am Abend: das Haus, in dem der Durchgang liegt. Null in der Leitung eines Hauses. */
 		mitVersammlungId?: string | null;
+		/** Am Abend: der Name dieses Hauses, für das Häkchen «selbst Eigentümer» (Erhebung N7). */
+		gemeinschaft?: string | null;
 		/**
 		 * Keine Neuabstimmung anbieten: nach einem Widerspruch an der
 		 * Universalversammlung, wo das Eröffnen danach ohnehin abweist (Migration 128).
@@ -83,11 +115,19 @@
 		stichentscheidOffen,
 		stichentscheidArt = null,
 		stichentscheid = null,
+		keinStichentscheid = null,
+		inEigenerSache = false,
 		beschlusstext = null,
 		mitVersammlungId = null,
+		gemeinschaft = null,
 		ohneNeuabstimmung = false,
 		ohneBeschlusstext = false
 	}: Eigenschaften = $props();
+
+	// Block c3f: Das Namensfeld heisst je nach Wahl anders; ohne Stichentscheid entscheidet niemand. Ungesteuert, wie
+	// die übrigen Felder: Die Wahl liest nur, was im Feld steht.
+	// svelte-ignore state_referenced_locally
+	let gewaehlt = $state(inEigenerSache ? 'excluded' : stichentscheidArt === 'vorsitz' ? '' : 'no');
 </script>
 
 {#snippet mitVersammlung()}
@@ -112,9 +152,12 @@
 		<input type="hidden" name="durchgang" value={durchgangId} />
 		{@render mitVersammlung()}
 		<h4>
+			<!-- Codeprüfung c3f, Hinweis: mit dem Häkchen wie die Zeile darüber und die Wand. -->
 			Stimmengleichheit: {stichentscheidArt === 'vorsitz'
 				? 'die Person im Vorsitz entscheidet'
-				: 'der Verwalter entscheidet'}
+				: inEigenerSache
+					? 'das Traktandum betrifft die Verwaltung selbst'
+					: 'der Verwalter entscheidet'}
 		</h4>
 		<p class="klein">
 			{#if stichentscheidArt === 'vorsitz'}
@@ -125,49 +168,105 @@
 					Ablehnung vorzubelegen.
 				-->
 				Nach dem Reglement dieser Gemeinschaft entscheidet bei Stimmengleichheit die Person, die
-				den Vorsitz führt. Ist sie selbst Stockwerkeigentümer, gibt Votum ihr keine Richtung vor.
+				den Vorsitz führt. Ist sie selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft, gibt
+				Votum ihr keine Richtung vor.
 				Ist sie es nicht, empfiehlt Votum die Ablehnung, weil sie die Folgen nicht trägt.
 				Nach dem Gesetz ist der Beschluss bei Stimmengleichheit nicht gefasst (SVIT-Kommentar 2023,
-				Art. 712m Rz. 187). Fragen Sie dann vor dem Eintrag den
-				Saal, ob jemand widerspricht. {WIDERSPRUCH_FESTHALTEN}
+				Art. 712m Rz. 187). Dann gilt auch: {WIDERSPRUCH_FRAGEN}
+				{WIDERSPRUCH_FESTHALTEN}
+				{WIDERSPRUCH_FOLGE_SCHWEIGEN}
+				{widerspruchVorlesen('die Person im Vorsitz')}
+				{WIDERSPRUCH_DANACH}
 				Ist sie bei diesem Geschäft vom Stimmrecht ausgeschlossen, etwa weil es um einen Auftrag an
 				sie selbst geht, kann sie den Stichentscheid nicht geben. Das ist eine Folgerung;
 				getragen ist der Vorsitzwechsel (Rz. 76a ad Art. 712n). Dann bestimmt die Versammlung
 				für dieses Traktandum einen anderen Vorsitz. Eine
 				Annahme lässt sich innert eines Monats beim Gericht anfechten (ZGB Art. 75). Der Entscheid
 				steht mit Namen in der Auswertung und im Verlauf.
+			{:else if inEigenerSache}
+				<!-- Block c3f, Runde 1 (Laien C3F-L-2, L-4; Fach C3F-R1-F-1): ein Weg, wie im Hinweis an der Leitung; der
+				     allgemeine Text empfahl daneben die Ablehnung und kündigte dem Saal an, die Verwaltung entscheide. -->
+				Nach dem Reglement dieser Gemeinschaft entscheidet bei Stimmengleichheit der Verwalter.
+				<strong>{WARNUNG_VERWALTUNG_IN_EIGENER_SACHE}</strong>
+				<!-- Block c3g (Laien C3F-R3-L-6): dieselbe Reihenfolge wie im Hinweis an der Leitung. -->
+				{EIGENE_SACHE_IM_VORSITZ}
+				{WIDERSPRUCH_FRAGEN}
+				{WIDERSPRUCH_FESTHALTEN}
+				{WIDERSPRUCH_FOLGE_SCHWEIGEN}
+				Sie können sagen: «{VORLESEN_EIGENE_SACHE}». {EIGENE_SACHE_BEHARREN}
+				{EIGENE_SACHE_EINTRAG} Der Eintrag steht mit Namen in der Auswertung und im Verlauf.
 			{:else}
 				Nach dem Reglement dieser Gemeinschaft entscheidet bei Stimmengleichheit der Verwalter.
 				Votum empfiehlt die Ablehnung: Nach dem Gesetz ist der Beschluss bei Stimmengleichheit
-				nicht gefasst. Ob die Klausel trägt, ist umstritten (SVIT-Kommentar 2023, Art. 712m Rz. 187);
-				eine Annahme lässt sich innert Monatsfrist beim Gericht anfechten (ZGB Art. 75). Der
-				Entscheid steht mit Namen in der Auswertung und im Verlauf.
+				nicht gefasst. {STICHENTSCHEID_VERWALTER_UMSTRITTEN}
+				{WIDERSPRUCH_FRAGEN}
+				{WIDERSPRUCH_FESTHALTEN}
+				{WIDERSPRUCH_FOLGE_SCHWEIGEN}
+				{widerspruchVorlesen('die Verwaltung')}
+				<!-- Block c3g, Runde 6 (Laien C3G-R6-L-1): nur für die übrigen Traktanden, wie im Hinweis. -->
+				{WIDERSPRUCH_DANACH_UEBRIGE} Der Entscheid steht mit Namen in der Auswertung und im Verlauf.
 			{/if}
 		</p>
 		<div class="felder">
 			<label>
 				Entscheid
-				<select name="wahl" required>
+				<!-- `use:gefuehrteWahl` statt `onchange`: Eine Wahl vor der Hydration erreicht sonst keinen Zuhörer, und
+				     Beschriftung und Pflichtfeld folgten ihr nicht (Wächter `versammlung/gefuehrte-auswahl`). -->
+				<select name="wahl" required use:gefuehrteWahl={(w) => (gewaehlt = w)}>
 					{#if stichentscheidArt === 'vorsitz'}
 						<option value="" selected disabled>Bitte wählen</option>
 					{/if}
+					{#if stichentscheidArt === 'verwalter' && inEigenerSache}
+						<option value="excluded" selected>Kein Stichentscheid: Es geht um die Verwaltung selbst</option>
+					{/if}
 					<option value="no">Der Antrag ist abgelehnt</option>
 					<option value="yes">Der Antrag ist angenommen</option>
+					{#if stichentscheidArt === 'verwalter' && !inEigenerSache}
+						<!-- Block c3f: auch ohne Häkchen, wenn die Leitung erst im Saal merkt, dass es die Verwaltung betrifft. -->
+						<option value="excluded">Kein Stichentscheid: Es geht um die Verwaltung selbst</option>
+					{/if}
 				</select>
 			</label>
 			<label class="breit">
-				Wer entscheidet
-				<input name="wer" required minlength="2" placeholder="Name der entscheidenden Person" />
+				<!-- Runde 1 (Laien C3F-L-12): der eigene Name, nicht der der Verwaltung. -->
+				{gewaehlt === 'excluded' ? 'Wer das feststellt (die Person im Vorsitz)' : 'Wer entscheidet'}
+				<input
+					name="wer"
+					required
+					minlength="2"
+					placeholder={gewaehlt === 'excluded' ? 'Ihr Name, wenn Sie den Vorsitz führen' : 'Name der entscheidenden Person'}
+				/>
 			</label>
+			{#if gewaehlt === 'excluded'}
+				<p class="voll klein">{KEIN_STICHENTSCHEID_FOLGE} {KEIN_STICHENTSCHEID_RAT}</p>
+			{:else if stichentscheidArt === 'verwalter'}
+				<!-- Runde 2 (Laien C3F-R2-L-11): Der Rat zur Ersatzperson gilt gerade, wenn dann jemand anderes entscheidet. -->
+				<p class="voll klein">{KEIN_STICHENTSCHEID_ERSATZPERSON}</p>
+			{/if}
 			{#if stichentscheidArt === 'vorsitz'}
 				<label class="voll wahl">
 					<input type="checkbox" name="eigentuemer" value="ja" />
-					Die Person im Vorsitz ist selbst Stockwerkeigentümer, nicht bloss mit Vollmacht hier
+					<!-- In welcher Gemeinschaft (Fachprüfung 17.11.2026, F1; Erhebung N7): Am Abend kann sie
+					     es in einem anderen Haus sein, und dann gilt die Empfehlung «Ablehnung». Die Folge eines
+					     leeren Häkchens nach der Beschriftung, als Bedingung, nicht als Aufforderung (Laienprüfung
+					     K3A, L-3, R2-L-1 und R3-L-1; Fachprüfung R2-F-2). -->
+					Die Person im Vorsitz ist selbst Eigentümerin oder Eigentümer in {gemeinschaft
+						? `«${gemeinschaft}»`
+						: 'dieser Gemeinschaft'}, nicht bloss mit Vollmacht hier
+					<span class="klein">{STICHENTSCHEID_OHNE_HAEKCHEN}</span>
 				</label>
 			{/if}
 			<label class="voll">
-				Begründung (freiwillig)
-				<textarea name="begruendung" rows="2"></textarea>
+				<!-- Block c3f (Fach C3F-F-1-5): Ohne Häkchen am Traktandum hat niemand den Grund vorher bezeichnet; er gehört
+				     dann ins Protokoll, statt dass ein fester Grund dort steht. -->
+				{gewaehlt === 'excluded' && !inEigenerSache
+					? 'Worum es bei der Verwaltung geht (Pflicht, weil das Häkchen am Traktandum fehlt)'
+					: 'Begründung (freiwillig)'}
+				<textarea name="begruendung" rows="2" required={gewaehlt === 'excluded' && !inEigenerSache}></textarea>
+				{#if mitVersammlungId}
+					<!-- Sie steht im Protokoll des Abends, das an alle Gemeinschaften geht (Erhebung N11). -->
+					<span class="klein">{STICHENTSCHEID_BEGRUENDUNG_AM_ABEND}</span>
+				{/if}
 			</label>
 			<button type="submit" class="haupt" data-fokus="stichentscheid:{durchgangId}">
 				Entscheid festhalten
@@ -201,10 +300,17 @@
 	</div>
 {/if}
 
+{#if keinStichentscheid}
+	<!-- Block c3f: kein Entscheid, deshalb nicht «Stichentscheid durch». -->
+	<p class="klein">
+		Kein Stichentscheid, festgestellt von <strong>{keinStichentscheid.wer}</strong>: {KEIN_STICHENTSCHEID_FOLGE}{#if keinStichentscheid.begruendung}{' Begründung: '}{keinStichentscheid.begruendung}{/if}
+	</p>
+{/if}
+
 {#if stichentscheid}
 	<p class="klein">
 		Stichentscheid durch <strong>{stichentscheid.wer}</strong>{stichentscheid.eigentuemer
-			? ' im Vorsitz, selbst Stockwerkeigentümer (in der Zählung nicht enthalten)'
+			? ' im Vorsitz, selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft (in der Zählung nicht enthalten)'
 			: ''}:
 		<!-- Der Leerschlag ausdrücklich: Am Anfang des Blocks schluckt Svelte ihn (Probe Wertquotenmehr). -->
 		{stichentscheid.wahl === 'yes' ? 'angenommen' : 'abgelehnt'}{#if stichentscheid.begruendung}{'. Begründung: '}{stichentscheid.begruendung}{/if}

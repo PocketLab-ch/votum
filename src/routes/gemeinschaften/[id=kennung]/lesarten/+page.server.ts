@@ -5,7 +5,7 @@ import { text } from '$lib/server/formular';
 import { holeGemeinschaft } from '$lib/server/gemeinschaften';
 import { erfordernisseNachziehen, veralteteErfordernisse } from '$lib/server/reglement';
 import { UNIVERSALVARIANTE_VORGABE } from '$lib/domain/ausnahmen';
-import { holeLesarteneinstellung, speichereLesarten } from '$lib/server/lesarten';
+import { holeLesarteneinstellung, MITEIGENTUM_ZAEHLT_FEST, speichereLesarten } from '$lib/server/lesarten';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
@@ -44,6 +44,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		darfUmstellen: darfLesartenUmstellen(locals.benutzer.role, einstellung.recht),
 		universalvariante: gemeinschaft.ausnahmen?.universalvariante ?? UNIVERSALVARIANTE_VORGABE,
 		veraltet,
+		miteigentumZaehltFest: MITEIGENTUM_ZAEHLT_FEST,
 		// Für das Layout: Diese Seite führt ihre Rechte selbst und sagt sie; der
 		// allgemeine Satz «Nur zum Nachsehen» stimmte hier nicht.
 		eigeneRechte: true

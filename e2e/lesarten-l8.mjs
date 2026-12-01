@@ -137,7 +137,7 @@ const ZWEITES_RUHEN_OFFEN =
 	'vertreten war, und meint, diese Stimmen hätten zählen müssen, kann die Ablehnung beim Gericht ' +
 	'anfechten,';
 const PROTOKOLL_RUHEN =
-	'Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft die Vollmachten der Verwaltung. ' +
+	'Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung; die Stimmen aus ihren Vollmachten wurden nicht gezählt. ' +
 	`Für eine vertretene Partei (${BRUEGGER}) zählte deshalb keine Stimme.`;
 const SUMMEN_GRUND =
 	'lässt sich das Ergebnis nicht bestimmen: Gezählt wurden nur die Summen, und darin ist nicht ' +
@@ -676,7 +676,7 @@ try {
 		const teil = abschnitt(entwurf, ENTLASTUNG, [PROTOKOLL]);
 		behaupte(teil.includes(PROTOKOLL_RUHEN), `Die Tatsachenzeile steht nicht bei der Entlastung: ${teil.slice(0, 1500)}`);
 		behaupte(
-			!entwurf.includes('Nach der anderen Lesart («Die Sitzungsleitung entscheidet»)'),
+			!entwurf.includes('Nach der anderen Auslegung («Die Sitzungsleitung entscheidet»)'),
 			'Das Protokoll trägt ein zweites Ergebnis unter «ruhen»'
 		);
 		behaupte(!/anfechten/.test(teil), `Das Protokoll trägt bei der Entlastung einen Rechtsrat: ${teil.slice(0, 1500)}`);
@@ -748,15 +748,15 @@ try {
 		const entwurf = await protokollentwurf(v2);
 		await writeFile(`${AUFNAHMEN}/protokoll-v2.txt`, entwurf);
 		behaupte(
-			entwurf.includes('Nach der anderen Lesart («Vollmachten ruhen»: das Ruhen der Vollmachten der Verwaltung), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 1 Ja von 2 Kopfstimmen, nötig 2.'),
+			entwurf.includes('Nach der anderen Auslegung («Vollmachten ruhen»: das Ruhen der Vollmachten der Verwaltung), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 1 Ja von 2 Kopfstimmen, nötig 2.'),
 			`Das Ergebnis nach der Vorgabe fehlt im Protokoll: ${entwurf.slice(0, 2500)}`
 		);
 		behaupte(
-			entwurf.includes(`Nach der anderen Lesart («Vollmachten ruhen») ${SUMMEN_GRUND}`),
+			entwurf.includes(`Nach der anderen Auslegung («Vollmachten ruhen») ${SUMMEN_GRUND}`),
 			`Der Satz zu den Summen fehlt im Protokoll: ${entwurf.slice(0, 2500)}`
 		);
 		behaupte(
-			!entwurf.includes('Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft'),
+			!entwurf.includes('Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung'),
 			'Unter «leitung» steht die Tatsachenzeile zum Ruhen im Protokoll'
 		);
 		return 'abweichendes Ergebnis und Summensatz';

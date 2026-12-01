@@ -7,6 +7,7 @@
 	import {
 		FONDSREGEL_HAEKCHEN_BESCHRIFTUNG,
 		FONDSREGEL_HAEKCHEN_HILFE,
+		FONDSREGEL_HAEKCHEN_ENTFERNT,
 		haekchenMoeglich,
 		KOPFBASIS_HINWEIS,
 		OHNE_KOEPFE_HINWEIS,
@@ -984,6 +985,12 @@
 					{FONDSREGEL_HAEKCHEN_BESCHRIFTUNG}
 					<span class="hilfe">{FONDSREGEL_HAEKCHEN_HILFE}</span>
 				</label>
+				<!--
+					H6, eigener Absatz (Entscheid 0070; Laienprüfung K3F2-L-6), ausserhalb des
+					Labels: Ein Tippen auf den langen Text soll das Häkchen nicht umschalten
+					(Laienprüfung K3F3 und K3F4, Beobachtung).
+				-->
+				<p class="hilfe">{FONDSREGEL_HAEKCHEN_ENTFERNT}</p>
 			{/if}
 
 			<label class="breit">
@@ -1405,6 +1412,8 @@
 				wahl={data.lesarten.einstellung.wahl}
 				geaendert={data.lesarten.einstellung.geaendert}
 				darfUmstellen={data.darfStammdaten}
+				miteigentum={data.gemeinschaft.gemeinschaftsart === 'miteigentum'}
+				miteigentumSatz={data.miteigentumZaehltFest}
 			/>
 			<p class="hilfe">
 				Die Einstellung gilt für Versammlungen, deren Einladung danach freigegeben wird. Ändert sie

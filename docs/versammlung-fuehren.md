@@ -76,7 +76,39 @@ Kennwort mehrfach vertippt, bleibt davon unberührt.
 
 **Gemeinschaften → Gemeinschaft anlegen.**
 
-Die meisten Felder sind selbsterklärend. Drei sind es nicht.
+Die meisten Felder sind selbsterklärend. Vier sind es nicht.
+
+**Stockwerkeigentum oder Miteigentum.** Die Vorgabe ist Stockwerkeigentum.
+Miteigentum wählen Sie für die Versammlung der Miteigentümer einer Sache, die
+selbst keine Stockwerkeigentümergemeinschaft ist, etwa einer Einstellhalle, die
+mehreren nach Anteilen gehört, auch wenn die Halle selbst eine Einheit in einem
+Stockwerkeigentum ist. Massgebend ist der Grundbuchauszug der Halle: Bruchteile
+der Sache (etwa 1/25 je Platz) heissen Miteigentum, eigene Stockwerkeinheiten
+mit eigener Wertquote Stockwerkeigentum. Für die Halle gelten ZGB Art. 646 bis
+651 und ihre Nutzungs- und Verwaltungsordnung, nicht Art. 712p. Votum stellt
+die Beschlussfähigkeit dann nach der Regel fest, die Sie aus der Ordnung unter
+«Beschlussfähigkeit» erfassen, auch wenn sie milder ist als beim
+Stockwerkeigentum; ohne erfasste Regel rechnet es keine Schwelle und schreibt
+ins Protokoll, dass das Gesetz keine Mindestzahl kennt und viele Beschlüsse die
+Mehrheit aller Miteigentümer brauchen (Entscheide 0066 und 0067; Schritt 12).
+Ein Wechsel zurück zum Stockwerkeigentum geht erst, wenn keine mildere Regel
+mehr erfasst ist, und keiner der beiden Wechsel von der Freigabe einer
+Einladung bis zum Siegel ihres Protokolls.
+
+**Bei Miteigentum zählt Votum die «Mehrheit aller» nach allen** (Entscheid
+0067): Grössere Reparaturen, Umbauten und wichtigere Verwaltungsgeschäfte
+(ZGB Art. 647a Abs. 2 bis 647e Abs. 2) brauchen die Zustimmung der Mehrheit
+aller Miteigentümer, auch der abwesenden. Bei sechs Miteigentümern sind das
+vier Ja, gleich wie viele da sind. Die Lesarten L9 und L13 stehen deshalb fest
+auf «alle», die Lesarten zum Mehr (L2, L4, L6, L11, L12, L17) fest auf dem
+Wortlaut des Gesetzes; zählt Ihre Ordnung ausdrücklich nur die Anwesenden,
+erfassen Sie das unter «Reglement und Quoren» als Regel der Ordnung. Eine
+Bestimmung, die das Gesetz vorbehält («soweit das Gesetz nichts anderes
+vorschreibt»), ist keine solche Abweichung. Die Wahl einer Verwaltung zählt
+nach ZGB Art. 647a Abs. 2 ebenfalls nach allen. An Karten, die sich auf eine
+Regel nur des Stockwerkeigentums stützen (etwa Abberufung der Verwaltung,
+Erneuerungsfonds, Wertquoten), steht ein Hinweis; Votum rechnet dort vorläufig
+wie im Stockwerkeigentum, prüfen Sie das Mehr an der Ordnung.
 
 **Wertquoten-Nenner.** Üblich sind Tausendstel; manche Reglemente rechnen in
 Zehntausendsteln oder Hundertsteln. Nehmen Sie, was im Reglement steht. Die
@@ -112,6 +144,42 @@ erst, wenn Sie L3 umstellen (unten,
 Bei «je Einheit» kommt die Frage dazu, ob **Nebenobjekte** — Einstellplätze,
 Kellerabteile — eine eigene Kopfstimme tragen. Ohne Haken zählen sie bei der
 Wertquote mit, bei den Köpfen nicht.
+
+Bei «je Einheit» fragt die Maske ausserdem, ob die Zählung **auch für das
+qualifizierte Mehr** gilt, etwa für nützliche bauliche Massnahmen oder wichtigere
+Verwaltungshandlungen. Setzen Sie den Haken nur, wenn Ihr Reglement die Stimme
+je Einheit klar auch dafür vorsieht. Ohne Haken zählt Votum beim qualifizierten Mehr die Köpfe je Eigentümer, an
+Traktanden, deren Erfordernis ab der Fassung 2026-12-16 des Regelwerks
+hergeleitet ist; ältere zählen weiter je Einheit. Der Grund: Eine Abweichung vom Gesetz im
+Reglement muss genügend klar sein, sonst gilt das Gesetz (BGE 144 III 510 E.
+2.2.4; SVIT-Kommentar Rz. 105 ad Art. 712g). Ob eine allgemeine Klausel «eine
+Stimme je Einheit» auch das qualifizierte Mehr meint, hat das Bundesgericht
+nicht entschieden; im Streit legt das Gericht Ihr Reglement aus. Ganz sicher ist ein solcher Beschluss ohne Haken deshalb nur, wenn er die Mehrheit je
+Eigentümer und je Einheit gezählt erreicht; wo die Karte als sicheren Weg mehr
+als die Hälfte aller Eigentümer nennt, gilt das für diese Zahl. Das gilt
+auch an älteren Traktanden, obwohl ihre Karte am sicheren Weg noch sagt «zählen
+Sie auch hier je Einheit»; erst die Karten ab der Fassung 2026-12-16 sagen es
+selbst. Ab der Fassung 2026-12-18 sagen es auch die Karten zu nützlichen baulichen Massnahmen
+(Art. 647d Abs. 1) und zur Änderung des Reglements (Art. 712g Abs. 3), die keinen
+solchen sicheren Weg haben, ebenso die Karte zur Zuständigkeit für gewöhnliche
+Verwaltungshandlungen unter der Lesart «Qualifiziertes Mehr». Die Auszählmappe sagt es
+in ihrer Anleitung, sobald sie ein Traktandum mit qualifiziertem Mehr je Eigentümer
+rechnet. Nennt Votum nach der Auszählung
+ein zweites Ergebnis, das die Köpfe anders zählt als das gezählte, etwa nach der
+anderen Lesart zwischen einfachem und qualifiziertem Mehr, sagt der Satz dazu,
+nach welcher Zählweise es die Köpfe rechnet. In der Auszählmappe sagt es dann
+die Zeile «Köpfe gezählt» für jede Spalte. Die Fassung eines Traktandums steht auf der Seite zu seinem Erfordernis
+unter «Bisher gesetzt». Eine eigene Regel Ihres Reglements für ein solches Geschäft, etwa ein
+Zweidrittelmehr, zählt so, wie die Gemeinschaft eingestellt ist; ob das
+Reglement dort je Einheit meint, ist eine Frage der Auslegung. Wo ein
+Traktandum je Eigentümer zählt, sagt es die Zeile des Traktandums im Protokoll.
+
+Wer dann nur ein Nebenobjekt besitzt, hat keine Kopfstimme, ebenso wer nur
+Einheiten ohne Kopfstimme hat. Ob ein Reglement das so bestimmen kann, ist nicht
+geklärt. Votum zählt nach Ihrem Reglement und rechnet jedes Mehr nach Köpfen
+auch mit je einer Kopfstimme für diese Eigentümer. Fiele das Ergebnis dann
+anders aus oder ist es offen, sehen Sie in der Leitung mit dem Ergebnis eine
+Warnung und was zu tun ist. Ins Protokoll schreibt Votum dazu nichts.
 
 **Bei Stimmengleichheit.** Das Gesetz kennt keinen Stichentscheid: Wer die
 Mehrheit nicht hat, hat sie nicht — sieben Ja gegen sieben Nein heisst abgelehnt.
@@ -194,7 +262,7 @@ Die Gemeinschaft kann jede Vorgabe umstellen.
 | L2 | Welches Mehr braucht ein Beschluss, der die Zuständigkeit für gewöhnliche Verwaltungshandlungen anders regelt, ohne das Reglement zu ändern? | Einfaches Mehr | Qualifiziertes Mehr |
 | L3 | Hat bei der Einsprache gegen Verkauf, Vermietung, Nutzniessung oder Wohnrecht jeder Eigentümer eine Stimme, oder jede Einheit, wie sonst in Ihrer Gemeinschaft? | Eine Stimme je Eigentümer | Eine Stimme je Einheit |
 | L4 | Welches Mehr braucht die Wahl einer Bewirtschaftung, die schon Kompetenzen über die gewöhnliche Verwaltung hinaus hat? | Qualifiziertes Mehr | Einfaches Mehr |
-| L5 | Darf eine zweite Versammlung über ein Geschäft entscheiden, das an der ersten nicht auf der Liste stand, wenn nur ein Drittel der Eigentümer da oder vertreten ist? | Nur wie an einer ersten Versammlung | Ein Drittel genügt |
+| L5 | Darf eine zweite Versammlung über ein Geschäft entscheiden, das an der ersten nicht zur Abstimmung angekündigt war, wenn nur ein Drittel der Eigentümer da oder vertreten ist? | Nur wie an einer ersten Versammlung | Ein Drittel genügt |
 | L6 | Verlangt Ihr Reglement für seine eigene Änderung die Zustimmung aller: Gilt diese Klausel, oder genügt das qualifizierte Mehr nach dem Gesetz? | Klausel anwenden | Nach dem Gesetz |
 | L7 | Zählt für die Beschlussfähigkeit mit, wer bei einem Traktandum im Ausstand ist? | Zählt mit | Zählt nicht mit |
 | L8 | Ruhen die Vollmachten der Verwaltung, wenn über ihre Entschädigung, einen Vertrag mit ihr oder ihre Entlastung abgestimmt wird? | Vollmachten ruhen | Die Sitzungsleitung entscheidet |
@@ -292,35 +360,118 @@ Auszählung rechnet Votum auch nach der anderen. Fallen die Ergebnisse
 auseinander, zeigt Votum Ihnen in der Sitzungsleitung das Ergebnis nach der
 anderen mit Zahlen, bei geheimer Abstimmung nur «erreicht» oder «nicht
 erreicht»; dann kann der Beschluss angefochten werden, falls ein Gericht der
-anderen Lesart folgt. Protokoll, Auswertung und Stimmnachweis nennen das
-Ergebnis nach der anderen Lesart an denselben Stellen: bei den meisten Lesarten
-immer, auch wenn es gleich ausfällt, bei L8, L9 und L10 nur, wenn es abweicht
-oder sich nicht bestimmen lässt. Ein Beschluss, der nach beiden trägt, ist in diesem
-Punkt sicher. Bei L5 gibt es kein zweites Ergebnis: Nach der Vorgabe eröffnet
-Votum die verbindliche Abstimmung über ein neues Geschäft an der zweiten
-Versammlung nur, wenn so viele da oder vertreten sind wie an einer ersten.
-Bei L11 sagt die Karte schon vor der Abstimmung, was die milde Wahl offenlässt:
-Eine Gegenpartei ausserhalb der Gemeinschaft, etwa ein Handwerker, kann den
-Beschluss nicht anfechten, und er gilt, bis ein Gericht ihn aufhebt. Das kann es
-nur auf die Anfechtung eines Eigentümers innert Frist hin, dann aber auch Monate
-später, während der Prozess schon läuft. Ob die Gegenpartei einwenden kann, das
-einfache Mehr genüge nicht, hat das Bundesgericht nicht entschieden. Im Streit um
-das Mehr sicher ist eine Ermächtigung mit dem qualifizierten Mehr. Stimmt dabei
-mehr als die Hälfte aller Eigentümer zu, kommt es auch auf den Streit um die
-Zählweise der Köpfe nicht an. Wird der Antrag unter
-«Einfaches Mehr» angenommen und verfehlt er das qualifizierte, sagt Votum der
-Leitung, dass der Beschluss gilt, bis ein Gericht ihn aufhebt: Im Streit um das
-Mehr sicher wird die Ermächtigung mit dem qualifizierten Mehr an einer
-weiteren Versammlung; stimmt dort mehr als die Hälfte aller Eigentümer zu, kommt
-es auch auf die Zählweise der Köpfe nicht an. Wie die
-Bewirtschaftung jetzt vorgeht und wann eine weitere Versammlung nötig wird, steht
-in den Hinweisen der Karte: Eilt die Klage nicht, reicht sie sie erst ein, wenn
-die Anfechtungsfristen abgelaufen sind und einige Wochen danach keine Vorladung
-eingegangen ist; geht eine Anfechtung ein, holt sie das qualifizierte Mehr an
-einer weiteren Versammlung. Nach einer Ablehnung gilt das nicht, auch wenn das
-einfache Mehr erreicht war: Dann darf die Bewirtschaftung in der Regel auch im
-Eilfall nicht ohne Ermächtigung klagen, und Votum rät zu einer ausserordentlichen
-Versammlung mit der Einberufungsfrist des Reglements.
+anderen Lesart folgt. Seit der Fassung 2026-12-06 stehen die Zahlen auch dabei,
+wenn das Ergebnis gleich ausfällt («dasselbe Ergebnis: …»), bei geheimer
+Abstimmung nie. Bei L8 steht dort, wo es auf die Stimmen der Verwaltung ankommt,
+weiter «gleich wie die Verwaltung mit ihren Vollmachten gestimmt hat», ohne
+Zahlen. Verlangen die Hinweise der Karte «Bewirtschaftung zur Prozessführung
+ermächtigen» dafür eine Probe, gilt dort ab der Fassung 2026-12-02 der sichere
+Weg ohne Zahlen; die Stimmen aus den Vollmachten der Verwaltung zählen dabei wie
+ein Nein. Protokoll, Auswertung und Stimmnachweis nennen das Ergebnis nach der
+anderen Lesart an denselben Stellen: bei den meisten Lesarten immer, auch wenn
+es gleich ausfällt, bei L8, L9 und L10 nur, wenn es abweicht oder sich nicht
+bestimmen lässt. Ein Beschluss, der nach beiden trägt, ist in diesem Punkt
+sicher. Bei L5 gibt es kein zweites Ergebnis: Nach der Vorgabe eröffnet Votum
+die verbindliche Abstimmung über ein neues Geschäft an der zweiten Versammlung
+nur, wenn so viele da oder vertreten sind wie an einer ersten. Bei L11 sagt die
+Karte schon vor der Abstimmung, was die milde Wahl offenlässt: Eine Gegenpartei
+ausserhalb der Gemeinschaft, etwa ein Handwerker, kann den Beschluss nicht
+anfechten, und er gilt, bis ein Gericht ihn aufhebt. Das kann es nur auf die
+Anfechtung eines Eigentümers innert Frist hin, dann aber auch Monate später,
+während der Prozess schon läuft. Ob die Gegenpartei einwenden kann, das einfache
+Mehr genüge nicht, hat das Bundesgericht nicht entschieden. Im Streit um das
+Mehr sicher ist eine Ermächtigung mit dem qualifizierten Mehr. Stimmt dabei mehr
+als die Hälfte aller Eigentümer zu, kommt es auch auf den Streit um die
+Zählweise der Köpfe nicht an. Zählt Ihre Gemeinschaft je Einheit und ist dazu «Gilt auch für das qualifizierte
+Mehr» eingestellt, zählen Sie auch hier je Einheit. Zählt sie je Einheit, fehlt
+dort aber dieses Häkchen, ist der Beschluss ganz sicher nur, wenn er die
+Mehrheit je Eigentümer und je Einheit gezählt erreicht. Beide Einstellungen
+stehen auf der Seite der Gemeinschaft im Kasten «So wird gezählt». Je Einheit
+zählen Einstellplätze und andere Nebenobjekte nur, wenn auch «Nebenobjekte
+tragen eine eigene Kopfstimme» eingestellt ist. Je Eigentümer hat auch eine
+Stimme, wem nur ein Einstellplatz als eigene Einheit gehört.
+Wird der Antrag unter «Einfaches Mehr»
+angenommen und verfehlt er das qualifizierte, sagt Votum der Leitung, dass der
+Beschluss gilt, bis ein Gericht ihn aufhebt: Im Streit um das Mehr sicher wird
+die Ermächtigung mit dem qualifizierten Mehr an einer weiteren Versammlung;
+stimmt dort mehr als die Hälfte aller Eigentümer zu, kommt es auch auf die
+Zählweise der Köpfe nicht an. Zählt Ihre Gemeinschaft je Einheit und ist dazu «Gilt auch für das qualifizierte
+Mehr» eingestellt, zählen Sie auch hier je Einheit. Zählt sie je Einheit, fehlt
+dort aber dieses Häkchen, ist der Beschluss ganz sicher nur, wenn er die
+Mehrheit je Eigentümer und je Einheit gezählt erreicht. Beide Einstellungen
+stehen auf der Seite der Gemeinschaft im Kasten «So wird gezählt». Je Einheit
+zählen Einstellplätze und andere Nebenobjekte nur, wenn auch «Nebenobjekte
+tragen eine eigene Kopfstimme» eingestellt ist. Je Eigentümer hat auch eine
+Stimme, wem nur ein Einstellplatz als eigene Einheit gehört. Wie
+die Bewirtschaftung jetzt vorgeht und wann
+eine weitere Versammlung nötig wird, steht in den Hinweisen der Karte, ab der
+Fassung 2026-12-10 so: Eilt die
+Klage nicht, reicht sie sie am sichersten erst ein, wenn die Anfechtungsfristen
+abgelaufen sind und einige Wochen danach keine Anfechtung eingegangen ist.
+Dafür prüft sie, ob Post der Schlichtungsbehörde oder des Gerichts gekommen
+ist, nach einem Wechsel auch bei der bisherigen; ist sie nicht sicher, fragt sie
+bei der Schlichtungsbehörde am Ort der Liegenschaft nach. Geht eine Anfechtung ein, holt sie das qualifizierte Mehr an einer
+weiteren Versammlung.
+Nach einer Ablehnung gilt das nicht, auch wenn das einfache Mehr erreicht war:
+Dann darf die Bewirtschaftung in der Regel auch im Eilfall nicht ohne
+Ermächtigung klagen, und Votum rät zu einer ausserordentlichen Versammlung mit
+der Einberufungsfrist des Reglements.
+
+**Das dritte Ergebnis unter «Alle Eigentümer»** (Zählweise der Köpfe, L13).
+Zählt ein zweites Ergebnis die Köpfe unter allen Eigentümern, rechnet Votum
+dasselbe Mehr auch mit den Köpfen der Anwesenden und Vertretenen, wie die
+herrschende Lehre zählt, und nennt der Leitung den Ausgang. Das betrifft drei
+Lagen: L4, L11 und L17 unter dem milderen Mehr (L17 an der Karte zur Bezahlung
+einer Arbeit aus dem Erneuerungsfonds, nicht an der Karte zur bei der Schaffung
+vereinbarten weiteren Verwendung), L2 unter «Qualifiziertes Mehr» und die
+Abweichung der Leitung mit einem anderen Mehr.
+
+- **L4, L11 und L17 unter dem milderen Mehr:** Ist das qualifizierte Mehr nach der
+  Lehre erreicht, hebt ein Gericht den Beschluss wegen des Mehrs in der Regel nur
+  auf, wenn es das qualifizierte Mehr verlangt und dabei die Köpfe aller
+  Eigentümer zählt. Bei L11 braucht es dann keine weitere Versammlung für das
+  Mehr, solange niemand anficht; geht eine Anfechtung ein, rät Votum, die
+  Ermächtigung an einer weiteren Versammlung bestätigen zu lassen und die
+  Abwesenden vorher um eine Vollmacht zu bitten. Ist das Mehr
+  auch nach der Lehre nicht erreicht, bleibt der Rat, wie er war.
+- **L2 unter «Qualifiziertes Mehr»:** Sagen beide zweiten Ergebnisse «dasselbe»,
+  wäre der Antrag nach beiden Standardeinstellungen zusammen aber angenommen,
+  nennt Votum auch dieses Ergebnis, mit dem Rat nach einer Ablehnung.
+- **Abweichung der Leitung mit anderem Mehr:** Das dritte Ergebnis wählt den Rat.
+  Hat der Antrag das hergeleitete Mehr nach der Lehre erreicht, wägen Sie die
+  Ausführung am Geschäft ab. Sonst führen Sie den Beschluss, wo es nicht eilt,
+  erst nach Ablauf der Fristen aus; eilt er, darf er ausgeführt werden, mit dem
+  Risiko, dass ein Gericht ihn rückwirkend aufhebt. Ab der Fassung 2026-12-08
+  gilt dasselbe auch ohne drittes Ergebnis, wenn das Mehr aus Gesetz und
+  Reglement verfehlt oder nicht feststellbar ist. Es eilt, wenn durch das
+  Warten ein Schaden droht, etwa weil Wasser ins Gebäude dringt oder eine
+  Frist einer Behörde abläuft; dass ein Angebot bald verfällt, genügt in der
+  Regel nicht. Ausgeführt wird dann nur, was eilt, und Votum rät, den Grund im
+  Protokoll festzuhalten. Sonst wird erst ausgeführt, wenn die Frist für alle
+  abgelaufen ist und die Nachfrage bei der Bewirtschaftung nichts ergeben hat.
+  Ergebnisse aus früheren Fassungen behalten den Satz von damals. An der Wahl einer Bewirtschaftung nennt der Rat dazu den
+  Vertrag mit der neuen, ab der Fassung 2026-12-08 an der Abberufung auch,
+  dass sie sofort wirkt. Seit Block c3b2 (26.11.2026, für alle Fassungen) rät
+  er an der Wahl, die Klausel zum Teil des Antrags zu machen, über den
+  abgestimmt wird; ist das
+  nicht geschehen, bestimmen Sie noch in dieser Versammlung, wer sie mit der neuen
+  vereinbart, mit einer Vollmacht der Versammlung, wenn das Reglement es nicht
+  regelt.
+
+**Was der Rat überall sagt, nicht nur hier** (seit Block c3b2, für alle
+Fassungen). An der Abberufung einer Bewirtschaftung sagt er, dass sie der Bank
+und den anderen Vertragspartnern gegenüber schon mit Ihrer Mitteilung an sie
+wirkt. Bei der zweiten Nachfrage, nach einer Klagebewilligung, fragen Sie auch
+die Person, die die Gemeinschaft in der Schlichtung vertreten hat, etwa einen
+Anwalt; ihr stellt das Gericht zu (ZPO Art. 137). Beim Rückkommen auf einen
+einstimmigen Beschluss gibt es keine Ausnahme für Eiliges; was einen drohenden
+Schaden abwehrt, darf die Bewirtschaftung trotzdem tun, kann oder will sie
+nicht, jeder Eigentümer (ZGB Art. 712s Abs. 1, 647 Abs. 2 Ziff. 2). Dazu der
+Abschnitt «Rückkommen: nochmals über eine behandelte Sache entscheiden».
+
+Das Protokoll nennt das dritte Ergebnis bei L2, L4, L11 und L17, ohne die
+Einstellung; zur Abweichung der Leitung steht es nur in der Sitzungsleitung. Bei
+geheimer Abstimmung steht nur der Ausgang, ohne Zahlen.
 
 Bei L12 sagt die Karte unter «Alle Anwesenden und Vertretenen», dass ein
 Beschluss ohne die Zustimmung Abwesender nach der herrschenden Lehre in der Regel
@@ -330,7 +481,8 @@ der Abstimmung bereit. Wird der Antrag so angenommen, rät Votum, das Blatt glei
 im Saal unterschreiben zu lassen; das Protokoll nennt den Abwesenden ihre
 Anfechtungsfrist, und die Hinweise der Karte sagen, wann Aufträge vergeben werden.
 Fehlt unter der Vorgabe nur die Zustimmung von Abwesenden, ist der schriftliche
-Beschluss aller der schnellste Weg.
+Beschluss aller der schnellste Weg, wenn Ihr Reglement ihn nicht ausschliesst;
+sonst gilt der Weg zur Zustimmung aller auf der Karte.
 
 Bei L9 sagt die Karte unter «Anwesende und Vertretene ohne den Beklagten», dass
 die Ermächtigung eine Voraussetzung der Klage ist. Wird eine Ermächtigung mit der
@@ -343,14 +495,123 @@ dieser Einstellung lauten auf der Karte auch die Hinweise mit Zahlen, der
 Hinweis zu den Angehörigen und der zur Wohnung des Beklagten anders. Wird der Antrag so angenommen und verfehlt er
 diese Mehrheit, nennt Votum Ihnen das Ergebnis an allen Eigentümern. Sicherer
 ist, den Antrag bald an einer weiteren Versammlung erneut zu stellen, auch einer
-ausserordentlichen, und dafür zu sorgen, dass mehr als die Hälfte aller
-Eigentümer ausser dem Beklagten zustimmt. Sagen Sie mit der Einladung allen,
+ausserordentlichen; nötig ist dann mehr als die Hälfte aller Eigentümer ausser
+dem Beklagten. Ist für Ihre Gemeinschaft «Eine Kopfstimme je Einheit»
+eingestellt, ist nicht geklärt, ob das auch für diese Ermächtigung gilt. Ganz
+sicher ist sie, wenn die Ja-Stimmen zweierlei erreichen. Je Eigentümer gezählt,
+sind es mehr als die Hälfte aller Eigentümer ausser dem Beklagten. Je Einheit
+gezählt, sind es mehr als die Hälfte aller Einheiten ausser denen, die ihm
+allein gehören. Nebenobjekte zählen dabei nur, wenn «Nebenobjekte tragen eine
+eigene Kopfstimme» eingestellt ist. Sagen Sie mit der Einladung allen,
 dass Fernbleiben wie ein Nein wirkt und wer nicht kommen kann, eine Vollmacht
 geben kann; eine Vollmacht an den Beklagten oder an Angehörige im Ausstand
 wirkt dabei wie ein Nein. Wer trotzdem mit der schwächeren Ermächtigung klagt,
 wartet, bis die Anfechtungsfrist für alle abgelaufen ist, für Abwesende und den
-Beklagten ab Zustellung des Protokolls, und klagt frühestens einige Wochen
-danach.
+Beklagten ab Zustellung des Protokolls, und klagt einige Wochen danach, wenn
+die Bewirtschaftung, nach einem Wechsel auch die bisherige, bestätigt, dass
+keine Anfechtung eingegangen ist. Ist eine eingegangen, wartet er besser, bis
+sie erledigt ist; klagt er früher und hebt das Gericht die Ermächtigung auf,
+trägt er die Kosten in der Regel selbst. Den Rat zum Warten geben Sie den Ermächtigten weiter, am besten
+schriftlich; das Protokoll nennt nur die Frist. Stellen Sie den Antrag an der
+weiteren Versammlung als neue Ermächtigung, die für sich allein gilt und die
+heutige bestätigt. Übernehmen Sie dafür den Wortlaut der heutigen
+Ermächtigung, mit denselben Ermächtigten, und fügen Sie an: «Diese
+Ermächtigung gilt für sich allein; sie bestätigt zugleich die Ermächtigung vom
+[Datum].» Schreiben Sie in die Einladung, dass nur über die neue abgestimmt
+wird, nicht über die vom [Datum]. Verfehlt der neue Antrag die Mehrheit aller wieder,
+auch wenn er ganz abgelehnt wird, bleibt die heutige Ermächtigung bestehen,
+mit dem Risiko oben. Aufheben kann sie nur ein Gericht oder ein Beschluss, der
+sie widerruft. Erreicht der neue Antrag die Mehrheit aller, stützt sich die Klage auf die neue
+Ermächtigung; gewartet wird dann auf deren Frist, nicht mehr auf die der
+heutigen. Unter L10 gilt dasselbe für die Mehrheit mit den
+Angehörigen in der Zahl.
+
+**Ohne Bewirtschaftung** (Karte «Bewirtschaftung zur Prozessführung
+ermächtigen», ab Fassung 2026-12-15, am Anfang der Begründung; der Satz zur Wahl
+ab Fassung 2026-12-17). Hat Ihre
+Gemeinschaft keine Bewirtschaftung, gilt Folgendes bis zum Satz «Was folgt, gilt
+für jede Gemeinschaft». Bewirtschaftung ist hier, wen die Versammlung zur
+Verwaltung gewählt oder das Gericht eingesetzt hat, auch eine Eigentümerin (Rz.
+15 ad Art. 712q). Ein Ausschuss, eine Person, der die Versammlung nur einzelne
+Aufgaben übertragen hat, oder Eigentümer, die ohne Wahl verwalten, sind es nicht
+(Rz. 29 ad Art. 712t). Ebenso wenig ist es eine Bewirtschaftung, deren Vertrag
+abgelaufen ist (Rz. 70 ad Art. 712q). Dann vertritt niemand die Gemeinschaft von
+Gesetzes wegen. Die Versammlung kann eine Bewirtschaftung wählen, auch eine
+Eigentümerin, in einem eigenen Traktandum, das die Wahl ankündigt. Dafür genügt
+das einfache Mehr, wenn Ihr Reglement nichts anderes sagt (Rz. 46 ad Art. 712q).
+Stimmen Sie darüber vor der Ermächtigung ab; dann gilt diese Karte für sie wie
+für eine Bewirtschaftung. Ob der Säumige über diese Wahl mitstimmt, ist nicht
+geklärt. Belegt ist, dass bei der Wahl einer Verwaltung alle mitstimmen, auch
+wer gewählt wird (BGE 134 III 481 E. 3.5). Ob das auch gilt, wenn die Gewählte
+den Prozess gegen einen Eigentümer führen soll, hat kein Gericht entschieden.
+Planen Sie die Wahl deshalb so, dass sie auch ohne die Stimmen des Säumigen und
+seiner Angehörigen zustande kommt. Dazu gehören auch Stimmen, die sie mit einer
+Vollmacht für andere abgeben. Bestimmen Sie zudem in der Ermächtigung in jedem
+Fall mit Namen, wer die Gemeinschaft in diesem Prozess vertritt, auch wenn die
+Wahl zustande kommt. Darüber stimmt der Säumige nicht mit (Rz. 125 ad Art.
+712m). Stellen Sie auch dann den eigenen Antrag zu Betreibung und vorläufiger
+Eintragung, der weiter unten steht. Vertreten kann die Gewählte oder eine andere
+Person, ohne Wahl etwa eine Eigentümerin. Nie aber die Gegenpartei oder einer
+ihrer Angehörigen (Ehegatte, Verwandte in gerader Linie). Nennen Sie im
+Beschluss, was sie darf. Bei ausstehenden Beiträgen sind das Schlichtung, Klage und die
+definitive Eintragung des Pfandrechts, bei einem Prozess gegen die Gemeinschaft
+die Verteidigung. Nennen Sie in jedem Fall, dass sie einen Vergleich schliessen,
+ein Rechtsmittel ergreifen und eine Anwältin beauftragen darf. Nennen Sie auch,
+bis zu welchem Betrag sie Geld der Gemeinschaft ausgeben darf, für die Anwältin
+und für Vorschüsse des Gerichts oder des Betreibungsamts. Sie darf nur, was der
+Beschluss nennt. Für Betreibung, Rechtsöffnung und die vorläufige Eintragung
+genügt ein eigener Antrag mit dem einfachen Mehr, der dieselbe Person bestimmt
+und einen Betrag nennt. Stimmen Sie darüber vor der Ermächtigung zur Klage ab,
+damit diese Schritte nicht mit ihr scheitern; der Säumige und seine Angehörigen
+stimmen auch darüber nicht mit. Kündigen Sie im Traktandum beides an und dass
+die Versammlung bestimmt, wer die Gemeinschaft vertritt, auch wenn die Wahl in
+der Einladung steht. Steht die Person fest, nennen Sie sie. Der Beschluss zur
+Klage braucht dasselbe Mehr wie die Ermächtigung. Vorsitz und Protokollführung
+unterschreiben das Protokoll, wenn möglich zwei verschiedene Personen. Vor
+Gericht legt die Vertreterin einen Auszug daraus als Vollmacht vor (Rz. 31, 76,
+103 ad Art. 712t). Beauftragt sie eine Anwältin, unterschreibt sie deren
+Vollmacht für die Gemeinschaft. Wo diese Karte von der Bewirtschaftung oder der
+Verwaltung spricht, ist dann diese Person gemeint, mit zwei Ausnahmen. Was die
+Karte die Bewirtschaftung ohne Ermächtigung tun lässt, darf sie nur, soweit der
+Beschluss es nennt. Und im dringenden Fall gilt ohne Bewirtschaftung nicht, was
+weiter unten für sie steht (ZGB Art. 712t Abs. 2). Droht die Verjährung,
+unterbricht sie bei Geld schon eine Betreibung, sonst ein Schlichtungsgesuch (OR
+Art. 135 Ziff. 2). Ist noch niemand dafür bestimmt, darf eine Eigentümerin die
+Verjährung so für die Gemeinschaft unterbrechen (ZGB Art. 647 Abs. 2 Ziff. 2;
+Rz. 105 ad Art. 712a). Ein Schlichtungsgesuch lassen Sie vor der Verhandlung
+genehmigen, die innert zwei Monaten stattfindet (ZPO Art. 203 Abs. 1). Bestimmen
+Sie dabei, wer die Gemeinschaft dort vertritt. Läuft eine Frist des Gerichts,
+auch gegen die Gemeinschaft, etwa für die Antwort auf eine Klage, beantragt eine
+Eigentümerin vor Ablauf eine Erstreckung (ZPO Art. 144 Abs. 2). Bei der Frist
+für die Klage nach der vorläufigen Eintragung tut das am besten die, die diese
+verlangt hat. Sie stellt das Gesuch für die Gemeinschaft und nennt als Grundlage
+ZGB Art. 647 Abs. 2 Ziff. 2 (Rz. 30 ad Art. 712t). Verlangt das Gericht eine
+Vollmacht, genehmigen Sie das Gesuch an einer Versammlung oder mit einem Blatt
+aller, die mitstimmen dürfen. Reichen Sie die Genehmigung in der Frist ein, die
+das Gericht dafür setzt. Reicht die Frist dafür nicht, beantragen Sie vor ihrem
+Ablauf auch für sie eine Erstreckung (ZPO Art. 144 Abs. 2). Sonst gilt das
+Gesuch als nicht gestellt (ZPO Art. 132 Abs. 1). Ist die Erstreckung kurz vor
+Ablauf nicht gewährt, darf eine Eigentümerin tun, was sofort nötig ist, um
+Schaden abzuwenden (ZGB Art. 647 Abs. 2 Ziff. 2; Rz. 104 ad Art. 712a). Ob sie
+so auch für die Gemeinschaft klagen darf, ist nicht geklärt. Klagt sie so, dann
+nur auf anwaltlichen Rat. Lassen Sie die Klage sofort genehmigen, an einer
+ausserordentlichen Versammlung oder mit einem Blatt aller, die mitstimmen
+dürfen. Bestimmen Sie dabei, wer die Gemeinschaft weiter vertritt, mit dem
+Umfang oben. Hat die Versammlung die Klage abgelehnt, rechnen Sie damit, dass
+die Genehmigung scheitert. Gelingt sie nicht, können die Kosten an der
+Eigentümerin hängen bleiben, die geklagt hat. Was folgt, gilt für jede
+Gemeinschaft, ohne Bewirtschaftung mit den zwei Ausnahmen oben. Bald nach
+Abschluss des Rechnungsjahres gilt: Gibt es keine Bewirtschaftung, braucht es
+für die vorläufige Eintragung vorher einen Beschluss, der eine Eigentümerin dazu
+ermächtigt. Dafür genügt das einfache Mehr (ZGB Art. 712i Abs. 2; Rz. 17 ad Art.
+712i). Kommt er nicht zustande, kann jede Eigentümerin das Gericht bitten, sie
+dazu zu ermächtigen. Erlaubt Ihr Reglement es jeder Eigentümerin, genügt das
+Reglement (Rz. 18 ad Art. 712i). Stimmen Sie darüber in einem eigenen,
+angekündigten Antrag ab, vor der Ermächtigung zur Klage, damit die Eintragung
+nicht mit der Klage scheitert. Der Säumige und seine Angehörigen stimmen nicht
+mit. Bis zur Fassung 2026-12-14 setzt die Karte eine Bewirtschaftung voraus und
+nennt den Fall ohne sie nur bei der vorläufigen Eintragung, beim Ort des
+Eingangs der Blätter und beim Rat.
 
 Geht es um einen Prozess zwischen der Gemeinschaft und einem Eigentümer, gleich
 wer klagt, etwa wegen ausstehender Beiträge oder um seine Anfechtungsklage,
@@ -360,11 +621,281 @@ Eigentümer sind. Einladen und vor der
 Abstimmung anhören müssen Sie ihn trotzdem; an der Beratung danach und an der
 Abstimmung nimmt er nicht teil. Seine Angehörigen stimmen nicht mit. Ob sie an der
 Beratung teilnehmen dürfen, hat kein Gericht entschieden; sicher ist, sie wie ihn
-vorher anzuhören und an der Beratung danach nicht teilnehmen zu lassen. Wer ihm
-oder einem seiner Angehörigen eine Vollmacht gegeben hat, zählt bei dieser
-Abstimmung wie ein Abwesender (BGE 134 III 481 E. 3.8). Klären Sie das möglichst
-schon mit der Einladung, damit die Vollmacht einer anderen Person gegeben werden
-kann.
+vorher anzuhören und an der Beratung danach nicht teilnehmen zu lassen. Wer ihm,
+seinem Ehegatten oder einem Verwandten in gerader Linie eine Vollmacht gegeben
+hat, für den stimmt bei dieser Abstimmung niemand. Die Stimme seines Vertreters
+ist ungültig (BGE 134 III 481 E. 3.8 und 3.9). Raten Sie deshalb in der
+Einladung beim Traktandum zu einem solchen Prozess, die Vollmacht dafür nicht
+diesen Personen zu geben. Raten Sie dasselbe für seine eingetragene Partnerin oder seinen
+eingetragenen Partner.
+
+**Seit der Fassung 2026-12-01**, ergänzt in den Fassungen 2026-12-02,
+2026-12-06, 2026-12-13, 2026-12-14, 2026-12-15 und 2026-12-16, sagt die Karte auch, was für eine
+eingetragene Partnerin des Eigentümers gilt: Seine eingetragene Partnerin oder
+seinen eingetragenen Partner nennt das Gesetz hier nicht; ob sie nicht
+mitstimmen, ist nicht geklärt. Ist eine solche Person hier Eigentümerin, lassen
+Sie sie mitstimmen; stimmt die Versammlung offen ab, halten Sie im Protokoll
+fest, wie sie gestimmt hat, auch als Vertreterin. Sicher ist der Beschluss in
+diesem Punkt, wenn er auch dann reicht, wenn ihre Stimme und die Stimmen, die
+sie als Vertreterin abgibt, wie ein Nein zählen. Eine Ablehnung hängt an diesen
+Stimmen, wenn der Antrag ohne sie angenommen wäre. Rechnen Sie dafür ohne die
+Stimmen, die sie selbst und als Vertreterin abgibt. Nehmen Sie dabei sie und die
+von ihr Vertretenen aus der Zahl, an der das Mehr gemessen wird, mit Kopf und
+Wertquote. Alle anderen zählen wie im Ergebnis. Das verkündete Ergebnis bleibt.
+Rechnen Sie beide Proben auch an jedem weiteren Ergebnis, das Votum nach der
+Auszählung nennt. Zeigt Votum zu einem Ergebnis keine Zahlen, etwa bei geheimer
+Abstimmung, bleibt ein sicherer Weg. Sicher ist der Beschluss dann, wenn auch
+mit diesen Stimmen als Nein mehr als die Hälfte aller Eigentümer zustimmt und
+diese mehr als die Hälfte aller Wertquoten halten. Zählt Ihre Gemeinschaft je Einheit und ist dazu «Gilt auch für das qualifizierte
+Mehr» eingestellt, zählen Sie auch hier je Einheit. Zählt sie je Einheit, fehlt
+dort aber dieses Häkchen, ist der Beschluss ganz sicher nur, wenn er die
+Mehrheit je Eigentümer und je Einheit gezählt erreicht. Beide Einstellungen
+stehen auf der Seite der Gemeinschaft im Kasten «So wird gezählt». Je Einheit
+zählen Einstellplätze und andere Nebenobjekte nur, wenn auch «Nebenobjekte
+tragen eine eigene Kopfstimme» eingestellt ist. Je Eigentümer hat auch eine
+Stimme, wem nur ein Einstellplatz als eigene Einheit gehört. Mitgezählt werden die abwesenden Eigentümer und die
+im Ausstand, mit Kopf und Wertquote. Zählen Sie bei offener Abstimmung hier
+deshalb nicht nur die Köpfe von Hand. Ist es schon geschehen, halten Sie noch im
+Saal fest, wer zugestimmt hat, und rechnen Sie mit deren Wertquoten. Geht das
+nicht mehr, holen Sie Rat ein, bevor Sie den Beschluss umsetzen; läuft schon die
+Frist für die Klage, gilt, was unten zur Frist steht. Verlangt eine hinterlegte
+Bestimmung Ihres Reglements ein strengeres Mehr, rechnen Sie auch nach ihr, so
+wie sie das Mehr misst. Stimmt die Versammlung geheim ab, bewahren Sie die
+Stimmzettel oder die Aufzeichnung der Stimmen auf und prüfen Sie nach der
+Versammlung, ob ein Ergebnis an diesen Stimmen hängt. In Votum stehen sie dann
+auf dem Stimmnachweisblatt im Abschlusspaket. Wissen Sie nicht, wie sie gestimmt
+hat, auch als Vertreterin, etwa auf neutralen Zetteln, nehmen Sie an, alle diese
+Stimmen lauteten bei einer Annahme Ja, bei einer Ablehnung Nein. Rechnen Sie
+damit die Proben wie oben. Hängt ein Ergebnis an diesen Stimmen, holen Sie Rat
+ein: bei einer Annahme, bevor Sie den Beschluss umsetzen, bei einer Ablehnung
+gleich nach der Versammlung. Rat gibt etwa die Anwältin oder der Anwalt, die für
+die Klage vorgesehen sind; ist niemand vorgesehen, eine Anwältin oder ein Anwalt
+mit Erfahrung im Stockwerkeigentum. Den Auftrag gibt am besten die
+Bewirtschaftung, im Rahmen dessen, was sie ohne Beschluss ausgeben darf; das
+steht meist in ihrem Vertrag. Die Kosten trägt die Gemeinschaft als Kosten der
+Verwaltung (ZGB Art. 712h Abs. 2 Ziff. 2). Gibt es keine Bewirtschaftung, gibt
+ihn, wen der Beschluss zum Prozess bestimmt hat. Für den Fall einer Ablehnung
+kündigen Sie in der Einladung einen eigenen Antrag an, über den Sie vor der
+Abstimmung über die Klage abstimmen. Er bestimmt, wer für die Gemeinschaft Rat
+einholt, wenn ein Ergebnis an den Stimmen einer eingetragenen Partnerin hängt,
+und bis zu welchem Betrag. Dafür genügt das einfache Mehr;
+der Säumige und seine Angehörigen stimmen nicht mit. Fehlt ein solcher Beschluss
+und läuft die Frist des Gerichts, kann eine Eigentümerin den Rat selbst
+einholen. Ob die Gemeinschaft ihn dann bezahlt, ist nicht geklärt (ZGB Art. 647
+Abs. 2 Ziff. 2). Läuft schon die Frist, die das Gericht bei der vorläufigen
+Eintragung des Pfandrechts für die Klage gesetzt hat, holen Sie den Rat sofort
+ein. Nach einer verkündeten Annahme reicht die Bewirtschaftung die Klage in
+dieser Frist ein, auch wenn der Rat noch aussteht. Nach einer verkündeten
+Ablehnung fehlt die Ermächtigung, auch wenn ein weiteres Ergebnis anders lautet.
+Geklagt wird dann nur auf Rat. Vereinbaren Sie mit der Bewirtschaftung, dass sie
+beim Gericht eine Erstreckung der Frist beantragt, also eine Verlängerung, bis
+eine weitere Versammlung entscheidet. Gibt es keine Bewirtschaftung, vereinbaren
+Sie es mit einer Eigentümerin, am besten mit der, die die vorläufige Eintragung
+verlangt hat. Tun Sie
+das noch im Saal. Stimmt die
+Versammlung geheim ab, sprechen Sie es dort vorsorglich an und prüfen Sie gleich
+nach der Versammlung. Hängt die Ablehnung an diesen Stimmen, vereinbaren Sie es
+sofort. Einen Beschluss braucht sie dafür nicht. Verlangt das Gericht ohne
+Bewirtschaftung eine Vollmacht, gilt, was in dieser Karte beim Satz «Verlangt
+das Gericht eine Vollmacht, genehmigen Sie» steht. Das Gesuch muss vor Ablauf der
+Frist gestellt sein, besser einige Tage vorher, und nennt den Grund, möglichst
+mit dem Datum der weiteren Versammlung. Ob das Gericht die Frist erstreckt,
+entscheidet es (ZPO Art. 144 Abs. 2). Läuft sie ungenutzt ab, fällt die
+vorläufige Eintragung dahin (ZPO Art. 263); laden Sie deshalb sofort zur
+weiteren Versammlung ein. Erfahren Sie, dass jemand, der mitstimmen darf, der
+eingetragenen Partnerin eine Vollmacht gegeben hat, bitten Sie ihn, sie einer
+anderen Person zu geben. Legt die Partnerin sie im Saal vor, lassen Sie sie
+damit stimmen, auch wenn sie selbst nicht Eigentümerin ist, sofern Ihr Reglement
+die Vertretung durch sie nicht ausschliesst. Rechnen Sie dann die Proben wie
+oben. Stimmt die Versammlung offen ab, halten Sie dazu ebenso fest, wie sie
+stimmt. Bis zur Fassung 2026-12-12 rechnet die Karte die Probe für eine
+Ablehnung ohne ihre Stimmen und ohne sie in der Zahl. Dort «kann» die
+Bewirtschaftung eine Verlängerung beantragen, die Bitte um eine andere Vollmacht
+kommt «möglichst schon mit der Einladung», und der Rat zur Einladung nennt die
+Partnerin nicht. Bis zur Fassung 2026-12-13 heisst die Erstreckung
+«Verlängerung», der Rat zur Vollmacht an Ehegatten und Verwandte steht «beim
+Traktandum zur Klage», der Rat nennt nicht, wer ihn in Auftrag gibt, und die
+Partnerin stimmt mit der Vollmacht ohne den Vorbehalt des Reglements. Bis zur
+Fassung 2026-12-14 gibt ohne Bewirtschaftung den Auftrag für den Rat, wer zum
+Prozess ermächtigt ist, sonst klären Sie vor der Versammlung, wer ihn geben
+darf; die Erstreckung nennt keine Eigentümerin und keine Vollmacht des
+Gerichts; ab der Fassung 2026-12-15 wie hier.
+
+**Mehrere säumige Eigentümer** (ab Fassung 2026-12-07, ergänzt in der Fassung
+2026-12-09). Über die Klage gegen einen Säumigen stimmen er, sein Ehegatte und
+seine Verwandten in gerader Linie nicht mit, auch wenn diese selbst zahlen. Sie
+stimmen darüber weder selbst noch durch einen Vertreter noch als Vertreter
+anderer (BGE 134 III 481 E. 3.8; SVIT-Kommentar Rz. 150 ad Art. 712m). Wer einem
+von ihnen eine Vollmacht gegeben hat, für den stimmt dabei niemand; die Stimme
+seines Vertreters ist ungültig (BGE 134 III 481 E. 3.8, 3.9). Das kann das
+Ergebnis ändern. Zählen auch die Wertquoten, wie nach dem SVIT-Kommentar in der
+Regel bei der Ermächtigung zur Klage (Rz. 74 ad Art. 712t), zählt seine
+Wertquote wie ein Nein. Ob er bei den Köpfen wie ein Nein zählt, ist nicht
+geklärt. Votum zählt ihn dort nicht mit und nennt nach der Auszählung, ob sich
+das Ergebnis sonst änderte. Verkündet wird das Ergebnis, wie Votum es zählt; das
+Protokoll nennt dann beide. Hängt die Annahme daran, lassen Sie die Ermächtigung
+vor der Klage bestätigen, an einer weiteren Versammlung oder mit einem Blatt
+aller, die mitstimmen dürfen; ab der Fassung 2026-12-13 wie beim Blatt unten
+beschrieben, mit der Anhörung zuerst. Läuft schon die Frist des Gerichts für
+die Klage und fehlt die Bestätigung noch, klagt die Bewirtschaftung einige Tage
+vor Ablauf, gestützt auf den verkündeten Beschluss und am besten auf
+anwaltlichen Rat (Rz. 76 ad Art. 712t). Ab der Fassung 2026-12-14 steht das in
+der Karte hinter den Schritten im Saal und gilt auch, wenn das Protokoll das
+andere Ergebnis nennt; ob das Gericht die Ermächtigung dann gelten lässt, ist
+nicht geklärt. Leiten Sie die Bestätigung deshalb sofort ein, nicht erst nach
+der Klage; ein Blatt, das schon läuft, genügt, wenn es vollständig zurückkommt.
+Setzt das Gericht dafür eine Frist, erfährt sie die Bewirtschaftung; bitten Sie
+sie, Ihnen die Frist sofort zu sagen. Kommt die Bestätigung nicht innert dieser
+Frist, gilt die Klage als nicht eingereicht (ZPO Art. 132 Abs. 1), und die
+vorläufige Eintragung fällt dahin. Lehnt eine weitere Versammlung die
+Bestätigung ab, entscheidet die Bewirtschaftung nur auf Rat, ob sie klagt oder die Klage
+weiterführt. Bis 2026-12-13 wird die Bestätigung «danach» eingeholt, und als
+Folge stehen nur die Kosten. Raten Sie in der Einladung beim
+Traktandum, das
+den Säumigen nennt, die Vollmacht dafür nicht ihm, seinem Ehegatten oder einem
+Verwandten in gerader Linie zu geben; ab der Fassung 2026-12-13 dasselbe für
+seine eingetragene Partnerin oder seinen eingetragenen Partner: Diese stimmen
+mit, ob zu Recht, ist aber nicht geklärt. Bis zur Fassung 2026-12-11 sagt die
+Karte
+«zählt dafür wie ein Abwesender» und rät, die Vollmacht einer anderen Person zu
+geben, die darüber mitstimmen darf. Über die Klage gegen einen
+anderen Säumigen stimmt er mit, ausser der andere ist sein Ehegatte oder ein
+Verwandter in gerader Linie. Am sichersten kündigen Sie deshalb je Säumigen ein
+eigenes Traktandum an.
+
+Ist die Einladung schon mit einem gemeinsamen Traktandum verschickt, genügt das
+in der Regel. Weil der Ausstand in Votum je Traktandum gilt, gehen Sie so vor:
+
+- Nennt das Traktandum die Säumigen oder ihre Einheiten nicht, fragen Sie
+  zuerst, vor allem anderen, ob jemand die Ankündigung beanstandet, und halten
+  Frage und Antwort im Protokoll fest. Das bindet nur, wer selbst da ist. Wer
+  fehlt, kann den Beschluss deswegen trotzdem anfechten (Rz. 223 ad Art. 712m),
+  ohne Vertretung in der Regel innert eines Monats ab Erhalt des Protokolls.
+  Ist ein Säumiger, den das Traktandum nicht nennt, nicht selbst da, auch wenn
+  er vertreten ist, kündigen Sie die Klage gegen ihn besser einzeln neu an, wenn
+  es nicht eilt. Fehlen nur andere, genügt das gemeinsame Traktandum in der
+  Regel; sie haben selten einen Grund, die Klage anzufechten. Was die
+  Ankündigung angeht, darf die Bewirtschaftung dann schon in der
+  Anfechtungsfrist klagen. Wird die Ermächtigung aufgehoben, setzt das Gericht,
+  bei dem die Klage läuft, in der Regel eine Frist, in der Sie sie an einer
+  weiteren Versammlung nachholen; laden Sie sofort ein, und reicht die Frist
+  nicht, verlangt die Bewirtschaftung vor ihrem Ablauf eine Erstreckung (ZPO
+  Art. 132 Abs. 1, 144 Abs. 2; Rz. 79 ad Art. 712t); ab der Fassung 2026-12-14
+  mit dem Satz «Erstrecken heisst, das Gericht verlängert die Frist.»
+  Über eine Klage, die Sie neu ankündigen, stimmen Sie heute nicht ab. Die
+  Bewirtschaftung reicht sie erst ein, wenn eine weitere Versammlung sie
+  ermächtigt hat. Es genügt auch, wenn alle, die darüber mitstimmen dürfen,
+  zugestimmt haben, je Klage auf einem eigenen Blatt mit dem Wortlaut (Rz. 125
+  ad Art. 712m). Ab der Fassung 2026-12-13 sagt die Karte dazu: Schicken Sie den
+  Antrag zuerst dem Eigentümer, gegen den geklagt werden soll. Er hat etwa zehn
+  Tage, sich dazu zu äussern; ab der Fassung 2026-12-15 rechnen Sie die zehn
+  Tage wie bei der Einladung ab Erhalt, am besten mit einem Versand, dessen
+  Zustellung erfasst wird, bei einem Einschreiben mit sieben Tagen für die
+  Abholung. Sich vor dem Beschluss äussern zu können, verlangt
+  das Bundesgericht für die Versammlung (BGer 5A_198/2014 E. 5.3.4); auch dort
+  hören Sie ihn vor der Abstimmung an. Sicherheitshalber erhalten den Antrag
+  auch sein Ehegatte und seine
+  Verwandten in gerader Linie, die hier Eigentümer sind. Danach geht das Blatt
+  an alle Eigentümer, am einfachsten über die Bewirtschaftung, mit den
+  Äusserungen und einer Frist von etwa zwei Wochen.
+  Eilt es, wählen Sie kürzere Fristen, die ihm noch einige Tage lassen und nach
+  denen noch rechtzeitig geklagt werden kann. Zugleich mit
+  dem Schreiben an ihn laden Sie dann alle Eigentümer zu einer
+  ausserordentlichen Versammlung ein. Sie findet gleich nach der Frist des
+  Blatts statt, nicht vor Ablauf der Einladungsfrist des Reglements ab Erhalt;
+  ab der Fassung 2026-12-14: Nennt es für ausserordentliche Versammlungen eine
+  eigene, gilt diese. Nennt es gar keine, lassen Sie in der Regel mindestens
+  zehn Tage (Rz. 26, 27, 29 ad Art. 712n). Ab 2026-12-14 rechnen Sie die Frist
+  vom spätesten Erhalt an, mit einigen Tagen für die Post, so dass Sie den
+  Erhalt belegen können (Rz. 30, 42, 42a), etwa mit einem Versand, dessen
+  Zustellung in den Briefkasten erfasst wird. Ab 2026-12-15: Wohnt jemand im
+  Ausland, schicken Sie die Einladung an die Adresse in der Schweiz, die er dafür
+  genannt hat. Sonst rechnen Sie mehr Tage für die Post und lassen ihm mehr Zeit
+  als sonst (Rz. 24a, 26 ad Art. 712n). Gibt es dorthin keinen Versand, dessen
+  Zustellung erfasst wird, schicken Sie ein Einschreiben mit Rückschein,
+  zusätzlich per E-Mail, wenn Sie seine Adresse haben. Schreibt das Reglement eine Form
+  vor, etwa das Einschreiben, halten Sie sie ein (Rz. 23, 24); bei einem
+  Einschreiben rechnen Sie für die Abholung sieben Tage dazu. Schicken Sie die
+  Einladung dann zusätzlich so, dass die Zustellung erfasst wird; das belegt den
+  Erhalt, die sieben Tage rechnen Sie trotzdem dazu. Wäre die
+  Versammlung so zu spät für die Klage, setzen Sie sie auf den ersten Tag nach
+  der Einladungsfrist an, auch vor dem Ende des Blatts. Kommt auch das zu spät
+  und unterschreiben nicht alle (ab 2026-12-14: kommt das Blatt nicht
+  vollständig zurück), ist der Fall dringend (Rz. 78 ad Art. 712t). Ab
+  2026-12-14 holt die angesetzte Versammlung die Ermächtigung dann nach, wenn
+  die Bewirtschaftung vorher klagt (Rz. 77, 79); steht schon beim Einladen fest,
+  dass die Versammlung nach Ablauf der Frist für die Klage liegt, nennt das
+  Traktandum auch die Genehmigung einer dann schon eingereichten Klage.
+  Unterschreiben alle, die mitstimmen dürfen, sagen Sie die Versammlung ab; ab
+  2026-12-14, wenn ihre Blätter rechtzeitig unterschrieben zurückkommen. Ab
+  2026-12-14: Liegt sie vor dem Ende des Blatts, entscheidet sie, und das Blatt
+  bleibt offen. Nimmt sie an, teilen Sie das allen mit; das Blatt gilt
+  zusätzlich, wenn es doch vollständig zurückkommt, und hängt an keiner Zählung; ist die Annahme knapp oder
+  umstritten, bitten Sie die Fehlenden, noch zu unterschreiben. Nach einer
+  Ablehnung gilt es nur, wenn bis zu seiner Frist doch die Blätter aller, die
+  mitstimmen dürfen, unterschrieben zurückkommen; hat jemand unterschrieben und
+  dann dagegen gestimmt, holen Sie Rat ein, bevor sich die Bewirtschaftung auf
+  das Blatt stützt. Schreiben Sie in die Einladung, dass eine Unterschrift auf
+  dem Blatt an der Versammlung nicht als Stimme zählt und dass sich vertreten
+  lassen kann, wer nicht kommen kann; bis 2026-12-13 heisst es «wer zustimmt und
+  nicht kommen kann, gibt für die Versammlung eine Vollmacht». Er, sein Ehegatte
+  und seine Verwandten in gerader Linie unterschreiben das Blatt gegen ihn
+  nicht, ebenso wenig eine Einheit, die ihm mit anderen gehört. Seine
+  eingetragene Partnerin unterschreibt mit, wenn sie Eigentümerin ist. Gehört
+  eine Einheit, die mitstimmt, mehreren, unterschreiben alle oder einer mit
+  schriftlicher Vollmacht der übrigen, am besten für diesen Antrag (Rz. 22 ad
+  Art. 712o). Ab der Fassung 2026-12-14 steht auf dem Blatt, bis wann es
+  unterschrieben eingegangen sein muss und wo: bei der Bewirtschaftung oder,
+  gibt es keine, bei einer Person, die auf dem Blatt steht, nicht beim Säumigen
+  oder seinen Angehörigen; wer die Blätter entgegennimmt, hält auf jedem den Tag
+  des Eingangs fest. Dazu steht darauf, dass die Ermächtigung auf diesem Weg
+  nicht erteilt ist, wenn bis dahin nicht von allen, die über diese Klage
+  mitstimmen dürfen, ein unterschriebenes Blatt eingegangen ist (Rz. 128 ad
+  Art. 712m). Die Frist des Blatts lässt sich nicht verlängern; kommt es nicht
+  vollständig zurück, entscheidet die Versammlung (Rz. 125). Es zählt das
+  Original oder eine qualifiziert signierte Datei.
+  Eine E-Mail genügt nicht (Rz. 128); ob ein Scan genügt, ist nicht geklärt.
+  Schliesst das Reglement schriftliche
+  Beschlüsse aus, geht dieser Weg nicht (Rz. 127). Das Pfandrecht der
+  Gemeinschaft sichert nur die Beiträge der letzten drei Jahre (ZGB Art. 712i).
+  Droht einer aus dieser Zeit zu fallen, sichert die Bewirtschaftung ihn mit der
+  vorläufigen Eintragung, ohne Ermächtigung (ZPO Art. 249 Bst. d Ziff. 5). Ohne
+  Bewirtschaftung verlangt sie ein Eigentümer, den ein Mehrheitsbeschluss oder
+  das Gericht ermächtigt hat. Vorher klagen darf die Bewirtschaftung nur in
+  einem dringenden Fall, am besten auf anwaltlichen Rat, und lässt die
+  Ermächtigung dann nachholen (ZGB Art. 712t Abs. 2). Wann es dringend ist und
+  was bei einer Frist des Gerichts gilt, steht in der Karte beim Satz «In
+  dringenden Fällen darf die Verwaltung handeln». Dringend ist es nicht, solange
+  eine sofort einberufene ausserordentliche Versammlung oder ein Blatt aller,
+  die mitstimmen dürfen, noch rechtzeitig käme (Rz. 78 ad Art. 712t), ab
+  2026-12-14 mit der Anhörung des Säumigen davor. Verneint das Gericht die
+  Dringlichkeit, tritt es womöglich auf die Klage nicht ein (Rz. 109, 110 ad
+  Art. 712t). Kommt die Ermächtigung nicht innert der Frist, die es setzt,
+  können die Kosten an der Bewirtschaftung hängen bleiben (Rz. 79). So ab der
+  Fassung 2026-12-12; bis 2026-12-11 hiess es «wenn es nicht eilt, erst nach der
+  Versammlung, an der darüber abgestimmt wird». Ab 2026-12-14 steht davor, dass
+  die Klage dann als nicht eingereicht gilt (ZPO Art. 132 Abs. 1), und danach:
+  Die Frist erfährt die Bewirtschaftung; bitten Sie sie, Ihnen die Frist sofort
+  zu sagen.
+- Bei einer Beanstandung stimmen Sie über keine Klage dieses Traktandums ab. Ziehen Sie
+  zuerst schon angelegte Folgeanträge zurück und dann den angekündigten Antrag,
+  mit dem Grund, dass die Klagen einzeln neu angekündigt werden. Kündigen Sie sie
+  für eine weitere Versammlung je einzeln an, wenn es eilt, für eine
+  ausserordentliche.
+- Nennt das Traktandum die Säumigen oder beanstandet es niemand, legen Sie vor
+  der ersten Abstimmung je Klage, über die Sie heute abstimmen, einen
+  Folgeantrag an, auch für die erste. Das geht mit «Eine weitere Sache
+  aufnehmen», als «Ein Folgeantrag zu einem angekündigten Antrag»; dort wählen
+  Sie auch das Mehr. Den Ausstand setzen Sie, wenn der
+  Folgeantrag aufgerufen ist, unter «Jetzt möglich». Eine Vollmacht an eine
+  Person im Ausstand lässt Votum bei diesem Folgeantrag ruhen und zählt den Vertretenen dort wie einen
+  Abwesenden; bei den übrigen gilt sie.
+- Abgestimmt wird nur über diese Folgeanträge, nicht über den angekündigten
+  Antrag.
+- Ist einer davon angenommen, ziehen Sie den angekündigten Antrag nicht zurück;
+  das Protokoll nennt ihn gegenstandslos. Ist keiner angenommen, ziehen Sie ihn
+  zurück, mit dem Grund, dass über jede Klage einzeln abgestimmt wurde oder sie
+  neu angekündigt wird.
 
 ### Schritt 2 — Einheiten und Wertquoten
 
@@ -917,11 +1448,14 @@ dasteht.
 Reglement «Mehrheit der Stockwerkeigentümer» oder, wie im Gesetz, «Mehrheit
 aller Stockwerkeigentümer», wählen Sie bei den Kopfstimmen «anwesende und
 vertretene Stimmen». So zählt die herrschende Lehre die Köpfe auch dort, wo
-das Gesetz «aller» sagt (SVIT-Kommentar Rz. 181 und 190 f. ad Art. 712m;
-Lesart L13). Das Bundesgericht hat eine fast gleichlautende Klausel nicht als
-Mehrheit aller Eigentümer gelesen (BGE 144 III 510 E. 2.2.4). Bei den
-Wertquoten (Häkchen «Zusätzlich eine Wertquotenschwelle») wählen Sie in beiden
-Fällen «alle Wertquoten der Gemeinschaft»,
+das Gesetz «aller» sagt (SVIT-Kommentar Rz. 181 und 190 f. ad Art. 712m). Das
+Bundesgericht hat eine fast gleichlautende Klausel nicht als Mehrheit aller
+Eigentümer gelesen (BGE 144 III 510 E. 2.2.4). Steht im Reglement keine solche
+Regel, stellt sich bei den Köpfen dieselbe Frage; ausser bei nützlichen
+baulichen Massnahmen wählen Sie die Zählweise dann auf der Seite «Lesarten»
+(Zählweise der Köpfe, Lesart L13). Bei den Wertquoten (Häkchen «Zusätzlich eine
+Wertquotenschwelle») wählen Sie bei beiden Klauseln «alle Wertquoten der
+Gemeinschaft»,
 ausser Ihr Reglement misst das Wertquotenmehr ausdrücklich an den Anwesenden
 und Vertretenen (Rz. 191 und 192a ad Art. 712m). «Alle
 Eigentümer, auch die abwesenden» passt bei den Köpfen nur, wo das Reglement
@@ -1092,19 +1626,24 @@ zuerst auf.
 > der Abstimmung an, nach welcher Bestimmung gezählt wird. Erreicht der
 > Beschluss auch das gesetzliche Erfordernis, kommt es auf Ihre Bestimmung nicht
 > an. Sonst ist er angreifbarer. Bei den Beschlüssen nach
-> Art. 647a Abs. 2, 647b Abs. 1, 647c und 647e Abs. 2 gilt dazu: Im Streit um
-> die Zählweise der Köpfe sicher ist er, wenn mehr als die Hälfte aller
-> Eigentümer zugestimmt hat. Erreicht ein angenommener Beschluss das gesetzliche
+> Art. 647a Abs. 2, 647b Abs. 1, 647c und 647e Abs. 2 gilt dazu: Weil die
+> Zählweise der Köpfe umstritten ist, ist er bei den Köpfen nur ganz sicher,
+> wenn mehr als die Hälfte aller Eigentümer zugestimmt hat. Ab der Fassung
+> 2026-12-13 folgt der Satz zur Kopfstimme je Einheit wie an L11. Erreicht ein
+> angenommener Beschluss das gesetzliche
 > Erfordernis nicht sicher und ist die Sache nicht dringlich, vollziehen Sie ihn
 > erst nach Ablauf der
 > Anfechtungsfrist von einem Monat; für Abwesende ohne Vertretung beginnt sie in
 > der Regel erst, wenn sie das Protokoll erhalten haben. Stellen Sie es deshalb
 > rasch und nachweisbar zu (SVIT-Kommentar Rz. 230 f. ad Art. 712m). Warten Sie
-> danach noch einige Wochen und fragen Sie die Bewirtschaftung, ob Post der
-> Schlichtungsbehörde gekommen ist; ein Gesuch vom letzten Tag der Frist ist
-> rechtzeitig (ZPO Art. 62 Abs. 1, 143 Abs. 1, 202 Abs. 3). Ist ein Gesuch
-> eingegangen, vollziehen Sie nur, was eilt, bis das Verfahren abgeschlossen ist.
-> Wie lange danach noch geklagt werden kann, sagt die Karte.
+> danach noch einige Wochen und fragen Sie die Bewirtschaftung, nach einem Wechsel
+> auch die bisherige, ob Post der Schlichtungsbehörde gekommen ist; ein Gesuch vom letzten Tag der Frist ist
+> rechtzeitig (ZPO Art. 62 Abs. 1, 143 Abs. 1, 202 Abs. 3). Antwortet eine nicht
+> oder nicht sicher, fragen Sie bei der Schlichtungsbehörde am Ort der
+> Liegenschaft nach. Ist nichts gekommen, vollziehen Sie. Ist ein Gesuch
+> eingegangen, vollziehen Sie nur, was eilt, bis das Verfahren endgültig
+> abgeschlossen ist. Wie lange danach noch geklagt werden kann und wen Sie dann
+> beim Gericht fragen, sagt die Karte (seit Block c3b2 für alle Fassungen).
 > Ein bestehendes Traktandum ziehen Sie auf der
 > Reglementsseite nach, solange die Versammlung nicht eröffnet ist.
 >
@@ -1152,9 +1691,16 @@ Anwendung sagt es, Sie entscheiden.
   Versammlung.
 - **Das Reglement verlangt die Zustimmung aller**, wo das Gesetz ein Mehr
   genügen liesse. Die Anwendung rechnet nach dem Reglement und sagt dazu, dass
-  Einstimmigkeit nach der Fachliteratur die Ausnahme bleiben soll (Wermelinger,
-  Rz. 173 und 196 ad Art. 712m). Halten Sie die Bestimmung für unzulässig,
-  lassen Sie das rechtlich prüfen. Wo der SVIT-Kommentar eine solche Klausel
+  Einstimmigkeit nach der Fachliteratur die Ausnahme bleiben soll: Für alle
+  Geschäfte verlangt, ist sie unzulässig; systematisch eingeführt, lähmt sie in
+  der Regel die Gemeinschaft und ist rechtsmissbräuchlich (Wermelinger,
+  Rz. 173 und 196 ad Art. 712m). Systematisch heisst: als Regel verlangt, nicht
+  nur ausnahmsweise. Wer die Bestimmung für unzulässig hält und dem
+  Ergebnis nicht zugestimmt hat, ficht es vorsichtshalber an, auch eine
+  Ablehnung. Für die Frist genügt ein Schlichtungsgesuch innert eines Monats;
+  wer da oder vertreten war, rechnet ab der Versammlung, wer weder da noch
+  vertreten war, in der Regel ab Erhalt des Protokolls (ZGB Art. 75). Lassen
+  Sie die Bestimmung sofort prüfen. Wo der SVIT-Kommentar eine solche Klausel
   für unzulässig hält, wendet die Anwendung sie gar nicht an und rechnet mit
   dem Mehr des Gesetzes; dann steht auch keine Warnung da.
 - **Zweite Versammlung, Mehr über alle.** An einer zweiten Versammlung genügt
@@ -1193,9 +1739,12 @@ Anwendung sagt es, Sie entscheiden.
     Vollmacht. Halten Sie trotzdem einen Beschluss von Hand fest, kann ihn
     jeder anfechten, der nicht zugestimmt hat; führen Sie ihn dann am
     sichersten erst aus, wenn alle das Protokoll seit mehr als einem Monat
-    erhalten haben und keine Anfechtung bekannt ist. Rechnen Sie einige Wochen
-    dazu: Eine Anfechtung erhält die Bewirtschaftung erst, wenn die
-    Schlichtungsbehörde oder das Gericht sie zustellt.
+    erhalten haben und keine Anfechtung bekannt ist. Warten Sie danach noch
+    einige Wochen und fragen Sie die Bewirtschaftung, nach einem Wechsel auch
+    die bisherige, ob Post der Schlichtungsbehörde oder des Gerichts gekommen
+    ist; antwortet eine nicht sicher, fragen Sie bei der Schlichtungsbehörde am
+    Ort der Liegenschaft nach. Was gilt, wenn Post gekommen ist, sagt die
+    Quittung.
   - **«Ein Drittel genügt»:** Abgestimmt wird wie über die übrigen Geschäfte.
     Solange die Beschlussfähigkeit einer ersten fehlt, zeigt Votum der
     Sitzungsleitung vor dem Eröffnen einen Hinweis auf die offene Frage und
@@ -1630,7 +2179,8 @@ Unter «Reglement und Quoren», Kasten «Einlage in den Erneuerungsfonds», trag
 Sie die Bestimmung Ihres Reglements mit Wortlaut und Fundstelle ein. Votum
 zeigt sie bei der Frage zur Höhe der Einlage, hebt die Antworten hervor, die
 zu ihrer Art passen, und nennt sie am Traktandum und vor der Abstimmung. Der
-Quorum-Finder ohne Traktandum zeigt sie nicht. Es
+Quorum-Finder ohne Traktandum zeigt sie an der Frage auch, wenn Sie dort die
+Gemeinschaft wählen. Votum
 vergleicht keinen Betrag: Ob der Antrag über der Grenze liegt, lesen Sie im
 Antrag. Hinterlegen lässt sich eine Bestimmung. Nennt das Reglement für eine
 Anpassung durch die Versammlung ein eigenes Mehr, hinterlegen Sie es unter
@@ -1718,7 +2268,11 @@ das Traktandum im Kasten neu herleiten; ist die Einladung schon verschickt,
 kündigen Sie das mildere Mehr mit einer berichtigten Einladung an alle nach.
 Entfernen Sie es nach der Freigabe, zählt Votum weiter nach Ihrer Regel, obwohl sie
 nicht gilt; leiten Sie das Traktandum dann vor der Eröffnung im Kasten neu her und
-sagen Sie das strengere Mehr zu Beginn des Traktandums an. Ein Traktandum, das erst
+sagen Sie das strengere Mehr zu Beginn des Traktandums an. Was nach der Eröffnung
+und nach dem Schluss gilt, steht auf der Seite «Reglement» im Absatz unter dem
+Häkchen: vor der Abstimmung das Mehr der Karte am Traktandum übernehmen, danach ein
+«angenommen», das nur Ihre Regel erreicht, mit «Beschluss von Hand festhalten»
+berichtigen (Entscheid 0070). Ein Traktandum, das erst
 nach der Freigabe dazukommt, etwa ein Folgeantrag, oder dessen Fall Sie nach der
 Freigabe wechseln, zeigt den Hinweis nach dem Häkchen von heute. Der Quorum-Finder ohne Traktandum zeigt immer den Hinweis nach
 dem Häkchen von heute.
@@ -1917,27 +2471,38 @@ Nachtragssiegel; sie gehören nicht zur Kette.
 
 ### Unterschreiben
 
-Das Gesetz verlangt für dieses Protokoll **keine Form** (ZGB Art. 712n Abs. 2).
-Eine Unterschrift ist trotzdem üblich und wird vom SVIT-Kommentar empfohlen —
-durch die Sitzungsleitung und die Protokollführung. Verlangt es Ihr Reglement,
+Das Gesetz nennt für dieses Protokoll **keine Form** (ZGB Art. 712n Abs. 2).
+Ein Teil der Gerichte und der Lehre verlangt trotzdem die Unterschrift der
+Sitzungsleitung und der Protokollführung. Der SVIT-Kommentar hält sie für
+vernünftig (Rz. 124 ad Art. 712n). Für eine Anmerkung im Grundbuch braucht es in
+aller Regel ein unterzeichnetes Protokoll (Rz. 110a ad Art. 712n). Verlangt es Ihr Reglement,
 sollte dort auch stehen, **wie** unterschrieben wird.
 
 | Weg | Was er bringt |
 |---|---|
 | **Papier** | Ausdrucken, unterschreiben, ablegen. Bleibt lesbar, wenn Zertifikate längst abgelaufen sind. |
-| **Qualifizierte Signatur (QES)**, Schweizer Anbieter | Beim Bund kostenlos prüfbar: [validator.admin.ch](https://www.validator.admin.ch) |
-| **Fortgeschrittene Signatur (FES)** | Ordnet zu und erkennt Änderungen. Der Bund prüft sie, **wenn sie von der Swiss Government PKI stammt** — die FES der üblichen Anbieter also nicht; dort bleibt der Bericht des Anbieters. |
-| **Ausländisch signiert** | Der Bundesvalidator prüft keine Signaturen ausländischer Anbieter, **auch deren qualifizierte nicht**. Wer die Prüfstelle nutzen will, signiert bei einem Schweizer Anbieter. |
+| **Qualifizierte Signatur (QES)** mit qualifiziertem Zeitstempel, Anbieter in der Schweiz anerkannt, oder geregeltes elektronisches Siegel | Beim Bund prüfbar: [validator.admin.ch](https://www.validator.admin.ch). Ein Siegel ersetzt die Unterschrift der Sitzungsleitung und der Protokollführung nicht. |
+| **Einfache Signatur, fortgeschrittene Signatur (FES)** | Ordnet zu und erkennt Änderungen. Der Validator kann sie nach eigener Angabe nicht vollständig prüfen; dort bleibt der Bericht des Anbieters. |
+| **Ausländisch signiert** | Auch Signaturen ausländischer Anbieter kann der Validator nach eigener Angabe nicht vollständig prüfen, **auch deren qualifizierte nicht**. Wer die Prüfstelle nutzen will, signiert bei einem in der Schweiz anerkannten Anbieter. |
+
+So steht es in der Anleitung des Validators, gelesen am 26.11.2026 («cannot be
+verified in full», `docs/proben.md`, «(c3b3)»); zu Kosten sagt sie nichts.
 
 **Die Falle steckt in einem Klick.** Dienste wie Skribble signieren über Swisscom
-wahlweise nach Schweizer Recht (ZertES) oder nach EU-Recht (eIDAS). Beides sind
-gültige Signaturen — aber der Bund prüft nur die Schweizer. Wählen Sie im
-Signaturdienst **ZertES**, sonst haben Sie eine einwandfreie QES, die
-validator.admin.ch abweist.
+wahlweise nach Schweizer Recht (ZertES) oder nach EU-Recht (eIDAS). Wählen Sie
+im Signaturdienst **ZertES**. Nur eine solche Signatur stellt das Gesetz der
+eigenhändigen Unterschrift gleich (OR Art. 14 Abs. 2bis), und nur sie bestätigt
+der Validator. Ob eine Signatur nach eIDAS für das Protokoll genügt, ist nicht
+geklärt; für ein Blatt, mit dem jemand schriftlich zustimmt, genügt sie nicht.
 
 **Aufbewahrt wird, solange das Stockwerkeigentum besteht** — nicht zehn Jahre.
 Beschlüsse können auch Rechtsnachfolgern entgegengehalten werden (ZGB
 Art. 649a), und dann muss das Protokoll noch da sein.
+
+Bewahren Sie auch neben der elektronischen Fassung einen Ausdruck auf, möglichst
+von Hand unterschrieben. Der SVIT-Kommentar empfiehlt ihn auf jeden Fall, auch
+wenn Ihr Reglement die rein elektronische Fassung erlaubt (Rz. 123, 141 ad
+Art. 712n).
 
 Die rechtliche Einordnung dazu — Formvorschriften, ZertES, Beweisrecht,
 Datenschutz — steht in `rechtspruefung-siegel-2026-08-22.md`.
@@ -2135,7 +2700,10 @@ zweites Ergebnis an, nach der anderen Lesart (L1 bis L6, L11, L12, L17), nach de
 Zählweise der Köpfe (L13), nach der anderen
 Zählbasis an der Ausschlussklage oder nach dem Mehr aus Gesetz und Reglement,
 steht neben dem Traktandum eine Spalte, die dieselben Stimmen nach der anderen
-Rechnung zählt. Eingetragen wird dort nichts. Die Zeile «Weicht vom Traktandum
+Rechnung zählt. Zum dritten Ergebnis unter «Alle Eigentümer» steht eine
+weitere; ihr Kopf nennt die Wahl mit dem Zusatz «Köpfe nur der Anwesenden und
+Vertretenen». Zählt in einer Gemeinschaft je Einheit eine Spalte die Köpfe je
+Eigentümer, sagt die Zeile «Köpfe gezählt» für jede Spalte, wie sie zählt. Eingetragen wird dort nichts. Die Zeile «Weicht vom Traktandum
 ab?» sagt, ob das Ergebnis anders ausfällt; es gilt das Ergebnis des
 Traktandums.
 
@@ -2165,9 +2733,10 @@ Auszählung.
 **Die 8: nur über eine Person im Ausstand vertreten** (seit Lesarten Block 2).
 Wer einer Person Vollmacht gegeben hat, die bei diesem Traktandum im Ausstand
 ist, kann hier nicht stimmen, ist aber selbst nicht ausgeschlossen (BGE 134 III
-481 E. 3.8). Er zählt wie ein Abwesender: aus der Bezugsgrösse der Anwesenden
-fällt er, beim Mehr aller Eigentümer oder aller Wertquoten bleibt er, nach
-jeder Lesart. Die Mappe rechnet das mit der 8 selbst. Dasselbe gilt an der Einsprache und
+481 E. 3.8). Die Stimme seines Vertreters ist ungültig (E. 3.9); ob er dann in
+der Zahl bleibt, hat das Bundesgericht nicht entschieden. Votum zählt ihn wie
+einen Abwesenden: Aus der Bezugsgrösse der Anwesenden fällt er, beim Mehr aller
+Eigentümer oder aller Wertquoten bleibt er, nach jeder Lesart. Die Mappe rechnet das mit der 8 selbst. Dasselbe gilt an der Einsprache und
 der Ausschlussklage für Vollmachten an den Betroffenen: Votum zählt sie dort
 nicht (siehe «Betroffene»), unter einer blossen Klausel des Reglements «ausser
 Betroffene» dagegen schon. Das zweite Ergebnis, das die Leitungsseite zu
@@ -2175,9 +2744,10 @@ diesen Parteien nennt (unter «Ausstand: wer nicht mitentscheiden darf»), führ
 die Mappe nicht: Der Code der Mappe für ruhende Vollmachten umfasst Ausstand
 und Betroffenheit zusammen.
 
-**Was die 9 mit den Wertquoten macht.** Sie nimmt die Partei aus allen Eimern:
-ihre Kopfstimmen und ihre Wertquoten zählen bei diesem Traktandum nicht mehr
-mit. Ausnahme: Zählt Ihre Gemeinschaft die Köpfe unter allen Eigentümern
+**Was die 9 mit den Wertquoten macht.** Sie nimmt die Partei aus allen Eimern,
+also aus allen getrennten Zählungen der Abstimmung (siehe [Begriffe](#begriffe)
+am Ende): Ihre Kopfstimmen und ihre Wertquoten zählen bei diesem Traktandum
+nicht mehr mit. Ausnahme: Zählt Ihre Gemeinschaft die Köpfe unter allen Eigentümern
 (Seite «Lesarten», Frage zur Zählweise der Köpfe, Lesart L13) oder hat die
 Sitzungsleitung das Mehr selbst so gesetzt, stimmt, wer im Ausstand ist, nicht
 mit, bleibt aber in der Zahl aller Eigentümer und wirkt wie ein Nein.
@@ -2257,8 +2827,27 @@ Stimme wiegt, und genau deshalb steht sie auf jedem Zettel.
 
 > **Der Stimmzettel taugt nicht für eine geheime Abstimmung.** Er trägt den
 > Namen der Partei — anders liesse sich die Wertquote nicht zuordnen. Wo geheim
-> abgestimmt wird, zählen Sie Köpfe auf neutralen Zetteln. Der Satz steht auch
-> auf jedem Zettel, weil im Ausfall niemand ein Handbuch aufschlägt.
+> abgestimmt wird, zählen Sie Köpfe auf neutralen Zetteln, ein Zettel je
+> Kopfstimme. Zählt das Mehr auch die Wertquoten, genügt das nicht: Dann muss
+> jeder Zettel die Wertquote tragen, und wer wie gestimmt hat, ist oft
+> erkennbar. Sagen Sie das vor der Abstimmung an. Schreibt Ihr Reglement die
+> geheime Abstimmung hier nicht vor, kann die Versammlung mit dem einfachen Mehr
+> beschliessen, offen abzustimmen. Sonst bleibt es bei den Zetteln mit der
+> Wertquote. Schreiben Sie die Wertquoten vorher darauf, ein Zettel je Kopfstimme
+> mit deren Wertquote. Zählt Ihre Gemeinschaft eine Kopfstimme je Eigentümer,
+> trägt sein Zettel die Summe seiner Einheiten. Geben Sie jedem
+> Stimmenden seine Zettel, auch die der Vertretenen. Bewahren Sie die Zettel in
+> einem verschlossenen Umschlag auf, bis die Anfechtungsfrist für alle abgelaufen
+> ist und feststeht, dass niemand angefochten hat. Geht es um die Bewirtschaftung
+> selbst, bewahrt eine Eigentümerin den Umschlag auf; lassen Sie sie noch in der
+> Versammlung bestimmen. Schreiben Sie die Sätze danach auf den Umschlag. Wer den
+> Umschlag hat, steht im Protokoll und öffnet ihn nur für ein Gericht oder die
+> Schlichtungsbehörde oder zum Nachzählen, wenn jemand die Zählung bestreitet.
+> Wie nachgezählt wird, regelt die Verwaltung. Zettel mit der Wertquote sieht
+> dabei niemand, der sie nicht schon beim Zählen gesehen hat, ausser diesen
+> Behörden.
+> So steht es auch auf dem Zählblatt und in der Auszählmappe; auf jedem Zettel steht «Nicht für geheime
+> Abstimmung», weil im Ausfall niemand ein Handbuch aufschlägt.
 
 **Nachher übertragen.** Läuft der Server wieder, erfassen Sie die Stimmen wie
 bei jeder Partei ohne Gerät — die Anwendung vermerkt sie als von der
@@ -2720,12 +3309,14 @@ Art. 712o), bei Gesamteigentum wie einer Erbengemeinschaft braucht es in der
 Regel alle (Rz. 17). Oft ist das vorher abgesprochen, sonst geben Sie ihnen kurz Zeit
 (Rz. 18a). Einen Nachweis braucht es nicht. Votum vermerkt als
 Stimmführerin, wer die Partei vertritt. Einen Hinweis, dass eine zweite
-Mitberechtigte derselben Partei dazukommt, zeigt Votum **nur beim Einlass von
-Hand** auf der Anwesenheitsseite und am Einlassgerät, wenn Sie das Formular
-mit «Vollmacht für» benutzen. Beim Einlesen der Karte, aus der Warteliste, beim
-Saaleinstieg und am Einlass des gemeinsamen Abends kommt er nicht; verlassen
-Sie sich nicht darauf, sondern fragen Sie bei gemeinsamem Eigentum selbst
-nach, wer die Stimme führt. Führt eine andere
+Mitberechtigte derselben Partei dazukommt, zeigt Votum beim Einlass von Hand,
+beim Einlesen der Karte, aus der Warteliste und beim Bestätigen einer
+Vollmacht, wenn die bevollmächtigte Person erst damit eintrifft, auch am
+gemeinsamen Abend je Haus. Beim Einlass über die Person am gemeinsamen Abend und beim Saaleinstieg
+kommt er nicht, und kommen zwei Mitberechtigte ohne eigene Einheit über
+dieselbe Karte, erkennt Votum die zweite nicht. Verlassen Sie sich deshalb
+nicht darauf, sondern fragen Sie bei gemeinsamem Eigentum selbst nach, wer die
+Stimme führt. Führt eine andere
 Person, beenden Sie auf der Seite Vollmachten die laufende Vertretung und
 erfassen die gewählte, etwa indem Sie sie mit «Vollmacht für» die gemeinsame
 Partei einlassen. Kommt keine Einigung zustande, ist die Stimme der Partei
@@ -2828,6 +3419,34 @@ beschlussfähig ist (ZGB Art. 712p). Die Regel für Erst- und Zweitversammlung
 hinterlegen Sie unter **Gemeinschaft → Beschlussfähigkeit**, falls das Reglement
 vom Gesetz abweicht.
 
+**Bei Miteigentum** (Schritt 1) gilt Art. 712p nicht. Tragen Sie unter
+**Gemeinschaft → Beschlussfähigkeit** ein, was die Ordnung sagt: Bruch,
+Mindestzahl (ab 1) und, nur wenn die Ordnung sie verlangt, eine
+Anteilsbedingung. Die Regel darf milder sein als beim Stockwerkeigentum.
+Unterscheidet die Ordnung nicht zwischen erster und zweiter Versammlung, gilt
+ihre Regel für jede: Tragen Sie sie für beide ein; eine mildere Regel für die
+zweite nur, wenn die Ordnung eine zweite Versammlung ausdrücklich vorsieht.
+Erklärt die Ordnung eine Versammlung «in jedem Fall beschlussfähig», wählen Sie
+das im Formular und nennen die Fundstelle; Votum rechnet dann keine Schwelle,
+und Einladung und Protokoll sagen «in jedem Fall». Lassen Sie eine Versammlung
+nur leer, wenn die Ordnung zu ihr nichts sagt; dann stellt das Protokoll nicht
+«beschlussfähig» fest, sondern sagt, dass keine Regel erfasst ist. Ist für die
+zweite nichts erfasst, für die erste aber eine Regel, wendet Votum an der
+zweiten die der ersten an, und die Einladung sagt das. Beim Vertagen entsteht
+eine zweite Versammlung nur, wenn für sie eine eigene Regel erfasst ist; sonst
+eine neue erste. Einladung
+und Protokoll nennen in jeder Fassung, dass Reparaturen, Umbauten und
+wichtigere Verwaltungsgeschäfte die Mehrheit aller Miteigentümer brauchen, und
+bei nur einem anwesenden Miteigentümer, dass offen ist, ob er allein beschliessen
+kann. Protokoll, Einladung und Leitung sagen «Miteigentümer» und «Anteile» und
+nennen die Fundstelle mit «der Ordnung».
+Die Frist zur zweiten Versammlung der Ordnung (etwa 30 Tage) und ihre
+Einberufungsfrist tragen Sie wie beim Stockwerkeigentum unter «Reglement und
+Quoren» ein. Ohne Frist der Ordnung rechnet Votum bei Miteigentum keine, denn
+das Gesetz kennt dort keine; die zehn Tage des Stockwerkeigentums gelten nicht.
+Den Grund der Vertagung schreibt Votum ohne Art. 712p ins Protokoll, und der
+Abschnitt «Anfechtung» sagt, dass der Weg im Miteigentum nicht geklärt ist.
+
 **Gezählt werden Personen, nicht Stimmen, und dazu die Wertquoten.** Art. 712p
 Abs. 1 verlangt an der ersten Versammlung zweierlei zugleich: Die Hälfte aller
 **Stockwerkeigentümer** muss anwesend oder vertreten sein, mindestens aber zwei,
@@ -2886,8 +3505,10 @@ beschlussfähig ist, und ohne die Eigentümer, die nur über eine Person im
 Ausstand vertreten sind. Ist sie es nicht, wird über dieses Traktandum nicht
 verbindlich abgestimmt; die übrigen Traktanden gehen weiter. Die Leitungsseite
 sagt das schon vor dem Eröffnen. Kommt jemand dazu, ist jemand im Saal nicht
-als anwesend erfasst oder steht jemand irrtümlich im Ausstand, berichtigen Sie
-das und geben Sie die Abstimmung erneut frei. Sonst setzen Sie das Traktandum
+als anwesend erfasst oder steht jemand irrtümlich im Ausstand, etwa die
+Verwaltung bei ihrer Wahl oder Wiederwahl, berichtigen Sie das und geben Sie
+die Abstimmung erneut frei. Einen Ausstand mit Grund heben Sie nicht auf, um
+abstimmen zu können. Sonst setzen Sie das Traktandum
 auf die Liste einer späteren Versammlung; das hilft nur, wenn dort genug
 Eigentümer da oder vertreten sind, die nicht im Ausstand stehen. Für die
 übrigen Traktanden ist die Versammlung beschlussfähig, nur bei diesem nach
@@ -2933,7 +3554,8 @@ Durchgang als konsultativ, mit Zahlen und ohne Beschluss; in der Auswertung
 zählt er unter «kein Beschluss». **Das Ergebnis ist kein Auftrag:** Was einen
 Beschluss braucht, darf die Verwaltung daraus nicht ausführen, auch nicht bei
 einer deutlichen Mehrheit. Beschliessen kann eine beschlussfähige Versammlung
-oder ein schriftlicher Beschluss, dem alle Eigentümer zustimmen; nötig ist die
+oder, wenn das Reglement das nicht ausschliesst, ein schriftlicher Beschluss,
+dem alle Eigentümer zustimmen; nötig ist die
 Unterschrift aller, auch derer, die an der Versammlung waren, eine E-Mail
 genügt nicht. Ein Rückkommen darauf gibt es nicht, weil es
 nichts zu ändern gibt. Wird die Versammlung danach beschlussfähig, etwa weil
@@ -2961,7 +3583,8 @@ Versammlung bis zum Schluss nicht beschlussfähig, muss niemand zurückziehen: D
 Geschäft bleibt ohne Beschluss und kommt auf eine neue Versammlung; das
 Protokoll nennt die konsultative Abstimmung. Beim Schliessen nennt die
 Leitungsseite die Nummern dieser Traktanden. War eine erste Versammlung an
-diesem Abend nie beschlussfähig, rät sie dazu, stattdessen auf der Seite
+diesem Abend nie beschlussfähig und ist sie es auch beim Schliessen nicht, rät
+sie dazu, stattdessen auf der Seite
 «Anwesenheit» zu vertagen und eine zweite anzusetzen: Die zweite übernimmt die
 Traktanden aus der Einladung, über die nicht beschlossen wurde, nicht die im
 Saal aufgenommenen. Das gilt auch nach einem Beschluss von Hand, den Sie ohne
@@ -2969,11 +3592,11 @@ Beschlussfähigkeit festgehalten haben. Haben Sie die Beschlussfähigkeit als
 gegeben festgehalten oder verbindlich abstimmen lassen, rät Votum nicht dazu:
 Vertagen ergäbe dann eine neue erste Versammlung, nach der Lesart L16 «Zweite
 Versammlung» und verlorener Beschlussfähigkeit eine zweite (unten, «Vertagen
-nach erreichter Beschlussfähigkeit»). War sie ohne beides zeitweise
-gegeben, merkt Votum das nicht und legt beim Vertagen eine zweite an. Ist sie
-beim Vertagen noch beschlussfähig, setzt das Gesetz keine zweite voraus;
-halten Sie die Beschlussfähigkeit vor dem Vertagen fest, dann legt Votum eine
-neue erste an. Schliessen Sie,
+nach erreichter Beschlussfähigkeit»). Ohne beides entscheidet die Anwesenheit
+beim Vertagen: Sind dann genug da, setzt das Gesetz keine zweite voraus, und
+Votum legt eine neue erste an; sonst eine zweite. War die Beschlussfähigkeit nur
+zwischendurch gegeben, merkt Votum das nicht; halten Sie sie deshalb fest,
+sobald sie erreicht ist. Schliessen Sie,
 traktandieren Sie die Geschäfte für die neue Versammlung selbst. Ist verbindlich
 abgestimmt, ob angenommen oder abgelehnt, geht von alledem nichts mehr; dann
 führt der Weg über das Rückkommen.
@@ -3012,17 +3635,22 @@ vertagten als Vorgängerin. Ist sie noch beschlussfähig, etwa weil die Zeit
 nicht reicht, folgt in beiden Wahlen eine neue erste: Eine zweite setzt nach
 Gesetz eine ungenügende Beteiligung voraus (Art. 712p Abs. 2). Ob die
 Versammlung beschlussfähig war, liest Votum aus der Feststellung und den
-verbindlichen Abstimmungen, ob sie es noch ist, aus der Anwesenheit. Fehlt
-beides, legt Votum beim Vertagen eine zweite an, auch wenn genug da sind.
-Halten Sie die Beschlussfähigkeit deshalb fest, spätestens vor dem Vertagen,
-und tragen Sie aus, wer gegangen ist. Unter der Wahl
+verbindlichen Abstimmungen, ob sie es noch ist, aus der Anwesenheit. Fehlen
+Feststellung und verbindliche Abstimmung, entscheidet die Anwesenheit beim
+Vertagen: Sind genug da, folgt eine neue erste, sonst eine zweite. War die
+Versammlung nur zwischendurch beschlussfähig, merkt Votum das ohne Feststellung
+nicht und legt eine zweite an, wo nach der Vorgabe eine neue erste folgen müsste.
+Halten Sie die Beschlussfähigkeit deshalb fest, sobald sie erreicht ist, und
+tragen Sie vor dem Vertagen aus, wer gegangen ist. Unter der Wahl
 «Zweite Versammlung» nennt der Ausklapper «Vertagen» auf den Seiten «Leitung»
 und «Anwesenheit» die mögliche Folge und einen Satz, den Sie der Versammlung sagen. Am
 gemeinsamen Abend mehrerer Gemeinschaften steht der Hinweis allgemein im
 Ausklapper, und die Meldung nach dem Vertagen nennt je Gemeinschaft, was
-entstanden ist. Einladung und Protokoll der zweiten
-halten fest, dass sie auf der Einstellung beruht; das Protokoll sagt bei jedem
-angenommenen Beschluss, ob die Beschlussfähigkeit einer ersten erreicht war.
+entstanden ist. Die Einladung der zweiten hält fest, dass sie auf der
+Einstellung beruht; das Protokoll nennt die Einstellung nicht, sondern dass offen
+ist, ob danach die Beschlussfähigkeit der zweiten genügt, und sagt bei jedem angenommenen Beschluss, ob
+die Beschlussfähigkeit einer ersten erreicht war. Hat das Reglement für die zweite eine Regel hinterlegt,
+nennt das Protokoll sie statt des Drittels.
 
 Den Termin schlägt Votum wie für eine zweite vor, frühestens am elften Tag.
 Prüfen Sie vor dem Versand zwei Dinge: ob zwischen Versand und Termin die
@@ -3153,9 +3781,16 @@ oder Vollmachten dazu, rechnet die Anwendung neu.
 06.11.2026, F4c B2b; Laien- und Fachprüfung, `quellen` Frage 88). Am
 Rückkommensantrag gehört auf das Blatt des Zirkulationsbeschlusses der
 Wortlaut der Aufhebung, nicht der Rückkommensantrag; verschieben lässt sich
-der Antrag nur ans Ende des Abends. An einer späteren Versammlung ist die
-Aufhebung ein eigenes Traktandum, das die Einladung nennen muss, und bis dahin
-gilt der Beschluss. Im Durchgang nach einem angenommenen Rückkommen sagt der
+der Antrag nur ans Ende des Abends, und das steht seit dem 20.11.2026 vorn, gleich
+nach dem Satz, was eine Abstimmung jetzt ergäbe. An einer späteren Versammlung ist
+die Aufhebung ein eigenes Traktandum, das die Einladung nennen muss, und bis dahin
+gilt der Beschluss. Bis dahin führt die Bewirtschaftung ihn aus; was umgesetzt ist,
+lässt sich nicht mehr widerrufen, und eine ausserordentliche Versammlung kann sie
+selbst einberufen oder ein Fünftel der Eigentümer verlangen (ohne diese Sätze an
+Reglement und Hausordnung, unter «Klausel anwenden» und, vorerst, wenn das Mehr aus
+einer Regel Ihres Reglements zum Rückkommen kommt). Wer dem Beschluss nicht
+zugestimmt hat, kann ihn unabhängig vom Rückkommen innert eines Monats anfechten
+(ausser unter «Klausel anwenden»; `quellen` Frage 96). Im Durchgang nach einem angenommenen Rückkommen sagt der
 Satz, dass auch eine Ablehnung den früheren Beschluss aufhebt («Nein heisst
 Nein»), und auch dieser Durchgang lässt sich nur ans Ende des Abends
 verschieben: Das Rückkommen geht nicht an eine spätere Versammlung mit. Erkannt
@@ -3352,8 +3987,9 @@ Beanstandet jemand, dass die Vollmachten ruhen, halten Sie das fest. Gehört
 eine Vollmacht in Wahrheit nicht der Verwaltung, entfernen Sie das Häkchen
 unter Vollmachten, bevor Sie eröffnen; sonst können Sie trotzdem abstimmen, die
 Einstellung Ihrer Gemeinschaft gilt. Das Protokoll hält fest, dass die
-Vollmachten der Verwaltung geruht haben und für welche Parteien; stellen Sie
-es diesen Parteien rasch zu.
+Stimmen aus den Vollmachten der Verwaltung nicht gezählt wurden und für welche
+Parteien, dazu, dass die Frage nicht ausdrücklich geklärt ist; stellen Sie es
+diesen Parteien rasch zu.
 
 **Auf Papier kennt die Auszählmappe L8 nicht.** Sie lässt die Vollmachten der
 Verwaltung nicht von selbst ruhen und führt dazu keine Spalte «zum
@@ -3433,11 +4069,11 @@ Traktandum mit Häkchen eine Wahl oder Wiederwahl ist, gibt es zwei Lagen
   ankündigt, etwa «Wahl der Verwaltung» oder «Wiederwahl der Muster
   Verwaltung AG»; dass die Einladung eine Kandidatur nennt, schliesst andere
   nicht aus (Wermelinger, Rz. 44 ad Art. 712q; BGE 126 III 5 E. 2b).
-  Verlangt das Reglement, dass Kandidaturen bis zu einer Frist eingereicht
-  werden, nehmen Sie nur rechtzeitig eingereichte auf (BGE 126 III 5 E. 2a).
+  Gilt für Kandidaturen eine Frist, nehmen Sie nur rechtzeitig eingereichte
+  auf (BGE 126 III 5 E. 2a).
   Eine Frist für Anträge zur Traktandenliste genügt dafür nicht; die Frist
-  muss im Reglement ausdrücklich für Kandidaturen gelten (BGE 126 III 5
-  E. 2b).
+  muss ausdrücklich für Kandidaturen gelten, im Reglement oder in einem
+  Beschluss der Versammlung, etwa zu einer Ausschreibung (BGE 126 III 5 E. 2).
   Lautet das Traktandum nur auf die Erneuerung des Vertrags mit der
   bisherigen Verwaltung, genügt das für eine andere Kandidatur nicht. Ging es im Folgeantrag um eine andere Kandidatur und wurde sie nicht
   angenommen, nehmen Sie die Wahl aus dem ursprünglichen Antrag ebenfalls als
@@ -3458,12 +4094,25 @@ Verwaltungsvertrags mit der bisherigen Verwaltung behandeln Sie in der Regel
 als angekündigte Wiederwahl der bisherigen Verwaltung; eine solche Ankündigung
 lässt keine andere Kandidatur zu (oben). Ob die Erneuerung als
 Ankündigung der Wiederwahl genügt, entscheidet sich im Einzelfall
-nach Traktandenliste und Reglement (BGE 126 III 5 E. 2a). Kündigt die Einladung die Wahl nicht an, stimmen Sie sie nicht
-ab, sondern setzen sie auf eine spätere Versammlung, und stellen das nötige
-Mehr wieder auf das vorherige. Haben Sie den Ausstand der
-Verwaltung dort vorab erklärt, nehmen Sie ihn für die Wahl zurück, sagen der
-Versammlung, dass die Vollmachten hier zählen, und fragen, ob jemand diese
-Zählung beanstandet.
+nach Traktandenliste und Reglement (BGE 126 III 5 E. 2a). Haben Sie den
+Ausstand der Verwaltung bei diesem Traktandum vorab erklärt, nehmen Sie ihn
+für die Wahl zurück, sagen der Versammlung, dass die Vollmachten hier zählen,
+und fragen, ob jemand diese Zählung beanstandet. Kündigt die Einladung die Wahl
+nicht an, stimmen Sie sie nicht ab, sondern setzen sie auf eine spätere
+Versammlung, und stellen das nötige Mehr wieder auf das vorherige. Über
+Entschädigung oder neue Vertragsbedingungen, die erst mit der Wahl gelten
+sollen, etwa für eine neue Amtsdauer, stimmen Sie dann ebenfalls nicht ab.
+Betreffen sie den laufenden Vertrag der bisherigen Verwaltung, oder enthält der
+Antrag die Entlastung, nehmen Sie diese Teile je mit «Gegenantrag» als eigenen
+Folgeantrag auf. Das geht nur, wenn die Einladung sie bei diesem Traktandum
+ankündigt; sonst kommen auch sie auf eine spätere Versammlung. Über den ursprünglichen Antrag
+stimmen Sie nicht ab, denn er enthält die Wahl. Ist über die Folgeanträge
+entschieden, ziehen Sie ihn mit «Antrag zurückziehen» zurück, solange die
+Versammlung läuft; sonst bleibt das Protokoll ein Entwurf. Als Grund tragen Sie
+ein, dass die Wahl auf eine spätere Versammlung gesetzt ist, nicht ein Rückzug
+des Antragstellers. Haben Sie schon aufgeteilt, gilt dasselbe für den
+Folgeantrag zur Wahl und für die Folgeanträge, die erst mit der Wahl gelten
+sollen: Ziehen Sie sie zurück, den ursprünglichen Antrag zuletzt.
 
 Eine Abberufung nimmt Votum unter einem Traktandum mit Häkchen am Traktandum
 selbst nicht an. Kündigt die Einladung sie bei diesem Traktandum klar an,
@@ -3506,11 +4155,18 @@ Ergebnis:
   und 3.8, wie oben unter «Auch ein Vertreter, der nicht Eigentümer ist»). Ebenso nicht,
   wenn die Gewählte mit der bisherigen verbunden ist, etwa als Nachfolge- oder
   Schwesterfirma; ob ihre Vollmachten dann ruhen, ist offen. Hält die
-  Gewählte selbst Vollmachten, erklären Sie unter «Vollmachten ruhen» bei
-  ihrer Entschädigung und bei ihren neuen Vertragsbedingungen ihren Ausstand
-  von Hand; unter «Die Sitzungsleitung entscheidet» entscheiden Sie darüber
-  wie bei der bisherigen Verwaltung, sagen der Versammlung, dass die Frage
-  nicht geklärt ist, und fragen, ob jemand die Zählung beanstandet. Das Protokoll nennt Ihre Angabe; bis zur ersten
+  Gewählte selbst Vollmachten, ruhen sie bei ihrer Entschädigung und bei
+  neuen Vertragsbedingungen nicht von selbst. Ist sie Eigentümerin, zählen
+  dort weder ihre Stimme noch ihre Vollmachten (BGE 134 III 481 E. 3.6 und
+  3.8); erklären Sie ihren Ausstand. Ist sie es nicht, ist nicht geklärt, ob
+  ihre Vollmachten dort zählen. Für diese Vollmachten gilt: Hat Ihre
+  Gemeinschaft «Vollmachten ruhen» eingestellt, erklären Sie ihren Ausstand von
+  Hand; unter «Die Sitzungsleitung entscheidet» entscheiden Sie wie bei der
+  bisherigen. Ihr Ehegatte und ihre Verwandten in gerader Linie, die hier
+  Eigentümer sind, stimmen in beiden Fällen nicht mit (ZGB Art. 68); erklären
+  Sie ihren Ausstand von Hand, unter jeder Einstellung. Sagen
+  Sie der Versammlung, wie Sie entschieden haben, und fragen Sie, ob jemand
+  die Zählung beanstandet. Das Protokoll nennt Ihre Angabe; bis zur ersten
   Abstimmung nehmen Sie sie mit «Angabe zurücknehmen» zurück, und nach einer
   ohne Ergebnis abgebrochenen Abstimmung können Sie sie noch machen
   (Entscheid 0045, Punkt 11).
@@ -3523,16 +4179,30 @@ Ergebnis:
   eine Kandidatur nennt, schliesst andere nicht aus (Wermelinger, Rz. 44 ad
   Art. 712q; BGE 126 III 5 E. 2b). Lautet das Traktandum nur auf die
   Erneuerung des Vertrags, etwa «Erneuerung des Verwaltungsvertrags mit der
-  Muster Verwaltung AG», genügt das dafür nicht. Verlangt das Reglement, dass
-  Kandidaturen bis zu einer Frist eingereicht werden, wählt die Versammlung nur
+  Muster Verwaltung AG», genügt das dafür nicht. Gilt für Kandidaturen eine
+  Frist, wählt die Versammlung nur
   unter den rechtzeitig eingereichten (BGE 126 III 5 E. 2a). Eine Frist für
-  Anträge zur Traktandenliste genügt dafür nicht; die Frist muss im Reglement
-  ausdrücklich für Kandidaturen gelten (BGE 126 III 5 E. 2b). Kündigt die
-  Einladung keine Wahl an, kommt die Wahl auf eine spätere Versammlung. Solange keine Wahl angenommen ist, stimmen Sie über
-  Entschädigung oder neue Vertragsbedingungen nicht ab; die Entlastung können
-  Sie abstimmen, wenn der ursprüngliche Antrag sie enthält.
+  Anträge zur Traktandenliste genügt dafür nicht; die Frist muss ausdrücklich
+  für Kandidaturen gelten, im Reglement oder in einem Beschluss der
+  Versammlung, etwa zu einer Ausschreibung (BGE 126 III 5 E. 2). Kündigt die
+  Einladung keine Wahl an, kommt die Wahl auf eine spätere Versammlung. Solange
+  keine Wahl angenommen ist, stimmen Sie über Entschädigung oder neue
+  Vertragsbedingungen, die erst mit der Wahl gelten sollen, nicht ab.
+  Betreffen sie den laufenden Vertrag der bisherigen Verwaltung, oder enthält
+  der ursprüngliche Antrag die Entlastung, stimmen Sie diese Teile je als
+  eigenen Folgeantrag ab.
 - **Abberufung angenommen:** Enthält der ursprüngliche Antrag auch die
-  Entlastung, stimmen Sie sie als eigenen Folgeantrag ab.
+  Entlastung, stimmen Sie sie als eigenen Folgeantrag ab. Enthielt der
+  Folgeantrag die Kündigung des Vertrags nicht, nehmen Sie sie als eigenen
+  Folgeantrag auf, mit dem Mehr, das für dieses Traktandum gilt; eine eigene
+  Ankündigung braucht sie nicht, die Abberufung deckt sie. Er übernimmt das
+  Häkchen. Hat Ihre Gemeinschaft «Vollmachten ruhen» eingestellt, ruhen dort
+  die Vollmachten der Verwaltung, anders als an der Abberufung; unter «Die
+  Sitzungsleitung entscheidet» zählen sie, bis Sie ihren Ausstand erklären. Die
+  Angabe «Kündigung des Vertrags» bietet Votum hier nicht an, nur nach einer
+  nicht angenommenen Abberufung. Sagen Sie der Versammlung, wie gezählt wird, fragen Sie, ob
+  jemand die Zählung beanstandet, und halten Sie einen Einwand fest. Ob die
+  Abberufung den Vertrag von selbst beendet, ist umstritten (oben).
 - **Abberufung nicht angenommen:** Eine Kündigung des Vertrags auf sein Ende
   ist eine eigene Frage, die die Einladung ebenfalls ankündigen muss. Kündigt
   sie sie nicht an, setzen Sie sie auf eine spätere Versammlung, und zwar so
@@ -3719,16 +4389,26 @@ lässt sich der Vermerk nicht ändern. Ein geheimes Ja ohne Vermerk gibt keine
 Zustimmung, und der Antrag ist dann nicht angenommen.
 
 **Wann geheim wenig nützt.** Braucht es für «erreicht» praktisch alle Stimmen
-(Einstimmigkeit oder sehr wenige Stimmende), zeigt schon das Ergebnis, wie Einzelne
-gestimmt haben. Geht es um die Verwaltung selbst, oder führt eine Eigentümerin die
-Versammlung in Votum, sehen Beteiligte die Einzelstimmen. Bei Beschlüssen nur nach
-Köpfen, etwa der Abberufung der Verwaltung, gibt es einen Ausweg: auf Papier ohne
-Namen abstimmen und das Ergebnis als Handzählung erfassen; dann gibt es keinen
-Nachweis je Person, und ein Gleichstand lässt sich nicht nach Wertquoten entscheiden. Bei Beschlüssen nach Wertquoten geht das nicht, dort
-braucht jeder Zettel einen Namen (Rz. 162 ad Art. 712m). Sagen Sie die geheime
-Abstimmung vor dem Eröffnen an; das Telefon jedes Stimmenden zeigt sie ebenfalls.
-Verlangt Ihr Reglement die Namen der Zustimmenden, verträgt sich das nicht mit
-einer geheimen Abstimmung; klären Sie das vor der Versammlung.
+(Einstimmigkeit oder sehr wenige Stimmende), zeigt schon das Ergebnis, wie
+Einzelne gestimmt haben. Geht es um die Verwaltung selbst, oder führt eine
+Eigentümerin die Versammlung in Votum, sehen Beteiligte die Einzelstimmen. Bei
+Beschlüssen nur nach Köpfen, etwa der Abberufung der Verwaltung, gibt es einen
+Ausweg: auf Papier ohne Namen abstimmen und das Ergebnis als Handzählung
+erfassen; dann gibt es keinen Nachweis je Person, und ein Gleichstand lässt sich
+nicht nach Wertquoten entscheiden. Bei Beschlüssen auch nach Wertquoten geht das
+nicht ohne Kennzeichnung: Jeder Zettel muss die Wertquote tragen, und wer wie
+gestimmt hat, ist dann oft erkennbar (Rz. 162 ad Art. 712m; siehe «Der Weg auf
+Papier»). Zählt eine andere Lesart auch Wertquoten, etwa die strengere
+Auffassung zum Erneuerungsfonds, lässt sich auf Papier ohne Namen nicht
+prüfen, ob der Beschluss nach ihr besteht. Soll er nach beiden Lesarten sicher
+sein, stimmen Sie in Votum geheim oder auf Zetteln mit der Wertquote ab. Offen
+abzustimmen kann die Versammlung mit dem einfachen Mehr beschliessen, wenn Ihr
+Reglement die geheime Abstimmung hier nicht vorschreibt. In Votum sehen
+Verwaltung und Leitung die Einzelstimmen; auf Zetteln mit der Wertquote ist oft
+erkennbar, wer wie gestimmt hat. Sagen Sie die geheime Abstimmung vor dem Eröffnen an; das Telefon
+jedes Stimmenden zeigt sie ebenfalls. Verlangt Ihr Reglement die Namen der
+Zustimmenden, verträgt sich das nicht mit einer geheimen Abstimmung; klären Sie
+das vor der Versammlung.
 
 **Ein Traktandum aufnehmen.** Unter **Eine weitere Sache aufnehmen** am Fuss der
 Traktandenliste. Die Anwendung fragt zuerst, welcher der beiden Fälle vorliegt,
@@ -3996,7 +4676,12 @@ einfachen Mehr ohne Wertquoten, nie bei der Einstimmigkeit und nicht bei null
 zu null. Bei jedem anderen Mehr, etwa dem qualifizierten oder einem
 Reglementsmehr mit Wertquoten, ist der Antrag nach Ihrer Einstellung bei
 Stimmengleichheit abgelehnt (nennt Ihr Reglement dieses Mehr ausdrücklich, ist
-nicht geklärt, ob die Klausel dort gilt); sagen Sie das der Versammlung vor der Abstimmung, denn das Mehr steht vorher
+nicht geklärt, ob die Klausel dort gilt). Lässt eine Regel die Hälfte genügen
+(«mindestens die Hälfte»), reicht es bei den Köpfen, wenn die Ja-Stimmen genau die
+Hälfte der Bezugsgrösse erreichen; angenommen ist der Antrag, wenn er auch die übrigen Bedingungen der Regel erreicht, etwa die
+Wertquoten.
+Sagen Sie der Versammlung in beiden Fällen vor der Abstimmung, was bei
+Stimmengleichheit gilt, denn das Mehr steht vorher
 fest (SVIT-Kommentar 2023, Rz. 99 ad Art. 712n). Zählen
 Enthaltungen nach Ihrer Einstellung nicht mit (Schritt 1), besteht die
 Bezugsgrösse aus Ja, Nein und den Anwesenden ohne Abgabe. Ein Ja, ein Nein und
@@ -4009,9 +4694,63 @@ Reglement den **Stichentscheid des Verwalters** vor, hält die Anwendung beim
 Gleichstand an einem einfachen Mehr ohne Wertquoten an, ebenso bei gleichen Wertquoten, wo eine Regel Ihres Reglements die Köpfe nicht zählt, bis der Entscheid eingetragen ist; danach ist er verkündet, und
 der Entscheid steht mit Namen in der Auswertung und im Protokoll. Empfohlen ist
 die Ablehnung, weil das dem Gesetz entspricht und die Verwaltung so nicht
-Partei ergreift. Ob ein Verwalter den Stichentscheid haben darf, ist umstritten
-(SVIT-Kommentar 2023, Art. 712m Rz. 187); eine Annahme lässt sich innert Monatsfrist beim
-Gericht anfechten (ZGB Art. 75).
+Partei ergreift. Ist der Verwalter nicht selbst Eigentümer in dieser
+Gemeinschaft, ist umstritten, ob er den Stichentscheid haben darf (SVIT-Kommentar
+2023, Art. 712m Rz. 187, Art. 712s Rz. 75); ist er es, richtet der Kommentar den
+Einwand nicht gegen ihn, geklärt ist die Frage damit nicht. Ist die Verwaltung
+eine Firma, zählt nur, ob der Firma selbst eine Einheit gehört. Geht es um ihre
+Entschädigung, einen Vertrag mit ihr oder ihre Entlastung, gibt die Verwaltung
+keinen Stichentscheid. Als Eigentümerin ist sie dabei vom Stimmrecht
+ausgeschlossen (BGE 134 III 481; Rz. 145 ad Art. 712q). Ist sie nicht
+Eigentümerin, entschiede sie in eigener Sache. Dass sie dann keinen
+Stichentscheid gibt, ist eine Folgerung: So steht es an keiner Stelle wörtlich;
+Votum leitet es aus den genannten Stellen ab. Setzen Sie an solchen Traktanden das
+Häkchen «Es geht um die Entschädigung der Verwaltung, einen Vertrag mit ihr oder
+ihre Entlastung». Vor der Abstimmung sagt Ihnen die Anwendung dann, was Sie der
+Versammlung zum Gleichstand ansagen; bietet Votum für den Ausfall eine
+Auszählmappe an, nennt sie diese Traktanden oben unter «Vor der Abstimmung», mit
+demselben Satz, sonst notieren Sie ihn sich. Am Gleichstand warnt die
+Anwendung, gibt Ihnen einen Satz für den Saal und wählt «Kein Stichentscheid»
+vor; unter «Wer das feststellt» gehört der Name der Person im Vorsitz, nicht der
+der Verwaltung. Ob es einen Stichentscheid gibt, stellt die Person im Vorsitz
+fest; das ist eine Folgerung (Rz. 99, 101 ad Art. 712n). Führt die Verwaltung
+selbst den Vorsitz und will sie den Stichentscheid geben, lassen Sie für dieses
+Traktandum vorher einen anderen Vorsitz bestimmen (Rz. 76a ad Art. 712n).
+Beantragen kann das jede Eigentümerin im Saal oder wer eine vertritt. Die
+Versammlung wählt ihn mit dem einfachen Mehr, wenn das Reglement nichts anderes
+sagt, ohne eigenes Traktandum; neu abgestimmt wird nicht. Steht es bei der Wahl
+gleich, ist der Wechsel abgelehnt, und einen Stichentscheid gibt die Verwaltung
+auch dabei nicht. Will sie nicht entscheiden, findet sich kein anderer
+Vorsitz oder lehnt die Versammlung den Wechsel ab, fragt sie selbst den Saal und
+trägt danach «Kein Stichentscheid» ein, auch wenn sie widerspricht. Der Antrag ist
+damit abgelehnt, wie nach dem Gesetz, und das Protokoll sagt, warum es keinen
+Stichentscheid gab. Führt eine andere Person als die Verwaltung den Vorsitz und
+besteht die Verwaltung auf ihrem Stichentscheid, halten Sie ihren Widerspruch
+als Rüge fest; ihn trotzdem einzutragen, ist nicht empfohlen.
+Tun Sie es, sagen Sie das dem Saal vorher, mit dem Satz, den die Anwendung dafür
+gibt, und fragen Sie erneut nach Widerspruch; eine Annahme lässt sich dann innert
+Monatsfrist beim Gericht anfechten (ZGB Art. 75).
+Das Häkchen steht beim Traktandum in der Traktandenliste. An solchen Traktanden
+ruhen je nach Einstellung die Vollmachten, die als Vollmachten der Verwaltung
+vermerkt sind. Eingestellt ist das auf der Seite «Lesarten» bei der Frage «Ruhen
+die Vollmachten der Verwaltung …?»; die Einladung sagt es den Eigentümern beim
+Traktandum. Wie bei den drei Geschäften des Häkchens gibt die Verwaltung auch bei
+einem Rechtsstreit mit ihr keinen Stichentscheid. Als Eigentümerin schliesst ZGB
+Art. 68 sie aus, sonst entschiede sie in eigener Sache (Folgerung). Das Häkchen
+erfasst den Rechtsstreit nicht, und Votum warnt dort nicht; erklären Sie den
+Ausstand selbst. Entscheidet bei Ihnen der Verwalter bei Stimmengleichheit, sagen
+Sie vor der Abstimmung an, dass er hier keinen Stichentscheid gibt. Am Gleichstand
+tragen Sie dann «Kein Stichentscheid» ein, mit einem kurzen Satz, worum es bei der
+Verwaltung geht.
+Ohne Häkchen geht der Eintrag in jedem Fall nur mit einem solchen Satz. Nennt Ihr Reglement für diesen Fall eine andere Person,
+entscheidet sie. Votum kennt diese Person nicht: Tragen Sie ihren Namen unter
+«Wer entscheidet» ein und unter «Begründung», nach welcher Stelle im Reglement sie
+entscheidet. Das Protokoll nennt sie mit Namen, aber unter der Regel für den
+Verwalter, und mit dem Häkchen steht dazu der Vermerk, das Traktandum sei als
+Geschäft der Verwaltung bezeichnet. Entscheidet die Verwaltung trotzdem, hält die Anwendung das fest,
+und das Protokoll vermerkt, dass das Traktandum als Geschäft der Verwaltung
+bezeichnet ist. Eine Annahme lässt sich innert Monatsfrist beim Gericht
+anfechten (ZGB Art. 75).
 Wer das ändern will, etwa auf Wertquoten, ändert das Reglement, und dafür
 braucht es die Zustimmung aller Eigentümer.
 
@@ -4306,6 +5045,12 @@ Siehe «Rückkommen», Schritt 3.
 es gerade aufgerufen, steht der Weg oben unter «Jetzt möglich»; sonst an seiner
 Zeile in der Liste.
 
+Eilt etwas, hilft das Rückkommen auf einen einstimmigen Beschluss nicht
+schneller: Eine Ausnahme für Eiliges gibt es dabei nicht. Was einen drohenden
+Schaden abwehrt, darf die Bewirtschaftung ohne neuen Beschluss tun, kann oder
+will sie nicht, jeder Eigentümer (ZGB Art. 712s Abs. 1, 647 Abs. 2 Ziff. 2).
+Dazu oben «Was der Rat überall sagt, nicht nur hier».
+
 Der Fall: Über Traktandum 4 ist abgestimmt, und danach kommt heraus, was vorher
 niemand wusste — eine zweite Offerte, ein Rechenfehler, ein Einwand, der die
 Sache in anderem Licht zeigt.
@@ -4598,8 +5343,10 @@ Anwendung prüft das nicht und hält Sie nicht auf.
 
 > **Stimmengleichheit mit einer Regel im Reglement.** Den Stichentscheid nach
 > Wertquoten wendet die Anwendung nur beim einfachen Mehr ohne Wertquoten an;
-> bei jedem anderen Mehr ist der Antrag bei Stimmengleichheit abgelehnt, und
-> das sagt die Leitung vor der Abstimmung, weil das Mehr vorher feststeht
+> bei jedem anderen Mehr ist der Antrag bei Stimmengleichheit abgelehnt. Lässt
+> eine Regel die Hälfte genügen («mindestens die Hälfte»), reicht es bei den Köpfen,
+> wenn die Ja-Stimmen genau die Hälfte erreichen; angenommen ist der Antrag, wenn er auch die übrigen
+> Bedingungen der Regel erreicht. Das sagt die Leitung vor der Abstimmung, weil das Mehr vorher feststeht
 > (SVIT-Kommentar 2023, Rz. 99 ad Art. 712n). Steht er offen, weil die Stimmen nur als
 > Summen erfasst sind und die Wertquoten fehlen, lassen Sie neu abstimmen und
 > erfassen jede Stimme einzeln. Bis dahin gilt der frühere Beschluss, auch wenn
@@ -4609,9 +5356,20 @@ Anwendung prüft das nicht und hält Sie nicht auf.
 > Beim Gleichstand hält die Anwendung an, bis Sie den Entscheid eintragen; danach
 > ist er verkündet und steht mit Namen in der Auswertung und im Protokoll.
 > Empfohlen ist die Ablehnung, weil das dem Gesetz entspricht und die Verwaltung
-> so nicht Partei ergreift. Ob ein Verwalter den Stichentscheid haben darf, ist
-> umstritten (Rz. 187 ad Art. 712m); eine Annahme lässt sich innert Monatsfrist beim Gericht
-> anfechten (ZGB Art. 75). Nennt es den **Vorsitz** oder zuerst die
+> so nicht Partei ergreift. Ist der Verwalter nicht selbst Eigentümer in dieser
+> Gemeinschaft, ist umstritten, ob er den Stichentscheid haben darf (Rz. 187 ad
+> Art. 712m, Rz. 75 ad Art. 712s). Ist er es, richtet der Kommentar den Einwand
+> nicht gegen ihn; geklärt ist die Frage damit nicht. Ist die Verwaltung eine
+> Firma, zählt nur, ob der Firma selbst eine Einheit gehört. Geht es um ihre
+> Entschädigung, einen Vertrag mit ihr oder ihre Entlastung, gibt sie keinen
+> Stichentscheid. Als Eigentümerin ist sie dabei vom Stimmrecht ausgeschlossen
+> (BGE 134 III 481; Rz. 145 ad Art. 712q). Ist sie nicht Eigentümerin, entschiede
+> sie in eigener Sache. Dass sie dann keinen Stichentscheid gibt, ist eine
+> Folgerung. Dasselbe gilt bei einem Rechtsstreit mit ihr (ZGB Art. 68). Die
+> Anwendung hat dafür den Eintrag «Kein Stichentscheid», mit dem Häkchen am
+> Traktandum vorgewählt; der Antrag ist dann abgelehnt (Abschnitt «Sonderfälle im
+> Saal»). Eine Annahme lässt sich innert Monatsfrist beim Gericht anfechten
+> (ZGB Art. 75). Nennt es den **Vorsitz** oder zuerst die
 > Wertquoten und dann eine Person, gilt der Abschnitt dazu weiter unten.
 > Führt eine Verwaltung den Vorsitz, die nicht selbst Stockwerkeigentümerin ist,
 > oder sieht das Reglement ausdrücklich den Stichentscheid einer solchen
@@ -4629,11 +5387,53 @@ Anwendung prüft das nicht und hält Sie nicht auf.
 > jemand widerspricht. Halten Sie jeden Widerspruch mit Name und Uhrzeit als
 > Rüge fest, am Traktandum unter «Rüge festhalten». Am gemeinsamen Abend tun
 > Sie das auf der Leitungsseite des Hauses, erreichbar unter «Es tagen mit».
-> Dann entscheidet die Verwaltung; empfohlen ist, auf Ablehnung zu entscheiden,
+> Votum gibt Ihnen dafür einen Satz zum Vorlesen: «Bei Stimmengleichheit
+> entscheidet nach unserem Reglement die Verwaltung. Ob sie hier so entscheiden
+> darf, ist umstritten. Wer meint, diese Regel gelte hier nicht, sagt es bitte jetzt; ich halte
+> es mit Namen fest, damit Ihr Recht zur Anfechtung erhalten bleibt. Wer
+> schweigt, kann das Recht verlieren, den Beschluss deswegen anzufechten.» Den
+> zweiten Satz lassen Sie nur weg, wenn Sie wissen, dass die Verwaltung selbst
+> Eigentümerin in dieser Gemeinschaft ist. Geht es um ihre Entschädigung, einen
+> Vertrag oder Rechtsstreit mit ihr oder ihre Entlastung, lesen Sie diesen Text
+> nicht vor: Sie gibt dann keinen Stichentscheid. Führt die Verwaltung den
+> Vorsitz und will sie den Stichentscheid geben, wählt die Versammlung jetzt für
+> dieses Traktandum einen anderen Vorsitz (Art. 712n Rz. 76a). Beantragen kann
+> das jede Eigentümerin im Saal oder wer eine vertritt. Die Versammlung wählt
+> ihn mit dem einfachen Mehr, wenn das Reglement nichts anderes sagt, ohne
+> eigenes Traktandum; neu abgestimmt wird nicht. Steht es dabei gleich, ist der
+> Wechsel abgelehnt; einen Stichentscheid gibt die Verwaltung auch dabei nicht.
+> Findet sich keiner oder lehnt die Versammlung den Wechsel ab, gehen Sie die
+> Schritte unten selbst, bis zum Eintrag «Kein Stichentscheid». Das gilt auch,
+> wenn die Verwaltung widerspricht (Rz. 76a ad Art. 712n). Ist ein anderer
+> Vorsitz gewählt, liest er ab hier. Sagen Sie statt des Satzes zum Vorlesen:
+> «Bei diesem Traktandum geht es um die Verwaltung selbst. Sie gibt deshalb
+> keinen Stichentscheid, und der Antrag ist abgelehnt. Wer das anders sieht,
+> sagt es jetzt; ich halte es mit Namen fest. Wer schweigt, kann das Recht
+> verlieren, den Beschluss deswegen anzufechten». Tragen Sie dann nach der Frage
+> «Kein Stichentscheid» ein, nicht den Stichentscheid. Führt eine andere Person
+> als die Verwaltung den Vorsitz, gilt: Widerspricht die Verwaltung und besteht
+> auf ihrem Stichentscheid, halten Sie ihren Widerspruch als Rüge fest. Ob Sie
+> ihn trotzdem eintragen, entscheiden Sie im Vorsitz; empfohlen ist es nicht.
+> Tun Sie es, sagen Sie das dem Saal vorher und fragen Sie erneut nach
+> Widerspruch. Sie können sagen: «Die Verwaltung besteht auf ihrem
+> Stichentscheid, und ich trage ihn ein, obwohl es um sie selbst geht. Wer das
+> anders sieht, sagt es jetzt; ich halte es mit Namen fest. Wer schweigt, kann
+> das Recht verlieren, den Beschluss deswegen anzufechten». Eine Annahme lässt
+> sich dann innert eines Monats beim Gericht anfechten (ZGB Art. 75).
+> Am Vorsitz ohne Eigentum heisst der zweite Satz «Ob jemand
+> ohne Eigentum hier so entscheiden darf, ist nicht geklärt». Bei allen anderen
+> Traktanden gilt: Ein Widerspruch hält den Stichentscheid nicht auf. Wer
+> widersprochen hat, kann den Beschluss deswegen anfechten, in der Regel zuerst
+> mit einem Gesuch an die Schlichtungsbehörde.
+>
+> Bei allen anderen Traktanden entscheidet nach der Frage die Verwaltung; empfohlen ist, auf Ablehnung zu entscheiden,
 > weil das dem Gesetz entspricht und sie so nicht Partei ergreift. Sie
-> tragen den Entscheid ein und halten im Protokolltext fest, dass umstritten ist, ob
-> dieser Stichentscheid gilt. Wer ihn nicht gelten lassen will, muss im Saal
-> widersprechen, bevor die Verwaltung entscheidet; wer schweigt, kann das Recht
+> tragen den Entscheid ein. Entscheiden Sie auf Annahme, hält das Protokoll von
+> selbst fest, dass umstritten ist, ob ein Verwalter ohne Eigentum in dieser
+> Gemeinschaft so entscheiden darf, und dass sich eine Anfechtung darauf stützen
+> kann. Entscheidet eine Person im Vorsitz, die nicht als Eigentümerin vermerkt
+> ist, steht dort, dass das nicht geklärt ist. Wer den Stichentscheid nicht gelten lassen
+> will, muss im Saal widersprechen, bevor entschieden wird; wer schweigt, kann das Recht
 > zur Anfechtung verlieren (BGE 136 III 174 E. 5.1; Rz. 230b ad Art. 712m). Anfechten lässt sich der Beschluss
 > beim Gericht innert eines Monats, gerechnet ab der Versammlung; wer weder
 > anwesend noch vertreten war, ab Erhalt des Protokolls (Art. 712m Abs. 2 mit
@@ -4936,15 +5736,21 @@ Schwelle; folgt es auf einen früheren Durchgang, nennt es nur dessen Nummer
 **Was alle Eigentümer bei fehlender Beschlussfähigkeit lesen.** War die
 Versammlung beim Eintragen nicht beschlussfähig und halten Sie «Angenommen»
 fest, steht im Protokoll beim Beschluss zusätzlich: «Die Versammlung war bei
-diesem Beschluss nicht beschlussfähig (ZGB Art. 712p). Wer ihm nicht zugestimmt
-hat, auch wer nicht dabei war, kann ihn innert eines Monats beim Gericht
-anfechten (ZGB Art. 75). Die Frist beginnt für Anwesende und Vertretene mit der
-Versammlung, für alle anderen, sobald sie vom Beschluss erfahren, spätestens mit
-dem Erhalt dieses Protokolls.» Hat Ihre Gemeinschaft eine eigene Regel zur
+diesem Beschluss nicht beschlussfähig (ZGB Art. 712p). Der Beschluss gilt, bis
+ein Gericht ihn aufhebt; fehlte viel zur Beschlussfähigkeit, kann er sogar von
+Anfang an ungültig sein. Wer ihn nicht gelten lassen will, verlässt sich darauf
+nicht und ficht ihn innert der Frist an. Wer ihm nicht zugestimmt hat, auch wer
+nicht dabei war, kann ihn innert eines Monats beim Gericht anfechten (ZGB
+Art. 75). Die Frist beginnt für Anwesende und Vertretene mit der Versammlung,
+für alle anderen, sobald sie vom Beschluss erfahren, spätestens mit dem Erhalt
+dieses Protokolls.» Hat Ihre Gemeinschaft eine eigene Regel zur
 Beschlussfähigkeit hinterlegt, steht in der ersten Klammer deren Stelle im
 Reglement. Halten Sie «Abgelehnt» fest, steht dort: «Die Versammlung war bei
-diesem Beschluss nicht beschlussfähig (ZGB Art. 712p). Der Antrag kann einer
-beschlussfähigen Versammlung erneut vorgelegt werden. Wer mit der Ablehnung
+diesem Beschluss nicht beschlussfähig (ZGB Art. 712p). Die Ablehnung gilt, bis
+ein Gericht sie aufhebt. Der Antrag kann einer
+beschlussfähigen Versammlung erneut vorgelegt werden. Wer ihn wieder aufnehmen
+will, verlangt das rechtzeitig bei der Verwaltung, damit er auf die Einladung
+der nächsten Versammlung kommt. Wer mit der Ablehnung
 nicht einverstanden war, auch wer nicht dabei war, kann sie innert eines Monats
 beim Gericht anfechten (ZGB Art. 75). Das Gericht hebt die Ablehnung in der
 Regel nur auf; angenommen ist der Antrag damit nicht. Die Frist beginnt für
@@ -5269,13 +6075,96 @@ ist, steht auf der Karte im Abschnitt **«Wird im Saal eine Bestimmung
 eingewendet»** (ab Fassung 2026-11-11; ältere Traktanden haben ihn nicht, dort
 gilt die Maske) und in der Maske. Auf der Leitungsseite weist ein Hinweis über
 der Maske darauf hin, am gemeinsamen Abend über dem Kasten «Notweg und Beschluss
-von Hand». Unter einer angewandten Regel gibt es den Grund nicht. Im Kern:
+von Hand». Unter einer angewandten Regel gibt es den Grund nicht.
+
+**An der Zweckbestimmung** kann eine Bestimmung nur weniger verlangen als das
+Gesetz. Ab Fassung 2026-12-05 sagt der Abschnitt dort deshalb etwas anderes: Es
+bleibt beim Gesetz. Angenommen ist der Antrag nur, wenn alle Eigentümer
+zustimmen, in der Regel mit ihrer Unterschrift; den Grund «Eingewendete
+Bestimmung» brauchen Sie dort nicht. Die Maske bietet ihn dort deshalb nicht an.
+Über ihr steht stattdessen, dass es beim Gesetz bleibt, auch die Abwesenden
+zustimmen müssen und der Einwand ins Feld «Voten, Begründungen,
+Ordnungsentscheide» gehört. Fehlt nur die Zustimmung von Abwesenden, bleibt die
+schriftliche Zustimmung aller, hier auch ausserhalb einer Versammlung. Was dabei
+gilt, steht im Abschnitt der Karte. Ab Fassung 2026-12-07 sagt er auch:
+
+- Die Frist steht auf dem Blatt, bevor die Anwesenden unterschreiben: etwa drei
+  Wochen, kürzer als einen Monat, gemessen am Eingang bei der Bewirtschaftung.
+  Für die Frist zählt das Original oder eine Datei mit qualifizierter
+  elektronischer Signatur nach Schweizer Recht, nicht ein Scan.
+- Fehlt nur die Zustimmung von Abwesenden, verkünden Sie: an der Versammlung
+  abgelehnt, weil ihre Zustimmung fehlt; sie erhalten das Blatt. Die Frist für
+  eine Anfechtung der Ablehnung läuft trotzdem.
+- Das Notariat fragen Sie schon vor der Versammlung. Schliesst Ihr Reglement
+  schriftliche Beschlüsse aus, fragen Sie dabei auch, ob die Unterschriften aller
+  hier trotzdem genügen.
+- Jeder unterschreibt mit Datum. Elektronisch genügt nur eine qualifizierte
+  elektronische Signatur nach dem Schweizer Signaturgesetz, mit qualifiziertem
+  Zeitstempel.
+- Zieht jemand seine Zustimmung vor der letzten Unterschrift zurück, behandeln
+  Sie den Antrag als nicht angenommen.
+
+Ab Fassung 2026-12-09 sagt er dazu: Gehört eine Einheit mehreren, unterschreiben
+alle oder einer mit schriftlicher Vollmacht der übrigen, die diesen Antrag nennt
+(Rz. 22 ad Art. 712o). Für eine Einheit mit Nutzniessung oder Wohnrecht
+unterschreibt der Eigentümer; bei der Zweckbestimmung stimmt der Nutzniesser
+nicht mit (Rz. 46 ad Art. 712o). Ohne
+Bewirtschaftung geht das Blatt an die Person, die darauf steht. Die Frist für
+eine Anfechtung läuft für Abwesende ohne Vertretung in der Regel ab Erhalt des
+Protokolls; schicken Sie es ihnen mit dem Blatt. Schliesst das Reglement
+schriftliche Beschlüsse aus, ist sonst sicher, dass an einer Versammlung alle
+dasselbe Blatt unterschreiben, selbst oder durch einen Vertreter mit einer
+Vollmacht, die das Unterschreiben dieses Antrags nennt; eine nötige Beurkundung
+nimmt die Urkundsperson dort auf (Rz. 58a ad Art. 712d). Der Hinweis
+über der Maske nennt für alle Fassungen ab 2026-12-05 auch den Vertreter: Er
+unterschreibt sicher nur mit einer schriftlichen Vollmacht, die das
+Unterschreiben dieses Antrags nennt. Im Weg zur Zustimmung aller an den Karten
+mit Frist auf dem Blatt steht ab der Fassung 2026-12-09, dass für die Frist das
+Original oder eine qualifiziert signierte Datei zählt, nicht ein Scan, und dass
+ein Ausschluss schriftlicher Beschlüsse im Reglement die Vereinbarung aller wohl
+nicht hindert.
+
+Ab Fassung 2026-12-11 sagt der Abschnitt an der Zweckbestimmung dazu:
+
+- Das Blatt erhalten alle, die es nicht im Saal unterschrieben haben: wer
+  fehlte, sich enthielt, nicht stimmte, Nein stimmte oder vor dem Unterschreiben
+  ging. Wer im Saal ist, erhält es gleich dort. Verkündet wird «an der Versammlung abgelehnt, weil
+  Zustimmungen fehlen».
+- Ins Protokoll kommt, wer das Blatt erhält und bis wann. Dazu kommt, dass der
+  Antrag angenommen ist, wenn bis dahin alle Blätter da sind; braucht es eine
+  öffentliche Beurkundung, ist er erst mit der Urkunde angenommen. Sobald alle
+  da sind, spätestens nach der Frist, teilt die Bewirtschaftung oder, ohne sie,
+  die Person auf dem Blatt allen das Ergebnis mit.
+- Die Folge der Frist steht auf dem Blatt selbst. Verlängert wird nicht; ein
+  neuer Versuch braucht ein neues Blatt für alle und hält die Anfechtungsfrist
+  der Ablehnung nicht auf.
+- Eine signierte Datei prüfen Sie beim Validator des Bundes
+  (validator.admin.ch). Bestätigt er sie nicht, genügt sie nicht; verlangen Sie
+  dann gleich das Blatt von Hand.
+
+Der Weg zur Zustimmung aller an den sechs Karten mit Frist sagt ab derselben
+Fassung, was nach der Frist gilt und dass sie sich nicht verlängern lässt. Er
+sagt auch, wann eine signierte Datei genügt. An der Zweckbestimmung steht dort
+zudem, dass die Frist kürzer als einen Monat ist und Sie das Notariat schon vor
+der Versammlung fragen. Der Hinweis über der Maske sagt für alle Fassungen ab
+2026-12-05, dass Sie das Ergebnis wie sonst mit der Abstimmung feststellen. Er
+nennt auch, was aufs Blatt und ins Protokoll gehört und wer das Blatt erhält.
+
+Ab Fassung 2026-12-12 kommt dazu: Einen neuen Versuch kann jeder Eigentümer
+anstossen. Am einfachsten schickt die Bewirtschaftung oder, ohne sie, die
+Person auf dem Blatt allen ein neues Blatt, wieder mit etwa drei Wochen Frist.
+Die Mitteilung nennt den Tag, an dem das letzte Blatt eingegangen ist, und den
+Tag der letzten Unterschrift, an dem der Beschluss gefasst ist. Braucht es keine
+Urkunde, kann ab der Mitteilung vollzogen werden. Das Blatt an den sechs Karten
+mit Frist hat bei jeder Unterschrift eine Zeile für Ort und Datum.
+
+Für die übrigen Karten im Kern:
 
 - Sie entscheiden als Leitung, ob Sie die Bestimmung einhalten; die Versammlung
   stimmt darüber nicht ab. Kommt der Einwand vor der Abstimmung, entscheiden Sie
   vorher und sagen an, nach welchem Mehr Sie das Ergebnis feststellen.
-- **Einhalten nur, wenn drei Dinge feststehen:** Die Bestimmung betrifft klar
-  dieses Geschäft und sagt klar, wie gezählt wird; sie wurde gültig eingeführt
+- **Einhalten nur, wenn drei Dinge feststehen:** Die Bestimmung betrifft
+  eindeutig dieses Geschäft und legt klar fest, wie gezählt wird; sie wurde gültig eingeführt
   (Reglement als Beilage zum Begründungsakt, seither unverändert, oder Zustimmung
   aller damaligen Eigentümer; was Sie jetzt nicht belegen können, steht nicht
   fest); sie verlangt nirgends weniger als das Gesetz, weder bei Köpfen noch bei
@@ -5297,8 +6186,10 @@ von Hand». Unter einer angewandten Regel gibt es den Grund nicht. Im Kern:
   Sagen Sie das mit dem Grund an, halten Sie den Einwand beim Traktandum im Feld
   «Voten, Begründungen, Ordnungsentscheide» fest (die Maske schlägt einen Satz
   dafür vor), und lassen Sie einen angenommenen Antrag, der die Bestimmung nicht
-  erreicht, erst vollziehen, wenn die Anfechtungsfrist für alle abgelaufen ist,
-  ausser es eilt. Ist ein Schlichtungsgesuch eingegangen, wird bis zum Abschluss
+  erreicht, erst vollziehen, wenn die Anfechtungsfrist für alle abgelaufen ist
+  und auch einige Wochen danach bei der Bewirtschaftung, nach einem Wechsel auch
+  bei der bisherigen, keine Mitteilung der Schlichtungsbehörde oder des Gerichts
+  eingegangen ist, ausser es eilt. Ist ein Schlichtungsgesuch eingegangen, wird bis zum Abschluss
   des Verfahrens nur vollzogen, was eilt; scheitert die Schlichtung, kann noch
   drei Monate nach der Klagebewilligung geklagt werden. Den genauen Wortlaut
   nennt der Abschnitt auf der Karte und die Maske.
@@ -5529,10 +6420,16 @@ Zustellung des Protokolls (ZGB Art. 75; SVIT-Kommentar 2023, Art. 712a
 Rz. 219a, Art. 712m Rz. 230). Stellen Sie das Protokoll deshalb rasch und
 nachweisbar allen zu, auch dem Beklagten (Art. 712m Rz. 231). Die ermächtigten
 Eigentümer reichen Schlichtungsgesuch und Klage am sichersten erst einige
-Wochen nach Ablauf der Frist ein, wenn die Bewirtschaftung bestätigt, dass
-keine Vorladung und keine Klage zu einer Anfechtung eingegangen ist; eine
+Wochen nach Ablauf der Frist ein. Zuvor bestätigt die Bewirtschaftung, nach
+einem Wechsel auch die bisherige, dass keine Post der Schlichtungsbehörde oder
+des Gerichts zu einer Anfechtung gekommen ist; antwortet eine nicht sicher,
+hilft eine Nachfrage bei der Schlichtungsbehörde am Ort der Liegenschaft. Eine
 Anfechtung ist schon mit dem Schlichtungsgesuch am letzten Tag rechtzeitig, und
-die Vorladung kommt erst danach (ZPO Art. 62 Abs. 1, 202 Abs. 3). Hat Ihre
+die Vorladung kommt erst danach (ZPO Art. 62 Abs. 1, 202 Abs. 3). Ist eine
+Anfechtung eingegangen, warten sie besser, bis sie erledigt ist; klagen sie
+früher und hebt das Gericht die Ermächtigung auf, scheitert die Ausschlussklage,
+und die Kosten tragen in der Regel sie (SVIT-Kommentar, Art. 712m Rz. 219a;
+ZPO Art. 106 Abs. 1). Hat Ihre
 Gemeinschaft auf der Seite «Lesarten» für die Ausschlussklage (L9) «Anwesende
 und Vertretene» eingestellt, nimmt die Anwendung die Angehörigen im Ausstand
 aus der Zahl und nennt nach der Auszählung das Ergebnis an allen. Dann ist
@@ -5552,9 +6449,18 @@ der Zahl, und es braucht fünf Ja von neun; fragen Sie dann nach den
 Angehörigen jedes Beklagten und erklären Sie auch für sie den Ausstand. Hat
 einer der Beklagten daneben eine eigene Wohnung, tragen Sie ihn auch für
 diese als beklagt ein. Gegen wen sich die Klage richten muss, hängt von der
-Eigentumsform ab und ist bei einer Familienwohnung umstritten (Art. 712a
-Rz. 216); klären Sie es vor der Einladung, etwa mit der Anwältin oder dem
-Anwalt, die die Klage führen sollen, und richten Sie den Antrag danach.
+Eigentumsform ab (Art. 712a Rz. 216). Lebt der Beklagte mit seinem Ehegatten in
+der Wohnung, auch wenn sie nur ihm gehört, ist es eine Familienwohnung. Dann
+empfiehlt der Kommentar, in der Klage auch zu verlangen, dass der Ehegatte dem
+Verkauf zustimmt; ausgeschlossen wird nur der Beklagte. Nach einer anderen
+Lehrmeinung richtet sich der Ausschluss dann auch gegen den Ehegatten (Kohler,
+angeführt in Rz. 216). Gehört die Wohnung beiden in Gütergemeinschaft, im
+Grundbuch als Gesamteigentum, richtet sich die Klage ohnehin gegen beide. Gehört sie beiden zu Miteigentum, entscheidet das, ob sie in der Zahl
+bleibt. Wird vom Ehegatten sonst nur die Zustimmung zum Verkauf verlangt, bleibt
+es bei «nur eine Person beklagt». Für eingetragene Partner gilt eine
+entsprechende Regel (Art. 14 PartG). Klären Sie das vor der
+Einladung, etwa mit der Anwältin oder dem Anwalt, die die Klage führen sollen,
+und richten Sie den Antrag danach.
 Gegen wen der Antrag sich richtet, halten Sie unter «Jetzt möglich»,
 «Betroffene» beim Beklagten fest; vorgegeben ist «nur eine Person beklagt»,
 die strengere Rechnung.
@@ -5616,7 +6522,7 @@ die Zählung an der Einsprache an der Lesart L3 auf der Seite
 der Fassung 2026-10-28): Nach der Voreinstellung hat jeder Eigentümer eine
 Stimme, auch wer mehrere Einheiten hat; wählbar ist die Zählung je Einheit. Votum
 zählt beides und zeigt Ihnen nach dem Schliessen der Abstimmung beide
-Ergebnisse, bevor Sie das Ergebnis verkünden. Zählen Sie mit Handzeichen, lassen
+Ergebnisse, bevor Sie das Ergebnis im Saal bekanntgeben. Zählen Sie mit Handzeichen, lassen
 Sie nur einmal abstimmen und zählen dieselben Hände zweimal, je Eigentümer und je
 Einheit; die Anwendung nennt, wer je Einheit nicht genau eine Stimme hat, und
 verlangt dann beide Zahlen. Bei älteren Traktanden zählt sie wie bisher je
@@ -5661,8 +6567,8 @@ dann:
   befangen sind sie ja nicht, sie sind nur nicht vertreten.
 - Die Auswertung nennt sie namentlich, mit der Fundstelle; bei der Einsprache mit dem Satz, dass Votum die Vollmachten des Betroffenen dort nicht zählt. Dass er auch mit Vollmachten nicht mitstimmt, nennt seit der Fassung 2026-11-04 die Karte mit Fundstelle (sinngemäss BGE 134 III 481 E. 3.8; Handschin/Wyttenbach S. 63).
 
-> **Die Vollmacht ruht, sie endet nicht.** Beim nächsten Traktandum übt dieselbe
-> Person sie wieder aus. Sie brauchen nichts neu auszustellen — und Sie müssen
+> **Die Vollmacht ruht, sie endet nicht.** Bei den übrigen Traktanden übt dieselbe
+> Person sie wieder aus, ausser wo sie ebenfalls ruht. Sie brauchen nichts neu auszustellen — und Sie müssen
 > auch nichts zurücknehmen.
 
 **Erscheint die vertretene Person doch noch selbst**, endet die Vertretung
@@ -5938,6 +6844,11 @@ erzeugen ihn neu.
   nötigen Schwelle, die Wertquoten mit ihrer Einheit («Wertquoten
   (Tausendstel): …»). Die Zahlen stehen **einmal**: Auf der Leinwand trägt der
   Ergebnissatz sie mit, weil er dort allein steht, im Protokoll nicht.
+- war jemand im Ausstand: unter dem Satz dazu, wer es war und mit welcher
+  Wertquote («Im Ausstand: Anna Muster, Wertquote 120 Tausendstel»), auch wo
+  diese Quote gar nicht mitzählt. Wer nachrechnet, sieht so, warum die Zahlen
+  nicht aufgehen. Das Protokoll des gemeinsamen Abends nennt statt der Namen
+  die Zahl der Parteien und ihre Quoten
 - wurde von Hand gezählt: der Vermerk, wie gezählt wurde, und bei den Stimmen
   nach Wertquoten «nicht erhoben» statt einer Null. Aus gezählten Händen lässt
   sich nicht ablesen, welche Einheiten dafür gestimmt haben. Bei einer Änderung der Wertquoten
@@ -5952,6 +6863,16 @@ erzeugen ihn neu.
 Zahlen und Beschlusswortlaute werden **übernommen, nicht neu formuliert**. Wo
 etwas fehlt, steht das ausdrücklich da — «nachzutragen» statt einer glatten
 Formulierung, die darüber hinweggeht.
+
+> **Das Protokoll nennt keine Einstellung.** Was Sie auf der Seite «Lesarten»
+> oder bei den Ausnahmen für Ihre Gemeinschaft eingestellt haben, steht nicht im
+> Protokoll, auch nicht, wer es eingestellt hat. Dort steht, wie gezählt wurde
+> («Köpfe gezählt unter allen Eigentümern», «Die Personen im Ausstand wurden für
+> die Beschlussfähigkeit nicht mitgezählt»), bei einer umstrittenen Frage, dass
+> sie nicht geklärt ist, und wo Votum es rechnet, das Ergebnis nach der anderen
+> Auslegung. Karte und Leitungsseite nennen die Einstellung weiter. Wollen Sie
+> der Versammlung sagen, wer was eingestellt hat, halten Sie das im Feld «Voten,
+> Begründungen, Ordnungsentscheide» fest.
 
 > **«Hergeleitet als …» in der Klammer.** Beim Erfordernis steht die Fallgruppe
 > des Entscheidbaums, aus der die Schwelle stammt — etwa «Décharge und
@@ -6171,8 +7092,11 @@ ausgetauscht wurde, lässt sich so nicht sagen.
 **Das Paket sagt selbst, welchem Dienst es vertraute.** Seit dem 22.09.2026
 steht die Zeitstempelstelle im Paket: mit Name, Adresse und dem Fingerabdruck
 ihres Zertifikats, in `manifest.json` und in Worten in `MANIFEST.txt` unter
-**DER ZEITSTEMPEL**. Damit lässt sich auf einem fremden System und Jahre später
-noch sagen, welche Stelle in Anspruch genommen wurde.
+**DER ZEITSTEMPEL**. Das ist die Stelle, die beim Versiegeln erwartet war, nicht
+der Beleg, dass sie gestempelt hat. Damit lässt sich auf einem fremden System und
+Jahre später noch prüfen, ob ein Stempel von der erwarteten Stelle kommt. Wer
+tatsächlich gestempelt hat, sagt der Stempel selbst und die Siegelseite
+(«Bezeugt durch …»).
 
 **Der Ersatzdienst steht daneben** (13.11.2026). War beim Versiegeln neben
 dem Hauptdienst ein Ersatz eingetragen und für ihn ein Zertifikat angeheftet,
@@ -6550,6 +7474,45 @@ mehrere gemeinschaftlich, oder eine andere Gemeinschaft.
 **Mehrheitserfordernis** — Welche Mehrheit ein Antrag braucht. Entweder im
 Traktandumformular unmittelbar gewählt oder über den Entscheidbaum aus dem
 Vorhaben hergeleitet.
+
+**Bezugsgrösse** — Die Zahl, an der eine Mehrheit gemessen wird. «Nötig 6 von
+10 Kopfstimmen» heisst: Die Bezugsgrösse ist 10. Sie kann aus den Anwesenden
+und Vertretenen bestehen oder aus allen Eigentümern, bei den Wertquoten aus
+allen Wertquoten der Gemeinschaft. Wer in der Bezugsgrösse zählt und nicht Ja
+stimmt, wirkt wie ein Nein.
+
+**Kopfbasis** — Die Bezugsgrösse bei den Kopfstimmen: entweder nur die
+Anwesenden und Vertretenen oder alle Eigentümer, auch die abwesenden. Wo das
+Gesetz «Mehrheit aller Miteigentümer» sagt, zählt die herrschende Lehre im
+Stockwerkeigentum die Anwesenden und Vertretenen, der Wortlaut alle. Für
+nützliche bauliche Massnahmen im Stockwerkeigentum hat das Bundesgericht die
+Zählung der Anwesenden und Vertretenen bestätigt (BGE 144 III 510 E. 2.2.4);
+Votum zählt dort immer so. Bei den übrigen Beschlüssen ist die Frage nicht
+entschieden. Nach welcher Zählung Votum dort rechnet, stellen Sie auf der Seite
+«Lesarten» ein (Zählweise der Köpfe, Lesart L13); für die Ausschlussklage gibt
+es dort eine eigene Frage. Ist die Gemeinschaft in Votum als Miteigentum
+angelegt (Schritt 1), zählt Votum immer alle, auch bei nützlichen baulichen
+Massnahmen. Wendet Votum eine Bestimmung Ihres
+Reglements an, zählt es nach ihr.
+
+**Wertquote im Ausstand** — Die Wertquote einer Partei, die bei einem
+Traktandum nicht mitstimmen darf, weil es um ein Geschäft oder einen Streit
+zwischen ihr und der Gemeinschaft geht. Ob diese Wertquote in der Zahl «aller
+Wertquoten» bleibt, ist nicht geklärt. Bleibt sie darin, wirkt sie wie ein
+Nein. Nach welcher Auslegung Votum rechnet, stellen Sie auf der Seite
+«Lesarten» ein (Lesart L1; Vorgabe: Sie bleibt darin).
+
+**Lesart** — Eine Einstellung in Votum für Ihre Gemeinschaft, zu einer Frage,
+die Gesetz und Lehre offenlassen. Votum rechnet danach und nennt nach der
+Auszählung auch das Ergebnis nach der anderen Einstellung. Die Liste steht unter
+[«Lesarten der Gemeinschaft»](#lesarten-der-gemeinschaft); «Lesart L13» meint
+dort die Frage Nummer 13.
+
+**Eimer** — Die getrennten Zählungen einer Abstimmung: Ja, Nein, Enthaltung,
+anwesend ohne Abgabe und nicht anwesend. Jede Stimme, die bei einem Traktandum
+zählt, liegt in genau einem davon; wer dort im Ausstand ist, in keinem.
+Warum es nie weniger sein dürfen, steht in Schritt 13 unter «Fünf Eimer, nie
+vier».
 
 **Beschlussfähigkeit** — Ob überhaupt beschlossen werden darf (ZGB Art. 712p).
 Etwas anderes als das Mehrheitserfordernis — und etwas anderes als die

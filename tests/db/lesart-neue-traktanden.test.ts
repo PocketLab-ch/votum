@@ -299,7 +299,7 @@ describe('L5 nach der milden Wahl: das Drittel genügt', () => {
 		expect(entwurf).toContain(neuAnZweiterProtokoll('drittel', true).replace(/\s+/g, ' '));
 		// Gegenprobe (Codeprüfung Block 7, H2): Zwei von sechs da, gezählt und
 		// angenommen; nach der milden Wahl weder «nicht wie eine erste» noch «von Hand».
-		expect(entwurf).not.toContain('das war sie bei diesem Beschluss nicht');
+		expect(entwurf).not.toContain('sie war bei diesem Beschluss nicht erreicht');
 		expect(entwurf).not.toContain('von Hand festgehalten');
 		expect(entwurf).not.toContain(neuAnZweiterAnfechtungssatz(false).replace(/\s+/g, ' '));
 	});

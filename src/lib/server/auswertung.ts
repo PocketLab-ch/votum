@@ -5,7 +5,7 @@
  * Rechneten sie getrennt, stünde eines Tages auf dem Papier eine andere Zahl
  * als auf dem Bildschirm — und niemand wüsste, welche gilt.
  */
-import { einsprachelesartProtokollsatz, kopfzaehlweiseProtokollsatz, lesartProtokollsatz } from '$lib/domain/auszaehlung';
+import { einsprachelesartProtokollsatz, kopfzaehlweiseProtokollsatz, lesartProtokollsatz, qualifiziertProtokollsatz, QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL } from '$lib/domain/auszaehlung';
 import { EINSPRACHE_KNOTEN } from '$lib/domain/entscheidbaum';
 import { abgebrochen, massgebender } from '$lib/domain/abstimmung';
 import { grundOhneBeschluss, neuabstimmungNachRueckkommen } from '$lib/domain/rueckkommen';
@@ -732,7 +732,10 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 							// L13 hinter dem Satz zum Mehr, wie auf der Karte (Endfassung Block C, Abschnitt 3).
 							const koepfe = kopfzaehlweiseProtokollsatz(e);
 							const zaehlung = einsprachelesartProtokollsatz(e, momentaufnahme);
-							return [mehr, koepfe, zaehlung].filter((s): s is string => s !== null).join(' ') || null;
+							// Das qualifizierte Mehr je Eigentümer (Migration 204); trifft nie mit L3 zusammen,
+							// weil `qualifiziertJeEigentuemer` an der Einsprache verneint, auch mit einem von Hand gesetzten Mehr.
+							const qualifiziert = qualifiziertProtokollsatz(e, momentaufnahme);
+							return [mehr, koepfe, zaehlung, qualifiziert].filter((s): s is string => s !== null).join(' ') || null;
 						})(),
 			// A5, Punkt 2: Abberufung und Einsprache haben eigene Wege (`anfechtungsabschnitt`).
 			anfechtungssonderfall: (() => {
@@ -803,6 +806,9 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 						...(m.stichentscheid.eigentuemer ? { eigentuemer: true } : {})
 					}
 				: null,
+			keinStichentscheid: m?.keinStichentscheid
+				? { wer: m.keinStichentscheid.wer, begruendung: m.keinStichentscheid.begruendung }
+				: null,
 			/**
 			 * Details, Präzisierungen oder Änderungen zum Beschluss — vom
 			 * **massgebenden** Durchgang, wie die Handzählung darüber. Ein überholter
@@ -823,11 +829,19 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 			? zaehlweiseImKopf(
 					momentaufnahme.headCountMode,
 					momentaufnahme.parkingCountsAsHead,
-					momentaufnahme.headCountRuleSource
+					momentaufnahme.headCountRuleSource,
+					gemeinschaft?.gemeinschaftsart === 'miteigentum',
+					// Nur wo eine Zeile es sagt (`qualifiziertProtokollsatz`), sonst bleibt der Kopf zeichengleich.
+					zeilen.some((z) => z.lesart?.includes(QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL) === true)
 				)
 			: null,
 		stichentscheid: momentaufnahme
-			? stichentscheidInWorten(momentaufnahme.tieBreak, gemeinschaftFundstelle)
+			? stichentscheidInWorten(
+					momentaufnahme.tieBreak,
+					gemeinschaftFundstelle,
+					// Block c3f (Fach C3F, 5.2): der Satz zur eigenen Sache nur, wo es einen Anlass gab.
+					traktanden.some((t) => t.knoten.verwaltungsGeschaeft) || zeilen.some((z) => z.keinStichentscheid)
+				)
 			: null,
 		angenommen,
 		ohneErgebnis,

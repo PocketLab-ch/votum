@@ -5,11 +5,12 @@
  * `folgestufenSatz`, `vertagtMeldung` und `vertagenNeueErsteSatz`.
  */
 import { describe, expect, it } from 'vitest';
-import { folgestufeNachVertagung, warZeitweiseBeschlussfaehig } from '$lib/domain/beschlussfaehigkeit';
+import { folgestufeNachVertagung, warBeschlussfaehigBeimVertagen, warZeitweiseBeschlussfaehig } from '$lib/domain/beschlussfaehigkeit';
 import {
 	folgestufenSatz,
 	folgeversammlung,
 	vertagenNeueErsteSatz,
+	vertagenNieBeschlussfaehigSatz,
 	vertagenUeberschrift,
 	vertagtMeldung
 } from '$lib/domain/versammlung';
@@ -136,9 +137,20 @@ describe('Sätze zur Folgeversammlung', () => {
 		expect(folgestufenSatz([{ gemeinschaft: 'B', folgestufe: 'erste' }])).not.toContain('Rz.');
 	});
 
+	it('sagt an einer nie beschlussfähigen Versammlung «nicht durchgeführt» statt «trotzdem stattgefunden» (K5 Gruppe 3, Nr 114)', () => {
+		const satz = vertagenNieBeschlussfaehigSatz('31. Mai 2026');
+		expect(satz).toContain('Die Versammlung wird geschlossen, ohne dass beschlossen wurde');
+		expect(satz).toContain('gilt sie nach dem SVIT-Kommentar als nicht durchgeführt (Rz. 20 und 34 ad Art. 712p)');
+		expect(satz).toContain('darum folgt ihr eine zweite');
+		expect(satz).toContain('Die zweite entsteht sofort daneben, als Entwurf: gleiche Uhrzeit, gleicher Ort, Datum 31. Mai 2026');
+		expect(satz).toContain('Alles davon lässt sich danach ändern');
+		expect(satz).not.toContain('trotzdem stattgefunden');
+	});
+
 	it('hält jeden Satz unter 180 Zeichen', () => {
 		const text = [
 			vertagenNeueErsteSatz('31. Mai 2026'),
+			vertagenNieBeschlussfaehigSatz('31. Mai 2026'),
 			vertagtMeldung({ datum: '2026-05-31', uhrzeit: '19:00', ort: 'Saal' }, 'zweite', '31. Mai 2026'),
 			vertagtMeldung({ datum: '2026-05-31', uhrzeit: '19:00', ort: 'Saal' }, 'erste', '31. Mai 2026'),
 			folgestufenSatz([
@@ -158,5 +170,28 @@ describe('Sätze zur Folgeversammlung', () => {
 		expect(vertagenUeberschrift(true)).toBe('Vertagen und neue Versammlung ansetzen');
 		expect(vertagenUeberschrift(false)).toBe('Vertagen und zweite Versammlung ansetzen');
 		expect(vertagenNeueErsteSatz('31. Mai 2026')).toContain('Datum 31. Mai 2026.');
+	});
+});
+
+describe('Beschlussfähig beim Vertagen (Entscheid 0072, Erhebung N17)', () => {
+	it('zählt eine erste ohne Beleg als beschlussfähig, wenn beim Vertagen genug da sind', () => {
+		expect(warBeschlussfaehigBeimVertagen(false, true)).toBe(true);
+		expect(warBeschlussfaehigBeimVertagen(false, false)).toBe(false);
+		expect(warBeschlussfaehigBeimVertagen(true, false)).toBe(true);
+	});
+});
+
+describe('Ausklapper ohne Beleg (Entscheid 0072; Fachprüfung K3C2-F-1, K3S-F-1)', () => {
+	it('behauptet keine Feststellung, rät zur Feststellung und nennt die Bedingung', () => {
+		const ohne = vertagenNeueErsteSatz('31. Mai 2026', false);
+		expect(ohne).not.toContain('Die Beschlussfähigkeit ist festgehalten');
+		expect(ohne).not.toContain('bleibt gültig');
+		expect(ohne).toContain('auf der Leitungsseite beim Traktandum zur Beschlussfähigkeit');
+		expect(ohne).toContain('Sind es zu wenige, legt es eine zweite an.');
+		const mit = vertagenNeueErsteSatz('31. Mai 2026');
+		expect(mit).toContain('Was bei Beschlussfähigkeit beschlossen ist, bleibt gültig');
+		// Auch nach dem Festhalten der Rat zur Neuabstimmung (Fachprüfung K3E-F-1).
+		expect(mit).toContain('vor dem Vertagen neu abstimmen');
+		expect(mit).toContain('Für die neue erste'.replace('Für', 'für'));
 	});
 });

@@ -1456,10 +1456,19 @@
 			</ul>
 
 			<p class="summe">
-				{#if data.ich.einspracheJeEigentuemer}
+				{#if data.ich.stimmtNichtMit}
+					<!--
+						K5 G5, Nr 136 (Fachprüfung A5, Abschnitt 3): Wer verkauft,
+						vermietet oder belastet, stimmt an der Einsprache nicht mit
+						(Rz. 185 ad Art. 712c); eine Kopfstimmenzahl an diesem
+						Traktandum wäre hier falsch.
+					-->
+					Bei diesem Traktandum stimmen Sie nicht mit.
+				{:else if data.ich.jeEigentuemerHier}
 					<!--
 						A5, Punkt 3: an der Einsprache nach L3 «je Eigentümer» hat die
-						Partei eine Stimme, auch mit mehreren Einheiten. Was die
+						Partei eine Stimme, auch mit mehreren Einheiten; seit Migration 204
+						ebenso am qualifizierten Mehr ohne das Häkchen `qualifiedPerUnit`. Was die
 						Bestätigung nach der Stimmabgabe sagt (`kopfstimmenHier`),
 						sagt hier schon der Kasten, der zum Prüfen auffordert.
 					-->
@@ -1472,6 +1481,36 @@
 					{data.ich.wertquote} von {data.ich.gesamtquote} Wertquoten
 				{/if}
 			</p>
+			{#if data.ich.gemeinsam}
+				<!--
+					K5 G5, Nr 127 (Laienprüfung F1, Runde 3, 2-2): Am Telefon steht
+					der Hinweis bisher nicht; der Satz an der Leitung rät, für die
+					Abstimmung keine Stimme der gemeinsamen Partei zu erfassen. Keine
+					Sperre: Die Einigung geschieht im Saal, Votum prüft sie nicht.
+					Am Telefon drückt die Person selbst, deshalb «geben Sie keine
+					Stimme ab», mit der Mehrheit bei Anteilen wie an der Leitung
+					(`mitberechtigtenhinweis`) und der Folge nach Rz. 28 ad Art. 712o
+					(Laienprüfung K5 G5, L-3; Fachprüfung, F-2). Nicht, wer bei
+					diesem Traktandum ohnehin nicht mitstimmt (L-8; `gemeinsam` in
+					`+page.server.ts`). Runde 2: jedes
+					Gesamteigentum, nicht nur die Erbengemeinschaft (Rz. 13, 17 ad
+					Art. 712o; Fach R2-F-3); wer allein kommt, führt die Stimme allein
+					(Rz. 19 bis 24 ad Art. 712o; Laien R2-L-1, R3-L-1; Fach R3-F-2); «stimmt
+					nicht ab» statt «wie eine Enthaltung», weil Votum die Einheit dann
+					unter «ohne Abgabe» führt (Laien R2-L-2); «Sind Sie zu mehreren da»,
+					damit wer allein kommt sich nicht angesprochen fühlt (Laien R4-L-1).
+				-->
+				<p class="klein">
+					Ihre Einheit gehört mehreren. Die anwesenden Mitberechtigten bestimmen, wer die eine
+					Stimme führt. Gehört die Einheit jedem zu einem Anteil, genügt die Mehrheit; gehört sie
+					allen gemeinsam, etwa einer Erbengemeinschaft, braucht es in der Regel alle. Ist nur
+					eine oder einer von Ihnen da, führen Sie die Stimme allein; eine Vollmacht der anderen
+					braucht es dafür in der Regel nicht. Stimmen Sie so, wie Sie es mit den anderen
+					abgemacht haben. Sind Sie zu mehreren da und einigen sich nicht, geben Sie keine
+					Stimme ab und melden Sie es der Sitzungsleitung. Ihre Einheit stimmt dann nicht ab;
+					das wirkt in der Regel wie ein Nein, sofern Ihr Reglement nichts anderes bestimmt.
+				</p>
+			{/if}
 			<p class="klein">
 				Stimmt etwas davon nicht, melden Sie sich bei der Sitzungsleitung — <strong>bevor</strong>
 				abgestimmt wird.

@@ -162,17 +162,38 @@ describe('A5, Punkt 3: die Stimme an der Einsprache auf der Teilnehmerseite', ()
 		/*
 		 * Die Teilnehmerseite importiert die Schale (Server); ein Domaintest
 		 * liest sie deshalb als Text. Gemessen wird der Knoten, nicht der
-		 * Wortlaut der Seite: `einspracheJeEigentuemer` entscheidet, was der
+		 * Wortlaut der Seite: `jeEigentuemerHier` entscheidet, was der
 		 * Kasten «Sie sind erkannt als» nennt, und die Bedingung steht neben
 		 * `kopfstimmenHier`, das die Bestätigung nach der Stimmabgabe nennt.
+		 * Seit Block B K6 (Migration 204) über `zaehlweiseFuer`, also auch am
+		 * qualifizierten Mehr ohne Häkchen.
 		 */
 		const server = text('src/routes/z/+page.server.ts');
-		expect(server).toContain('einspracheJeEigentuemer:');
-		expect(server).toContain('l3Wirkt(offen.erfordernis, momentaufnahme)');
-		expect(server).toContain("einsprachelesartVon(offen.erfordernis) === 'je_eigentuemer'");
+		expect(server).toContain('jeEigentuemerHier:');
+		expect(server).toContain("zaehlweiseFuer(offen.erfordernis, momentaufnahme) === 'per_owner'");
+		expect(server).toContain("momentaufnahme.headCountMode === 'per_unit'");
 		const seite = text('src/routes/z/+page.svelte');
-		expect(seite).toContain('{#if data.ich.einspracheJeEigentuemer}');
+		expect(seite).toContain('{:else if data.ich.jeEigentuemerHier}');
 		expect(seite).toContain('eine Stimme je Eigentümer, auch wer mehrere Einheiten hat');
+		// K5 G5, Nr 136: Wer als betroffen ausgenommen ist, stimmt nicht mit;
+		// der Kasten nennt dann keine Kopfstimmenzahl (Fachprüfung A5, Abschnitt 3).
+		expect(seite).toContain('{#if data.ich.stimmtNichtMit}');
+		expect(seite).toContain('Bei diesem Traktandum stimmen Sie nicht mit.');
+		// K5 G5, Nr 127: der Satz für gemeinsame Parteien am Telefon.
+		// Laienprüfung K5 G5, L-3 und L-8; Fachprüfung, F-2: die Handlung am
+		// Telefon und die Folge, und nicht neben «stimmen Sie nicht mit».
+		expect(seite).toContain('{#if data.ich.gemeinsam}');
+		expect(server).toContain(
+			"eigen.isCommunity && (sperreDerEigenen === null || sperreDerEigenen.art === 'vertretung_ruht')"
+		);
+		expect(seite).toContain('Die anwesenden Mitberechtigten bestimmen');
+		expect(seite.replace(/\s+/g, ' ')).toContain(
+			'Sind Sie zu mehreren da und einigen sich nicht, geben Sie keine Stimme ab und melden Sie es der Sitzungsleitung. Ihre Einheit stimmt dann nicht ab; das wirkt in der Regel wie ein Nein'
+		);
+		// Fach R3-F-2 (Rz. 19 bis 24 ad Art. 712o): wer allein kommt, führt die Stimme.
+		expect(seite.replace(/\s+/g, ' ')).toContain(
+			'Ist nur eine oder einer von Ihnen da, führen Sie die Stimme allein; eine Vollmacht der anderen braucht es dafür in der Regel nicht.'
+		);
 	});
 });
 
@@ -180,7 +201,9 @@ describe('A5, Punkt 4: Zählweise der Gemeinschaft und die Ausnahme an der Einsp
 	it('bezeichnet im Kopf die Zählweise als die der Gemeinschaft und nennt die Ausnahme', () => {
 		const kopf = zaehlweiseImKopf('per_unit', false, 'Art. 14');
 		expect(kopf).toContain('Das ist die Zählweise der Gemeinschaft an dieser Versammlung.');
-		expect(kopf).toContain('Nur an der Einsprache kann nach der Einstellung der Gemeinschaft eine andere gelten');
+		// Entscheid 0062: ohne «nach der Einstellung der Gemeinschaft».
+		expect(kopf).toContain('Nur an der Einsprache kann eine andere gelten; die Zeile des Traktandums sagt es.');
+		expect(kopf).not.toContain('Einstellung');
 	});
 
 	it('nennt die Ausnahme nicht, wo keine gelten kann', () => {

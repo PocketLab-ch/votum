@@ -16,7 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
 import { erstelleEinheit } from '$lib/server/einheiten';
 import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
+import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
 import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '$lib/server/freigabe';
 import {
 	erstelleTraktandum,
@@ -198,7 +198,7 @@ describe('Spalte, Anlegen und Ändern', () => {
 		expect(eintraege).toHaveLength(1);
 		expect(eintraege[0].detail).toMatchObject({
 			felder: ['gesichert'],
-			vorher: { gesichert: 'nicht vermerkt' },
+			vorher: { gesichert: 'nicht gesetzt' },
 			nachher: { gesichert: 'im Begründungsakt oder mit Zustimmung aller' }
 		});
 	});
@@ -210,7 +210,7 @@ describe('Am Traktandum, bei der Freigabe und im Kasten «nachziehen»', () => {
 			erstelleReglementsregel(handelnder(betreiber), regelEingabe(id, { gesichert: true }))
 		);
 		const e = await erfordernisVon(a);
-		expect(e?.fassung).toBe('2026-11-26');
+		expect(e?.fassung).toBe('2026-12-18');
 		expect(e?.quelle).toBe('reglement');
 		expect(e?.kopfSchwelle).toEqual({ zaehler: 1, nenner: 2, art: 'mehr_als' });
 		await gibVersammlungFrei(handelnder(betreiber), a.versammlung);
@@ -499,5 +499,36 @@ describe('Nach der Freigabe: Karte, Kasten und Übernehmen mit dem Häkchen von 
 		await nimmVersammlungsfreigabeZurueck(handelnder(betreiber), a.versammlung, 'Prüflauf, erfunden');
 		expect((await karteAmTraktandum(a)).satz).toContain(FONDSENTNAHME_STRENGER_OHNE_HAEKCHEN);
 		expect(await veralteteErfordernisse(betreiber, a.gemeinschaft)).toHaveLength(1);
+	});
+
+	/*
+	 * **Nach der Eröffnung entfernt, an einer milderen Regel** (Entscheid 0070; Fachprüfung K3 Block F,
+	 * K3F-F-1). Der Kasten zeigt die eröffnete Versammlung nicht mehr, aber am Traktandum lässt sich das
+	 * Mehr der Karte bis zur Abstimmung übernehmen: Es ist strenger als das der Einladung, und das lässt
+	 * Votum im Saal zu. Diesen Weg nennt die Hilfe am Häkchen (H2) vor dem Notweg.
+	 */
+	it('mit Häkchen an einer milderen Regel eröffnet, danach entfernt: Kasten leer, das Mehr der Karte lässt sich übernehmen', async () => {
+		let regelId = '';
+		const a = await versammlung('Nach der Eröffnung entfernt', '2027-12-30', async (id) => {
+			regelId = (await erstelleReglementsregel(handelnder(betreiber), regelEingabe(id, { gesichert: true }))).id;
+		});
+		const vorher = await erfordernisVon(a);
+		expect(vorher?.quelle).toBe('reglement');
+		await gibVersammlungFrei(handelnder(betreiber), a.versammlung);
+		await eroeffneVersammlung(handelnder(betreiber), a.versammlung);
+		await setzeHaekchen(a.gemeinschaft, regelId, false);
+
+		// Votum zählt weiter nach der Regel; der Kasten bietet nichts an.
+		expect((await erfordernisVon(a))?.typ).toBe(vorher?.typ);
+		expect(await veralteteErfordernisse(betreiber, a.gemeinschaft)).toEqual([]);
+
+		// Die Karte am Traktandum rechnet ohne die Regel, und «Übernehmen» geht im Saal durch.
+		const live = await karteAmTraktandum(a);
+		expect(live.angewandt.vorbehalt).toBe('milder_nach_lesart');
+		expect(live.angewandt.erfordernis.typ).toBe('qualifiziertes_mehr');
+		await haltErfordernisAmTraktandumFest(handelnder(betreiber), a.versammlung, a.traktandum, live.angewandt.erfordernis);
+		const nachher = await erfordernisVon(a);
+		expect(nachher?.typ).toBe('qualifiziertes_mehr');
+		expect(nachher?.quelle).not.toBe('reglement');
 	});
 });

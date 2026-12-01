@@ -118,6 +118,9 @@ describe('Rückkommen mit eigener Reglementsregel', () => {
 		expect(gefunden.rechtsgrundlage).toMatch(/hinter dem Erfordernis des Beschlusses/);
 		// Und die Regel wird genannt, damit sie niemand für vergessen hält.
 		expect(gefunden.rechtsgrundlage).toMatch(/Ziff\. 14\.2/);
+		// «hinterlegt», nicht «regelt eigens»: Die Fundstelle kann die allgemeine Klausel sein (Erhebung N14).
+		expect(gefunden.rechtsgrundlage).toMatch(/Für das Rückkommen ist eine Regel Ihres Reglements hinterlegt \(Reglement Ziff\. 14\.2\)/);
+		expect(gefunden.rechtsgrundlage).not.toMatch(/eigens/);
 	});
 
 	it('bleibt weg, wenn sich die Bezugsgrössen nicht ordnen lassen', () => {

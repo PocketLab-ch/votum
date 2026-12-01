@@ -4,7 +4,8 @@ import { holeEinheiten, pruefeGemeinschaftSalden } from '$lib/server/einheiten';
 import { STAMMQUOTE } from '$lib/domain/einheiten';
 import { stimmkraftAnsicht } from '$lib/server/eigentuemer';
 import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeAnwesenheitsregeln, holeReglementsregeln } from '$lib/server/reglement';
+import { holeErfassteAnwesenheitsregeln, holeReglementsregeln } from '$lib/server/reglement';
+import { eingetragen } from '$lib/domain/beschlussfaehigkeit';
 import { holeVersammlungen } from '$lib/server/versammlungen';
 import type { PageServerLoad } from './$types';
 
@@ -119,9 +120,11 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				.length,
 			// Je Versammlungsstufe höchstens eine Regel — gezählt wird, für wie viele
 			// Stufen etwas hinterlegt ist (erste, zweite).
-			anwesenheitsregeln: Object.keys(
-				await holeAnwesenheitsregeln(locals.benutzer.operatorId, params.id)
-			).length
+			// Nur eingetragene: Bei Miteigentum liefert die Abfrage je Stufe eine
+			// Regel, auch ohne Eintrag (Codeprüfung zu N6, C-4).
+			anwesenheitsregeln: Object.values(
+				await holeErfassteAnwesenheitsregeln(locals.benutzer.operatorId, params.id)
+			).filter(eingetragen).length
 		},
 		/**
 		 * Wie viele Gemeinschaften unter dieser hängen (23.08.2026, Prüflauf II).

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { absenden } from '$lib/absenden';
-	import { anfangswert, gefuehrteWahl } from '$lib/felder';
+	import { anfangswert, angekreuzt, gefuehrteWahl } from '$lib/felder';
 	import Meldung from '$lib/components/Meldung.svelte';
 	let { data, form } = $props();
 
@@ -20,12 +20,28 @@
 	 */
 	let stufe = $state<'erste' | 'zweite'>('erste');
 	let quotenGewaehlt = $state(false);
-	const mitQuoten = $derived(stufe === 'erste' || quotenGewaehlt);
+	/*
+	 * **«In jedem Fall beschlussfähig» ist eine eigene Wahl** (Fachprüfung
+	 * 19.11.2026, MF-6; Laienprüfung L-5). Gewählt, entfallen die Zahlenfelder;
+	 * der Kern setzt die Zahlen selbst (`pruefeErschwerung`).
+	 */
+	let immer = $state(false);
+	/*
+	 * **Miteigentum** (Entscheid 0066): Die Regel stammt aus der Nutzungs- und
+	 * Verwaltungsordnung und darf milder sein; die Anteilsbedingung ist dort
+	 * auch bei der ersten Versammlung eine Wahl, und die Mindestzahl beginnt bei
+	 * eins. Ohne eingetragene Regel liefert der Server je Stufe die Regel ohne
+	 * Schwelle (`ohneOrdnung`); sie ist keine eingetragene und hat kein «Aufheben».
+	 */
+	const mit = $derived(data.gemeinschaft.gemeinschaftsart === 'miteigentum');
+	const mitQuoten = $derived(((stufe === 'erste' && !mit) || quotenGewaehlt) && !(mit && immer));
+	const wer = $derived(mit ? 'Miteigentümer' : 'Stockwerkeigentümer');
+	const mitZahlen = $derived(!mit || !immer);
 
 	const andereArt = $derived(data.art === 'erste' ? 'zweite' : 'erste');
 </script>
 
-<h1>Beschlussfähigkeit nach ZGB Art. 712p</h1>
+<h1>{mit ? 'Beschlussfähigkeit nach der Ordnung' : 'Beschlussfähigkeit nach ZGB Art. 712p'}</h1>
 
 {#if form?.fehler}
 	<Meldung ton="fehler" marke={form}>{form.fehler.nachricht}</Meldung>
@@ -53,7 +69,7 @@
 	der Anwesenheitsseite und rechnet mit den Leuten, die wirklich da sind.
 -->
 <p class="hilfe lesebreite">
-	<strong>Zum Durchrechnen.</strong> Tragen Sie ein, wie viele Stockwerkeigentümer und Wertquoten
+	<strong>Zum Durchrechnen.</strong> Tragen Sie ein, wie viele {wer} und {mit ? 'Anteile' : 'Wertquoten'}
 	anwesend wären, und sehen Sie, ob es reichte. Für die <em>wirkliche</em> Feststellung an
 	einem Abend zählt die
 	<a href="/gemeinschaften/{data.gemeinschaft.id}">Anwesenheit der Versammlung</a>, nicht
@@ -63,7 +79,7 @@
 <form method="GET" class="felder">
 	<input type="hidden" name="art" value={data.art} />
 	<label class="schmal">
-		Stockwerkeigentümer anwesend oder vertreten
+		{wer} anwesend oder vertreten
 		<input
 			type="number"
 			name="kopf"
@@ -72,21 +88,30 @@
 			{...anfangswert(data.anwesendKopf)}
 		/>
 		<span class="hilfe">
-			von {data.eigentuemerGesamt} — <strong>Personen</strong>, nicht Stimmen. Art. 712p zählt
-			Köpfe; wem drei Wohnungen gehören, der ist trotzdem einer.
+			von {data.eigentuemerGesamt} — <strong>Personen</strong>, nicht Stimmen.
+			{#if mit}Wem drei Anteile gehören, der ist trotzdem einer.{:else}Art. 712p zählt Köpfe; wem drei
+				Wohnungen gehören, der ist trotzdem einer.{/if}
 		</span>
 	</label>
 	<label class="schmal">
-		Wertquoten anwesend oder vertreten
+		{mit ? 'Anteile' : 'Wertquoten'} anwesend oder vertreten
 		<input type="number" name="quoten" min="0" max={data.gesamtquote} {...anfangswert(data.anwesendQuoten)} />
 		<span class="hilfe">von {data.gesamtquote}</span>
 	</label>
 	<button type="submit">Feststellen</button>
 </form>
 
-<article class="feststellung" class:ja={data.feststellung.beschlussfaehig}>
+<!-- Ohne erfasste Regel der Ordnung kein grünes «Beschlussfähig» (Codeprüfung zu N6, Durchgang 2). -->
+<article
+	class="feststellung"
+	class:ja={data.feststellung.beschlussfaehig && data.feststellung.grundlage !== 'miteigentum'}
+>
 	<p class="marke">
-		{data.feststellung.beschlussfaehig ? 'Beschlussfähig' : 'Nicht beschlussfähig'}
+		{data.feststellung.grundlage === 'miteigentum' && data.feststellung.beschlussfaehig
+			? 'Keine Mindestzahl erfasst'
+			: data.feststellung.beschlussfaehig
+				? 'Beschlussfähig'
+				: 'Nicht beschlussfähig'}
 	</p>
 
 	<ul class="bedingungen">
@@ -100,7 +125,10 @@
 
 	{#if !data.feststellung.beschlussfaehig}
 		<p class="fehlt">Es fehlt: {data.feststellung.fehlt}</p>
-		{#if data.art === 'erste'}
+		<!-- Der Fristhinweis nennt Art. 712p Abs. 2; im Miteigentum gilt die Frist der
+		     Ordnung (Fachprüfung MF-7), und den Satz dazu nennt das Vertagen
+		     (Anwesenheit, Leitung). Hier deshalb keiner. -->
+		{#if data.art === 'erste' && !mit}
 			<p class="klein">{data.fristhinweis}</p>
 		{/if}
 	{/if}
@@ -108,6 +136,13 @@
 	<p class="grundlage">
 		{#if data.feststellung.grundlage === 'reglement'}
 			Angewandt wird die hinterlegte Regel dieser Gemeinschaft ({data.feststellung.fundstelle}).
+		{:else if data.feststellung.grundlage === 'ordnung'}
+			Angewandt wird die erfasste Regel aus der Ordnung dieser Gemeinschaft ({data.feststellung.fundstelle}){#if data.feststellung.inJedemFall}:
+				in jedem Fall beschlussfähig{/if}.
+		{:else if data.feststellung.grundlage === 'miteigentum'}
+			Für diese Versammlung ist keine Regel aus der Ordnung erfasst. Votum rechnet deshalb keine
+			Schwelle und zeigt nur, wer da ist. Ob die Versammlung beschliessen kann, richtet sich nach der
+			Nutzungs- und Verwaltungsordnung der Gemeinschaft.
 		{:else if data.art === 'erste'}
 			Gesetzliche Regel: die Hälfte aller Stockwerkeigentümer, die zugleich zur Hälfte
 			anteilsberechtigt sind, mindestens aber zwei (ZGB Art. 712p Abs. 1).
@@ -123,28 +158,52 @@
 	</div>
 </article>
 
-<h2>Abweichende Regel im Reglement</h2>
+<h2>{mit ? 'Regel aus der Ordnung' : 'Abweichende Regel im Reglement'}</h2>
 
+{#if mit}
+	<p class="einleitung">
+		Diese Gemeinschaft ist Miteigentum. Für sie gelten die Regeln des Miteigentums im ZGB (Art. 646
+		bis 651) und, soweit sie eine hat, ihre Nutzungs- und Verwaltungsordnung, nicht das Recht des
+		Stockwerkeigentums. Tragen Sie hier ein, was die Ordnung zur Beschlussfähigkeit sagt. Die Regel
+		darf milder sein als beim Stockwerkeigentum. Unterscheidet die Ordnung nicht zwischen erster und
+		zweiter Versammlung, gilt ihre Regel für jede Versammlung: Tragen Sie sie für beide ein. Eine
+		mildere Regel für die zweite tragen Sie nur ein, wenn die Ordnung eine zweite Versammlung
+		ausdrücklich vorsieht. Erklärt die Ordnung eine Versammlung in jedem Fall für beschlussfähig,
+		wählen Sie das unten aus. Lassen Sie eine Versammlung nur leer, wenn die Ordnung überhaupt keine
+		Regel zur Beschlussfähigkeit hat; das Protokoll sagt dann, dass keine Regel erfasst ist. Nennt die Ordnung eine zweite Versammlung, aber keine eigene Regel dafür, tragen Sie die
+		Regel der ersten auch für die zweite ein.
+	</p>
+{:else}
 <p class="einleitung">
 	Das Reglement darf die Beschlussfähigkeit <strong>erschweren</strong>, nicht erleichtern. Ein
 	tieferes Anwesenheitsquorum liesse eine kleine Gruppe für alle entscheiden; eine erleichternde
 	Regel wird deshalb abgewiesen und nicht mit einem Hinweis übernommen.
 </p>
+{/if}
 
 {#each ['erste', 'zweite'] as art (art)}
-	{@const regel = data.regeln[art as 'erste' | 'zweite']}
+	{@const gefunden = data.regeln[art as 'erste' | 'zweite']}
+	{@const regel = gefunden && !gefunden.ohneOrdnung ? gefunden : null}
 	<section class="kasten">
 		<h3>{art === 'erste' ? 'Erstversammlung' : 'Zweitversammlung'}</h3>
-		{#if regel}
+		{#if regel?.inJedemFall}
+			<p>In jedem Fall beschlussfähig, gleich wie viele {wer} anwesend oder vertreten sind. Fundstelle: {regel.fundstelle}</p>
+			<form method="POST" action="?/aufheben">
+				<input type="hidden" name="art" value={art} />
+				<button type="submit" class="leise">Aufheben</button>
+			</form>
+		{:else if regel}
 			<p>
-				Mindestens {regel.kopf.zaehler}/{regel.kopf.nenner} der Stockwerkeigentümer{#if regel.quoten}
-					und {regel.quoten.zaehler}/{regel.quoten.nenner} der Wertquoten{/if}, mindestens aber
+				Mindestens {regel.kopf.zaehler}/{regel.kopf.nenner} der {wer}{#if regel.quoten}
+					und {regel.quoten.zaehler}/{regel.quoten.nenner} der {mit ? 'Anteile' : 'Wertquoten'}{/if}, mindestens aber
 				{regel.mindestens}. Fundstelle: {regel.fundstelle}
 			</p>
 			<form method="POST" action="?/aufheben">
 				<input type="hidden" name="art" value={art} />
 				<button type="submit" class="leise">Aufheben</button>
 			</form>
+		{:else if mit}
+			<p class="klein">Keine Regel erfasst. Votum rechnet keine Schwelle.</p>
 		{:else}
 			<p class="klein">Keine Abweichung hinterlegt — es gilt das Gesetz.</p>
 		{/if}
@@ -192,8 +251,25 @@
 		Verstoss gegen `bylaw_attendance_kopf_bruch`. `pruefeErschwerung` bildet
 		den CHECK jetzt vollständig nach.
 	-->
+	{#if mit}
+		<!-- Hausmuster `.wahlen .wahl` (app.css); ohne es griff der Feldstil, und die
+		     Knöpfe standen als leere Kreise da (Durchstich 19.11.2026, Schritt 3). -->
+		<fieldset class="wahlen">
+			<legend>Was sagt die Ordnung zu dieser Versammlung?</legend>
+			<label class="wahl">
+				<input type="radio" name="inJedemFall" value="false" {...angekreuzt(true)} onchange={() => (immer = false)} />
+				<span>Sie verlangt eine Mindestzahl an Miteigentümern</span>
+			</label>
+			<label class="wahl">
+				<input type="radio" name="inJedemFall" value="true" {...angekreuzt(false)} onchange={() => (immer = true)} />
+				<span>Sie erklärt die Versammlung in jedem Fall für beschlussfähig, gleich wie viele kommen</span>
+			</label>
+		</fieldset>
+	{/if}
+
+	{#if mitZahlen}
 	<fieldset>
-		<legend>Stockwerkeigentümer — mindestens</legend>
+		<legend>{wer} — mindestens</legend>
 		<div class="reihe">
 			<label class="eng">
 				Zähler
@@ -211,16 +287,21 @@
 			-->
 			<label class="mindestzahl">
 				Mindestzahl Köpfe
-				<input type="number" name="mindestens" min="2" max="99" value="2" required />
+				<input type="number" name="mindestens" min={mit ? 1 : 2} max="99" {...anfangswert(mit ? 1 : 2)} required />
 				<span class="hilfe">
 					Keine Quote, sondern eine Zahl von Personen: Auch wenn der Bruch weniger ergäbe,
-					müssen so viele da sein. Das Gesetz nennt zwei (ZGB Art. 712p Abs. 1).
+					müssen so viele da sein.
+					{#if mit}Nennt die Ordnung keine Mindestzahl, lassen Sie 1 stehen.{:else}Das Gesetz nennt
+						zwei (ZGB Art. 712p Abs. 1).{/if}
 				</span>
 			</label>
 		</div>
 	</fieldset>
+	{/if}
 
-	{#if stufe === 'erste'}
+	{#if !mitZahlen}
+		<!-- Keine Zahlenfelder: «in jedem Fall» braucht nur die Fundstelle. -->
+	{:else if stufe === 'erste' && !mit}
 		<input type="hidden" name="mitQuoten" value="true" />
 		<p class="hilfe">
 			<strong>Die Anteilsbedingung gehört dazu.</strong> Bei der Erstversammlung verlangt das Gesetz
@@ -232,14 +313,15 @@
 			<input type="checkbox" name="mitQuoten" value="true" bind:checked={quotenGewaehlt} />
 			Zusätzlich eine Anteilsbedingung
 			<span class="hilfe">
-				Bei der Zweitversammlung verlangt das Gesetz keine. Das Reglement darf eine verlangen.
+				{#if mit}Nur, wenn die Ordnung auch einen Anteil an der Sache verlangt.{:else}Bei der
+					Zweitversammlung verlangt das Gesetz keine. Das Reglement darf eine verlangen.{/if}
 			</span>
 		</label>
 	{/if}
 
 	{#if mitQuoten}
 		<fieldset>
-			<legend>Wertquoten — mindestens</legend>
+			<legend>{mit ? 'Anteile' : 'Wertquoten'} — mindestens</legend>
 			<div class="reihe">
 				<label class="eng">
 					Zähler
@@ -254,8 +336,8 @@
 	{/if}
 
 	<label class="breit">
-		Fundstelle im Reglement
-		<input name="fundstelle" required minlength="3" placeholder="Reglement Ziff. 8.1" />
+		{mit ? 'Fundstelle in der Ordnung' : 'Fundstelle im Reglement'}
+		<input name="fundstelle" required minlength="3" placeholder={mit ? 'Art. 18 lit. d' : 'Reglement Ziff. 8.1'} />
 	</label>
 
 	<button type="submit">Hinterlegen</button>

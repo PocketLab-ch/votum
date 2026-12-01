@@ -133,7 +133,10 @@ const WAHL_LEITUNG_ANFANG =
 	'Kündigt sie sie nicht an, stimmen Sie diesen Folgeantrag nicht ab; die Wahl kommt auf eine ' +
 	'spätere Versammlung.';
 const WAHL_LEITUNG_SCHLUSS =
-	'Beanstandet jemand, dass die Vollmachten hier zählen, halten Sie das fest; abstimmen können Sie trotzdem.';
+	'Beanstandet jemand, dass die Vollmachten hier zählen, halten Sie das fest; abstimmen können Sie trotzdem. ' +
+	// K5 G4, Nr 72: die Zustellung an die Vertretenen.
+	'Für die Parteien, die über die Verwaltung vertreten sind, läuft die Anfechtungsfrist womöglich schon ab ' +
+	'heute; stellen Sie ihnen das Protokoll rasch zu.';
 /** Die Anleitung zum Aufteilen gehört nur an den Grundantrag (`verwaltungNurDieWahl`, Zweig ohne Folgeantrag). */
 const ANLEITUNG_AUFTEILEN = 'Nehmen Sie dafür mit «Gegenantrag» einen Folgeantrag mit der Wahl auf';
 
@@ -209,7 +212,7 @@ const ABBERUFUNG_PROTOKOLL =
 
 /** `verwaltungsruhenProtokollInWorten` (domain/auszaehlung.ts), zwei Parteien, ohne Anführungszeichen (G-4). */
 const RUHEN_PROTOKOLL_ANFANG =
-	'Bei diesem Traktandum ruhten nach der Einstellung der Gemeinschaft die Vollmachten der Verwaltung. ' +
+	'Bei diesem Traktandum ging es um Entschädigung, Vertrag oder Entlastung der Verwaltung; die Stimmen aus ihren Vollmachten wurden nicht gezählt. ' +
 	'Für 2 vertretene Parteien (';
 const RUHEN_PROTOKOLL_ENDE = ') zählte deshalb keine Stimme.';
 

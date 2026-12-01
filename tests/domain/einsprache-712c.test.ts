@@ -231,7 +231,7 @@ describe('Einsprache 712c: 2. Der Betroffene stimmt nicht mit', () => {
 		expect(text).toMatch(/Einsprache gegen das eigene Geschäft nicht mitstimmt; Votum zählt seine Vollmachten hier nicht/);
 		expect(text).not.toMatch(/Beklagt|BGE 134 III 481/);
 		const protokoll = (a.protokollhinweise ?? []).map((p) => p.satz).join(' ');
-		expect(protokoll).toMatch(/stimmte bei der Einsprache gegen das eigene Geschäft nicht mit, und Votum zählte die Vollmacht nicht/);
+		expect(protokoll).toMatch(/stimmte bei der Einsprache gegen das eigene Geschäft nicht mit, und die Vollmacht wurde nicht gezählt/);
 		expect(protokoll).not.toMatch(/Beklagt|durfte/);
 		expect(vomStimmrechtAusgeschlossen(einsprache(), [], ['p1']).get('p1')).toBe('betroffen');
 	});

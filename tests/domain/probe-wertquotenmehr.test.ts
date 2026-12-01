@@ -81,7 +81,8 @@ describe('B1: Stichentscheid im Protokoll des Abends', () => {
 		);
 		expect(text).toContain(
 			'- Bei Stimmengleichheit (3 zu 3 Kopfstimmen) entschied Prüflauf Verwaltung Muster im Vorsitz, selbst ' +
-				'Stockwerkeigentümer (der Stichentscheid ist in der Zählung nicht enthalten): Annahme.'
+				'Eigentümerin oder Eigentümer in dieser Gemeinschaft (der Stichentscheid ist in der Zählung nicht ' +
+				'enthalten): Annahme.'
 		);
 	});
 
@@ -89,6 +90,18 @@ describe('B1: Stichentscheid im Protokoll des Abends', () => {
 		const satz = 'Gleichstand bei den Kopfstimmen (2 zu 2). Nach dem Reglement dieser Gemeinschaft entscheidet die Anteilsberechtigung: 600 Wertquoten dafür, 400 dagegen. Der Antrag ist damit angenommen.';
 		const text = gemeinsamerProtokollentwurf(abend(ergebnis({ ausgangsvermerke: [satz] })));
 		expect(text).toContain(`- ${satz}`);
+	});
+
+	it('vermerkt an einer Annahme durch den Verwalter, dass die Klausel umstritten ist (Erhebung N8)', () => {
+		const zeile = stichentscheidZeile({ ...stich, wahl: 'yes', art: 'verwalter' });
+		expect(zeile).toContain(
+			'nicht gefasst. Ist der Verwalter in dieser Gemeinschaft nicht selbst Eigentümer, ist umstritten'
+		);
+		expect(zeile).toContain('ob sie durchdringt, ist offen. Wie und bis wann, steht unter «Anfechtung».');
+		// Bei der Ablehnung und bei einer Eigentümerin im Vorsitz nicht (Gegenprobe).
+		expect(stichentscheidZeile({ ...stich, wahl: 'no', art: 'verwalter' })).not.toContain('umstritten');
+		expect(stichentscheidZeile({ ...stich, wahl: 'yes', art: 'vorsitz', eigentuemer: true })).not.toContain('Rz. 187');
+		expect(stichentscheidZeile({ ...stich, wahl: 'yes', art: 'vorsitz' })).toContain('nicht als Eigentümerin oder Eigentümer dieser Gemeinschaft vermerkt');
 	});
 
 	it('lässt im Hausprotokoll die Klammer weg; dort stehen die Zahlen im Spiegel', () => {
@@ -134,7 +147,8 @@ describe('B2: der erste Durchgang nach einem Rückkommen (Produktentscheid 17.11
 			abend(
 				ergebnis({
 					satz: 'Angenommen: 603 Ja von 1000 Wertquoten, nötig 501.',
-					durchgangszeile: 2,
+					durchgang: 2,
+					frueherenDurchgaenge: 1,
 					ersetztNachRueckkommen: [{ nummer: 1, ergebnis: 'abgelehnt' }]
 				})
 			)

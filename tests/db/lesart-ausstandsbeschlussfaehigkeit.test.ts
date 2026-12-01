@@ -138,7 +138,7 @@ describe('Vorgabe und Umstellen (Kriterien 1 und 2)', () => {
 			L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende',
 			L15: 'ausserhalb',
 			L16: 'neue_erste',
-			L17: 'streng'
+			L17: 'streng', miteigentum: false
 		});
 		const eintraege = await imKontext(betreiber, (tx) =>
 			tx<{ detail: Record<string, unknown> }[]>`
@@ -257,9 +257,9 @@ describe('Die Sperre unter «Zählt nicht mit» (Kriterium 4)', () => {
 			await stelleEntwurfZusammen(betreiber, a.versammlung, new Date().toISOString(), 'Prüflauf')
 		).replace(/\s+/g, ' ');
 		expect(text).toContain(
-			'Ohne die Personen im Ausstand war die Versammlung bei diesem Beschluss nicht beschlussfähig; nach der Einstellung der Gemeinschaft zählten sie dafür nicht mit. Der Beschluss gilt, bis ein Gericht ihn aufhebt.'
+			'Die Personen im Ausstand wurden für die Beschlussfähigkeit nicht mitgezählt; ohne sie war die Versammlung bei diesem Beschluss nicht beschlussfähig.'
 		);
-		expect(text).not.toContain('Ohne die Personen im Ausstand wäre die Versammlung bei diesem Beschluss');
+		expect(text).not.toContain('Die Personen im Ausstand wurden für die Beschlussfähigkeit mitgezählt');
 	});
 
 	it('weist auch die unverbindliche Abstimmung ab, mit der Absage zu L7 (Entscheid 0043)', async () => {
@@ -315,7 +315,7 @@ describe('Die Vorgabe im Saal (Kriterium 5)', () => {
 			await stelleEntwurfZusammen(betreiber, a.versammlung, new Date().toISOString(), 'Prüflauf')
 		).replace(/\s+/g, ' ');
 		expect(text).toContain(
-			'Ohne die Personen im Ausstand wäre die Versammlung bei diesem Beschluss nicht beschlussfähig gewesen; nach der Einstellung der Gemeinschaft zählten sie mit.'
+			'Die Personen im Ausstand wurden für die Beschlussfähigkeit mitgezählt; ohne sie wäre die Versammlung bei diesem Beschluss nicht beschlussfähig gewesen.'
 		);
 	});
 
@@ -345,6 +345,6 @@ describe('Die Vorgabe im Saal (Kriterium 5)', () => {
 		const text = (
 			await stelleEntwurfZusammen(betreiber, a.versammlung, new Date().toISOString(), 'Prüflauf')
 		).replace(/\s+/g, ' ');
-		expect(text).not.toContain('Ohne die Personen im Ausstand wäre die Versammlung bei diesem Beschluss');
+		expect(text).not.toContain('Die Personen im Ausstand wurden für die Beschlussfähigkeit mitgezählt');
 	});
 });

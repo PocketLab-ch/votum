@@ -150,7 +150,7 @@ describe('Vorgabe und Umstellen (Kriterien 1 und 2)', () => {
 			L12: 'anwesende', L13: 'anwesende',
 			L15: 'ausserhalb',
 			L16: 'neue_erste',
-			L17: 'streng'
+			L17: 'streng', miteigentum: false
 		});
 		const eintraege = await imKontext(betreiber, (tx) =>
 			tx<{ detail: Record<string, unknown> }[]>`
@@ -276,9 +276,9 @@ describe('Im Saal (Kriterien 5, 6 und 8)', () => {
 			await stelleEntwurfZusammen(betreiber, a.versammlung, new Date().toISOString(), 'Prüflauf')
 		).replace(/\s+/g, ' ');
 		expect(text).toContain(
-			'Gezählt nach der Zustimmung aller Anwesenden und Vertretenen. Ob eine luxuriöse bauliche Massnahme die Zustimmung aller eingetragenen Eigentümer braucht oder die aller Anwesenden und Vertretenen genügt, ist umstritten. So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet. Die Standardeinstellung wäre die Zustimmung aller eingetragenen Eigentümer: Die herrschende Lehre verlangt die Zustimmung aller eingetragenen Eigentümer, und ein so gefasster Beschluss besteht nach beiden Lesarten.'
+			'Gezählt nach der Zustimmung aller Anwesenden und Vertretenen. Ob eine luxuriöse bauliche Massnahme die Zustimmung aller eingetragenen Eigentümer braucht oder die aller Anwesenden und Vertretenen genügt, ist umstritten.'
 		);
-		expect(text).toMatch(/Nach der anderen Lesart \(«Alle eingetragenen Eigentümer»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/);
+		expect(text).toMatch(/Nach der anderen Auslegung \(«Alle eingetragenen Eigentümer»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/);
 	});
 
 	it('lehnt unter «anwesende» ab, wenn sich ein Anwesender enthält', async () => {

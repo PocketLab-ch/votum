@@ -5,7 +5,7 @@
  * genau eine Stelle: Läge sie in jeder Route, käme irgendwo `parseInt` statt
  * `Number` zum Zug, und aus «1000abc» würde stillschweigend 1000.
  */
-import type { GemeinschaftEingabe, Traegerschaft } from '$lib/domain/gemeinschaft';
+import type { GemeinschaftEingabe, Gemeinschaftsart, Traegerschaft } from '$lib/domain/gemeinschaft';
 import type { Betriebsart, VersammlungEingabe, Versammlungsart } from '$lib/domain/versammlung';
 import type { Versammlungsstufe } from '$lib/domain/beschlussfaehigkeit';
 import type { HeadCountMode, Id, Stichentscheid } from '$lib/domain/types';
@@ -103,6 +103,7 @@ export function ausFormular(daten: FormData): GemeinschaftEingabe {
 		// Fehler statt einer stillschweigend gesetzten Zählweise.
 		headCountMode: text(daten.get('headCountMode')) as HeadCountMode,
 		parkingCountsAsHead: jaNein(daten.get('parkingCountsAsHead')),
+		qualifiedPerUnit: jaNein(daten.get('qualifiedPerUnit')),
 		parentStwegId: eltern || null,
 		headCountRuleSource: text(daten.get('headCountRuleSource')) || undefined,
 		tieBreak: (text(daten.get('tieBreak')) || 'keiner') as Stichentscheid,
@@ -126,6 +127,11 @@ export function ausFormular(daten: FormData): GemeinschaftEingabe {
 		// Feld Pflicht ist, entscheidet der Kern (Ä-43).
 		traegerschaft: daten.has('traegerschaft')
 			? ((text(daten.get('traegerschaft')) || null) as Traegerschaft | null)
+			: undefined,
+		// Wie die Trägerschaft: Fehlt das Feld, bleibt der gespeicherte Wert
+		// (Entscheid 0066). Einen unbekannten Wert weist der Kern ab.
+		gemeinschaftsart: daten.has('gemeinschaftsart')
+			? (text(daten.get('gemeinschaftsart')) as Gemeinschaftsart)
 			: undefined
 	};
 }

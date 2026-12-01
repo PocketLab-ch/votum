@@ -35,6 +35,7 @@ import {
 } from '$lib/domain/rfc3161';
 import { DerFehler } from '$lib/domain/asn1';
 import type { Id } from '$lib/domain/types';
+import { dnWertLesbar } from './dn-wert';
 
 /** Wie lange auf den Dienst gewartet wird, bevor **ein Versuch** aufgibt. */
 const GEDULD_MS = 10_000;
@@ -50,8 +51,10 @@ const GEDULD_MS = 10_000;
  * wenn jemand die Übersicht liest.
  *
  * **Warum nicht öfter.** Beim Versiegeln steht jemand davor und wartet. Ohne
- * Netz scheitert jeder Versuch sofort — die Namensauflösung schlägt fehl —,
- * also kosten drei Anläufe dort nur die Pausen. Beim hängenden Dienst ist die
+ * Netz scheitert jeder Versuch an der Namensauflösung, im Container (Alpine,
+ * musl) aber erst nach deren Wartezeit von rund 5 Sekunden (`EAI_AGAIN`): vier
+ * Anläufe mit den Pausen zusammen 23 Sekunden, gemessen am 20.11.2026 mit
+ * `docker run --network none node:24-alpine` (`docs/proben.md`). Beim hängenden Dienst ist die
  * obere Schranke rund 33 Sekunden. Seit dem Ersatzdienst (13.11.2026) kommt
  * sein einer Anlauf dazu, zusammen rund 43 Sekunden; mehr wäre im Saal nicht
  * zu vertreten.
@@ -245,10 +248,8 @@ class NichtAngeheftet extends Abgelehnt {
 }
 
 function zertifikatsname(zert: X509Certificate, ersatz: string): string {
-	return (
-		zert.subject?.split('\n').find((z) => z.startsWith('O=') || z.startsWith('CN='))?.slice(2) ??
-		ersatz
-	);
+	const zeile = zert.subject?.split('\n').find((z) => z.startsWith('O=') || z.startsWith('CN='));
+	return zeile ? dnWertLesbar(zeile.slice(2)) : ersatz;
 }
 
 /**
@@ -641,8 +642,8 @@ async function vermerke(
 	meetingId: Id,
 	ergebnis: Versuchsergebnis
 ): Promise<Versuchsergebnis> {
-	await alsBetreiber(handelnder.operatorId, async (tx) => {
-		await tx`
+	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		const geschrieben = await tx`
 			UPDATE seal
 			   SET timestamp_state = ${ergebnis.zustand},
 			       timestamp_at = ${ergebnis.zeitpunkt},
@@ -651,7 +652,29 @@ async function vermerke(
 			       timestamp_note = ${ergebnis.bemerkung},
 			       timestamp_by_fallback = ${ergebnis.ersatz === true}
 			 WHERE meeting_id = ${meetingId}
+			   -- Ein zweiter, gleichzeitiger Versuch überschreibt den ersten nicht; der
+			   -- Auslöser sperrt es ohnehin (Migration 202), hier ohne Fehler.
+			   AND timestamp_state <> 'vorhanden'
 		`;
+
+		/*
+		 * **Kam ein anderer Versuch zuvor, gilt dessen Stempel** (Sicherheitsprüfung K4,
+		 * Beobachtung): Ohne diese Prüfung schrieb der zweite Versuch seinen verworfenen
+		 * Stempel in den Verlauf und meldete ihn als Ergebnis, während in der Zeile der erste
+		 * stand. Zurück geht, was die Zeile trägt, ohne Eintrag im Verlauf.
+		 */
+		if (geschrieben.count === 0) {
+			const [r] = await tx<{ timestamp_at: string | null; timestamp_authority: string | null; timestamp_hash: string | null }[]>`
+				SELECT timestamp_at, timestamp_authority, timestamp_hash FROM seal WHERE meeting_id = ${meetingId}
+			`;
+			return {
+				zustand: 'vorhanden',
+				bemerkung: 'Der Zeitstempel liegt bereits vor.',
+				zeitpunkt: r?.timestamp_at ?? null,
+				stelle: r?.timestamp_authority ?? null,
+				pruefsumme: r?.timestamp_hash ?? null
+			} satisfies Versuchsergebnis;
+		}
 
 		if (ergebnis.zustand === 'vorhanden') {
 			await schreibeVerlauf(
@@ -667,8 +690,8 @@ async function vermerke(
 				})
 			);
 		}
+		return ergebnis;
 	});
-	return ergebnis;
 }
 
 /** Die rohe Antwort des Dienstes — zum Herunterladen neben dem Paket. */
@@ -763,9 +786,9 @@ export function beurteileZeitstempel(
 	// `findeUnterzeichner`.
 	const unterzeichner = inhaltStimmt ? findeUnterzeichner(token) : null;
 	const zert = unterzeichner ?? new X509Certificate(Buffer.from(token.zertifikate[0]));
-	const stelle =
-		zert.subject?.split('\n').find((z) => z.startsWith('O=') || z.startsWith('CN='))?.slice(2) ??
-		null;
+	// Ohne die Maskierung des Formats, wie beim Holen (Codeprüfung K4, M1): sonst stand in der
+	// Probe der äusseren Dienste und in der Paketprüfung weiter «DigiCert\, Inc.».
+	const stelle = zertifikatsname(zert, '') || null;
 	const signaturStimmt = unterzeichner !== null;
 
 	const bezeugt = Date.parse(token.zeitpunkt);

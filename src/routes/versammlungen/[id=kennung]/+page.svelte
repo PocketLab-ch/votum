@@ -352,10 +352,11 @@
 		mitKnopf={false}
 		anwesenheitsregeln={data.anwesenheitsregeln}
 		vorgaengerinnen={data.vorgaengerinnen}
-		reglementsfrist={data.gemeinschaft.zweitversammlungsfristTage
+		reglementsfrist={data.gemeinschaft.zweitversammlungsfristTage || data.gemeinschaft.gemeinschaftsart === 'miteigentum'
 			? {
-					tage: data.gemeinschaft.zweitversammlungsfristTage,
-					fundstelle: data.gemeinschaft.zweitversammlungsfristFundstelle ?? null
+					tage: data.gemeinschaft.zweitversammlungsfristTage ?? null,
+					fundstelle: data.gemeinschaft.zweitversammlungsfristFundstelle ?? null,
+					miteigentum: data.gemeinschaft.gemeinschaftsart === 'miteigentum'
 				}
 			: null}
 		anzahlParteien={data.anzahlParteien}

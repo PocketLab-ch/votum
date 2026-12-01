@@ -23,12 +23,12 @@
  * **Jede Spalte, auch die «zum Vergleich»** (A3, 30.10.2026). Die Posten
  * entstehen wie im Downloadweg über `mappenpostenAus`, aus Erfordernissen des
  * echten Regelwerks: L1 bis L6, L9, L11, L12 (seit 13.11.2026), L13 (Block C), L17 (Fassung
- * 2026-11-20), 1a, Mehr aus
+ * 2026-11-20), das dritte Ergebnis zu L2, L4, L11 und A (Nr 20), 1a, Mehr aus
  * Gesetz und Reglement, der
  * Stichentscheid nach jeder Art und ein Gleichstand beim qualifizierten Mehr.
  * Eine Spalte «zum Vergleich» wird gegen `zaehleAus` mit ihrem anderen
  * Erfordernis gehalten, und wo der Kern das zweite Ergebnis selbst nennt
- * (`andereLesartenVon`), auch gegen dieses; ausser B3 und L10, für die die
+ * (`andereLesartenVon`), auch gegen dieses; ausser B3, L10 und K0, für die die
  * Mappe bewusst keine Spalte führt.
  *
  * **Warum es nicht im Prüflauf steht.** Der läuft im Container, und dort ist
@@ -104,7 +104,7 @@ function imContainer(skript, wobei) {
 const erzeuger = `
 import { writeFileSync } from 'node:fs';
 import { baueAuszaehlmappe, mappenpostenAus } from '/app/src/lib/domain/auszaehlmappe.ts';
-import { andereLesartenVon, vergleicheZu, zaehleAus } from '/app/src/lib/domain/auszaehlung.ts';
+import { andereLesartenVon, dritteErgebnisseVon, vergleicheZu, zaehleAus } from '/app/src/lib/domain/auszaehlung.ts';
 import { uebersteuere, waehleErfordernis } from '/app/src/lib/domain/entscheidbaum.ts';
 import { LESARTEN_VORGABE, wendeLesartAn } from '/app/src/lib/domain/lesarten.ts';
 import { erfordernisFuerRueckkommen } from '/app/src/lib/domain/rueckkommen.ts';
@@ -294,7 +294,8 @@ const MAPPEN = [
       { nummer: '4', titel: 'Wichtig, alle, fällt heraus', e: { ...l13('k-verwaltung-wichtig', { L13: 'alle' }), ausstandslesart: 'faellt_heraus' }, vergleiche: ['L13', 'L1'] },
       { nummer: '5', titel: 'Notwendig, Vorgabe', e: l13('k-baulich-notwendig', {}), vergleiche: ['L13'] },
       { nummer: '6', titel: 'Notwendig, alle', e: l13('k-baulich-notwendig', { L13: 'alle' }), vergleiche: ['L13'] },
-      { nummer: '7', titel: 'L4 einfach, alle', e: l13('k-bewirtschaftung-waehlen-erweitert', { L13: 'alle', L4: 'einfach' }), vergleiche: ['L4'] }
+      // Nr 20, Lage 2: dazu das dritte Ergebnis, qualifiziert mit den Köpfen der Anwesenden.
+      { nummer: '7', titel: 'L4 einfach, alle', e: l13('k-bewirtschaftung-waehlen-erweitert', { L13: 'alle', L4: 'einfach' }), vergleiche: ['L4', 'L4+L13'] }
     ],
     lagen: LAGEN_VIER
   },
@@ -554,11 +555,18 @@ for (const mappe of MAPPEN) {
         // B3 führt die Mappe bewusst nicht (Entscheid 0041, vergleicheZu), L10
         // ebenso nicht (Codeprüfung E1 Block D, H1): Die 7 oder 9 der Angehörigen
         // trägt die Leitung selbst ein.
-        if (r.kennung === 'B3' || r.kennung === 'L10') continue;
+        // K0 (Entscheid 0083) ebenso nicht: eine Warnung nur für die Leitung, kein Vergleich am Blatt.
+        if (r.kennung === 'B3' || r.kennung === 'L10' || r.kennung === 'K0') continue;
         const s = spaltenDesPostens.find((x) => x.kennung === r.kennung);
         if (!s) { inSich.push('Der Kern nennt ' + r.kennung + ', die Mappe hat keine Spalte dafür'); continue; }
         if (r.feststellbar && r.angenommen !== s.a.angenommen) inSich.push(r.kennung + ': Kern ' + r.angenommen + ', Vergleich ' + s.a.angenommen);
         if (r.nichtFeststellbarWeil === 'stichentscheid' && !s.a.stichentscheidOffen) inSich.push(r.kennung + ': Kern offen, Vergleich nicht');
+      }
+      // Nr 20: Das dritte Ergebnis hängt am zweiten, nicht in andereLesartenVon; es braucht seine eigene Spalte.
+      for (const d of dritteErgebnisseVon(haupt)) {
+        const s = spaltenDesPostens.find((x) => x.kennung === d.kennung);
+        if (!s) { inSich.push('Der Kern nennt ' + d.kennung + ', die Mappe hat keine Spalte dafür'); continue; }
+        if (d.ergebnis.angenommen !== s.a.angenommen) inSich.push(d.kennung + ': Kern ' + d.ergebnis.angenommen + ', Vergleich ' + s.a.angenommen);
       }
 
       const beteiligung = beteiligungDerAnwesenden(liste, anwesende);

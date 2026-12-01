@@ -31,13 +31,19 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { holeRegelwerk } from '$lib/rules';
+import { PARTNER_VOLLMACHT } from '$lib/rules/quorum-2026-12-14';
+// Der Block zur Partnerin der aktuellen Fassung (2026-12-06, Block c1); das Handbuch folgt der aktuellen Karte.
+import { PARTNER_ANWENDUNG as PARTNER_ANWENDUNG_2026_12_06 } from '$lib/rules/quorum-2026-12-06';
+import { nachDieserFassung as nachDieserFassung_2026_12_16 } from '$lib/rules/quorum-2026-12-16';
+/** Die Sätze zur eingetragenen Partnerin, wie sie seit der Fassung 2026-12-16 (Block B K6) auf der Karte und im Handbuch stehen. */
+const PARTNER_ANWENDUNG = nachDieserFassung_2026_12_16(PARTNER_ANWENDUNG_2026_12_06);
 import { LESARTEN_VORGABE, lesartVon, mitKopfzaehlweise, wendeLesartAn } from '$lib/domain/lesarten';
 import {
 	AUSLEGUNG_EBENFALLS_VERTRETEN,
 	andereLesartInWorten,
 	erfordernisInWorten,
-	GERECHNET_NACH_EINSTELLUNG,
 	lesartProtokollsatz,
+	ZAEHLBASIS_OFFEN,
 	ZAEHLBASIS_VERKUENDET,
 	type ErgebnisNachAndererLesart
 } from '$lib/domain/auszaehlung';
@@ -71,6 +77,7 @@ import {
 	GEGENMEINUNG_647D,
 	REGLEMENT_SATZ
 } from '$lib/rules/quorum-2026-11-15';
+import { VOLLMACHT_AN_IHN as VOLLMACHT_AN_IHN_AKTUELL } from '$lib/rules/quorum-2026-12-14';
 
 function tief(w: unknown, aus: string[]): void {
 	if (typeof w === 'string') aus.push(w);
@@ -148,7 +155,10 @@ const GRUPPEN: { gruppe: string; ziel: Ziel; saetze: string[] }[] = [
 			'Wer nicht zugestimmt hat, kann eine Wahl mit nur einfachem Mehr anfechten: beim Gericht, in der Regel zuerst mit einem Gesuch an die Schlichtungsbehörde.',
 			'Die Frist beträgt einen Monat, für Anwesende und Vertretene ab der Versammlung, für Abwesende in der Regel ab Erhalt des Protokolls.',
 			'Stellen Sie das Protokoll deshalb rasch und nachweisbar allen zu.',
-			'Den Verwaltungsvertrag unterzeichnet die Gemeinschaft, wo es nicht eilt, erst, wenn die Frist für alle abgelaufen ist, also frühestens einen Monat, nachdem auch die Abwesenden das Protokoll erhalten haben.',
+			// Seit K5, Gruppe 2 (A7d): in zwei Sätzen, wie im Hinweis der Karte ab der Fassung 2026-11-29.
+			// Seit c3a mit der Nachfrage dazwischen (Laienprüfung Runde 4, C3A-R4-L-1; Fassung 2026-12-08 auch an der Karte).
+			'Den Verwaltungsvertrag unterzeichnet die Gemeinschaft, wo es nicht eilt, erst, wenn die Frist für alle abgelaufen ist und die Nachfrage unten nichts ergeben hat.',
+			'Die Frist endet frühestens einen Monat, nachdem auch die Abwesenden das Protokoll erhalten haben.',
 			'Hat die Gemeinschaft danach keine Bewirtschaftung mehr, kann jeder Eigentümer ohne vorherige Anfechtung das Gericht um die Ernennung ersuchen (ZGB Art. 712q Abs. 1).',
 			'Eine Frist dafür ist nicht geklärt; der Kommentar rät, sich möglichst an einen Monat seit der Versammlung zu halten.',
 			'An die vorgeschlagene Bewirtschaftung ist das Gericht nicht gebunden.',
@@ -216,10 +226,15 @@ const GRUPPEN: { gruppe: string; ziel: Ziel; saetze: string[] }[] = [
 			'Bei nützlichen baulichen Massnahmen hat das Bundesgericht die Zählung unter den Anwesenden bestätigt; über die übrigen Beschlüsse hat es nicht entschieden.',
 			'Wer sicher gehen will, holt vor der Versammlung Vollmachten ein, damit mehr als die Hälfte aller Eigentümer zustimmen kann.',
 			'Die Zählung folgt der herrschenden Lehre; ob Sie mit der Ausführung zuwarten, wägen Sie am Geschäft ab.',
-			'Wer sicher gehen will, stellt das Protokoll rasch und nachweisbar allen zu.',
-			'Er wartet dann, bis die Frist für alle abgelaufen ist und bei der Bewirtschaftung keine Mitteilung der Schlichtungsbehörde oder des Gerichts eingegangen ist; das kann einige Wochen länger dauern als die Frist.',
-			'Eilt die Arbeit, darf der Beschluss ausgeführt werden, denn er gilt.',
-			'Hebt ein Gericht ihn später auf, kann das Kosten oder einen Rückbau nach sich ziehen.',
+			'Wollen Sie sicher gehen, stellen Sie das Protokoll rasch und nachweisbar allen zu, etwa eingeschrieben.',
+			// Seit c3d in der Sie-Form wie die Kurzform (Laien C1-L-12).
+			'Warten Sie dann, bis die Frist für alle abgelaufen ist.',
+			'Einige Wochen danach fragen Sie die Bewirtschaftung, nach einem Wechsel auch die bisherige, ob Post der Schlichtungsbehörde oder des Gerichts gekommen ist.',
+			'Ist nichts gekommen, wird vollzogen.',
+			// Seit c3b2 mit Umfang und Mass wie `wasEilt` (Fachfrage C3B2-F-3-1).
+			'Was eilt, darf auch vor Ablauf der Frist ausgeführt werden, denn der Beschluss gilt, bis ein Gericht ihn aufhebt.',
+			'Es eilt, wenn durch das Warten ein Schaden droht, etwa weil Wasser ins Gebäude dringt oder eine Frist einer Behörde abläuft.',
+			'Hebt ein Gericht den Beschluss später auf, kann das Kosten oder einen Rückbau nach sich ziehen.',
 			'Für die nächste Versammlung: Holen Sie vorher Vollmachten ein.',
 			'Bei der Zählweise «Alle Eigentümer» wirkt jeder, der fehlt und niemanden bevollmächtigt, wie ein Nein.',
 			'Am einfachsten traktandieren Sie den Antrag an der nächsten Versammlung wieder und holen vorher Vollmachten ein.',
@@ -311,10 +326,11 @@ const GRUPPEN: { gruppe: string; ziel: Ziel; saetze: string[] }[] = [
 		gruppe: 'Endfassung C, Abschnitt 3: Protokollzeilen',
 		ziel: 'c',
 		saetze: [
-			'Köpfe gezählt unter den Anwesenden und Vertretenen, wie die herrschende Lehre, die Auffassung der meisten Fachleute (Vorgabe von Votum).',
+			// Seit K5, Gruppe 1 (Entscheid 0062): im Protokoll ohne «Vorgabe von Votum» und «eingestellt».
+			'Köpfe gezählt unter den Anwesenden und Vertretenen, wie die herrschende Lehre, die Auffassung der meisten Fachleute.',
 			'Ob hier alle Eigentümer zählen, ist umstritten.',
-			'Köpfe gezählt unter allen Eigentümern, wie es für diese Versammlung eingestellt war.',
-			'Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen; das wäre auch die Vorgabe von Votum.'
+			'Köpfe gezählt unter allen Eigentümern.',
+			'Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.'
 		]
 	},
 	{
@@ -340,8 +356,9 @@ const GRUPPEN: { gruppe: string; ziel: Ziel; saetze: string[] }[] = [
 		gruppe: 'Endfassung C, Abschnitt 5: Streit um die Kopfbasis',
 		ziel: 'c',
 		saetze: [
-			'Votum zählt die Köpfe hier nach der Einstellung Ihrer Gemeinschaft an allen Eigentümern.',
-			'Erreicht ein Antrag die Mehrheit der Anwesenden und Vertretenen, aber nicht die aller Eigentümer, weist Votum ihn als abgelehnt aus; nach der herrschenden Lehre wäre er angenommen.',
+			// Seit K5, Gruppe 2 (B4): Der Satz zur Einstellung entfällt in der Warnung zur Erreichbarkeit; der
+			// Kartensatz zu L13 steht daneben.
+			'Erreicht ein Antrag die Mehrheit der Anwesenden und Vertretenen, aber nicht die aller Eigentümer, weist Votum ihn als abgelehnt aus; nach der herrschenden Lehre wäre er bei den Köpfen angenommen.',
 			'Bei notwendigen Arbeiten kann jeder Eigentümer beim Gericht verlangen, dass sie angeordnet werden (ZGB Art. 647 Abs. 2 Ziff. 1).'
 		]
 	},
@@ -353,7 +370,8 @@ const GRUPPEN: { gruppe: string; ziel: Ziel; saetze: string[] }[] = [
 			'Hier wirkt das nicht: Ihr Reglement zählt Enthaltungen beim einfachen Mehr nicht mit, und Votum wendet das an.',
 			'Gezählt werden deshalb die Anwesenden und Vertretenen ohne die Enthaltungen.',
 			'Gezählt nach dem Reglement: die Anwesenden und Vertretenen ohne die Enthaltungen.',
-			'Die für die Gemeinschaft eingestellte Zählweise «Alle Eigentümer» wirkt hier nicht.'
+			// Seit K5, Gruppe 1: Der Satz zur eingestellten Zählweise entfällt im Protokoll; die Karte sagt es.
+			'Ihre Gemeinschaft hat für die Köpfe «Alle Eigentümer» eingestellt.'
 		]
 	},
 	{
@@ -371,7 +389,7 @@ const GRUPPEN: { gruppe: string; ziel: Ziel; saetze: string[] }[] = [
 			'Erreicht der Antrag das Mehr auch mit den Enthaltungen, kommt es auf Ihre Klausel nicht an; sonst klären Sie vor der Versammlung, wie gezählt wird.',
 			'Erreicht der Beschluss auch das gesetzliche Erfordernis, kommt es auf Ihre Bestimmung nicht an; den Vergleich rechnen Sie aus dem Stimmenspiegel selbst.',
 			'Erreicht er nur das mildere, halten Sie das im Protokoll fest und vollziehen Sie ihn, wo es nicht eilt, erst nach Ablauf der Anfechtungsfrist.',
-			'Im Streit um die Zählweise der Köpfe sicher ist er, wenn mehr als die Hälfte aller Eigentümer zugestimmt hat.'
+			'Weil die Zählweise der Köpfe umstritten ist, ist er bei den Köpfen nur ganz sicher, wenn mehr als die Hälfte aller Eigentümer zugestimmt hat.'
 		]
 	},
 	{
@@ -402,41 +420,50 @@ const GRUPPEN: { gruppe: string; ziel: Ziel; saetze: string[] }[] = [
 			'Im Streit um das Mehr sicher ist eine Ermächtigung mit dem qualifizierten Mehr.',
 			'Stimmt dabei mehr als die Hälfte aller Eigentümer zu, kommt es auch auf den Streit um die Zählweise der Köpfe nicht an.',
 			'Wer sicher gehen will, strebt das qualifizierte Mehr an; stimmt dabei mehr als die Hälfte aller Eigentümer zu, auch der abwesenden, kommt es auch auf den Streit um die Zählweise der Köpfe nicht an.',
-			'Im Streit um das Mehr sicher wird die Ermächtigung mit dem qualifizierten Mehr an einer weiteren Versammlung; stimmt dort mehr als die Hälfte aller Eigentümer zu, kommt es auch auf die Zählweise der Köpfe nicht an.',
+			// Seit K5, Gruppe 2 (B1, N3-L-04, Punkt 1): in zwei Sätzen.
+			'Sicher ist die Ermächtigung im Streit um das Mehr, wenn eine weitere Versammlung sie mit dem qualifizierten Mehr bestätigt.',
+			'Stimmt dort mehr als die Hälfte aller Eigentümer zu, kommt es auch auf die Zählweise der Köpfe nicht an.',
 			'Bei den Enthaltungen zählen die Karten wie die herrschende Lehre; ein Beschluss, der so besteht, besteht auch nach der Mindermeinung.',
-			'Wer im Ausstand ist, hier 1 Partei, bleibt bei der Zählweise «Alle Eigentümer» in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt deshalb bei 10.',
-			'Wer im Ausstand ist, hier 1 Partei, bleibt bei der Zählweise «Alle Eigentümer», wie beim ursprünglichen Beschluss, in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt deshalb bei 10.',
+			// Seit K5, Gruppe 1: wie gezählt wurde statt des Namens der Einstellung.
+			'Die Köpfe wurden unter allen Eigentümern gezählt. Wer im Ausstand ist, hier 1 Partei, bleibt dabei in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt bei 10.',
+			'Die Köpfe wurden unter allen Eigentümern gezählt, wie beim ursprünglichen Beschluss. Wer im Ausstand ist, hier 1 Partei, bleibt dabei in der Zahl aller Eigentümer und wirkt wie ein Nein; die Bezugsgrösse der Kopfstimmen bleibt bei 10.',
 			'Dieses zweite Ergebnis zählt die Köpfe unter allen Eigentümern, wie es für Ihre Gemeinschaft eingestellt ist.',
-			'Dieses zweite Ergebnis zählt die Köpfe unter allen Eigentümern, wie es für diese Versammlung eingestellt war; die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.',
+			'Dieses zweite Ergebnis zählt die Köpfe unter allen Eigentümern, wie es für diese Versammlung eingestellt war. Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.',
 			'Hier wirkt das am einfachen Mehr nicht: Ihr Reglement zählt Enthaltungen beim einfachen Mehr nicht mit, und Votum wendet das an.',
-			'Die für die Gemeinschaft eingestellte Zählweise «Alle Eigentümer» wirkt am einfachen Mehr hier nicht; das Ergebnis nach dem qualifizierten Mehr zählt nach ihr.',
+			'Gezählt nach dem Reglement: die Anwesenden und Vertretenen ohne die Enthaltungen; danach ist das Ergebnis verkündet. Das zweite Ergebnis, nach dem qualifizierten Mehr, zählt die Köpfe unter allen Eigentümern.',
 			'Das Mehr für dieses Traktandum misst sich aber an allen Eigentümern (Einstellung Ihrer Gemeinschaft).',
 			'Das Mehr für dieses Traktandum misst sich aber bei den Köpfen an allen Eigentümern (Einstellung Ihrer Gemeinschaft) und bei den Wertquoten an allen Wertquoten der Gemeinschaft, auch an denen der Abwesenden (Wermelinger, Rz. 191 ad Art. 712m, zu den Wertquoten).',
 			'Ein Beschluss, der das qualifizierte Mehr erreicht, besteht nach beiden Wahlen zum Mehr, einfach oder qualifiziert.',
 			'Eine Ermächtigung mit dem qualifizierten Mehr genügt beiden Wahlen zum Mehr, einfach oder qualifiziert.',
 			'Dieses Traktandum rechnet nach der Lesart «Qualifiziertes Mehr» (Standardeinstellung: Der SVIT-Kommentar verlangt für diese Ermächtigung in der Regel das qualifizierte Mehr, und eine so erteilte Ermächtigung besteht nach beiden Wahlen zum Mehr, einfach oder qualifiziert): mehr als die Hälfte der Anwesenden oder Vertretenen und mehr als die Hälfte aller Wertquoten.',
-			'Das qualifizierte Mehr ist die Standardeinstellung: Der SVIT-Kommentar verlangt für diese Ermächtigung in der Regel das qualifizierte Mehr, und eine so erteilte Ermächtigung besteht nach beiden Wahlen zum Mehr, einfach oder qualifiziert.',
+			// Seit K5, Gruppe 1: Die Zeile im Protokoll nennt den Grund der Vorgabe nicht mehr.
+			'Gezählt nach dem qualifizierten Mehr. Ob die Ermächtigung der Bewirtschaftung zur Prozessführung das qualifizierte Mehr braucht, ist umstritten.',
 			'Dieses Traktandum rechnet nach der Lesart «Qualifiziertes Mehr» (Standardeinstellung: Der SVIT-Kommentar verlangt für diese Ermächtigung in der Regel das qualifizierte Mehr, und eine so erteilte Ermächtigung besteht nach beiden Wahlen zum Mehr, einfach oder qualifiziert): mehr als die Hälfte aller Eigentümer (unabhängig davon, wer erscheint) und mehr als die Hälfte aller Wertquoten.',
 			'Dieses Traktandum rechnet nach der Lesart «Einfaches Mehr», die für Ihre Gemeinschaft eingestellt ist (die Standardeinstellung wäre die andere: Der SVIT-Kommentar verlangt für diese Ermächtigung in der Regel das qualifizierte Mehr, und eine so erteilte Ermächtigung besteht nach beiden Wahlen zum Mehr, einfach oder qualifiziert): mehr als die Hälfte der Anwesenden oder Vertretenen.',
-			'Die Standardeinstellung wäre das qualifizierte Mehr: Der SVIT-Kommentar verlangt für diese Ermächtigung in der Regel das qualifizierte Mehr, und eine so erteilte Ermächtigung besteht nach beiden Wahlen zum Mehr, einfach oder qualifiziert.',
+			'Gezählt nach dem einfachen Mehr. Ob die Ermächtigung der Bewirtschaftung zur Prozessführung das qualifizierte Mehr braucht, ist umstritten.',
 			'Der SVIT-Kommentar verlangt für diese Ermächtigung in der Regel das qualifizierte Mehr, und eine so erteilte Ermächtigung besteht nach beiden Wahlen zum Mehr, einfach oder qualifiziert.',
 			'Das kann das Gericht nur, wenn ein Eigentümer innert der Anfechtungsfrist anficht, dann aber auch Monate später, während der Prozess schon läuft.',
 			'Sagen Sie vor der Abstimmung an, wie Enthaltung und fehlende Stimme zählen, und fragen Sie vor dem Schliessen nach, wer noch nicht abgestimmt hat.',
 			'Am Ergebnis, das Sie verkünden, ändert die Wertquote im Ausstand nichts.',
 			'Nach der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe («Alle Eigentümer») gälte mehr als die Hälfte aller Eigentümer, gleich wer erscheint; nach der Auszählung nennt Votum Ihnen auch das Ergebnis danach.',
 			'Nach der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe («Alle Eigentümer») wäre er abgelehnt: 5 Ja von 10 Kopfstimmen, nötig 6.',
-			'Nach der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe («Alle Eigentümer») wäre das Ergebnis dasselbe.',
+			// Seit Block c1 (Fassung 2026-12-06) mit den Zahlen des anderen Mehrs (F1-L-1, F1-F-1; `zahlen-auch-gleich.test.ts`).
+			'Nach der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe («Alle Eigentümer») wäre das Ergebnis dasselbe: 6 Ja von 10 Kopfstimmen, nötig 6.',
 			'So zählt auch der Wortlaut des Gesetzes.',
 			'Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen; das Bundesgericht hat für diese Art von Beschluss nicht entschieden.',
 			'Ein angenommener Beschluss, dem nicht mehr als die Hälfte aller Eigentümer zugestimmt hat, kann angefochten werden.',
 			'Nach dem Mehr, das Votum aus Gesetz, Reglement und der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe herleitet, gälte mehr als die Hälfte aller Eigentümer (unabhängig davon, wer erscheint) und mehr als die Hälfte aller Wertquoten; nach der Auszählung nennt Votum Ihnen auch das Ergebnis danach.',
 			'Das gewählte Mehr ist in mindestens einem Punkt milder: Ein angenommener Beschluss, der das Mehr, das Votum aus Gesetz, Reglement und der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe herleitet, verfehlt, kann angefochten werden.',
 			'Nach dem Mehr, das Votum aus Gesetz, Reglement und der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe herleitet (mehr als die Hälfte aller Eigentümer (unabhängig davon, wer erscheint) und mehr als die Hälfte aller Wertquoten), wäre er abgelehnt: 5 Ja von 10 Kopfstimmen, nötig 6; 600 Ja von 1000 Wertquoten, nötig 501.',
-			'Führen Sie ihn deshalb erst aus, wenn diese Fristen ohne Anfechtung abgelaufen sind, oder stellen Sie den Antrag an einer weiteren Versammlung erneut, mit dem Mehr, das Votum aus Gesetz, Reglement und der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe herleitet, in der Einladung.',
-			'Nach dem Mehr, das Votum aus Gesetz, Reglement und der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe herleitet, wäre das Ergebnis dasselbe.',
+			// Nr 20, Fachprüfung Runde 1, DE-F-3: mit dem dritten Ergebnis «verfehlt» die Sperre, wo es nicht eilt.
+			// Ab der Fassung 2026-12-08 mit der Nachfrage dazwischen (Block c3a, Laienprüfung Runde 3, C3A-R3-L-1).
+			'Führen Sie ihn deshalb, wo es nicht eilt, erst aus, wenn diese Fristen abgelaufen sind und die Nachfrage unten nichts ergeben hat.',
+			'Sie können den Antrag auch an einer weiteren Versammlung erneut stellen, mit dem Mehr, das Votum aus Gesetz, Reglement und der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe herleitet, in der Einladung.',
+			// Seit Block c1 mit den Zahlen, wie oben.
+			'Nach dem Mehr, das Votum aus Gesetz, Reglement und der Einstellung Ihrer Gemeinschaft zur Zählweise der Köpfe herleitet, wäre das Ergebnis dasselbe: 6 Ja von 10 Kopfstimmen, nötig 6; 680 Ja von 1000 Wertquoten, nötig 501.',
 			'Votum zählt die Köpfe hier nach der Einstellung Ihrer Gemeinschaft an allen Eigentümern, wie am Beschluss selbst; die herrschende Lehre zählt nur die Anwesenden und Vertretenen.',
 			'Dieser Hinweis gilt, wenn die Ermächtigung mit dem einfachen Mehr angenommen wurde, etwa weil Ihre Gemeinschaft es so eingestellt hat; nicht nach einer Ablehnung, auch wenn das einfache Mehr erreicht war.',
-			'Bei den Beschlüssen nach Art. 647a Abs. 2, 647b Abs. 1, 647c und 647e Abs. 2 gilt dazu: Im Streit um die Zählweise der Köpfe sicher ist er, wenn mehr als die Hälfte aller Eigentümer zugestimmt hat.'
+			'Bei den Beschlüssen nach Art. 647a Abs. 2, 647b Abs. 1, 647c und 647e Abs. 2 gilt dazu: Weil die Zählweise der Köpfe umstritten ist, ist er bei den Köpfen nur ganz sicher, wenn mehr als die Hälfte aller Eigentümer zugestimmt hat.'
 		]
 	},
 	{
@@ -463,13 +490,23 @@ const GRUPPEN: { gruppe: string; ziel: Ziel; saetze: string[] }[] = [
 		]
 	},
 	{
+		gruppe: 'K5, Gruppe 2: geteilte Sätze ab der Fassung 2026-11-29 und die Folge am Rückkommen (N3-L-02)',
+		ziel: 'c',
+		saetze: [
+			// Ein Eintrag, weil das Drehbuch `e2e/lesarten-l13.mjs` die drei Sätze zusammen an der Karte sucht.
+			'Gezählt werden trotzdem die Köpfe der Anwesenden und Vertretenen. So hat es das Bundesgericht für nützliche bauliche Massnahmen bestätigt (BGE 144 III 510 E. 2.2.4). Das Bundesgericht folgt damit der herrschenden Lehre (SVIT-Kommentar Rz. 181 und 190 f. ad Art. 712m).',
+			'Lassen Sie abstimmen, ist der Rückkommensantrag nach dieser Zählung abgelehnt, und der frühere Beschluss gilt.'
+		]
+	},
+	{
 		gruppe: 'Block D, nach der Laienprüfung gefasst (Inhalt N3-F-1/N3-F-2, Formulierung D-L-1/D-L-2; pruefung/README.md, Ablauf 3)',
 		ziel: 'c',
 		saetze: [
-			'Das Ergebnis danach zählt die Köpfe unter allen Eigentümern, wie es für Ihre Gemeinschaft eingestellt ist; die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.',
+			'Das Ergebnis danach zählt die Köpfe unter allen Eigentümern, wie es für Ihre Gemeinschaft eingestellt ist. Die herrschende Lehre, die Auffassung der meisten Fachleute, zählt nur die Anwesenden und Vertretenen.',
 			// Seit der Textrunde zu den Pendenzen nach Regel 43 (Endfassung 14.11.2026, T7a, T7c, T7e;
 			// R3-F-1): auch unter einer von der Leitung gesetzten Basis aller, «Wer im Ausstand ist».
-			'Stimme zählt bei DIESEM Traktandum nicht: im Ausstand. Brauchen Sie selten; im Zweifel keine 9 setzen und den Zweifel im Protokoll festhalten. Setzen Sie die 9 auch dort, wo die Köpfe unter allen Eigentümern zählen, nach der Einstellung Ihrer Gemeinschaft oder weil die Sitzungsleitung das Mehr so gesetzt hat. Wer im Ausstand ist, bleibt dann in der Zahl aller Eigentümer und wirkt wie ein Nein. Die Mappe weiss, bei welchen Traktanden das gilt, und rechnet es selbst.',
+			// Seit K5, Gruppe 2 (C2): der Zweifel am Schluss.
+			'Stimme zählt bei DIESEM Traktandum nicht: im Ausstand. Brauchen Sie selten. Setzen Sie die 9 auch dort, wo die Köpfe unter allen Eigentümern zählen, nach der Einstellung Ihrer Gemeinschaft oder weil die Sitzungsleitung das Mehr so gesetzt hat. Wer im Ausstand ist, bleibt dann in der Zahl aller Eigentümer und wirkt wie ein Nein. Die Mappe weiss, bei welchen Traktanden das gilt, und rechnet es selbst. Sind Sie unsicher, ob jemand im Ausstand ist, setzen Sie keine 9 und halten den Zweifel im Protokoll fest.',
 			'Stimme zählt bei **diesem** Traktandum nicht (Ausstand, oder unmittelbar betroffen, wo die Zeile «Unmittelbar Betroffene» «stimmen nicht mit» sagt). Wer im Ausstand ist, bleibt trotzdem in der Zahl aller Eigentümer und wirkt wie ein Nein, wo Ihre Gemeinschaft die Köpfe unter allen Eigentümern zählt (Seite «Lesarten», Frage zur Zählweise der Köpfe, Lesart L13) oder die Sitzungsleitung dieses Mehr selbst so gesetzt hat. Setzen Sie die 9 trotzdem; die Mappe rechnet das selbst.',
 			'Ausnahme: Zählt Ihre Gemeinschaft die Köpfe unter allen Eigentümern (Seite «Lesarten», Frage zur Zählweise der Köpfe, Lesart L13) oder hat die Sitzungsleitung das Mehr selbst so gesetzt, stimmt, wer im Ausstand ist, nicht mit, bleibt aber in der Zahl aller Eigentümer und wirkt wie ein Nein.'
 		]
@@ -495,7 +532,10 @@ describe('Geprüfter Wortlaut der Endfassungen Block B und C (Entscheid 0048)', 
 	});
 
 	it('hält die Zahl der Sätze fest, damit keine Gruppe still schrumpft', () => {
-		expect(GRUPPEN.reduce((n, g) => n + g.saetze.length, 0)).toBe(248);
+		// 252 seit K5, Gruppe 2: A7d und B1 geteilt, B4 ohne den Satz zur Einstellung, die neue Gruppe mit zwei Sätzen.
+		// 254 seit b2a: der Satz zum Warten an L13 in drei Sätzen wie die Kurzform (Codeprüfung b2a, 1).
+		// 255 seit c3b2: der Eilsatz an L13 mit dem Mass in zwei Sätzen (Fachfrage C3B2-F-3-1).
+		expect(GRUPPEN.reduce((n, g) => n + g.saetze.length, 0)).toBe(255);
 	});
 });
 
@@ -539,12 +579,14 @@ const KERN = [
 const imKern = (satz: string) => KERN.filter((p) => datei(p).includes(satz));
 
 describe('«Texte nach 0047», die zwölf Punkte', () => {
-	it('1: die Protokollzeile sagt, wie Votum gerechnet hat, nicht was galt', () => {
+	it('1: die Protokollzeile sagt, wie gezählt wurde, nicht was galt und nicht die Einstellung (Entscheid 0062)', () => {
 		const k = knoten('k-prozessfuehrung');
 		const e = wendeLesartAn(erfordernisAusKnoten(NEU, k), { ...LESARTEN_VORGABE, L11: 'einfach' });
-		expect(lesartProtokollsatz(e)).toContain(`${GERECHNET_NACH_EINSTELLUNG}. Die Standardeinstellung wäre`);
-		expect(GERECHNET_NACH_EINSTELLUNG).toBe('So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet');
+		expect(lesartProtokollsatz(e)).toBe(
+			'Gezählt nach dem einfachen Mehr. Ob die Ermächtigung der Bewirtschaftung zur Prozessführung das qualifizierte Mehr braucht, ist umstritten.'
+		);
 		expect(imKern('galt für diese Versammlung nach der Einstellung')).toEqual([]);
+		expect(imKern('So hat Votum für diese Versammlung nach der Einstellung')).toEqual([]);
 	});
 
 	it('2: die PDFs nennen ein zweites Ergebnis nur, wo das Protokoll es nennt; das Handbuch sagt es', () => {
@@ -564,8 +606,9 @@ describe('«Texte nach 0047», die zwölf Punkte', () => {
 
 	it('3: «nach der anderen Lesart» erklärt, was verkündet ist und gilt (L10)', () => {
 		const ablehnung = andereLesartInWorten(L10_ZWEITES(true), false);
+		// Seit K5, Gruppe 1: «Auslegung» statt «Lesart», der Einschub ohne «einer Auslegung» (nur an L13).
 		expect(ablehnung.protokoll).toContain(
-			`(«Fallen aus der Zahl»: die Rechnung ohne die Angehörigen), ${AUSLEGUNG_EBENFALLS_VERTRETEN}, wäre der Antrag angenommen gewesen`
+			'Nach der anderen Auslegung («Fallen aus der Zahl»: die Rechnung ohne die Angehörigen), die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen'
 		);
 		expect(AUSLEGUNG_EBENFALLS_VERTRETEN).toBe('einer Auslegung, die ebenfalls in Frage kommt');
 		expect(ablehnung.leitung).toContain(`${ZAEHLBASIS_VERKUENDET} ${lesartVon('L10')!.verkuendetNachAblehnung} `);
@@ -604,12 +647,14 @@ describe('«Texte nach 0047», die zwölf Punkte', () => {
 		const gesetz = lesartVon('L6')!.wahlen.find((x) => x.wert === 'gesetz')!;
 		const formel = 'mehr als die Hälfte der Anwesenden oder Vertretenen und mehr als die Hälfte aller Wertquoten';
 		expect(andereLesartInWorten(zweites('L6', gesetz.bezeichnung, formel), false).protokoll).toContain(
-			`(«${gesetz.bezeichnung}»: ${formel}), ${AUSLEGUNG_EBENFALLS_VERTRETEN}, wäre`
+			`(«${gesetz.bezeichnung}»: ${formel}), die ebenfalls in Frage kommt, wäre`
 		);
 		for (const [kennung, wert] of [['L6', 'klausel'], ['L12', 'alle'], ['L12', 'anwesende']] as const) {
 			const w = lesartVon(kennung)!.wahlen.find((x) => x.wert === wert)!;
 			const satz = andereLesartInWorten(zweites(kennung, w.bezeichnung, 'alle Stimmen der Formel'), false).protokoll!;
-			expect(satz, `${kennung} ${wert}`).toContain(`(«${w.bezeichnung}»: ${w.imSatz}), ${AUSLEGUNG_EBENFALLS_VERTRETEN}, wäre`);
+			// Im Protokoll ohne die Anrede «Ihrem Reglement» (K5, Gruppe 1).
+			const imSatz = w.imSatz.replace('nach Ihrem Reglement', 'nach dem Reglement');
+			expect(satz, `${kennung} ${wert}`).toContain(`(«${w.bezeichnung}»: ${imSatz}), die ebenfalls in Frage kommt, wäre`);
 		}
 	});
 
@@ -635,8 +680,12 @@ describe('«Texte nach 0047», die zwölf Punkte', () => {
 				'Wählen Sie eine andere Zählung, gilt die Einstellung nicht. ' +
 				'Unter «Mehrheit aller Eigentümer, auch der abwesenden» zählen alle ausser dem Beklagten, auch seine Angehörigen im Ausstand; sie wirken wie ein Nein. ' +
 				'Unter «Mehrheit der anwesenden oder vertretenen» zählt niemand mit, der im Ausstand ist. ' +
-				'Eine Ermächtigung, die nur die Mehrheit der Anwesenden erreicht, kann aber angefochten werden, und wird sie aufgehoben, scheitert die Ausschlussklage.'
+				'Eine Ermächtigung, die nur die Mehrheit der Anwesenden erreicht, kann aber angefochten werden, und wird sie aufgehoben, scheitert die Ausschlussklage. ' +
+				// K5 G4, Nr 65: die offene Frage wie unter L9 (`ZAEHLBASIS_OFFEN`).
+				'Wird sie nicht rechtzeitig angefochten, gilt sie in der Regel. Ob das Gericht im Ausschlussprozess trotzdem prüft, ob die Mehrheit aller erreicht war, hat kein Gericht entschieden. Die Klage kann deshalb auch scheitern, wenn niemand angefochten hat.'
 		);
+		// Derselbe Wortlaut wie unter L9, nicht ein eigener (K5 G4).
+		expect(ANGEHOERIGE_BEIM_SETZEN.endsWith(ZAEHLBASIS_OFFEN)).toBe(true);
 		// Verdrahtung Server → Maske: dieselbe Kette wie die Seite (`wendeReglementAn` über dem Vorschlag), Wert
 		// nicht null an k-ausschlussklage ab Fassung 2026-11-10, und der Server reicht ihn durch.
 		const angewandt = wendeReglementAn(e, [], null, LESARTEN_VORGABE);
@@ -673,6 +722,8 @@ describe('«Texte nach 0047», die zwölf Punkte', () => {
 
 	it('7: an der Prozessführung beraten die Angehörigen nicht mit, wie auf der Website', () => {
 		const hinweise = JSON.stringify(knoten('k-prozessfuehrung'));
+		// `NEU` ist die Fassung 2026-11-15; den Schritt zur eingetragenen Partnerin (2026-12-01, Nr 47) prüft
+		// `tests/domain/fassung-2026-12-01.test.ts`.
 		expect(hinweise).toContain(`${ANGEHOERIGE_BERATUNG} ${VOLLMACHT_AN_IHN}`);
 		expect(hinweise).not.toContain('Seine Angehörigen stimmen nur nicht mit.');
 		expect(ANGEHOERIGE_BERATUNG).toBe(
@@ -681,12 +732,34 @@ describe('«Texte nach 0047», die zwölf Punkte', () => {
 		expect(VOLLMACHT_AN_IHN).toBe(
 			'Wer ihm oder einem seiner Angehörigen eine Vollmacht gegeben hat, zählt bei dieser Abstimmung wie ein Abwesender (BGE 134 III 481 E. 3.8). Klären Sie das möglichst schon mit der Einladung, damit die Vollmacht einer anderen Person gegeben werden kann.'
 		);
-		// Die Website setzt dieselben zwei Konstanten in ihren Wortlaut (`UMFORMULIERUNGEN`, Schlüssel `GEGEN_EIGENTUEMER`).
+		// Die Website setzt dieselben zwei Konstanten in ihren Wortlaut (`UMFORMULIERUNGEN`, Schlüssel `GEGEN_EIGENTUEMER`),
+		// seit der Fassung 2026-12-09 den Hinweis zur Vollmacht aus dieser Fassung (E. 3.8 und 3.9; Block c3b, C2-F-1-2).
 		const exportskript = readFileSync(join(WURZEL, 'scripts/quorumsbaum-export.mjs'), 'utf8');
+		// Seit 2026-12-10 (c3b2) folgen die Schlüssel `nachDieserFassung` der aktuellen Fassung (seit Block C K6
+		// 2026-12-17); der Wert seit c3h bei 2026-12-15, in 2026-12-16 und 2026-12-17 unverändert (dazu seit c3c die
+		// eingetragene Partnerin in der Einladung, C3C-F-3-3).
+		expect(exportskript).toContain("import { VOLLMACHT_AN_IHN } from '../src/lib/rules/quorum-2026-12-15.ts';");
+		expect(exportskript).toContain("import { nachDieserFassung } from '../src/lib/rules/quorum-2026-12-18.ts';");
 		expect(exportskript).toContain('`${ANGEHOERIGE_BERATUNG} ` +');
-		expect(exportskript).toContain('`${VOLLMACHT_AN_IHN} Bei den Wertquoten zählt trotzdem das Ganze, ` +');
-		// Das Handbuch rät wie die Karte (Codeprüfung Lauf 1, M1).
-		expect(datei('docs/versammlung-fuehren.md')).toContain(`Abstimmung nimmt er nicht teil. ${ANGEHOERIGE_BERATUNG} ${VOLLMACHT_AN_IHN}`);
+		// Seit 2026-12-13 (c3c, Codeprüfung N4) ohne den Rat zur Partnerin, der auf der Website in `PARTNER_WEBSITE` steht.
+		expect(exportskript).toContain('`${VOLLMACHT_AN_IHN_WEBSITE} Bei den Wertquoten zählt trotz des Ausstands das Ganze, auch die Wertquoten des ` +');
+		// Seit der Fassung 2026-12-01 der Block zur eingetragenen Partnerin hinter der Probe zum Ausstand (Nr 47).
+		expect(exportskript).toContain("'anwesend oder vertreten sind, bei den Wertquoten immer. ' +");
+		// Und an seiner Stelle, vor dem Verweis auf die Zählweisen (Codeprüfung K5 G6, Runde 5).
+		expect(datei('scripts/quorumsbaum-export.mjs')).toContain(
+			"bei den Wertquoten immer. ${PARTNER_WEBSITE} Wie die Köpfe sonst gezählt werden"
+		);
+		// Das Handbuch rät wie die Karte (Codeprüfung Lauf 1, M1). Seit der Fassung 2026-12-01 folgt der Schritt
+		// zur eingetragenen Partnerin mit denselben Sätzen wie die Karte (`PARTNER_ANWENDUNG`, `PARTNER_VOLLMACHT`).
+		const handbuch = datei('docs/versammlung-fuehren.md');
+		// In einem Zug, damit der Schritt nicht in einen anderen Abschnitt wandern kann (Codeprüfung K5 G6, Runde 2).
+		// Seit der Fassung 2026-12-09 mit dem Hinweis zur Vollmacht dieser Fassung (Block c3b), seit 2026-12-12 dem aus c3b4.
+		expect(handbuch).toContain(
+			`Abstimmung nimmt er nicht teil. ${ANGEHOERIGE_BERATUNG} ${VOLLMACHT_AN_IHN_AKTUELL} **Seit der Fassung 2026-12-01**, ` +
+				`ergänzt in den Fassungen 2026-12-02, 2026-12-06, 2026-12-13, 2026-12-14, 2026-12-15 und 2026-12-16, sagt die Karte auch, was für eine eingetragene Partnerin des Eigentümers gilt: ` +
+				`${PARTNER_ANWENDUNG} ${PARTNER_VOLLMACHT}`
+		);
+		expect(handbuch).not.toContain('zählen Sie ihre Stimme so, als wäre sie ein Nein');
 		expect(imKern('Seine Angehörigen stimmen nur nicht mit.')).toEqual([]);
 		expect(datei('scripts/quorumsbaum-export.mjs')).not.toContain('kann (BGE 134 III 481 E. 3.8; Rz. 150 ad Art. 712m)');
 	});

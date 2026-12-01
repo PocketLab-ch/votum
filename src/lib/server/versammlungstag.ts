@@ -11,7 +11,7 @@ import { schreibeVerlauf, type Handelnder } from './audit';
 import { FachlicherFehler } from '$lib/domain/gemeinschaft';
 import { LEITUNGSFELDER, pruefeLeitungsnamen } from '$lib/domain/versammlung';
 import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { stelleBeschlussfaehigkeitFest } from '$lib/domain/beschlussfaehigkeit';
+import { stelleBeschlussfaehigkeitFest, type Feststellungsgrundlage } from '$lib/domain/beschlussfaehigkeit';
 import { beteiligungDerAnwesenden, standVon } from '$lib/domain/anwesenheit';
 import { bestaetigeAnwesenheit, holeAnwesenheitsereignisse } from './anwesenheit';
 import { parteienAmTag } from './personen';
@@ -711,7 +711,11 @@ export interface Tafelzeile {
 		erfuellt: boolean;
 		/** Was fehlt, in einem Satz. Leer, wenn nichts fehlt. */
 		fehlt: string;
-		grundlage: 'gesetz' | 'reglement';
+		grundlage: Feststellungsgrundlage;
+		/** Die Fundstelle der Regel, wo eine gilt (Entscheid 0066). */
+		fundstelle: string | null;
+		/** Nach der Ordnung in jedem Fall beschlussfähig (Fachprüfung 19.11.2026, MF-6). */
+		inJedemFall: boolean;
 		/**
 		 * Die einzelnen Bedingungen mit ihren Schwellen (23.08.2026).
 		 *
@@ -733,6 +737,9 @@ export interface Tafelzeile {
 		}[];
 		kopfstimmenAnwesend: number;
 		kopfstimmenGesamt: number;
+		/** Die Personen aus `beteiligungDerAnwesenden`, für die Einpersonenversammlung (MF-9). */
+		eigentuemerAnwesend: number;
+		eigentuemerGesamt: number;
 		quotenAnwesend: number;
 		gesamtquote: number;
 		/** Ä-17 A: ein einziger Eigentümer; die Leitung nennt den Vorbehalt. */
@@ -849,6 +856,9 @@ export async function holeTafel(operatorId: Id, tagId: Id): Promise<Tafelzeile[]
 				erfuellt: befund.beschlussfaehig,
 				fehlt: befund.fehlt,
 				grundlage: befund.grundlage,
+				// Entscheid 0066: Tafel und Abenddokument nennen Fundstelle und «in jedem Fall».
+				fundstelle: befund.fundstelle ?? null,
+				inJedemFall: befund.inJedemFall === true,
 				bedingungen: befund.bedingungen,
 				einzigerEigentuemer: befund.einzigerEigentuemer,
 				...beteiligung

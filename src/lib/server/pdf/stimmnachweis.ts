@@ -45,6 +45,7 @@
  * Prüfsumme im Manifest steht. Gemerkt beim Bauen am 22.09.2026, der Entwurf
  * ist entsprechend zu lesen.
  */
+import { KEIN_STICHENTSCHEID_FOLGE } from '$lib/domain/auszaehlung';
 import { A4, mm } from '$lib/domain/textsatz';
 import { GRAU, LINIE, SCHWARZ, hoeheVon, neuesBlatt, zeichneText } from './basis';
 import { datumLang } from './traktandenliste';
@@ -428,10 +429,19 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 				// stünde die Eigentümerin im Vorsitz scheinbar zweimal in der Zählung
 				// (Codeprüfung 07.10.2026, M1).
 				(s.eigentuemer
-					? ' im Vorsitz, selbst Stockwerkeigentümer (in der Zählung nicht enthalten)'
+					? ' im Vorsitz, selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft (in der Zählung nicht enthalten)'
 					: '') +
 				`: ${WAHL_IN_WORTEN[s.wahl]}.` +
 				(s.begruendung ? ` ${s.begruendung}` : ''),
+			normal,
+			mm(2)
+		);
+	}
+	if (a.zeile.keinStichentscheid) {
+		const k = a.zeile.keinStichentscheid;
+		absatz(
+			`Kein Stichentscheid, festgestellt von ${k.wer}: ${KEIN_STICHENTSCHEID_FOLGE}` +
+				(k.begruendung ? ` ${k.begruendung}` : ''),
 			normal,
 			mm(2)
 		);

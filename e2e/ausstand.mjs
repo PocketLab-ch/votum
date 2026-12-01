@@ -975,10 +975,13 @@ try {
 		});
 		behaupte(await gesetz.count(), 'Kein Abschnitt «Zum gesetzlichen Erfordernis»');
 		const gesetzText = (await gesetz.innerText()).replace(/\s+/g, ' ');
+		// Seit der Fassung 2026-11-10 (L9, `AUSSCHLUSS_SATZ` in `quorum-2026-11-10.ts`) stellt die
+		// Gemeinschaft die Zählbasis ein; die Karte sagt nicht mehr, sie folge der Wortlaut-Lesart.
 		behaupte(
 			/gilt nicht für das Ergebnis oben/.test(gesetzText) &&
-				/Wortlaut-Lesart/.test(gesetzText) &&
-				/unabhängig davon, wie viele erschienen sind/.test(gesetzText),
+				/Mehrheitsbeschluss aller Miteigentümer mit Ausnahme des Beklagten/.test(gesetzText) &&
+				/An welcher Zahl gemessen wird, stellt Ihre Gemeinschaft ein/.test(gesetzText) &&
+				!/Wortlaut-Lesart/.test(gesetzText),
 			`Der Abschnitt zum Gesetz ist unvollständig: ${gesetzText.slice(0, 600)}`
 		);
 		return '1 Ja von 1 Kopfstimme nach Ziff. 11, angenommen; die Karte erklärt Ziff. 11';

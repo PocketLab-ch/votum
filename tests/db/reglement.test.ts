@@ -336,7 +336,15 @@ describe('Beschlussfähigkeit im Reglement (Story 2.6)', () => {
 		expect(regeln.zweite).toBeUndefined();
 	});
 
-	it('hält die gesetzliche Untergrenze auch am Kern vorbei', async () => {
+	/*
+	 * **Die Untergrenze hat zwei Halter** (Migration 199, Entscheid 0066). Die
+	 * Datenbank hält nur noch, dass jemand da sein muss: Eine Ordnung im
+	 * Miteigentum darf «mindestens aber zwei» weglassen, und ein CHECK kann die
+	 * Art der Gemeinschaft nicht lesen. Die Zwei des Stockwerkeigentums hält der
+	 * Kern (`pruefeErschwerung`). Vorher erwartete dieser Test die Zwei in der
+	 * Datenbank (Codeprüfung zu N6, C-1).
+	 */
+	it('hält am Kern vorbei, dass mindestens eine Person da sein muss', async () => {
 		await expect(
 			imKontext(
 				betreiberA,
@@ -344,10 +352,22 @@ describe('Beschlussfähigkeit im Reglement (Story 2.6)', () => {
 					INSERT INTO bylaw_attendance_rule
 						(id, operator_id, stweg_id, meeting_kind,
 						 head_numerator, head_denominator, min_heads, source_reference)
-					VALUES (gen_random_uuid(), ${betreiberA}, ${stwegA}, 'zweite', 1, 2, 1, 'Ziff. 8.2')
+					VALUES (gen_random_uuid(), ${betreiberA}, ${stwegA}, 'zweite', 1, 2, 0, 'Ziff. 8.2')
 				`
 			)
 		).rejects.toThrow(/bylaw_attendance_untergrenze/);
+	});
+
+	it('weist im Stockwerkeigentum eine Mindestzahl unter zwei im Kern ab', async () => {
+		await expect(
+			erstelleAnwesenheitsregel(handelnder(betreiberA), stwegA, 'zweite', {
+				kopf: { zaehler: 1, nenner: 2, art: 'mindestens' },
+				quoten: null,
+				mindestens: 1,
+				fundstelle: 'Ziff. 8.2'
+			})
+		).rejects.toMatchObject({ kennung: 'erleichterung_unzulaessig' });
+		expect((await holeAnwesenheitsregeln(betreiberA, stwegA)).zweite).toBeUndefined();
 	});
 
 	it('zeigt einem fremden Betreiber keine Anwesenheitsregeln', async () => {

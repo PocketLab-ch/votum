@@ -153,6 +153,7 @@
 		<Beschlussfaehigkeitsanzeige
 			bedingungen={stand!.bedingungen}
 			beschlussfaehig={stand!.beschlussfaehig}
+			ohneSchwelle={stand!.ohneRegel === true}
 			titel={data.gemeinschaftName}
 			groesse="saal"
 		/>
@@ -195,16 +196,24 @@
 
 	<footer>
 		{#if stand}
-			<div class="zahlen" class:ja={stand.beschlussfaehig}>
+			<!-- Miteigentum ohne erfasste Regel: kein «Beschlussfähig» (Codeprüfung zu N6). -->
+			<div class="zahlen" class:ja={stand.beschlussfaehig && !stand.ohneRegel}>
 				<p class="marke">
-					{stand.beschlussfaehig ? 'Beschlussfähig' : 'Nicht beschlussfähig'}
+					{stand.ohneRegel && stand.beschlussfaehig
+						? 'Keine Mindestzahl erfasst'
+						: stand.beschlussfaehig
+							? 'Beschlussfähig'
+							: 'Nicht beschlussfähig'}
 				</p>
 				<p class="werte">
 					<span><strong>{stand.anzahlAnwesend}</strong> von {stand.anzahlGesamt} Parteien</span>
 					<span
 						><strong>{stand.kopfstimmenAnwesend}</strong> von {stand.kopfstimmenGesamt} Kopfstimmen</span
 					>
-					<span><strong>{stand.quotenAnwesend}</strong> von {stand.gesamtquote} Wertquoten</span>
+					<span
+						><strong>{stand.quotenAnwesend}</strong> von {stand.gesamtquote}
+						{stand.miteigentum ? 'Anteile' : 'Wertquoten'}</span
+					>
 				</p>
 			</div>
 		{/if}

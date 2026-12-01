@@ -301,11 +301,12 @@ try {
 		await abschicken(seite.locator('form[action="?/entwurf"] button[type="submit"]').first());
 		const entwurf = (await seite.locator('textarea[name="body"]').first().inputValue()).replace(/\s+/g, ' ');
 		behaupte(
-			entwurf.includes('Gerechnet wird nach der Lesart «Wertquote fällt heraus», die für Ihre Gemeinschaft eingestellt ist.'),
+			// Seit K5, Gruppe 1 (Entscheid 0062): wie gerechnet wurde, ohne die Lesart.
+			entwurf.includes('ist nicht geklärt. Gerechnet wurde ohne sie.'),
 			`Die Lesart fehlt im Protokoll: ${entwurf.slice(0, 1500)}`
 		);
 		behaupte(
-			/Nach der anderen Lesart \(«Wertquote zählt mit»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 500 Ja von 1000 Wertquoten, nötig 501\./.test(entwurf),
+			/Nach der anderen Auslegung \(«Wertquote zählt mit»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 500 Ja von 1000 Wertquoten, nötig 501\./.test(entwurf),
 			`Die Feststellung am Ausgang fehlt: ${entwurf.slice(0, 1500)}`
 		);
 		return 'Lesart und Feststellung';

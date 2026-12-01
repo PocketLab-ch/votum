@@ -29,6 +29,7 @@
  */
 import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
 import { describe, expect, it } from 'vitest';
+import { KLAGE_BESTAETIGT, KLAGE_NACH_DER_ANFECHTUNG } from '$lib/domain/wartezeit';
 import {
 	ausstandshinweis,
 	angehoerigenhinweis,
@@ -46,7 +47,15 @@ import {
 	zaehleSummenAus,
 	type Auszaehlungslage
 } from '../../src/lib/domain/auszaehlung';
-import { WIDERSPRUCH_FESTHALTEN, WIDERSPRUCH_FOLGE_SCHWEIGEN, WIDERSPRUCH_FRAGEN } from '../../src/lib/domain/auszaehlung';
+import {
+	stichentscheidHaelfteMitQuotenKarte,
+	stichentscheidGrenzeKartensatz,
+	WIDERSPRUCH_FESTHALTEN,
+	WIDERSPRUCH_DANACH,
+	WIDERSPRUCH_FOLGE_SCHWEIGEN,
+	widerspruchVorlesen,
+	WIDERSPRUCH_FRAGEN
+} from '../../src/lib/domain/auszaehlung';
 import { FachlicherFehler } from '../../src/lib/domain/gemeinschaft';
 import { erfordernisluecke } from '../../src/lib/domain/abstimmung';
 import {
@@ -64,7 +73,7 @@ import {
 	type Reglementsregel
 } from '../../src/lib/domain/reglement';
 import { holeRegelwerk } from '$lib/rules';
-import { AUSSTAND_UNGEKLAERT, AUSSTAND_UNGEKLAERT_KURZ } from '../../src/lib/domain/mehrhinweise';
+import { AUSSTAND_UNGEKLAERT_KURZ, AUSSTAND_UNGEKLAERT_PROTOKOLL } from '../../src/lib/domain/mehrhinweise';
 
 // ── Bauhilfen ───────────────────────────────────────────────────────────────
 
@@ -214,7 +223,7 @@ describe('Ä-27: Ausstand und Wertquotenbasis', () => {
 		expect(a.quoten).toMatchObject({ ja: 500, nein: 250, basis: 1000, schwelle: 501, erreicht: false });
 		expect(a.koepfe).toMatchObject({ ja: 2, basis: 3, erreicht: true });
 		expect(a.angenommen).toBe(false);
-		expect(a.ausstandswirkung).toContain(AUSSTAND_UNGEKLAERT);
+		expect(a.ausstandswirkung).toContain(AUSSTAND_UNGEKLAERT_PROTOKOLL);
 	});
 
 	it('rechnet unter «anwesend/vertreten» mit 750, nötig 376: angenommen', () => {
@@ -222,7 +231,7 @@ describe('Ä-27: Ausstand und Wertquotenbasis', () => {
 		expect(a.quoten).toMatchObject({ ja: 500, nein: 250, basis: 750, schwelle: 376, erreicht: true });
 		expect(a.angenommen).toBe(true);
 		// Dort sinkt die Basis mit, der Satz zur offenen Frage gehört nicht hin.
-		expect(a.ausstandswirkung).not.toContain(AUSSTAND_UNGEKLAERT);
+		expect(a.ausstandswirkung).not.toContain(AUSSTAND_UNGEKLAERT_PROTOKOLL);
 	});
 
 	it('nennt die offene Frage in der Vorschau vor der Abstimmung', () => {
@@ -2063,6 +2072,9 @@ describe('Stichentscheid durch den Verwalter', () => {
 		expect(hinweis).toContain('empfiehlt die Ablehnung');
 		expect(hinweis).toContain('Rz. 187');
 		expect(hinweis).toContain('anfechten');
+		// Codeprüfung c3b4, D-6: am Verwalter der Satz zum Vorlesen mit «umstritten» und was nach dem Widerspruch gilt.
+		// Seit c3g beim Verwalter nur für die übrigen Traktanden (Laien C3G-R6-L-1).
+		expect(hinweis).toContain(`${WIDERSPRUCH_FOLGE_SCHWEIGEN} ${widerspruchVorlesen('die Verwaltung')} Bei allen anderen Traktanden gilt: ${WIDERSPRUCH_DANACH}`);
 	});
 
 	it('macht den Antrag mit einem Ja des Verwalters angenommen', () => {
@@ -2760,7 +2772,7 @@ describe('ausstandswirkung', () => {
 			`Wegen des Ausstands von 1 Partei umfasst die Bezugsgrösse 4 statt 5 Kopfstimmen. ` +
 				'Im Ausstand stehen 200 Wertquoten; sie wirken wie ein Nein. Die Schranke bleibt bei 501 ' +
 				'von 1000: Sie bemisst ' +
-				`sich an allen Wertquoten der Gemeinschaft. ${AUSSTAND_UNGEKLAERT}`
+				`sich an allen Wertquoten der Gemeinschaft. ${AUSSTAND_UNGEKLAERT_PROTOKOLL}`
 		);
 	});
 
@@ -2796,6 +2808,20 @@ describe('ausstandswirkung', () => {
 		expect(a.ausstandswirkung).toBe(
 			'Wegen des Ausstands von 1 Partei umfasst die Bezugsgrösse 4 statt 5 Kopfstimmen.'
 		);
+		// Entscheid 0076: die Quote aus der Momentaufnahme, auch wenn die Hände sie nicht zählen.
+		expect(a.ausstandsquoten).toEqual([{ name: 'E', quote: 200 }]);
+	});
+
+	it('hält fest, wer im Ausstand war und mit welcher Quote (Entscheid 0076)', () => {
+		const m = fuenf();
+		expect(zaehleAus(lage({ momentaufnahme: m })).ausstandsquoten).toBeUndefined();
+		const a = zaehleAus(
+			lage({ momentaufnahme: m, erfordernis: MEHR_DER_ANWESENDEN_QUOTEN, imAusstand: ['p2', 'p5'] })
+		);
+		expect(a.ausstandsquoten).toEqual([
+			{ name: 'B', quote: 200 },
+			{ name: 'E', quote: 200 }
+		]);
 	});
 });
 
@@ -2885,7 +2911,11 @@ describe('Ausstand und Vollmacht', () => {
 		expect(a.hinweise.join(' ')).toMatch(/BGE 134 III 481 E\. 3\.8/);
 		expect(a.hinweise.join(' ')).toMatch(/wer im Ausstand ist/);
 		// Und die Einschränkung, damit im Saal niemand die Vollmacht neu ausstellt.
-		expect(a.hinweise.join(' ')).toMatch(/bei den übrigen übt dieselbe Vollmacht wieder aus/);
+		// K5 G4, Nr 92 und 83: mit Subjekt, und mit der Ausnahme eines weiteren Ruhens.
+		expect(a.hinweise.join(' ')).toContain(
+			'bei den übrigen Traktanden gilt die Vollmacht wieder, ausser wo sie ebenfalls ruht.'
+		);
+		expect(a.hinweise.join(' ')).not.toMatch(/übt dieselbe Vollmacht/);
 	});
 
 	it('lässt die Vollmacht unberührt, wo die bevollmächtigte Person nicht im Ausstand ist', () => {
@@ -3465,7 +3495,8 @@ describe('Ehegatte des Beklagten', () => {
 		// Wer klagt und wann, weil der Protokolleintrag hier entsteht (Runde 2, H10 und K6).
 		expect(h).toMatch(/stellen Sie es rasch und nachweisbar allen zu, auch dem Beklagten/);
 		expect(h).toMatch(/wie viele Ja-Stimmen es waren, wie viele Eigentümer ohne den Beklagten es sind und ob die Ermächtigung damit sicher oder angreifbar ist/);
-		expect(h).toMatch(/klagen am sichersten erst einige Wochen nach Ablauf der Frist, wenn die Bewirtschaftung bestätigt, dass keine Vorladung und keine Klage zu einer Anfechtung eingegangen ist: Ein Schlichtungsgesuch am letzten Tag genügt, die Vorladung kommt erst danach\.$/);
+		// Seit Block c3a mit der bisherigen und dem Fall einer Anfechtung (C3A-F-4-2).
+		expect(h.endsWith(`klagen am sichersten erst einige Wochen nach Ablauf der Frist. ${KLAGE_BESTAETIGT} ${KLAGE_NACH_DER_ANFECHTUNG}`)).toBe(true);
 		// Die Schwelle als «mehr als die Hälfte», nicht «reichen» (Laien Runde 3, L5).
 		expect(h).toMatch(/Hat die Anwendung den Beschluss angenommen und sind die Ja-Stimmen mehr als die Hälfte dieser Zahl, ist die Ermächtigung sicher/);
 		expect(h).not.toMatch(/zur Zahl der Eigentümer hinzu/);
@@ -4703,7 +4734,7 @@ describe('Stichentscheid als Kaskade: erst die Wertquoten, dann die Person', () 
 		expect(a.durchStichentscheid).toBe(true);
 		expect(ergebnislage(a)).toBe('abgelehnt');
 		const hinweis = a.hinweise.join(' ');
-		expect(hinweis).toContain('im Vorsitz, selbst Stockwerkeigentümer, gegen den Antrag');
+		expect(hinweis).toContain('im Vorsitz, selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft, gegen den Antrag');
 		expect(hinweis).toContain('der Stichentscheid ist darin nicht enthalten');
 		// Die Kaskade nennt im Ergebnissatz auch die gleichen Wertquoten (L9).
 		expect(a.wertquotenGleich).toEqual({ ja: 33, nein: 33 });
@@ -4719,6 +4750,14 @@ describe('Stichentscheid als Kaskade: erst die Wertquoten, dann die Person', () 
 		expect(hinweis).not.toContain('umstritten');
 		// S10, F4a (E5; Runde 3, T5): als Rüge mit Uhrzeit, auch am gemeinsamen Abend, nicht im Protokolltext.
 		expect(hinweis).toContain(`${WIDERSPRUCH_FRAGEN} ${WIDERSPRUCH_FESTHALTEN} ${WIDERSPRUCH_FOLGE_SCHWEIGEN}`);
+		// Block c3b4 (Laien C3B-L-15; Fachfrage C3B4-F-4): ein Satz zum Vorlesen und was nach einem Widerspruch geschieht;
+		// am Vorsitz ohne Eigentum «nicht geklärt», «umstritten» nur am Verwalter (Rz. 187 ad Art. 712m).
+		expect(hinweis).toContain(`${WIDERSPRUCH_FOLGE_SCHWEIGEN} ${widerspruchVorlesen('die Person im Vorsitz')} ${WIDERSPRUCH_DANACH}`);
+		expect(widerspruchVorlesen('die Person im Vorsitz')).toContain('ist nicht geklärt.');
+		expect(widerspruchVorlesen('die Verwaltung')).toContain('Ob sie hier so entscheiden darf, ist umstritten.');
+		expect(WIDERSPRUCH_DANACH).toContain('hält den Stichentscheid nicht auf');
+		// Runde 3 (Fach C3B4-R3-F-3): am Vorsitz nennt kein Satz daneben die Monatsfrist.
+		expect(hinweis).toContain(`${WIDERSPRUCH_DANACH} Eine Annahme lässt sich innert eines Monats beim Gericht anfechten (ZGB Art. 75).`);
 		expect(WIDERSPRUCH_FESTHALTEN).toContain('mit Name und Uhrzeit als Rüge fest, am Traktandum unter «Rüge festhalten»');
 		expect(WIDERSPRUCH_FESTHALTEN).toContain('Am gemeinsamen Abend tun Sie das auf der Leitungsseite des Hauses, erreichbar unter «Es tagen mit»');
 		expect(hinweis).not.toContain('Widersprüche mit Namen im Protokolltext');
@@ -5009,8 +5048,14 @@ describe('Protokollhinweise', () => {
 		expect(protokoll).toContain('«Nirgendweg 7» war nur über Ursula Beispiel vertreten');
 		expect(protokoll).toContain('Ursula Beispiel durfte bei diesem Traktandum niemanden vertreten');
 		expect(protokoll).toContain('konnte hier keine Stimme abgeben');
-		expect(protokoll).toContain('Bei den übrigen Traktanden übt dieselbe Vollmacht wieder aus');
+		// K5 G4, Nr 92 (K3A-L-11): wie am Abend, mit Subjekt; L-4: mit der Ausnahme.
+		expect(protokoll).toContain('Bei den übrigen Traktanden gilt die Vollmacht wieder, ausser wo sie ebenfalls ruht.');
+		expect(protokoll).not.toMatch(/übt dieselbe Vollmacht/);
 		expect(protokoll).not.toMatch(/BGE|Rz\.|wie eine abwesende|wie abwesende/);
+		// Die Fassung ohne Namen für das Abenddokument (Erhebung Nr 75).
+		const ohne = (a.protokollhinweise ?? []).filter((h) => h.ort === 'bezugsgroesse').map((h) => h.ohneNamen ?? '').join(' ');
+		expect(ohne).toContain('Eine vertretene Partei konnte hier keine Stimme abgeben');
+		expect(ohne).not.toMatch(/Nirgendweg|Ursula/);
 	});
 
 	it('Beklagter unter einer anderen Bezugsgrösse, mit Art. 649b Abs. 2', () => {
@@ -5035,6 +5080,10 @@ describe('Protokollhinweise', () => {
 		expect(protokoll).toContain(
 			'«Anna Muster» ist als beklagte Partei bezeichnet und zählte bei diesem Traktandum nicht mit ' +
 				'(Art. 649b Abs. 2 ZGB).'
+		);
+		// Ohne Namen für das Abenddokument (Erhebung Nr 75).
+		expect((a.protokollhinweise ?? []).map((h) => h.ohneNamen ?? '').join(' ')).toContain(
+			'Die beklagte Partei zählte bei diesem Traktandum nicht mit'
 		);
 	});
 
@@ -5151,6 +5200,118 @@ describe('Protokollhinweise', () => {
 		expect(protokoll).not.toMatch(/\d/);
 	});
 
+	/*
+	 * **Auch der Hinweis an die Leitung ohne Zahlen** (Entscheid 0071, K3 Block B, Erhebung N13): Er
+	 * geht ungefiltert ins Auswertungs-PDF. Offen wie entschieden, beim Kopfgleichstand mit Person,
+	 * beim Stichentscheid nach Wertquoten.
+	 */
+	it('Stichentscheid einer Person nennt bei geheimer Abstimmung im Hinweis keine Zahlen', () => {
+		const m = {
+			...momentaufnahme(
+				[
+					{ name: 'Haus 4', quoten: [250] },
+					{ name: 'Haus 6', quoten: [250] }
+				],
+				'per_unit'
+			),
+			tieBreak: 'verwalter' as const
+		};
+		const stimmen = [...stimme(m, 'p1', 'yes'), ...stimme(m, 'p2', 'no')];
+		const offen = zaehleAus(lage({ momentaufnahme: m, erfordernis: EINFACHES_MEHR, geheim: true, stimmen }));
+		expect(offen.stichentscheidOffen).toBe(true);
+		const gleich = offen.hinweise.find((h) => h.startsWith('Gleichstand'));
+		expect(gleich).toBeDefined();
+		expect(gleich).not.toMatch(/\(\d+ zu \d+\)/);
+		// Offen ohne `geheim` bleiben die Zahlen.
+		const sichtbar = zaehleAus(lage({ momentaufnahme: m, erfordernis: EINFACHES_MEHR, stimmen }));
+		expect(sichtbar.hinweise.find((h) => h.startsWith('Gleichstand'))).toMatch(/\(1 zu 1\)/);
+	});
+
+	it('Stichentscheid nach Wertquoten nennt bei geheimer Abstimmung auch im Hinweis keine Zahlen', () => {
+		const m = {
+			...momentaufnahme(
+				[
+					{ name: 'Ost', quoten: [320] },
+					{ name: 'Mitte', quoten: [340] },
+					{ name: 'West', quoten: [340] }
+				],
+				'per_owner'
+			),
+			tieBreak: 'wertquote' as const
+		};
+		const a = zaehleAus(
+			lage({
+				momentaufnahme: m,
+				anwesende: ['p1', 'p2'],
+				geheim: true,
+				stimmen: [...stimme(m, 'p1', 'yes'), ...stimme(m, 'p2', 'no')]
+			})
+		);
+		const gleich = a.hinweise.find((h) => h.startsWith('Gleichstand'));
+		expect(gleich).toContain('entscheidet die Anteilsberechtigung');
+		expect(gleich).not.toMatch(/\d/);
+	});
+
+	/*
+	 * **«Mindestens die Hälfte» der Köpfe mit Wertquoten** (Fachprüfung K3 Block B, K3B-F-2 und
+	 * K3B2-F-1): Vor der Abstimmung sagt die Karte, dass die Wertquoten der Regel entscheiden, nicht
+	 * «abgelehnt»; bei «mehr als die Hälfte» bleibt der bisherige Satz.
+	 */
+	it('nennt an «mindestens die Hälfte» mit Wertquoten den eigenen Satz zum Stichentscheid', () => {
+		const haelfte: Erfordernis = {
+			...EINFACHES_MEHR,
+			typ: 'reglementsmehr',
+			quelle: 'reglement',
+			kopfSchwelle: { zaehler: 1, nenner: 2, art: 'mindestens' },
+			quotenbasis: 'anwesend_vertreten',
+			quotenSchwelle: { zaehler: 1, nenner: 2, art: 'mehr_als' }
+		};
+		expect(stichentscheidGrenzeKartensatz(haelfte, 'verwalter')).toBe(stichentscheidHaelfteMitQuotenKarte(haelfte));
+		// Mit der Bezugsgrösse aufgelöst (Laien K3B3-L-1).
+		expect(stichentscheidHaelfteMitQuotenKarte(haelfte)).toContain('der anwesenden und vertretenen Eigentümer, Enthaltungen eingerechnet');
+		expect(
+			stichentscheidHaelfteMitQuotenKarte({ kopfbasis: 'anwesend_vertreten', enthaltungZaehltMit: false })
+		).toContain('der anwesenden und vertretenen Eigentümer, ohne die Enthaltungen');
+		// Unter «alle Eigentümer» zählt eine Enthaltung immer mit, wie im Kern (Fachprüfung K3B3-F-2).
+		expect(
+			stichentscheidHaelfteMitQuotenKarte({ kopfbasis: 'alle_eigentuemer', enthaltungZaehltMit: false })
+		).toContain('aller Eigentümer, auch der abwesenden, Enthaltungen eingerechnet');
+		const mehrAls = { ...haelfte, kopfSchwelle: { zaehler: 1, nenner: 2, art: 'mehr_als' as const } };
+		expect(stichentscheidGrenzeKartensatz(mehrAls, 'verwalter')).toMatch(/bei Stimmengleichheit ist der Antrag dann abgelehnt/);
+		expect(stichentscheidGrenzeKartensatz(haelfte, 'keiner')).toBeNull();
+	});
+
+	it('vermerkt die nicht angewandte Klausel nur bei echtem Gleichstand, nicht wenn eine Enthaltung mitzählt (K3B2-F-2)', () => {
+		const m = {
+			...momentaufnahme(
+				['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((name) => ({ name, quoten: [100] })),
+				'per_owner'
+			),
+			tieBreak: 'verwalter' as const
+		};
+		const regel: Erfordernis = {
+			...EINFACHES_MEHR,
+			typ: 'reglementsmehr',
+			quelle: 'reglement',
+			quotenbasis: 'anwesend_vertreten',
+			quotenSchwelle: { zaehler: 1, nenner: 2, art: 'mehr_als' },
+			enthaltungZaehltMit: true
+		};
+		const ja = ['p1', 'p2', 'p3'].flatMap((p) => stimme(m, p, 'yes'));
+		const nein = ['p4', 'p5', 'p6'].flatMap((p) => stimme(m, p, 'no'));
+		const vermerk = (a: { protokollhinweise?: { satz: string }[] }) =>
+			(a.protokollhinweise ?? []).some((h) => h.satz.includes('Klausel zum Stichentscheid hier nicht angewandt'));
+		const mitEnthaltung = zaehleAus(
+			lage({ momentaufnahme: m, erfordernis: regel, stimmen: [...ja, ...nein, ...stimme(m, 'p7', 'abstain')] })
+		);
+		expect(mitEnthaltung.angenommen).toBe(false);
+		expect(vermerk(mitEnthaltung)).toBe(false);
+		const echt = zaehleAus(
+			lage({ momentaufnahme: m, erfordernis: regel, anwesende: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'], stimmen: [...ja, ...nein] })
+		);
+		expect(vermerk(echt)).toBe(true);
+	});
+
 	it('uneinheitliche Stimmabgabe steht bei geheimer Abstimmung nicht im Protokoll', () => {
 		const m = momentaufnahme([{ name: 'Villa', quoten: [400, 600] }], 'per_owner');
 		const a = zaehleAus(
@@ -5206,7 +5367,7 @@ describe('Protokollhinweise', () => {
 			})
 		);
 		expect(a.ausstandswirkung).toContain('Im Ausstand stehen 500 Wertquoten');
-		expect(a.ausstandswirkung).toContain(AUSSTAND_UNGEKLAERT);
+		expect(a.ausstandswirkung).toContain(AUSSTAND_UNGEKLAERT_PROTOKOLL);
 		expect(a.ausstandswirkung).toContain('nach dieser Rechnung ist das Erfordernis nicht mehr zu erfüllen.');
 		expect(a.ausstandswirkung).not.toContain('gehört vor die Abstimmung');
 	});

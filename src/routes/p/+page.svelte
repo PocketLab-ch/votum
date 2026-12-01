@@ -193,6 +193,7 @@
 			<Beschlussfaehigkeitsanzeige
 				bedingungen={stand!.bedingungen}
 				beschlussfaehig={stand!.beschlussfaehig}
+				ohneSchwelle={stand!.ohneRegel === true}
 				titel={data.gemeinschaftName}
 				groesse="saal"
 			/>
@@ -243,11 +244,12 @@
 					<Beschlussfaehigkeitsanzeige
 						bedingungen={stand.bedingungen}
 						beschlussfaehig={stand.beschlussfaehig}
+						ohneSchwelle={stand.ohneRegel === true}
 						titel={data.gemeinschaftName}
 						groesse="saal"
 					/>
 				{:else}
-					<span>{stand.kopfstimmenAnwesend} Kopfstimmen · {stand.quotenAnwesend} von {stand.gesamtquote} Wertquoten</span>
+					<span>{stand.kopfstimmenAnwesend} Kopfstimmen · {stand.quotenAnwesend} von {stand.gesamtquote} {stand.miteigentum ? 'Anteile' : 'Wertquoten'}</span>
 				{/if}
 			{/if}
 		</footer>

@@ -63,6 +63,28 @@ describe('Der Abzugswächter', () => {
 	});
 
 	/*
+	 * **Die Einstellungen der Anwendung** (Block c3c, Codeprüfung H3, N10): Der Satz zur Kopfstimme je Einheit nennt in
+	 * der Anwendung die Einstellung und den Kasten der Gemeinschaft; auf der Website steht der Satz zum Reglement.
+	 */
+	it('weist den Satz der Anwendung zur Kopfstimme je Einheit ab, auch nur den Teil zu den Nebenobjekten', () => {
+		for (const satz of [
+			'Ist für Ihre Gemeinschaft «Eine Kopfstimme je Einheit» eingestellt (Seite der Gemeinschaft, Kasten «So wird gezählt»), zählen Sie auch hier je Einheit.',
+			'Nebenobjekte zählen dabei nur, wenn «Nebenobjekte tragen eine eigene Kopfstimme» eingestellt ist.'
+		]) {
+			const lauf = fahre(abzug(satz));
+			expect(lauf.rot, satz).toBe(true);
+			expect(lauf.ausgabe).toContain('Einstellung der Anwendung');
+		}
+	});
+
+	it('lässt den Satz der Website zur Kopfstimme je Einheit gelten', () => {
+		const lauf = fahre(
+			abzug('Gibt Ihr Reglement jeder Einheit eine Kopfstimme, zählen Sie auch hier je Einheit, Einstellplätze und andere Nebenobjekte aber nur, wenn das Reglement auch ihnen eine gibt.')
+		);
+		expect(lauf.rot).toBe(false);
+	});
+
+	/*
 	 * **Verweise ins Leere** (Meldung der Website-Sitzung vom 15.11.2026): Der
 	 * Kasten an Art. 647a Abs. 2 verwies auf «Zu beachten», den Titel in Votum;
 	 * der Quorum-Finder hat ihn nicht.

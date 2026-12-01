@@ -163,8 +163,10 @@ describe('L1 im Saal (Kriterien 3, 5, 6, 7)', () => {
 		});
 
 		const text = await protokolltext(h.versammlung);
-		expect(text).toContain('Gerechnet wird nach der Lesart «Wertquote fällt heraus»');
-		expect(text).toContain('Nach der anderen Lesart («Wertquote zählt mit»: die Rechnung mit der Wertquote im Ausstand), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen');
+		// Entscheid 0062: im Protokoll wie gerechnet wurde, ohne die Lesart.
+		expect(text).toContain('Gerechnet wurde ohne sie.');
+		expect(text).not.toContain('Gerechnet wird nach der Lesart');
+		expect(text).toContain('Nach der anderen Auslegung («Wertquote zählt mit»: die Rechnung mit der Wertquote im Ausstand), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen');
 	});
 });
 

@@ -23,7 +23,14 @@ import { brauchtReglementsbeleg, FachlicherFehler } from '$lib/domain/gemeinscha
 import type { HeadCountMode, Id, Snapshot, SnapshotParty, Stichentscheid, UnitKind } from '$lib/domain/types';
 import type { Versammlung } from '$lib/domain/versammlung';
 import { AUSNAHMEN_VORGABE, type Universalvariante } from '$lib/domain/ausnahmen';
-import { LESARTEN_VORGABE, wahlOhneGespeicherte, zaehlweiseVeraltet, type Lesartenwahl } from '$lib/domain/lesarten';
+import {
+	LESARTEN_VORGABE,
+	lesartenImMiteigentum,
+	wahlOhneGespeicherte,
+	zaehlweiseVeraltet,
+	type Lesartenlage,
+	type Lesartenwahl
+} from '$lib/domain/lesarten';
 import { holeRegelwerk, knotenDerFassung } from '$lib/rules';
 import { l17Regelstaende, l17Regelstand, wendeReglementAn } from '$lib/domain/reglement';
 import { waehleErfordernis } from '$lib/domain/entscheidbaum';
@@ -133,6 +140,7 @@ async function baueMomentaufnahme(
 		{
 			head_count_mode: HeadCountMode;
 			parking_counts_as_head: boolean;
+			qualified_per_unit: boolean;
 			head_count_rule_source: string | null;
 			tie_break: Stichentscheid | null;
 			quota_denominator: number;
@@ -159,7 +167,7 @@ async function baueMomentaufnahme(
 			reading_l17: Lesartenwahl['L17'];
 		}[]
 	>`
-		SELECT head_count_mode, parking_counts_as_head, head_count_rule_source, tie_break,
+		SELECT head_count_mode, parking_counts_as_head, qualified_per_unit, head_count_rule_source, tie_break,
 		       quota_denominator, unannounced_bylaw_allowed, unannounced_bylaw_source,
 		       universal_meeting_mode, universal_meeting_source, universal_chair_proxies_count,
 		       reading_l4, reading_l1, reading_l2, reading_l3, reading_l5, reading_l6, reading_l7, reading_l8,
@@ -272,6 +280,8 @@ async function baueMomentaufnahme(
 		takenAt: new Date().toISOString(),
 		headCountMode: gemeinschaft.head_count_mode,
 		parkingCountsAsHead: gemeinschaft.parking_counts_as_head,
+		// Eingefroren wie die Zählweise (Migration 204).
+		qualifiedPerUnit: gemeinschaft.qualified_per_unit,
 		// Nur führen, wo sie etwas belegt: Bei der gesetzlichen Auffangregel wäre
 		// ein Verweis aufs Reglement irreführend.
 		headCountRuleSource: brauchtReglementsbeleg(gemeinschaft.head_count_mode)
@@ -321,7 +331,7 @@ async function baueMomentaufnahme(
 async function pruefeLesartenDerTraktanden(
 	tx: postgres.TransactionSql,
 	meetingId: Id,
-	lesarten: Lesartenwahl
+	lesarten: Lesartenlage
 ): Promise<void> {
 	const [erstes] = await veralteteLesartenIn(tx, meetingId, lesarten);
 	if (!erstes) return;
@@ -336,7 +346,7 @@ async function pruefeLesartenDerTraktanden(
 async function veralteteLesartenIn(
 	tx: postgres.TransactionSql,
 	meetingId: Id,
-	lesarten: Lesartenwahl
+	lesarten: Lesartenlage
 ): Promise<{ nummer: string; titel: string; grund?: VeraltetGrund }[]> {
 	const zeilen = await tx<
 		{
@@ -357,9 +367,11 @@ async function veralteteLesartenIn(
 			andere_kopfbasis: string | null;
 			fundstelle: string | null;
 			regelGesichert: boolean | null;
+			miteigentum: boolean | null;
 		}[]
 	>`
 		SELECT title, coalesce(manual_number, released_number, position::text) AS nummer,
+		       requirement_co_ownership AS miteigentum,
 		       requirement_reference AS fundstelle, requirement_rule_secured AS "regelGesichert",
 		       requirement_node AS knoten, requirement_source AS quelle,
 		       requirement_reading->>'kennung' AS kennung, requirement_reading->>'wahl' AS wahl,
@@ -437,9 +449,12 @@ async function veralteteLesartenIn(
 				kopfbasis: z.kopfbasis,
 				quelle: z.quelle,
 				enthaltungZaehltMit: z.enthaltung,
+				miteigentum: z.miteigentum,
 				andere: z.andere_typ ? { typ: z.andere_typ, rechtsgrundlage: z.andere_rechtsgrundlage, kopfbasis: z.andere_kopfbasis } : null
 			},
-			lesarten.L13
+			lesarten.L13,
+			// Die Art von heute gegen die beim Herleiten (Migration 201).
+			!!lesarten.miteigentum
 		);
 	/*
 	 * **An den Karten mit L17 auch unter einer Regel** (Codeprüfung L17, A): Dort
@@ -609,7 +624,13 @@ export async function gibVersammlungFrei(
 
 		const momentaufnahme = await baueMomentaufnahme(tx, versammlung);
 		const ausnahmen = momentaufnahme.ausnahmen ?? AUSNAHMEN_VORGABE;
-		const lesarten = momentaufnahme.lesarten ?? LESARTEN_VORGABE;
+		// Mit der Art der Gemeinschaft, die nicht in der Momentaufnahme steht (Entscheid 0067).
+		const miteigentum = !!(await holeLesartenIn(tx, { meetingId })).miteigentum;
+		const eingefroren = momentaufnahme.lesarten ?? LESARTEN_VORGABE;
+		const lesarten: Lesartenlage = {
+			...(miteigentum ? lesartenImMiteigentum(eingefroren) : eingefroren),
+			miteigentum
+		};
 		await pruefeLesartenDerTraktanden(tx, meetingId, lesarten);
 		const u = gibFrei(versammlung, befund, momentaufnahme);
 
@@ -625,14 +646,14 @@ export async function gibVersammlungFrei(
 
 		await tx`
 			INSERT INTO snapshot (meeting_id, operator_id, as_of_date, head_count_mode,
-			                      parking_counts_as_head, head_count_rule_source, tie_break,
+			                      parking_counts_as_head, qualified_per_unit, head_count_rule_source, tie_break,
 			                      total_quota, unannounced_bylaw_allowed, unannounced_bylaw_source,
 			                      universal_meeting_mode, universal_meeting_source,
 			                      universal_chair_proxies_count, reading_l4, reading_l1, reading_l2, reading_l3, reading_l5, reading_l6, reading_l7, reading_l8,
 			                      reading_l9, reading_l10, reading_l11, reading_l12, reading_l13, reading_l15, reading_l16, reading_l17)
 			VALUES (${meetingId}, ${handelnder.operatorId}, ${versammlung.datum},
 			        ${momentaufnahme.headCountMode}, ${momentaufnahme.parkingCountsAsHead},
-			        ${momentaufnahme.headCountRuleSource}, ${momentaufnahme.tieBreak},
+			        ${momentaufnahme.qualifiedPerUnit ?? false}, ${momentaufnahme.headCountRuleSource}, ${momentaufnahme.tieBreak},
 			        ${momentaufnahme.totalQuota}, ${ausnahmen.reglementGestattet},
 			        ${ausnahmen.reglementFundstelle}, ${ausnahmen.universalvariante},
 			        ${ausnahmen.universalFundstelle}, ${ausnahmen.leitungsvollmachtenZaehlen},

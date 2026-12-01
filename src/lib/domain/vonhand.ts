@@ -22,6 +22,7 @@ import { EREIGNISARTEN, ereignis, type Ereignis } from './verlauf';
 import { zeichenzahl } from './zeichenzahl';
 import type { Auszaehlung, Stimmenspiegel } from './auszaehlung';
 import { EINWAND_VOLLZUG, einwandBedingungen, zaehlweiseFuer, type Erfordernis } from './entscheidbaum';
+import { nachAblaufDerFrist, RAT_AN_DIE_BEWIRTSCHAFTUNG, WARTEZEIT_KURZ } from './wartezeit';
 import { FRISTBEGINN } from './protokoll';
 import type { Id, Snapshot, VoteChoice } from './types';
 
@@ -722,6 +723,24 @@ export const VON_HAND_FESTGEHALTEN_ANFECHTBAR =
 	'Die Versammlung war nicht beschlussfähig; der Beschluss kann angefochten werden.';
 
 /**
+ * Was eilt, nach einem Beschluss von Hand mit übergangener Sperre (Block c3b2; Laien C3A-L-14, C3A-R2-L-13; Fachfrage
+ * C3B2-F-4-1): «am sichersten» sperrt nicht, der Satz sagt, was trotzdem geht. Ein solcher Beschluss ist in der Regel
+ * anfechtbar und nur im Einzelfall nichtig (Rz. 68 ad Art. 712n, Rz. 31, 33 ad Art. 712p); «gilt» sagt die Maske
+ * trotzdem nicht, weil das Werkzeug die Rechtswirkung nicht zusagen kann (Wächter in `tests/domain/vonhand.test.ts`);
+ * statt eines Vergleichs ohne Beleg die Haftung bei voreiliger Umsetzung (Rz. 109b ad Art. 712n). Hinter der Kurzform,
+ * weil deren «danach» an die Bedingung davor anschliesst. Runde 1 (Laien C3B2-L-4): «Mehr als das Eilige» statt
+ * «nicht mehr», das sich als «nicht länger» las. Runde 2 (Laien C3B2-R2-L-4): Beispiel und Grenze; seit der Codeprüfung
+ * (N5) im Wortlaut von `wasEilt`, damit das Mass für «eilt» überall gleich lautet.
+ */
+export const VON_HAND_WAS_EILT =
+	'Was eilt, darf auch früher ausgeführt werden, solange kein Gericht den Beschluss aufgehoben hat. ' +
+	'Es eilt, wenn durch das Warten ein Schaden droht, etwa weil Wasser ins Gebäude dringt oder eine Frist einer ' +
+	'Behörde abläuft. Dass die Arbeit früher fertig wäre oder ein Angebot bald verfällt, genügt in der Regel nicht. ' +
+	'Mehr als das Eilige führen Sie nicht früher aus: Wer einen ' +
+	'Beschluss, gegen den er mit einer Anfechtung rechnen muss, voreilig umsetzt, kann dafür haften (Rz. 109b ad ' +
+	'Art. 712n).';
+
+/**
  * Nach der Vorgabe von L5 übergangen (Migration 174): Die Versammlung war
  * beschlussfähig, aber nicht wie eine erste, und das Traktandum war neu. Der
  * Satz zu Art. 712p oben passte nicht; anfechtbar ist der Beschluss trotzdem,
@@ -740,15 +759,16 @@ export const VON_HAND_FESTGEHALTEN_ANFECHTBAR =
 // Korrektur (`quellen` `pruefung/berichte/2026-11-15-votum-wartezeit-kern-*`).
 // «seit mehr als einem Monat erhalten»: ab dem Erhalt, wie der Satz im Protokoll (Runde 3,
 // F7-13 und L7-17). Keine Kommentare in der Kette, damit `check:texte` jeden Satz misst.
+// Seit Block c3a hinter der Bedingung die Kurzform (Codeprüfung b2a, Durchgang 2; Fachfrage C3A-F-4-1, die
+// Bedingung «keine Anfechtung bekannt» bleibt, weil die Kurzform nur nach Post fragt): mit der bisherigen nach
+// einem Wechsel, dem Weg über die Schlichtungsbehörde und dem Ende nach der Schlichtung.
 export const VON_HAND_FESTGEHALTEN_NEU_GESPERRT =
 	'Das Traktandum stand in der Einladung zur ersten Versammlung nicht zur Abstimmung, und die Versammlung war nicht ' +
 	'beschlussfähig wie eine erste. Den Beschluss kann jeder Eigentümer anfechten, der ihm nicht ' +
 	'zugestimmt hat; zudem hat die Einladung gesagt, dass darüber so nicht beschlossen wird. Sagen ' +
 	'Sie das der Versammlung. Führen Sie den Beschluss am sichersten erst aus, wenn alle das ' +
-	'Protokoll seit mehr als einem Monat erhalten haben und keine Anfechtung bekannt ist. ' +
-	'Rechnen Sie einige Wochen dazu: Eine Anfechtung erhält die Bewirtschaftung erst, wenn die ' +
-	'Schlichtungsbehörde oder das Gericht sie zustellt. Fragen Sie die Bewirtschaftung, ob Post der ' +
-	'Schlichtungsbehörde oder des Gerichts gekommen ist, bevor Sie ausführen.';
+	`Protokoll seit mehr als einem Monat erhalten haben und keine Anfechtung bekannt ist. ${WARTEZEIT_KURZ} ` +
+	`${VON_HAND_WAS_EILT} ${RAT_AN_DIE_BEWIRTSCHAFTUNG}`;
 
 /**
  * Die Warnung vor dem Festhalten nach der Sperre von L5 (Codeprüfung Block 7,
@@ -781,9 +801,7 @@ export const VON_HAND_FESTGEHALTEN_AUSSTAND =
 	'Gemeinschaft zählen sie dafür nicht mit. Das Ergebnis kann jeder Eigentümer anfechten, der damit ' +
 	'nicht einverstanden ist. Sagen Sie das der Versammlung. Ist der Antrag angenommen, führen Sie ihn ' +
 	'am sichersten erst aus, wenn alle das Protokoll seit mehr als einem Monat erhalten haben und keine ' +
-	'Anfechtung bekannt ist. Rechnen Sie einige Wochen dazu: Eine Anfechtung erhält die Bewirtschaftung ' +
-	'erst, wenn die Schlichtungsbehörde oder das Gericht sie zustellt. Fragen Sie die Bewirtschaftung, ob ' +
-	'Post der Schlichtungsbehörde oder des Gerichts gekommen ist, bevor Sie ausführen.';
+	`Anfechtung bekannt ist. ${WARTEZEIT_KURZ} ${VON_HAND_WAS_EILT} ${RAT_AN_DIE_BEWIRTSCHAFTUNG}`;
 
 export function quittungVonHand(uebergangen: { kennung: string }[], mitEinwand = false): string {
 	// Mit dem Grund «Eingewendete Bestimmung» sagt die Quittung, was das Protokoll
@@ -845,7 +863,11 @@ export const VON_HAND_EINWAND_NICHT_FEST =
 	'nicht fest, dass diese Bestimmung hier anzuwenden ist; es bleibt beim Ergebnis nach dem Gesetz. ' +
 	'Erreicht der Antrag sie nicht, wird er erst vollzogen, wenn die Anfechtungsfrist für alle abgelaufen ' +
 	// Fachprüfung E2, R4-F-1 (Rz. 207 ad Art. 712m): Der Einwand zählt nur mit Anfechtung.
-	'ist, ausser es eilt. Wer meint, die Bestimmung sei hier anzuwenden, kann den Beschluss innert eines ' +
+	// Die Wartezeit im Mustersatz selbst, mit ihrer Dauer, denn er geht ins Protokoll (K4, T2;
+	// Laien- und Fachprüfung K4, K4-L-1 und K4-F-3).
+	'ist und auch einige Wochen danach keine Mitteilung der Schlichtungsbehörde oder des Gerichts bei der ' +
+	'Bewirtschaftung eingegangen ist, ausser es eilt. Ein Gesuch vom letzten Tag der Frist wahrt sie und wird ' +
+	'erst später zugestellt. Wer meint, die Bestimmung sei hier anzuwenden, kann den Beschluss innert eines ' +
 	'Monats anfechten, in der Regel mit einem Schlichtungsgesuch; ein Schreiben an die Verwaltung genügt ' +
 	// Mit dem Fristbeginn wie im Protokoll (Laienprüfung E2, R5-L-1).
 	`nicht. ${FRISTBEGINN}» ${EINWAND_VOLLZUG}`;
@@ -865,6 +887,62 @@ export const VON_HAND_EINWAND_ZEIGER =
 	'Hand festhalten» und wählen Sie den Grund «Eingewendete Bestimmung». Dort steht, wann Sie sie ' +
 	'einhalten und was Sie sonst tun. Kommt der Einwand vor der Abstimmung, entscheiden Sie vorher und ' +
 	'sagen an, nach welchem Mehr Sie das Ergebnis feststellen.';
+/**
+ * An der Zustimmung aller ab 2026-12-05 statt des Hinweises oben (`einwandNurMilderAm`, Block c2): Dort kann eine
+ * Bestimmung nur weniger verlangen als das Gesetz, es bleibt beim Gesetz, und die Maske bietet den Grund nicht an.
+ * Für sich verständlich wie die Maske; der Weg zur Zustimmung aller steht auf der Karte
+ * (`EINWAND_IM_SAAL_NUR_MILDER`). Auf der Leitungsseite und am gemeinsamen Abend derselbe Satz. Kerntext, kein
+ * Regelwerk: Er gilt schon an Traktanden der Fassungen 2026-12-05 und 2026-12-06, deren Karte die Frist auf dem Blatt
+ * noch nicht nennt; gewollt, denn im Saal liest die Leitung die Maske (Codeprüfung c2, Durchgang 2, H-1). Die Karten
+ * der Fassungen 2026-12-07 und 2026-12-08 nennen die Frist für alle ab der Versammlung, die Maske für Abwesende ab dem
+ * Protokoll; die Karte ist dort strenger, nicht gefährlicher (Fach C3B-R1-F-7). Aus demselben Grund ohne Weiche die
+ * Reste aus Block c3b: Name der Maske, eigenhändig, Vertreter, wer für eine Einheit unterschreibt, Frist für Abwesende
+ * und das Protokoll mit dem Blatt; ebenso die aus Block c3b3: wo das Ergebnis hinkommt, die Folge der Frist, die
+ * Enthaltung und was ins Protokoll kommt.
+ */
+export const VON_HAND_EINWAND_ZEIGER_NUR_MILDER =
+	// Fachfrage C2-F-6-1: «auch die abwesenden» und der Weg zu ihrer Zustimmung über den Abschnitt der Karte.
+	'Wird hier eine Bestimmung des Reglements eingewendet, die nicht hinterlegt ist, bleibt es beim Gesetz. ' +
+	'Angenommen ist der Antrag nur, wenn alle Eigentümer zustimmen, auch die abwesenden. Sagen Sie das an, mit dem ' +
+	// Block c3b (Laien C2-R3-L-9): «von Hand» stand für die Maske und für die Unterschrift; die Maske beim Namen.
+	'Grund, und halten Sie den Einwand beim Traktandum im Feld «Voten, Begründungen, Ordnungsentscheide» fest. Die ' +
+	// Block c3b3 (Laien C3B-L-13): wo das Ergebnis hinkommt; Votum zählt an der Zustimmung aller nach dem Gesetz.
+	'Maske «Beschluss von Hand festhalten» brauchen Sie dafür nicht; das Ergebnis stellen Sie wie sonst mit der ' +
+	// Runde 1 (Laien C3B3-L-2): Eingangsstelle und Datum auch hier, im Saal schreibt man das Blatt nach diesem Hinweis.
+	'Abstimmung fest. Lassen Sie die Anwesenden noch im Saal ein Blatt mit dem Wortlaut des ' +
+	// Laien C2-L-7: Die Unterschriften der Anwesenden holt man nur im Saal; die Karte liest im Saal niemand mehr.
+	// Runde 2 (Fach C2-R2-F-7, Laien C2-R2-L-2): mit der Frist darauf, und was zu verkünden ist.
+	// Runde 3 (Laien C2-R3-L-4, Fach C2-R3-F-4): die Frist und die Anfechtungsfrist auch hier, im Saal liest man D.
+	// Runde 4 (Fach C2-R4-F-4, Laien C2-R4-L-4, L-7): was für die Frist zählt; «kürzer» an der Frist.
+	// Block c3b3 (Laien C2-R2-L-9; Fachfrage C3B3-F-1-1): die Folge der Frist auf dem Blatt.
+	'Antrags eigenhändig und mit Datum unterschreiben. Es nennt, bei wem die Blätter eingehen, eine Frist dafür von ' +
+	'etwa drei Wochen, kürzer als einen Monat, und dass der Antrag sonst nicht angenommen ist. ' +
+	// Block c3b (Laien C2-R5-L-3; Fachfrage C3B-F-4-1): der Vertreter wie auf der Karte, mit «sicher» und «schriftlich».
+	'Wer einen anderen vertritt, unterschreibt für ihn sicher nur mit einer schriftlichen Vollmacht, die das ' +
+	'Unterschreiben dieses Antrags nennt; sonst erhält der Vertretene das Blatt. ' +
+	// Runde 1 (Fach C3B-R1-F-6): wer für eine Einheit unterschreibt, auch im Saal.
+	'Gehört eine Einheit mehreren, unterschreiben alle; bei Nutzniessung oder Wohnrecht unterschreibt der Eigentümer. ' +
+	'Schreiben Sie dazu, dass für die Frist das Original oder die qualifiziert signierte Datei nach Schweizer Recht ' +
+	'zählt. ' +
+	// Block c3b3 (Laien C3B-L-12; Fachfrage C3B3-F-4-2): wer sich enthält, unterschreibt wie die Abwesenden.
+	// Runde 1 (Fach C3B3-R1-F-1): auch wer nicht gestimmt hat; Laien C3B3-L-4: die Anwesenden bekommen es im Saal.
+	// Runde 2 (Fach C3B3-R2-F-1): auch wer Nein gestimmt hat.
+	// Runde 3 (Fach C3B3-R3-F-3): an der Unterschrift; Laien R3-L-6, Fach zu D: auch wo die Karte nur Abwesende nennt.
+	// Ohne «gilt» (Wächter `vonhand.test.ts`, «Das Überholte in Worten»).
+	'Fehlt eine Zustimmung, erhalten das Blatt alle, die es nicht im Saal unterschrieben haben, auch wo die Karte nur ' +
+	'die Abwesenden nennt; die Anwesenden erhalten es gleich dort. ' +
+	// Block c3b (Codeprüfung c2; Fachfrage C3B-F-4-2, Rz. 230 ad Art. 712m): der spätere Beginn für Abwesende.
+	'Verkünden Sie dann: an der Versammlung abgelehnt, weil Zustimmungen fehlen. Sagen Sie dazu, dass die Frist für eine Anfechtung ab heute läuft, für Abwesende ' +
+	'ohne Vertretung in der Regel ab Erhalt des Protokolls. Schicken Sie ihnen das Protokoll mit dem Blatt. ' +
+	// Block c3b3 (Laien C2-R2-L-8; Fachfrage C3B3-F-3-1): was ins Protokoll kommt.
+	// Runde 1 (Laien C3B3-L-1): «an der Versammlung» und der Weg zur Annahme.
+	'Halten Sie im Protokoll fest: an der Versammlung abgelehnt, weil Zustimmungen fehlen, wer das Blatt erhält und ' +
+	// Runde 2 (Fach C3B3-R2-F-3): wo es eine Urkunde braucht, erst mit ihr.
+	// Runde 3 (Fach C3B3-R3-F-1, Laien R3-L-2): die Urkunde nicht an die Frist gebunden.
+	'bis wann. Schreiben Sie dazu, dass der Antrag angenommen ist, wenn bis dahin alle Blätter da sind; braucht es ' +
+	'eine öffentliche Beurkundung, ist er erst mit der Urkunde angenommen. Wie Sie die ' +
+	'Zustimmung der Abwesenden einholen, steht auf der Karte im Abschnitt ' +
+	'«Wird im Saal eine Bestimmung eingewendet».';
 /** Am gemeinsamen Abend: über dem Kasten «Notweg und Beschluss von Hand» (Codeprüfung E2, M2). */
 export const VON_HAND_EINWAND_ZEIGER_ABEND =
 	'Wird eine Bestimmung des Reglements eingewendet, die nicht hinterlegt ist: Öffnen Sie unten «Notweg ' +
@@ -872,6 +950,23 @@ export const VON_HAND_EINWAND_ZEIGER_ABEND =
 	'«Eingewendete Bestimmung». Dort steht, wann Sie sie einhalten und was Sie sonst tun. Kommt der ' +
 	'Einwand vor der Abstimmung, entscheiden Sie vorher und sagen an, nach welchem Mehr Sie das ' +
 	'Ergebnis feststellen.';
+/**
+ * Auf der Leitungsseite des Abends unter «Es tagen mit» (Erhebung Nr 57,
+ * 19.11.2026): Die Leitung führt den Saal von dort, und der Hinweis stand nur
+ * auf der Leitungsseite der Gemeinschaft.
+ */
+export const VON_HAND_EINWAND_ZEIGER_TAG =
+	// Laienprüfung K3A, L-7: welche Gemeinschaft, unter einer Liste mehrerer.
+	'Wird eine Bestimmung eines Reglements eingewendet, die nicht hinterlegt ist, öffnen Sie oben die ' +
+	'Leitungsseite der Gemeinschaft, deren Reglement es ist. Dort öffnen Sie «Notweg und Beschluss von Hand» ' +
+	'und darin «Beschluss von Hand festhalten». Wählen Sie den Grund «Eingewendete Bestimmung». Dort steht, ' +
+	'wann Sie sie einhalten und ' +
+	'was Sie sonst tun. Kommt der Einwand vor der Abstimmung, entscheiden Sie vorher und sagen an, nach ' +
+	'welchem Mehr Sie das Ergebnis feststellen. ' +
+	// Block c2: an der Zweckbestimmung ab 2026-12-05 ohne den Grund (`VON_HAND_EINWAND_ZEIGER_NUR_MILDER`).
+	// Codeprüfung c2, N4: ab der Fassung, und der Hinweis steht über der Maske.
+	'An der Zweckbestimmung bietet die Maske den Grund ab Fassung 2026-12-05 nicht an; über ihr steht dann, wie Sie ' +
+	'vorgehen.';
 export const VON_HAND_EINWAND_LABEL = 'Eingewendete Bestimmung: Fundstelle und Wortlaut';
 export const VON_HAND_EINWAND_PLATZHALTER =
 	'etwa: Reglement Art. 14: drei Viertel aller Eigentümer, die zugleich drei Viertel der Wertquoten haben';
@@ -896,8 +991,13 @@ export const VON_HAND_EINWAND_HIER_NICHT =
 	'Einwand beim Traktandum im Feld «Voten, Begründungen, Ordnungsentscheide» fest. ' +
 	// Fachprüfung E2, R4-F-2: Auch ausserhalb der sechs Karten kann eine strengere
 	// Bestimmung gelten (Rz. 34 ad Art. 712g, Art. 647a Abs. 2).
-	'Erreicht ein angenommener Antrag die eingewendete Bestimmung nicht, vollziehen Sie ihn erst nach ' +
-	'Ablauf der Anfechtungsfrist, ausser es eilt.';
+	// Mit dem Fristbeginn für Abwesende wie an den übrigen Stellen (K5 Gruppe 6, K4) und mit der Wartezeit
+	// nach der Frist (K4, T2; Codeprüfung 17.11.2026). «ausser es eilt» beim Vollzug, nicht hinter dem
+	// Fristbeginn, wo es den Beginn der Frist einzuschränken schien.
+	'Erreicht ein angenommener Antrag die eingewendete Bestimmung nicht, vollziehen Sie ihn, ausser es eilt, ' +
+	'erst nach Ablauf der Anfechtungsfrist von einem Monat; für Abwesende ohne Vertretung beginnt sie in der ' +
+	// «nach Ablauf der Frist» statt «danach», das sich auf den Erhalt bezog (Codeprüfung K5 G6, N10).
+	`Regel erst, wenn sie das Protokoll erhalten haben. ${nachAblaufDerFrist(WARTEZEIT_KURZ)}`;
 export const VON_HAND_EINWAND_OHNE_ANNAHME =
 	'Den Grund «Eingewendete Bestimmung» wählen Sie erst, wenn die Abstimmung den Antrag nach dem Gesetz ' +
 	// Fachprüfung E2, S-F-2: Eine mildere kann gelten (Rz. 35 ad Art. 712g, Rz. 130 ad Art. 712a).

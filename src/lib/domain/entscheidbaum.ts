@@ -41,6 +41,14 @@ import {
 import { zeichenzahl } from './zeichenzahl';
 import { teileHilfe, type GeteilteHilfe } from './hilfetext';
 import {
+	MITEIGENTUM_FRIST_AN_DER_KARTE,
+	MITEIGENTUM_ORDNUNGSVORBEHALT,
+	MITEIGENTUM_WORTLAUT,
+	miteigentumshinweis
+} from './miteigentum';
+import {
+	L11_JE_EINHEIT,
+	L11_JE_EINHEIT_QUALIFIZIERT,
 	angehoerigenlesartVon,
 	einsprachelesartKartensatz,
 	einsprachelesartVon,
@@ -262,6 +270,15 @@ export interface Erfordernis {
 	 * Erfordernis betrifft; fehlt sie, gilt die Vorgabe.
 	 */
 	kopfzaehlweise?: Kopfzaehlweise;
+	/**
+	 * Für eine Miteigentümergemeinschaft hergeleitet (Entscheid 0067, Migration
+	 * 201): `wendeReglementAn` setzt es aus `Lesartenlage`, die Datenbank hält
+	 * es in `requirement_co_ownership` fest. Dann zählt L13 fest nach allen, auch
+	 * an Art. 647d Abs. 1 (`zaehltNachMiteigentum`), ohne zweites Ergebnis nach
+	 * den Anwesenden, und die Sätze des Stockwerkeigentums entfallen. Fehlt es,
+	 * war es Stockwerkeigentum.
+	 */
+	miteigentum?: boolean;
 	/**
 	 * Das Mehr aus Gesetz und Reglement, wo die Leitung davon abgewichen ist
 	 * (Migration 173, Lesarten Block 6, Anhang A). `uebersteuere` legt es zur
@@ -500,22 +517,72 @@ export function l3Wirkt(
 	);
 }
 
+/** Die erste Fassung, in der das qualifizierte Kopfmehr ohne Häkchen je Eigentümer zählt (Entscheid 0087). */
+export const QUALIFIZIERT_JE_EINHEIT_AB = '2026-12-16';
+
+/**
+ * Ob ein Erfordernis das gesetzliche qualifizierte Mehr unter einer Fassung ab 2026-12-16 ist, also eines, an dem das
+ * Häkchen `qualifiedPerUnit` wirkt (Entscheid 0087). Für die Sätze zum sicheren Weg (`jeEinheitAmSicherenWeg`), die
+ * nicht wissen, wie die Gemeinschaft eingestellt ist.
+ */
+export function qualifiziertAbDerFassung(e: Pick<Erfordernis, 'typ' | 'fassung'>): boolean {
+	return (
+		e.typ === 'qualifiziertes_mehr' &&
+		e.fassung !== undefined &&
+		istKalendertag(e.fassung) &&
+		e.fassung >= QUALIFIZIERT_JE_EINHEIT_AB
+	);
+}
+
+/**
+ * Ob das Kopfmehr dieses Erfordernisses je Eigentümer zählt, obwohl die
+ * Gemeinschaft je Einheit zählt (Migration 204; Entscheide 0084 und 0087).
+ *
+ * **Der Anlass** (`quellen` Frage 25, Nachträge 26. und 27.11.2026; Kaskade K6,
+ * Zählpunkt 4): Eine Abweichung vom Gesetz im Reglement muss genügend klar sein,
+ * sonst gilt das Gesetz (BGE 144 III 510 E. 2.2.4; Rz. 105 ad Art. 712g). Ob eine
+ * allgemeine Klausel «eine Stimme je Einheit» das Kopfmehr des qualifizierten
+ * Mehrs erfasst, ist nicht entschieden. Das Häkchen `qualifiedPerUnit` sagt, dass
+ * das Reglement es klar tut; ohne es zählt das Kopfmehr nach Köpfen, und die
+ * Sätze zum sicheren Weg verlangen beide Zählungen (Fachprüfung K6B-F-2).
+ *
+ * **Nur das gesetzliche qualifizierte Mehr** (`typ`, Entscheid 0087, «Nur
+ * Gesetzesmehr»): Eine hinterlegte Regel des Reglements (`reglementsmehr`)
+ * zählt, wie die Gemeinschaft eingestellt ist, auch wenn sie ein qualifiziertes
+ * Geschäft regelt. **Erst ab der Fassung 2026-12-16** (AD-4, «Neue
+ * Traktanden»): Ein älteres Traktandum rechnet weiter, wie es hergeleitet ist,
+ * und seine Karte sagt dazu weiter «zählen Sie auch hier je Einheit».
+ */
+export function qualifiziertJeEigentuemer(
+	e: Pick<Erfordernis, 'knotenId' | 'typ' | 'fassung'>,
+	m: { headCountMode: HeadCountMode; qualifiedPerUnit?: boolean }
+): boolean {
+	// An der Einsprache geht L3 vor, auch wenn die Leitung dort das qualifizierte Mehr gesetzt hat (Fach K6VPM-F-1):
+	// Sonst sagten Protokoll, Leitung und Mappe «je Eigentümer», wo nach L3 je Einheit gezählt ist.
+	if (l3Wirkt(e, m)) return false;
+	return qualifiziertAbDerFassung(e) && m.headCountMode === 'per_unit' && m.qualifiedPerUnit !== true;
+}
+
 /**
  * Die Zählweise, nach der ein Erfordernis rechnet (Lesarten Block 5).
  *
  * **Eine Funktion statt einer Kopie an vier Stellen.** Sonst gilt die Zählweise
  * der Gemeinschaft; an der Einsprache ab der Fassung 2026-10-28 in einer
  * Gemeinschaft je Einheit gilt die Wahl L3: `je_eigentuemer` zählt je Eigentümer
- * (`per_owner`), `je_einheit` je Einheit (`per_unit`). In einer Gemeinschaft je
- * Eigentümer ändert sich nichts.
+ * (`per_owner`), `je_einheit` je Einheit (`per_unit`). Am gesetzlichen
+ * qualifizierten Mehr ab der Fassung 2026-12-16 zählt eine Gemeinschaft je
+ * Einheit ohne das Häkchen `qualifiedPerUnit` je Eigentümer
+ * (`qualifiziertJeEigentuemer`; an der Einsprache mit einem von Hand gesetzten
+ * qualifizierten Mehr geht L3 vor). In einer Gemeinschaft je Eigentümer ändert sich nichts.
  */
 export function zaehlweiseFuer(
-	e: Pick<Erfordernis, 'knotenId' | 'fassung' | 'einspracheLesart'>,
-	m: { headCountMode: HeadCountMode }
+	e: Pick<Erfordernis, 'knotenId' | 'fassung' | 'einspracheLesart' | 'typ'>,
+	m: { headCountMode: HeadCountMode; qualifiedPerUnit?: boolean }
 ): HeadCountMode {
 	if (l3Wirkt(e, m)) {
 		return einsprachelesartVon(e) === 'je_eigentuemer' ? 'per_owner' : 'per_unit';
 	}
+	if (qualifiziertJeEigentuemer(e, m)) return 'per_owner';
 	return m.headCountMode;
 }
 
@@ -687,7 +754,14 @@ export const ANGEHOERIGE_BEIM_SETZEN =
 	'Angehörigen im Ausstand; sie wirken wie ein Nein. ' +
 	`Unter «Mehrheit ${basisbezeichnung('anwesend_vertreten')}» zählt niemand mit, der im Ausstand ist. Eine ` +
 	'Ermächtigung, die nur die Mehrheit der Anwesenden erreicht, kann aber angefochten werden, und wird sie ' +
-	'aufgehoben, scheitert die Ausschlussklage.';
+	'aufgehoben, scheitert die Ausschlussklage. ' +
+	// K5 G4, Nr 65 (Fachprüfung «Texte nach 0047» Runde 2, H-R2-2): die offene
+	// Frage wie unter L9, im geprüften Wortlaut von `ZAEHLBASIS_OFFEN`
+	// (`auszaehlung.ts`; hier ausgeschrieben, weil `auszaehlung.ts` von dieser
+	// Datei liest).
+	'Wird sie nicht rechtzeitig angefochten, gilt sie in der Regel. Ob das Gericht im Ausschlussprozess ' +
+	'trotzdem prüft, ob die Mehrheit aller erreicht war, hat kein Gericht entschieden. Die Klage kann ' +
+	'deshalb auch scheitern, wenn niemand angefochten hat.';
 
 /** Der Satz am Vorschlag, oder `null`, wo L10 an ihm nicht wirkt. */
 export function angehoerigeBeimSetzen(
@@ -1810,9 +1884,12 @@ export interface Kennzahlen {
 	/**
 	 * Die Zahl der Eigentümer mit Einheiten, also die Kopfstimmen je Eigentümer.
 	 * In einer Gemeinschaft je Einheit nur für die Einsprache nach L3 gebraucht
-	 * (`kennzahlenNachZaehlweise`); fehlt sie dort, entfällt das Zahlenbeispiel.
+	 * (`kennzahlenNachZaehlweise`) und für das qualifizierte Mehr ohne das
+	 * Häkchen `qualifiedPerUnit`; fehlt sie dort, entfällt das Zahlenbeispiel.
 	 */
 	eigentuemer?: number;
+	/** Das Häkchen `qualifiedPerUnit` der Gemeinschaft (Migration 204); fehlt es, gilt «nein». */
+	qualifiedPerUnit?: boolean;
 }
 
 /**
@@ -1823,10 +1900,10 @@ export interface Kennzahlen {
  * Eigentümer, gibt es `null`: lieber kein Beispiel als ein falsches.
  */
 export function kennzahlenNachZaehlweise(
-	e: Pick<Erfordernis, 'knotenId' | 'fassung' | 'einspracheLesart'>,
+	e: Pick<Erfordernis, 'knotenId' | 'fassung' | 'einspracheLesart' | 'typ'>,
 	zahlen: Kennzahlen
 ): Kennzahlen | null {
-	const zaehlweise = zaehlweiseFuer(e, { headCountMode: zahlen.zaehlweise });
+	const zaehlweise = zaehlweiseFuer(e, { headCountMode: zahlen.zaehlweise, qualifiedPerUnit: zahlen.qualifiedPerUnit });
 	if (zaehlweise === zahlen.zaehlweise) return zahlen;
 	if (zahlen.eigentuemer === undefined) return null;
 	return { ...zahlen, kopfstimmen: zahlen.eigentuemer, zaehlweise };
@@ -2020,6 +2097,8 @@ export interface Ergebniskarte {
 	reglementsvorbehalt: string;
 	/** Der Rechtssatz des Knotens zur Reglementsbestimmung, wo er einen hat (ab 2026-10-15). */
 	reglementsrecht?: string;
+	/** Sein Anfang, den der Kasten an `vereinbart` ab 2026-12-03 vor das Tun stellt (`Ergebnisknoten`). */
+	reglementskern?: string;
 	/** Gesperrt nach der strengeren Lesart der Lehre, nicht als zwingendes Recht (`SPERRE_NACH_LEHRE`). */
 	sperreNachLehre?: true;
 	gemischteGeschaefte: string | null;
@@ -2130,10 +2209,293 @@ const FOLGE_DER_WAHL_UNKLAR =
 	'hinterlegen Sie besser nicht; sonst vollziehen Sie Beschlüsse, die nur sie erreichen, erst nach ' +
 	'Ablauf der Anfechtungsfrist.';
 
+/**
+ * Dieselbe Wahl ab Fassung 2026-12-05 (`kastenResteAb`), mit dem, was die Anfechtung einer Ablehnung bringt
+ * (Fachfrage B2B-F-2-2, wie F-1-1): Das Gericht hebt sie nur auf (Rz. 234, 235 ad Art. 712m); wer das nicht weiss,
+ * klagt und steht ohne Beschluss da. Wortlaut wie die Website (`strengerUnklar`).
+ * Runde 1 (Laienprüfung B2B-R1-L-8): «hebt die Ablehnung» statt «hebt sie», das sich auf die Bestimmung beziehen liess.
+ */
+export const FOLGE_DER_WAHL_UNKLAR_AUFHEBEN =
+	'Ob Sie eine Bestimmung hinterlegen, der nicht alle Eigentümer zugestimmt haben, oder eine, deren ' +
+	'Einführung sich nicht feststellen lässt, entscheiden Sie. Ein Beschluss nach ihr kann dann ' +
+	'angefochten werden. Nicht hinterlegt, zählt dieses Werkzeug nach dem Gesetz. Sicherer ist, eine ' +
+	'strengere zu hinterlegen: Verfehlt ein Antrag sie, wird nichts vollzogen, das sich später als ' +
+	'ungültig erweisen könnte. Wer meint, sie gelte nicht, kann die Ablehnung anfechten; das Gericht hebt ' +
+	'die Ablehnung dann nur auf, angenommen ist der Antrag erst mit einem neuen Beschluss. Eine mildere ' +
+	'hinterlegen Sie besser nicht; sonst vollziehen Sie Beschlüsse, die nur sie erreichen, erst nach ' +
+	'Ablauf der Anfechtungsfrist.';
+
+/**
+ * Dieselbe Wahl an der notwendigen Massnahme ab 2026-12-05 (Fachprüfung B2B-R1-F-1): Dort trägt «hebt nur auf» nicht,
+ * denn jeder Eigentümer kann verlangen, dass das Gericht die notwendigen Arbeiten anordnet, auch gegen eine geltende
+ * strengere Bestimmung (ZGB Art. 647 Abs. 2 Ziff. 1; Rz. 235a ad Art. 712m nennt den Fall; Rz. 36 ad Art. 712g).
+ * Runde 2 (Laien B2B-R2-L-3): «beim Gericht». Runde 3 (Fach R3-F-4, Laien R3-L-4): Rz. 235a setzt die Anordnung über
+ * die Anfechtung durch, die eigene Klage nach Rz. 101, 103 ad Art. 712a ist subsidiär; ob sie nach der Frist geht,
+ * steht nicht im Bestand, daher der sichere Monat. Runde 4 (R4-F-2): sicher ist der Weg über die Anfechtung, nicht nur
+ * der Zeitpunkt; Wortlaut der Fachprüfung.
+ */
+export const FOLGE_DER_WAHL_UNKLAR_NOTWENDIG =
+	'Ob Sie eine Bestimmung hinterlegen, der nicht alle Eigentümer zugestimmt haben, oder eine, deren ' +
+	'Einführung sich nicht feststellen lässt, entscheiden Sie. Ein Beschluss nach ihr kann dann ' +
+	'angefochten werden. Nicht hinterlegt, zählt dieses Werkzeug nach dem Gesetz. Sicherer ist, eine ' +
+	'strengere zu hinterlegen: Verfehlt ein Antrag sie, wird nichts vollzogen, das sich später als ' +
+	'ungültig erweisen könnte. Wer meint, sie gelte nicht, kann die Ablehnung anfechten. Zudem kann jeder ' +
+	'Eigentümer beim Gericht verlangen, dass es die notwendigen Arbeiten anordnet, auch wenn die Bestimmung gilt (ZGB ' +
+	'Art. 647 Abs. 2 Ziff. 1; Rz. 235a ad Art. 712m). Ob das nach einem Monat noch geht, ist nicht geklärt. Sicher ' +
+	'ist, innert eines Monats nach der Ablehnung die Ablehnung anzufechten und dabei zu verlangen, dass das Gericht ' +
+	'die Arbeiten anordnet. Eine mildere ' +
+	'hinterlegen Sie besser nicht; sonst vollziehen Sie Beschlüsse, die nur sie erreichen, erst nach ' +
+	'Ablauf der Anfechtungsfrist.';
+
+/**
+ * Dieselbe Wahl an der notwendigen Massnahme ab 2026-12-07 (`handUndAusstandAb`; Fachfrage C2-F-5-1, mittel, und
+ * C2-F-5-2, Laien B2B-R4-L-3): Die Anordnung geht im summarischen Verfahren ohne Schlichtung an das Gericht am Ort der
+ * Liegenschaft (ZPO Art. 29 Abs. 1 Bst. b, 198 Bst. a, 249 Bst. d Ziff. 1; Rz. 101 und 103 ad Art. 712a), die
+ * Anfechtung mit Schlichtung; beides lässt sich nach ZPO Art. 90 nicht in einer Klage verbinden. Sicher ist deshalb das
+ * Gesuch innert eines Monats, die Anfechtung daneben in einem eigenen Verfahren. Das Gesuch nennt die Arbeiten genau
+ * (Rz. 101 ad Art. 712a).
+ */
+export const FOLGE_DER_WAHL_UNKLAR_NOTWENDIG_GESUCH = FOLGE_DER_WAHL_UNKLAR_NOTWENDIG.replace(
+	'Zudem kann jeder Eigentümer beim Gericht verlangen, dass es die notwendigen Arbeiten anordnet, auch wenn die ' +
+		'Bestimmung gilt (ZGB Art. 647 Abs. 2 Ziff. 1; Rz. 235a ad Art. 712m). Ob das nach einem Monat noch geht, ist ' +
+		'nicht geklärt. Sicher ist, innert eines Monats nach der Ablehnung die Ablehnung anzufechten und dabei zu ' +
+		'verlangen, dass das Gericht die Arbeiten anordnet.',
+	'Zudem kann jeder Eigentümer verlangen, dass das Gericht die notwendigen Arbeiten anordnet, auch wenn die ' +
+		'Bestimmung gilt (ZGB Art. 647 Abs. 2 Ziff. 1; Rz. 235a ad Art. 712m). Das Gesuch geht direkt an ' +
+		'das Gericht am Ort der Liegenschaft, ohne Schlichtung, und nennt die nötigen Arbeiten genau (ZPO Art. 29 ' +
+		'Abs. 1 Bst. b, 198 Bst. a, 249 Bst. d Ziff. 1; Rz. 101 und 103 ad Art. 712a). Ob das nach einem Monat noch ' +
+		'geht, ist nicht geklärt. Sicher ist, das Gesuch innert eines Monats nach der Ablehnung einzureichen. Wer zudem ' +
+		'die Ablehnung anfechten will, weil die Bestimmung nicht gelte, tut das in derselben Frist. Das ist ein eigenes ' +
+		'Verfahren, in der Regel zuerst mit einem Gesuch an die Schlichtungsbehörde.'
+);
+if (FOLGE_DER_WAHL_UNKLAR_NOTWENDIG_GESUCH === FOLGE_DER_WAHL_UNKLAR_NOTWENDIG) {
+	throw new Error('FOLGE_DER_WAHL_UNKLAR_NOTWENDIG trägt den Satz zum Gerichtsweg nicht mehr.');
+}
+
+/** Was ab 2026-12-09 an beiden Kästen der notwendigen Massnahme hinter der Frist des Gesuchs steht (Block c3b). */
+export const GESUCH_GENUEGT =
+	// Fachfrage C3B-F-1-1 (Laien C2-R5-L-2): Der individuelle Anspruch geht der Beschlussfassung vor (Rz. 124 ad
+	// Art. 712a); hinter der Frist, damit der Satz das Gesuch nicht von ihr trennt.
+	'Geht es nur um die Arbeiten, genügt das Gesuch; eine eigene Anfechtung der Ablehnung braucht es dafür nicht ' +
+	'(Rz. 124 ad Art. 712a). ' +
+	// C3B-F-1-2 (Laien C2-L-19): Die Offerte zeigt den Umfang, die Notwendigkeit zeigt der Bericht; im summarischen
+	// Verfahren zählen vor allem Urkunden (ZPO Art. 254 Abs. 1).
+	// Runde 1 (Fach C3B-R1-F-3): was «genau» heisst.
+	'«Genau» heisst: welche Arbeiten an welchem Bauteil. ' +
+	'Legen Sie eine Offerte bei und wenn möglich den Bericht einer Fachperson, dass die Arbeiten nötig sind. Das ' +
+	'Gericht entscheidet hier vor allem nach Schriftstücken (ZPO Art. 254 Abs. 1).';
+/** Der Rat dazu, hinter dem Satz zu zwei Verfahren (Fachfrage C3B-F-1-3, Laien C2-L-19). */
+// Runde 1 (Laien C3B-L-8): bei wem.
+export const GESUCH_RAT =
+	// Runde 2 (Fach C3B-R2-F-3): «nebeneinander», weil die Frist der Anfechtung für Abwesende später beginnt.
+	'Für das Gesuch lohnt sich der Rat einer Anwältin oder eines Anwalts, für zwei Verfahren nebeneinander erst recht.';
+
+/** Dieselbe Wahl ab 2026-12-09 (`resteC2Ab`): das Gesuch allein und was hineingehört (Fachfrage C3B-F-1). */
+export const FOLGE_DER_WAHL_UNKLAR_NOTWENDIG_GESUCH_ALLEIN = ((alt: string): string => {
+	const frist = 'Sicher ist, das Gesuch innert eines Monats nach der Ablehnung einzureichen. ';
+	const schluss = 'in der Regel zuerst mit einem Gesuch an die Schlichtungsbehörde.';
+	if (alt.split(frist).length !== 2 || alt.split(schluss).length !== 2) {
+		throw new Error('FOLGE_DER_WAHL_UNKLAR_NOTWENDIG_GESUCH ist anders gebaut.');
+	}
+	// Runde 1 (Laien C3B-L-5): der sichere Beginn auch für Abwesende, die den Beginn der Anfechtung sonst übertragen.
+	// Runde 2 (Laien C3B-R2-L-4): «ab der Versammlung», nicht «nach der Ablehnung».
+	// Codeprüfung c3b (Rand): Der Kasten spricht die Leitung an; der abwesende Eigentümer in der dritten Person.
+	// Codeprüfung c3b, N1: wer das Protokoll spät erhält, wie unter einer Regel (C3B-R3-F-3).
+	const fristFuerAlle =
+		'Sicher ist, das Gesuch innert eines Monats ab der Versammlung einzureichen, auch für Eigentümer, die dort ' +
+		// Codeprüfung c3b, Durchgang 2, B1: auch hier die dritte Person.
+		'fehlten. Ist der Monat vorbei, etwa weil das Protokoll spät kam, reicht er es trotzdem ein. ';
+	// Runde 2 (Fach C3B-R2-F-3): «in derselben Frist» übertrug den Beginn des Gesuchs auf die Anfechtung, deren Frist
+	// für Abwesende mit dem Protokoll beginnt (Rz. 230 ad Art. 712m).
+	const derselben = 'tut das in derselben Frist.';
+	if (alt.split(derselben).length !== 2) throw new Error('FOLGE_DER_WAHL_UNKLAR_NOTWENDIG_GESUCH ist anders gebaut.');
+	return alt
+		.replace(frist, `${fristFuerAlle}${GESUCH_GENUEGT} `)
+		.replace(derselben, 'tut das innert eines Monats, als Abwesender ohne Vertretung in der Regel ab Erhalt des Protokolls.')
+		.replace(schluss, `${schluss} ${GESUCH_RAT}`);
+})(FOLGE_DER_WAHL_UNKLAR_NOTWENDIG_GESUCH);
+
+/**
+ * Dieselbe Wahl an einer Karte mit Zustimmung aller, ab Fassung 2026-12-03 (Nr 133, Laienprüfung NR133-L-8):
+ * Dort kann eine Bestimmung nur weniger verlangen als das Gesetz; «Sicherer ist, eine strengere zu
+ * hinterlegen» führte ins Leere.
+ */
+export const FOLGE_DER_WAHL_NUR_MILDER =
+	'Hier kann eine Bestimmung nur weniger verlangen als das Gesetz. Ob Sie eine hinterlegen, die nicht ' +
+	'nachweislich alle Eigentümer angenommen haben, entscheiden Sie; ein Beschluss nach ihr kann dann ' +
+	'angefochten werden. Nicht hinterlegt, zählt dieses Werkzeug nach dem Gesetz. ' +
+	'Sicherer ist, eine solche nicht zu hinterlegen; sonst vollziehen Sie Beschlüsse, die nur sie erreichen, erst ' +
+	'nach Ablauf der Anfechtungsfrist.';
+
 /** An der notwendigen Massnahme dazu (Fachprüfung E2, F-6, eine Folgerung aus Art. 647 Abs. 2 Ziff. 1). */
 const HINTERLEGEN_NOTWENDIG =
 	'Bei einer notwendigen Massnahme hält eine Ablehnung aber den Unterhalt auf; hinterlegen Sie hier ' +
 	'eine strengere nur, wenn ihre Einführung feststeht.';
+
+/**
+ * Dahinter ab 2026-12-04 (`vollzugKlarAb`): was mit dem Ergebnis geschieht, wenn die Leitung eine strengere kennt
+ * und nicht hinterlegt hat (Laienprüfung NR133-R3-L-3: Votum zeigte «angenommen», und sie vergab sofort, während die
+ * Website bis nach der Frist warten lässt). Wortlaut der Fachfrage B2A-F-5: «was eilt» nur für das, was den Schaden
+ * abwendet, nicht für den ganzen Beschluss (Rz. 104 ad Art. 712a: Notmassnahme statt Gesamtsanierung).
+ */
+const NICHT_HINTERLEGT_NOTWENDIG =
+	'Haben Sie eine strengere nicht hinterlegt, weil ihre Einführung nicht feststeht, sagen Sie vor der Abstimmung ' +
+	'an, dass nach dem Gesetz gezählt wird. Halten Sie im Protokoll fest, ob der Antrag sie erreicht hätte. ' +
+	// Runde 1 (Fach B2A-R1-F-1): wie die Website nur, was den Schaden abwendet; «was eilt» gab die ganze Sanierung
+	// frei. L-6: die Frist hier selbst, der Abschnitt nur für die Wartezeit, weil sein Titel nicht zum Fall passt.
+	'Verfehlt ein angenommener Antrag sie, lassen Sie vor Ablauf der Anfechtungsfrist nur ausführen, was einen bis ' +
+	'dahin drohenden Schaden abwendet, etwa eine Notabdeckung. Den Rest vollziehen Sie erst nach Ablauf der Frist. ' +
+	'Sie beträgt einen Monat, für Abwesende ohne Vertretung in der Regel ab Erhalt des Protokolls. Wie lange Sie danach ' +
+	'noch warten, steht im Abschnitt «Wird im Saal eine Bestimmung eingewendet».';
+
+/**
+ * Dahinter ab 2026-12-05 (`kastenResteAb`): wie die Leitung die Unsicherheit beendet (Laienprüfung B2A-R1-L-7: An
+ * dieser Karte stand der Weg nur unter einer Regel oder auf der Website an zwei anderen Karten). Wortlaut der Fachfrage
+ * B2B-F-6-1: die Zustimmung aller nach Art. 712g Abs. 2, mit Nutzniesser und Wohnberechtigtem, weil sie bei
+ * einstimmigen Beschlüssen nach Art. 712g Abs. 2 mitstimmen (Rz. 45 ad Art. 712o, Rz. 223a ad Art. 712m); die
+ * Zustellung wie `EINFUEHRUNG_NOCH_ANFECHTBAR_ALLE` (`reglement.ts`), die Frist je Person (Rz. 230a ad Art. 712m).
+ * Runde 1: der Bezug «ob Ihre Regel gilt», der Wortlaut im Antrag, wem zugestellt wird, wenn unbekannt ist, wer
+ * fehlte, und was die Zustellung bringt (Laienprüfung B2B-R1-L-5, L-6); Zustimmung aller heilt nur die Einführung
+ * (Fachprüfung B2B-R1-F-5); das nicht abgeholte Einschreiben (Laien L-10, Fach F-7: wann es als erhalten gilt, ist
+ * offen, deshalb der zweite Weg und der spätere Tag).
+ * Runde 2: «hinterlegen» nach der Zustimmung aller (Laien B2B-R2-L-6); das nicht abgeholte Einschreiben mit belegtem
+ * Tag statt «vom späteren Tag» (Laien R2-L-2, Fach R2-F-4: ZPO Art. 138 Abs. 3 Bst. a greift beim unangekündigten nicht).
+ */
+export const UNSICHERHEIT_BEENDEN_NOTWENDIG =
+	'Die Unsicherheit, ob Ihre Regel gilt, beenden Sie, wenn alle Eigentümer der Regel oder ihrer Aufhebung zustimmen. ' +
+	'Am sichersten unterschreiben alle denselben Antrag mit ihrem Wortlaut. Hat jemand an einer Einheit eine ' +
+	'Nutzniessung oder ein Wohnrecht, braucht es auch seine Unterschrift. Stimmen alle der Regel zu, kommt es nicht mehr ' +
+	'darauf an, wie sie eingeführt wurde, und Sie können sie hinterlegen; ob ein Reglement hier verschärfen darf, ' +
+	'bleibt wie oben. Lässt sich nicht ' +
+	'belegen, dass ein damals Abwesender das Protokoll der Einführung erhalten hat, stellen Sie es nachweisbar zu. Es ' +
+	'geht an den heutigen Eigentümer seiner Einheit, an jeden, wenn sie mehreren gehört, und an einen Nutzniesser oder ' +
+	'Wohnberechtigten; das zeigt der Grundbuchauszug. Wissen Sie nicht, wer damals fehlte, stellen Sie es allen ' +
+	'heutigen Eigentümern, Nutzniessern und Wohnberechtigten zu. Holt jemand ein Einschreiben nicht ab, stellen Sie es ' +
+	'noch einmal so zu, dass der Tag belegt ist, etwa gegen Quittung, und rechnen ab diesem Tag. Einen Monat, nachdem der ' +
+	'Letzte es erhalten hat, kann die Einführung in der Regel nicht mehr angefochten werden. Ob die Regel gilt, ist ' +
+	'damit nicht geklärt, und Sie zählen weiter nach dem Gesetz.';
+
+/**
+ * Derselbe Weg ab 2026-12-09 (`resteC2Ab`) mit dem Vorbehalt des Reglements (Fachfrage C2-F-4-2, C3B-F-5 (i)): Die
+ * Zustimmung aller zur Regel oder ihrer Aufhebung ist ein Beschluss nach Art. 712g Abs. 2 (Rz. 8 ad Art. 712m), keine
+ * Vereinbarung; ein Ausschluss des schriftlichen Beschlusses im Reglement trifft ihn deshalb (Rz. 127 ad Art. 712m).
+ */
+export const UNSICHERHEIT_BEENDEN_NOTWENDIG_VORBEHALT = ((alt: string): string => {
+	const satz = 'Am sichersten unterschreiben alle denselben Antrag mit ihrem Wortlaut.';
+	// Codeprüfung c3b, N4: auch die zweite Ersetzung zählt.
+	const unterschrift = 'braucht es auch seine Unterschrift.';
+	if (alt.split(satz).length !== 2 || alt.split(unterschrift).length !== 2) {
+		throw new Error('UNSICHERHEIT_BEENDEN_NOTWENDIG ist anders gebaut.');
+	}
+	return alt.replace(
+		satz,
+		'Am sichersten unterschreiben alle denselben Antrag mit ihrem Wortlaut. Schliesst Ihr Reglement schriftliche ' +
+			'Beschlüsse aus, stimmen alle an einer Versammlung zu, an der alle da oder vertreten sind (Rz. 127 ad Art. 712m).'
+	).replace(
+		// Runde 1 (Fach C3B-R1-F-4, Laien C3B-L-6): «Zustimmung», weil der Weg über die Versammlung keine Unterschrift
+		// kennt, und der Grund, weil die Zweckbestimmung es anders sagt (Rz. 45 gegen Rz. 46 ad Art. 712o).
+		unterschrift,
+		// Runde 2 (Fach C3B-R2-F-5): Rz. 45 nennt eine Gegenmeinung.
+		'braucht es auch seine Zustimmung. Bei einer solchen Regel stimmt er nach herrschender Lehre mit (Rz. 45 ad ' +
+			'Art. 712o).'
+	);
+})(UNSICHERHEIT_BEENDEN_NOTWENDIG);
+
+/**
+ * Derselbe Weg ab 2026-12-12 (`resteC3b4Ab`; Laien C3B-L-7, C3B-R2-L-7; Fachfragen C3B4-F-3): Er versprach ein Ende und
+ * nahm es zweimal zurück, und «bleibt wie oben» zeigte auf keinen Satz. Jetzt die Abstufung (C3B4-F-3-2: trägt, weil
+ * offen ist, ob eine mit weniger eingeführte Regel nichtig oder anfechtbar ist; BGE 143 III 537 E. 4.2.4, Rz. 206 f.
+ * ad Art. 712m), der Grund für die Zustellung (F-3-3, Rz. 230 ad Art. 712m) und die Einheit mehrerer am Blatt (F-3-1,
+ * Rz. 22 ad Art. 712o; an der Versammlung genügt eine Person, Rz. 18a, 19).
+ */
+export const UNSICHERHEIT_BEENDEN_NOTWENDIG_C3B4 = ersetzeJeEinmal(
+	'UNSICHERHEIT_BEENDEN_NOTWENDIG_VORBEHALT',
+	UNSICHERHEIT_BEENDEN_NOTWENDIG_VORBEHALT,
+	[
+		[
+			'Die Unsicherheit, ob Ihre Regel gilt, beenden Sie, wenn alle Eigentümer der Regel oder ihrer Aufhebung zustimmen.',
+			'Ganz beenden lässt sich die Unsicherheit über die Einführung Ihrer Regel nur, wenn alle Eigentümer der Regel ' +
+				'oder ihrer Aufhebung zustimmen.'
+		],
+		[
+			'Bei einer solchen Regel stimmt er nach herrschender Lehre mit (Rz. 45 ad Art. 712o).',
+			'Bei einer solchen Regel stimmt er nach herrschender Lehre mit (Rz. 45 ad Art. 712o). Gehört eine Einheit ' +
+				'mehreren, unterschreiben alle den Antrag oder einer mit schriftlicher Vollmacht der übrigen, die diesen ' +
+				'Antrag nennt (Rz. 22 ad Art. 712o). An der Versammlung stimmt für die Einheit eine Person; sicher ist es, ' +
+				'wenn die übrigen ihr eine schriftliche Vollmacht geben.'
+		],
+		[
+			'und Sie können sie hinterlegen; ob ein Reglement hier verschärfen darf, bleibt wie oben. Lässt sich nicht',
+			// Runde 1 (Laien C3B4-L-7): wonach danach gezählt wird.
+			// Codeprüfung c3b4, C-8: die Ausnahme sagt der Kasten oben schon («Dieses Werkzeug wendet sie dann an …»).
+			'und Sie können sie hinterlegen, damit Votum nach ihr zählt. Ob ein ' +
+				// Runde 2 (Fach C3B4-R2-F-4): auch eine mildere Regel ist umstritten, nicht nur das Verschärfen.
+				'Reglement hier überhaupt vom Gesetz abweichen darf, ' +
+				'klärt auch das nicht; das ' +
+				'ist der Streit am Anfang dieses Abschnitts. Stimmen nicht alle zu, verkleinern Sie die Unsicherheit nur. ' +
+				'Lässt sich nicht'
+		],
+		[
+			'Einen Monat, nachdem der Letzte es erhalten hat, kann die Einführung in der Regel nicht mehr angefochten ' +
+				'werden. Ob die Regel gilt, ist damit nicht geklärt, und Sie zählen weiter nach dem Gesetz.',
+			'Mit der Zustellung beginnt für jeden die Frist von einem Monat, die Einführung anzufechten (Rz. 230 ad ' +
+				'Art. 712m). Ist sie für den Letzten abgelaufen, kann die Einführung in der Regel nicht mehr angefochten ' +
+				'werden. Ob die Regel dann gilt, ist nicht geklärt (dazu weiter unten); zählen Sie deshalb weiter nach dem ' +
+				// Runde 1 (Laien C3B4-L-7): was die Zustellung bringt (C3B4-F-3-2: nichtig oder anfechtbar ist offen).
+				'Gesetz. Ist eine so eingeführte Regel nur anfechtbar, gilt sie danach; ist sie nichtig, nützt die ' +
+				'Zustellung nichts.'
+		]
+	]
+);
+
+/**
+ * Wo die Leitung Begründungsakt und alte Protokolle bekommt, ab 2026-12-05 im Kasten ohne Regel (Laienprüfung
+ * NR133-L-10: Bei einem Reglement von 1979 fehlte beides, und die Zeit bis zur Einladung ist kurz). Wortlaut der
+ * Fachfrage B2B-F-3-1: zuerst die Bewirtschaftung, die das Verwaltungsdossier führt und die Protokolle aufbewahrt
+ * (Rz. 154 ad Art. 712q; ZGB Art. 712n Abs. 2, Rz. 140, 144 ad Art. 712n), dann das Grundbuchamt (ZGB Art. 970,
+ * GBV Art. 28). «einige Wochen» ist Erfahrung, kein Beleg (B2B-F-3-3).
+ * Runde 1: «oder eine Änderung» und dass die Anmerkung eine spätere Änderung nicht zeigt (Fachprüfung B2B-R1-F-2;
+ * Rz. 143a, 172 ad Art. 712g); beide gleichzeitig fragen, nicht nacheinander (Laienprüfung B2B-R1-L-9).
+ */
+export const HERKUNFT_FINDEN =
+	'Begründungsakt, Reglement und alte Protokolle hat oft die Bewirtschaftung, nach einem Wechsel auch die frühere. ' +
+	'Den Begründungsakt und ein im Grundbuch angemerktes Reglement erhalten Sie als Eigentümer auch beim Grundbuchamt. ' +
+	'Dort liegt oft auch das Protokoll, mit dem das Reglement oder eine Änderung angenommen wurde. Ob es seither geändert wurde, ' +
+	'zeigt die Anmerkung nicht; vergleichen Sie die Fassung dort mit der heute geltenden (SVIT-Kommentar Rz. 172 ad ' +
+	'Art. 712g). Fragen Sie beide früh und nicht nacheinander; eine Auskunft des Grundbuchamts kann einige Wochen ' +
+	'dauern.';
+
+/**
+ * Derselbe Satz ab 2026-12-09 (`resteC2Ab`; Laien C2-L-16, Fachfrage C3B-F-7): «angemerkt» erklärt, wer «beide» sind
+ * und wann, und welche Fassung gilt, wenn das Reglement beim Grundbuchamt abweicht. Nur das Reglement: Für den
+ * Begründungsakt gilt anderes (Rz. 58a ad Art. 712d); «wirksam», nicht «gültig» (C3B-F-7-2). Die Anmerkung wirkt auch
+ * gegenüber Erwerbern nicht (Art. 649a Abs. 1; Rz. 172 ad Art. 712g; C3B-F-7-1).
+ */
+export const HERKUNFT_FINDEN_ABWEICHUNG =
+	'Begründungsakt, Reglement und alte Protokolle hat oft die Bewirtschaftung, nach einem Wechsel auch die frühere. ' +
+	'Den Begründungsakt und ein im Grundbuch angemerktes, also dort vermerktes Reglement erhalten Sie als Eigentümer ' +
+	'auch beim Grundbuchamt. Dort liegt oft auch das Protokoll, mit dem das Reglement oder eine Änderung angenommen ' +
+	'wurde. Ob es seither geändert wurde, zeigt die Anmerkung nicht; vergleichen Sie die Fassung dort mit der heute ' +
+	'geltenden (SVIT-Kommentar Rz. 172 ad Art. 712g). Weicht das Reglement dort ab, suchen Sie die Protokolle der ' +
+	'Änderungen. Es gilt die zuletzt wirksam beschlossene Fassung, auch wenn sie nicht angemerkt ist. Fragen Sie ' +
+	'Bewirtschaftung und Grundbuchamt früh, Wochen vor der Einladung, und nicht nacheinander; eine Auskunft des ' +
+	'Grundbuchamts kann einige Wochen dauern.';
+
+/**
+ * Derselbe Satz ab 2026-12-11 (`resteC3bAb`; Laien C3B-L-14): hinter dem ersten Satz das Einsichtsrecht, im Wortlaut
+ * der Website (`HERKUNFT_WEBSITE` in `scripts/quorumsbaum-export.mjs`; Fachfrage C2-F-8-1). Nie «ohne
+ * Interessennachweis»: Für die Belege beim Grundbuchamt braucht es nach ZGB Art. 970 Abs. 1 ein glaubhaftes Interesse.
+ */
+export const HERKUNFT_FINDEN_EINSICHT = ersetzeJeEinmal('HERKUNFT_FINDEN_ABWEICHUNG', HERKUNFT_FINDEN_ABWEICHUNG, [
+	[
+		'nach einem Wechsel auch die frühere. ',
+		// Runde 1 (Fach C3B3-R1-F-5): ein Einsichtsrecht bei der früheren ist nicht im Bestand.
+		// Beim Bau (Satzlänge): in zwei Sätzen, je mit ihrem Beleg.
+		'nach einem Wechsel auch die frühere. Als Eigentümer dürfen Sie die Protokolle bei der Bewirtschaftung ' +
+			'einsehen (SVIT-Kommentar Rz. 126b ad Art. 712n). Ohne Bewirtschaftung bewahrt sie auf, wer den Vorsitz ' +
+			'führte (ZGB Art. 712n Abs. 2). '
+	]
+]);
 
 /**
  * **Die Wartezeit nach der Frist, ein Wortlaut für alle Stellen** (17.11.2026).
@@ -2146,13 +2508,26 @@ const HINTERLEGEN_NOTWENDIG =
  * Satz misst (`scripts/lib/textform.mjs`, Konstantenform): Die Form liest nur
  * `export const NAME = '…' + '…'` und hört am ersten Bezeichner auf
  * (Codeprüfung 17.11.2026, Durchgang 2, N1).
+ *
+ * **Nach einem Wechsel auch die bisherige** (Block b2b, Laienprüfung B2A-R3-L-1): wie die Kurzform seit
+ * 2026-12-04, denn Behörden stellen der bisherigen oft auch nach dem Wechsel zu (Rz. 118 ad Art. 712t). Kerntext
+ * für alle Fassungen, bewusste Ausnahme von AD-4 (Entscheid des Auftraggebers 25.11.2026, wie die Kurzform in b2a).
+ *
+ * **Wen man fragt, wenn eine nicht antwortet** (Block c3b2; Codeprüfung c3a, 7; Fachfrage C3B2-F-2): die
+ * Schlichtungsbehörde am Ort und nach der Klagebewilligung das Gericht, wie die Kurzform seit c3a (C3A-F-3-1), und wer
+ * die Gemeinschaft in der Schlichtung vertreten hat (ZPO Art. 137; Rz. 117 ad Art. 712t; C3B2-F-2-1). Kerntext für
+ * alle Fassungen wie oben. Runde 1 (Laien C3B2-L-1): nach beiden Nachfragen «Ist nichts gekommen, vollziehen Sie»
+ * wie die Kurzform, sonst wartete man auch ohne Post der Schlichtungsbehörde die drei Monate ab; «endgültig» wie dort.
  */
 export const WARTEZEIT_NACH_DER_FRIST =
 	'Warten Sie nach Ablauf der Frist noch ' +
 	'einige Wochen. Ein Schlichtungsgesuch vom letzten Tag der Frist ist rechtzeitig, und die ' +
 	'Bewirtschaftung erhält es erst mit der Vorladung (ZPO Art. 62 Abs. 1, 143 Abs. 1, 202 Abs. 3). ' +
-	'Fragen Sie die Bewirtschaftung, ob Post der Schlichtungsbehörde gekommen ist. Ist ein Gesuch ' +
-	'eingegangen, vollziehen Sie nur, was eilt, bis das Verfahren abgeschlossen ist. Scheitert die ' +
+	'Fragen Sie die Bewirtschaftung, nach einem Wechsel auch die bisherige, ob Post der Schlichtungsbehörde ' +
+	'gekommen ist. Antwortet eine nicht oder nicht sicher, fragen Sie bei der Schlichtungsbehörde am Ort der ' +
+	'Liegenschaft nach. Welche Stelle das ist, sagt Ihnen die Gemeinde; die für Miete ist es nicht. Ist nichts ' +
+	'gekommen, vollziehen Sie. Ist ein Gesuch ' +
+	'eingegangen, vollziehen Sie nur, was eilt, bis das Verfahren endgültig abgeschlossen ist. Scheitert die ' +
 	'Schlichtung, erhält, wer das Gesuch gestellt hat, eine Klagebewilligung. Damit kann er noch drei ' +
 	'Monate lang klagen (ZPO Art. 209 Abs. 3; SVIT-Kommentar Rz. 231a ad Art. 712m; BGE 140 III 561 ' +
 	'E. 2.2.2.4 und 2.3). Diese Frist steht vom 15. Juli bis 15. August still, ebenso eine Woche vor bis ' +
@@ -2160,7 +2535,10 @@ export const WARTEZEIT_NACH_DER_FRIST =
 	'hinein, dauert sie also gut einen Monat länger. Das Gericht stellt die Klage zudem oft erst zu, ' +
 	'nachdem die klagende Person den Kostenvorschuss bezahlt hat (ZPO Art. 98 Abs. 1, 101). Warten Sie ' +
 	'diese Zeit und danach noch einige Wochen ab und ' +
-	'fragen Sie die Bewirtschaftung, ob Post vom Gericht gekommen ist.';
+	'fragen Sie die Bewirtschaftung, nach einem Wechsel auch die bisherige, ob Post vom Gericht gekommen ist. ' +
+	'Antwortet eine nicht oder nicht sicher, fragen Sie beim Gericht am Ort der Liegenschaft nach. Hat jemand anders ' +
+	'die Gemeinschaft in der Schlichtung vertreten, etwa ein Anwalt, fragen Sie auch ihn. Ist nichts gekommen, ' +
+	'vollziehen Sie.';
 
 /**
  * Bis wann ein angreifbarer Beschluss nicht vollzogen wird, mit Fristbeginn
@@ -2255,6 +2633,17 @@ export function einwandLageAm(e: {
 	};
 }
 
+/**
+ * Ob an einem Erfordernis mit Zustimmung aller der eigene Abschnitt zum Einwand im Saal gilt
+ * (`EINWAND_IM_SAAL_NUR_MILDER`, ab 2026-12-05). Dort kann eine Bestimmung nur weniger verlangen als das Gesetz, und es
+ * bleibt beim Gesetz; den Grund «Eingewendete Bestimmung» bietet die Maske dort deshalb nicht an, und der Kern weist ihn
+ * ab (Block c2, Pendenz «Aus (b2b)»: die Maske las sich gegenläufig zur Karte). Ältere Fassungen behalten die Maske,
+ * wie ihre Karte den allgemeinen Abschnitt behält (AD-4).
+ */
+export function einwandNurMilderAm(e: { typ: Ergebnistyp; fassung?: string }): boolean {
+	return e.typ === 'einstimmigkeit' && kastenResteAb(e.fassung);
+}
+
 /** Der Satz zur Zustimmung aller je Karte (`EinstimmigkeitImSaal`). */
 export function einstimmigkeitImSaalSatz(art: EinstimmigkeitImSaal): string {
 	const grund =
@@ -2295,9 +2684,13 @@ export const EINWAND_ABGELEHNT_FESTHALTEN =
  */
 export function einwandBedingungen(gegenstand: 'geschaeft' | 'erweiterung'): string[] {
 	return [
+		// Nr 54 (K5 Gruppe 6): «betrifft klar … und sagt klar» hiess in einem Satz zweimal «klar». Der Sinn
+		// bleibt der Massstab von BGE 144 III 510 E. 2.2.4 («sufficientemente chiara»; Rz. 76 ad Art. 712g,
+		// Rz. 194 ad Art. 712m): eindeutig einschlägig, nicht beim Namen genannt, und die Zählweise klar
+		// festgelegt, nicht bloss genannt («ausdrücklich … nennt» war strenger und lockerer, K5G6-F-2).
 		gegenstand === 'erweiterung'
-			? 'Sie meint klar auch diese Erweiterung und sagt klar, wie gezählt wird.'
-			: 'Sie betrifft klar dieses Geschäft und sagt klar, wie gezählt wird.',
+			? 'Sie meint eindeutig auch diese Erweiterung und legt klar fest, wie gezählt wird.'
+			: 'Sie betrifft eindeutig dieses Geschäft und legt klar fest, wie gezählt wird.',
 		EINGEFUEHRT,
 		'Sie ist in jeder Hinsicht strenger als das gesetzliche Mehr oben. Sie verlangt nirgends weniger, ' +
 			'weder bei den Köpfen noch bei den Wertquoten noch bei der Zahl, von der aus gezählt wird. An ' +
@@ -2330,11 +2723,16 @@ export const EINWAND_VOLLZUG_SCHLUSS =
  * Laien R2 M4, Fach N-4), der Fall «Erreicht der Antrag die Bestimmung» vorn
  * (Laien R2 M5). Kommentare stehen hier und nicht in der Kette, damit
  * `check:texte` jeden Satz misst.
+ *
+ * **«durch das Warten» statt «bis dahin»** (Block c3b2; Fach C3A-R4-F-2, Fachfrage C3B2-F-3-2): gewartet wird auch
+ * über die Frist hinaus, wie `wasEilt` seit c3a. Runde 1 (Laien C3B2-L-5): mit Beispiel und Grenze, seit der
+ * Codeprüfung (N5) im Wortlaut von `wasEilt`.
  */
 export const EINWAND_VOLLZUG =
 	'Erreicht ein angenommener Antrag die eingewendete Bestimmung nach ihrem Wortlaut nicht, wird er erst ' +
-	'vollzogen, wenn die Anfechtungsfrist für alle abgelaufen ist, ausser es eilt. Es eilt, wenn bis dahin ' +
-	'ein Schaden droht. ' +
+	'vollzogen, wenn die Anfechtungsfrist für alle abgelaufen ist, ausser es eilt. Es eilt, wenn durch das Warten ' +
+	'ein Schaden droht, etwa weil Wasser ins Gebäude dringt oder eine Frist einer Behörde abläuft. ' +
+	'Dass die Arbeit früher fertig wäre oder ein Angebot bald verfällt, genügt in der Regel nicht. ' +
 	'Erreicht der Antrag die Bestimmung, halten Sie im Protokoll fest, dass und mit welchen Zahlen; können ' +
 	'Sie das nicht sicher nachrechnen, warten Sie ab wie unten beschrieben. ' +
 	'Die Frist beträgt einen Monat; für Abwesende ohne Vertretung beginnt sie in der ' +
@@ -2392,7 +2790,23 @@ export function einwandImSaal(lage: {
 	gegenstand: 'geschaeft' | 'erweiterung';
 	/** Warum eine Bestimmung mit der Zustimmung aller hier ausser Betracht bleibt; `null`: sie bleibt nicht. */
 	einstimmigkeit: EinstimmigkeitImSaal | null;
+	/** Ab 2026-12-05 an einer Karte mit Zustimmung aller, wo eine Bestimmung nur weniger verlangen kann. */
+	nurMilder?: boolean;
+	/** Ab 2026-12-07 dort mit Prüfpunkt, Frist, Datum, Rücklauf und Rückzug (`EINWAND_IM_SAAL_NUR_MILDER_RUECKLAUF`). */
+	mitRuecklauf?: boolean;
+	/** Ab 2026-12-09 dort mit den Resten aus (c2) (`EINWAND_IM_SAAL_NUR_MILDER_C3B`). */
+	resteC2?: boolean;
+	/** Ab 2026-12-11 dort mit den Resten aus (c3b) (`EINWAND_IM_SAAL_NUR_MILDER_C3B3`). */
+	resteC3b?: boolean;
+	/** Ab 2026-12-12 dort mit den Resten für (c3b4) (`EINWAND_IM_SAAL_NUR_MILDER_C3B4`). */
+	resteC3b4?: boolean;
 }): string {
+	if (lage.nurMilder) {
+		if (lage.resteC3b4) return EINWAND_IM_SAAL_NUR_MILDER_C3B4;
+		if (lage.resteC3b) return EINWAND_IM_SAAL_NUR_MILDER_C3B3;
+		if (lage.resteC2) return EINWAND_IM_SAAL_NUR_MILDER_C3B;
+		return lage.mitRuecklauf ? EINWAND_IM_SAAL_NUR_MILDER_RUECKLAUF : EINWAND_IM_SAAL_NUR_MILDER;
+	}
 	const [erstens, zweitens, drittens] = einwandBedingungen(lage.gegenstand);
 	return (
 		'Während der Versammlung lässt sich nichts mehr hinterlegen. Lesen Sie die Bestimmung im ' +
@@ -2407,6 +2821,275 @@ export function einwandImSaal(lage: {
 		`Ordnungsentscheide» fest. ${EINWAND_VOLLZUG}`
 	);
 }
+
+/**
+ * Der Abschnitt «Wird im Saal eine Bestimmung eingewendet» an einer Karte mit Zustimmung aller, ab 2026-12-05
+ * (Codeprüfung Nr 133, N1): Dort kann eine Bestimmung nur weniger verlangen als das Gesetz (Art. 648 Abs. 2), und der
+ * allgemeine Abschnitt erklärte, wann die Leitung eine strengere einhält. Gezählt wurde nicht falsch, die Karte las
+ * sich aber gegenläufig. Wortlaut der Fachfrage B2B-F-1: Es bleibt beim Gesetz (F-1-3); die Zustimmung aller in der
+ * Regel mit Unterschrift und der schriftliche Beschluss, wenn nur Abwesende fehlen (F-1-2; Rz. 8a, 124, 128 ad
+ * Art. 712m); die Ablehnung hebt das Gericht nur auf, der wirksame Weg ist ein neuer Antrag mit hinterlegter
+ * Bestimmung (F-1-1; Rz. 234, 235 ad Art. 712m).
+ * Runde 1: wer unterschreibt, die Anwesenden gleich im Saal, und das Protokoll der Verwaltung genügt nicht
+ * (Laienprüfung B2B-R1-L-2); wer den schriftlichen Weg anstösst und statt «Gilt die Bestimmung» die prüfbare
+ * Bedingung (L-7); die Urkundsperson, wenn die Zweckbestimmung im Begründungsakt steht (Fachprüfung B2B-R1-F-6;
+ * Rz. 8a ad Art. 712m, Rz. 58a ad Art. 712d).
+ * Runde 2: Die Anwesenden unterschreiben ein Blatt, die Abwesenden ein gleichlautendes, statt allen ein zweites
+ * (Laien B2B-R2-L-1, Fach R2-F-2; Rz. 128 ad Art. 712m); wer danach noch anfechten kann (Rz. 223 ad Art. 712m); die
+ * Unterschriften ersetzen keine Urkunde, das Notariat vor dem Versand und vor dem Umbau (Fach R2-F-3); «die
+ * eingewendete Bestimmung» und «die Zweckbestimmung selbst» auseinander (Laien R2-L-5). Runde 3: was die Anwesenden
+ * unterschreiben (Laien R3-L-1), von Hand, nicht per E-Mail (Fach R3-F-2; Rz. 128 ad Art. 712m, OR Art. 14), und der
+ * Willensmangel mit «wesentlich» und Drohung (Fach R3-F-3; Rz. 223 ad Art. 712m).
+ */
+export const EINWAND_IM_SAAL_NUR_MILDER =
+	'Während der Versammlung lässt sich nichts mehr hinterlegen. Hier kann eine Bestimmung nur weniger verlangen als ' +
+	'das Gesetz. Wird im Saal eine eingewendet, die nicht hinterlegt ist, bleibt es beim Gesetz. Sagen Sie das an, ' +
+	'mit dem Grund, und halten Sie den Einwand beim Traktandum im Feld «Voten, Begründungen, Ordnungsentscheide» ' +
+	'fest. Angenommen ist der Antrag dann nur, wenn alle Eigentümer zustimmen, auch die abwesenden. In der Regel ' +
+	'müssen alle unterschreiben. Lassen Sie die Anwesenden gleich an der Versammlung ein Blatt mit dem Wortlaut des ' +
+	'Antrags von Hand unterschreiben; eine Zustimmung per E-Mail genügt nicht (Rz. 128 ad Art. 712m). Ein Protokoll, ' +
+	'das nur die Verwaltung unterschreibt, genügt in der Regel nicht (SVIT-Kommentar Rz. 8a ad Art. 712m). Stimmen ' +
+	'alle zu, kommt es auf die Bestimmung nicht an. Sonst ist der Antrag abgelehnt. Fehlt nur die Zustimmung von ' +
+	'Abwesenden, bleibt ein schriftlicher Beschluss aller. Die Anwesenden unterschreiben ein Blatt mit dem Antrag, ' +
+	'die Abwesenden erhalten ein gleichlautendes. Gefasst ist er mit der letzten Unterschrift (Rz. 124, 128 ad ' +
+	'Art. 712m). Danach kann ihn in der Regel nur anfechten, wer einem wesentlichen Irrtum unterlag, getäuscht oder ' +
+	'bedroht wurde, nicht, wer es sich anders überlegt (Rz. 223 ad Art. 712m). Die Unterschriften halten die Zustimmung fest, ersetzen aber keine Urkunde. Steht die Zweckbestimmung ' +
+	'selbst im Begründungsakt, braucht ihre Änderung oft eine öffentliche Beurkundung (Rz. 8a ad Art. 712m, Rz. 58a ' +
+	'ad Art. 712d). Fragen Sie das Notariat, bevor Sie den Abwesenden etwas schicken und bevor umgebaut wird. Haben ' +
+	'alle Eigentümer der eingewendeten Bestimmung zugestimmt oder steht diese im Begründungsakt, hinterlegen Sie sie ' +
+	'und legen den Antrag einer späteren Versammlung erneut vor. Wer meint, sie ' +
+	'gelte, kann die Ablehnung auch innert eines Monats anfechten, für Abwesende ohne Vertretung in der Regel ab ' +
+	'Erhalt des Protokolls. Das Gericht hebt die Ablehnung dann nur auf; angenommen ist der Antrag erst mit einem ' +
+	'neuen Beschluss (Rz. 234, 235 ad Art. 712m).';
+
+/**
+ * Derselbe Abschnitt ab 2026-12-07 (`handUndAusstandAb`), Wortlaut der Fachfrage C2, Frage 3: An der Zweckbestimmung
+ * ist die Zustimmung aller eine Vereinbarung und geht auch ausserhalb einer Versammlung (Rz. 8a ad Art. 712m); ein
+ * Ausschluss des Zirkulationsbeschlusses im Reglement (Rz. 127) hindert sie kaum, daher ein Prüfpunkt statt eines
+ * «ausser» (C2-F-3-1, mittel; wie der Weg derselben Karte seit 2026-10-29). Die Frist steht auf dem Blatt, sonst
+ * bindet sie niemanden; jede Unterschrift mit Datum, weil der Beschluss mit dem Anbringen der letzten gefasst ist
+ * (Rz. 128), im Original oder mit qualifizierter elektronischer Signatur (OR Art. 14 Abs. 2bis); ob ein Scan genügt und
+ * ob sich eine Zustimmung vorher zurückziehen lässt, steht nicht im Bestand, sicher ist dann «nicht angenommen»
+ * (C2-F-3-2; Laien B2B-R4-L-1, L-2).
+ */
+export const EINWAND_IM_SAAL_NUR_MILDER_RUECKLAUF = ((alt: string): string => {
+	const von = 'In der Regel müssen alle unterschreiben.';
+	const bis = 'Danach kann ihn in der Regel nur anfechten';
+	const ab = 'Haben alle Eigentümer der eingewendeten Bestimmung zugestimmt';
+	if (alt.split(von).length !== 2 || alt.split(bis).length !== 2 || alt.split(ab).length !== 2) {
+		throw new Error('EINWAND_IM_SAAL_NUR_MILDER ist anders gebaut.');
+	}
+	// Der Satz zur Anfechtung nach der letzten Unterschrift (Rz. 223) bleibt, wie er war.
+	const anfechtung = alt.slice(alt.indexOf(bis), alt.indexOf('Die Unterschriften halten die Zustimmung fest'));
+	return (
+		alt.slice(0, alt.indexOf(von)) +
+		// Runde 1 (Fach C2-F-1, Laien C2-L-4): ein Blatt, die Frist darauf, bevor die Anwesenden unterschreiben, am
+		// Eingang gemessen (Hauslinie Frage 38); was die Leitung verkündet, wenn nur Abwesende fehlen. Runde 2: die Frist
+		// kürzer als die Anfechtungsfrist, die weiterläuft (Fach C2-R2-F-6, Laien C2-R2-L-4), für sie das Original
+		// (C2-R2-F-8), der Vertreter (Laien C2-R2-L-6, Fach C2-R2-F-9), das Notariat schon vor der Versammlung (C2-R2-L-3).
+		// Runde 3 (Fach C2-R3-F-3, F-6; Laien C2-R3-L-3): die signierte Datei zählt wie das Original, etwa drei Wochen,
+		// das Notariat vor der Versammlung, damit das Blatt gleich danach hinausgeht.
+		'In der Regel müssen alle unterschreiben, auf einem Blatt mit dem Wortlaut des Antrags. Schreiben Sie darauf eine ' +
+		// Runde 4 (Laien C2-R4-L-2): warum kürzer als einen Monat.
+		'Frist, kürzer als einen Monat, etwa drei Wochen; so steht vor Ablauf der Anfechtungsfrist fest, ob der Antrag ' +
+		'angenommen ist. Ist bis dahin nicht jedes Blatt unterschrieben bei der ' +
+		'Bewirtschaftung eingegangen, ist der Antrag nicht angenommen. Ob ein Scan genügt, ist nicht geklärt. Schreiben ' +
+		// Runde 4 (Fach C2-R4-F-3): nach Schweizer Recht.
+		'Sie deshalb dazu, dass für die Frist das Original zählt oder eine Datei mit qualifizierter elektronischer ' +
+		'Signatur nach Schweizer Recht, nicht ein Scan. Lassen Sie die Anwesenden dieses Blatt gleich an der Versammlung von Hand ' +
+		'und mit Datum unterschreiben; eine Zustimmung per E-Mail genügt nicht (Rz. 128 ad Art. 712m). Wer einen anderen ' +
+		// Fach C2-R3-F-5: wie der Weg derselben Karte, das Unterschreiben genannt.
+		'vertritt, unterschreibt für ihn sicher nur mit einer schriftlichen Vollmacht, die das Unterschreiben dieses ' +
+		'Antrags nennt. Sonst erhält der Vertretene das Blatt wie ein Abwesender. Ein Protokoll, das nur die Verwaltung unterschreibt, genügt ' +
+		'in der Regel nicht (SVIT-Kommentar Rz. 8a ad Art. 712m). Stimmen alle zu, kommt es auf die Bestimmung nicht an. ' +
+		'Fehlt nur die Zustimmung von Abwesenden, verkünden Sie: an der Versammlung abgelehnt, weil ihre Zustimmung ' +
+		'fehlt; sie erhalten das Blatt. Angenommen wird der Antrag dann mit der schriftlichen Zustimmung aller; hier geht ' +
+		'sie auch ausserhalb einer Versammlung (Rz. 8a, 124, 128 ad Art. 712m). Die Frist für eine Anfechtung der ' +
+		'Ablehnung läuft trotzdem ab der Versammlung, auch während die Blätter unterwegs sind; sagen Sie das bei der ' +
+		'Verkündung. Fehlt sonst eine Zustimmung, ist der Antrag abgelehnt. ' +
+		// Laien C2-L-5: die Fragen an das Notariat vor der Anleitung zum Versand, nicht dahinter.
+		'Fragen Sie das Notariat schon vor der Versammlung, damit das Blatt gleich danach hinausgehen kann. Ändert seine ' +
+		'Antwort das Blatt, braucht es ein neues für alle, dessen Frist möglichst vor Ablauf eines Monats seit der ' +
+		'Versammlung endet. Steht die Zweckbestimmung selbst im Begründungsakt, braucht ihre Änderung oft eine öffentliche ' +
+		'Beurkundung (Rz. 8a ad Art. 712m, Rz. 58a ad Art. 712d). Die Unterschriften ersetzen sie nicht. Schliesst Ihr ' +
+		'Reglement schriftliche Beschlüsse aus, fragen Sie dabei auch, ob die Unterschriften aller hier trotzdem ' +
+		'genügen. Die Abwesenden erhalten ein gleichlautendes Blatt mit derselben Frist und schicken es unterschrieben, ' +
+		// Fach C2-R2-F-2: das Merkmal des Gesetzes, nicht die Bezeichnung (das Signaturgesetz liegt nicht im Bestand).
+		'mit Datum, im Original zurück. Elektronisch genügt nur eine qualifizierte elektronische Signatur nach dem ' +
+		'Schweizer Signaturgesetz, mit qualifiziertem Zeitstempel (OR Art. 14 Abs. 2bis). Eine andere elektronische ' +
+		'Unterschrift genügt nicht sicher, auch wenn sie «qualifiziert» heisst; verlangen Sie dann das Blatt von Hand. ' +
+		// Codeprüfung c2, N1: der Rückzug vor «Gefasst …», damit «Danach kann ihn …» am Beschluss bleibt.
+		'Ob jemand seine Zustimmung vor der letzten Unterschrift zurückziehen kann, ist nicht geklärt; zieht jemand ' +
+		'zurück, behandeln Sie den Antrag als nicht angenommen. Gefasst ist der Beschluss mit der letzten Unterschrift ' +
+		'(Rz. 128 ad Art. 712m). ' +
+		anfechtung +
+		'Lassen Sie erst umbauen, wenn alle Blätter im Original oder als qualifiziert signierte Datei da sind und, wo nötig, die ' +
+		'Urkunde vorliegt. ' +
+		alt.slice(alt.indexOf(ab))
+	);
+})(EINWAND_IM_SAAL_NUR_MILDER);
+if (EINWAND_IM_SAAL_NUR_MILDER_RUECKLAUF === EINWAND_IM_SAAL_NUR_MILDER) {
+	throw new Error('EINWAND_IM_SAAL_NUR_MILDER trägt den Satz zum schriftlichen Beschluss nicht mehr.');
+}
+
+/** Ersetzt in einem Kerntext je Paar genau eine Stelle; sonst ist der Text anders gebaut als erwartet. */
+function ersetzeJeEinmal(name: string, text: string, paare: readonly (readonly [string, string])[]): string {
+	return paare.reduce((t, [alt, neu]) => {
+		if (t.split(alt).length !== 2) throw new Error(`${name}: «${alt.slice(0, 50)}…» steht nicht genau einmal.`);
+		return t.replace(alt, neu);
+	}, text);
+}
+
+/** Die Frist für Abwesende im Abschnitt an der Zweckbestimmung, ab 2026-12-09; der Hinweis über der Maske sagt dasselbe. */
+export const FRIST_ABWESENDE = 'für Abwesende ohne Vertretung in der Regel ab Erhalt des Protokolls';
+
+/**
+ * Derselbe Abschnitt ab 2026-12-09 (`resteC2Ab`; Fachfragen C3B-F-3, C3B-F-4-2). Bei einem Ausschluss im Reglement
+ * der Grund und der sichere Weg: Die Zustimmung aller ist hier eine Vereinbarung, ein Protokoll genügt ihr nicht (Rz. 8a
+ * ad Art. 712m), und eine Beurkundung nimmt die Urkundsperson an der Versammlung auf (Rz. 58a ad Art. 712d; Laien
+ * C2-L-15, Fach C3B-F-3-1, mittel). Für eine Einheit mit Nutzniessung oder Wohnrecht unterschreibt der Eigentümer: Sie
+ * stimmen bei der Zweckänderung nicht mit (Rz. 46 ad Art. 712o, ZGB Art. 769; Laien C2-L-18, Fach C3B-F-3-2, mittel).
+ * Wohin das Blatt ohne Bewirtschaftung geht (Laien C2-L-14), und ab wann die Frist für Abwesende läuft (Rz. 230 ad
+ * Art. 712m; Fach C3B-F-4-2).
+ */
+export const EINWAND_IM_SAAL_NUR_MILDER_C3B = ersetzeJeEinmal(
+	'EINWAND_IM_SAAL_NUR_MILDER_RUECKLAUF',
+	EINWAND_IM_SAAL_NUR_MILDER_RUECKLAUF,
+	[
+		[
+			'In der Regel müssen alle unterschreiben, auf einem Blatt mit dem Wortlaut des Antrags. ',
+			// Runde 1 (Fach C3B-R1-F-6): wer für eine Einheit mit mehreren Eigentümern unterschreibt (Rz. 22 ad Art. 712o);
+			// Laien C3B-L-6: der Grund, warum der Nutzniesser hier nicht unterschreibt, anders als bei einer Regel.
+			'In der Regel müssen alle unterschreiben, auf einem Blatt mit dem Wortlaut des Antrags. Gehört eine Einheit ' +
+				'mehreren, unterschreiben alle oder einer mit schriftlicher Vollmacht der übrigen, die diesen Antrag nennt ' +
+				'(SVIT-Kommentar Rz. 22 ad Art. 712o). Hat jemand an einer Einheit eine Nutzniessung oder ein Wohnrecht, ' +
+				'unterschreibt für die Einheit der Eigentümer; bei der Zweckbestimmung stimmt er nicht mit (Rz. 46 ad ' +
+				'Art. 712o). '
+		],
+		[
+			'Ist bis dahin nicht jedes Blatt unterschrieben bei der Bewirtschaftung eingegangen, ist der Antrag nicht ' +
+				'angenommen.',
+			'Ist bis dahin nicht jedes Blatt unterschrieben eingegangen, bei der Bewirtschaftung oder, ohne sie, bei der ' +
+				'Person, die auf dem Blatt steht, ist der Antrag nicht angenommen.'
+		],
+		[
+			'Die Frist für eine Anfechtung der Ablehnung läuft trotzdem ab der Versammlung, auch während die Blätter ' +
+				'unterwegs sind; sagen Sie das bei der Verkündung.',
+			'Die Frist für eine Anfechtung der Ablehnung läuft trotzdem, auch während die Blätter unterwegs sind. Sie ' +
+				`beginnt mit der Versammlung, ${FRIST_ABWESENDE}. Sagen Sie das bei der Verkündung, und schicken Sie den ` +
+				'Abwesenden das Protokoll mit dem Blatt.'
+		],
+		[
+			'Schliesst Ihr Reglement schriftliche Beschlüsse aus, fragen Sie dabei auch, ob die Unterschriften aller hier ' +
+				'trotzdem genügen.',
+			'Schliesst Ihr Reglement schriftliche Beschlüsse aus, fragen Sie dabei auch, ob die Unterschriften aller hier ' +
+				// Runde 1 (Laien C3B-L-11): was «Zustimmung, nicht Beschluss» für den Ausschluss heisst; ob er sie hindert,
+				// steht nicht im Bestand, gefolgert ist nein (Fachfrage C3B-F-3).
+				'trotzdem genügen. Ein Ausschluss trifft Beschlüsse der Versammlung; die Zustimmung aller ist hier eine ' +
+				// Runde 3 (Fach C3B-R3-F-1, Laien C3B-R3-L-1): mit der Vollmacht, die das Unterschreiben nennt.
+				'Vereinbarung, die er wohl nicht hindert. Sicher ist sonst, dass an einer Versammlung alle dasselbe Blatt ' +
+				'unterschreiben, selbst oder durch einen Vertreter mit einer Vollmacht, die das Unterschreiben dieses ' +
+				'Antrags nennt. ' +
+				'Braucht es eine Beurkundung, nimmt die Urkundsperson die Zustimmung dort auf (Rz. 58a ad Art. 712d).'
+		]
+	]
+);
+
+/**
+ * Derselbe Abschnitt ab 2026-12-11 (`resteC3bAb`; Block c3b3, Fachfragen C3B3-F-1 bis F-5,
+ * `quellen/pruefung/berichte/2026-11-26-votum-c3b3-fachfrage-fach.md`). Die Folge der Frist steht auch auf dem Blatt,
+ * sonst trägt sie Rz. 128 nicht (C3B3-F-1-1); kein Verlängern, ein neues Blatt für alle, und der neue Versuch hält
+ * die Anfechtungsfrist nicht auf (F-1-2, F-1-3; Rz. 230 ad Art. 712m). Wer sich im Saal enthält, kann wie die
+ * Abwesenden unterschreiben (F-4-2, gefolgert aus Rz. 8a ad Art. 712m). Was ins Protokoll kommt und wer die Annahme
+ * mitteilt (F-3; Laien C2-R2-L-8). Die Signatur: woran man sie nicht erkennt (F-5-2; Laien C2-R3-L-5). Angenommen am
+ * Eingang, gefasst mit der letzten Unterschrift (F-2-1; Laien C2-R3-L-10).
+ */
+export const EINWAND_IM_SAAL_NUR_MILDER_C3B3 = ersetzeJeEinmal('EINWAND_IM_SAAL_NUR_MILDER_C3B', EINWAND_IM_SAAL_NUR_MILDER_C3B, [
+	[
+		'Person, die auf dem Blatt steht, ist der Antrag nicht angenommen.',
+		'Person, die auf dem Blatt steht, ist der Antrag nicht angenommen. Schreiben Sie auch das auf das Blatt. Für ' +
+			'einen neuen Versuch zählen die Unterschriften, die schon da sind, dann nicht. Verlängern Sie die Frist nicht; ' +
+			'schicken Sie allen ein neues Blatt mit einer neuen Frist, auch denen, die schon unterschrieben haben. ' +
+			// Runde 1 (Laien C3B3-L-5): welche Frist, bevor die Ablehnung eingeführt ist.
+			// Runde 2 (Laien C3B3-R2-L-5): «an der Versammlung» hing am Verb.
+			'Ein neuer Versuch hält die Frist für eine Anfechtung der Ablehnung an der Versammlung nicht auf (Rz. 230 ad ' +
+			'Art. 712m).'
+	],
+	[
+		'Fehlt nur die Zustimmung von Abwesenden, verkünden Sie: an der Versammlung abgelehnt, weil ihre Zustimmung ' +
+			'fehlt; sie erhalten das Blatt.',
+		// Runde 1 (Fach C3B3-R1-F-1): auch wer im Saal nicht gestimmt hat (Votum führt die Nichtabgabe eigens); Laien
+		// C3B3-L-4: wann die Anwesenden das Blatt bekommen.
+		// Runde 2 (Fach C3B3-R2-F-1, Laien C3B3-L-3, R2-L-1): auch wer Nein gestimmt hat (gefolgert aus Rz. 8a, 125 ad
+		// Art. 712m; Handschin/Wyttenbach S. 81); «Fehlt sonst …, abgelehnt» entfällt deshalb unten.
+		// Runde 3 (Fach C3B3-R3-F-3): an der Unterschrift, nicht an der Stimme; Laien R3-L-1: «Sie» las sich als Anrede.
+		'Fehlt eine Zustimmung, erhalten das Blatt alle, die es nicht im Saal unterschrieben haben: wer fehlte, sich ' +
+			'enthielt, nicht stimmte, Nein stimmte oder vor dem Unterschreiben ging. Verkünden Sie dann: an der ' +
+			'Versammlung abgelehnt, weil Zustimmungen fehlen. Sagen Sie dazu, dass sie das Blatt bis zur Frist ' +
+			'unterschreiben können; wer im Saal ist, erhält es gleich dort.'
+	],
+	[
+		'Sagen Sie das bei der Verkündung, und schicken Sie den Abwesenden das Protokoll mit dem Blatt.',
+		'Sagen Sie das bei der Verkündung, und schicken Sie den Abwesenden das Protokoll mit dem Blatt. Halten Sie im ' +
+			// Runde 1 (Laien C3B3-L-1): «an der Versammlung» und der Weg zur Annahme, sonst schickt der Abwesende das
+			// Blatt nicht; Fach C3B3-R1-F-2: mitteilen, sobald alle Blätter da sind.
+			'Protokoll fest, dass der Antrag an der Versammlung abgelehnt ist, weil Zustimmungen fehlen, wer das Blatt ' +
+			// Runde 2 (Fach C3B3-R2-F-3): wo es eine Urkunde braucht, erst mit ihr (ZGB Art. 712d Abs. 3; Rz. 58a ad Art. 712d).
+			// Runde 3 (Fach C3B3-R3-F-1, Laien R3-L-2): die Urkunde nicht an die Frist des Blatts gebunden.
+			'erhält und bis wann es eingegangen sein muss. Schreiben Sie dazu, dass er angenommen ist, wenn bis dahin ' +
+			'alle Blätter unterschrieben da sind; braucht es eine öffentliche Beurkundung, ist er erst mit der Urkunde ' +
+			'angenommen. Sobald alle da sind, spätestens nach der Frist, teilt die Bewirtschaftung oder, ohne sie, die ' +
+			'Person auf dem Blatt allen mit, ob der Antrag angenommen ist. Braucht es eine Urkunde, nennt die Mitteilung ' +
+			'auch, ob sie schon vorliegt.'
+	],
+	[
+		'Eine andere elektronische Unterschrift genügt nicht sicher, auch wenn sie «qualifiziert» heisst; verlangen Sie ' +
+			'dann das Blatt von Hand.',
+		// Runde 1 (Laien C3B3-L-6): «er kann … gelten» klang wie eine Entwarnung, «im Zweifel» half nicht; die
+		// Prüfstelle des Bundes (validator.admin.ch, Anleitung gelesen 26.11.2026, `docs/proben.md`, «(c3b3)»).
+		'Ob eine Datei so signiert ist, sehen Sie ihr nicht an. Prüfen können Sie eine PDF-Datei beim Validator des ' +
+			'Bundes, validator.admin.ch. Er bestätigt eine qualifizierte Signatur mit qualifiziertem Zeitstempel eines ' +
+			// Runde 2 (Fach C3B3-R2-F-2): was gilt, wenn er nicht bestätigt, auch bei fortgeschrittenen Signaturen.
+			'in der Schweiz anerkannten Anbieters. Bestätigt er sie nicht, genügt die Datei nicht, auch wenn sie ' +
+			'«qualifiziert» heisst, etwa bei einem ausländischen Anbieter. Verlangen Sie dann gleich das Blatt von Hand, ' +
+			'nicht erst an der Frist.'
+	],
+	[
+		// Runde 2 (Fach C3B3-R2-F-1, Laien R2-L-1): Der Fall der Nein-Stimme steht oben beim Blatt.
+		'Fehlt sonst eine Zustimmung, ist der Antrag abgelehnt. ',
+		''
+	],
+	[
+		'Gefasst ist der Beschluss mit der letzten Unterschrift (Rz. 128 ad Art. 712m).',
+		'Angenommen ist der Antrag nur, wenn alle Blätter bis zur Frist eingegangen sind, so wie es auf dem Blatt steht. ' +
+			'Gefasst ist er dann mit der letzten Unterschrift (Rz. 128 ad Art. 712m).'
+	]
+]);
+
+/**
+ * Derselbe Abschnitt ab 2026-12-12 (`resteC3b4Ab`; Block c3b4, Fachfragen
+ * `quellen/pruefung/berichte/2026-11-26-votum-c3b4-fachfrage-fach.md`): wer den neuen Versuch schickt und mit welcher
+ * Frist (Laien C3B3-L-8; C3B4-F-5-1: jeder Eigentümer kann ihn anstossen, der Bestand schränkt es nicht ein; F-5-2:
+ * keine Vorgabe für die Frist) und welche Tage die Mitteilung nennt (Laien C3B3-L-9; C3B4-F-6-1, Rz. 128 ad Art. 712m;
+ * F-6-2: kein Satz zur Anfechtungsfrist, wer zugestimmt hat, ficht nur wegen Willensmangels an).
+ */
+export const EINWAND_IM_SAAL_NUR_MILDER_C3B4 = ersetzeJeEinmal('EINWAND_IM_SAAL_NUR_MILDER_C3B3', EINWAND_IM_SAAL_NUR_MILDER_C3B3, [
+	[
+		'Verlängern Sie die Frist nicht; schicken Sie allen ein neues Blatt mit einer neuen Frist, auch denen, die schon ' +
+			'unterschrieben haben. ',
+		'Verlängern Sie die Frist nicht. Einen neuen Versuch kann jeder Eigentümer anstossen. Am einfachsten schickt die ' +
+			'Bewirtschaftung oder, ohne sie, die Person auf dem Blatt allen ein neues Blatt, wieder mit etwa drei Wochen ' +
+			'Frist. Es geht auch an die, die schon unterschrieben haben. '
+	],
+	[
+		'allen mit, ob der Antrag angenommen ist. Braucht es eine Urkunde, nennt die Mitteilung auch, ob sie schon vorliegt.',
+		// Codeprüfung c3b4, D-5: «Sie» am Satzanfang las sich als Anrede.
+		'allen mit, ob der Antrag angenommen ist. Die Mitteilung nennt den Tag, an dem das letzte Blatt eingegangen ist, ' +
+			'und den Tag der letzten Unterschrift; an ihm ist der Beschluss gefasst. Braucht es eine Urkunde, nennt sie ' +
+			'auch, ob die Urkunde schon vorliegt. Ist der Antrag angenommen und braucht es keine Urkunde, kann ab der Mitteilung vollzogen ' +
+			'werden.'
+	]
+]);
 
 /**
  * Der Satz zu einer Sperre, die nicht auf zwingendem Recht steht, sondern auf
@@ -2427,6 +3110,187 @@ export const SPERRE_NACH_LEHRE =
 
 export function sperreNachLehre(knoten: Ergebnisknoten): boolean {
 	return knoten.reglementsverhalten === 'gesperrt_zwingend' && knoten.rang === 'lehre' && !knoten.reglementsrecht;
+}
+
+/**
+ * Was die Leitung an einer Karte mit `vereinbart` tut, ohne hinterlegte Regel: nachsehen, hinterlegen, die
+ * Wahl, das Traktandum nachziehen, der Saal. Bis 2026-12-02 zwischen Bedingung und Rechtssatz, ab 2026-12-03
+ * zwischen dem Kern des Rechtssatzes (`reglementskern`) und seinem Rest (`kastenEinmalAb`).
+ */
+function tunBeiVereinbart(rw: Regelwerk, knoten: Ergebnisknoten): string {
+	return (
+		'Enthält Ihr Reglement hier eine abweichende Bestimmung, sehen Sie im Begründungsakt ' +
+		'oder im Protokoll nach, wie sie eingeführt wurde. ' +
+		// Ab 2026-12-05 wo man beides bekommt (NR133-L-10, B2B-F-3-1).
+		// Ab 2026-12-09 mit der abweichenden Fassung (C2-L-16, C3B-F-7).
+		// Ab 2026-12-11 mit dem Einsichtsrecht wie auf der Website (Laien C3B-L-14; Fachfrage C2-F-8-1, C3B3-F-N-3).
+		(kastenResteAb(rw.fassung)
+			? `${resteC3bAb(rw.fassung) ? HERKUNFT_FINDEN_EINSICHT : resteC2Ab(rw.fassung) ? HERKUNFT_FINDEN_ABWEICHUNG : HERKUNFT_FINDEN} `
+			: '') +
+		'Hinterlegen Sie sie vor dem Versand ' +
+		'der Einladung auf der Reglementsseite, so, wie sie im Reglement steht, und halten Sie in ' +
+		'der Fundstelle auch fest, wie sie eingeführt wurde, etwa «Art. 14, Begründungsakt» oder ' +
+		(knoten.typ === 'einstimmigkeit'
+			? '«Art. 14, Vereinbarung vom …, von allen unterschrieben». '
+			: '«Art. 14, Beschluss vom …, zwei Drittel». ') +
+		// Ab 2026-11-11 steht die Wahl nach dem Satz, was das Werkzeug tut: Stand sie
+		// davor, bezog sich «wendet sie dann an» auf die mildere (Laienprüfung E2, L-17).
+		(einwandStrengerAb(rw.fassung) ? '' : `${FOLGE_DER_WAHL} `) +
+		/*
+		 * Fallgenau oder nicht, nach `regelNurFallgenau` (Fassung
+		 * 2026-10-30, A4): Bis dahin hing der Satz am Ergebnistyp; an
+		 * der erweiterten Bewirtschaftung (`vereinbart`, qualifiziertes
+		 * Mehr) hätte er die ganze Geschäftsart durchgelassen, gerade
+		 * wovor die Anwendung seit derselben Fassung sperrt. Für alle
+		 * Karten davor sagt die Funktion dasselbe wie der Typ.
+		 */
+		(regelNurFallgenau(knoten)
+			? 'Dieses Werkzeug wendet sie dann an, wenn Sie sie für genau diesen Fall ' +
+				'hinterlegen, nicht für die ganze Geschäftsart; '
+			: 'Dieses Werkzeug wendet sie dann an, ausser sie verlangt hier die Zustimmung ' +
+				'aller; ') +
+		'prüfen kann es die Einführung nicht. ' +
+		(einwandStrengerAb(rw.fassung)
+			? // Ab 2026-12-03 an der Zustimmung aller ohne den Rat, eine strengere zu hinterlegen: Strenger als
+				// das Gesetz geht dort nicht (Laienprüfung NR133-L-8).
+				`${
+					kastenEinmalAb(rw.fassung) && knoten.typ === 'einstimmigkeit'
+						? FOLGE_DER_WAHL_NUR_MILDER
+						: kastenResteAb(rw.fassung)
+							? knoten.id === NOTWENDIGE_MASSNAHME_KNOTEN
+								? // Ab 2026-12-07 das Gesuch ohne Schlichtung, getrennt von der Anfechtung (C2-F-5-1).
+									// Ab 2026-12-09 das Gesuch allein und was hineingehört (C3B-F-1).
+									resteC2Ab(rw.fassung)
+									? FOLGE_DER_WAHL_UNKLAR_NOTWENDIG_GESUCH_ALLEIN
+									: handUndAusstandAb(rw.fassung)
+										? FOLGE_DER_WAHL_UNKLAR_NOTWENDIG_GESUCH
+										: FOLGE_DER_WAHL_UNKLAR_NOTWENDIG
+								: FOLGE_DER_WAHL_UNKLAR_AUFHEBEN
+							: FOLGE_DER_WAHL_UNKLAR
+				} ` +
+				(knoten.id === NOTWENDIGE_MASSNAHME_KNOTEN
+					? `${HINTERLEGEN_NOTWENDIG} ${vollzugKlarAb(rw.fassung) ? `${NICHT_HINTERLEGT_NOTWENDIG} ` : ''}` +
+						// Ab 2026-12-05 der Weg aus der Unsicherheit (B2A-R1-L-7, B2B-F-6-1).
+						// Ab 2026-12-09 mit dem Vorbehalt des Reglements (C2-F-4-2, C3B-F-5).
+						(kastenResteAb(rw.fassung)
+							? // Ab 2026-12-12 mit Abstufung und Einheit mehrerer (C3B4-F-3).
+								`${resteC3b4Ab(rw.fassung) ? UNSICHERHEIT_BEENDEN_NOTWENDIG_C3B4 : resteC2Ab(rw.fassung) ? UNSICHERHEIT_BEENDEN_NOTWENDIG_VORBEHALT : UNSICHERHEIT_BEENDEN_NOTWENDIG} `
+							: '')
+					: '')
+			: '') +
+		'Ein bestehendes Traktandum ziehen Sie dort nach, ' +
+		'solange die Versammlung nicht eröffnet ist; ein von Hand mit Begründung gesetztes ' +
+		'setzen Sie neu.' +
+		// Ab 2026-11-11 steht der Saal in einem eigenen Abschnitt (`einwandImSaal`).
+		(einwandStrengerAb(rw.fassung)
+			? ' Was Sie tun, wenn im Saal eine Bestimmung eingewendet wird, die nicht hinterlegt ' +
+				'ist, steht im Abschnitt «Wird im Saal eine Bestimmung eingewendet».'
+			: ' Wird im Saal eine Bestimmung eingewendet, die nicht hinterlegt ist, ' +
+				'zählen Sie nach dem Gesetz und halten den Einwand im Protokoll fest.')
+	);
+}
+
+/**
+ * Ab welcher Fassung der Kasten «Reglement» an den Karten mit vereinbarter Ordnung die Bedingung nur einmal
+ * nennt, im Rechtssatz, und erst danach, was zu tun ist (Nr 133; Laienprüfung A4, R6-L-5, R6-L-7, R3-L-2;
+ * Codeprüfung A4, N3). Bis dahin stand `vereinbartBedingung` davor und an drei Karten die Bedingung noch
+ * einmal im Rechtssatz, und «Hinterlegen Sie …» vor der Klärung zur Regel für Organe und Wahlen. Ältere
+ * Fassungen behalten ihren Wortlaut (AD-4).
+ */
+export const KASTEN_EINMAL_AB = '2026-12-03';
+
+export function kastenEinmalAb(fassung: string | undefined): boolean {
+	return fassung !== undefined && istKalendertag(fassung) && fassung >= KASTEN_EINMAL_AB;
+}
+
+/**
+ * Ab welcher Fassung der Kasten «Reglement» sagt, wie die Leitung eine nicht hinterlegte strengere Bestimmung an der
+ * notwendigen Massnahme behandelt, und wie die noch anfechtbare Einführung einer Bestimmung endet (Block b2a;
+ * Laienprüfung NR133-R3-L-1, L-3; Fachfrage B2A-F-4, F-5). Ältere Fassungen behalten ihren Wortlaut (AD-4).
+ */
+export const VOLLZUG_KLAR_AB = '2026-12-04';
+
+export function vollzugKlarAb(fassung: string | undefined): boolean {
+	return fassung !== undefined && istKalendertag(fassung) && fassung >= VOLLZUG_KLAR_AB;
+}
+
+/**
+ * Ab welcher Fassung der Kasten «Reglement» die Reste aus Nr 133 und b2a trägt (Block b2b; Fachfragen
+ * `quellen/pruefung/berichte/2026-11-25-votum-b2b-fachfrage-fach.md`): wo man Begründungsakt und alte Protokolle
+ * bekommt, der Weg aus der Unsicherheit an der notwendigen Massnahme, wem ein altes Protokoll zugestellt wird, was die
+ * Anfechtung einer Ablehnung bringt, und an Karten mit Zustimmung aller der eigene Abschnitt zum Einwand im Saal.
+ * Ältere Fassungen behalten ihren Wortlaut (AD-4).
+ */
+export const KASTEN_RESTE_AB = '2026-12-05';
+
+export function kastenResteAb(fassung: string | undefined): boolean {
+	return fassung !== undefined && istKalendertag(fassung) && fassung >= KASTEN_RESTE_AB;
+}
+
+/**
+ * Ab welcher Fassung die Sätze aus Block (c2) gelten, «Ausstand und Beschluss von Hand» (Kaskade, «Schnitt von (c)»;
+ * Fachfragen `quellen/pruefung/berichte/2026-11-25-votum-c2-fachfrage-fach.md`): der Protokollsatz unter einer Regel
+ * auch für die gemischte Bestimmung, an der Zweckbestimmung der Vorbehalt des Reglements, der Rücklauf und der Rückzug
+ * beim schriftlichen Beschluss, und an der notwendigen Massnahme, womit man ans Gericht geht. Ältere Fassungen behalten
+ * ihren Wortlaut (AD-4).
+ */
+export const HAND_UND_AUSSTAND_AB = '2026-12-07';
+
+export function handUndAusstandAb(fassung: string | undefined): boolean {
+	return fassung !== undefined && istKalendertag(fassung) && fassung >= HAND_UND_AUSSTAND_AB;
+}
+
+/**
+ * Ab welcher Fassung die Reste aus Block (c2) gelten (Block c3b, Kaskade «Schnitt von (c3b)»; Fachfragen
+ * `quellen/pruefung/berichte/2026-11-26-votum-c3b-fachfrage-fach.md`): an der notwendigen Massnahme, dass das Gesuch
+ * allein genügt und was hineingehört, an der Zweckbestimmung der Ausweg bei einem Ausschluss im Reglement, wer für eine
+ * Einheit mit Nutzniessung unterschreibt, wohin das Blatt ohne Bewirtschaftung geht und wann die Frist für Abwesende
+ * beginnt, im Kasten der Protokollsatz nach beiden Zählweisen der Köpfe, die Herkunft einer
+ * abweichenden Fassung und der Vorbehalt des Reglements beim Weg aus der Unsicherheit. Ältere Fassungen behalten ihren
+ * Wortlaut (AD-4).
+ */
+export const RESTE_C2_AB = '2026-12-09';
+
+export function resteC2Ab(fassung: string | undefined): boolean {
+	return fassung !== undefined && istKalendertag(fassung) && fassung >= RESTE_C2_AB;
+}
+
+/**
+ * Ab welcher Fassung die Reste aus Block (c3b) zum schriftlichen Weg gelten (Block c3b3, Kaskade «Schnitt von
+ * (c3b3)»; Fachfragen `quellen/pruefung/berichte/2026-11-26-votum-c3b3-fachfrage-fach.md`): an der Zweckbestimmung die
+ * Folge der Frist auf dem Blatt, kein Verlängern, die Enthaltung, das Protokoll und die Mitteilung, die Signatur und
+ * «angenommen am Eingang»; im Kasten das Einsichtsrecht in die Protokolle. Ältere Fassungen behalten ihren Wortlaut
+ * (AD-4).
+ */
+export const RESTE_C3B_AB = '2026-12-11';
+
+export function resteC3bAb(fassung: string | undefined): boolean {
+	return fassung !== undefined && istKalendertag(fassung) && fassung >= RESTE_C3B_AB;
+}
+
+/**
+ * Ab welcher Fassung die Reste aus (c3b), (c3b2) und (c3b3) zu Unsicherheit und schriftlichem Weg als Code gelten
+ * (Block c3b4, Kaskade «Schnitt von (c3b3)»; Fachfragen `quellen/pruefung/berichte/2026-11-26-votum-c3b4-fachfrage-fach.md`):
+ * an der Zweckbestimmung wer den neuen Versuch schickt und welche Tage die Mitteilung nennt, an der notwendigen
+ * Massnahme der Weg aus der Unsicherheit mit Abstufung, dem Grund der Zustellung und der Einheit mehrerer. Die Säumigen
+ * und das Blatt sind Daten der Fassung (`rules/quorum-2026-12-12.ts`). Ältere Fassungen behalten ihren Wortlaut (AD-4).
+ */
+export const RESTE_C3B4_AB = '2026-12-12';
+
+export function resteC3b4Ab(fassung: string | undefined): boolean {
+	return fassung !== undefined && istKalendertag(fassung) && fassung >= RESTE_C3B4_AB;
+}
+
+/**
+ * Ab welcher Fassung der Kasten «Reglement» hinter dem sicheren Weg der Köpfe den Satz zur Kopfstimme je Einheit trägt
+ * (Block c3c, Kaskade «Schnitt von (c3c)»; Fachfrage C1-F-N-1, C3C-F-1-1 in
+ * `quellen/pruefung/berichte/2026-11-26-votum-c3c-fachfrage-fach.md`). Die übrigen Sätze dieses Blocks sind Daten der
+ * Fassung (`rules/quorum-2026-12-13.ts`) oder Kerntext. Ältere Fassungen behalten ihren Wortlaut (AD-4).
+ */
+export const RESTE_C3C_AB = '2026-12-13';
+
+export function resteC3cAb(fassung: string | undefined): boolean {
+	return fassung !== undefined && istKalendertag(fassung) && fassung >= RESTE_C3C_AB;
 }
 
 /**
@@ -2502,45 +3366,15 @@ function reglementssatz(rw: Regelwerk, knoten: Ergebnisknoten): string {
 			 * der Rechtssatz mit den Belegen (B2, B4, B5). Den Stand («keine
 			 * Abweichung hinterlegt») stellt `karteMitReglement` voran.
 			 */
+			// Ab 2026-12-03 (Nr 133) der Kern des Rechtssatzes mit der Bedingung, dann was zu tun ist, dann der
+			// Rest des Rechtssatzes (Laienprüfung NR133-L-1).
+			if (kastenEinmalAb(rw.fassung) && knoten.reglementskern && knoten.reglementsrecht?.startsWith(knoten.reglementskern)) {
+				const rest = knoten.reglementsrecht.slice(knoten.reglementskern.length).trim();
+				return `${knoten.reglementskern} ${tunBeiVereinbart(rw, knoten)}${rest ? ` ${rest}` : ''}`;
+			}
 			return (
 				`${vereinbartBedingung(knoten.rechtsgrundlage)} ` +
-				'Enthält Ihr Reglement hier eine abweichende Bestimmung, sehen Sie im Begründungsakt ' +
-				'oder im Protokoll nach, wie sie eingeführt wurde. Hinterlegen Sie sie vor dem Versand ' +
-				'der Einladung auf der Reglementsseite, so, wie sie im Reglement steht, und halten Sie in ' +
-				'der Fundstelle auch fest, wie sie eingeführt wurde, etwa «Art. 14, Begründungsakt» oder ' +
-				(knoten.typ === 'einstimmigkeit'
-					? '«Art. 14, Vereinbarung vom …, von allen unterschrieben». '
-					: '«Art. 14, Beschluss vom …, zwei Drittel». ') +
-				// Ab 2026-11-11 steht die Wahl nach dem Satz, was das Werkzeug tut: Stand sie
-				// davor, bezog sich «wendet sie dann an» auf die mildere (Laienprüfung E2, L-17).
-				(einwandStrengerAb(rw.fassung) ? '' : `${FOLGE_DER_WAHL} `) +
-				/*
-				 * Fallgenau oder nicht, nach `regelNurFallgenau` (Fassung
-				 * 2026-10-30, A4): Bis dahin hing der Satz am Ergebnistyp; an
-				 * der erweiterten Bewirtschaftung (`vereinbart`, qualifiziertes
-				 * Mehr) hätte er die ganze Geschäftsart durchgelassen, gerade
-				 * wovor die Anwendung seit derselben Fassung sperrt. Für alle
-				 * Karten davor sagt die Funktion dasselbe wie der Typ.
-				 */
-				(regelNurFallgenau(knoten)
-					? 'Dieses Werkzeug wendet sie dann an, wenn Sie sie für genau diesen Fall ' +
-						'hinterlegen, nicht für die ganze Geschäftsart; '
-					: 'Dieses Werkzeug wendet sie dann an, ausser sie verlangt hier die Zustimmung ' +
-						'aller; ') +
-				'prüfen kann es die Einführung nicht. ' +
-				(einwandStrengerAb(rw.fassung)
-					? `${FOLGE_DER_WAHL_UNKLAR} ` +
-						(knoten.id === NOTWENDIGE_MASSNAHME_KNOTEN ? `${HINTERLEGEN_NOTWENDIG} ` : '')
-					: '') +
-				'Ein bestehendes Traktandum ziehen Sie dort nach, ' +
-				'solange die Versammlung nicht eröffnet ist; ein von Hand mit Begründung gesetztes ' +
-				'setzen Sie neu.' +
-				// Ab 2026-11-11 steht der Saal in einem eigenen Abschnitt (`einwandImSaal`).
-				(einwandStrengerAb(rw.fassung)
-					? ' Was Sie tun, wenn im Saal eine Bestimmung eingewendet wird, die nicht hinterlegt ' +
-						'ist, steht im Abschnitt «Wird im Saal eine Bestimmung eingewendet».'
-					: ' Wird im Saal eine Bestimmung eingewendet, die nicht hinterlegt ist, ' +
-						'zählen Sie nach dem Gesetz und halten den Einwand im Protokoll fest.') +
+				tunBeiVereinbart(rw, knoten) +
 				(knoten.reglementsrecht ? ` ${knoten.reglementsrecht}` : '')
 			);
 		case 'gesperrt_reglement':
@@ -2669,6 +3503,16 @@ function reglementssatz(rw: Regelwerk, knoten: Ergebnisknoten): string {
 	}
 }
 
+/**
+ * Ab dieser Fassung trägt die Erklärung des Wortlauts an einer Karte mit gesetzlichem qualifiziertem Mehr den Satz zur
+ * Kopfstimme je Einheit am qualifizierten Mehr (`L11_JE_EINHEIT_QUALIFIZIERT`), auch wo ihr Artikel den Satz zum
+ * einfachen Mehr führt (Auftrag `.auftraege/2026-11-28-votum-k6-vor-prod.md`). Der Fall: die gewöhnliche Zuständigkeit
+ * unter L2 «Qualifiziertes Mehr» liest Art. 647a Abs. 2 und sagte «zählen Sie auch hier je Einheit», während Votum
+ * dort ohne «Gilt auch für das qualifizierte Mehr» je Eigentümer zählt (`qualifiziertJeEigentuemer`). Ältere Fassungen
+ * zeigen ihren Wortlaut wie bisher (AD-4).
+ */
+export const QUALIFIZIERT_AM_WORTLAUT_AB = '2026-12-18';
+
 /*
  * Die Erklärung zum Wortlaut «aller Miteigentümer», je Artikel (Fachprüfung
  * Block 3, Befund 2): Die bisherige Erklärung belegt die Zählung nach den
@@ -2679,6 +3523,14 @@ function reglementssatz(rw: Regelwerk, knoten: Ergebnisknoten): string {
  * Art. 647c, für den nicht geprüft ist, was trägt.
  */
 function wortlautErklaerungJeArtikel(rw: Regelwerk, knoten: Ergebnisknoten): string {
+	const text = wortlautErklaerungDesArtikels(rw, knoten);
+	if (knoten.typ !== 'qualifiziertes_mehr' || !istKalendertag(rw.fassung) || rw.fassung < QUALIFIZIERT_AM_WORTLAUT_AB) {
+		return text;
+	}
+	return text.split(L11_JE_EINHEIT).join(L11_JE_EINHEIT_QUALIFIZIERT);
+}
+
+function wortlautErklaerungDesArtikels(rw: Regelwerk, knoten: Ergebnisknoten): string {
 	const artikel = rw.wortlautArtikel.find((a) => knoten.rechtsgrundlage.startsWith(a));
 	/*
 	 * **Unter «Alle Eigentümer» die Fassung 4c** (L13, Endfassung Block C,
@@ -2693,6 +3545,44 @@ function wortlautErklaerungJeArtikel(rw: Regelwerk, knoten: Ergebnisknoten): str
 	return rw.wortlautErklaerung;
 }
 
+/**
+ * **Die Karte einer Miteigentümergemeinschaft, als letzter Schritt** nach
+ * `karteMitReglement` und `karteMitEnthaltung` (Codeprüfung zum zweiten Schnitt,
+ * Lauf 2, M3: Die Regelkarte liest `reglementsrecht` und setzt den Einwand neu;
+ * die Bereinigung gehört deshalb ans Ende, nicht in `ergebniskarte`).
+ *
+ * Ohne die Absätze des Stockwerkeigentums zu Einwand und Reglementsrecht
+ * (Fachprüfung Runde 1, Z-2 und Z-3: Art. 712g, Rz. 230 ad Art. 712m, die
+ * Monatsfrist als Rechtslage) und ohne Hinweis auf die Seite «Lesarten», wo die
+ * Lesarten fest stehen. Ohne erfasste Regel der Satz zur Ordnung; mit einer, auch
+ * einer nicht angewandten, bleibt der Satz, warum sie (nicht) gilt (Lauf 3, M6). Nennt die
+ * Karte noch eine Monatsfrist, sagt der letzte Hinweis, dass sie im Miteigentum
+ * der sichere Weg ist; der Freigabevermerk nennt an jeder Fassung eine und
+ * zählt dafür nicht (Fachprüfung Runde 2).
+ */
+export function karteImMiteigentum<K extends Ergebniskarte>(karte: K, mitRegel: boolean): K {
+	const { einwandImSaal: _einwand, reglementsrecht: _recht, reglementskern: _kern, ...ohne } = karte;
+	void _einwand;
+	void _recht;
+	void _kern;
+	const hinweise = karte.hinweise.filter((h) => !h.includes('«Lesarten»'));
+	const hinweiseUnterRegel = karte.hinweiseUnterRegel.filter((h) => !JSON.stringify(h).includes('«Lesarten»'));
+	const reglementsvorbehalt =
+		!mitRegel && karte.reglementsvorbehalt ? MITEIGENTUM_ORDNUNGSVORBEHALT : karte.reglementsvorbehalt;
+	const { freigabevermerk: _vermerk, ...gelesen } = ohne;
+	void _vermerk;
+	// Auch «einen Monat», «ein Monat» (Fachprüfung Runde 3, R3-Z-1).
+	const nenntFrist = /\b(?:eines|einen|ein) Monat|Monatsfrist/.test(
+		JSON.stringify({ ...gelesen, hinweise, hinweiseUnterRegel, reglementsvorbehalt })
+	);
+	return {
+		...ohne,
+		reglementsvorbehalt,
+		hinweise: nenntFrist ? [...hinweise, MITEIGENTUM_FRIST_AN_DER_KARTE] : hinweise,
+		hinweiseUnterRegel
+	} as K;
+}
+
 export function ergebniskarte(
 	rw: Regelwerk,
 	knoten: Ergebnisknoten,
@@ -2702,12 +3592,16 @@ export function ergebniskarte(
 ): Ergebniskarte {
 	const typ = typdefinition(rw, knoten.typ);
 	const zahlenNachZaehlweise = zahlen
-		? kennzahlenNachZaehlweise({ knotenId: knoten.id, fassung: rw.fassung, einspracheLesart }, zahlen)
+		? kennzahlenNachZaehlweise({ knotenId: knoten.id, fassung: rw.fassung, einspracheLesart, typ: knoten.typ }, zahlen)
 		: null;
 	// Nach L13 «Alle Eigentümer» getauscht (`knotenNachZaehlweise`): dieselbe Bedingung wie Fassung 4c.
 	const artikel4c = rw.wortlautArtikel.find((a) => knoten.rechtsgrundlage.startsWith(a));
+	// Bei Miteigentum auch an Art. 647d, der keine Fassung 4c trägt (Entscheid 0067).
 	const alleNachL13 =
-		knoten.kopfbasis === 'alle_eigentuemer' && !!artikel4c && !!rw.wortlautErklaerungJeArtikelAlle?.[artikel4c];
+		knoten.kopfbasis === 'alle_eigentuemer' &&
+		!!artikel4c &&
+		(!!knoten.miteigentum || !!rw.wortlautErklaerungJeArtikelAlle?.[artikel4c]);
+	const hinweisMiteigentum = knoten.miteigentum ? miteigentumshinweis(knoten.id) : null;
 	return {
 		titel: knoten.titel,
 		typ: knoten.typ,
@@ -2765,13 +3659,33 @@ export function ergebniskarte(
 			typ.stimmwirkungen.art === 'festgelegt' ? quotenwirkungssatz(knoten.quotenbasis) : null,
 		bezugsgroesse: bezugsgroessenHinweis(knoten),
 		zahlenbeispiel: zahlenNachZaehlweise ? zahlenbeispiel(knoten, zahlenNachZaehlweise) : null,
-		wortlautHinweis: knoten.wortlautAbweichung ? wortlautErklaerungJeArtikel(rw, knoten) : null,
-		reglementsvorbehalt: reglementssatz(rw, knoten),
+		// Bei Miteigentum die Erklärung des Miteigentums (Fachprüfung, M2).
+		wortlautHinweis: knoten.wortlautAbweichung
+			? knoten.miteigentum && alleNachL13
+				? MITEIGENTUM_WORTLAUT
+				: wortlautErklaerungJeArtikel(rw, knoten)
+			: null,
+		// Bei Miteigentum der Satz zur Ordnung (Fachbericht, Frage 2), wo es einen Vorbehalt gibt.
+		reglementsvorbehalt:
+			knoten.miteigentum && reglementssatz(rw, knoten) ? MITEIGENTUM_ORDNUNGSVORBEHALT : reglementssatz(rw, knoten),
 		// Ab 2026-11-11 ein eigener Abschnitt an den Karten mit vereinbarter Ordnung (Auftrag E2).
-		...((lage) => (lage ? { einwandImSaal: einwandImSaal({ gegenstand: 'geschaeft', ...lage }) } : {}))(
-			einwandStrengerAb(rw.fassung) ? einwandLageAm(knoten) : null
-		),
+		// Ab 2026-12-05 an Karten mit Zustimmung aller ein eigener Wortlaut (`EINWAND_IM_SAAL_NUR_MILDER`, N1).
+		...((lage) =>
+			lage
+				? {
+						einwandImSaal: einwandImSaal({
+							gegenstand: 'geschaeft',
+							...lage,
+							nurMilder: knoten.typ === 'einstimmigkeit' && kastenResteAb(rw.fassung),
+							mitRuecklauf: handUndAusstandAb(rw.fassung),
+							resteC2: resteC2Ab(rw.fassung),
+							resteC3b: resteC3bAb(rw.fassung),
+							resteC3b4: resteC3b4Ab(rw.fassung)
+						})
+					}
+				: {})(einwandStrengerAb(rw.fassung) ? einwandLageAm(knoten) : null),
 		...(knoten.reglementsrecht ? { reglementsrecht: knoten.reglementsrecht } : {}),
+		...(knoten.reglementskern ? { reglementskern: knoten.reglementskern } : {}),
 		...(sperreNachLehre(knoten) ? { sperreNachLehre: true as const } : {}),
 		/*
 		 * **Nur wo ein Geschäft mehrere Zwecke haben KANN** (23.08.2026, Prüflauf
@@ -2795,6 +3709,8 @@ export function ergebniskarte(
 		 * deshalb nicht in `hinweiseUnterRegel`.
 		 */
 		hinweise: [
+			// An Karten nur des Stockwerkeigentums der Hinweis auf die Ordnung zuerst (Entscheid 0067).
+			...(hinweisMiteigentum ? [hinweisMiteigentum] : []),
 			...(knoten.hinweise ?? []),
 			...(zahlen
 				? [

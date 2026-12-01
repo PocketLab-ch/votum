@@ -1,5 +1,10 @@
 import { LESARTEN, LESARTENRECHT_IN_WORTEN, LESARTENRECHT_VORGABE } from '$lib/domain/lesarten';
-import { holeLesarteneinstellung, speichereLesarten, speichereLesartenrecht } from '$lib/server/lesarten';
+import {
+	holeLesarteneinstellung,
+	MITEIGENTUM_ZAEHLT_FEST,
+	speichereLesarten,
+	speichereLesartenrecht
+} from '$lib/server/lesarten';
 import { error, fail } from '@sveltejs/kit';
 import { regelKannGreifen, GESCHAEFTSARTEN } from '$lib/domain/regelwerk';
 import { holeRegelwerk } from '$lib/rules';
@@ -98,6 +103,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 	return {
 		gemeinschaft,
+		miteigentumZaehltFest: MITEIGENTUM_ZAEHLT_FEST,
 		/**
 		 * Wie dieses Haus über die Weisung an seinen Vertreter entscheidet
 		 * (Migration 085). Null heisst: nichts hinterlegt — dann wird sie beim

@@ -8,7 +8,7 @@ jeden Schritt so fest, dass ein Beschluss später belegbar ist.
 **Diese Datei ist ein Wegweiser, keine zweite Wahrheit.** Kern für KI-Werkzeuge:
 was bei jeder Arbeit gilt und welche Fallen zuschlagen, bevor man nachschlägt.
 Das Warum steht in [`docs/bauweise.md`](docs/bauweise.md), rund 2600 Zeilen nach Themen
-gegliedert (bis 16.11.2026 das `README.md`, das jetzt Aussenstehenden den Überblick gibt); das Handbuch für Betrieb und Anwendung unter [`docs/`](docs/).
+gegliedert; das Handbuch für Betrieb und Anwendung unter [`docs/`](docs/).
 Ausführlich zu Prüflauf, Durchstichen und Sperrfolge: das Kapitel
 [`docs/agents/entwicklung.md`](docs/agents/entwicklung.md). Wo diese Datei und
 der Bestand auseinandergehen, gilt der Bestand, und die Abweichung gehört hier
@@ -48,6 +48,12 @@ Auslieferung** laufen vier davon gegen den gebauten Stand (unten, «Durchstiche�
   `github-spiegel`, Tag gleich dem Abbild-Tag am Betrieb (Entscheide 0051,
   0053, 0055). Ohne ihn fehlt die Version, die die Fusszeile zeigt, als Tag im
   Spiegel, und das README verweist ins Leere.
+- **Offene Punkte gehen beim Abschluss jedes Blocks in den Folgeauftrag** (Vorgabe
+  des Auftraggebers 25.11.2026). Was ein Block offen lässt, auch niedrige Befunde
+  der Prüfungen, trägt die Sitzung mit Kennung und Ort in den Folgeauftrag ein
+  («Was <Block> aus <Vorblock> mitnimmt»), nicht nur in `docs/pendenzen.md`; «nicht
+  im Bestand» geht nach K6, und wird der Block zu gross, schlägt sie den Schnitt
+  vor. Anlass: Die Reste aus (c1) standen nach (c2) in keinem Auftrag.
 - **Ein `npm install` ist ein Eingriff an einer laufenden geteilten Ressource,
   nicht nur an Dateien.** Wer ihn fährt, meldet ihn den anderen Sitzungen und
   nennt den Prozess, nicht bloss `package.json` und `node_modules`: `.` ist als

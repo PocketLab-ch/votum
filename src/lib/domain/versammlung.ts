@@ -12,6 +12,14 @@
  * ist eine leere Versammlung freigegeben und der Stimmberechtigtenstand
  * eingefroren.
  */
+import {
+	MITEIGENTUM_FRISTFOLGE,
+	MITEIGENTUM_NEUE_ERSTE_FRIST,
+	MITEIGENTUM_OHNE_FRIST,
+	miteigentumFristSatz,
+	VERTAGEN_MITEIGENTUM_HILFE,
+	vertagungsgrundMiteigentum
+} from './miteigentum';
 import { FachlicherFehler } from './gemeinschaft';
 import type { Id, Zeitpunkt } from './types';
 import type { Versammlungsstufe } from './beschlussfaehigkeit';
@@ -601,6 +609,12 @@ export interface Zweitversammlungsfrist {
 	tage: number | null;
 	/** Wo das im Reglement steht. Pflicht, sobald eine Zahl dasteht. */
 	fundstelle: string | null;
+	/**
+	 * Eine Miteigentümergemeinschaft (Entscheid 0066; Fachprüfung 19.11.2026,
+	 * MF-7): Das Gesetz kennt dort keine Frist. Es gilt nur die der Ordnung,
+	 * auch eine kürzere; ohne sie gibt es keinen Fristvermerk.
+	 */
+	miteigentum?: boolean;
 }
 
 /**
@@ -705,9 +719,23 @@ export function fristlaufSatz(reglementstage?: number | null): string {
 export function pruefeZehntagesfrist(
 	ersteAm: string,
 	zweiteAm: string,
-	reglementstage?: number | null
+	reglementstage?: number | null,
+	/** Miteigentum: nur die Frist der Ordnung, ab dem Tag nach der ersten (MF-7). */
+	miteigentum = false
 ): Fristbefund {
 	const abstand = tageZwischen(ersteAm, zweiteAm);
+	if (miteigentum) {
+		if (!reglementstage) {
+			return { eingehalten: true, abstandTage: abstand, fruehesterTermin: ersteAm, hinweis: MITEIGENTUM_OHNE_FRIST };
+		}
+		const fruehestens = tageSpaeter(ersteAm, reglementstage + 1);
+		return {
+			eingehalten: abstand >= reglementstage + 1,
+			abstandTage: abstand,
+			fruehesterTermin: fruehestens,
+			hinweis: miteigentumFristSatz(reglementstage, datumLang(fruehestens))
+		};
+	}
 	const fruehesterTermin = fruehesterZweitTermin(ersteAm, reglementstage);
 	// Nicht `>= geltend`, sondern `>= geltend + 1`: Die Frist läuft ab dem Tag
 	// nach der ersten Versammlung (Rz. 41 ad Art. 712p). Ohne hinterlegte
@@ -863,8 +891,16 @@ export function fristvermerk(
 	reglement?: Zweitversammlungsfrist | null
 ): string | null {
 	if (!vorgaengerDatum || !istKalendertag(vorgaengerDatum) || !istKalendertag(datum)) return null;
-	const befund = pruefeZehntagesfrist(vorgaengerDatum, datum, reglement?.tage);
+	const befund = pruefeZehntagesfrist(vorgaengerDatum, datum, reglement?.tage, !!reglement?.miteigentum);
 	if (befund.eingehalten || befund.abstandTage < 0) return null;
+	// Im Miteigentum nach der Ordnung, ohne Art. 712p und Art. 75 (MF-7, M3).
+	if (reglement?.miteigentum) {
+		return (
+			`Diese Versammlung ist zu früh angesetzt: Sie findet ${befund.abstandTage} ` +
+			`${befund.abstandTage === 1 ? 'Tag' : 'Tage'} nach der vom ${datumLang(vorgaengerDatum)} statt. ` +
+			`${befund.hinweis} ${MITEIGENTUM_FRISTFOLGE}`
+		);
+	}
 
 	const abstand =
 		befund.abstandTage === 0
@@ -1389,16 +1425,60 @@ export function rechnetAufMomentaufnahme(v: Pick<Versammlung, 'zustand'>): boole
 }
 
 /**
+ * Der Satz im Ausklapper «Vertagen», wenn die Versammlung nie beschlussfähig
+ * war und deshalb eine zweite folgt (C3, F4c). Leitung und Anwesenheit zeigen
+ * ihn gleich; eine gemeinsame Funktion, damit der Wortlaut nicht auseinanderläuft.
+ *
+ * **«nicht durchgeführt», nicht «sie hat trotzdem stattgefunden»** (Fachprüfung
+ * F4c Block 2; K5 Gruppe 3, Nr 114): Rz. 34 ad Art. 712p setzt den Fall der
+ * ungenügenden Beteiligung mit «nicht durchgeführt» gleich, direkter trägt
+ * Rz. 20 («Beschlussfähigkeit Voraussetzung für die Durchführung»);
+ * Fachprüfung K5 G3, Runde 1, empfahl beide.
+ */
+export function vertagenNieBeschlussfaehigSatz(datum: string): string {
+	return (
+		'Die Versammlung wird geschlossen, ohne dass beschlossen wurde. War sie nie beschlussfähig, gilt sie ' +
+		'nach dem SVIT-Kommentar als nicht durchgeführt (Rz. 20 und 34 ad Art. 712p); darum folgt ihr eine ' +
+		'zweite. Die zweite entsteht sofort daneben, als Entwurf: gleiche Uhrzeit, gleicher Ort, Datum ' +
+		`${datum}. Alles davon lässt sich danach ändern.`
+	);
+}
+
+/**
  * Der Satz im Ausklapper «Vertagen», wenn die Versammlung an diesem Abend
  * schon beschlussfähig war und die Folgeversammlung deshalb eine neue erste
  * wird (C3, F4c; `folgestufeNachVertagung`). Leitung und Anwesenheit zeigen
  * ihn gleich; der Fall ohne Beschlussfähigkeit behält seinen Satz.
  */
-export function vertagenNeueErsteSatz(datum: string): string {
+export function vertagenNeueErsteSatz(
+	datum: string,
+	/**
+	 * Ob die Beschlussfähigkeit belegt ist (festgehalten oder verbindlich abgestimmt). Seit Entscheid 0072
+	 * folgt eine neue erste auch ohne Beleg, wenn jetzt genug da sind; dann sagt der Satz das, statt
+	 * einen Beleg zu behaupten (Fachprüfung K3C Runde 2, K3C2-F-1).
+	 */
+	belegt = true
+): string {
 	return (
-		'Die Versammlung war heute schon beschlussfähig: Die Beschlussfähigkeit ist festgehalten, oder es wurde ' +
-		'verbindlich abgestimmt. Was beschlossen ist, bleibt gültig. Votum legt deshalb keine zweite Versammlung an, ' +
-		'sondern eine neue erste, und rechnet dort vorsichtig mit der Beschlussfähigkeit einer ersten. ' +
+		(belegt
+			? 'Die Versammlung war heute schon beschlussfähig: Die Beschlussfähigkeit ist festgehalten, oder es wurde ' +
+				// Fachprüfung K3E-F-1, wörtlich: Auch nach dem Festhalten bleibt ein Beschluss von Hand ohne
+				// Beschlussfähigkeit anfechtbar.
+				'verbindlich abgestimmt. Was bei Beschlussfähigkeit beschlossen ist, bleibt gültig. Haben Sie heute einen ' +
+				'Beschluss von Hand festgehalten, als zu wenige da waren, ist er mindestens anfechtbar, und sein Traktandum ' +
+				'kommt nicht in die neue erste. Sind jetzt genug da, lassen Sie darüber vor dem Vertagen neu abstimmen. ' +
+				'Weil sie heute beschlussfähig war, legt Votum keine zweite Versammlung an, sondern eine neue erste, und ' +
+				'rechnet dort vorsichtig mit der Beschlussfähigkeit einer ersten. '
+			: // Fachprüfung K3S-F-1 (Rz. 30 bis 33 ad Art. 712p), F-2 (wo der Knopf ist), Laien K3S-L-1 (Bedingung
+				// statt Entwarnung am Schluss).
+				'Die Versammlung ist jetzt beschlussfähig, festgehalten ist das aber nicht. Halten Sie die ' +
+				'Beschlussfähigkeit vor dem Vertagen fest, auf der Leitungsseite beim Traktandum zur Beschlussfähigkeit. ' +
+				'Haben Sie heute einen Beschluss von Hand festgehalten, als zu wenige da waren, lassen Sie darüber jetzt ' +
+				'neu abstimmen, solange genug da sind. Ein solcher Beschluss ist mindestens anfechtbar, und sein ' +
+				'Traktandum kommt nicht in die neue erste. Halten Sie nichts fest, zählt, wer beim Klick auf «Vertagen» ' +
+				'noch da ist. Sind es genug, legt Votum keine zweite Versammlung an, sondern eine neue erste, und rechnet ' +
+				// K3E-F-2: erst, wenn zu wenige bleiben.
+				'dort vorsichtig mit der Beschlussfähigkeit einer ersten. Sind es zu wenige, legt es eine zweite an. ') +
 		NEUE_ERSTE_HUERDE +
 		' Ausdrücklich geregelt ist der Fall nicht (SVIT-Kommentar Rz. 20 und 34 ad Art. 712p: Eine zweite folgt ' +
 		'auf eine erste, die nicht durchgeführt werden konnte). Die neue erste entsteht sofort als Entwurf, mit ' +
@@ -1416,7 +1496,8 @@ export function vertagenNeueErsteSatz(datum: string): string {
  * dispositiv nach oben).
  */
 const NEUE_ERSTE_HUERDE =
-	'Nach Gesetz müssen dafür die Hälfte aller Eigentümer anwesend oder vertreten sein, mit zusammen der ' +
+	// Laien K3E-L-1: «für die neue erste», sonst bezieht man «dafür» auf die zweite davor.
+	'Nach Gesetz müssen für die neue erste die Hälfte aller Eigentümer anwesend oder vertreten sein, mit zusammen der ' +
 	'Hälfte der Wertquoten, mindestens zwei Eigentümer. Das Reglement kann mehr verlangen.';
 
 /**
@@ -1480,6 +1561,8 @@ export interface Folgestufe {
 	folgestufe: Versammlungsstufe;
 	/** Die zweite nur nach L16: Das Haus war am vertagten Abend schon beschlussfähig (Migration 194). */
 	nachLesart?: boolean;
+	/** Eine Miteigentümergemeinschaft: die Stufe nach ihrer Ordnung, ohne Art. 712p (MF-2). */
+	miteigentum?: boolean;
 }
 
 /**
@@ -1488,7 +1571,9 @@ export interface Folgestufe {
  * stand dort für alle «Art. 712p Abs. 3, ohne Mindestzahl beschlussfähig»;
  * Abs. 3 verlangt aber ein Drittel der Eigentümer, mindestens zwei.
  */
-export function folgestufenSatz(haeuser: readonly Folgestufe[]): string {
+export function folgestufenSatz(alleHaeuser: readonly Folgestufe[]): string {
+	// Miteigentümergemeinschaften je für sich, ohne Art. 712p (Codeprüfung N6, M1).
+	const haeuser = alleHaeuser.filter((h) => !h.miteigentum);
 	const liste = (stufe: Versammlungsstufe) => {
 		const n = haeuser.filter((h) => h.folgestufe === stufe).map((h) => `«${h.gemeinschaft}»`);
 		return n.length <= 1 ? (n[0] ?? '') : `${n.slice(0, -1).join(', ')} und ${n.at(-1)}`;
@@ -1506,6 +1591,12 @@ export function folgestufenSatz(haeuser: readonly Folgestufe[]): string {
 		saetze.push(
 			`«${h.gemeinschaft}» war am vertagten Abend schon beschlussfähig; dass dort eine zweite Versammlung ` +
 				`folgt, ist in dieser Gemeinschaft so eingestellt. ${L16_FOLGE}`
+		);
+	}
+	for (const h of alleHaeuser.filter((x) => x.miteigentum)) {
+		saetze.push(
+			`«${h.gemeinschaft}» tagt als ${h.folgestufe === 'zweite' ? 'zweite' : 'neue erste'} Versammlung nach ` +
+				'ihrer Ordnung; prüfen Sie vor dem Versand, ob der Termin deren Fristen einhält.'
 		);
 	}
 	if (anzahl('erste') > 0) {
@@ -1551,4 +1642,69 @@ export function vertagtMeldung(
 		: 'Vertagt. Die Versammlung war schon beschlussfähig; die Folgeversammlung steht deshalb als neue erste ' +
 				`Versammlung im Entwurf bereit: ${datumText}, ${folge.uhrzeit} Uhr, ${folge.ort}. Votum rechnet dort ` +
 				`mit der Beschlussfähigkeit einer ersten. ${NEUE_ERSTE_HUERDE} ${NEUE_ERSTE_TERMIN}`;
+}
+
+/**
+ * **Vertagen im Miteigentum** (Fachprüfung 19.11.2026, MF-7 und MF-2): der
+ * Grund ohne Art. 712p, der Fristhinweis nach der Ordnung und ob eine neue
+ * erste folgt. Eine zweite folgt nur, wo die Ordnung für sie eine eigene Regel
+ * hat (`vertageVersammlung`); die Regel der ersten an der zweiten (R2-2) zählt
+ * dafür nicht. Eine Stelle für Anwesenheit und Leitung.
+ */
+export function vertagungImMiteigentum(lage: {
+	/** Die Fundstelle der Regel der ersten, mit «der Ordnung» (`mitQuelle`), oder `null`. */
+	fundstelleErste: string | null;
+	/** Ob für die zweite eine eigene Regel erfasst ist. */
+	eigeneZweite: boolean;
+	/** Ob die Versammlung heute schon beschlussfähig war: Dann folgt in jedem Fall eine neue erste. */
+	zeitweiseBeschlussfaehig: boolean;
+	fristTage: number | null | undefined;
+	ersteAm: string;
+}): { grund: string; fristhinweis: string; neueErste: boolean; hilfe: string; ueberschrift: string; vorher: string } {
+	const tage = lage.fristTage ?? null;
+	const neueErste = !lage.eigeneZweite || lage.zeitweiseBeschlussfaehig;
+	// Derselbe Vorschlag wie beim Vertagen im Server (`geltendeZweitfrist`); änderbar.
+	const termin = datumLang(fruehesterZweitTermin(lage.ersteAm, tage));
+	return {
+		grund: vertagungsgrundMiteigentum(lage.fundstelleErste),
+		// Fachprüfung Runde 1, Z-8: Für eine neue erste gilt die Frist zur zweiten nicht.
+		fristhinweis: neueErste
+			? MITEIGENTUM_NEUE_ERSTE_FRIST
+			: tage
+				? miteigentumFristSatz(tage, datumLang(tageSpaeter(lage.ersteAm, tage + 1)))
+				: MITEIGENTUM_OHNE_FRIST,
+		neueErste,
+		hilfe: VERTAGEN_MITEIGENTUM_HILFE,
+		ueberschrift: neueErste ? 'Vertagen und neue Versammlung ansetzen' : 'Vertagen und zweite Versammlung ansetzen',
+		vorher:
+			'Die Versammlung wird geschlossen; was heute beschlossen ist, bleibt. Daneben entsteht als Entwurf ' +
+			(neueErste
+				? 'eine neue erste Versammlung mit derselben Regel der Ordnung'
+				: 'die zweite Versammlung mit der Regel der Ordnung für die zweite') +
+			`: gleiche Uhrzeit, gleicher Ort, Datum ${termin}. Alles davon lässt sich danach ändern.`
+	};
+}
+
+/** Die Meldung nach dem Vertagen im Miteigentum, an Stelle von `vertagtMeldung` (MF-2, MF-7). */
+export function vertagtMeldungMiteigentum(
+	folge: { uhrzeit: string; ort: string },
+	folgestufe: Versammlungsstufe,
+	datumText: string,
+	/** Ob für die zweite keine eigene Regel erfasst ist (Laienprüfung Runde 4, R4-L-1). */
+	ohneZweiteDerOrdnung = true
+): string {
+	const wo = `${datumText}, ${folge.uhrzeit} Uhr, ${folge.ort}`;
+	return folgestufe === 'zweite'
+		? `Vertagt. Die zweite Versammlung steht als Entwurf bereit: ${wo}. Für sie gilt die Regel der ` +
+				'Ordnung für die zweite Versammlung. Prüfen Sie vor dem Versand, ob der Termin die Fristen der Ordnung einhält.'
+		: `Vertagt. Die nächste Versammlung steht als neue erste Versammlung im Entwurf bereit: ${wo}. Für sie ` +
+				'gilt dieselbe Regel der Ordnung wie heute. Prüfen Sie vor dem Versand, ob der Termin die Fristen der ' +
+				// Laienprüfung Runde 2, R2-L-3, und Runde 3, R3-L-1: Die Stufe dieses Entwurfs bleibt.
+				'Ordnung einhält. ' +
+				(ohneZweiteDerOrdnung
+					? 'Sieht die Ordnung für eine zweite Versammlung eine eigene Regel vor, ist sie nicht erfasst; ' +
+						'diese Versammlung bleibt deshalb eine neue erste mit derselben Regel wie heute. Erfassen Sie die ' +
+						'Regel unter «Beschlussfähigkeit», damit sie beim nächsten Vertagen gilt.'
+					: 'Weil die Versammlung heute beschlussfähig war, folgt keine zweite Versammlung; die nächste ist ' +
+						'eine neue erste mit derselben Regel wie heute.');
 }

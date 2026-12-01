@@ -92,8 +92,9 @@ const SATZ_LEITUNG =
 	'Nach einer anderen Lehrmeinung zählen sie nicht, und der Beschluss wäre angreifbar. Sicher ist er, ' +
 	'wenn so viele weitere Eigentümer da oder vertreten sind, dass die Versammlung auch ohne die Personen ' +
 	'im Ausstand beschlussfähig ist.';
+// Seit K5, Gruppe 1 (Entscheid 0062): wie gezählt wurde, die offene Frage und der Weg; hier der Anfang.
 const ZEILE_PROTOKOLL =
-	'Ohne die Personen im Ausstand wäre die Versammlung bei diesem Beschluss nicht beschlussfähig gewesen; nach der Einstellung der Gemeinschaft zählten sie mit.';
+	'Die Personen im Ausstand wurden für die Beschlussfähigkeit mitgezählt; ohne sie wäre die Versammlung bei diesem Beschluss nicht beschlussfähig gewesen.';
 const ABSAGE = 'Ohne die Personen im Ausstand ist die Versammlung bei diesem Traktandum nicht beschlussfähig.';
 const ABSAGE_WEG = 'auf die Liste einer späteren Versammlung';
 

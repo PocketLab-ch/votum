@@ -32,7 +32,13 @@ import {
 	type GemeinsamesProtokoll
 } from '$lib/domain/gemeinsamesprotokoll';
 import { zustandsname } from '$lib/domain/versammlung';
-import { satzZumEinzigen } from '$lib/domain/beschlussfaehigkeit';
+import { holeVersammlung } from './versammlungen';
+import {
+	imMiteigentum,
+	miteigentumssatz,
+	satzZumEinzigen,
+	type Feststellungsgrundlage
+} from '$lib/domain/beschlussfaehigkeit';
 import type { Id } from '$lib/domain/types';
 import { holeAuswertung } from './auswertung';
 import { ersetzungInKuerze, type Ersetzungslage } from '$lib/domain/folgeantragsersetzung';
@@ -46,7 +52,9 @@ import {
 	durchFolgeantraegeEntschieden,
 	l8Zeilenlage,
 	nachQuorumLage,
+	konsultativFrueherFuersProtokoll,
 	nurAngaben,
+	personDesStichentscheids,
 	verwaltungskennungenAus,
 	type L8Zeilenlage,
 	type Protokollfassung
@@ -57,6 +65,7 @@ import {
 	betroffenenzeilen,
 	ausstandFehlteAmBeschluss,
 	ersteFehlteAmBeschluss,
+	stufeImProtokoll,
 	type Fassungsart,
 	type Protokollzeile
 } from '$lib/domain/protokoll';
@@ -90,6 +99,30 @@ import { holeTafel, holeVersammlungstag, hausDesAbends } from './versammlungstag
  */
 function ersetzungMitErgebnis(e: Ersetzungslage | null | undefined): boolean {
 	return !!e && !(e.rolle === 'folgeantrag' && e.ausgang === 'neuabstimmung');
+}
+
+/**
+ * Die Durchgänge ohne Beschluss nach einem Weggang, ohne Namen (Erhebung N5):
+ * Das Abenddokument geht an alle beteiligten Gemeinschaften. Jeder Name wird
+ * zu einem Platzhalter, derselbe Name zum selben, damit der Kern die Personen,
+ * die nur über die Leitung vertreten waren, weiter von den Gegangenen trennt.
+ */
+export function ohneNamenBeimWeggang(
+	liste: NonNullable<Protokollzeile['nachWeggang']>
+): NonNullable<Protokollzeile['nachWeggang']> {
+	return liste.map((w) => {
+		const platz = new Map<string, string>();
+		const p = (name: string) => {
+			if (!platz.has(name)) platz.set(name, `#${platz.size + 1}`);
+			return platz.get(name)!;
+		};
+		return {
+			nummer: w.nummer,
+			handzaehlung: w.handzaehlung,
+			namen: w.namen.map(p),
+			nurDurchLeitung: (w.nurDurchLeitung ?? []).map((l) => ({ name: p(l.name), vertreter: '' }))
+		};
+	});
 }
 
 function betroffenenzeilenAmAbend(
@@ -156,6 +189,9 @@ function beschlussfaehigkeitssatz(z: {
 		eigentuemerAnwesend?: number | null;
 		eigentuemerGesamt?: number | null;
 		einzigeParteiGemeinsam?: boolean;
+		grundlage?: Feststellungsgrundlage;
+		fundstelle?: string | null;
+		inJedemFall?: boolean;
 	} | null;
 }): string | null {
 	if (!z.beschlussfaehig) return null;
@@ -173,6 +209,21 @@ function beschlussfaehigkeitssatz(z: {
 				// Miteigentümergemeinschaft mit, für die Art. 712p nicht gilt (Laien- und
 				// Fachprüfung 17.11.2026, L5, F4). Gezählt werden weiter Personen.
 				`${b.eigentuemerAnwesend} von ${b.eigentuemerGesamt} Eigentümern anwesend`;
+	/*
+	 * **Miteigentum** (Codeprüfung zu N6, C-2): derselbe Satz wie im Protokoll
+	 * der Versammlung. Ohne erfasste Regel kein «Beschlussfähig», und kein Satz
+	 * zum einzigen Eigentümer, der sich auf Art. 712p stützt.
+	 */
+	if (b.grundlage && imMiteigentum(b.grundlage)) {
+		return `${zahlen}. ${miteigentumssatz({
+			beschlussfaehig: b.erfuellt,
+			grundlage: b.grundlage,
+			fundstelle: b.fundstelle ?? null,
+			fehlt: b.fehlt || null,
+			inJedemFall: b.inJedemFall === true,
+			eigentuemerAnwesend: b.eigentuemerAnwesend ?? null
+		})}`;
+	}
 	if (!b.erfuellt) return `Nicht beschlussfähig: ${b.fehlt || zahlen}`;
 	// Wie `feststellungssatz`: bei einem einzigen Eigentümer mit der Lehrmeinung (Ä-17).
 	return `Beschlussfähig: ${zahlen}` + (b.eigentuemerGesamt === 1 ? `. ${satzZumEinzigen(b.einzigeParteiGemeinsam, true)}` : '');
@@ -220,7 +271,8 @@ export async function stelleAbendzusammenstellungZusammen(
 					durchgaenge,
 					regeln,
 					beschlussvermerke,
-					vollmachten
+					vollmachten,
+					versammlung
 				] = await Promise.all([
 					holeAuswertung(operatorId, z.meetingId),
 					holeTraktanden(operatorId, z.meetingId),
@@ -272,7 +324,9 @@ export async function stelleAbendzusammenstellungZusammen(
 					 * Leitung den Ausstand der Verwaltung erklärt hat, über die
 					 * Kennungen ihrer Vollmachten, wie im Hausprotokoll.
 					 */
-					holeVollmachten(operatorId, z.meetingId)
+					holeVollmachten(operatorId, z.meetingId),
+					// Für die Stufe nach L16 und den Satz am Beschluss (Erhebung N20).
+					holeVersammlung(operatorId, z.meetingId)
 				]);
 				const papierparteien = new Set(papier.map((p) => p.parteiId));
 				const staende = uebersicht?.staende ?? [];
@@ -314,7 +368,14 @@ export async function stelleAbendzusammenstellungZusammen(
 						gesehen.add(eltern.knoten.id);
 						antrag = eltern;
 					}
-					if (antrag === f || antrag.knoten.spontanart) continue;
+					/*
+					 * Oben steht ein Antrag der Liste oder ein im Saal aufgenommenes
+					 * Geschäft (Erhebung N3, 19.11.2026): Ein Rückkommen auf einen
+					 * spontanen Punkt fiel sonst ohne Zeile aus dem Dokument. Über den
+					 * Notweg ist das am Abend erreichbar (Entscheid 0059).
+					 */
+					const imSaalOben = antrag.knoten.spontanart === 'neu' && !antrag.knoten.parentId;
+					if (antrag === f || (antrag.knoten.spontanart && !imSaalOben)) continue;
 					const liste = folgeantraegeJeAntrag.get(antrag.knoten.id) ?? [];
 					liste.push(f);
 					folgeantraegeJeAntrag.set(antrag.knoten.id, liste);
@@ -412,7 +473,10 @@ export async function stelleAbendzusammenstellungZusammen(
 						ausstandswahl: momentaufnahme?.lesarten?.L7 ?? null,
 						// Für die Nutzniessungen an Einheiten der Betroffenen (03.11.2026).
 						parteien: momentaufnahme?.parties ?? [],
+						// Die Einheit der Wertquoten im Ausstand (Entscheid 0076), wie im Hausprotokoll.
+						quotennenner: momentaufnahme?.totalQuota ?? null,
 						stufe: z.stufe,
+						stufeNachLesart: versammlung?.stufeNachLesart === true,
 						regel: regeln[z.stufe] ?? null,
 						regelErste: regeln.erste ?? null,
 						// A5, Punkt 8: die Regel des Reglements für die zweite
@@ -462,7 +526,14 @@ export async function stelleAbendzusammenstellungZusammen(
 		versiegelt: z.zustand === 'versiegelt',
 		protokoll: jeVersammlung.get(z.meetingId)?.protokoll ?? false,
 		aufPapier: jeVersammlung.get(z.meetingId)?.aufPapier ?? 0,
-		eingelassen: jeVersammlung.get(z.meetingId)?.eingelassen ?? 0
+		eingelassen: jeVersammlung.get(z.meetingId)?.eingelassen ?? 0,
+		// Wie im Kopf des Hausprotokolls (Erhebung N20), mit der Regel der zweiten (K5 G1 N4).
+		stufe: stufeImProtokoll({
+			stufe: z.stufe,
+			miteigentum: !!jeVersammlung.get(z.meetingId)?.regelErste?.miteigentum,
+			stufeNachLesart: jeVersammlung.get(z.meetingId)?.stufeNachLesart,
+			regelZweite: jeVersammlung.get(z.meetingId)?.regelZweite ?? null
+		})
 	}));
 
 	const liste = gemeinsameListe(geschaefte);
@@ -551,7 +622,12 @@ export async function stelleAbendzusammenstellungZusammen(
 		 * (`holeTafel`, `withdrawn_at`). Nicht neben einem Ergebnis: Dann trägt der
 		 * Satz den Durchgang.
 		 */
-		const zurueckgezogen = !zeileDesHauses?.satz ? (zeileDesHauses?.rueckzug ?? null) : null;
+		// Nach einer konsultativen Abstimmung trägt der Satz keinen Durchgang, der
+		// gilt; dann zählt der Rückzug wie im Hausprotokoll (Erhebung N2).
+		const zurueckgezogen =
+			!zeileDesHauses?.satz || zeileDesHauses.auszaehlung?.keinBeschluss?.grund === 'konsultativ'
+				? (zeileDesHauses?.rueckzug ?? null)
+				: null;
 		// Ein ersetzter Grundantrag ist entschieden, nur beim Folgeantrag (Soll 6).
 		// Nicht nach einer Neuabstimmung am Folgeantrag: Dort ist noch kein
 		// Ergebnis (Codeprüfung B2b, M4).
@@ -613,7 +689,18 @@ export async function stelleAbendzusammenstellungZusammen(
 					 */
 					stichentscheid:
 						zeileDesHauses?.satz && zeileDesHauses.stichentscheid
-							? { ...zeileDesHauses.stichentscheid, begruendung: zeileDesHauses.stichentscheid.begruendung ?? null }
+							? {
+									...zeileDesHauses.stichentscheid,
+									begruendung: zeileDesHauses.stichentscheid.begruendung ?? null,
+									art: personDesStichentscheids(zeileDesHauses.auszaehlung?.stichentscheidArt)
+								}
+							: null,
+					keinStichentscheid:
+						zeileDesHauses?.satz && zeileDesHauses.keinStichentscheid
+							? {
+									wer: zeileDesHauses.keinStichentscheid.wer,
+									begruendung: zeileDesHauses.keinStichentscheid.begruendung ?? null
+								}
 							: null,
 					gleichstand: zeileDesHauses?.auszaehlung ? gleichstandInZahlen(zeileDesHauses.auszaehlung) : null,
 					ausgangsvermerke: (zeileDesHauses?.auszaehlung?.protokollhinweise ?? [])
@@ -621,24 +708,30 @@ export async function stelleAbendzusammenstellungZusammen(
 						.map((h) => h.ohneNamen!),
 					ersetztNachRueckkommen: zeileDesHauses?.ersetztNachRueckkommen ?? [],
 					/*
-					 * «N. Durchgang.» wie im Hausprotokoll, wo ein Rückkommen den
-					 * früheren ersetzt hat; nicht nach einer Neuabstimmung davor
-					 * oder nach Eintritt der Beschlussfähigkeit, deren Sätze den
-					 * massgebenden selbst nennen (`protokollentwurf`).
+					 * **Die früheren Durchgänge wie im Hausprotokoll** (Erhebung N2
+					 * und N5); der Kern setzt sie mit `fruehereDurchgaengeZeilen`.
+					 * Die Namen beim Weggang nur als Platzhalter: Der Kern zählt sie.
 					 */
-					durchgangszeile: (() => {
-						const d = zeileDesHauses?.durchgang ?? null;
-						if (!d || d < 2 || (zeileDesHauses?.ersetztNachRueckkommen ?? []).length === 0) return null;
-						if ((zeileDesHauses?.neuabstimmungen ?? []).some((n) => n.nummer < d)) return null;
-						if (v?.nachQuorumJeTraktandum.get(traktandumId)) return null;
-						return d;
-					})(),
+					durchgang: zeileDesHauses?.durchgang ?? null,
+					frueherenDurchgaenge: zeileDesHauses?.frueherenDurchgaenge ?? 0,
+					nachWeggang: ohneNamenBeimWeggang(zeileDesHauses?.nachWeggang ?? []),
+					konsultativFrueher: konsultativFrueherFuersProtokoll(zeileDesHauses?.konsultativFrueher),
+					neuabstimmungen: zeileDesHauses?.neuabstimmungen ?? [],
+					neuabstimmungNachRueckkommen: zeileDesHauses?.neuabstimmungNachRueckkommen ?? null,
+					rueckkommenErfolglos: zeileDesHauses?.rueckkommenErfolglos ?? false,
+					rueckkommenStichentscheidOffen: zeileDesHauses?.rueckkommenStichentscheidOffen ?? false,
+					vonHand: zeileDesHauses?.auszaehlung?.vonHand !== undefined,
+					ausnahmeVermerk: zeileDesHauses?.ausnahmeVermerk ?? null,
 					// Nach einem angenommenen Rückkommen ohne neue Abstimmung, wie im
 					// Hausprotokoll (Codeprüfung Block B, N2).
 					rueckkommenOhneDurchgang: zeileDesHauses?.rueckkommenOhneDurchgang ?? null,
 					rueckkommenNichtGenutzt: zeileDesHauses?.rueckkommenNichtGenutzt ?? null,
 					handzaehlung: zeileDesHauses?.handzaehlung ?? null,
 					ausstandswirkung: zeileDesHauses?.auszaehlung?.ausstandswirkung ?? null,
+					// Entscheid 0076, ohne Namen: Sie sollen gar nicht erst hierherkommen (`aufPapier`).
+					ausstandsquoten:
+						zeileDesHauses?.auszaehlung?.ausstandsquoten?.map((p) => ({ quote: p.quote })) ?? null,
+					quotennenner: v?.quotennenner ?? null,
 					/*
 					 * **Die Vermerke zur Bezugsgrösse ohne Namen** (Codeprüfung P11,
 					 * H1): nur die, die eine Fassung ohne Eigentümernamen haben
@@ -670,6 +763,8 @@ export async function stelleAbendzusammenstellungZusammen(
 					// A5, Punkt 8: die Regel des Reglements für die zweite Versammlung.
 					neuAnZweiterRegel: v?.regelZweite ?? null,
 					anfechtungssonderfall: zeileDesHauses?.anfechtungssonderfall ?? null,
+					// Die Regel lädt mit der Art der Gemeinschaft (`leseAnwesenheitsregeln`).
+					miteigentum: !!v?.regelErste?.miteigentum,
 					neuAnZweiterErsteFehlte:
 						v && zeileDesHauses && v.neutraktandenwahl && v.neueAnZweiter.has(traktandumId)
 							? ersteFehlteAmBeschluss({
@@ -681,6 +776,20 @@ export async function stelleAbendzusammenstellungZusammen(
 									auszaehlung: zeileDesHauses.auszaehlung
 								})
 							: null,
+					// L16 (Migration 194) wie im Hausprotokoll, je Haus (Erhebung N20).
+					...(v?.stufeNachLesart && zeileDesHauses
+						? {
+								nachLesartErsteFehlte: ersteFehlteAmBeschluss({
+									stimmkraft: v.stimmkraft,
+									anwesende: zeileDesHauses.durchgangId
+										? v.anwesendeJeDurchgang.get(zeileDesHauses.durchgangId)
+										: null,
+									regelErste: v.regelErste,
+									auszaehlung: zeileDesHauses.auszaehlung
+								}),
+								nachLesartAngenommen: zeileDesHauses.auszaehlung?.angenommen === true
+							}
+						: {}),
 					/*
 					 * Die Tatsache, nicht der Weg, wie im Hausprotokoll; gerechnet mit
 					 * derselben Kernfunktion und den Grössen dieses Hauses.
@@ -742,6 +851,46 @@ export async function stelleAbendzusammenstellungZusammen(
 		if (offen) offeneErgebnisse += 1;
 	};
 
+	/*
+	 * **Die Folgeanträge und Rückkommen eines Hauses zu einem Antrag**, je mit
+	 * eigener Zeile (Produktentscheid 08.11.2026). Eine Stelle für die Liste des
+	 * Abends und für die im Saal aufgenommenen Geschäfte (Erhebung N3).
+	 */
+	const zeilenDerFolgeantraege = (v: Hausangaben | undefined, traktandumId: Id, gemeinschaft: string) =>
+		(v?.folgeantraegeJeAntrag.get(traktandumId) ?? []).map((f) => {
+			const zeileDesFolgeantrags = v!.zeilenJeNummer.get(f.nummer);
+			const abstimmt = (zeileDesFolgeantrags?.art ?? f.knoten.art) === 'abstimmung';
+			const fa = angabenDesHauses(v, f.knoten.id, zeileDesFolgeantrags, abstimmt);
+			zaehle(abstimmt, fa.offen);
+			return {
+				...fa.felder,
+				nummer: f.nummer,
+				gemeinschaft,
+				abweichenderTitel: null,
+				titel: f.knoten.titel,
+				antragswortlaut: f.knoten.antragswortlaut ?? null,
+				...(f.knoten.spontanart === 'rueckkommen'
+					? {
+							rueckkommen: true,
+							/*
+							 * Abgelehnt: Es bleibt beim bisherigen Ergebnis (Laienprüfung
+							 * Runde 2, R2-L6). Sonst läse sich «Abgelehnt» unter «Rückkommen
+							 * auf 9.1 …» wie die Ablehnung der Sache.
+							 */
+							...(ergebnislage(zeileDesFolgeantrags?.auszaehlung) === 'abgelehnt'
+								? {
+										// Das Ziel des Rückkommens, nicht der Anfang der Kette
+										// (Codeprüfung Block B, N1: Rückkommen auf einen Folgeantrag).
+										bleibtBeim: f.knoten.rueckkommenZielId
+											? (v!.nummerJeTraktandum.get(f.knoten.rueckkommenZielId) ?? null)
+											: null
+									}
+								: {})
+						}
+					: {})
+			};
+		});
+
 	for (const zeile of liste.filter((l) => l.tiefe === 1)) {
 		// Beim Sammelpunkt die Unterpunkte einsammeln; sonst die eigenen.
 		const unterpunkte = liste.filter(
@@ -780,39 +929,7 @@ export async function stelleAbendzusammenstellungZusammen(
 			 * ein nie abgestimmter ist offen, wie er im Hausprotokoll ohne
 			 * Ergebnis dasteht und vor dem Siegel genannt wird.
 			 */
-			const folgeantraege = (v?.folgeantraegeJeAntrag.get(t.traktandumId) ?? []).map((f) => {
-				const zeileDesFolgeantrags = v!.zeilenJeNummer.get(f.nummer);
-				const abstimmt = (zeileDesFolgeantrags?.art ?? f.knoten.art) === 'abstimmung';
-				const fa = angabenDesHauses(v, f.knoten.id, zeileDesFolgeantrags, abstimmt);
-				zaehle(abstimmt, fa.offen);
-				return {
-					...fa.felder,
-					nummer: f.nummer,
-					gemeinschaft: t.gemeinschaft,
-					abweichenderTitel: null,
-					titel: f.knoten.titel,
-					antragswortlaut: f.knoten.antragswortlaut ?? null,
-					...(f.knoten.spontanart === 'rueckkommen'
-						? {
-								rueckkommen: true,
-								/*
-								 * Abgelehnt: Es bleibt beim bisherigen Ergebnis (Laienprüfung
-								 * Runde 2, R2-L6). Sonst läse sich «Abgelehnt» unter «Rückkommen
-								 * auf 9.1 …» wie die Ablehnung der Sache.
-								 */
-								...(ergebnislage(zeileDesFolgeantrags?.auszaehlung) === 'abgelehnt'
-									? {
-											// Das Ziel des Rückkommens, nicht der Anfang der Kette
-											// (Codeprüfung Block B, N1: Rückkommen auf einen Folgeantrag).
-											bleibtBeim: f.knoten.rueckkommenZielId
-												? (v!.nummerJeTraktandum.get(f.knoten.rueckkommenZielId) ?? null)
-												: null
-										}
-									: {})
-							}
-						: {})
-				};
-			});
+			const folgeantraege = zeilenDerFolgeantraege(v, t.traktandumId, t.gemeinschaft);
 
 			return {
 				nummer: nummern.get(t.traktandumId) ?? zeile.nummer,
@@ -861,7 +978,7 @@ export async function stelleAbendzusammenstellungZusammen(
 						gemeinschaft: v!.gemeinschaftsname,
 						abweichenderTitel: null,
 						...haus.felder,
-						folgeantraege: []
+						folgeantraege: zeilenDerFolgeantraege(v, t.knoten.id, v!.gemeinschaftsname)
 					}
 				]
 			});

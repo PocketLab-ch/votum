@@ -189,12 +189,26 @@ describe('Codeprüfung H1: der Satz zur ruhenden Vollmacht', () => {
 	it('nennt bei der Einsprache keinen Beklagten', () => {
 		const satz = sperreInWorten({ ...ruht, knotenId: 'k-einsprache' });
 		expect(satz).toMatch(/stimmt bei der Einsprache gegen das eigene Geschäft nicht mit; Votum zählt ihre Vollmachten hier nicht/);
-		expect(satz).toMatch(/Beim nächsten Traktandum gilt die Vollmacht wieder/);
+		expect(satz).toMatch(/Bei den übrigen Traktanden gilt die Vollmacht wieder, ausser wo sie ebenfalls ruht/);
 		expect(satz).not.toMatch(/Beklagt|Ausschlussklage|649b/);
 	});
 
 	it('Gegenrichtung: bei der Ausschlussklage bleibt der Beklagte', () => {
 		expect(sperreInWorten({ ...ruht, knotenId: 'k-ausschlussklage' })).toMatch(/als Beklagter der Ausschlussklage/);
+	});
+
+	it('K5 G4, Nr 92 und 83: der Satz zu den übrigen Traktanden hat ein Subjekt und die Ausnahme', () => {
+		const satz = sperreInWorten({ ...ruht, wegen: 'ausstand', knotenId: 'k-baulich-notwendig' });
+		expect(satz).toContain('Bei den übrigen Traktanden gilt die Vollmacht wieder, ausser wo sie ebenfalls ruht.');
+		expect(satz).not.toMatch(/übt dieselbe Vollmacht/);
+	});
+
+	it('K5 G4, Codeprüfung N2: auch die Sätze zur Person selbst nennen die Ausnahme', () => {
+		const selbst = sperreInWorten({ parteiId: 'p3', name: 'Erfunden C', art: 'selbst', ueber: null });
+		expect(selbst).toContain('Bei den übrigen Traktanden stimmt diese Partei wieder mit, ausser wo sie ebenfalls im Ausstand oder ausgenommen ist.');
+		const betroffen = sperreInWorten({ parteiId: 'p3', name: 'Erfunden C', art: 'betroffen', ueber: null });
+		expect(betroffen).toContain('ausser wo sie ebenfalls ausgenommen oder im Ausstand ist.');
+		expect(`${selbst} ${betroffen}`).not.toMatch(/Beim nächsten Traktandum/);
 	});
 });
 

@@ -330,12 +330,12 @@ try {
 		const entwurf = (await seite.locator('textarea[name="body"]').first().inputValue()).replace(/\s+/g, ' ');
 		behaupte(
 			entwurf.includes(
-				'Gezählt nach dem einfachen Mehr. Ob die Ermächtigung der Bewirtschaftung zur Prozessführung das qualifizierte Mehr braucht, ist umstritten. So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet.'
+				'Gezählt nach dem einfachen Mehr. Ob die Ermächtigung der Bewirtschaftung zur Prozessführung das qualifizierte Mehr braucht, ist umstritten.'
 			),
 			`Die Lesart fehlt im Protokoll: ${entwurf.slice(0, 1500)}`
 		);
 		behaupte(
-			/Nach der anderen Lesart \(«Qualifiziertes Mehr»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 2 Ja von 3 Kopfstimmen, nötig 2; 400 Ja von 1000 Wertquoten, nötig 501\./.test(
+			/Nach der anderen Auslegung \(«Qualifiziertes Mehr»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 2 Ja von 3 Kopfstimmen, nötig 2; 400 Ja von 1000 Wertquoten, nötig 501\./.test(
 				entwurf
 			),
 			`Die Feststellung am Ausgang fehlt: ${entwurf.slice(0, 1500)}`

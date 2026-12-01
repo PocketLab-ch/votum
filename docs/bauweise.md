@@ -271,7 +271,7 @@ Vergleich» (L1 bis L6, L9, L11, L12, 1a, Mehr aus Gesetz und Reglement), der
 Stichentscheid nach jeder Art und die Beschlussfähigkeit einer ersten
 Versammlung: **8519 Werte in 84 Lagen und 661 Spalten, keine Abweichung**
 (13.11.2026; die Mappen bis L6 nach Fassung 2026-11-05, L9, L11 und L12 nach
-2026-11-11). B3 und L10 führt die Mappe bewusst ohne eigene Spalte. Das Blatt entsteht in
+2026-11-11). B3, L10 und K0 führt die Mappe bewusst ohne eigene Spalte. Das Blatt entsteht in
 einem Einmalcontainer aus dem eigenen Baum, so misst das Skript auch in einem
 Worktree den eigenen Code.
 
@@ -629,6 +629,8 @@ node e2e/herkunft.mjs                      # Herkunftssperre (CSRF): fremde und 
 node e2e/rollenumgehung.mjs                # Rollentrennung gegen kodierte Pfade, die Ausnahme der Lesarten öffnet nichts weiter, und die Verwaltung kommt weiterhin durch; vor einer Auslieferung mit ZIEL am GEBAUTEN Stand
 node e2e/fremdbetreiber.mjs                # Betreiber A auf Daten von B, Kennung in der Adresse (403 oder 404) und in Abfrage oder Formularfeld (einzeln eingeordnete Absage, Feldteil fremdbetreiber-felder.mjs) und unter /z, /p, /b, /e mit Code von A (offener Teil); an B in der Datenbank nichts geändert; am GEBAUTEN Stand
 node e2e/einsprache.mjs                    # Einsprache nach Art. 712c Abs. 2: Entscheidbaum, Sperre ohne Betroffene, Zählung ohne sie, Protokoll
+node e2e/miteigentum.mjs                   # Miteigentum (Entscheid 0066): Art speichern, mildere Regel der Ordnung und «in jedem Fall» erfassen, Rechner nach der Ordnung, Gegenprobe Stockwerkeigentum mit echter Absage
+node e2e/miteigentum-abstimmung.mjs        # Miteigentum (Entscheid 0067): Halle mit sechs, vier da, drei Ja zu Art. 647c abgelehnt; Lesarten fest, Karte und Protokoll ohne Sätze des Stockwerkeigentums
 node e2e/lesarten.mjs                      # Lesart L4: Vorgabe, Umstellen mit Verlauf, Absage und Nachziehen, Einfrieren, zweites Ergebnis in Leitung und Protokoll
 node e2e/lesarten-l1.mjs                   # Lesart L1: Wertquote im Ausstand fällt heraus, eingefroren, Satz vor der Abstimmung, zweites Ergebnis mit Zahlen, Protokoll
 node e2e/lesarten-l2.mjs                   # Lesart L2: Zuständigkeitsordnung, qualifiziertes Mehr eingefroren, Satz vor der Abstimmung, zweites Ergebnis nach dem einfachen Mehr, Protokoll
@@ -646,9 +648,14 @@ node e2e/lesarten-l10.mjs                  # Lesart L10: Angehörige im Ausstand
 node e2e/lesarten-l11.mjs                  # Lesart L11: Ermächtigung zur Prozessführung, qualifiziertes Mehr eingefroren, Satz vor der Abstimmung, zweites Ergebnis nach dem einfachen Mehr, Protokoll
 node e2e/lesarten-l12.mjs                  # Lesart L12: luxuriöse bauliche Massnahme, unter «anwesende» angenommen, obwohl ein Eigentümer fehlt, Rat und zweites Ergebnis nach «alle», Protokoll
 node e2e/lesarten-l13.mjs                  # Lesart L13: Zählweise der Köpfe, Art. 647b mit Ausstand unter «anwesende» angenommen, unter «alle» abgelehnt, zweites Ergebnis im Protokoll, keine Wirkung an 647d, Reglement und Klausel, Rückkommen, Auszählmappe mit 9 und 7; Sätze aus dem Wächter, braucht soffice und python3
+node e2e/drittes-ergebnis.mjs              # Nr 20, Lage 2 an L11: «Einfaches Mehr» unter «Alle Eigentümer», drei von fünf im Saal; Leitung und Protokoll nennen das dritte Ergebnis nach der herrschenden Lehre, Rat ohne weitere Versammlung für das Mehr
+node e2e/ohne-kopfstimme.mjs               # K0 (Entscheid 0083): je Einheit, einer Partei gehört nur ein Parkplatz; nach dem Reglement angenommen, mit ihrer Kopfstimme abgelehnt; Warnung nur an der Leitung, nicht im Protokoll und nicht in der Auswertung
+node e2e/qualifiziert-je-einheit.mjs       # Migration 204 (Entscheide 0084, 0087): Häkchen nur bei «je Einheit», leer; wichtigere Verwaltung mit einem Eigentümer dreier Wohnungen je Eigentümer angenommen (2 von 3); Zeile und Kopf im Protokoll; Häkchen gesetzt, Kasten «So wird gezählt»
 node e2e/lesarten-l17.mjs                  # Lesart L17: Bezahlung aus dem Erneuerungsfonds, unter «svit» mit dem einfachen Mehr angenommen, nach der strengeren Auffassung abgelehnt, Seite «Lesarten», Karte und Protokoll; ab 2026-11-21 das Häkchen an einer milderen Regel (ohne: Weg auf der Karte, mit: angewandt mit Satz, unter «svit» ohne Satz); an einer strengeren Regel veraltet vor der Freigabe, danach der Satz von damals (Migration 198)
 node e2e/lesarten-l15-l16.mjs              # Lesarten L15 und L16 in fünf Fällen: Vertagen nach verlorener Beschlussfähigkeit ergibt unter der Vorgabe eine neue erste, unter «zweite» eine zweite mit Vorgängerin, elftem Tag, Ausklappersatz und Einladungszusatz, noch beschlussfähig eine neue erste; Einlass einer Mitberechtigten über der Höchstzahl angenommen, unter «Zählt mit» abgewiesen; ROTPROBE=L15 oder L16 lässt die Wahl weg; braucht pdftotext
 node e2e/lesarten-1a-a.mjs                 # 1a und Anhang A: Ausschlussklage nach den Anwesenden, Mehr aus Gesetz und Reglement nach einer Abweichung, nur in der Leitung
+node e2e/eilausnahme.mjs                   # Block c3a: Leitung wählt milder, angenommen und nach Gesetz und Reglement verfehlt; «wo es nicht eilt», was eilt, Schlichtungsbehörde in der Kurzform (ab Fassung 2026-12-08)
+node e2e/saeumige-folgeantraege.mjs        # Block c3b: zwei Säumige über ein gemeinsames Traktandum; je Klage ein Folgeantrag mit eigenem Ausstand (seit c3b4 der erste über «Gegenantrag», der zweite über «Eine weitere Sache aufnehmen» mit dem Mehr beim Aufnehmen), eine Vollmacht an den Beklagten ruht nur bei seiner Klage, Rückzug erst ohne offene Folgeanträge, der angekündigte im Protokoll gegenstandslos
 node e2e/statt-versammlung.mjs             # C1 und C2: drei Traktanden über den Baum (Einstimmigkeit, Einstimmigkeit, einfaches Mehr), Gegenproben Nein und Ausgabenrahmen, im Saal 2 von 3 Ja scheitert nur an der Einstimmigkeit
 ```
 
@@ -724,9 +731,13 @@ Entwicklungsserver.
 ```bash
 IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $(docker compose ps -q app))
 docker compose exec -T app npm run build
-docker compose exec -T -d app sh -c "PORT=3101 ORIGIN=http://$IP:3101 node build"
+docker compose exec -T -d app sh -c "PORT=3101 ORIGIN=http://$IP:3101 BODY_SIZE_LIMIT=52M node build"
 ZIEL=http://$IP:3101 node e2e/netzunterbruch.mjs
 ```
+
+`BODY_SIZE_LIMIT=52M` wie im Betrieb; ohne die Angabe weist adapter-node jeden Rumpf über 512 KB mit 413 ab
+(`docs/agents/entwicklung.md`, «Durchstiche gegen den gebauten Stand»). Am 24.11.2026 brach `durchspielen.mjs`
+nach diesem Snippet bei Schritt 142 so ab.
 
 **Warum nicht wie die anderen.** Vites HMR-Client lädt die Seite bei
 Verbindungsverlust von sich aus neu und landet dabei auf derselben Fehlerseite,
@@ -1615,7 +1626,117 @@ Köpfen, das Bundesgericht an Art. 647c, die Wahl mit erweiterten Befugnissen,
 der Grenzfall der Nutzung; Gründe für das, was nur auf der Website steht, in
 `quorum-2026-11-17.ts`) und 2026-11-19 (der Widerruf einer Übertragung an den
 zwei Wahlkarten der Bewirtschaftung, der Freigabevermerk ohne ausstehende
-Gegenlesung; Entscheid 0052). Sie
+Gegenlesung; Entscheid 0052) und 2026-12-03 (Nr 133: der Kasten «Reglement» an den
+sechs Karten mit vereinbarter Ordnung nennt die Bedingung einmal, im Kern des Rechtssatzes,
+und stellt den Kern vor das Tun, den Rest danach; der Kern ist das Feld `reglementskern`,
+die Umstellung hängt an `KASTEN_EINMAL_AB`) und 2026-12-04 (Block b2a: die Kurzform der
+Wartezeit sagt, bis wann nach einer gescheiterten Schlichtung gewartet wird und dass ohne Post
+vollzogen wird; an der Wahl der Wechsel; im Kasten der Weg hinaus, wenn sich der Erhalt eines
+alten Protokolls nicht belegen lässt, und an der notwendigen Massnahme die nicht hinterlegte
+strengere Bestimmung; die zwei Kastensätze hängen an `VOLLZUG_KLAR_AB`; die Kurzform, der Rat
+von L13 nach einer Annahme und «Warten Sie nach Ablauf der Frist» hinter dem Fristbeginn
+(`nachAblaufDerFrist`) gelten als Kerntext für alle Fassungen) und 2026-12-05 (Block b2b: im
+Kasten, wo man Begründungsakt und alte Protokolle bekommt, wem ein altes Protokoll zugestellt wird,
+auch Nutzniesser und Wohnberechtigten, mit der Frist ab dem Letzten, was die Anfechtung einer
+Ablehnung bringt, an der notwendigen Massnahme der Gerichtsweg und der Weg aus der Unsicherheit; an
+Karten mit Zustimmung aller ein eigener Abschnitt zum Einwand im Saal
+(`EINWAND_IM_SAAL_NUR_MILDER`); alles hängt an `KASTEN_RESTE_AB`; im Regelwerk die Familienwohnung
+an der Ausschlussklage, Rz. 40 an der Erweiterung, Rz. 38 an der Zweckbestimmung und die Wartezeit
+der Website-Form mit der bisherigen Bewirtschaftung. **Bewusste Ausnahmen von AD-4**, Entscheid des
+Auftraggebers 25.11.2026: die lange Form der Wartezeit (`WARTEZEIT_NACH_DER_FRIST`) fragt in allen
+Fassungen nach einem Wechsel auch die bisherige, und am Kasten der Erweiterung der Fassungen vor
+2026-11-11 steht der Fristbeginn vor der Kurzform; gemessen in `docs/proben.md`, «(b2b)») und
+2026-12-06 (Block c1: Votum nennt bei offener Abstimmung auch zu einem gleich ausfallenden weiteren
+Ergebnis die Zahlen, in Leitung, Protokoll, Auswertung und Stimmnachweis; das Merkmal `zahlenAuchGleich`
+setzt die Auszählung, wenn das Erfordernis aus dieser Fassung stammt (`ZAHLEN_AUCH_GLEICH_AB`), damit ein
+früherer Abend in Protokoll und Auswertung gleich bleibt; an `k-prozessfuehrung` der sichere Weg ohne
+Zahlen neu, «seine» eingetragene Partnerin, die Probe für eine Ablehnung und die Eile des Rats. Als
+Kerntext für alle Fassungen: die Köpfe je Einheit an L11, der Rat von L13 und die Sätze zur Eile an der
+Abweichung der Leitung (mit dem Vertrag),
+das dritte Ergebnis an L17 im gewöhnlichen Zweck und die Zettel mit der Wertquote im Ausfall) und
+2026-12-07 (Block c2: an `k-prozessfuehrung` bei mehreren Säumigen Angehörige und Vertreter, in der Anwendung
+der Weg über Folgeanträge, weil der Ausstand je Traktandum gilt; an den sechs Karten mit Vereinbarung die
+Frist auf dem Blatt; ab dieser Fassung als Code, `handUndAusstandAb`: der Protokollsatz unter einer Regel
+auch für die gemischte Bestimmung, an der Zweckbestimmung der schriftliche Weg mit Frist, Verkündung,
+Notariat, Signatur und Rückzug, an der notwendigen Massnahme das Gesuch ohne Schlichtung. Ab 2026-12-05
+bietet die Maske «Beschluss von Hand» an der Zweckbestimmung den Grund «Eingewendete Bestimmung» nicht an,
+und der Kern weist ihn ab (`einwandNurMilderAm`). Als Kerntext für alle Fassungen: der Vorbehalt des
+Reglements beim schriftlichen Weg an L2 und L6 (`SCHRIFTLICH_AUSGESCHLOSSEN`), an L11 und L12 als eigener Halbsatz) und
+2026-12-08 (Block c3a: an den zwei Karten mit der Kurzform der Wartezeit der Weg über die Schlichtungsbehörde und
+bei der zweiten Nachfrage das Gericht, an der Wahl der Vertrag mit der neuen auch nach einer Abberufung; ab dieser
+Fassung als Code, Merkmal `eilAusnahme` am Ergebnis nach `EILAUSNAHME_AB`: «wo es nicht eilt» und was eilt auch an
+«Mehr nicht feststellbar» und «Mehr verfehlt» ohne den Zweig der Lehre, dort mit Mass und Umfang. Als Kerntext für
+alle Fassungen: dieselbe Kurzform im Kern (`domain/wartezeit.ts`), dahinter an der Wahl der Vertrag (an Ergebnissen
+ab 2026-12-08 davor, mit was eilt, und an der Abberufung deren sofortige Wirkung), die Kurzform statt der älteren Form an L1 und
+in den Quittungen nach einem Beschluss von Hand, an L4 die Unterschrift erst nach der Nachfrage und der Vertrag, an L13
+Schlichtungsbehörde, Gericht, Entscheid im Saal und an der Wahl der Vertrag, an der Ausschlussklage die bisherige
+Bewirtschaftung und was bei einer Anfechtung gilt) und
+2026-12-09 (Block c3b: der Hinweis zur Vollmacht an der Prozessführung mit BGE 134 III 481 E. 3.8 und 3.9, auf der
+Website mit derselben Konstante; an den sechs Karten mit Frist auf dem Blatt «oder einem gleichlautenden Blatt»,
+wohin das Blatt ohne Bewirtschaftung geht, Original statt Scan und der Schluss zu Ausschluss und Vereinbarung; bei
+mehreren Säumigen, dass die Frage nach einer Beanstandung nur die Anwesenden bindet, und in Votum ihre Reihenfolge;
+ab dieser Fassung als Code nach `RESTE_C2_AB`: an der notwendigen Massnahme, dass das Gesuch genügt, mit Beilagen,
+Beginn und Rat, der Protokollsatz nach beiden Zählweisen, an der Zweckbestimmung Miteigentum, Nutzniessung, Blatt ohne
+Bewirtschaftung, Frist für Abwesende und der sichere Weg bei einem Ausschluss, die abweichende Fassung beim
+Grundbuchamt und der Vorbehalt beim Weg aus der Unsicherheit. Als Kerntext für alle Fassungen: der Vorbehalt des
+Reglements beim schriftlichen Weg an L6, L12, der Aufhebung und der konsultativen Abstimmung, das Suchwort
+«Zirkularbeschluss», Rz. 124, 126 statt Rz. 127, der Hinweis über der Maske an der Zweckbestimmung und die Folge des
+Schweigens beim Stichentscheid) und
+2026-12-10 (Block c3b2: an der Ausschlussklage, an der Prozessführung nach einem einfachen Mehr und an der luxuriösen
+Massnahme schon vor der Abstimmung, wen man nach Post fragt und was nach einer Anfechtung gilt, an der luxuriösen
+Massnahme weiter «frühestens»; bei mehreren Säumigen, dass die Bewirtschaftung schon in der Anfechtungsfrist klagen
+darf; die Abschriften der Kurzform und des Vertrags wie der Kern; auf der Website die eigene Wartezeit mit
+Schlichtungsbehörde, Gericht und Vertretung und an der Wahl die Klausel im Vertrag. Als Kerntext für alle Fassungen: bei
+der zweiten Nachfrage auch die Person, die die Gemeinschaft in der Schlichtung vertreten hat, die lange Form mit
+Schlichtungsbehörde und Gericht, L13 und der Einwand mit dem Mass für «eilt», die Quittungen nach einem Beschluss von
+Hand mit dem, was eilt, die Klausel im Wahlbeschluss, die Abberufung gegenüber der Bank, und beim Rückkommen, dass
+Schadensabwehr den neuen Beschluss nicht braucht, ohne Ausnahme für Eiliges) und
+2026-12-11 (Block c3b3: an den sechs Karten mit Frist auf dem Blatt, was nach der Frist gilt, kein Verlängern und wann
+eine signierte Datei genügt, im Weg «angenommen» am Eingang und «gefasst» mit der letzten Unterschrift, an der
+Zweckbestimmung die Frist kürzer als einen Monat und das Notariat schon in der Vorbereitung; ab dieser Fassung als Code
+nach `RESTE_C3B_AB`: an der Zweckbestimmung, dass alle das Blatt erhalten, die es nicht im Saal unterschrieben haben,
+was ins Protokoll kommt, wer das Ergebnis mitteilt, die Urkunde, der Validator des Bundes, und im Kasten das
+Einsichtsrecht in die Protokolle. Als Kerntext für alle Fassungen: im Hinweis über der Maske, wo das Ergebnis
+hinkommt, was aufs Blatt und ins Protokoll gehört und wer das Blatt erhält; im Rat nach der Ablehnung notwendiger
+Arbeiten, was bei einer Notmassnahme festzuhalten ist und wer die Kosten trägt) und
+2026-12-12 (Block c3b4: bei mehreren Säumigen, was eine Vollmacht an eine Person im Ausstand bewirkt, der Rat für die
+Einladung und wann die Bewirtschaftung eine neu angekündigte Klage einreicht, mit vorläufiger Eintragung, Erstreckung
+und dem dringenden Fall; an der Vollmacht Ehegatte und Verwandte statt «Angehörige»; am Blatt Ort und Datum und wer
+einen neuen Versuch schickt; ab dieser Fassung als Code nach `RESTE_C3B4_AB`: an der Zweckbestimmung der neue Versuch
+und welche Tage die Mitteilung nennt, an der notwendigen Massnahme der Weg aus der Unsicherheit mit Abstufung, dem
+Grund der Zustellung und der Einheit mehrerer. Als Kerntext für alle Fassungen: «den Beschluss» statt «ihn» hinter dem
+Mass für «eilt», für «wer die Klausel vereinbart» überall «noch in dieser Versammlung», am Stichentscheid ein Satz zum Vorlesen und was nach
+einem Widerspruch geschieht, an der Notmassnahme auch die Antwort der Bewirtschaftung, und im Kasten zum Unterschreiben
+der Validator ohne Angabe zu Kosten, mit dem Siegel, das die Unterschrift nicht ersetzt, eIDAS nicht gleichgestellt,
+der umstrittenen Unterschrift des Protokolls, dem Grundbuch und dem Ausdruck möglichst von Hand) und
+2026-12-13 (Block c3c: hinter jedem sicheren Weg «mehr als die Hälfte aller Eigentümer» der Satz zur Kopfstimme je
+Einheit mit den Nebenobjekten; an der Prozessführung die Probe für eine Ablehnung ohne die Vertretenen der
+eingetragenen Partnerin, der Rat ohne vorgesehene Anwältin, die Verlängerung der Frist als Vereinbarung mit der
+Bewirtschaftung, der Rat in der Einladung auch zur eingetragenen Partnerin und das Blatt statt der weiteren
+Versammlung an alle Eigentümer mit Frist und Anhörung des Säumigen; ab dieser Fassung als Code nach `RESTE_C3C_AB`:
+derselbe Satz im Kasten «Reglement». Als Kerntext für alle Fassungen: der Satz zur Kopfstimme je Einheit an L11, L13 und
+auf der Karte der Leitung, an L9 und L10 der Satz, dass offen ist, ob die Kopfstimme je Einheit für die Ermächtigung
+zur Ausschlussklage gilt) und
+2026-12-14 (Block c3e, nur `k-prozessfuehrung`: auf dem Blatt statt der weiteren Versammlung die Eingangsfrist
+mit Ort und die Folge, gemessen an allen, die über die Klage mitstimmen dürfen; die Einladungsfrist des Reglements,
+eine eigene für ausserordentliche Versammlungen nur, wenn es eine nennt, mit Erhalt, Form und Beleg; im dringenden
+Fall holt die angesetzte Versammlung die Ermächtigung nach; was mit dem Blatt geschieht, wenn die Versammlung vor
+seinem Ende entscheidet; die Bestätigung bei laufender Frist des Gerichts hinter den Schritten im Saal mit der Folge
+nach ZPO Art. 132 Abs. 1; wer den Rat in Auftrag gibt; «Erstreckung» statt «Verlängerung»; die Vollmacht an die Partnerin,
+sofern das Reglement sie nicht ausschliesst, und der Rat zur Vollmacht an Ehegatten und Verwandte «beim Traktandum
+zu einem solchen Prozess»; als Kerntext für alle Fassungen: an L11 nach einer Annahme «sicherheitshalber sofort zur
+weiteren Versammlung einladen» mit den Vollmachten der Abwesenden, statt «danach», nur an der Leitung) und
+2026-12-15 (Block c3h, nur `k-prozessfuehrung`: ein Absatz am Anfang der Begründung für die Gemeinschaft ohne
+Bewirtschaftung, statt rund dreissig Sätze zu verdoppeln, weil Votum nicht weiss, ob es eine gibt: wer als
+Bewirtschaftung gilt, wer die Gemeinschaft dann vertritt und was der Beschluss ihr erlauben muss, was nicht übergeht
+(Befugnisse ohne Ermächtigung, Vorbehalt dringender Fälle) und der dringende Fall ohne sie; eigens geändert, wo es die
+Vertreterin noch nicht gibt: vorläufige Eintragung, Erstreckung nach einer Ablehnung, Rat; dazu die Frist für die
+Äusserung ab Erhalt und die Einladung ins Ausland; als Kerntext für alle Fassungen an L11, wer ohne Bewirtschaftung
+handelt) und 2026-12-17 (Block C K6, Entscheid 0085, nur `k-prozessfuehrung`: im Absatz ohne Bewirtschaftung, dass
+offen ist, ob der Säumige über die Wahl einer Bewirtschaftung mitstimmt; die Wahl ohne seine Stimmen planen und die
+Vertreterin in jedem Fall in der Ermächtigung bestimmen) und 2026-12-18 (K6 vor Prod: an Art. 647d Abs. 1, den vier
+Karten zu Art. 712g Abs. 3 und unter L6 an der eigenen Schranke `JE_EINHEIT_OHNE_WEG`, der sichere Weg zur Kopfstimme
+je Einheit ohne «mehr als die Hälfte aller Eigentümer»; an Art. 647d die Wahl zu L13 beim Namen). Sie
 ändern kein Erfordernis und brauchen keine Migration. **Eine Fassung, die die
 Rechnung ändert**, ohne neue Karten: 2026-10-25 (Angehörige im Ausstand an der
 Ausschlussklage), 2026-11-16 (Ausstand unter einer von Hand gesetzten
@@ -1661,8 +1782,26 @@ erklärt an der Wahl das qualifizierte Mehr und gibt den Fondskarten je Karte ei
 sagt in der Hilfe zu `f3-1-quoren`, welche Antwort die Rücknahme einer Übertragung braucht (gewöhnliche
 Bestimmung, beim Begründungsakt sicher die Antwort zu Zuständigkeit oder Quoren, bei einer
 Einstimmigkeitsklausel die Antwort dazu), und ergänzt den Widerruf an allen sechs Stellen; die Website-Seite der zwei betroffenen Paare
-im Export kommt aus derselben Fassung (`WIDERRUF_WEBSITE`, `mitErstreckung`). Der
-Abzug bricht bei einer Wortdopplung ab, mit der Regel des Inhaltswächters der Website. 2026-11-16
+im Export kommt aus derselben Fassung (`WIDERRUF_WEBSITE`, `mitErstreckung`). 2026-11-27
+gibt der Prozessführung einen Hinweis zu ausstehenden Beiträgen, nur in der Anwendung (`AUSSTEHENDE_BEITRAEGE`,
+im Abzug über `NUR_ANWENDUNG` weggelassen); der Abzug unterscheidet sich von 2026-11-26 nur in Kennung und Quelle. 2026-11-28 lässt an den Antworten nur die Wahlhilfe (Auftrag D): zehn Hilfen gekürzt, eine ergänzt, das Übrige an Fragen und
+fünf Karten, je Satz im Test belegt; die Rücknahme einer Übertragung an die Bewirtschaftung wird eine eigene
+Antwort an `f3-1` mit Folgefrage `f3-1-ruecknahme-weg`, und der Hinweis zur Rücknahme an beiden Wahlkarten zeigt
+dorthin (`RUECKNAHME_IN_VOTUM`, sechs Stellen; der Export nimmt `nachDieserFassung` aus 2026-11-28). Was eine Wahl
+kippen kann, steht in Frage-Hilfen vor «Mehr dazu» (`teileHilfe`), im Test geprüft. Der Kasten zur Änderungsschranke
+(`HinterlegtAnDerFrage.svelte`) nimmt die Rücknahme aus, sobald die Fassung die Antwort hat. 2026-11-29 teilt lange
+Sätze an drei Karten und in der Erklärung zu Art. 647d Abs. 1, ohne Änderung des Inhalts (K5 Gruppe 2, Teil A):
+`ERSETZUNGEN` mit der Zahl der Stellen je Satz, über `nachDieserFassung` auch für die Schlüssel des Abzugs. Unter
+L4 «Einfaches Mehr» stellt sie im Ersatzhinweis der Wahlkarte die Sätze zur Wahl vor den Absatz zur Übertragung
+(`wahlZuerst`, nur Reihenfolge, nicht im Abzug). Der Abzug bricht bei einer Wortdopplung ab, mit der Regel des Inhaltswächters der Website. 2026-11-30 ändert die Karten zu einer
+Einstimmigkeitsklausel im Reglement (K5 Gruppe 3, Teil B): an beiden Reglementskarten den Hinweis zu Rz. 196 ad
+Art. 712m (die Fachfrage hatte den alten Satz als sachlich unzutreffend gemeldet; neu mit Rz. 40a ad Art. 712g),
+an der eigenen Schranke im Hinweis «Zum Streit» den Kreis und die Frist der Anfechtung und «unbedeutende
+Änderungen» statt «beliebige Nebenpunkte», und vorn an ihrem Weg zur Zustimmung aller den Rat zur schriftlichen
+Vollmacht (`ERSETZUNGEN`, gezählte Stellen; der Weg nur an dieser Karte, wie `wahlZuerst`). Die Website trägt den
+Hinweis «Zum Streit» in ihrem eigenen Wortlaut mit denselben zwei Änderungen (`SCHRANKE_ZUM_STREIT_WEBSITE` im
+Export); an der Ausschlussklage trägt der Abzug seit derselben Fassung den geteilten Wortlaut zu kleinen
+Gemeinschaften statt des eigenen langen (A9, mit der Umstellung «Votum» zu «diese Karte»). 2026-11-16
 ändert dazu Wortlaut: die allgemeine Erklärung zum Wortlaut (`ZAEHLUNG_ANWESENDE`,
 T4) und den Freigabevermerk (`FREIGABEVERMERK_ZUSATZ`, T7d; Textrunde zu den
 Pendenzen nach Regel 43). Sätze im Kern
@@ -1809,11 +1948,14 @@ Traktandum mit Häkchen abgestimmt wird.
   hält keine Vollmacht dafür: Ihre erste Stimme bleibt frei.
 - **L16: Wirkung an der Stufe der Folgeversammlung** (Migration 194, Entscheid
   0054 Punkte 3 und 7). Nur in `vertageVersammlung`: zeitweise beschlussfähig
-  (`warZeitweiseBeschlussfaehigIn`), jetzt nicht mehr (`jetztBeschlussfaehig`,
+  (`warZeitweiseBeschlussfaehigIn`; seit Entscheid 0072 zählt über
+  `warBeschlussfaehigBeimVertagen` auch, wer beim Vertagen beschlussfähig ist, und
+  Rat und Ausklapper der Leitung rechnen gleich), jetzt nicht mehr (`jetztBeschlussfaehig`,
   dieselbe Rechnung wie Leitung und Feststellung) und «zweite» gewählt ergibt
   eine zweite mit `meeting.tier_by_reading` (`zweiteNachLesart`). Einladung,
   Protokoll (Kopf und `l16Beschlusssatz` je angenommenem Beschluss), Siegel
-  und Verlauf lesen das Merkmal, statt es neu herzuleiten; `aendereVersammlung`
+  und Verlauf lesen das Merkmal, statt es neu herzuleiten, ebenso die Leitung im
+  Saal (`l16SaalHinweis`, Entscheid 0073); `aendereVersammlung`
   behält es nur an derselben zweiten auf dieselbe Vorgängerin.
 - **L17: Wirkung an der Bezahlung aus dem Erneuerungsfonds, ab Fassung 2026-11-20**
   (Migration 196, Entscheid 0056). Am Knoten wie L6: `streng` rechnet im Zweck
@@ -1891,8 +2033,16 @@ Traktandum mit Häkchen abgestimmt wird.
   nachziehen. Nach einer Rücknahme der Freigabe gilt wieder das Häkchen der
   Gemeinschaft. **Grenze:** Ein Traktandum, das erst nach der Freigabe entsteht oder
   die Karte wechselt (Folgeantrag, Aufnahme im Saal, neues Geschäft des Abends),
-  trägt kein Häkchen von damals und bekommt das von heute (Pendenz «Häkchen
-  eingefroren, Restpunkte»). **Der zweite Finder `/quorum` bleibt live:** Er kennt keine
+  trägt kein Häkchen von damals und bekommt das von heute; ebenso wird an der
+  vereinbarten Verwendung eine Regel, die nach der Freigabe gelöscht und neu
+  hinterlegt wurde, nicht von der früheren unterschieden. Beides ist gewollt
+  (Entscheid 0068). Der Durchgang (`oeffneAbstimmung`) nimmt `regelGesichert` nicht
+  ins eingefrorene JSON, weil keine Anzeige aus dem Durchgang den Satz zeigt. **Nach
+  der Eröffnung** lässt der Kasten nichts mehr nachziehen: Fällt das Häkchen dann an
+  einer milderen Regel, zählt Votum weiter nach ihr; am Traktandum lässt sich das
+  strengere Mehr der Karte aber bis zur Abstimmung übernehmen. Der Absatz unter dem Häkchen
+  (H6, `FONDSREGEL_HAEKCHEN_ENTFERNT`) nennt diesen Weg und danach den Beschluss von Hand nach dem Mehr der Karte
+  (Entscheid 0070, ersetzt 0060). **Der zweite Finder `/quorum` bleibt live:** Er kennt keine
   Versammlung, wie bei den Lesarten. Proben: `tests/domain/haekchen-eingefroren.test.ts`,
   `tests/db/fondsregel-haekchen.test.ts`; Drehbuch `e2e/lesarten-l17.mjs`.
 - **Von Hand gesetzte Kopfbasis «aller Eigentümer», ab Fassung 2026-11-16**
@@ -2249,7 +2399,7 @@ Herleitung ans Erfordernis des Traktandums (Schwellen, Bezugsgrössen,
 Abschrift für die Einladung (`released_requirement`, Migration 144). Ebenso seit
 Migration 198 das Häkchen «Begründungsakt oder Zustimmung aller», wo es nur den Satz
 an der Karte ändert (unter L17). Der Wortlaut einer hinterlegten Bestimmung bleibt
-live (Pendenz «Die hinterlegte Bestimmung ist nicht eingefroren»).
+live, auch die Bestimmung zum Erneuerungsfonds (Entscheid 0069).
 
 ## Zwei Zählweisen der Kopfstimme
 
@@ -2264,6 +2414,70 @@ hat nicht ins Reglement gesehen, und das fiele sonst erst bei einer Anfechtung a
 Bei «je Einheit» kommt die Frage dazu, ob **Nebenobjekte** (Einstellplätze,
 Kellerabteile) eine eigene Kopfstimme tragen. Ohne Haken zählen sie bei der
 Wertquote mit, bei den Köpfen nicht.
+
+**Gehört einer Partei dann keine Einheit mit Kopfstimme, rechnet Votum zweimal
+(K0, Entscheide 0083 und 0086).** Eine Partei nur mit einem Nebenobjekt, oder nur mit Einheiten
+ohne `countsAsHead`, hat je Einheit 0 Köpfe, auch in der Zahl «aller». Ob ein
+Reglement ihr die Kopfstimme so nehmen kann, ist offen (`quellen` Frage 104).
+Votum zählt nach dem Reglement und rechnet jedes Mehr nach Köpfen auch mit je
+einer Kopfstimme für diese Parteien (`kopfgewicht` mit `mindestensEinKopf`, über
+das Merkmal `kopfFuerParteienOhneKopfstimme` an der Lage, wie B3). Gehen die
+beiden auseinander, steht `ohneKopfstimme` an der Auszählung, und die Leitung
+liest mit dem Ergebnis die Warnung (`ohneKopfstimmeInWorten`); gleich, steht
+nichts. **Kein Satz im Protokoll** (Entscheid 0086, «nur Leitung»;
+`zweitesErgebnisImProtokoll` ist für K0 falsch), und die Auszählmappe führt keine
+Spalte dazu. Aus einer Handzählung sind die Stimmen dieser Parteien nicht bekannt:
+Dann rechnet Votum die Grenzen, alle im Saal Ja und alle Nein, und sagt, dass
+das Ergebnis anders lauten könnte, wenn sie auseinandergehen
+(`offenNachHandzaehlung`); fragen lässt es nur nach denen im Saal, und bei
+geheimer Abstimmung gar nicht. Nicht am Beschluss von Hand, wo keine Schwelle
+gilt. **Für alle Fassungen** (Entscheid 0086): Es ist eine
+Rechnung, kein Text einer Fassung; Mehr und Wortlaut eingefrorener Fassungen
+bleiben (Entscheid 0079), und verkündete Ergebnisse sind festgeschrieben. Proben:
+`tests/domain/ohne-kopfstimme.test.ts`; Drehbuch `e2e/ohne-kopfstimme.mjs`.
+
+**Beim qualifizierten Mehr gilt «je Einheit» nur mit eigenem Häkchen** (Migration 204,
+Entscheide 0084 und 0087). `qualifiedPerUnit` an der Gemeinschaft, nur bei «je
+Einheit», Vorgabe und Bestand «nein», eingefroren in `snapshot` wie die Zählweise.
+Eine Abweichung vom Gesetz im Reglement muss genügend klar sein (BGE 144 III 510
+E. 2.2.4; Rz. 105 ad Art. 712g); ob eine allgemeine Klausel je Einheit das Kopfmehr
+des qualifizierten Mehrs erfasst, ist nicht entschieden (`quellen` Frage 25,
+Nachtrag 27.11.2026). `zaehlweiseFuer` gibt deshalb ohne Häkchen `per_owner` für ein
+Erfordernis mit `typ: 'qualifiziertes_mehr'` ab der Fassung 2026-12-16
+(`qualifiziertJeEigentuemer`); ein `reglementsmehr` bleibt bei der Zählweise der
+Gemeinschaft (Entscheid 0087, «Nur Gesetzesmehr»), ältere Fassungen rechnen weiter
+je Einheit (AD-4). Weil alles über `zaehlweiseFuer` geht, folgen Auszählung,
+Handzählung, Mappe, K0 (betrifft dort niemanden mehr), `kopfstimmenAn` auf `/z` und
+in der Erfassungsliste und das Zahlenbeispiel (`kennzahlenNachZaehlweise`). Am Erfordernis
+steht nichts Neues: Typ und Fassung entscheiden, das Häkchen kommt aus der
+Momentaufnahme. Das Protokoll nennt es an der Zeile des Traktandums
+(`qualifiziertProtokollsatz`) und im Kopf nur, wo eine solche Zeile steht, damit
+ältere Protokolle zeichengleich bleiben. Die Sätze zum sicheren Weg sagen ab
+2026-12-16 an den qualifizierten Stellen, dass ohne Häkchen nur ein Beschluss nach
+beiden Zählungen ganz sicher ist (`JE_EINHEIT_QUALIFIZIERT`, im Kern
+`L11_JE_EINHEIT_QUALIFIZIERT`, `jeEinheitAmSicherenWeg`). Proben:
+`tests/domain/fassung-2026-12-16.test.ts`, `tests/db/qualifiziert-je-einheit.test.ts`;
+Drehbuch `e2e/qualifiziert-je-einheit.mjs`.
+Ab 2026-12-18 auch an den Karten ohne diesen sicheren Weg (Art. 647d Abs. 1, Art. 712g
+Abs. 3; `JE_EINHEIT_OHNE_WEG`), und an einer Karte mit qualifiziertem Mehr ersetzt der Kern
+im Kasten «Wortlaut und Rechtsprechung» `L11_JE_EINHEIT` durch den Satz zum Häkchen
+(`QUALIFIZIERT_AM_WORTLAUT_AB`; der Fall: L2 «Qualifiziertes Mehr» an der gewöhnlichen
+Zuständigkeit liest Art. 647a Abs. 2). **Ein zweites Ergebnis kann anders zählen als das
+gezählte:** `erfordernisNachAndererLesart` und `erfordernisNachGesetz` übernehmen Typ und
+Fassung, und ist genau eines der beiden Mehre das gesetzliche qualifizierte, zählt es ohne
+Häkchen je Eigentümer, das andere je Einheit. Das Ergebnis trägt dann `vergleichZaehlt`
+(gesetzt in `mitAndererLesart` und `mitMehrNachGesetz` aus der Momentaufnahme), und
+`andereLesartInWorten` hängt an Leitung und Protokoll an, wie es zählt. Die Handzählung
+aus Summen braucht das Feld nicht: Ein qualifiziertes Mehr lässt sich aus Summen nicht
+zählen (Wertquoten), als Vergleich ist es dort «nicht feststellbar» (gemessen am Zahlenfall
+der Probe). Die Auszählmappe sagt den sicheren Weg selbst
+(`MAPPE_QUALIFIZIERT_JE_EIGENTUEMER`), rechnet aber nicht je Einheit (Entscheid 0084;
+Auftraggeber 28.11.2026); wo in einer Gemeinschaft je Einheit eine ihrer Spalten je
+Eigentümer zählt, sagt die Zeile «Köpfe gezählt» es für jede Spalte (`koepfeGezaehlt`, 29.11.2026).
+`vergleichZaehlt` entfällt, wo eine Seite keine Köpfe zählt. An der Einsprache geht L3 vor, auch mit
+einem von Hand gesetzten qualifizierten Mehr (`qualifiziertJeEigentuemer`): Die Zeile zum qualifizierten
+Mehr im Protokoll wird bei jedem Abruf neu gebildet und fällt dort weg. `vergleichZaehlt` ist mit dem
+Ergebnis festgeschrieben; ein vor dem 29.11.2026 verkündeter Durchgang behält den Satz an der Leitung. Proben: `tests/domain/fassung-2026-12-18.test.ts`.
 
 Unabhängig davon und nicht abschaltbar: Steht eine Einheit **mehreren Personen
 gemeinschaftlich** zu, ist es eine Stimme, und das System verlangt die Bezeichnung
@@ -2310,6 +2524,24 @@ Eigentümerin im Vorsitz keine Richtung. Ihr Stichentscheid, den manche
 Reglemente eine zweite Stimme nennen, geht nicht in die Zählung ein
 (Migration 150): Bei drei Einheiten stünde sonst «2 zu 1» im Protokoll, und das
 läse jeder als Zählfehler.
+
+**Kein Stichentscheid in eigener Sache** (Migration 203, Block c3f, 27.11.2026).
+Bei ihrer Entschädigung, einem Vertrag oder Rechtsstreit mit ihr oder ihrer
+Entlastung gibt die Verwaltung keinen Stichentscheid (den Rechtsstreit nennt das
+Häkchen nicht, Entscheid des Auftraggebers 27.11.2026, Block c3g): Als
+Eigentümerin ist sie vom Stimmrecht ausgeschlossen (ZGB Art. 68; BGE 134 III
+481; Rz. 145 ad Art. 712q), ohne Eigentum entschiede
+sie in eigener Sache; der Ausschluss vom Stichentscheid ist eine Folgerung. Unter
+der Regel «der Verwalter entscheidet» gibt es deshalb einen dritten Eintrag,
+`tie_break_choice = 'excluded'`, mit dem Namen dessen, der es feststellt. Er ist
+kein Stichentscheid (`durchStichentscheid` bleibt falsch, ein eigenes Feld
+`keinStichentscheid` am Durchgang, eine eigene Art im Verlauf), damit kein
+Verbraucher ihn als Entscheid der Verwaltung lesen kann; das Ergebnis ist die
+Ablehnung nach dem Gesetz. Am Traktandum mit dem Häkchen L8 warnt die Anwendung
+und wählt den Eintrag vor, sperrt aber nicht (Entscheid des Auftraggebers
+27.11.2026), weil die Sperre auf einer Folgerung stünde; ohne Häkchen verlangt der
+Eintrag einen kurzen Grund. Beim Vorsitz gibt es ihn nicht: Dort ist der Weg ein
+anderer Vorsitz für das Traktandum.
 
 **Enthaltungen beim einfachen Mehr** (Migration 151, 07.10.2026). Viele
 Reglemente fassen einmal für alle Abstimmungen mit einfachem Mehr, dass nur die

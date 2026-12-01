@@ -1,5 +1,13 @@
 import { error, fail } from '@sveltejs/kit';
-import { fragtNachPapier, fristKurz, vertagtMeldung } from '$lib/domain/versammlung';
+import {
+	fragtNachPapier,
+	fristKurz,
+	vertagtMeldung,
+	vertagtMeldungMiteigentum,
+	vertagungImMiteigentum
+} from '$lib/domain/versammlung';
+import { eingetragen, warBeschlussfaehigBeimVertagen } from '$lib/domain/beschlussfaehigkeit';
+import { mitQuelle } from '$lib/domain/gemeinschaft';
 import { holeLesarten } from '$lib/server/lesarten';
 import { holeBeantwortete, holePapierabgaben } from '$lib/server/papierabgabe';
 import { nichtGefragte } from '$lib/domain/stimmabgabe';
@@ -228,6 +236,10 @@ export const load: PageServerLoad = async ({ cookies, locals, params, url }) => 
 	// als Ausschluss aus der Nachtragsliste.
 	const papier = await holePapierabgaben(locals.benutzer.operatorId, params.id);
 
+	const laufendeErste = versammlung.zustand === 'laufend' && versammlung.stufe === 'erste';
+	const beschlussfaehigBelegt = laufendeErste
+		? await warVersammlungZeitweiseBeschlussfaehig(locals.benutzer.operatorId, params.id)
+		: false;
 	return {
 		versammlung,
 		/**
@@ -235,10 +247,10 @@ export const load: PageServerLoad = async ({ cookies, locals, params, url }) => 
 		 * beschlussfähig, wird die Folgeversammlung eine neue erste (C3, F4c).
 		 * Nur an der laufenden ersten gebraucht.
 		 */
-		zeitweiseBeschlussfaehig:
-			versammlung.zustand === 'laufend' && versammlung.stufe === 'erste'
-				? await warVersammlungZeitweiseBeschlussfaehig(locals.benutzer.operatorId, params.id)
-				: false,
+		// Seit Entscheid 0072 auch, ob jetzt genug da sind, wie beim Vertagen selbst.
+		zeitweiseBeschlussfaehig: laufendeErste ? warBeschlussfaehigBeimVertagen(beschlussfaehigBelegt, beschlussfaehigkeit?.beschlussfaehig ?? true) : false,
+		// Für den Satz im Ausklapper: belegt oder nur jetzt beschlussfähig (K3C2-F-1).
+		beschlussfaehigkeitBelegt: beschlussfaehigBelegt,
 		/**
 		 * L16 (Migration 194): «zweite» nur, wo die Wahl greift, also wenn die
 		 * Beschlussfähigkeit jetzt fehlt (`zweiteNachLesart`, Fachprüfung F-1).
@@ -366,7 +378,20 @@ export const load: PageServerLoad = async ({ cookies, locals, params, url }) => 
 		// Mit dem Wert dieser Gemeinschaft (Migration 122): Der Satz steht auf
 		// derselben Seite wie der Terminvorschlag im Vertagen-Ausklapper, und die
 		// beiden dürfen nicht verschiedene Tage nennen.
-		fristhinweis: fristKurz(gemeinschaft?.zweitversammlungsfristTage)
+		fristhinweis: fristKurz(gemeinschaft?.zweitversammlungsfristTage),
+		// Im Miteigentum Grund, Frist und Folgestufe nach der Ordnung (MF-7, MF-2).
+		miteigentum:
+			gemeinschaft?.gemeinschaftsart === 'miteigentum'
+				? vertagungImMiteigentum({
+						fundstelleErste: eingetragen(regeln.erste) ? mitQuelle(regeln.erste.fundstelle, 'ordnung') : null,
+						eigeneZweite: eingetragen(regeln.zweite) && !regeln.zweite.vonDerErsten,
+						zeitweiseBeschlussfaehig: laufendeErste
+							? warBeschlussfaehigBeimVertagen(beschlussfaehigBelegt, beschlussfaehigkeit?.beschlussfaehig ?? true)
+							: false,
+						fristTage: gemeinschaft.zweitversammlungsfristTage,
+						ersteAm: versammlung.datum
+					})
+				: null
 	};
 };
 
@@ -567,7 +592,11 @@ export const actions: Actions = {
 				grund: text(daten.get('grund'))
 			});
 			await verkuendeStand(locals.benutzer.operatorId, params.id);
-			return { hinweis: vertagtMeldung(e.folge, e.folgestufe, datumLang(e.folge.datum), e.nachLesart) };
+			return {
+				hinweis: e.miteigentum
+					? vertagtMeldungMiteigentum(e.folge, e.folgestufe, datumLang(e.folge.datum), e.ohneZweiteDerOrdnung)
+					: vertagtMeldung(e.folge, e.folgestufe, datumLang(e.folge.datum), e.nachLesart)
+			};
 		} catch (fehler) {
 			return fachlich(fehler);
 		}

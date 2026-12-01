@@ -28,6 +28,7 @@ import {
 	type Lesartenwahl
 } from '$lib/domain/lesarten';
 import {
+	FONDSENTNAHME_KNOTEN,
 	FONDSENTNAHME_MILDER,
 	FONDSENTNAHME_NUR_FALLGENAU,
 	FONDSENTNAHME_VEREINBART_MILDER,
@@ -106,7 +107,7 @@ describe('L17 im Katalog', () => {
 	});
 
 	it('besteht die Prüfung am Regelwerk, und beide Karten rechnen nach der Vorgabe', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-11-26');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toStrictEqual([]);
 		for (const id of KARTEN_MIT_L17) {
 			expect(knoten(id).lesart?.kennung, id).toBe('L17');
@@ -297,6 +298,14 @@ describe('L17 auf der Karte und auf der Reglementsseite', () => {
 			expect(regelNurFallgenauNachLesart(knoten(id), SVIT), id).toBe(true);
 		}
 		expect(regelNurFallgenauNachLesart(knoten('k-verwaltung-wichtig'), SVIT)).toBe(false);
+	});
+
+	it('nennt im Satz der Reichweite die Karte, an der das Häkchen wirkt, mit ihrem geltenden Titel (N33)', () => {
+		// Der Kern nennt den Titel wörtlich; ändert ihn eine Fassung, wird das hier rot.
+		const geltend = holeRegelwerk(AKTUELLE_FASSUNG).knoten.find((k) => k.id === FONDSENTNAHME_KNOTEN);
+		expect(geltend).toBeDefined();
+		expect(REICHWEITE_FONDSENTNAHME_STRENG).toContain(`An der Karte «${geltend!.titel}» wendet Votum aber auch eine mildere Regel an`);
+		expect(REICHWEITE_FONDSENTNAHME_STRENG).toContain('«Begründungsakt oder Zustimmung aller»');
 	});
 
 	it('nimmt unter einer Regel der Zustimmung aller den Weg des Knotens, nicht den der Lesart (N1)', () => {

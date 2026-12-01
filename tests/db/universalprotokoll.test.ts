@@ -106,7 +106,7 @@ describe('Der Fristvermerk nennt die Einstellung der Gemeinschaft', () => {
 			.split('\n')
 			.find((z) => z.startsWith('| Frist nicht eingehalten |'));
 		expect(zeile, 'Die zweite Versammlung trägt keinen Fristvermerk.').toBeDefined();
-		expect(zeile).toContain('diese Gemeinschaft zählt auch Vertretene');
+		expect(zeile).toContain('als anwesend gezählt wurden hier auch Vertretene');
 		/*
 		 * **Die Gegenprobe steckt im selben Satz.** Fehlt die Übergabe in
 		 * `server/protokoll.ts`, ersetzt der Kern den Folgesatz mit der Vorgabe

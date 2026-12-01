@@ -42,6 +42,8 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 	const { bytes, hinweise } = await erzeugeTraktandenliste(art, {
 		versammlung,
 		gemeinschaftName: gemeinschaft.name,
+		// Entscheid 0066: im Miteigentum kein «nach ZGB Art. 712p Abs. 3» im Kopf.
+		miteigentum: gemeinschaft.gemeinschaftsart === 'miteigentum',
 		traktanden,
 		parteinamen: await holeParteinamen(locals.benutzer.operatorId, versammlung.stwegId),
 		// L5: Zeichen und Fussnote an neuen Traktanden (Migration 174).

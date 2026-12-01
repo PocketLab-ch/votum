@@ -316,7 +316,7 @@ try {
 			`Die Lesart fehlt im Protokoll: ${entwurf.slice(0, 1500)}`
 		);
 		behaupte(
-			/Nach der anderen Lesart \(«Klausel anwenden»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 5 Ja von 6 Kopfstimmen, nötig 6\./.test(entwurf),
+			/Nach der anderen Auslegung \(«Klausel anwenden»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 5 Ja von 6 Kopfstimmen, nötig 6\./.test(entwurf),
 			`Die Feststellung am Ausgang fehlt: ${entwurf.slice(0, 1500)}`
 		);
 		return 'Lesart und Feststellung';

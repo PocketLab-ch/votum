@@ -46,6 +46,7 @@ import {
 	type WeisungsregelEingabe
 } from '$lib/domain/weisungsregel';
 import {
+	MITEIGENTUM_OHNE_ORDNUNG,
 	pruefeErschwerung,
 	type Beschlussfaehigkeitsregel,
 	type Versammlungsstufe
@@ -68,6 +69,7 @@ import {
 	wahlOhneGespeicherte,
 	zaehlweisemerkmaleAus,
 	zaehlweiseVeraltet,
+	type Lesartenlage,
 	type Lesartenwahl
 } from '$lib/domain/lesarten';
 import { holeLesartenIn } from './lesarten';
@@ -669,6 +671,7 @@ interface AnwesenheitsZeile {
 	quota_denominator: number | null;
 	min_heads: number;
 	source_reference: string;
+	always_quorate: boolean;
 }
 
 function anwesenheitAusDb(z: AnwesenheitsZeile): Beschlussfaehigkeitsregel {
@@ -679,7 +682,8 @@ function anwesenheitAusDb(z: AnwesenheitsZeile): Beschlussfaehigkeitsregel {
 				? { zaehler: z.quota_numerator, nenner: z.quota_denominator, art: 'mindestens' }
 				: null,
 		mindestens: z.min_heads,
-		fundstelle: z.source_reference
+		fundstelle: z.source_reference,
+		...(z.always_quorate ? { inJedemFall: true } : {})
 	};
 }
 
@@ -698,6 +702,18 @@ export async function holeAnwesenheitsregeln(
 }
 
 /**
+ * Die Regeln, wie sie erfasst sind, **ohne die Regel der ersten an der
+ * zweiten** (R2-2): für die Masken der Gemeinschaft, die zeigen und ändern,
+ * was erfasst ist. Wer feststellt, nimmt `holeAnwesenheitsregeln`.
+ */
+export async function holeErfassteAnwesenheitsregeln(
+	operatorId: Id,
+	stwegId: Id
+): Promise<Partial<Record<Versammlungsstufe, Beschlussfaehigkeitsregel>>> {
+	return alsBetreiber(operatorId, async (tx) => leseAnwesenheitsregeln(tx, stwegId, false));
+}
+
+/**
  * Dieselbe Abfrage innerhalb einer bestehenden Transaktion.
  *
  * Nötig, wo schon eine läuft (`rueckkommenZuEroeffnen` und das Schliessen in
@@ -709,12 +725,44 @@ export async function holeAnwesenheitsregeln(
  */
 export async function leseAnwesenheitsregeln(
 	tx: Tx,
-	stwegId: Id
+	stwegId: Id,
+	/** Im Miteigentum die Regel der ersten an der zweiten, wo für sie keine erfasst ist (R2-2). */
+	mitRegelDerErsten = true
 ): Promise<Partial<Record<Versammlungsstufe, Beschlussfaehigkeitsregel>>> {
-	const zeilen = await tx<AnwesenheitsZeile[]>`
-		SELECT * FROM bylaw_attendance_rule WHERE stweg_id = ${stwegId}
-	`;
-	return Object.fromEntries(zeilen.map((z) => [z.meeting_kind, anwesenheitAusDb(z)]));
+	const [zeilen, [gemeinschaft]] = await Promise.all([
+		tx<AnwesenheitsZeile[]>`
+			SELECT * FROM bylaw_attendance_rule WHERE stweg_id = ${stwegId}
+		`,
+		tx<{ gemeinschaftsart: string }[]>`SELECT gemeinschaftsart FROM stweg WHERE id = ${stwegId}`
+	]);
+	const regeln: Partial<Record<Versammlungsstufe, Beschlussfaehigkeitsregel>> = Object.fromEntries(
+		zeilen.map((z) => [z.meeting_kind, anwesenheitAusDb(z)])
+	);
+	/*
+	 * **Bei Miteigentum gilt Art. 712p nicht** (Entscheid 0066). Hier und nicht
+	 * bei jedem Aufrufer: Alle Feststellungen laden ihre Regel über diese
+	 * Funktion, und eine Stelle, die die Art vergässe, stellte die Halle
+	 * wieder nach Stockwerkeigentum fest. Ohne eingetragene Regel gilt je Stufe
+	 * `MITEIGENTUM_OHNE_ORDNUNG`.
+	 */
+	if (gemeinschaft?.gemeinschaftsart === 'miteigentum') {
+		/*
+		 * **Die zweite ohne eigene Regel nach der Regel der ersten** (Fachprüfung
+		 * 19.11.2026, MF-2; Runde 2, R2-2): Eine Erleichterung an der zweiten gibt
+		 * es im Miteigentum nur, wenn die Ordnung sie vorsieht (Fachbericht,
+		 * Frage 6). Sagt sie zur zweiten nichts, gilt ihre einzige Regel auch dort;
+		 * ohne diese Zeile rechnete Votum an der zweiten keine Schwelle.
+		 */
+		const erste = regeln.erste;
+		if (mitRegelDerErsten && erste && !regeln.zweite) {
+			regeln.zweite = { ...erste, vonDerErsten: true };
+		}
+		for (const stufe of ['erste', 'zweite'] as const) {
+			const r = regeln[stufe];
+			regeln[stufe] = r ? { ...r, miteigentum: true } : MITEIGENTUM_OHNE_ORDNUNG;
+		}
+	}
+	return regeln;
 }
 
 export async function erstelleAnwesenheitsregel(
@@ -726,10 +774,18 @@ export async function erstelleAnwesenheitsregel(
 	// Die Zulässigkeitsprüfung läuft im Kern und **vor** dem Schreiben: Eine
 	// erleichternde Regel wäre ungültig, und eine ungültige Regel im System sähe
 	// aus wie eine gültige.
-	const geprueft = pruefeErschwerung(art, regel);
 	const operatorId = handelnder.operatorId as string;
 
 	await alsBetreiber(operatorId, async (tx) => {
+		// Die Art liest die Transaktion selbst (Entscheid 0066): Bei Miteigentum
+		// darf die Regel der Ordnung milder sein als Art. 712p. `FOR SHARE`, damit
+		// kein gleichzeitiger Wechsel zum Stockwerkeigentum dazwischenkommt; die
+		// Wechselsperre in `bearbeiteGemeinschaft` sperrt dieselbe Zeile `FOR
+		// UPDATE` und sieht danach die eingetragene Regel (Codeprüfung zu N6, C-14).
+		const [gemeinschaft] = await tx<{ gemeinschaftsart: string }[]>`
+			SELECT gemeinschaftsart FROM stweg WHERE id = ${stwegId} FOR SHARE
+		`;
+		const geprueft = pruefeErschwerung(art, regel, gemeinschaft?.gemeinschaftsart === 'miteigentum');
 		const [{ id }] = await tx<{ id: string }[]>`SELECT gen_random_uuid() AS id`;
 		await schreibeVerlauf(tx, handelnder, [
 			{
@@ -742,7 +798,8 @@ export async function erstelleAnwesenheitsregel(
 					kopf: `${geprueft.kopf.zaehler}/${geprueft.kopf.nenner}`,
 					quoten: geprueft.quoten ? `${geprueft.quoten.zaehler}/${geprueft.quoten.nenner}` : null,
 					mindestens: geprueft.mindestens,
-					fundstelle: geprueft.fundstelle
+					fundstelle: geprueft.fundstelle,
+					...(geprueft.inJedemFall ? { inJedemFall: true } : {})
 				}
 			}
 		]);
@@ -751,12 +808,12 @@ export async function erstelleAnwesenheitsregel(
 			INSERT INTO bylaw_attendance_rule (
 				id, operator_id, stweg_id, meeting_kind,
 				head_numerator, head_denominator, quota_numerator, quota_denominator,
-				min_heads, source_reference
+				min_heads, source_reference, always_quorate
 			) VALUES (
 				${id}, ${operatorId}, ${stwegId}, ${art},
 				${geprueft.kopf.zaehler}, ${geprueft.kopf.nenner},
 				${geprueft.quoten?.zaehler ?? null}, ${geprueft.quoten?.nenner ?? null},
-				${geprueft.mindestens}, ${geprueft.fundstelle}
+				${geprueft.mindestens}, ${geprueft.fundstelle}, ${geprueft.inJedemFall === true}
 			)
 			ON CONFLICT (stweg_id, meeting_kind) DO UPDATE SET
 				head_numerator = EXCLUDED.head_numerator,
@@ -764,7 +821,8 @@ export async function erstelleAnwesenheitsregel(
 				quota_numerator = EXCLUDED.quota_numerator,
 				quota_denominator = EXCLUDED.quota_denominator,
 				min_heads = EXCLUDED.min_heads,
-				source_reference = EXCLUDED.source_reference
+				source_reference = EXCLUDED.source_reference,
+				always_quorate = EXCLUDED.always_quorate
 		`;
 	});
 }
@@ -1059,11 +1117,12 @@ async function veralteteErfordernisseIn(
 			andere_rechtsgrundlage: string | null;
 			andere_kopfbasis: string | null;
 			requirement_rule_secured: boolean | null;
+			requirement_co_ownership: boolean | null;
 			meeting_state: string;
 		}[]
 	>`
 		SELECT a.id, a.meeting_id, a.title, a.requirement_reading->>'kennung' AS lesart_kennung,
-		       a.requirement_rule_secured, m.state AS meeting_state,
+		       a.requirement_rule_secured, a.requirement_co_ownership, m.state AS meeting_state,
 		       a.requirement_reading->>'wahl' AS lesart_wahl,
 		       a.requirement_reading->'andere'->>'typ' AS andere_typ,
 		       a.requirement_reading->'andere'->>'rechtsgrundlage' AS andere_rechtsgrundlage,
@@ -1095,7 +1154,7 @@ async function veralteteErfordernisseIn(
 	// Je Versammlung: im Entwurf die Lesart der Gemeinschaft, ab der Freigabe die
 	// eingefrorene (Migration 169). Nach einer Umstellung erscheinen so genau die
 	// Traktanden, die noch nicht freigegeben sind.
-	const lesartenJe = new Map<string, Lesartenwahl>();
+	const lesartenJe = new Map<string, Lesartenlage>();
 	const mitL17 = (knotenId: string | null): boolean =>
 		!!knotenId && knotenVon(rw, knotenId)?.lesart?.kennung === 'L17';
 	const nachzuziehen = (z: (typeof zeilen)[number]): boolean =>
@@ -1127,7 +1186,8 @@ async function veralteteErfordernisseIn(
 			rechtsgrundlage: z.requirement_legal_basis,
 			kopfbasis: z.requirement_head_base,
 			quelle: z.requirement_source,
-			enthaltungZaehltMit: z.requirement_abstention_counts
+			enthaltungZaehltMit: z.requirement_abstention_counts,
+			miteigentum: z.requirement_co_ownership
 		});
 		return m && kopfzaehlweiseWirkt(m) ? kopfzaehlweiseDesMehrs(m) : null;
 	};
@@ -1146,11 +1206,13 @@ async function veralteteErfordernisseIn(
 				kopfbasis: z.requirement_head_base,
 				quelle: z.requirement_source,
 				enthaltungZaehltMit: z.requirement_abstention_counts,
+				miteigentum: z.requirement_co_ownership,
 				andere: z.andere_typ
 					? { typ: z.andere_typ, rechtsgrundlage: z.andere_rechtsgrundlage, kopfbasis: z.andere_kopfbasis }
 					: null
 			},
-			lesartenJe.get(z.meeting_id)?.L13
+			lesartenJe.get(z.meeting_id)?.L13,
+			lesartenJe.has(z.meeting_id) ? !!lesartenJe.get(z.meeting_id)!.miteigentum : undefined
 		)
 			? 'zaehlweise_veraltet'
 			: null;

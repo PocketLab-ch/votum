@@ -11,6 +11,7 @@ import {
 } from '$lib/domain/auszaehlmappe';
 import { schwelleInWorten } from '$lib/domain/mehrheit';
 import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+import { eigeneSacheKartensatz } from '$lib/domain/auszaehlung';
 import { datumLang } from '$lib/domain/datum';
 import { stimmkraftliste } from '$lib/domain/stimmkraft';
 import { alsArbeitsmappe } from '$lib/domain/xlsx';
@@ -133,6 +134,16 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 		posten.push(p);
 	}
 
+	// Block c3g (Laien C3F-R3-L-3): die Ansage vor der Abstimmung je Traktandum mit dem Häkchen L8, wie die Anwendung
+	// sie vor dem Eröffnen zeigt; auch an Traktanden, die die Mappe nicht rechnet, sofern ein anderes sie nötig macht.
+	// Braucht kein Traktandum eine Rechnung, gibt es keine Mappe und damit auch diese Zeilen nicht (Codeprüfung c3g, M1;
+	// Pendenz).
+	const vorDerAbstimmung = traktanden.flatMap((t) => {
+		if (t.knoten.art !== 'abstimmung' || t.knoten.rueckzug) return [];
+		const satz = eigeneSacheKartensatz(t.knoten.erfordernis, momentaufnahme.tieBreak, t.knoten.verwaltungsGeschaeft === true);
+		return satz ? [{ nummer: t.nummer, titel: t.knoten.titel, satz }] : [];
+	});
+
 	if (posten.length === 0) {
 		error(
 			400,
@@ -154,6 +165,7 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 				stichentscheid: momentaufnahme.tieBreak,
 				ersteVersammlung: regeln.erste ?? null,
 				neuAnZweiterWahl: l5,
+				vorDerAbstimmung,
 				jeEinheit: momentaufnahme.headCountMode !== 'per_owner',
 				parteien,
 				posten,

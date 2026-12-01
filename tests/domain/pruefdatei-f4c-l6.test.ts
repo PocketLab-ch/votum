@@ -29,7 +29,7 @@ describe('Prüfdatei zu L6', () => {
 		expect(text).toContain('- **Frage:** Verlangt Ihr Reglement für seine eigene Änderung die Zustimmung aller');
 		expect(text).toContain('- **Wahl «Klausel anwenden» (Vorgabe):** Die Änderung ist nur angenommen, wenn alle Eigentümer zustimmen');
 		expect(text).toContain('- **Wahl «Nach dem Gesetz»:** Die Änderung ist angenommen, wenn mehr als die Hälfte der anwesenden und vertretenen');
-		expect(text).toContain('- **Warum die Vorgabe:** Der SVIT-Kommentar hält eine solche Klausel für unzulässig');
+		expect(text).toContain('- **Warum die Vorgabe:** Ob die Klausel gilt, hat das Bundesgericht offengelassen');
 		expect(text).toContain('- **Geltung:** Die Einstellung wirkt nur bei einer Reglementsänderung');
 
 		// Je Wahl im eigenen Abschnitt, bis zur nächsten Überschrift zweiter Stufe
@@ -87,12 +87,12 @@ describe('Prüfdatei zu L6', () => {
 		const fallAbwesend = (teil: string) =>
 			teil.split('#### Zweiter Durchgang, Fall: Alle Anwesenden stimmen zu; der Sechste ist abwesend')[1].split('\n#### ')[0];
 		expect(fallAbwesend(klauselTeil)).toContain('- **Ergebnis nach der eingestellten Wahl:** abgelehnt');
-		expect(fallAbwesend(klauselTeil)).toContain('  > - Nach der anderen Lesart («Nach dem Gesetz»: mehr als die Hälfte der Anwesenden oder Vertretenen und mehr als die Hälfte aller Wertquoten), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen');
+		expect(fallAbwesend(klauselTeil)).toContain('  > - Nach der anderen Auslegung («Nach dem Gesetz»: mehr als die Hälfte der Anwesenden oder Vertretenen und mehr als die Hälfte aller Wertquoten), die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen');
 		expect(fallAbwesend(gesetzTeil)).toContain('- **Ergebnis nach der eingestellten Wahl:** angenommen');
 		// B2b (Befund zur Prüfdatei B2-F-6): Der Beschluss hatte alle, das Rückkommen nicht; nach der
 		// Klausel wäre schon das Rückkommen gescheitert, nicht nur die Sache.
 		expect(fallAbwesend(gesetzTeil)).toContain(
-			'  > - Nach der anderen Lesart («Klausel anwenden») wäre schon das Rückkommen abgelehnt gewesen, und es gälte der Beschluss aus dem 1. Durchgang (siehe Traktandum 1.1).'
+			'  > - Nach der anderen Auslegung («Klausel anwenden») wäre schon das Rückkommen abgelehnt gewesen, und es gälte der Beschluss aus dem 1. Durchgang (siehe Traktandum 1.1).'
 		);
 		expect(fallAbwesend(gesetzTeil)).not.toContain('wäre der Antrag abgelehnt gewesen');
 		// B2b-F-1: Stimmen im zweiten Durchgang alle zu, bleibt das gewohnte zweite Ergebnis.

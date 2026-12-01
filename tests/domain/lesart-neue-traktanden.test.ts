@@ -140,10 +140,16 @@ describe('L5, die Sätze je Wahl', () => {
 
 	it('nennt im Protokoll die Wahl, ohne Wahl nur die Tatsache', () => {
 		expect(neuAnZweiterProtokoll(null)).toBe(NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL);
-		expect(neuAnZweiterProtokoll('erste')).toMatch(/ob sie es bei diesem Beschluss war, ist nicht festgehalten\.$/);
-		expect(neuAnZweiterProtokoll('erste', false)).toMatch(/; das war sie\.$/);
+		// Entscheid 0062 und Fachprüfung K5 G1, F-1: was verlangt wurde, ohne die Einstellung.
+		expect(neuAnZweiterProtokoll('erste')).toMatch(
+			/Für die Abstimmung darüber wurde vorsichtshalber die Beschlussfähigkeit einer ersten Versammlung verlangt; ob sie bei diesem Beschluss erreicht war, ist nicht festgehalten\.$/
+		);
+		expect(neuAnZweiterProtokoll('erste')).not.toContain('Einstellung');
+		expect(neuAnZweiterProtokoll('erste', false)).toMatch(/; sie war erreicht\.$/);
 		// Gegenprobe: nach einem Beschluss von Hand trotz Sperre (Fachprüfung F7-5).
-		expect(neuAnZweiterProtokoll('erste', true)).toMatch(/; das war sie bei diesem Beschluss nicht\.$/);
+		expect(neuAnZweiterProtokoll('erste', true)).toMatch(
+			/; sie war bei diesem Beschluss nicht erreicht\. Das Ergebnis wurde trotzdem festgehalten\.$/
+		);
 		expect(neuAnZweiterProtokoll('drittel')).toMatch(/Beschlussfähigkeit der zweiten Versammlung/);
 		expect(neuAnZweiterProtokoll('drittel')).not.toMatch(/geklärt/);
 		// Gegenprobe: erreicht, dann sagt die Zeile das (Fachprüfung Runde 8).

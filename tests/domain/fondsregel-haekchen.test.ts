@@ -29,6 +29,8 @@ import {
 	FONDSENTNAHME_WEG_GUELTIG,
 	FONDSENTNAHME_WEG_HAEKCHEN,
 	FONDSREGEL_HAEKCHEN_AB,
+	FONDSREGEL_HAEKCHEN_HILFE,
+	FONDSREGEL_HAEKCHEN_ENTFERNT,
 	fondsregelHaekchenWirkt,
 	haekchenMoeglich,
 	karteMitReglement,
@@ -37,6 +39,7 @@ import {
 	wendeReglementAn,
 	type Reglementsregel
 } from '$lib/domain/reglement';
+import { VON_HAND_TITEL } from '$lib/domain/vonhand';
 import { ENTNAHME_ID, VEREINBART_ID } from '$lib/rules/quorum-2026-11-20';
 
 const NEU = holeRegelwerk('2026-11-21');
@@ -121,6 +124,27 @@ describe('Das Häkchen an der Bezahlung im gewöhnlichen Zweck, unter «streng»
 		expect(FONDSENTNAHME_WEG_HAEKCHEN).toContain('«Notweg»');
 	});
 
+	it('sagt nach der Freigabe, dass das Mehr am Traktandum zählt, und nach der Eröffnung den Beschluss von Hand (N27, 0070)', () => {
+		// N27: Fiel das Häkchen erst nach der Freigabe, rechnet das Traktandum weiter nach der Regel.
+		expect(FONDSENTNAHME_WEG_HAEKCHEN).toContain('nach dem Mehr, das beim Traktandum steht');
+		expect(FONDSENTNAHME_WEG_HAEKCHEN).not.toContain('für diese Versammlung nach dieser Karte');
+		// Entscheid 0070: der eigene Absatz H6 nennt vor der Abstimmung das Übernehmen, danach den Beschluss
+		// von Hand, den Vermerk im Protokoll und nach dem Schluss die Frist.
+		expect(FONDSREGEL_HAEKCHEN_HILFE).not.toContain('Ist die Versammlung schon eröffnet');
+		const h6 = FONDSREGEL_HAEKCHEN_ENTFERNT;
+		expect(h6).toContain('Ist die Versammlung schon eröffnet');
+		expect(h6).toContain('«Für dieses Traktandum übernehmen»');
+		expect(h6).toContain('«Beschluss von Hand festhalten»');
+		expect(h6).toContain('«Je Partei»');
+		expect(h6).toContain('Seite «Protokoll»');
+		// K5 Gruppe 6 (K4): die Wartezeit nach der Frist wie an den übrigen sieben Stellen (`NACH_DER_ANFECHTUNGSFRIST`).
+		expect(h6).toContain('Anfechtungsfrist von einem Monat');
+		expect(h6).toContain('Warten Sie nach Ablauf der Frist noch einige Wochen');
+		expect(h6).toContain('ob Post der Schlichtungsbehörde gekommen ist');
+		expect(h6).not.toContain('die Warnung zum Notweg betrifft Sie dabei nicht');
+		expect(VON_HAND_TITEL).toBe('Beschluss von Hand festhalten');
+	});
+
 	it('tauscht eine mildere fallgenaue Regel mit Häkchen nicht gegen eine strengere allgemeine', () => {
 		const allgemein = regel({ id: 'r2', knotenId: null, ...STRENGER, fundstelle: 'Reglement Art. 7 (erfunden)' });
 		const mit = anwenden(NEU, ENTNAHME_ID, [regel({ gesichert: true }), allgemein], STRENG);
@@ -197,13 +221,13 @@ describe('Das Häkchen an der Regel selbst', () => {
 
 	it('steht im Verlauf mit Vorzustand und neuem Wert in Worten', () => {
 		const bisher = legeReglementsregelAn('r1', eingabe({}), NEU);
-		expect(bisher.ereignisse[0].angaben).toMatchObject({ gesichert: 'nicht vermerkt' });
+		expect(bisher.ereignisse[0].angaben).toMatchObject({ gesichert: 'nicht gesetzt' });
 		const u = aendereReglementsregel(bisher.ergebnis, eingabe({ gesichert: true }), NEU);
 		expect(u.ergebnis.gesichert).toBe(true);
 		expect(u.ereignisse).toHaveLength(1);
 		expect(u.ereignisse[0].angaben).toMatchObject({
 			felder: ['gesichert'],
-			vorher: { gesichert: 'nicht vermerkt' },
+			vorher: { gesichert: 'nicht gesetzt' },
 			nachher: { gesichert: 'im Begründungsakt oder mit Zustimmung aller' }
 		});
 		// Unverändert abgeschickt: kein Ereignis.

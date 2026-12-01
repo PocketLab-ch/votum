@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { VERTAGUNGSGRUND_GESETZ } from '$lib/domain/miteigentum';
 	import { andereLesartenVon, andereLesartInWorten } from '$lib/domain/auszaehlung';
-	import { VON_HAND_EINWAND_ZEIGER_ABEND } from '$lib/domain/vonhand';
+	import { VON_HAND_EINWAND_ZEIGER_ABEND, VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '$lib/domain/vonhand';
 	import { enhance } from '$app/forms';
 	import { absenden } from '$lib/absenden';
 	import { nachziehen } from '$lib/nachziehen';
@@ -37,7 +38,7 @@
 	} from '$lib/domain/ausnahmen';
 	import Wahlliste from '$lib/components/Wahlliste.svelte';
 	import { datumLang, uhrzeit } from '$lib/domain/datum';
-	import { fruehesterZweitTermin, vertagenNeueErsteSatz, vertagenUeberschrift, vertagenZweiteNachLesartSatz } from '$lib/domain/versammlung';
+	import { fruehesterZweitTermin, vertagenNeueErsteSatz, vertagenNieBeschlussfaehigSatz, vertagenUeberschrift, vertagenZweiteNachLesartSatz } from '$lib/domain/versammlung';
 	import { rueckkommensvorbehalt } from '$lib/domain/rueckkommen';
 	import { angekreuzt } from '$lib/felder';
 	import { stelltBeschlussfaehigkeitFest } from '$lib/domain/traktandenvorlage';
@@ -598,7 +599,9 @@
 	<!-- Der Hinweis zur eingewendeten Bestimmung, über dem zugeklappten Kasten
 	     (Codeprüfung E2, M2; Laienprüfung E2, R2-L-2). -->
 	{#if data.vonHand?.moeglich && data.vonHand.einwand}
-		<p class="zeiger">{VON_HAND_EINWAND_ZEIGER_ABEND}</p>
+		<p class="zeiger">
+			{data.vonHand.einwand.nurMilder ? VON_HAND_EINWAND_ZEIGER_NUR_MILDER : VON_HAND_EINWAND_ZEIGER_ABEND}
+		</p>
 	{/if}
 	<details class="notweg">
 		<summary>Notweg und Beschluss von Hand: diese Gemeinschaft von hier aus führen</summary>
@@ -1513,6 +1516,7 @@
 				<Beschlussfaehigkeitsanzeige
 					bedingungen={data.beschlussfaehigkeit.bedingungen}
 					beschlussfaehig={data.beschlussfaehigkeit.beschlussfaehig}
+					ohneSchwelle={data.beschlussfaehigkeit.grundlage === 'miteigentum'}
 					fehlt={data.beschlussfaehigkeit.fehlt}
 					titel="Beschlussfähigkeit"
 				/>
@@ -1549,7 +1553,15 @@
 						-->
 						<p class="klein" class:warnung={!letzteFeststellung.beschlussfaehig}>
 							Festgehalten {uhrzeit(letzteFeststellung.zeitpunkt)} —
-							{letzteFeststellung.beschlussfaehig ? 'beschlussfähig' : 'nicht beschlussfähig'},
+							<!--
+								Ohne erfasste Regel der Ordnung kein «beschlussfähig» (Codeprüfung
+								zu N6, C-11; Fachprüfung MF-8; Laien L-10): Votum hat keine
+								Schwelle geprüft. Die Zahl folgt, dahinter «anwesend oder
+								vertreten, keine Mindestzahl erfasst».
+							-->
+							{#if letzteFeststellung.grundlage !== 'miteigentum' || !letzteFeststellung.beschlussfaehig}{letzteFeststellung.beschlussfaehig
+									? 'beschlussfähig'
+									: 'nicht beschlussfähig'},{/if}
 							<!--
 								Die Zahl, auf der die Feststellung beruht — Personen (ZGB 712p).
 								Vor dem 26.08.2026 wurde auf Kopfstimmen festgestellt; für solche
@@ -1557,7 +1569,11 @@
 							-->
 							{#if letzteFeststellung.eigentuemerGesamt !== null}
 								{letzteFeststellung.eigentuemerAnwesend} von {letzteFeststellung.eigentuemerGesamt}
-								Stockwerkeigentümern
+								<!-- Entscheid 0066: in der Miteigentümergemeinschaft Miteigentümer. -->
+								{letzteFeststellung.grundlage === 'ordnung' || letzteFeststellung.grundlage === 'miteigentum'
+									? 'Miteigentümern'
+									: 'Stockwerkeigentümern'}{#if letzteFeststellung.grundlage === 'miteigentum'}{' '}anwesend
+									oder vertreten, keine Mindestzahl erfasst{/if}
 							{:else}
 								{letzteFeststellung.kopfstimmenAnwesend} von {letzteFeststellung.kopfstimmenGesamt}
 								Kopfstimmen
@@ -1611,10 +1627,13 @@
 						class:dringend={data.beschlussfaehigkeit &&
 							!data.beschlussfaehigkeit.beschlussfaehig}
 					>
-						<summary>{vertagenUeberschrift(data.zeitweiseBeschlussfaehig, data.vertagung)}</summary>
+						<summary>{data.miteigentum?.ueberschrift ?? vertagenUeberschrift(data.zeitweiseBeschlussfaehig, data.vertagung)}</summary>
 						<form method="POST" action="?/vertagen" use:enhance={absenden()}>
+							<!-- Im Miteigentum nach der Ordnung, ohne L16 und Art. 712p (Codeprüfung N6, M1). -->
+							{#if data.miteigentum}
+								<p class="klein">{data.miteigentum.vorher}</p>
 							<!-- L16 (Migration 194): schon beschlussfähig und «Zweite Versammlung» gewählt. -->
-							{#if data.zeitweiseBeschlussfaehig && data.vertagung === 'zweite'}
+							{:else if data.zeitweiseBeschlussfaehig && data.vertagung === 'zweite'}
 								<p class="klein">
 									{vertagenZweiteNachLesartSatz(
 										datumLang(fruehesterZweitTermin(v.datum, data.gemeinschaft?.zweitversammlungsfristTage))
@@ -1623,18 +1642,15 @@
 							{:else if data.zeitweiseBeschlussfaehig}
 								<p class="klein">
 									{vertagenNeueErsteSatz(
-										datumLang(fruehesterZweitTermin(v.datum, data.gemeinschaft?.zweitversammlungsfristTage))
+										datumLang(fruehesterZweitTermin(v.datum, data.gemeinschaft?.zweitversammlungsfristTage)),
+								data.beschlussfaehigkeitBelegt
 									)}
 								</p>
 							{:else}
 								<p class="klein">
-									Die Versammlung wird geschlossen, ohne dass beschlossen wurde — sie hat
-									trotzdem stattgefunden. Die zweite entsteht sofort daneben, als Entwurf:
-									gleiche Uhrzeit, gleicher Ort, Datum
-									{datumLang(
-										fruehesterZweitTermin(v.datum, data.gemeinschaft?.zweitversammlungsfristTage)
-									)}. Alles davon lässt sich danach
-									ändern.
+									{vertagenNieBeschlussfaehigSatz(
+										datumLang(fruehesterZweitTermin(v.datum, data.gemeinschaft?.zweitversammlungsfristTage))
+									)}
 								</p>
 							{/if}
 							<label>
@@ -1647,19 +1663,23 @@
 								-->
 								<select name="grund" required use:gefuehrteWahl={(w) => (vertagungsgrund = w)}>
 									<option value="">— wählen —</option>
-									<option value="Nicht beschlussfähig (ZGB Art. 712p Abs. 2).">
+									<option value={data.miteigentum?.grund ?? VERTAGUNGSGRUND_GESETZ}>
 										Nicht beschlussfähig
 									</option>
 									<option value="Die Versammlung hat die Vertagung beschlossen.">
 										Die Versammlung hat es beschlossen
 									</option>
 								</select>
-								<span class="hilfe">
-									Zwei verschiedene Sachverhalte; der Grund steht im Protokoll. Ob danach
-									eine zweite Versammlung nach Abs. 3 oder eine neue erste entsteht, richtet
-									sich danach, ob die Versammlung heute beschlussfähig war. Ist sie es nicht mehr,
-									zählt auch, wie die Gemeinschaft die Lesart L16 eingestellt hat.
-								</span>
+								{#if data.miteigentum}
+									<span class="hilfe">{data.miteigentum.hilfe}</span>
+								{:else}
+									<span class="hilfe">
+										Zwei verschiedene Sachverhalte; der Grund steht im Protokoll. Ob danach
+										eine zweite Versammlung nach Abs. 3 oder eine neue erste entsteht, richtet
+										sich danach, ob die Versammlung heute beschlussfähig war. Ist sie es nicht mehr,
+										zählt auch, wie die Gemeinschaft die Lesart L16 eingestellt hat.
+									</span>
+								{/if}
 							</label>
 							<!--
 								**Mit Rückfrage** (aus dem Code-Review, 11.09.2026). Ein Klick
@@ -2008,10 +2028,8 @@
 								data.ruhendeVollmachten.some((r) => r.wegen === 'betroffen')
 									? 'Votum zählt hier keine Vollmachten von Personen, die im Ausstand sind oder bei der Einsprache nicht mitstimmen. Diese Parteien'
 									: 'Wer vom Stimmrecht ausgeschlossen ist, kann auch niemanden vertreten — diese Parteien'} können bei
-									<em>diesem</em> Traktandum keine Stimme abgeben. {data.aktuelles?.betroffenenlage
-									.beklagt === false && data.ruhendeVollmachten.some((r) => r.wegen === 'betroffen')
-									? 'Beim nächsten Traktandum gilt die Vollmacht wieder.'
-									: 'Beim nächsten übt dieselbe Vollmacht wieder aus.'}
+									<em>diesem</em> Traktandum keine Stimme abgeben. Bei den übrigen Traktanden gilt die
+									Vollmacht wieder, ausser wo sie ebenfalls ruht.
 							</p>
 						{/if}
 					</div>
@@ -2808,6 +2826,8 @@
 							stichentscheidOffen={e.stichentscheidOffen}
 							stichentscheidArt={e.stichentscheidArt}
 							stichentscheid={e.stichentscheid}
+							keinStichentscheid={e.keinStichentscheid}
+							inEigenerSache={e.inEigenerSache}
 							beschlusstext={e.beschlusstext}
 							ohneNeuabstimmung={e.auszaehlung?.keinBeschluss?.grund === 'widerspruch' ||
 								e.widersprochen ||
@@ -2843,7 +2863,11 @@
 							-->
 							{#if e.stichentscheidOffen}
 								<span class="klein">
-									{#if e.stichentscheidArt === 'verwalter' || e.stichentscheidArt === 'vorsitz'}
+									{#if e.inEigenerSache}
+										<!-- Block c3f (Codeprüfung M2): nicht «entscheidet der Verwalter», wie die Wand. -->
+										Noch nichts an der Wand: Das Traktandum betrifft die Verwaltung selbst. Sobald unten
+										eingetragen ist, ob es einen Stichentscheid gibt, erscheint das Ergebnis.
+									{:else if e.stichentscheidArt === 'verwalter' || e.stichentscheidArt === 'vorsitz'}
 										Noch nichts an der Wand: Bei Gleichstand entscheidet nach dem Reglement
 										{e.stichentscheidArt === 'vorsitz' ? 'die Person im Vorsitz' : 'der Verwalter'}.
 										Sobald der Entscheid unten eingetragen ist, erscheint

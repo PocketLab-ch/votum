@@ -108,7 +108,7 @@ describe('Das Ergebnis nach der anderen Lesart (Kriterien 5 und 10)', () => {
 		const a = zaehleAus(lage());
 		const ausgang = (a.protokollhinweise ?? []).filter((h) => h.ort === 'ausgang');
 		expect(ausgang.map((h) => h.satz)).toContainEqual(
-			expect.stringMatching(/^Nach der anderen Lesart \(«Qualifiziertes Mehr»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 2 Ja/)
+			expect.stringMatching(/^Nach der anderen Auslegung \(«Qualifiziertes Mehr»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen: 2 Ja/)
 		);
 	});
 
@@ -120,7 +120,7 @@ describe('Das Ergebnis nach der anderen Lesart (Kriterien 5 und 10)', () => {
 		);
 		// Auch dann eine Zeile im Protokoll: Schweigen läse sich wie «nicht geprüft» (Laien M4, Fach 11).
 		expect((a.protokollhinweise ?? []).map((h) => h.satz)).toContain(
-			'Nach der anderen Lesart («Qualifiziertes Mehr») wäre das Ergebnis dasselbe gewesen.'
+			'Nach der anderen Auslegung («Qualifiziertes Mehr») wäre das Ergebnis dasselbe gewesen.'
 		);
 	});
 
@@ -129,7 +129,7 @@ describe('Das Ergebnis nach der anderen Lesart (Kriterien 5 und 10)', () => {
 		const satz = andereLesartInWorten(a.andereLesart!, true).leitung;
 		expect(satz).toMatch(/wäre er abgelehnt\. Wer nicht zugestimmt hat/);
 		expect(satz).not.toMatch(/\d+ Ja/);
-		const ausgang = (a.protokollhinweise ?? []).find((h) => /anderen Lesart/.test(h.satz))!;
+		const ausgang = (a.protokollhinweise ?? []).find((h) => /anderen Auslegung/.test(h.satz))!;
 		expect(ausgang.satz).not.toMatch(/\d+ Ja/);
 	});
 
@@ -151,13 +151,13 @@ describe('Das Ergebnis nach der anderen Lesart (Kriterien 5 und 10)', () => {
 	it('lässt bei «kein Beschluss» das zweite Ergebnis und seinen Protokollsatz weg (M2)', () => {
 		const a = mitKeinemBeschluss(zaehleAus(lage()), { grund: 'konsultativ' } as Parameters<typeof mitKeinemBeschluss>[1]);
 		expect(a.andereLesart).toBeNull();
-		expect((a.protokollhinweise ?? []).some((h) => /anderen Lesart/.test(h.satz))).toBe(false);
+		expect((a.protokollhinweise ?? []).some((h) => /anderen (Lesart|Auslegung)/.test(h.satz))).toBe(false);
 	});
 
 	it('lässt auch bei gleichem Ergebnis und «kein Beschluss» den Protokollsatz weg', () => {
 		const a = mitKeinemBeschluss(zaehleAus(lage(wahl(), GLEICH)), { grund: 'konsultativ' } as Parameters<typeof mitKeinemBeschluss>[1]);
 		expect(a.andereLesart).toBeNull();
-		expect((a.protokollhinweise ?? []).some((h) => /anderen Lesart/.test(h.satz))).toBe(false);
+		expect((a.protokollhinweise ?? []).some((h) => /anderen (Lesart|Auslegung)/.test(h.satz))).toBe(false);
 	});
 
 	it('vergleicht nicht, solange der eigene Stichentscheid offen ist (M3)', () => {
@@ -244,7 +244,7 @@ describe('Das Ergebnis nach der anderen Lesart (Kriterien 5 und 10)', () => {
 		});
 		const s = andereLesartInWorten(a.andereLesart!, false);
 		expect(s.leitung).toMatch(/lässt sich das Ergebnis nicht bestimmen: Gezählt wurden nur die Summen, nicht wer wie gestimmt hat, und deshalb fehlen die Wertquoten/);
-		expect(s.protokoll).toMatch(/^Nach der anderen Lesart \(«Qualifiziertes Mehr»\) lässt sich das Ergebnis nicht bestimmen/);
+		expect(s.protokoll).toMatch(/^Nach der anderen Auslegung \(«Qualifiziertes Mehr»\) lässt sich das Ergebnis nicht bestimmen/);
 	});
 
 	it('schreibt den Protokollsatz aus dem festgehaltenen Ergebnis gleich wie bei der Zählung', () => {
@@ -267,21 +267,21 @@ describe('Die Karte vor der Abstimmung (Kriterium 4)', () => {
 		expect(satz).toContain(L4.folgeMilderWahl!);
 		expect(satz).toMatch(/Die andere Lesart \(«Qualifiziertes Mehr»\) verlangt .*Wertquoten/);
 		// Die andere braucht Wertquoten, die eine Summenzählung nicht erhebt (M4).
-		expect(satz).toMatch(/Erfassen Sie dafür die Stimme jedes Eigentümers; aus Summen von Hand fehlen die Wertquoten\./);
+		expect(satz).toMatch(/Erfassen Sie dafür die Stimmen einzeln, nicht nur als Summen von Hand, und entscheiden Sie das vor der Abstimmung: Aus Summen fehlen die Wertquoten\./);
 		// A5, Punkt 6: Das zweite Ergebnis nach der anderen Lesart rechnet über alle
 		// Wertquoten, und dort wirkt die eingestellte Wahl zu L1 mit.
 		expect(satz).toContain(
-			'Das Ergebnis nach der anderen Lesart rechnet über alle Wertquoten. Tritt jemand in den Ausstand, ' +
+			'Das Ergebnis nach der anderen Lesart rechnet über alle Wertquoten. Steht jemand im Ausstand, ' +
 				'bleibt in diesem Ergebnis seine Wertquote nach der Einstellung Ihrer Gemeinschaft in der Zahl und wirkt wie ein Nein. Am Ergebnis, das Sie verkünden, ändert das nichts.'
 		);
 		// L4 «qualifiziert» rechnet über alle Wertquoten: L1 steht dabei, mit einem
 		// gemeinsamen Schlusssatz (Codeprüfung der Review-Behebung, N1).
 		const beide = lesartKartensatz(wahl({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'qualifiziert', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' }))!;
 		expect(beide).toMatch(/^Zum Mehr: Dieses Traktandum/);
-		expect(beide).toContain('Zur Wertquote im Ausstand: Tritt jemand');
+		expect(beide).toContain('Zur Wertquote im Ausstand: Steht jemand');
 		expect(beide).toMatch(/zusätzlich das Ergebnis nach «Einfaches Mehr» und, wenn jemand im Ausstand ist, nach «Wertquote fällt heraus»\.$/);
 		expect(beide.match(/Nach der Auszählung/g)).toHaveLength(1);
-		expect(beide).toContain('Tritt jemand in den Ausstand');
+		expect(beide).toContain('Steht jemand im Ausstand');
 	});
 
 	it('nennt die Standardeinstellung und ihren Grund, auch an einem Knoten, der die Nicht-Vorgabe rechnet', () => {
@@ -301,15 +301,13 @@ describe('Die Karte vor der Abstimmung (Kriterium 4)', () => {
 });
 
 describe('Die Zeile im Protokoll (Kriterium 6)', () => {
-	it('nennt die Lesart je Beschluss, mit Vorgabe und der anderen', () => {
-		// Seit Block B (Entscheid 0048) ist «qualifiziert» die Vorgabe.
+	it('nennt je Beschluss, wie gezählt wurde und dass es umstritten ist, ohne die Einstellung (Entscheid 0062)', () => {
+		// Seit Block B (Entscheid 0048) ist «qualifiziert» die Vorgabe; das Protokoll sagt es nicht mehr.
 		expect(lesartProtokollsatz(wahl())).toBe(
-			'Gezählt nach dem einfachen Mehr. Ob die Wahl einer Bewirtschaftung mit erweiterten Kompetenzen das qualifizierte Mehr braucht, ist umstritten. So hat Votum für diese Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet. ' +
-				`Die Standardeinstellung wäre das qualifizierte Mehr: ${L4.vorgabeGrund}`
+			'Gezählt nach dem einfachen Mehr. Ob die Wahl einer Bewirtschaftung mit erweiterten Kompetenzen das qualifizierte Mehr braucht, ist umstritten.'
 		);
 		expect(lesartProtokollsatz(wahl({ L1: 'bleibt', L2: 'einfach', L3: 'je_eigentuemer', L4: 'qualifiziert', L5: 'erste', L6: 'klausel', L7: 'zaehlt', L8: 'ruhen', L9: 'alle', L10: 'bleiben', L11: 'qualifiziert', L12: 'alle', L13: 'anwesende', L15: 'ausserhalb', L16: 'neue_erste', L17: 'streng' }))).toBe(
-			'Gezählt nach dem qualifizierten Mehr. Ob die Wahl einer Bewirtschaftung mit erweiterten Kompetenzen das qualifizierte Mehr braucht, ist umstritten. ' +
-				`Das qualifizierte Mehr ist die Standardeinstellung: ${L4.vorgabeGrund}`
+			'Gezählt nach dem qualifizierten Mehr. Ob die Wahl einer Bewirtschaftung mit erweiterten Kompetenzen das qualifizierte Mehr braucht, ist umstritten.'
 		);
 		expect(lesartProtokollsatz({ ...wahl(), gemeinschaftslesart: undefined })).toBeNull();
 	});
@@ -405,14 +403,13 @@ describe('L6 im Saal: Klausel oder Gesetz, mit zweitem Ergebnis', () => {
 			expect(s.leitung, fall).not.toContain('Das Gericht hebt sie dann in der Regel nur auf');
 			expect(s.leitung, fall).not.toContain('an einer nächsten Versammlung wieder traktandieren');
 			expect(s.leitung!.split('innert eines Monats').length, fall).toBe(2);
-			expect(s.protokoll, fall).toMatch(/^Nach der anderen Lesart \(«Nach dem Gesetz»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen/);
+			expect(s.protokoll, fall).toMatch(/^Nach der anderen Auslegung \(«Nach dem Gesetz»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen/);
 		}
 		// Die Zeile im Protokoll nennt die Klausel und den Streit.
+		// Entscheid 0062: ohne Herkunft, und «nach dem Reglement» statt der Anrede «Ihrem».
 		expect(lesartProtokollsatz(erfordernis(LESARTEN_VORGABE))).toBe(
-			'Gezählt nach der Zustimmung aller nach Ihrem Reglement. Ob eine Klausel gilt, nach der das Reglement nur mit der ' +
-				'Zustimmung aller geändert werden kann, ist umstritten. Die Zustimmung aller nach Ihrem Reglement ist die ' +
-				'Standardeinstellung: Ob die Klausel gilt, hat das Bundesgericht offengelassen; eine Änderung, der alle ' +
-				'Eigentümer zustimmen, besteht nach beiden Lesarten.'
+			'Gezählt nach der Zustimmung aller nach dem Reglement. Ob eine Klausel gilt, nach der das Reglement nur mit der ' +
+				'Zustimmung aller geändert werden kann, ist umstritten.'
 		);
 	});
 
@@ -438,14 +435,11 @@ describe('L6 im Saal: Klausel oder Gesetz, mit zweitem Ergebnis', () => {
 			expect(s.leitung).toContain(
 				'Stellen Sie das Protokoll den Abwesenden rasch und nachweisbar zu und setzen Sie die Änderung erst um'
 			);
-			expect(s.protokoll).toMatch(/^Nach der anderen Lesart \(«Klausel anwenden»: .+?\), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/);
+			expect(s.protokoll).toMatch(/^Nach der anderen Auslegung \(«Klausel anwenden»: .+?\), die ebenfalls in Frage kommt, wäre der Antrag abgelehnt gewesen/);
 		}
 		expect(lesartProtokollsatz(erfordernis(GESETZ))).toBe(
 			'Gezählt nach dem qualifizierten Mehr nach dem Gesetz. Ob eine Klausel gilt, nach der das Reglement nur mit der ' +
-				'Zustimmung aller geändert werden kann, ist umstritten. So hat Votum für diese ' +
-				'Versammlung nach der Einstellung Ihrer Gemeinschaft gerechnet. Die Standardeinstellung wäre die Zustimmung aller nach ' +
-				'Ihrem Reglement: Ob die Klausel gilt, hat das Bundesgericht offengelassen; eine Änderung, der alle Eigentümer ' +
-				'zustimmen, besteht nach beiden Lesarten.'
+				'Zustimmung aller geändert werden kann, ist umstritten.'
 		);
 	});
 
@@ -477,7 +471,7 @@ describe('L6 im Saal: Klausel oder Gesetz, mit zweitem Ergebnis', () => {
 				`Nach der anderen Lesart («${andere}») dasselbe Ergebnis.`
 			);
 			expect((a.protokollhinweise ?? []).map((h) => h.satz), titel).toContain(
-				`Nach der anderen Lesart («${andere}») wäre das Ergebnis dasselbe gewesen.`
+				`Nach der anderen Auslegung («${andere}») wäre das Ergebnis dasselbe gewesen.`
 			);
 		}
 	});
@@ -498,7 +492,7 @@ describe('L6 im Saal: Klausel oder Gesetz, mit zweitem Ergebnis', () => {
 			/^Dieses Traktandum rechnet nach der Lesart «Klausel anwenden» \(Standardeinstellung: Ob die Klausel gilt, hat das Bundesgericht offengelassen; eine Änderung, der alle Eigentümer zustimmen, besteht nach beiden Lesarten\): alle Stimmen aller Eigentümer — unabhängig davon, wer erscheint\. Die andere Lesart \(«Nach dem Gesetz»\) verlangt mehr als die Hälfte der Anwesenden oder Vertretenen und mehr als die Hälfte aller Wertquoten\. Nach der Auszählung nennt Votum auch das Ergebnis nach der anderen Lesart\./
 		);
 		// Die andere braucht die Wertquoten, die eine Summenzählung nicht erhebt.
-		expect(klausel).toContain('Erfassen Sie dafür die Stimme jedes Eigentümers; aus Summen von Hand fehlen die Wertquoten.');
+		expect(klausel).toContain('Erfassen Sie dafür die Stimmen einzeln, nicht nur als Summen von Hand, und entscheiden Sie das vor der Abstimmung: Aus Summen fehlen die Wertquoten.');
 		const gesetz = lesartKartensatz(erfordernis(GESETZ))!;
 		expect(gesetz).toMatch(
 			/rechnet nach der Lesart «Nach dem Gesetz», die für Ihre Gemeinschaft eingestellt ist \(die Standardeinstellung wäre die andere: Ob die Klausel gilt, hat das Bundesgericht offengelassen; eine Änderung, der alle Eigentümer zustimmen, besteht nach beiden Lesarten\): mehr als die Hälfte der Anwesenden oder Vertretenen und mehr als die Hälfte aller Wertquoten\. Die andere Lesart \(«Klausel anwenden»\) verlangt alle Stimmen aller Eigentümer — unabhängig davon, wer erscheint\./

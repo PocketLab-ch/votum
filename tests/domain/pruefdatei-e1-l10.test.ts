@@ -108,7 +108,7 @@ describe('Prüfdatei zu L10', () => {
 			// Ohne Abweichung steht L10 nicht im Protokoll (Codeprüfung Block D, N3).
 			const gleich = teil.startsWith('Beide Wahlen');
 			expect(teil, teil.slice(0, 40)).toContain(
-				gleich ? '- **Protokoll am Ausgang:** (kein Satz im Protokoll)' : '- **Protokoll am Ausgang:** Nach der anderen Lesart'
+				gleich ? '- **Protokoll am Ausgang:** (kein Satz im Protokoll)' : '- **Protokoll am Ausgang:** Nach der anderen Auslegung'
 			);
 		}
 		const fallGleich = faelle.split('### Beide Wahlen angenommen')[1].split('\n### ')[0];
@@ -122,7 +122,7 @@ describe('Prüfdatei zu L10', () => {
 		expect(fallVorgabe).toContain('- **Köpfe:** 5 Ja von 10, nötig 6');
 		expect(fallVorgabe).toContain('wäre er angenommen: 5 Ja von 9 Kopfstimmen, nötig 5');
 		expect(fallVorgabe).toContain(
-			'- **Protokoll am Ausgang:** Nach der anderen Lesart («Fallen aus der Zahl»: die Rechnung ohne die Angehörigen), einer Auslegung, die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen: 5 Ja von 9 Kopfstimmen, nötig 5. Verkündet ist die Ablehnung; ermächtigt ist damit niemand, und auch eine Anfechtung der Ablehnung allein ermächtigt nicht zur Klage.'
+			'- **Protokoll am Ausgang:** Nach der anderen Auslegung («Fallen aus der Zahl»: die Rechnung ohne die Angehörigen), die ebenfalls in Frage kommt, wäre der Antrag angenommen gewesen: 5 Ja von 9 Kopfstimmen, nötig 5. Verkündet ist die Ablehnung; ermächtigt ist damit niemand, und auch eine Anfechtung der Ablehnung allein ermächtigt nicht zur Klage.'
 		);
 		const fallMild = faelle
 			.split('### Eingestellt «Fallen aus der Zahl»')[1]

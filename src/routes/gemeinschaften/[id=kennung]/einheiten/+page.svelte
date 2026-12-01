@@ -246,6 +246,15 @@
 		     überhaupt aufgerufen wird. -->
 		<section class="salden">
 	<h2>Wertquoten</h2>
+	{#if data.gemeinschaft.gemeinschaftsart === 'miteigentum'}
+		<!-- Fachprüfung 19.11.2026, MF-10 und R2-7: die Verwechslung passiert hier. -->
+		<p class="hilfe">
+			Diese Gemeinschaft ist Miteigentum. Tragen Sie als Wertquote die Miteigentumsanteile laut
+			Grundbuch ein, nicht die Wertquote der Halle im Haus. Steht beim Anteil eines Platzes etwa
+			3/20, ist der Nenner der Gemeinschaft 20 und der Platz 3; steht 1/6, ist der Nenner 6 und jeder
+			Platz 1.
+		</p>
+	{/if}
 	{#if eigeneSalden.length === 0}
 		<p class="hilfe">
 			Diese Gemeinschaft führt keine eigene Wertquote: Sie ist eine übergeordnete Gemeinschaft,

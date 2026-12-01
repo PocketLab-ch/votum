@@ -31,6 +31,7 @@ import {
 	verlangeGrund,
 	vollmachtsgrenzeSatz,
 	vollmachtsschluessel,
+	vorgelegterNachweisSchluessel,
 	zaehltZurHoechstzahl,
 	type GepruefteEingabe,
 	type Mitberechtigung,
@@ -144,7 +145,8 @@ export async function zaehleVollmachten(operatorId: Id, meetingId: Id): Promise<
  * `server/einladungsmehr.ts`.
  *
  * Als Teilabfrage für die beiden Lesewege, die eine ganze Vollmacht bauen
- * (`leseVollmachten`, `holeEine`). Die Kennung im Verlauf ist Text.
+ * (`leseVollmachten`, `holeEine`), und für `verlangeVollmachtIn`, die nur Grund
+ * und Vermerk braucht (K5 G5, Nr 128). Die Kennung im Verlauf ist Text.
  */
 function mitberechtigungAusVerlauf(tx: postgres.TransactionSql) {
 	return tx`(SELECT e.detail->>'mitberechtigung' FROM audit_entry e
@@ -221,24 +223,32 @@ async function holeEine(tx: postgres.TransactionSql, meetingId: Id, id: Id): Pro
 }
 
 /**
- * Verlangt, dass die Vollmacht zu dieser Versammlung gehört.
+ * Verlangt, dass die Vollmacht zu dieser Versammlung gehört, und liest mit,
+ * welcher Grund und Vermerk an ihr hängen.
  *
- * Für die beiden Wege, die sie nicht ohnehin lesen. Sie **muss** absagen statt
- * nichts zu tun: Ein `UPDATE`, das keine Zeile trifft, ist von einem
+ * Für die beiden Wege, die sie nicht ohnehin ganz lesen. Sie **muss** absagen
+ * statt nichts zu tun: Ein `UPDATE`, das keine Zeile trifft, ist von einem
  * erfolgreichen nicht zu unterscheiden, und der Verlaufseintrag dahinter
  * behauptete danach eine Vorlage, die nie stattgefunden hat. Ein Nachweis, den
  * die Datenbank nicht kennt und das Protokoll führt, ist schlimmer als gar
  * keiner.
+ *
+ * **Seit K5 G5 liest sie den Grund und den Vermerk mit** (Nr 128): Der
+ * Verlaufseintrag zur Vorlage unterscheidet das Original vom Nachweis der
+ * Mitberechtigung (`vorgelegterNachweisSchluessel`).
  */
 async function verlangeVollmachtIn(
 	tx: postgres.TransactionSql,
 	meetingId: Id,
 	id: Id
-): Promise<void> {
-	const [z] = await tx<{ id: string }[]>`
-		SELECT id FROM proxy WHERE id = ${id} AND meeting_id = ${meetingId}
+): Promise<{ vertretungsgrund: Vertretungsgrund | null; mitberechtigung: string | null }> {
+	const [z] = await tx<{ vertretungsgrund: Vertretungsgrund | null; mitberechtigung: string | null }[]>`
+		SELECT p.representation_basis AS vertretungsgrund, ${mitberechtigungAusVerlauf(tx)}
+		  FROM proxy p
+		 WHERE p.id = ${id} AND p.meeting_id = ${meetingId}
 	`;
 	if (!z) throw new FachlicherFehler('unbekannt', 'Diese Vollmacht gibt es nicht.', 'id');
+	return z;
 }
 
 /**
@@ -694,7 +704,8 @@ export async function vermerkeVorlage(
 		await tx`UPDATE proxy SET proof_shown = true WHERE id = ${id} AND meeting_id = ${meetingId}`;
 		await schreibeVerlauf(tx, handelnder, [
 			ereignis(EREIGNISARTEN.vollmachtNachweisNachgereicht, { art: 'proxy', id }, {
-				art: 'original_vorgelegt',
+				// K5 G5, Nr 128: beim Nachweis der Mitberechtigung kein «Original».
+				art: vorgelegterNachweisSchluessel(v),
 				vollmacht: bezeichnung(v)
 			})
 		]);
@@ -761,8 +772,9 @@ export async function bestaetigeInTx(
 			vollmacht: bezeichnung(v),
 			// «nicht_noetig» für die eingetragene Mitberechtigte (Produktentscheid
 			// 03.11.2026); «datei» stünde dort für einen Beleg, den es nicht gibt.
+			// K5 G5, Nr 128: beim Nachweis der Mitberechtigung kein «Original».
 			nachweis: v.nachweisVorgelegt
-				? 'original_vorgelegt'
+				? vorgelegterNachweisSchluessel(v)
 				: !brauchtNachweis(v) && v.anzahlDateien === 0 && v.herkunft !== 'zugang'
 					? 'nicht_noetig'
 					: 'datei'
@@ -778,12 +790,13 @@ export async function vermerkeVorlageInTx(
 	meetingId: Id,
 	id: Id
 ): Promise<void> {
-	// Dieser Weg liest die Vollmacht nicht, fragt also eigens nach.
-	await verlangeVollmachtIn(tx, meetingId, id);
+	// Dieser Weg liest die Vollmacht nicht ganz; die beiden Felder genügen für
+	// die Art des Nachweises im Verlauf (K5 G5, Nr 128).
+	const v = await verlangeVollmachtIn(tx, meetingId, id);
 	await tx`UPDATE proxy SET proof_shown = true WHERE id = ${id} AND meeting_id = ${meetingId}`;
 	await schreibeVerlauf(tx, handelnder, [
 		ereignis(EREIGNISARTEN.vollmachtNachweisNachgereicht, { art: 'proxy', id }, {
-			art: 'original_vorgelegt'
+			art: vorgelegterNachweisSchluessel(v)
 		})
 	]);
 }

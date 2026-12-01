@@ -219,7 +219,7 @@ try {
 		await gehe(`/gemeinschaften/${gemeinschaft}/lesarten`);
 		const text = await seitentext();
 		behaupte(
-			/Darf eine zweite Versammlung über ein Geschäft entscheiden, das an der ersten nicht auf der Liste stand/.test(text),
+			/Darf eine zweite Versammlung über ein Geschäft entscheiden, das an der ersten nicht zur Abstimmung angekündigt war/.test(text),
 			`Die Frage zu L5 fehlt: ${text.slice(0, 600)}`
 		);
 		behaupte(
@@ -397,7 +397,8 @@ try {
 		const entwurf = (await seite.locator('textarea[name="body"]').first().inputValue()).replace(/\s+/g, ' ');
 		behaupte(
 			entwurf.includes(
-				'Das Traktandum stand in der Einladung zur ersten Versammlung nicht zur Abstimmung. Nach der Einstellung der Gemeinschaft wird darüber nur abgestimmt, wenn die Versammlung beschlussfähig ist wie eine erste; das war sie.'
+				// Seit K5, Gruppe 1 (Entscheid 0062): was verlangt wurde, ohne die Einstellung.
+				'Das Traktandum stand in der Einladung zur ersten Versammlung nicht zur Abstimmung. Für die Abstimmung darüber wurde vorsichtshalber die Beschlussfähigkeit einer ersten Versammlung verlangt; sie war erreicht.'
 			),
 			`Die Zeile zu L5 fehlt im Protokoll: ${entwurf.slice(0, 1500)}`
 		);

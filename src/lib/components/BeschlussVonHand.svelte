@@ -45,6 +45,7 @@
 		VON_HAND_EINWAND_OFFEN,
 		VON_HAND_EINWAND_PLATZHALTER,
 		VON_HAND_EINWAND_ZEIGER,
+		VON_HAND_EINWAND_ZEIGER_NUR_MILDER,
 		VON_HAND_GRUND,
 		VON_HAND_GRUND_EINWAND,
 		VON_HAND_GRUND_NOTWEG,
@@ -120,7 +121,7 @@
 		 * (`einwandLageAm`): dann steht der Hinweis vor der Maske, und die
 		 * Ausnahme der Zustimmung aller je Karte. `null` anderswo.
 		 */
-		einwand?: { einstimmigkeit: EinstimmigkeitImSaal | null } | null;
+		einwand?: { einstimmigkeit: EinstimmigkeitImSaal | null; nurMilder?: boolean } | null;
 	}
 
 	let { traktandumId, lage, notweg = false, mehr = null, einwand = null }: Eigenschaften = $props();
@@ -154,7 +155,8 @@
 <!-- Am Abend steht die Maske im zugeklappten Notweg-Kasten; dort zeigt die Seite
      den Hinweis über dem Kasten (`VON_HAND_EINWAND_ZEIGER_ABEND`, Codeprüfung E2, M2). -->
 {#if einwand && lage.moeglich && !notweg}
-	<p class="zeiger">{VON_HAND_EINWAND_ZEIGER}</p>
+	<!-- An der Zustimmung aller ab 2026-12-05 der Satz, dass es beim Gesetz bleibt, statt des Grundes (Block c2). -->
+	<p class="zeiger">{einwand.nurMilder ? VON_HAND_EINWAND_ZEIGER_NUR_MILDER : VON_HAND_EINWAND_ZEIGER}</p>
 {/if}
 <details class="vonhand">
 	<!--
@@ -182,7 +184,7 @@
 			Feld gehört über `form` zum Formular weiter unten.
 		-->
 		<!-- Nur, wo der Grund gilt (`einwandLageAm`); sonst bleibt es beim Notweg ohne Frage. -->
-		{#if einwand}
+		{#if einwand && !einwand.nurMilder}
 			<label class="grund">
 				{VON_HAND_GRUND}
 				<select

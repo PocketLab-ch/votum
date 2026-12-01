@@ -100,7 +100,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				? pruefeZehntagesfrist(
 						vorgaengerin.datum,
 						versammlung.datum,
-						gemeinschaft.zweitversammlungsfristTage
+						gemeinschaft.zweitversammlungsfristTage,
+						gemeinschaft.gemeinschaftsart === 'miteigentum'
 					)
 				: null,
 		// Story 7.5: Zuordnen soll auch von hier gehen — hier ist man, wenn man

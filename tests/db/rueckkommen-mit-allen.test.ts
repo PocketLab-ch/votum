@@ -259,7 +259,7 @@ describe('Die Vorschau am Rückkommensantrag (rueckkommenAufAnnahme)', () => {
 		const { vorschau: v, lage } = await vorschau(a, rk.id);
 		expect(lage.rueckkommenAufAnnahme).toBe(true);
 		expect(lage.nachRueckkommen).toBeUndefined();
-		expect(v?.erreichbarkeitshinweis).toContain('Die Versammlung kann den Rückkommensantrag auf Antrag ans Ende');
+		expect(v?.erreichbarkeitshinweis).toContain('Die Versammlung kann den Rückkommensantrag deshalb auf Antrag ans Ende');
 		expect(v?.erreichbarkeitshinweis).not.toContain('Lassen Sie abstimmen, ist der Antrag abgelehnt.');
 
 		// Am Beschluss selbst ist es keiner.

@@ -9,7 +9,7 @@ import {
 	listeStimmnachweise,
 	versiegle
 } from '$lib/server/siegel';
-import { dienst, holeZeitstempel } from '$lib/server/zeitstempel';
+import { dienst, ersatzdienst, holeZeitstempel } from '$lib/server/zeitstempel';
 import { holeOhneErgebnisUndVermerk } from '$lib/server/protokoll';
 import { hinweisVorDemVersiegeln } from '$lib/domain/protokoll';
 import type { Actions, PageServerLoad } from './$types';
@@ -32,8 +32,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		erhebeSiegellage(locals.benutzer.operatorId, params.id)
 	]);
 
-	const [stelle, stimmnachweise, verlaufspdf] = await Promise.all([
+	const [stelle, ersatz, stimmnachweise, verlaufspdf] = await Promise.all([
 		dienst(locals.benutzer.operatorId),
+		ersatzdienst(locals.benutzer.operatorId),
 		listeStimmnachweise(locals.benutzer.operatorId, params.id),
 		// Nur wo das Paket ihn wirklich trägt: Pakete von vor Block 3 haben
 		// keinen, und der Verweis führte ins Leere.
@@ -58,6 +59,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		zeitstempeldienst: stelle
 			? { name: stelle.name, angeheftet: stelle.fingerabdruecke.length }
 			: null,
+		// Beim Nachholen springt der Ersatz genauso ein, aber nur mit angeheftetem Zertifikat
+		// (`bezeuge`); ohne Abdruck wird er nicht gefragt und deshalb nicht genannt (K4, Z).
+		ersatzdienst: ersatz && ersatz.fingerabdruecke.length > 0 ? { name: ersatz.name } : null,
 		zeitstempelsatz: lage.siegel
 			? zeitstempelInWorten(
 					lage.siegel.zeitstempel,

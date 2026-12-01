@@ -4,6 +4,9 @@
  * Der Zustand wird hier nie gesetzt, sondern nur geschrieben, was ein Übergang
  * des Kerns zurückgegeben hat (AD-10).
  */
+import { VERTAGUNGSGRUND_GESETZ, vertagungsgrundMiteigentum } from '$lib/domain/miteigentum';
+import { eingetragen } from '$lib/domain/beschlussfaehigkeit';
+import { mitQuelle } from '$lib/domain/gemeinschaft';
 import { createHash, randomBytes } from 'node:crypto';
 import type postgres from 'postgres';
 import { alsBetreiber, sql } from './db';
@@ -45,12 +48,13 @@ import {
 } from '$lib/domain/versammlung';
 import {
 	folgestufeNachVertagung,
+	warBeschlussfaehigBeimVertagen,
 	stelleBeschlussfaehigkeitFest,
 	zweiteNachLesart,
 	type Versammlungsstufe
 } from '$lib/domain/beschlussfaehigkeit';
 import { holeUebersicht } from './anwesenheit';
-import { holeAnwesenheitsregeln } from './reglement';
+import { holeAnwesenheitsregeln, leseAnwesenheitsregeln } from './reglement';
 import { pruefeLoeschung } from '$lib/domain/loeschung';
 import { datumLang, kalendertag, zeitpunktKurz } from '$lib/domain/datum';
 import { FachlicherFehler } from '$lib/domain/gemeinschaft';
@@ -368,11 +372,19 @@ async function zweitfristVon(
 	stwegId: Id
 ): Promise<Zweitversammlungsfrist | null> {
 	const [z] = await tx<
-		{ second_meeting_interval_days: number | null; second_meeting_interval_source: string | null }[]
+		{
+			second_meeting_interval_days: number | null;
+			second_meeting_interval_source: string | null;
+			gemeinschaftsart: string;
+		}[]
 	>`
-		SELECT second_meeting_interval_days, second_meeting_interval_source
+		SELECT second_meeting_interval_days, second_meeting_interval_source, gemeinschaftsart
 		FROM stweg WHERE id = ${stwegId}
 	`;
+	// Im Miteigentum auch ohne Frist: Dann gilt keine (MF-7), nicht die des Gesetzes.
+	if (z?.gemeinschaftsart === 'miteigentum') {
+		return { tage: z.second_meeting_interval_days, fundstelle: z.second_meeting_interval_source, miteigentum: true };
+	}
 	if (!z || z.second_meeting_interval_days === null) return null;
 	return { tage: z.second_meeting_interval_days, fundstelle: z.second_meeting_interval_source };
 }
@@ -1284,8 +1296,17 @@ export async function vertageVersammlung(
 		 */
 		datum?: string;
 	}
-): Promise<{ vertagt: Versammlung; folge: Versammlung; folgestufe: Versammlungsstufe; nachLesart: boolean }> {
-	const grund = eingabe.grund?.trim() ?? '';
+): Promise<{
+	vertagt: Versammlung;
+	folge: Versammlung;
+	folgestufe: Versammlungsstufe;
+	nachLesart: boolean;
+	/** Eine Miteigentümergemeinschaft: Die Meldungen sagen es nach der Ordnung (MF-2, MF-7). */
+	miteigentum: boolean;
+	/** Im Miteigentum ohne eigene Regel der zweiten (R4-L-1). */
+	ohneZweiteDerOrdnung: boolean;
+}> {
+	let grund = eingabe.grund?.trim() ?? '';
 	if (zeichenzahl(grund) < 3) {
 		throw new FachlicherFehler(
 			'grund_fehlt',
@@ -1328,18 +1349,54 @@ export async function vertageVersammlung(
 	 * 194). Gelesen vor dem Schliessen, das offene Durchgänge aufräumt; die
 	 * Wahl aus der Momentaufnahme der vertagten, die laufende hat eine.
 	 */
-	const { zeitweise, vertagung } = await alsBetreiber(handelnder.operatorId, async (tx) => ({
+	const { zeitweise, vertagung, ohneZweiteDerOrdnung, grundMiteigentum } = await alsBetreiber(handelnder.operatorId, async (tx) => ({
 		zeitweise: await warZeitweiseBeschlussfaehigIn(tx, id),
-		vertagung: (await holeLesartenIn(tx, { meetingId: id })).L16
+		vertagung: (await holeLesartenIn(tx, { meetingId: id })).L16,
+		/*
+		 * **Der Grund ohne Art. 712p im Miteigentum** (MF-7): Die Seiten bieten
+		 * den Grund des Stockwerkeigentums an, am gemeinsamen Abend einen für
+		 * alle Gemeinschaften. Er geht ins Protokoll; hier, je Gemeinschaft,
+		 * tritt der des Miteigentums an seine Stelle.
+		 */
+		grundMiteigentum: await (async () => {
+			const regeln = await leseAnwesenheitsregeln(tx, alt.stwegId, false);
+			if (!regeln.erste?.miteigentum) return null;
+			return vertagungsgrundMiteigentum(
+				eingetragen(regeln.erste) ? mitQuelle(regeln.erste.fundstelle, 'ordnung') : null
+			);
+		})(),
+		/*
+		 * **Im Miteigentum eine zweite nur, wo die Ordnung eine vorsieht**
+		 * (Fachprüfung 19.11.2026, MF-2; Fachbericht, Frage 6): Das Gesetz kennt
+		 * dort keine zweite Versammlung. Ohne eigene Regel für die zweite folgt
+		 * eine neue erste, mit derselben Regel.
+		 */
+		ohneZweiteDerOrdnung: await (async () => {
+			const regeln = await leseAnwesenheitsregeln(tx, alt.stwegId, false);
+			return !!regeln.zweite?.miteigentum && !!regeln.zweite.ohneOrdnung;
+		})()
 	}));
 	// L16 nur, wenn die Beschlussfähigkeit jetzt fehlt (`zweiteNachLesart`,
-	// Fachprüfung F-1); dieselbe Rechnung wie das Tor beim Eröffnen.
+	// Fachprüfung F-1); dieselbe Rechnung wie das Tor beim Eröffnen. Seit
+	// Entscheid 0072 auch an einer ersten ohne Beleg: Ist sie beim Vertagen
+	// beschlussfähig, folgt eine neue erste (`warBeschlussfaehigBeimVertagen`).
 	const jetzt =
-		alt.stufe === 'erste' && zeitweise && vertagung === 'zweite'
+		alt.stufe === 'erste' && (!zeitweise || vertagung === 'zweite')
 			? await jetztBeschlussfaehig(handelnder.operatorId, alt)
 			: true;
-	const folgestufe = folgestufeNachVertagung(alt.stufe, zeitweise, vertagung, jetzt);
-	const nachLesart = zweiteNachLesart(alt.stufe, zeitweise, vertagung, jetzt);
+	const beschlussfaehigGewesen = warBeschlussfaehigBeimVertagen(zeitweise, jetzt);
+	if (grundMiteigentum && grund === VERTAGUNGSGRUND_GESETZ) grund = grundMiteigentum;
+	/*
+	 * **L16 wirkt im Miteigentum nicht** (Codeprüfung N6, zweiter Schnitt, M1;
+	 * `einladung.ts`): Die Lesart beruht auf Art. 712p Abs. 2 und der Lehre
+	 * dazu. Eine zweite folgt dort nur einer ersten, die nie beschlussfähig war,
+	 * und nur, wo die Ordnung eine eigene Regel für sie hat.
+	 */
+	const miteigentum = grundMiteigentum !== null;
+	const folgestufe = ohneZweiteDerOrdnung
+		? 'erste'
+		: folgestufeNachVertagung(alt.stufe, beschlussfaehigGewesen, miteigentum ? 'neue_erste' : vertagung, jetzt);
+	const nachLesart = !miteigentum && zweiteNachLesart(alt.stufe, beschlussfaehigGewesen, vertagung, jetzt);
 
 	// Eine neue erste hat keine Vorgängerin, also prüft `pruefeVersammlung` die
 	// Reihenfolge nicht. Die Schranke steht deshalb hier, vor dem Schliessen,
@@ -1414,7 +1471,7 @@ export async function vertageVersammlung(
 			 */
 			vertagt.id
 		);
-		return { vertagt, folge, folgestufe, nachLesart };
+		return { vertagt, folge, folgestufe, nachLesart, miteigentum, ohneZweiteDerOrdnung };
 	});
 }
 

@@ -245,6 +245,8 @@ export interface Erfassungsergebnis {
 	mitgebracht?: string[];
 	/** Gesetzt, wenn die eigene Anwesenheit eine bestehende Vertretung beendet hat. */
 	vertretungBeendet?: string | null;
+	/** Hinweise, wenn mehrere Mitberechtigte einer Einheit da sind (`mitberechtigtenhinweis`). */
+	mitberechtigte?: string[];
 }
 
 /**
@@ -371,7 +373,20 @@ export async function bestaetigeAnwesenheit(
 		 *      Vertretung — ohne Rückfrage. Wer selbst im Saal steht, übt selbst
 		 *      aus. Bereits abgegebene Stimmen der bevollmächtigten Person in geschlossenen
 		 *      Abstimmungen bleiben gültig; ein Ende wirkt nach vorn.
+		 *
+		 * **K5 G5, Nr 126:** Der Hinweis zu mehreren Mitberechtigten kommt auch
+		 * auf dem Scanweg, nicht nur am Einlass (`lasseEinMitVertretungen`).
+		 * Nur bei einem neuen Eintreffen: Beim doppelten Einlesen derselben Karte
+		 * bliebe er sonst stehen, obwohl keine zweite Mitberechtigte da ist
+		 * (Codeprüfung F1, Runde 2, B2), und eine zweite Mitberechtigte ohne
+		 * eigene Einheit kommt über dieselbe Karte; den Fall unterscheidet Votum
+		 * nicht und schweigt dort weiter.
 		 */
+		// Für den Hinweis in Schritt 2: Führte bisher eine Mitberechtigte die Stimme?
+		// Gelesen vor dem Beenden; danach ist die Vollmacht nicht mehr offen.
+		const bisherigeVertretung = u.ergebnis.neu
+			? await leseOffeneOderWirksame(tx, meetingId, ziel.snapshotPartyId)
+			: null;
 		const vertretungBeendet = await beendeWegenEigenerAnwesenheit(
 			tx,
 			handelnder,
@@ -388,13 +403,23 @@ export async function bestaetigeAnwesenheit(
 			'eingetroffen'
 		);
 
+		const mitberechtigte = u.ergebnis.neu
+			? await mehrereMitberechtigte(
+					tx,
+					meetingId,
+					ziel,
+					vertretungBeendet !== null && bisherigeVertretung?.vertretungsgrund === 'mitberechtigt'
+				)
+			: [];
+
 		return {
 			neu: u.ergebnis.neu,
 			name: ziel.name,
 			parteiId: ziel.parteiId,
 			snapshotPartyId: ziel.snapshotPartyId,
 			mitgebracht,
-			vertretungBeendet
+			vertretungBeendet,
+			mitberechtigte
 		};
 	});
 }

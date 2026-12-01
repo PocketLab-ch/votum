@@ -180,7 +180,13 @@ export function erfordernisAusWeisungsregel(regel: Weisungsregel): Erfordernis {
 		astId: 'a-weisung',
 		knotenId: 'k-weisung-reglement',
 		typ: 'reglementsmehr',
-		titel: weisungsregelInWorten(regel),
+		/*
+		 * **Der Fall, nicht das Mehr**, wie bei `erfordernisAusRegel` (Erhebung N9,
+		 * 19.11.2026): Mit dem Mehr als Titel stünde im Protokoll «Nötig war X
+		 * (hergeleitet als «X», …)». Heute ohne Aufrufer ausser dem Test; die
+		 * Weisungsregel ist noch nicht an ein Traktandum verdrahtet.
+		 */
+		titel: 'Weisung an den Vertreter in der Miteigentümergemeinschaft',
 		rechtsgrundlage: `Reglement der Gemeinschaft, ${regel.fundstelle}`,
 		kopfbasis: regel.kopfbasis,
 		quotenbasis: regel.quotenbasis,
