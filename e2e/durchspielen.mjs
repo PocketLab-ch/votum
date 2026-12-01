@@ -1621,8 +1621,8 @@ async function main() {
 
 			const eigentuemerdatei = [
 				'voter_ref;display_name;ownership_type',
-				'D-ALT;Aebi Datei;alleineigentum',
-				'D-NEU;Bucher Datei;alleineigentum'
+				'D-ALT;Amuster Datei;alleineigentum',
+				'D-NEU;Bmuster Datei;alleineigentum'
 			].join('\n');
 			const mitAlt = [
 				'holding_ref;holding_type;label;owner_voter_ref;quota_units',
@@ -1700,11 +1700,11 @@ async function main() {
 				`Der Verlauf hat ${zeilen.length} Zeilen statt zwei: ${zeilen.join(' | ')}`
 			);
 			behaupte(
-				/Bucher Datei/.test(zeilen[0]) && !/auf Weiteres/.test(zeilen[0]),
+				/Bmuster Datei/.test(zeilen[0]) && !/auf Weiteres/.test(zeilen[0]),
 				`Die erste Zeile ist nicht der beendete Voreigentuemer: ${zeilen[0]}`
 			);
 			behaupte(
-				/Aebi Datei/.test(zeilen[1]) && /auf Weiteres/.test(zeilen[1]),
+				/Amuster Datei/.test(zeilen[1]) && /auf Weiteres/.test(zeilen[1]),
 				`Die zweite Zeile ist nicht der laufende Neueigentuemer: ${zeilen[1]}`
 			);
 			return 'gleicher Tag ersetzt, spaeterer Tag beendet und beginnt neu';
@@ -1887,7 +1887,7 @@ async function main() {
 		});
 
 		await schritt('Drei Eigentümer anlegen und zuordnen', async () => {
-			for (const name of [`Aebi ${LAUF}`, `Bucher ${LAUF}`, `Christen ${LAUF}`]) {
+			for (const name of [`Amuster ${LAUF}`, `Bmuster ${LAUF}`, `Cmuster ${LAUF}`]) {
 				await leitung.goto(`${ZIEL}/gemeinschaften/${gemeinschaftId}/eigentuemer`, {
 					waitUntil: 'domcontentloaded'
 				});
@@ -1903,9 +1903,9 @@ async function main() {
 			// träfe der zweite Durchgang wieder Whg 1 — und löste die Rückfrage aus,
 			// ob die bestehende Zuordnung verdrängt werden soll.
 			const paare = [
-				['Whg 1', `Aebi ${LAUF}`],
-				['Whg 2', `Bucher ${LAUF}`],
-				['Whg 3', `Christen ${LAUF}`]
+				['Whg 1', `Amuster ${LAUF}`],
+				['Whg 2', `Bmuster ${LAUF}`],
+				['Whg 3', `Cmuster ${LAUF}`]
 			];
 			for (const [einheit, partei] of paare) {
 				await leitung.goto(`${ZIEL}/gemeinschaften/${gemeinschaftId}/eigentuemer`, {
@@ -2055,15 +2055,15 @@ async function main() {
 			const vorher = await verlauf.locator('tbody tr').count();
 			behaupte(vorher === 3, `${vorher} Zeilen im Verlauf, erwartet 3 (je Einheit eine)`);
 
-			// Ein Wechsel an «Whg 1»: Christen übernimmt ab einem späteren Tag. Relativ, nicht fest: Am 01.12.2026 war der
-			// feste Tag erreicht, Aebi ohne Einheit und jeder Lauf ab Schritt 23 rot.
+			// Ein Wechsel an «Whg 1»: Cmuster übernimmt ab einem späteren Tag. Relativ, nicht fest: Am 01.12.2026 war der
+			// feste Tag erreicht, Amuster ohne Einheit und jeder Lauf ab Schritt 23 rot.
 			await waehleNachAnfang(
 				leitung.locator('form[action="?/zuordnen"] select[name="unitId"]'),
 				'Whg 1'
 			);
 			await waehleNachAnfang(
 				leitung.locator('form[action="?/zuordnen"] select[name="partyId"]'),
-				`Christen ${LAUF}`
+				`Cmuster ${LAUF}`
 			);
 			await fuelle(leitung, 'form[action="?/zuordnen"] input[name="ab"]', hiesigerTag(400));
 			await abschicken(
@@ -2083,7 +2083,7 @@ async function main() {
 			 */
 			/*
 			 * **Auf die Einheit filtern, nicht auf die Namen** (01.09.2026, aus dem
-			 * Code-Review). «Christen» hält auch Whg 3; über die Namen gefiltert
+			 * Code-Review). «Cmuster» hält auch Whg 3; über die Namen gefiltert
 			 * endete die Kette an jener Zeile, die unabhängig von dieser Änderung
 			 * offen ist — ein falsches Ende an Whg 1 wäre grün geblieben.
 			 *
@@ -2127,7 +2127,7 @@ async function main() {
 			 * (Produktentscheid: ein Einstieg je Zeile statt sechs in einer
 			 * Tabellenzelle). Die Tabelle führt mit «Angaben ändern» dorthin.
 			 */
-			await zeileOeffnen(`Aebi ${LAUF}`);
+			await zeileOeffnen(`Amuster ${LAUF}`);
 			const aufklappen = leitung.locator('details.angaben summary').first();
 			behaupte(await aufklappen.count(), 'Kein Weg zum Berichtigen einer Eigentümerzeile');
 			await aufklappen.click();
@@ -2158,14 +2158,14 @@ async function main() {
 
 			// Zweites Berichtigen, diesmal nur der Name: Genau hier gingen die
 			// beiden Angaben verloren.
-			await zeileOeffnen(`Aebi ${LAUF}`);
+			await zeileOeffnen(`Amuster ${LAUF}`);
 			await leitung.locator('details.angaben summary').first().click();
 			const zweites = leitung.locator('form[action="?/angabenBerichtigen"]').first();
 			await zweites.locator('input[name="displayName"]').waitFor({ state: 'visible', timeout: 5000 });
-			await zweites.locator('input[name="displayName"]').fill(`Aebi ${LAUF}`);
+			await zweites.locator('input[name="displayName"]').fill(`Amuster ${LAUF}`);
 			await abschicken(leitung, zweites.locator('button[type="submit"]').first());
 
-			await zeileOeffnen(`Aebi ${LAUF}`);
+			await zeileOeffnen(`Amuster ${LAUF}`);
 			await leitung.locator('details.angaben summary').first().click();
 			const geblieben = leitung.locator('form[action="?/angabenBerichtigen"]').first();
 			await geblieben.locator('input[name="phone"]').waitFor({ state: 'visible', timeout: 5000 });
@@ -2224,7 +2224,7 @@ async function main() {
 			// Und nur sie: Eine Zeile mit Einheit darf den Knopf nicht tragen —
 			// der Server wiese ihn ab, und ein Knopf, der in die Absage führt, ist
 			// selbst ein Fehler.
-			await zeileOeffnen(`Aebi ${LAUF}`);
+			await zeileOeffnen(`Amuster ${LAUF}`);
 			behaupte(
 				(await leitung.locator('form[action="?/eigentuemerTilgen"]').count()) === 0,
 				'Eine zugeordnete Zeile bietet das Tilgen NICHT an'
@@ -2515,9 +2515,9 @@ async function main() {
 			await einzelwahl.waitFor({ state: 'visible', timeout: 5000 });
 			const einzeltext = await einzelwahl.innerText();
 			behaupte(
-				einzeltext.includes(`Aebi ${LAUF} · Whg 1`) &&
-					einzeltext.includes(`Bucher ${LAUF} · Whg 2`) &&
-					einzeltext.includes(`Christen ${LAUF} · Whg 3`),
+				einzeltext.includes(`Amuster ${LAUF} · Whg 1`) &&
+					einzeltext.includes(`Bmuster ${LAUF} · Whg 2`) &&
+					einzeltext.includes(`Cmuster ${LAUF} · Whg 3`),
 				`Die Einzelauswahl nennt Namen und Einheiten nicht gemeinsam: «${einzeltext.slice(0, 240)}»`
 			);
 
@@ -2526,9 +2526,9 @@ async function main() {
 			await gemeinsame.first().waitFor({ state: 'visible', timeout: 5000 });
 			const gemeinsamtext = await anlegen.locator('fieldset.eingerueckt').innerText();
 			behaupte(
-				gemeinsamtext.includes(`Aebi ${LAUF} · Whg 1`) &&
-					gemeinsamtext.includes(`Bucher ${LAUF} · Whg 2`) &&
-					gemeinsamtext.includes(`Christen ${LAUF} · Whg 3`),
+				gemeinsamtext.includes(`Amuster ${LAUF} · Whg 1`) &&
+					gemeinsamtext.includes(`Bmuster ${LAUF} · Whg 2`) &&
+					gemeinsamtext.includes(`Cmuster ${LAUF} · Whg 3`),
 				`Die gemeinsame Auswahl nennt die Einheiten nicht: «${gemeinsamtext.slice(0, 240)}»`
 			);
 			await antragstellerart.selectOption('bewirtschaftung');
@@ -2548,9 +2548,9 @@ async function main() {
 				.locator('fieldset', { hasText: 'Unmittelbar Betroffene' })
 				.innerText();
 			behaupte(
-				betroffenentext.includes(`Aebi ${LAUF} · Whg 1`) &&
-					betroffenentext.includes(`Bucher ${LAUF} · Whg 2`) &&
-					betroffenentext.includes(`Christen ${LAUF} · Whg 3`),
+				betroffenentext.includes(`Amuster ${LAUF} · Whg 1`) &&
+					betroffenentext.includes(`Bmuster ${LAUF} · Whg 2`) &&
+					betroffenentext.includes(`Cmuster ${LAUF} · Whg 3`),
 				`Die Auswahl der Betroffenen nennt die Einheiten nicht: «${betroffenentext.slice(0, 240)}»`
 			);
 			return 'Einzelne, gemeinsame und Betroffene mit Einheit beschriftet';
@@ -3091,7 +3091,7 @@ async function main() {
 			);
 			const uebermittelt = await leitung.locator('.kipruefung details.hinausgegangen pre').first().innerText();
 			behaupte(
-				!/Aebi|Bucher|Christen/.test(uebermittelt),
+				!/Amuster|Bmuster|Cmuster/.test(uebermittelt),
 				`Ein Eigentümername stand im übermittelten Text: ${uebermittelt.slice(0, 120)}`
 			);
 			const stand = await leitung.locator('.kipruefung .ergebnis').first().innerText();
@@ -4991,7 +4991,7 @@ async function main() {
 		 * misst `tests/db/papierabgabe.test.ts`. Hier geht es um den Eingang.
 		 */
 		/**
-		 * Lässt Aebi mit gesetztem Häkchen «stimmt von Hand» ein.
+		 * Lässt Amuster mit gesetztem Häkchen «stimmt von Hand» ein.
 		 *
 		 * **Aus dem Schritt herausgehoben** (10.09.2026), weil ihn zwei Schritte
 		 * brauchen: der hier unten, der beide Rückwege misst und den Vermerk
@@ -5029,7 +5029,7 @@ async function main() {
 				'Das Formular sagt nicht, dass es gefragt hat — ein leeres Kästchen schickt nichts'
 			);
 			const werListe = formular.locator('label.wer');
-			await werListe.locator('input[type="search"]').fill(`Aebi ${LAUF}`);
+			await werListe.locator('input[type="search"]').fill(`Amuster ${LAUF}`);
 			const werTreffer = werListe.locator('input[name="partei"]:not([disabled])');
 			await warteAufTreffer(werTreffer, 1);
 			await werTreffer.first().check();
@@ -5056,7 +5056,7 @@ async function main() {
 			 * der andere von selbst weg. Eine eigene Behauptung dafür könnte
 			 * nicht fehlschlagen und wäre nur eine Zeile, die grün aussieht.
 			 */
-			const aebiZeile = leitung.locator('tr', { hasText: `Aebi ${LAUF}` }).first();
+			const aebiZeile = leitung.locator('tr', { hasText: `Amuster ${LAUF}` }).first();
 			await warteAufTreffer(aebiZeile.locator('form[action="?/papierZuruecknehmen"]'), 1);
 		};
 
@@ -5079,8 +5079,8 @@ async function main() {
 			const zeileTraegtVermerk = async () => {
 				await leitung.goto(anwesenheit, { waitUntil: 'domcontentloaded' });
 				await bereit(leitung);
-				const zeile = leitung.locator('tr', { hasText: `Aebi ${LAUF}` }).first();
-				behaupte(await zeile.count(), 'Aebi steht nicht in der Anwesenheitsliste');
+				const zeile = leitung.locator('tr', { hasText: `Amuster ${LAUF}` }).first();
+				behaupte(await zeile.count(), 'Amuster steht nicht in der Anwesenheitsliste');
 				const zurueck = await zeile.locator('form[action="?/papierZuruecknehmen"]').count();
 				/*
 				 * **Und der Gegenweg muss da sein, wenn der Rückweg fehlt** (zweiter
@@ -5092,7 +5092,7 @@ async function main() {
 				const hin = await zeile.locator('form[action="?/papierBeantworten"]').count();
 				behaupte(
 					zurueck + hin > 0,
-					'An Aebis Zeile steht weder Hin- noch Rückweg — die Versammlung läuft nicht mehr, und diese Probe misst nichts'
+					'An Amusters Zeile steht weder Hin- noch Rückweg — die Versammlung läuft nicht mehr, und diese Probe misst nichts'
 				);
 				return zurueck > 0;
 			};
@@ -5191,7 +5191,7 @@ async function main() {
 			);
 			aktuelleSeite = leitung;
 
-			const zeile = leitung.locator('tr', { hasText: `Aebi ${LAUF}` }).first();
+			const zeile = leitung.locator('tr', { hasText: `Amuster ${LAUF}` }).first();
 			await abschicken(
 				leitung,
 				zeile.locator('form[action="?/papierZuruecknehmen"] button[type="submit"]').first()
@@ -5248,12 +5248,12 @@ async function main() {
 		});
 
 		await schritt('Vollmacht: erfassen, ohne Nachweis abgewiesen, bestätigen', async () => {
-			// Christen geht — und übergibt die Stimme an Aebi.
+			// Cmuster geht — und übergibt die Stimme an Amuster.
 			await leitung.goto(`${ZIEL}/versammlungen/${versammlungId}/anwesenheit`, {
 				waitUntil: 'domcontentloaded'
 			});
-			const zeile = leitung.locator('tr', { hasText: `Christen ${LAUF}` });
-			behaupte(await zeile.count(), 'Christen steht nicht in der Anwesenheitsliste');
+			const zeile = leitung.locator('tr', { hasText: `Cmuster ${LAUF}` });
+			behaupte(await zeile.count(), 'Cmuster steht nicht in der Anwesenheitsliste');
 			const christen = await zeile
 				.first()
 				.locator('form[action="?/verlassen"] input[name="partei"]')
@@ -5404,7 +5404,7 @@ async function main() {
 			});
 			behaupte(
 				fokus.endsWith(`:${christen}`),
-				`Nach «Verlassen» steht der Fokus nicht an Christens Zeile, sondern auf «${fokus}». ` +
+				`Nach «Verlassen» steht der Fokus nicht an Cmusters Zeile, sondern auf «${fokus}». ` +
 					`Nach ${Date.now() - start} ms Suche (die Zeiten unten zählen ab ` +
 					`Beobachtungsbeginn, also vor dem Absenden): ` +
 					`Zielmarke ${lage?.treffer ?? 'fehlt'}, ` +
@@ -5438,7 +5438,7 @@ async function main() {
 			// vollständig.
 			const wert = async (feld, name) =>
 				feld.locator('option', { hasText: name }).first().getAttribute('value');
-			await wer.selectOption(await wert(wer, `Aebi ${LAUF}`));
+			await wer.selectOption(await wert(wer, `Amuster ${LAUF}`));
 
 			/*
 			 * **Niemand bevollmächtigt sich selbst** (Auftraggeber, 24.08.2026:
@@ -5452,7 +5452,7 @@ async function main() {
 			 * mitgeschickt.
 			 */
 			const selbst = leitung
-				.locator('form.erfassen ul.liste li', { hasText: `Aebi ${LAUF}` })
+				.locator('form.erfassen ul.liste li', { hasText: `Amuster ${LAUF}` })
 				.first();
 			behaupte(await selbst.count(), 'Die bevollmächtigte Partei fehlt in der Liste');
 			behaupte(
@@ -5471,7 +5471,7 @@ async function main() {
 
 			const suche = leitung.locator('form.erfassen input[type="search"]');
 			behaupte(await suche.count(), 'Keine Suche in der Mehrfachauswahl');
-			await suche.fill(`Christen ${LAUF}`);
+			await suche.fill(`Cmuster ${LAUF}`);
 			const treffer = leitung.locator('form.erfassen input[name="vertritt"]');
 			await warteAufTreffer(treffer, 1);
 			await treffer.first().check();
@@ -5497,7 +5497,7 @@ async function main() {
 			 * `/z` gerade auf den Block der handelnden Partei umgestellt.
 			 */
 			const eintrag = leitung
-				.locator('article.vollmacht', { hasText: `Christen ${LAUF}` })
+				.locator('article.vollmacht', { hasText: `Cmuster ${LAUF}` })
 				.first();
 			behaupte(await eintrag.count(), 'Die eben erfasste Vollmacht steht nicht in der Liste');
 			behaupte(
@@ -5529,7 +5529,7 @@ async function main() {
 				'gilt damit als anwesend',
 				'Die vertretene Partei wurde nicht als anwesend geführt'
 			);
-			return 'Aebi vertritt Christen';
+			return 'Amuster vertritt Cmuster';
 		});
 
 		/*
@@ -5649,12 +5649,12 @@ async function main() {
 		/*
 		 * **Der Einlass am Eingang, in einem Zug** (Vorschlag des Auftraggebers vom 04.08.2026).
 		 *
-		 * Christen ist eben gegangen und wieder als vertretbar zu haben; hier
-		 * kommt Bucher an den Tisch, ohne Karte, mit dem Blatt in der Hand. Ein
+		 * Cmuster ist eben gegangen und wieder als vertretbar zu haben; hier
+		 * kommt Bmuster an den Tisch, ohne Karte, mit dem Blatt in der Hand. Ein
 		 * Formular, ein Tipp: eingelassen, Vollmacht erfasst, belegt, bestätigt.
 		 */
 		await schritt('Einlass mit Vollmacht in einem Zug', async () => {
-			// Zuerst die bestehende Vertretung beenden — sonst ist Christen bereits
+			// Zuerst die bestehende Vertretung beenden — sonst ist Cmuster bereits
 			// vertreten und steht zu Recht nicht mehr zur Wahl. Damit ist auch das
 			// Beenden geprüft.
 			await leitung.goto(`${ZIEL}/versammlungen/${versammlungId}/vollmachten`, {
@@ -5677,8 +5677,8 @@ async function main() {
 			await leitung.goto(`${ZIEL}/versammlungen/${versammlungId}/anwesenheit`, {
 				waitUntil: 'domcontentloaded'
 			});
-			// Bucher geht kurz hinaus, damit er neu eingelassen werden kann.
-			const zeileB = leitung.locator('tr', { hasText: `Bucher ${LAUF}` });
+			// Bmuster geht kurz hinaus, damit er neu eingelassen werden kann.
+			const zeileB = leitung.locator('tr', { hasText: `Bmuster ${LAUF}` });
 			await abschicken(
 				leitung,
 				zeileB.first().locator('form[action="?/verlassen"] button[type="submit"]'),
@@ -5689,7 +5689,7 @@ async function main() {
 			 * Kein Warten nötig, und ein Warten wäre hier irreführend (aus dem
 			 * Code-Review): Der Aufklapper hängt nicht am `?/verlassen`-Post,
 			 * sondern nur an `{#if laufend}` — er steht schon vorher da. Was
-			 * wirklich nachläuft, ist Buchers Wählbarkeit in «Wer trifft ein»,
+			 * wirklich nachläuft, ist Bmusters Wählbarkeit in «Wer trifft ein»,
 			 * und darauf wartet `warteAufTreffer` weiter unten.
 			 */
 			const auf = leitung.locator('details.vonhand summary');
@@ -5710,7 +5710,7 @@ async function main() {
 			const werListe = formular.locator('label.wer');
 			const werSuche = werListe.locator('input[type="search"]');
 			behaupte(await werSuche.count(), 'Keine Suche in «Wer trifft ein»');
-			await werSuche.fill(`Bucher ${LAUF}`);
+			await werSuche.fill(`Bmuster ${LAUF}`);
 			const werTreffer = werListe.locator('input[name="partei"]:not([disabled])');
 			await warteAufTreffer(werTreffer, 1);
 			await werTreffer.first().check();
@@ -5725,12 +5725,12 @@ async function main() {
 			behaupte(await suchfeld.count(), 'Keine Suche in der Vertretungswahl');
 			/*
 			 * **Wer nicht gewählt werden kann, steht trotzdem da — mit Grund.**
-			 * Aebi ist im Saal; die Zeile muss erscheinen, gesperrt sein und sagen,
+			 * Amuster ist im Saal; die Zeile muss erscheinen, gesperrt sein und sagen,
 			 * warum. Sie wegzulassen liesse die Sitzungsleitung im Saal rätseln, ob
 			 * sie sich vertippt hat.
 			 */
-			await suchfeld.fill(`Aebi ${LAUF}`);
-			const gesperrt = vollmachtsblock.locator('li.gesperrt', { hasText: `Aebi ${LAUF}` });
+			await suchfeld.fill(`Amuster ${LAUF}`);
+			const gesperrt = vollmachtsblock.locator('li.gesperrt', { hasText: `Amuster ${LAUF}` });
 			await gesperrt.first().waitFor({ state: 'visible', timeout: 5000 });
 			await behaupteText(leitung, 'bereits anwesend', 'Der Sperrgrund fehlt in der Auswahl');
 			behaupte(
@@ -5738,7 +5738,7 @@ async function main() {
 				'Eine bereits anwesende Partei lässt sich als bevollmächtigend wählen'
 			);
 
-			await suchfeld.fill(`Christen ${LAUF}`);
+			await suchfeld.fill(`Cmuster ${LAUF}`);
 			const treffer = vollmachtsblock.locator('input[name="vertritt"]:not([disabled])');
 			await warteAufTreffer(treffer, 1);
 			await treffer.first().check();
@@ -5749,7 +5749,7 @@ async function main() {
 				'Mit Vollmacht für',
 				'Der Einlass erfasste die Vollmacht nicht mit'
 			);
-			return 'Bucher eingelassen, Vollmacht für Christen bestätigt';
+			return 'Bmuster eingelassen, Vollmacht für Cmuster bestätigt';
 		});
 
 		/*
@@ -5783,7 +5783,7 @@ async function main() {
 			await leitung.goto(`${ZIEL}/versammlungen/${versammlungId}/anwesenheit`, {
 				waitUntil: 'domcontentloaded'
 			});
-			const zeileC = leitung.locator('tr', { hasText: `Christen ${LAUF}` });
+			const zeileC = leitung.locator('tr', { hasText: `Cmuster ${LAUF}` });
 			const standC = (await zeileC.first().innerText()).replace(/\s+/g, ' ');
 			behaupte(
 				/gegangen|nicht erschienen/i.test(standC),
@@ -5794,8 +5794,8 @@ async function main() {
 			behaupte(await auf.count(), 'Kein Weg für eine dritte Person');
 			await auf.click();
 			const formular = leitung.locator('details.dritte form');
-			await formular.locator('input[name="bevollmaechtigtName"]').fill(`Ruth Kunz ${LAUF}`);
-			await formular.locator('input[type="search"]').fill(`Christen ${LAUF}`);
+			await formular.locator('input[name="bevollmaechtigtName"]').fill(`Ruth Probe ${LAUF}`);
+			await formular.locator('input[type="search"]').fill(`Cmuster ${LAUF}`);
 			const treffer = formular.locator('input[name="vertritt"]');
 			await warteAufTreffer(treffer, 1);
 			await treffer.first().check();
@@ -5803,10 +5803,10 @@ async function main() {
 
 			await behaupteText(
 				leitung,
-				`Ruth Kunz ${LAUF} vertritt Christen`,
+				`Ruth Probe ${LAUF} vertritt Cmuster`,
 				'Die dritte Person wurde nicht als Vertreterin geführt'
 			);
-			return 'Ruth Kunz vertritt Christen';
+			return 'Ruth Probe vertritt Cmuster';
 		});
 
 		/*
@@ -5834,10 +5834,10 @@ async function main() {
 
 			const wer = leitung.locator('select[name="bevollmaechtigt"]');
 			await wer.selectOption(
-				await wer.locator('option', { hasText: `Bucher ${LAUF}` }).first().getAttribute('value')
+				await wer.locator('option', { hasText: `Bmuster ${LAUF}` }).first().getAttribute('value')
 			);
 			const suche = leitung.locator('form.erfassen input[type="search"]');
-			await suche.fill(`Christen ${LAUF}`);
+			await suche.fill(`Cmuster ${LAUF}`);
 			const treffer = leitung.locator('form.erfassen input[name="vertritt"]:not([disabled])');
 			await warteAufTreffer(treffer, 1);
 			await treffer.first().check();
@@ -5851,8 +5851,8 @@ async function main() {
 				leitung,
 				leitung.locator('form[action="?/bestaetigen"] button[type="submit"]:not([hidden])').first()
 			);
-			await behaupteText(leitung, 'gilt damit als anwesend', 'Christen zog nicht nach');
-			return `Bucher ${LAUF} bevollmächtigt für Christen`;
+			await behaupteText(leitung, 'gilt damit als anwesend', 'Cmuster zog nicht nach');
+			return `Bmuster ${LAUF} bevollmächtigt für Cmuster`;
 		});
 
 		await schritt('Die Anwesenheitsliste nennt die Vertretung', async () => {
@@ -6121,15 +6121,15 @@ async function main() {
 				await abschicken(leitung, formular.locator('button[type="submit"]').first());
 			};
 
-			await erklaere('Aebi');
-			await behaupteText(leitung, 'Aebi', 'Der erste Ausstand steht nicht in der Liste');
+			await erklaere('Amuster');
+			await behaupteText(leitung, 'Amuster', 'Der erste Ausstand steht nicht in der Liste');
 
 			/*
 			 * **Der eigentliche Befund.** Scheitert er, meldet der Server «für
 			 * diese Partei ist bereits ein Ausstand erklärt» — dann ging die
 			 * erste Partei als verborgenes Feld nochmals mit.
 			 */
-			await erklaere('Bucher');
+			await erklaere('Bmuster');
 
 			const zurueck = leitung.locator('form[action="?/ausstandZurueck"]');
 			const wieviele = await zurueck.count();
@@ -6702,7 +6702,7 @@ async function main() {
 
 		/*
 		 * **Das zweite Telefon stimmt für die vertretene Partei** — und nur für
-		 * sie. Damit ist die Abstimmung noch unvollständig (Bucher selbst fehlt),
+		 * sie. Damit ist die Abstimmung noch unvollständig (Bmuster selbst fehlt),
 		 * und die folgenden Etappen prüfen weiterhin, dass der Beamer das Ergebnis
 		 * bis zur Verkündung zurückhält.
 		 */
@@ -6757,7 +6757,7 @@ async function main() {
 			 * **Die eigene Stimme heisst «Ihre eigene Stimme», nicht beim Namen**
 			 * (Code-Review 06.09.2026). Der Kasten listete die offenen Parteien
 			 * über `p.name` — und die eigene ist eine davon. Auf dem Telefon stand
-			 * dann «Für Anna Bucher haben Sie noch nicht gestimmt», wo Anna Bucher
+			 * dann «Für Anna Bmuster haben Sie noch nicht gestimmt», wo Anna Bmuster
 			 * die lesende Person selbst ist. Genau diesen Ablauf fährt der Schritt
 			 * hier, deshalb wird die Sache hier auch geprüft und nicht der
 			 * Wortlaut.
@@ -6780,7 +6780,7 @@ async function main() {
 			);
 
 			aktuelleSeite = leitung;
-			return 'für Christen, nicht für sich; offene Stimme benannt';
+			return 'für Cmuster, nicht für sich; offene Stimme benannt';
 		});
 
 		await schritt('Leitung sieht den Fortschritt ohne Verteilung', async () => {
@@ -8209,14 +8209,14 @@ async function main() {
 		 * 25.09.2026). Bis dahin liessen sich Betroffene nur im Entwurf
 		 * zuordnen, und die Sperre beim Eröffnen hatte im Saal keinen Weg.
 		 *
-		 * **Bucher ist betroffen, nicht Aebi.** Betroffene stehen in der
+		 * **Bmuster ist betroffen, nicht Amuster.** Betroffene stehen in der
 		 * Auswertung namentlich (die Ausnahme von NFR-17, deren Zustimmung das
 		 * Gesetz verlangt), und der Schritt «Auswertung belegt …» misst, dass
-		 * «Aebi» dort nicht steht. Die Stimmen erfasst die Sitzungsleitung
+		 * «Amuster» dort nicht steht. Die Stimmen erfasst die Sitzungsleitung
 		 * stellvertretend und namentlich: Welche Partei an welchem Telefon hängt,
 		 * steht in diesem Drehbuch nicht fest.
 		 */
-		const betroffen = `Bucher ${LAUF}`;
+		const betroffen = `Bmuster ${LAUF}`;
 		/** Die Kennungen der drei Parteien, aus der Wahlliste des Eintragens. */
 		const parteikennungen = {};
 		async function stimmeFuer(name, wahl) {
@@ -8250,7 +8250,7 @@ async function main() {
 			await wort.first().click();
 			const ein = leitung.locator('.eingriffe form[action="?/betroffeneEin"]');
 			await ein.waitFor({ state: 'visible', timeout: 5000 });
-			for (const name of [`Aebi ${LAUF}`, `Bucher ${LAUF}`, `Christen ${LAUF}`]) {
+			for (const name of [`Amuster ${LAUF}`, `Bmuster ${LAUF}`, `Cmuster ${LAUF}`]) {
 				const wert = await ein
 					.locator('label', { hasText: name })
 					.locator('input')
@@ -8386,7 +8386,7 @@ async function main() {
 				leitung,
 				leitung.locator('form[action="?/oeffnen"] button[type="submit"]').first()
 			);
-			await stimmeFuer(`Aebi ${LAUF}`, 'yes');
+			await stimmeFuer(`Amuster ${LAUF}`, 'yes');
 			await leitung.goto(`${ZIEL}/versammlungen/${versammlungId}/leitung`, {
 				waitUntil: 'domcontentloaded'
 			});
@@ -8419,8 +8419,8 @@ async function main() {
 				leitung,
 				leitung.locator('form[action="?/oeffnen"] button[type="submit"]').first()
 			);
-			await stimmeFuer(`Aebi ${LAUF}`, 'yes');
-			await stimmeFuer(`Christen ${LAUF}`, 'yes');
+			await stimmeFuer(`Amuster ${LAUF}`, 'yes');
+			await stimmeFuer(`Cmuster ${LAUF}`, 'yes');
 			await stimmeFuer(betroffen, 'abstain');
 			await leitung.goto(`${ZIEL}/versammlungen/${versammlungId}/leitung`, {
 				waitUntil: 'domcontentloaded'
@@ -8452,8 +8452,8 @@ async function main() {
 				leitung,
 				leitung.locator('form[action="?/oeffnen"] button[type="submit"]').first()
 			);
-			await stimmeFuer(`Aebi ${LAUF}`, 'yes');
-			await stimmeFuer(`Christen ${LAUF}`, 'yes');
+			await stimmeFuer(`Amuster ${LAUF}`, 'yes');
+			await stimmeFuer(`Cmuster ${LAUF}`, 'yes');
 			await stimmeFuer(betroffen, 'no');
 			await leitung.goto(`${ZIEL}/versammlungen/${versammlungId}/leitung`, {
 				waitUntil: 'domcontentloaded'
@@ -8476,26 +8476,26 @@ async function main() {
 			});
 			await behaupteText(
 				leitung,
-				/Es fehlt die Zustimmung von Bucher[^.]*: Sie hatte vorab schriftlich zugestimmt/,
+				/Es fehlt die Zustimmung von Bmuster[^.]*: Sie hatte vorab schriftlich zugestimmt/,
 				'Die Auswertung nennt den Widerruf nicht'
 			);
 			return 'abgelehnt, Widerruf in Ergebnis und Auswertung';
 		});
 
 		await schritt('Veto im Ausstand: am Telefon zustimmen', async () => {
-			const leute = [`Aebi ${LAUF}`, `Bucher ${LAUF}`, `Christen ${LAUF}`];
+			const leute = [`Amuster ${LAUF}`, `Bmuster ${LAUF}`, `Cmuster ${LAUF}`];
 			const amTelefon = await telefonpartei();
 			/*
-			 * **Die Fallen dieses Bestands.** Bucher hält die Vollmacht für
-			 * Christen; steht Bucher im Ausstand, ruht Christens Stimme. Und die
+			 * **Die Fallen dieses Bestands.** Bmuster hält die Vollmacht für
+			 * Cmuster; steht Bmuster im Ausstand, ruht Cmusters Stimme. Und die
 			 * Wertquotenschwelle bemisst sich an allen Quoten: Mit nur einer
 			 * stimmenden Partei bleibt «Angenommen» unerreichbar. Für den Fall
 			 * «das Veto trägt» braucht es darum die Betroffene am Telefon und
 			 * **zwei** übrige Stimmen.
 			 */
 			behaupte(
-				amTelefon !== `Bucher ${LAUF}`,
-				`Dieser Schritt braucht ein Telefon, das nicht Bucher gehört: ${amTelefon}`
+				amTelefon !== `Bmuster ${LAUF}`,
+				`Dieser Schritt braucht ein Telefon, das nicht Bmuster gehört: ${amTelefon}`
 			);
 			const waehler = leute.filter((n) => n !== amTelefon);
 
@@ -8549,7 +8549,7 @@ async function main() {
 		});
 
 		await schritt('Veto im Ausstand: ein Nein lehnt ab, mündlich erfasst', async () => {
-			const leute = [`Aebi ${LAUF}`, `Bucher ${LAUF}`, `Christen ${LAUF}`];
+			const leute = [`Amuster ${LAUF}`, `Bmuster ${LAUF}`, `Cmuster ${LAUF}`];
 			const amTelefon = await telefonpartei();
 			/*
 			 * Zwei Betroffene im Ausstand: Die eine lehnt am Telefon ab, für die
@@ -8557,7 +8557,7 @@ async function main() {
 			 * Quote reicht damit für keine Mehrheit — abgelehnt wird der Antrag
 			 * ohnehin, und beides steht mit seinem Weg in der Auswertung.
 			 */
-			const zweite = leute.find((n) => n !== amTelefon && n !== `Bucher ${LAUF}`);
+			const zweite = leute.find((n) => n !== amTelefon && n !== `Bmuster ${LAUF}`);
 			const waehler = leute.filter((n) => n !== amTelefon && n !== zweite);
 			behaupte(zweite && waehler.length === 1, `Ungeeignete Rollenverteilung: ${amTelefon}`);
 
@@ -8638,7 +8638,7 @@ async function main() {
 			);
 			await feld.locator('input[type="search"]').fill(LAUF);
 			await feld.locator('label', { hasText: betroffen }).first().click();
-			await feld.locator('label', { hasText: `Aebi ${LAUF}` }).first().click();
+			await feld.locator('label', { hasText: `Amuster ${LAUF}` }).first().click();
 			await fuelle(leitung, '.eingriffe form[action="?/aufnehmen"] input[name="titel"]', 'Dachausbau gestaffelt');
 			await fuelle(
 				leitung,
@@ -8653,14 +8653,14 @@ async function main() {
 			await abschicken(leitung, form.locator('button[type="submit"]').first());
 			await behaupteText(
 				leitung,
-				`Als unmittelbar betroffen eingetragen: Aebi ${LAUF}.`,
+				`Als unmittelbar betroffen eingetragen: Amuster ${LAUF}.`,
 				'Die geänderte Auswahl ist nicht am Folgeantrag eingetragen'
 			);
 
 			await traktandumAufrufen('Dachausbau gestaffelt');
 			await behaupteText(
 				leitung,
-				`Neu betroffen: «Aebi ${LAUF}»`,
+				`Neu betroffen: «Amuster ${LAUF}»`,
 				'Vor dem Eröffnen fehlt der Hinweis auf neu Betroffene'
 			);
 			await behaupteText(
@@ -8696,7 +8696,7 @@ async function main() {
 				await dachvermerk.count(),
 				'Die Zeile von «Dachausbau gestaffelt» führt keinen Rückzugsvermerk mit dem Grund'
 			);
-			return `vorausgewählt ${betroffen}, eingetragen Aebi, Hinweis vor dem Eröffnen`;
+			return `vorausgewählt ${betroffen}, eingetragen Amuster, Hinweis vor dem Eröffnen`;
 		});
 
 		/*
@@ -8834,7 +8834,7 @@ async function main() {
 			 * Protokoll hätte nichts zu berichten.
 			 *
 			 * **Und erst jetzt, nach der letzten Abstimmung.** Ein Vermerk sperrt
-			 * das Telefon der Partei; früher gesetzt nähme er Aebi die Stimme, die
+			 * das Telefon der Partei; früher gesetzt nähme er Amuster die Stimme, die
 			 * die Schritte davor von ihr erwarten. Setzen geht nur, solange die
 			 * Versammlung läuft, also muss es vor dem Schluss geschehen. Zwischen
 			 * dem letzten Durchgang und dem Schluss ist das einzige Fenster.
@@ -8851,12 +8851,12 @@ async function main() {
 			 * ohne als Knopf «Stimmt doch von Hand». Nur die Handlung
 			 * `papierZuruecknehmen` gibt es allein dort, wo der Vermerk steht.
 			 */
-			const zeile = leitung.locator('tr', { hasText: `Aebi ${LAUF}` }).first();
+			const zeile = leitung.locator('tr', { hasText: `Amuster ${LAUF}` }).first();
 			behaupte(
 				(await zeile.locator('form[action="?/papierZuruecknehmen"]').count()) > 0,
-				'Der Vermerk steht nicht an Aebis Zeile — das Protokoll fände ihn nicht'
+				'Der Vermerk steht nicht an Amusters Zeile — das Protokoll fände ihn nicht'
 			);
-			return `Aebi ${LAUF} stimmt von Hand`;
+			return `Amuster ${LAUF} stimmt von Hand`;
 		});
 
 		await schritt('Versammlung schliessen', async () => {
@@ -8918,7 +8918,7 @@ async function main() {
 			const fassade = leitung.locator('article', { hasText: 'Fassadensanierung' }).first();
 			const fassadentext = (await fassade.innerText()).replace(/\s+/g, ' ');
 			behaupte(
-				!/Aebi|Bucher|Christen/.test(fassadentext),
+				!/Amuster|Bmuster|Cmuster/.test(fassadentext),
 				`Ein Name steht neben dem Stimmverhalten (NFR-17): ${fassadentext.slice(0, 260)}`
 			);
 		});
@@ -9200,7 +9200,7 @@ async function main() {
 				'Der Entwurf kennt den Abschnitt «Stimmabgabe» nicht, obwohl eine Partei auf Papier stimmte'
 			);
 			behaupte(
-				text.includes(`Aebi ${LAUF}`),
+				text.includes(`Amuster ${LAUF}`),
 				'Der Abschnitt nennt die Papierpartei nicht — der Vermerk wäre nicht nachvollziehbar'
 			);
 			behaupte(
@@ -9573,7 +9573,7 @@ async function main() {
 			const verstecktes = leitung.locator('input[name="stand-sitzungsleitung"]');
 			behaupte(await verstecktes.count(), 'Das Formular schickt den bekannten Stand nicht mit');
 
-			const eins = `Rita Berger ${LAUF}`;
+			const eins = `Rita Beispiel ${LAUF}`;
 			const zwei = `Peter Muster ${LAUF}`;
 			const knopf = (seite) => seite.locator('form[action="?/leitung"] button[type="submit"]');
 

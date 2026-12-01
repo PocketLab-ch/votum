@@ -117,10 +117,10 @@ try {
 	let zweite;
 	const NAME = `Prüflauf Warnungen ${LAUF}`;
 	const LEUTE = [
-		['Aebi', '200'],
-		['Bucher', '200'],
-		['Custer', '300'],
-		['Dubach', '300']
+		['Amuster', '200'],
+		['Bmuster', '200'],
+		['Cmuster', '300'],
+		['Dmuster', '300']
 	];
 
 	await schritt('Anmelden', async () => {
@@ -274,13 +274,13 @@ try {
 		behaupte(await frei.count(), `Keine Freigabe: ${(await seitentext()).slice(0, 300)}`);
 		await abschicken(frei.first());
 
-		// Dubach bevollmächtigt die Verwaltung, die nicht Eigentümerin ist.
+		// Dmuster bevollmächtigt die Verwaltung, die nicht Eigentümerin ist.
 		await gehe(`/versammlungen/${zweite}/vollmachten`);
 		const vf = seite.locator('form[action="?/erfassen"]').first();
 		await vf.locator('input[name="art"][value="dritte"]').check();
 		await seite.waitForTimeout(150);
 		await vf.locator('input[name="bevollmaechtigtName"]').fill('Prüfverwaltung AG');
-		await vf.locator('label', { hasText: 'Dubach' }).locator('input[name="vertritt"]').first().check();
+		await vf.locator('label', { hasText: 'Dmuster' }).locator('input[name="vertritt"]').first().check();
 		await abschicken(vf.locator('button[type="submit"]').first());
 
 		// Vorab: Die Verwaltung tritt bei «Neue Veloständer» in den Ausstand.
@@ -300,19 +300,19 @@ try {
 		await seite.waitForTimeout(300);
 		const text = await seitentext();
 		behaupte(
-			/«Prüfverwaltung AG» hält Vollmachten von «Dubach»/.test(text),
+			/«Prüfverwaltung AG» hält Vollmachten von «Dmuster»/.test(text),
 			`Die Warnung zur ruhenden Vollmacht fehlt: ${text.slice(0, 600)}`
 		);
 		return 'Ausstand vorab, Vollmacht ruht';
 	});
 
-	await schritt('Eröffnen, nur Aebi und Bucher anwesend', async () => {
+	await schritt('Eröffnen, nur Amuster und Bmuster anwesend', async () => {
 		await gehe(`/versammlungen/${zweite}`);
 		const auf = seite.locator('form[action="?/eroeffnen"] button[type="submit"]');
 		behaupte(await auf.count(), `Kein Eröffnen: ${(await seitentext()).slice(0, 220)}`);
 		await abschicken(auf.first());
 
-		for (const wer of ['Aebi', 'Bucher']) {
+		for (const wer of ['Amuster', 'Bmuster']) {
 			await gehe(`/versammlungen/${zweite}/anwesenheit`);
 			const knopf = seite
 				.locator('tr, li', { hasText: wer })

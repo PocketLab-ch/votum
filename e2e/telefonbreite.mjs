@@ -216,7 +216,7 @@ try {
 	await abschicken(seite.locator('main button[type="submit"]').first());
 	const gemeinschaft = seite.url().split('/gemeinschaften/')[1]?.split(/[/?#]/)[0];
 
-	for (const [i, wer] of ['Aebi', 'Bucher'].entries()) {
+	for (const [i, wer] of ['Amuster', 'Bmuster'].entries()) {
 		await seite.goto(`${ZIEL}/gemeinschaften/${gemeinschaft}/einheiten`, {
 			waitUntil: 'domcontentloaded'
 		});

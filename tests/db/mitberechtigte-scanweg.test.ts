@@ -6,9 +6,6 @@
  * Ereignis, und die zweite Mitberechtigte ohne eigene Einheit kommt über
  * dieselbe Karte der gemeinschaftlichen Zeile; den Fall unterscheidet Votum
  * nicht und schweigt.
- *
- * Gefahren wird der Test von der übernehmenden Sitzung (OpenCode fährt keine
- * Datenbank).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';

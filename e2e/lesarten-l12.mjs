@@ -46,7 +46,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const TITEL = 'Luxuriöse bauliche Massnahme';
-const LEUTE = ['Aebi', 'Bucher', 'Christen'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster'].map((n) => `${n} ${LAUF}`);
 // Zwei von drei Parteien tragen die Beschlussfähigkeit (600 von 1000, zwei von
 // drei Köpfen). Nur so lässt sich der Fall messen, in dem ein eingetragener
 // Eigentümer fehlt.
@@ -296,7 +296,7 @@ try {
 
 		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
 		await oeffneErfassung();
-		for (const wer of ['Aebi', 'Bucher']) {
+		for (const wer of ['Amuster', 'Bmuster']) {
 			await seite
 				.locator('tr', { hasText: wer })
 				.first()

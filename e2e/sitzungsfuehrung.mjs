@@ -237,13 +237,13 @@ const codes = [];
 const NAME = `Prüflauf Sitzungsführung ${LAUF}`;
 /*
  * **Mit Zeitstempel, damit das Aufräumen sie findet** (25.08.2026). Ohne ihn
- * hiessen die Eigentümer schlicht «Ackermann», «Brunner», «Caduff». Die
+ * trugen die Eigentümer nur einen Nachnamen. Die
  * Gemeinschaft darüber trägt den Stempel und verschwindet beim Aufräumen — die
  * **Personen** blieben, weil kein Namensmuster auf sie passt. So waren 115
  * verwaiste Personen aufgelaufen, und die Eigentümerliste zeigte 233 Zeilen mit
- * zwei Dutzend gleichnamigen «Ackermann».
+ * zwei Dutzend Gleichnamigen.
  */
-const LEUTE = ['Ackermann', 'Brunner', 'Caduff'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster'].map((n) => `${n} ${LAUF}`);
 const GESCHAEFTE = [
 	['Ersatz der Waschmaschine', 'Die Waschmaschine wird ersetzt.'],
 	['Anstrich des Treppenhauses', 'Das Treppenhaus wird neu gestrichen.'],
@@ -1350,7 +1350,7 @@ try {
 			behaupte(await block.count(), 'Kein Weg, eine Stimme von Hand zu erfassen');
 			await block.locator('summary').first().click();
 			await leitung.waitForTimeout(200);
-			await block.locator('input[name="begruendung"]').fill('Caduff ohne Gerät, im Saal abgestimmt');
+			await block.locator('input[name="begruendung"]').fill('Cmuster ohne Gerät, im Saal abgestimmt');
 			const zeileC = leitung.locator('tr', { hasText: LEUTE[2] });
 			behaupte(await zeileC.count(), `Keine Zeile für ${LEUTE[2]}`);
 			await zeileC.locator('input[type="radio"][value="yes"]').first().check();
@@ -2376,7 +2376,7 @@ try {
 		);
 		// Keine Namen an der Wand — auch nicht am Ende (AD-11).
 		behaupte(
-			!/Ackermann|Brunner|Caduff/.test(wand),
+			!/Amuster|Bmuster|Cmuster/.test(wand),
 			'Die Abschlussseite nennt Namen'
 		);
 		return 'Knopf am Ende, Wand mit Beschlüssen, keine Namen';

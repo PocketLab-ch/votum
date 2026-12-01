@@ -157,7 +157,7 @@ try {
 	let gemeinschaft;
 	let versammlung;
 	const NAME = `Prüflauf Ausstand ${LAUF}`;
-	const LEUTE = ['Aebi', 'Bucher', 'Christen', 'Duss'];
+	const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster'];
 
 	await schritt('Anmelden', async () => {
 		await gehe('/anmelden');
@@ -292,7 +292,7 @@ try {
 		await tf
 			.locator('textarea[name="antragswortlaut"], input[name="antragswortlaut"]')
 			.first()
-			.fill('Der Hauswartauftrag wird an die Firma Duss vergeben.');
+			.fill('Der Hauswartauftrag wird an die Firma Dmuster vergeben.');
 		// Ohne Erfordernis lässt sich die Abstimmung später nicht öffnen — und das
 		// ist richtig so: Ohne Schwelle liesse sich nicht sagen, wann angenommen ist.
 		await tf.locator('select[name="erfordernis"]').selectOption('k-verwaltung-gewoehnlich');
@@ -346,14 +346,14 @@ try {
 		await kf
 			.locator('textarea[name="antragswortlaut"], input[name="antragswortlaut"]')
 			.first()
-			.fill('Die Verwaltung wird ermächtigt, gegen Duss auf Ausschluss zu klagen.');
+			.fill('Die Verwaltung wird ermächtigt, gegen Dmuster auf Ausschluss zu klagen.');
 		await kf.locator('select[name="erfordernis"]').selectOption('k-ausschlussklage');
 		await abschicken(kf.locator('button[type="submit"]').first());
 
 		/*
 		 * **Ohne beklagte Partei keine Freigabe** (Produktentscheid 29.09.2026:
 		 * «Ausschluss muss die ausgeschlossene Partei / Einheit benannt werden»).
-		 * Erst die Sperre sehen, dann Duss im Entwurf eintragen. Bis dahin trug
+		 * Erst die Sperre sehen, dann Dmuster im Entwurf eintragen. Bis dahin trug
 		 * dieses Drehbuch ihn erst im Saal ein.
 		 */
 		await gehe(`/versammlungen/${versammlung}/freigabe`);
@@ -374,8 +374,8 @@ try {
 			/Beklagte Partei, sie stimmt nicht mit/.test(feld),
 			`Das Feld heisst nicht «Beklagte Partei»: ${feld.slice(0, 300)}`
 		);
-		const duss = kform.locator('label', { hasText: 'Duss' }).locator('input[name="betroffene"]');
-		behaupte(await duss.count(), 'Kein Kästchen für Duss unter «Beklagte Partei»');
+		const duss = kform.locator('label', { hasText: 'Dmuster' }).locator('input[name="betroffene"]');
+		behaupte(await duss.count(), 'Kein Kästchen für Dmuster unter «Beklagte Partei»');
 		await duss.first().check();
 		await abschicken(kform.locator('button[type="submit"]').first());
 
@@ -391,11 +391,11 @@ try {
 		return versammlung.slice(0, 8);
 	});
 
-	await schritt('Bucher lässt sich durch Aebi vertreten', async () => {
+	await schritt('Bmuster lässt sich durch Amuster vertreten', async () => {
 		/*
-		 * **Der Aufbau für die zweite Hälfte.** Bucher kommt nicht; Aebi übt ihre
-		 * Stimme aus. Beim Hauswartauftrag spielt das keine Rolle — dort ist Duss
-		 * im Ausstand. Beim Budget tritt Aebi in den Ausstand, und dann steht die
+		 * **Der Aufbau für die zweite Hälfte.** Bmuster kommt nicht; Amuster übt ihre
+		 * Stimme aus. Beim Hauswartauftrag spielt das keine Rolle — dort ist Dmuster
+		 * im Ausstand. Beim Budget tritt Amuster in den Ausstand, und dann steht die
 		 * Frage im Raum, die BGE 134 III 481 E. 3.8 beantwortet.
 		 */
 		await gehe(`/versammlungen/${versammlung}/vollmachten`);
@@ -403,13 +403,13 @@ try {
 		behaupte(await form.count(), `Kein Erfassungsformular: ${(await seitentext()).slice(0, 250)}`);
 		await form.locator('input[name="art"][value="eigentuemer"]').check();
 		await seite.waitForTimeout(150);
-		await form.locator('select[name="bevollmaechtigt"]').selectOption({ label: 'Aebi' });
+		await form.locator('select[name="bevollmaechtigt"]').selectOption({ label: 'Amuster' });
 
 		// «Vollmacht für» ist eine Liste mit Kästchen; mehrere wären möglich.
-		const bucher = form.locator('ul.liste li', { hasText: 'Bucher' }).first();
+		const bucher = form.locator('ul.liste li', { hasText: 'Bmuster' }).first();
 		behaupte(
 			await bucher.count(),
-			`Bucher steht nicht zur Auswahl: ${(await seitentext()).slice(0, 300)}`
+			`Bmuster steht nicht zur Auswahl: ${(await seitentext()).slice(0, 300)}`
 		);
 		await bucher.locator('input[type="checkbox"][name="vertritt"]').check();
 		await abschicken(form.locator('button[type="submit"]').first());
@@ -429,7 +429,7 @@ try {
 			/bestätigt|wirksam/i.test(await seitentext()),
 			`Die Vollmacht ist nicht wirksam: ${(await seitentext()).slice(0, 300)}`
 		);
-		return 'Aebi vertritt Bucher';
+		return 'Amuster vertritt Bmuster';
 	});
 
 	await schritt('Alle vier anwesend, Traktandum aufgerufen', async () => {
@@ -510,7 +510,7 @@ try {
 		return 'Pflichtfeld';
 	});
 
-	await schritt('Duss tritt in den Ausstand — über die Schnellsuche', async () => {
+	await schritt('Dmuster tritt in den Ausstand — über die Schnellsuche', async () => {
 		/*
 		 * **Suchen statt scrollen** (21.08.2026): «bei Ausstand müsste noch eine
 		 * Schnellsuche rein. Sonst wird es mühsam, wenn man bei 80 Köpfen den
@@ -521,7 +521,7 @@ try {
 		const suche = form.locator('input[type="search"]');
 		behaupte(await suche.count(), 'Keine Schnellsuche im Ausstand');
 		const alle = await form.locator('.wahlliste li').count();
-		await suche.fill('Duss');
+		await suche.fill('Dmuster');
 		await seite.waitForTimeout(200);
 		const gefiltert = await form.locator('.wahlliste li').count();
 		behaupte(
@@ -534,7 +534,7 @@ try {
 		await abschicken(form.locator('button[type="submit"]'));
 
 		const text = await seitentext();
-		behaupte(/Duss/.test(text), 'Der Ausstand steht nicht da');
+		behaupte(/Dmuster/.test(text), 'Der Ausstand steht nicht da');
 		// **Der Nachweis hat den Wortlaut gewechselt, nicht den Zweck** (Ä-25,
 		// 24.09.2026). Verlangt war und bleibt, dass die Seite die Rechtsfolge
 		// nennt. Sie lautet nicht mehr «weder bei den Köpfen noch bei den
@@ -594,9 +594,9 @@ try {
 		await oeffneErfassung();
 
 		for (const [wer, wahl] of [
-			['Aebi', 'yes'],
-			['Bucher', 'yes'],
-			['Christen', 'no']
+			['Amuster', 'yes'],
+			['Bmuster', 'yes'],
+			['Cmuster', 'no']
 		]) {
 			const zeile = seite.locator('tr', { hasText: wer }).first();
 			const knopf = zeile.locator(`input[type="radio"][value="${wahl}"]`).first();
@@ -622,7 +622,7 @@ try {
 		await gehe(`/versammlungen/${versammlung}/auswertung`);
 		const text = await seitentext();
 		behaupte(
-			/Duss/.test(text) && /Ausstand/.test(text),
+			/Dmuster/.test(text) && /Ausstand/.test(text),
 			`Der Ausstand fehlt in der Auswertung: ${text.slice(0, 400)}`
 		);
 		behaupte(/Art\. 68/.test(text), 'Die Rechtsgrundlage fehlt');
@@ -639,10 +639,10 @@ try {
 	// ── Wer im Ausstand ist, kann auch niemanden vertreten ──────────────────
 	//
 	// BGE 134 III 481 E. 3.8. Am zweiten Traktandum, weil der
-	// Ausstand je Traktandum gilt: Beim Hauswartauftrag hat Aebi eben noch für
-	// Bucher mitgestimmt.
+	// Ausstand je Traktandum gilt: Beim Hauswartauftrag hat Amuster eben noch für
+	// Bmuster mitgestimmt.
 
-	await schritt('Budget aufgerufen, Aebi tritt in den Ausstand', async () => {
+	await schritt('Budget aufgerufen, Amuster tritt in den Ausstand', async () => {
 		await gehe(`/versammlungen/${versammlung}/leitung`);
 		const zeile = seite.locator('.baum li', { hasText: 'Budget 2028' }).first();
 		const aufrufen = zeile.locator('form[action="?/aufrufen"] button[type="submit"]').first();
@@ -652,12 +652,12 @@ try {
 		await seite.locator('.eingriffe .wort', { hasText: 'Ausstand' }).first().click();
 		await seite.waitForTimeout(150);
 		const form = seite.locator('form[action="?/ausstand"]');
-		await form.locator('input[type="search"]').fill('Aebi');
+		await form.locator('input[type="search"]').fill('Amuster');
 		await seite.waitForTimeout(200);
 		await form.locator('.wahlliste input[type="checkbox"]').first().check();
 		await form.locator('input[name="grund"]').fill('Das Budget trägt seine eigene Entschädigung.');
 		await abschicken(form.locator('button[type="submit"]'));
-		return 'Aebi im Ausstand';
+		return 'Amuster im Ausstand';
 	});
 
 	await schritt('Die Vollmacht ruht — und die Seite sagt es vorher', async () => {
@@ -679,13 +679,13 @@ try {
 			`Der Ausstand steht nicht als Stand da: ${text.slice(0, 600)}`
 		);
 		behaupte(
-			/Bucher/.test(text) && /niemanden vertreten/.test(text),
+			/Bmuster/.test(text) && /niemanden vertreten/.test(text),
 			`Der Grund fehlt: ${text.slice(0, 400)}`
 		);
 		return 'vor der Abstimmung genannt';
 	});
 
-	await schritt('Bucher steht nicht mehr zur Stimmerfassung', async () => {
+	await schritt('Bmuster steht nicht mehr zur Stimmerfassung', async () => {
 		// Wer nicht mitstimmt, bekommt keine Knöpfe, die alle in dieselbe Absage
 		// laufen — weder hier noch am Telefon.
 		await gehe(`/versammlungen/${versammlung}/leitung`);
@@ -697,20 +697,20 @@ try {
 		const erfassung = seite.locator('form[action="?/erfassen"]');
 		const zeilen = await erfassung.locator('tr').allInnerTexts();
 		const wen = zeilen.join(' ').replace(/\s+/g, ' ');
-		behaupte(!/Aebi/.test(wen), `Der Ausgetretene steht noch in der Erfassung: ${wen.slice(0, 250)}`);
+		behaupte(!/Amuster/.test(wen), `Der Ausgetretene steht noch in der Erfassung: ${wen.slice(0, 250)}`);
 		behaupte(
-			!/Bucher/.test(wen),
+			!/Bmuster/.test(wen),
 			`Die ruhend Vertretene steht noch in der Erfassung: ${wen.slice(0, 250)}`
 		);
-		behaupte(/Christen/.test(wen) && /Duss/.test(wen), `Es fehlen Stimmberechtigte: ${wen.slice(0, 250)}`);
-		return 'nur Christen und Duss';
+		behaupte(/Cmuster/.test(wen) && /Dmuster/.test(wen), `Es fehlen Stimmberechtigte: ${wen.slice(0, 250)}`);
+		return 'nur Cmuster und Dmuster';
 	});
 
 	await schritt('Gezählt werden zwei, nicht vier', async () => {
 		await oeffneErfassung();
 		for (const [wer, wahl] of [
-			['Christen', 'yes'],
-			['Duss', 'no']
+			['Cmuster', 'yes'],
+			['Dmuster', 'no']
 		]) {
 			const zeile = seite.locator('tr', { hasText: wer }).first();
 			const knopf = zeile.locator(`input[type="radio"][value="${wahl}"]`).first();
@@ -730,7 +730,7 @@ try {
 		 * Zweitens stimmte der Wortlaut nicht mehr: Die Seite schreibt «1 Ja von
 		 * 2 Kopfstimmen». «1 von 2» kommt darin nicht vor, und der Schritt war
 		 * deshalb dauerhaft rot — nachgeprüft am Bestand: Die Rechnung selbst ist
-		 * richtig (Bezugsgrösse 2, abgelehnt, Aebi im Ausstand, Bucher ruhend).
+		 * richtig (Bezugsgrösse 2, abgelehnt, Amuster im Ausstand, Bmuster ruhend).
 		 *
 		 * Deshalb greift die Behauptung jetzt die Ergebniskarte des richtigen
 		 * Geschäfts als Knoten und liest deren Text — kein Fenster fester Länge,
@@ -748,8 +748,8 @@ try {
 		 * steht auch die der Wertquoten; ein Muster auf «Bezugsgrösse N» allein
 		 * träfe beide (Code-Review 07.09.2026).
 		 */
-		// Ein Ja gegen ein Nein bei Basis 2: abgelehnt. Zählte Bucher mit, wäre
-		// die Basis 3 — und mit Aebis Stimme dazu stünde es ganz anders.
+		// Ein Ja gegen ein Nein bei Basis 2: abgelehnt. Zählte Bmuster mit, wäre
+		// die Basis 3 — und mit Amusters Stimme dazu stünde es ganz anders.
 		behaupte(
 			/1 Ja von 2 Kopfstimmen/.test(kasten),
 			`Die Kopfstimmen stimmen nicht: ${kasten.slice(0, 400)}`
@@ -765,7 +765,7 @@ try {
 		await gehe(`/versammlungen/${versammlung}/auswertung`);
 		const text = await seitentext();
 		behaupte(
-			/«Bucher» war nur über Aebi vertreten/.test(text),
+			/«Bmuster» war nur über Amuster vertreten/.test(text),
 			`Die ruhende Vollmacht fehlt in der Auswertung: ${text.slice(0, 500)}`
 		);
 		behaupte(/BGE 134 III 481 E\. 3\.8/.test(text), 'Die Fundstelle fehlt');
@@ -774,11 +774,11 @@ try {
 
 	// ── Wen nur das Reglement ausnimmt, der vertritt weiter ─────────────────
 	//
-	// Produktentscheid 27.09.2026 (`quellen`, fragen.md, «Offen»). Aebi ist bei
+	// Produktentscheid 27.09.2026 (`quellen`, fragen.md, «Offen»). Amuster ist bei
 	// der Werkstattordnung betroffen, die Reglementsklausel nimmt ihn aus der
-	// Kopfbasis. Seine eigene Stimme zählt nicht, die für Bucher schon.
+	// Kopfbasis. Seine eigene Stimme zählt nicht, die für Bmuster schon.
 
-	await schritt('Werkstattordnung aufgerufen, Aebi als betroffen eingetragen', async () => {
+	await schritt('Werkstattordnung aufgerufen, Amuster als betroffen eingetragen', async () => {
 		await gehe(`/versammlungen/${versammlung}/leitung`);
 		const zeile = seite.locator('.baum li', { hasText: 'Werkstattordnung' }).first();
 		const aufrufen = zeile.locator('form[action="?/aufrufen"] button[type="submit"]').first();
@@ -806,14 +806,14 @@ try {
 			await form.count(),
 			`Die Reglementsklausel greift nicht, das Eingabefeld fehlt: ${(await seitentext()).slice(0, 400)}`
 		);
-		await form.locator('input[type="search"]').fill('Aebi');
+		await form.locator('input[type="search"]').fill('Amuster');
 		await seite.waitForTimeout(200);
 		await form.locator('.wahlliste input[type="checkbox"]').first().check();
 		await abschicken(form.locator('button[type="submit"]'));
-		return 'Aebi betroffen';
+		return 'Amuster betroffen';
 	});
 
-	await schritt('Die Vollmacht von Aebi ruht hier nicht', async () => {
+	await schritt('Die Vollmacht von Amuster ruht hier nicht', async () => {
 		await gehe(`/versammlungen/${versammlung}/leitung`);
 		const text = await seitentext();
 		behaupte(
@@ -828,17 +828,17 @@ try {
 		const wen = (await seite.locator('form[action="?/erfassen"]').locator('tr').allInnerTexts())
 			.join(' ')
 			.replace(/\s+/g, ' ');
-		behaupte(!/Aebi/.test(wen), `Der Betroffene steht in der Erfassung: ${wen.slice(0, 250)}`);
-		behaupte(/Bucher/.test(wen), `Bucher fehlt in der Erfassung: ${wen.slice(0, 250)}`);
-		return 'Bucher erfassbar, Aebi nicht';
+		behaupte(!/Amuster/.test(wen), `Der Betroffene steht in der Erfassung: ${wen.slice(0, 250)}`);
+		behaupte(/Bmuster/.test(wen), `Bmuster fehlt in der Erfassung: ${wen.slice(0, 250)}`);
+		return 'Bmuster erfassbar, Amuster nicht';
 	});
 
-	await schritt('Gezählt werden Bucher, Christen und Duss', async () => {
+	await schritt('Gezählt werden Bmuster, Cmuster und Dmuster', async () => {
 		await oeffneErfassung();
 		for (const [wer, wahl] of [
-			['Bucher', 'yes'],
-			['Christen', 'yes'],
-			['Duss', 'no']
+			['Bmuster', 'yes'],
+			['Cmuster', 'yes'],
+			['Dmuster', 'no']
 		]) {
 			const zeile = seite.locator('tr', { hasText: wer }).first();
 			const knopf = zeile.locator(`input[type="radio"][value="${wahl}"]`).first();
@@ -847,7 +847,7 @@ try {
 		await abschicken(seite.locator('form[action="?/erfassen"] button[type="submit"]').first());
 		await abschicken(seite.locator('form[action="?/schliessen"] button[type="submit"]').first());
 
-		// Basis drei (alle ausser Aebi), nötig zwei. Ruhte Buchers Vollmacht,
+		// Basis drei (alle ausser Amuster), nötig zwei. Ruhte Bmusters Vollmacht,
 		// stünde es 1 Ja von 3 und abgelehnt.
 		const karte = seite.locator('article.ergebnis', { hasText: 'Werkstattordnung' });
 		behaupte((await karte.count()) === 1, `Die Werkstattordnung steht ${await karte.count()}× da`);
@@ -861,18 +861,18 @@ try {
 	// ── Ehegatte und Verwandte des Beklagten ─────────────────────────────────
 	//
 	// Produktentscheid 27.09.2026 (`quellen`, fragen.md, «Offen»; ZGB Art. 68,
-	// BGE 134 III 481 E. 3.8). Duss ist beklagt, Aebi seine Ehefrau. Votum
+	// BGE 134 III 481 E. 3.8). Dmuster ist beklagt, Amuster seine Ehefrau. Votum
 	// kennt keine Verwandtschaft: Die Seite erinnert, die Leitung erklärt den
-	// Ausstand, und der nimmt Aebi samt der Vollmacht von Bucher heraus.
+	// Ausstand, und der nimmt Amuster samt der Vollmacht von Bmuster heraus.
 
-	await schritt('Ausschlussklage aufgerufen, Duss beklagt, die Seite nennt die Angehörigen', async () => {
+	await schritt('Ausschlussklage aufgerufen, Dmuster beklagt, die Seite nennt die Angehörigen', async () => {
 		await gehe(`/versammlungen/${versammlung}/leitung`);
 		const zeile = seite.locator('.baum li', { hasText: 'Ermächtigung zur Ausschlussklage' }).first();
 		const aufrufen = zeile.locator('form[action="?/aufrufen"] button[type="submit"]').first();
 		behaupte(await aufrufen.count(), 'Kein Knopf zum Aufrufen der Ausschlussklage');
 		await abschicken(aufrufen);
 
-		// Duss steht seit dem 29.09.2026 schon aus dem Entwurf als beklagt da
+		// Dmuster steht seit dem 29.09.2026 schon aus dem Entwurf als beklagt da
 		// (Schritt 5); im Saal wird er nicht mehr eingetragen.
 
 		const hinweis = (await seite.locator('.eingriffe').first().innerText()).replace(/\s+/g, ' ');
@@ -896,11 +896,11 @@ try {
 		return 'Hinweis vor der Abstimmung';
 	});
 
-	await schritt('Aebi tritt als Ehefrau des Beklagten in den Ausstand, Buchers Vollmacht ruht', async () => {
+	await schritt('Amuster tritt als Ehefrau des Beklagten in den Ausstand, Bmusters Vollmacht ruht', async () => {
 		await seite.locator('.eingriffe .wort', { hasText: 'Ausstand' }).first().click();
 		await seite.waitForTimeout(150);
 		const form = seite.locator('form[action="?/ausstand"]');
-		await form.locator('input[type="search"]').fill('Aebi');
+		await form.locator('input[type="search"]').fill('Amuster');
 		await seite.waitForTimeout(200);
 		await form.locator('.wahlliste input[type="checkbox"]').first().check();
 		await form.locator('input[name="grund"]').fill('Ehefrau des Beklagten (ZGB Art. 68).');
@@ -911,11 +911,11 @@ try {
 		const ruhend = seite.locator('p.ruhend').first();
 		behaupte(await ruhend.count(), `Keine ruhende Vollmacht: ${(await seitentext()).slice(0, 600)}`);
 		const satz = (await ruhend.innerText()).replace(/\s+/g, ' ');
-		behaupte(/Bucher/.test(satz) && /im Ausstand/.test(satz), `Der falsche Satz: ${satz}`);
+		behaupte(/Bmuster/.test(satz) && /im Ausstand/.test(satz), `Der falsche Satz: ${satz}`);
 		return 'Ausstand mit Grund, Vollmacht ruht';
 	});
 
-	await schritt('Gezählt wird ohne Duss, Aebi und Buchers Vollmacht', async () => {
+	await schritt('Gezählt wird ohne Dmuster, Amuster und Bmusters Vollmacht', async () => {
 		await gehe(`/versammlungen/${versammlung}/leitung`);
 		const oeffnen = seite.locator('form[action="?/oeffnen"] button[type="submit"]');
 		behaupte(await oeffnen.count(), `Kein Öffnen: ${(await seitentext()).slice(0, 220)}`);
@@ -925,18 +925,18 @@ try {
 		const wen = (await seite.locator('form[action="?/erfassen"]').locator('tr').allInnerTexts())
 			.join(' ')
 			.replace(/\s+/g, ' ');
-		for (const wer of ['Aebi', 'Bucher', 'Duss']) {
+		for (const wer of ['Amuster', 'Bmuster', 'Dmuster']) {
 			behaupte(!new RegExp(wer).test(wen), `${wer} steht in der Erfassung: ${wen.slice(0, 250)}`);
 		}
-		const knopf = seite.locator('tr', { hasText: 'Christen' }).first().locator('input[type="radio"][value="yes"]').first();
+		const knopf = seite.locator('tr', { hasText: 'Cmuster' }).first().locator('input[type="radio"][value="yes"]').first();
 		if (await knopf.count()) await knopf.check();
 		await abschicken(seite.locator('form[action="?/erfassen"] button[type="submit"]').first());
 		await abschicken(seite.locator('form[action="?/schliessen"] button[type="submit"]').first());
 
 		// Basis nach der Klausel Ziff. 11: die Anwesenden ohne den Beklagten
-		// und ohne die Ehefrau im Ausstand. Bucher zählt nicht, weil ihre
-		// Vertretung ruht; es bleibt Christen. Nach Gesetz wären es Bucher und
-		// Christen, 1 Ja von 2 und abgelehnt (so bis 2026-10-06). Zählte Duss
+		// und ohne die Ehefrau im Ausstand. Bmuster zählt nicht, weil ihre
+		// Vertretung ruht; es bleibt Cmuster. Nach Gesetz wären es Bmuster und
+		// Cmuster, 1 Ja von 2 und abgelehnt (so bis 2026-10-06). Zählte Dmuster
 		// mit, stünde er in der Erfassung oben, oder die Basis wäre 2.
 		const karte = seite.locator('article.ergebnis', { hasText: 'Ausschlussklage' });
 		behaupte((await karte.count()) === 1, `Die Ausschlussklage steht ${await karte.count()}× da`);
@@ -992,12 +992,12 @@ try {
 	 * (Produktentscheid 24.09.2026; Befund D-02 vom 22.08.2026: «die
 	 * Bezugsgrösse springt von 5 auf 4, ohne ein Wort der Erklärung»). Drei der
 	 * vier Abstimmungen dieses Drehbuchs tragen einen Ausstand: beim Hauswart
-	 * Duss allein (3 statt 4), beim Budget Aebi mit der ruhenden Vollmacht von
-	 * Bucher (2 statt 4), bei der Ausschlussklage Aebi als Ehefrau des
+	 * Dmuster allein (3 statt 4), beim Budget Amuster mit der ruhenden Vollmacht von
+	 * Bmuster (2 statt 4), bei der Ausschlussklage Amuster als Ehefrau des
 	 * Beklagten. Dort galt bis zum 29.09.2026 das Gesetz (2 statt 3; der
 	 * Beklagte steht schon ohne Ausstand nicht in der Zahl); seither rechnet sie
-	 * nach der Klausel Ziff. 11 über die Anwesenden, und ohne Aebis Ausstand
-	 * stünden auch sie und die dann nicht ruhende Vollmacht von Bucher in der
+	 * nach der Klausel Ziff. 11 über die Anwesenden, und ohne Amusters Ausstand
+	 * stünden auch sie und die dann nicht ruhende Vollmacht von Bmuster in der
 	 * Zahl: 1 statt 3. Die zweite ist der Fall, den eine Rechnung, die nur den
 	 * Ausgetretenen abzöge, falsch druckte.
 	 */

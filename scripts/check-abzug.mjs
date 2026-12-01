@@ -61,6 +61,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { fremdeAuszeichnung } from './lib/abzugzeichen.mjs';
 import { join } from 'node:path';
 
 const EXPORTSKRIPT = 'scripts/quorumsbaum-export.mjs';
@@ -476,6 +477,11 @@ for (const { ort, titel, karte, wert } of orte) {
 }
 if (insLeere.length > 0) {
 	scheitere('Der Abzug verweist auf einen Titel, den der Quorum-Finder dort nicht zeigt.', insLeere);
+}
+
+const zeichen = fremdeAuszeichnung(abzug);
+if (zeichen.length > 0) {
+	scheitere('Der Abzug trägt fremde Auszeichnung; die Website setzt ihn per innerHTML.', zeichen);
 }
 
 console.log(

@@ -26,13 +26,14 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, params }) => {
+	default: async ({ request, params, locals }) => {
 		const daten = await request.formData();
 		try {
 			const e = await meldeUeberSaal(
 				params.merkmal,
 				text(daten.get('name')),
-				text(daten.get('bemerkung')) || undefined
+				text(daten.get('bemerkung')) || undefined,
+				locals.herkunft
 			);
 			if (!e.gemeldet) {
 				return fail(400, {

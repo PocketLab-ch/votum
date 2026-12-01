@@ -43,7 +43,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const TITEL = 'Dachsanierung aus dem Erneuerungsfonds bezahlen';
-const LEUTE = ['Erfunden Aebi', 'Erfunden Bucher', 'Erfunden Christen'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Erfunden Amuster', 'Erfunden Bmuster', 'Erfunden Cmuster'].map((n) => `${n} ${LAUF}`);
 // Zwei kleine Wohnungen haben die Mehrheit der Köpfe, aber nicht die Hälfte
 // aller Wertquoten: Nur so trennt die Zählung die beiden Wahlen.
 const QUOTEN = ['200', '200', '600'];
@@ -277,9 +277,9 @@ try {
 		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
 		await oeffneErfassung();
 		for (const [wer, wahl] of [
-			['Erfunden Aebi', 'yes'],
-			['Erfunden Bucher', 'yes'],
-			['Erfunden Christen', 'no']
+			['Erfunden Amuster', 'yes'],
+			['Erfunden Bmuster', 'yes'],
+			['Erfunden Cmuster', 'no']
 		]) {
 			await seite
 				.locator('tr', { hasText: wer })

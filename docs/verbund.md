@@ -67,7 +67,7 @@ sie mit: 900 für das Haus, 100 für die Garage, zusammen ihre 1000.
 
 Wählen Sie beim Anlegen **«Eine übergeordnete Gemeinschaft, die andere
 zusammenfasst»**, verlangt das Formular nur noch Bezeichnung und Anschrift —
-gemessen sieben Felder statt zweiundzwanzig. Wertquoten-Nenner, Zählweise der
+sieben Felder statt zweiundzwanzig. Wertquoten-Nenner, Zählweise der
 Kopfstimme, Stichentscheid, Vollmachtenschranke und KI-Freigabe fallen weg.
 
 **Warum sie wegfallen dürfen.** Eine solche Gemeinschaft hat keine eigenen
@@ -142,11 +142,11 @@ Anteile ein zweites Mal an.
 ### Die Trägerschaft gemäss Grundbuch
 
 Legen Sie die Miteigentümergemeinschaft gleich mit ihren Häusern an, fragt
-das Formular **«Trägerschaft gemäss Grundbuch»** (seit 15.10.2026). Sie lesen die Antwort im Grundbuchauszug der
-gemeinsamen Parzelle unter «Eigentum» ab: Dort steht entweder ein Grundstück
-oder Stockwerkanteil, mit dem der Anteil verknüpft ist, oder es stehen Personen
-mit Namen. Den Auszug erhalten Sie beim Grundbuchamt. Dann wählen Sie einen von
-drei Werten:
+das Formular **«Trägerschaft gemäss Grundbuch»**. Sie lesen die Antwort im
+Grundbuchauszug der gemeinsamen Parzelle unter «Eigentum» ab: Dort steht
+entweder ein Grundstück oder Stockwerkanteil, mit dem der Anteil verknüpft ist,
+oder es stehen Personen mit Namen. Den Auszug erhalten Sie beim Grundbuchamt.
+Dann wählen Sie einen von drei Werten:
 
 | Wert | Was das heisst |
 |---|---|
@@ -255,18 +255,12 @@ Ablauf mit Fortschritt, rechts eine Seite, die eine Frage beantwortet:
 Beide stehen von Anfang an in der Leiste, aber grau und mit Grund. Der
 Unterschied liegt im Zeitpunkt: Die **Tafel** zeigt, was im Saal geschieht, und
 vor der Eröffnung geschieht dort nichts. Die **Anwesenheit** öffnet schon mit
-der ersten freigegebenen Traktandenliste — denn dort wird eröffnet. Bis zum
-24.08.2026 war sie an die laufende Versammlung gebunden und verlangte damit den
-Zustand, den sie herstellen soll; eröffnet wurde stattdessen auf der Seite jedes
-einzelnen Hauses.
+der ersten freigegebenen Traktandenliste — denn dort wird eröffnet.
 
-**Dieselben Namen wie bei einer einzelnen Versammlung.** Bis zum 11.08.2026 stand
-hier ein einziger Schritt «Stammdaten je Gemeinschaft», und die Traktanden hiessen
-mal «Gemeinsame Geschäfte», mal «Traktanden» — während sie bei einer einzelnen
-Versammlung «Traktandenliste» heissen. Gemeldet als «Auch das Wording ist nicht
-einheitlich»: Zwei Bezeichnungen für dieselbe Sache lassen den Verdacht aufkommen,
-es sei nicht dieselbe. Jetzt tragen beide Abläufe dieselben Namen — **das Thema
-ist der Schritt, das Haus der Reiter.**
+**Dieselben Namen wie bei einer einzelnen Versammlung.** Zwei Bezeichnungen für
+dieselbe Sache lassen den Verdacht aufkommen, es sei nicht dieselbe. Beide
+Abläufe tragen deshalb dieselben Namen — **das Thema ist der Schritt, das Haus
+der Reiter.**
 
 ### Einmal ändern statt sechsmal
 
@@ -331,18 +325,16 @@ Abs. 2** darf die zweite erst elf Tage nach der ersten stattfinden (die Frist
 von zehn Tagen beginnt am Tag danach, Rz. 41 ad Art. 712p), am selben Tag also
 nicht.
 
-**Hier stand bis zum 24.09.2026, der Fall stelle sich in der Praxis nicht.** Das
-trägt seit R-2b nicht mehr: Die Anwendung hält niemanden auf, der die zweite
-Versammlung zu früh ansetzt, und `fristvermerk()` hat für den gleichentägigen
-Abend eine eigene Wendung. Die Absage oben bleibt trotzdem richtig, nur steht
-sie jetzt auf dem Grund, der sie wirklich trägt: **zwei Beschlussfähigkeiten und
-zwei Protokolle für dieselbe Sache**, unabhängig davon, ob die Frist eingehalten
-ist.
+Die Anwendung hält niemanden auf, der die zweite Versammlung zu früh ansetzt,
+und `fristvermerk()` hat für den gleichentägigen Abend eine eigene Wendung. Die
+Absage oben bleibt trotzdem richtig; ihr Grund ist ein anderer: **zwei
+Beschlussfähigkeiten und zwei Protokolle für dieselbe Sache**, unabhängig davon,
+ob die Frist eingehalten ist.
 
 **Nachgefragt wird beim Umzug.** Gehört die Versammlung schon zu einer anderen
 gemeinsamen, sagt der Eintrag in der Auswahlliste «tagt schon woanders mit», und
-vor dem Aufnehmen erscheint eine Rückfrage: Sie wird dort herausgenommen. Vorher
-geschah das stillschweigend, und im anderen Saal fehlte sie.
+vor dem Aufnehmen erscheint eine Rückfrage: Sie wird dort herausgenommen und
+fehlt dann im anderen Saal.
 
 **Einlass.** Wer in mehreren Gemeinschaften desselben Tages stimmberechtigt ist,
 meldet sich einmal an und wird für alle Versammlungen eingelassen, in denen er
@@ -350,11 +342,8 @@ vorkommt.
 
 ## Anwesenheit und Beschlussfähigkeit — die Seite am Eingang
 
-`/tage/<kennung>/einlass` heisst seit dem 24.08.2026 wie der gleichnamige
-Schritt einer einzelnen Versammlung und kann dasselbe. Der Auftrag dazu: «Die
-Funktionalität von Anwesenheit und Beschlussfähigkeit gegenüber Einlass ist auch
-nicht identisch. Bitte Einlass nach Anwesenheit und Beschlussfähigkeit anpassen.
-Auch die Bezeichnung in der Seitenleiste übernehmen.»
+`/tage/<kennung>/einlass` heisst wie der gleichnamige Schritt einer einzelnen
+Versammlung und kann dasselbe.
 
 | Was | Wie am Abend |
 |---|---|
@@ -370,17 +359,16 @@ Auch die Bezeichnung in der Seitenleiste übernehmen.»
 | **Diesen Eingang auf dem Telefon öffnen** | QR und Link auf dieselbe Seite; der Code trägt keinen Zugang |
 
 Die Gemeinschaftsnamen stehen hier **gekürzt** (`domain/kurzname.ts`) — dieselbe
-Rechnung wie in der Steuerung. Auf der Kachel stand sonst «MEG Nirgendweg 3-13a
-(Umgebung) (Prüflauf 20260824111738)»: vier Zeilen Name über dem Balken, der die
+Rechnung wie in der Steuerung. Auf der Kachel stünde sonst etwa «MEG Nirgendweg
+3-13a (Umgebung)»: mehrere Zeilen Name über dem Balken, der die
 Auskunft trägt. Gekürzt wird nur, solange die Häuser unterscheidbar bleiben.
 
-**Warum die Wartenden hierher gehören.** Der Saal-QR des Abends schrieb seine
-Meldungen in `room_entry_request` des jeweiligen Hauses; gelesen wurden sie nur
-auf der Anwesenheitsseite dieses Hauses — also dort, wo an einem gemeinsamen
-Abend niemand hinschaut. Ein Schreiber ohne Leser. Jetzt steht der Kasten
-`components/Einlass.svelte` an beiden Orten, und jeder Eintrag trägt sein Haus
-als verstecktes Feld mit: Ohne das liefe die Zuordnung in eine Absage aus der
-Tiefe.
+**Warum die Wartenden hierher gehören.** Der Saal-QR des Abends schreibt seine
+Meldungen in `room_entry_request` des jeweiligen Hauses; auf dessen
+Anwesenheitsseite schaut an einem gemeinsamen Abend niemand hin. Deshalb steht
+der Kasten `components/Einlass.svelte` an beiden Orten, und jeder Eintrag trägt
+sein Haus als verstecktes Feld mit: Ohne das liefe die Zuordnung in eine Absage
+aus der Tiefe.
 
 ## Der Abend wird über die Subtraktanden geführt
 
@@ -406,13 +394,13 @@ Beschlussfähigkeit»: Dort wird nichts beschlossen, und die Feststellung gilt f
 den ganzen Saal. Erkannt wird es am Wort «beschlussfähig» im Titel
 (`stelltBeschlussfaehigkeitFest`).
 
-**Und nur, wenn überall eine Kenntnisnahme steht** (Produktentscheid
-25.09.2026: kein Abstimmungsschritt über mehrere Häuser). Der Titel allein sagt nicht,
+**Und nur, wenn überall eine Kenntnisnahme steht**: Einen Abstimmungsschritt
+über mehrere Häuser gibt es nicht. Der Titel allein sagt nicht,
 ob abgestimmt wird: «Feststellung der Beschlussfähigkeit und Wahl des
 Protokollführers» trägt das Wort und ist eine Wahl. Als gemeinsamer Schritt
-lief sie ohne Vorschau, ohne Sperre am Knopf und ohne Stimmerfassung, und ein
-Haus, das abwies, stand nur im grünen Hinweis, während die übrigen abstimmten.
-Wird unter dem Punkt irgendwo abgestimmt, gibt es jetzt je Haus einen Schritt,
+liefe sie ohne Vorschau, ohne Sperre am Knopf und ohne Stimmerfassung, und ein
+Haus, das abweist, stünde nur im grünen Hinweis, während die übrigen abstimmen.
+Wird unter dem Punkt irgendwo abgestimmt, gibt es je Haus einen Schritt,
 und eröffnet wird immer in einem Haus.
 
 Ein Haus, das nicht abstimmen kann, hält die übrigen weiterhin nicht auf. Sind
@@ -420,39 +408,26 @@ vier von fünf beschlussfähig, stimmen die vier ab; das fünfte bekommt an
 seinem Schritt die Absage mit Grund. Wer beschlussfähig ist, zeigt die
 Saalansicht je Haus, und protokolliert wird der festgehaltene Befund.
 
-**Der Sammelaufruf beginnt beim ersten Haus** (seit 25.09.2026). «Aufrufen» am
+**Der Sammelaufruf beginnt beim ersten Haus.** «Aufrufen» am
 Punkt in der Liste ruft ihn in allen Häusern auf, damit Telefone und Wand ihn
 zeigen, während er einmal für alle besprochen wird. Danach steht im
 Dreischritt das erste Haus unter «jetzt» und das zweite unter «nachher»; die
 Wand zeigt dasselbe Haus. Abgestimmt wird wie bei jedem anderen Schritt:
-eröffnen, schliessen, dann «nachher» zum nächsten Haus desselben Punktes
-(Produktentscheid 25.09.2026: «von der Bedienung her muss es identisch sein,
-wie jede andere Abstimmung»).
+eröffnen, schliessen, dann «nachher» zum nächsten Haus desselben Punktes.
 
-Bis dahin stand nach dem Sammelaufruf das **letzte** Haus unter «jetzt»: Der
-Dreischritt nimmt den jüngsten Aufruf (`laufendeStelle`), bei genau gleicher
-Zeit den früheren Schritt; die Wand nimmt den jüngsten, und der Sammelaufruf
-rief von vorne nach hinten auf.
-Wer vorwärts ging, liess die übrigen Häuser aufgerufen und unabgestimmt
-zurück. Jetzt ruft der Sammelaufruf von hinten nach vorne auf
-(`aufrufreihenfolge`). Die Regel «jüngster Aufruf» bleibt, weil sie den Fall
-trägt, dass ein Haus noch auf einem alten Punkt steht; bei genau gleicher Zeit
-gilt im Dreischritt der frühere Schritt. Nachweis `e2e/abendschritte.mjs`,
-Punkt 4, gegengeprüft.
+Der Dreischritt nimmt den jüngsten Aufruf (`laufendeStelle`), bei genau gleicher
+Zeit den früheren Schritt; die Wand nimmt den jüngsten. Der Sammelaufruf ruft
+deshalb von hinten nach vorne auf (`aufrufreihenfolge`). Sonst stünde das
+**letzte** Haus unter «jetzt», und wer vorwärts geht, liesse die übrigen Häuser
+aufgerufen und unabgestimmt zurück. Die Regel «jüngster Aufruf» trägt auch den
+Fall, dass ein Haus noch auf einem alten Punkt steht.
 
-**Die Grenze, behoben am 25.09.2026:** Früher ging im Dreischritt die Zahl
-der Häuser auf einem Schritt der Uhrzeit vor (`laufendeStelle`). Standen zwei
-oder mehr Häuser auf einem früheren gemeinsamen Schritt, etwa der Begrüssung,
-und führte der neue Punkt nur einen Teil davon, blieb «jetzt» auf dem
-gemeinsamen Schritt, während die Wand den neuen zeigte. Ebenso, wenn man ab
-drei Häusern vom gemeinsamen Schritt mit «nachher» in den ersten
-Einzelschritt ging: Aufgerufen wird dabei nur dieses eine Haus. Die Zählung war nie
-ein Produktentscheid, und die Wand hatte sie einen Monat früher verworfen
-(25.08.2026, `3af7ffd`). Seit
-dem 25.09.2026 gewinnt der jüngste Aufruf; bei genau gleicher Zeit der
-frühere Schritt, und Häuser ohne Zeitangabe stehen hinten an. Nachgewiesen
-mit drei Häusern im Durchstich `e2e/abend-drei-haeuser.mjs` und in den
-Kernproben zu `laufendeStelle` (`tests/domain/laufendestelle.test.ts`).
+**Die Uhrzeit geht der Zahl der Häuser vor.** Stehen zwei oder mehr Häuser auf
+einem früheren gemeinsamen Schritt, etwa der Begrüssung, und führt der neue
+Punkt nur einen Teil davon, steht unter «jetzt» der neue Punkt, wie an der Wand.
+Ebenso, wenn man ab drei Häusern vom gemeinsamen Schritt mit «nachher» in den
+ersten Einzelschritt geht: Aufgerufen wird dabei nur dieses eine Haus. Häuser
+ohne Zeitangabe stehen hinten an.
 
 ### Die Beschlussfähigkeit festhalten
 
@@ -468,7 +443,7 @@ rückwirkend die Zahl, die um fünf festgestellt wurde. Mit ihm steht im Protoko
 Ablauf als «Erneut festgestellt um …».
 
 Festgehalten werden kann nur, solange die Versammlung läuft, und nur bis zum
-Versiegeln. Die Einträge werden nie geändert, nur ergänzt (AD-5).
+Versiegeln. Die Einträge werden nie geändert, nur ergänzt.
 
 ### Was in der Steuerung möglich ist
 
@@ -491,56 +466,43 @@ als gemeinsame Komponenten, nicht als zweite Fassung:
 
 Das Ergebnis steht nach dem Schliessen je Gemeinschaft in der Steuerung —
 verkündet wird im Saal genau in diesem Moment. Darunter stehen **Stichentscheid**
-und **Neuabstimmung**: Bis zum 24.08.2026 stand dort nur der Satz «der
-Stichentscheid steht in der Leitung dieser Gemeinschaft aus» — ein Verweis auf
-eine andere Seite, im Augenblick, in dem der Saal auf das Ergebnis wartet.
+und **Neuabstimmung**.
 
-**Ebenfalls seit dem 24.08.2026 am Abend:** die Rücknahme eines Rückzugs und die
-Nutzniessungsanzeige zum laufenden Punkt (FR-22). Die KI-Antragsprüfung eines
-Folgeantrags (FR-60) stand seit demselben Tag in der Seite, war aber erst ab
-dem 25.09.2026 erreichbar: Vorher liess sich ein Folgeantrag am Abend nicht
-aufrufen, und die Prüfung erscheint nur am aufgerufenen. Die Zulassung der KI hängt an der **Gemeinschaft**
+**Ebenfalls am Abend:** die Rücknahme eines Rückzugs, die Nutzniessungsanzeige
+zum laufenden Punkt und die KI-Antragsprüfung eines Folgeantrags, die nur am
+aufgerufenen erscheint. Die Zulassung der KI hängt an der **Gemeinschaft**
 (`aiEnabled`), nicht am Betreiber — geprüft wird sie deshalb für das Haus des
 laufenden Schrittes; zwei Gemeinschaften desselben Abends können verschieden
 entschieden haben.
 
-**Seit dem 24.09.2026 auch die nötige Mehrheit in Zahlen.** Vor «Abstimmung
-eröffnen» steht wie im Haus «Nötig: 3 von 4 Kopfstimmen (…)», darunter Regel
-und Fallname, und nach einem Ausstand unter einer absoluten Quotenschranke der
-Satz, warum sie bleibt. Bis dahin stand am Abend nur der Titel des
-Erfordernisses; die Frage, was ein Ausstand an der Mehrheit ändert, liess sich
-nur in der Leitung des Hauses beantworten. Die Vorschau steht, wenn der Schritt
-in genau einem Haus liegt; bei einem Punkt über mehrere Häuser hat jedes seine
-eigene Mehrheit.
+**Auch die nötige Mehrheit in Zahlen.** Vor «Abstimmung eröffnen» steht wie im
+Haus «Nötig: 3 von 4 Kopfstimmen (…)», darunter Regel und Fallname, und nach
+einem Ausstand unter einer absoluten Quotenschranke der Satz, warum sie bleibt.
+Die Vorschau steht, wenn der Schritt in genau einem Haus liegt; bei einem Punkt
+über mehrere Häuser hat jedes seine eigene Mehrheit.
 
 ### Das Rückkommen rechnet gleich wie im Haus
 
 Über einen behandelten Punkt lässt sich nicht einfach nochmals abstimmen: Dafür
 braucht es einen angenommenen Rückkommensantrag, und ein angenommener trägt
-genau **einen** Durchgang. Diese Rechnung stand bis zum 24.08.2026 in der
-Ladefunktion der Hausleitung; die Steuerung des Abends konnte sie nicht
-abschreiben und fragte gröber — bloss «steht ein Antrag». Die Folge war ein
-Unterschied, den niemand sehen konnte: Am Abend blieb «Nochmals abstimmen»
-versperrt, sobald irgendwann einmal ein Antrag gestellt und **abgelehnt** worden
-war, obwohl gerade dann ein neuer Anlauf zulässig ist (BGer 5C.40/2005 E. 3 —
-die Versammlung kann ihre Verwaltungsbeschlüsse widerrufen oder abändern,
-Wermelinger Rz. 202a ad Art. 712g).
+genau **einen** Durchgang. Wurde ein **Rückkommensantrag** abgelehnt, gilt der
+frühere Beschluss weiter; ein neuer bleibt möglich (Folgerung aus BGer 5C.40/2005
+E. 2), auch am Abend unter «Nochmals abstimmen». Beschlüsse lassen sich grundsätzlich
+jederzeit widerrufen oder abändern (E. 3), mit dem erforderlichen Mehr und in den
+Grenzen von Rz. 202a ad Art. 712g (Wermelinger); diese Grenzen stehen in «Eine
+Versammlung führen».
 
-Jetzt rechnen beide Sichten im Kern (`domain/rueckkommen.ts`):
+Beide Sichten rechnen im Kern (`domain/rueckkommen.ts`):
 `juengsterRueckkommensantrag`, `standDesRueckkommensantrags` und
 `rueckkommenWirktNoch`. Am behandelten Punkt steht deshalb auch am Abend der
 Satz, der sagt, was gilt — und daneben der Weg dahin, statt eines Knopfes, den
 der Server abweist.
 
-**Der Rückkommensantrag läuft am Abend als eigener Schritt** (seit 25.09.2026).
-Bis dahin führte der Knopf «Rückkommensantrag … aufrufen» am Abend in die
-Absage «Zu diesem Punkt gibt es in keiner Gemeinschaft ein Traktandum.» Der
-Antrag entsteht im Saal als Unterpunkt seines Ziels und trägt kein Geschäft;
-die Abendsteuerung suchte nur unter den Traktanden des Geschäfts, und im Haus
-fehlt das Aufrufen, weil der Abend führt. Der zweite Durchgang war am Abend
-damit nicht erreichbar.
+**Der Rückkommensantrag läuft am Abend als eigener Schritt.** Der Antrag
+entsteht im Saal als Unterpunkt seines Ziels und trägt kein Geschäft; im Haus
+fehlt das Aufrufen, weil der Abend führt.
 
-Jetzt gilt:
+Dabei gilt:
 
 - Im Dreischritt steht der Antrag **direkt vor seinem Ziel** (`abendschritte`).
   Aufrufen, eröffnen, schliessen wie bei jedem anderen Schritt; danach steht
@@ -560,21 +522,15 @@ Jetzt gilt:
 - Die gemeinsame Liste und ihre Nummern bleiben unberührt; der Antrag trägt
   die Nummer aus seinem Haus («10.1.1»). Unter «Einzeln führen» steht er nicht.
 
-Nachweis `e2e/abendschritte.mjs`, Punkt 3, gegengeprüft (mit dem Stand
-`1aea421` rot an der Absage).
-
-**Ein Folgeantrag läuft am Abend gleich** (seit 25.09.2026). Ein im Saal
-aufgenommener Gegenantrag ist ebenfalls ein Unterpunkt ohne Geschäft; der
-Abend nimmt ihn wie einen Rückkommensantrag an, gebunden über seinen
-Grundantrag (`holeAbendantraege`, `parent_id`). Er steht als eigener Schritt
-direkt vor seinem Ziel und lässt sich aufrufen, eröffnen und schliessen;
-danach führt «nachher» zum Grundantrag. Ein sachfremd aufgenommener Punkt
-(`spontanart` `neu`) gehört nicht dazu. Die Stellung passt zur Reihenfolge im
-Haus: Über den Folgeantrag wird zuerst abgestimmt. Die Betroffenen des
-Grundantrags stehen beim Aufnehmen vorausgewählt (Block A3b, 26.09.2026);
-bis dahin sperrte ein Grundantrag mit Zustimmung Betroffener das Eröffnen
-des Folgeantrags, weil die Saalaufnahme keine setzte. Nachweis `e2e/abend-drei-haeuser.mjs`,
-Fall 2, gegengeprüft.
+**Ein Folgeantrag läuft am Abend gleich.** Ein im Saal aufgenommener Gegenantrag
+ist ebenfalls ein Unterpunkt ohne Geschäft; der Abend nimmt ihn wie einen
+Rückkommensantrag an, gebunden über seinen Grundantrag (`holeAbendantraege`,
+`parent_id`). Er steht als eigener Schritt direkt vor seinem Ziel und lässt sich
+aufrufen, eröffnen und schliessen; danach führt «nachher» zum Grundantrag. Ein
+sachfremd aufgenommener Punkt (`spontanart` `neu`) gehört nicht dazu. Die
+Stellung passt zur Reihenfolge im Haus: Über den Folgeantrag wird zuerst
+abgestimmt. Die Betroffenen des Grundantrags stehen beim Aufnehmen
+vorausgewählt.
 
 ### Den Abend schliessen
 
@@ -585,8 +541,8 @@ des Abends; offene Abstimmungen werden mitgeschlossen, die Zugänge entwertet,
 die Leinwand zeigt danach den Abschluss. Mit Rückfrage, weil sich das nicht
 zurücknehmen lässt.
 
-Vorher gab es das nur je Haus: fünf Wechsel nacheinander, während alle
-aufstehen. Wer den letzten vergisst, hat eine Woche später eine Versammlung, die
+Je Haus einzeln wären es fünf Wechsel nacheinander, während alle aufstehen. Wer
+den letzten vergisst, hat eine Woche später eine Versammlung, die
 noch läuft.
 
 ### Der gemeinsame Monitor
@@ -596,20 +552,18 @@ Oben steht die Sache, über die gesprochen wird; darunter je Gemeinschaft, wie
 es bei ihr steht.
 
 **Welcher Punkt oben steht, entscheidet die Uhr.** Aufgerufen wird je
-Versammlung (AD-10); massgebend ist der Punkt, der **zuletzt** aufgerufen
+Versammlung; massgebend ist der Punkt, der **zuletzt** aufgerufen
 wurde. Der Zeitpunkt steht neben dem Punkt (`meeting.current_agenda_item_at`,
 Migration 084) und wird an denselben drei Stellen geschrieben wie der Punkt
 selbst; ein CHECK hält beides zusammen.
 
-> Vorher galt «der am häufigsten aufgerufene». Das ist falsch, sobald ein Punkt
-> je Haus abgestimmt wird: Dann hat jedes Haus sein eigenes Traktandum, und der
-> Gleichstand fiel auf das erste Haus in alphabetischer Reihenfolge — für immer
-> dasselbe. Am Prüflauf vom 24.08.2026 nachgemessen: 11:07 wurde 2.1
-> aufgerufen, 11:11 verkündet, 11:14 dann 2.2 — und die Wand blieb bei 2.1.
+> Der am häufigsten aufgerufene wäre falsch, sobald ein Punkt je Haus abgestimmt
+> wird: Dann hat jedes Haus sein eigenes Traktandum, und der Gleichstand fiele
+> auf das erste Haus in alphabetischer Reihenfolge — für immer dasselbe.
 
 **Die Abstimmung steht je Gemeinschaft.** Sobald zum laufenden Punkt eine
 Abstimmung offen oder geschlossen ist, erscheint je beteiligtem Haus eine
-Kachel: wie viele abgegeben haben (nie wie sie gestimmt haben — FR-37), was es
+Kachel: wie viele abgegeben haben (nie wie sie gestimmt haben), was es
 braucht, und nach dem Schliessen «Angenommen» oder «Abgelehnt» mit den Zahlen.
 Dieselbe Frage, mehrere Beschlüsse: Jede Gemeinschaft hat ihre eigene
 Beschlussfähigkeit, ihr eigenes Mehr und ihre eigene Schwelle.
@@ -816,10 +770,9 @@ eine Dokument ein — als schlichter Absatz unter dem jeweiligen Punkt, ohne
 
 Was dort nicht geht: ein eigener Entwurf. Zwei Protokolle über dieselbe Sitzung
 wären zwei Fassungen desselben Beschlusses, und im Streit gälte die falsche.
-**Was jedes Haus dort seit dem 03.10.2026 festhält, ist die Fassung des
-Abendprotokolls, die es verschickt hat** (Schritt *Danach → Protokoll*): Der
-Text entsteht bei jedem Aufruf neu, die festgehaltene Fassung bleibt danach
-unverändert.
+**Was jedes Haus dort festhält, ist die Fassung des Abendprotokolls, die es
+verschickt hat** (Schritt *Danach → Protokoll*): Der Text entsteht bei jedem
+Aufruf neu, die festgehaltene Fassung bleibt danach unverändert.
 
 ### Genehmigung und Versiegelung
 
@@ -873,10 +826,6 @@ und rührt nichts an, was schon zu einem Punkt gehört. Verlässt eine Gemeinsch
 den Abend wieder, fällt sie auf ihre eigene Zählung zurück; kommt sie zurück,
 schliesst sie über den Titel wieder an.
 
-> **Woher das kommt.** Vor dem 11.08.2026 blieben diese Traktanden aussen vor.
-> Die Gemeinschaft zählte 1–8 für sich, und das einzige gemeinsam angelegte
-> Geschäft trug daneben die «1.1» — zwei Ordnungen auf einer Seite.
-
 ### Ab zwei Gemeinschaften trägt jedes Haus eine eigene Ziffer
 
 Aufgenommen wird ein Traktandum wie bei einer einzelnen Versammlung: Titel, Art,
@@ -888,9 +837,7 @@ gibt — **in welchen Gemeinschaften?** Daraus ergibt sich die Gliederung:
 | einer Gemeinschaft | `10 Rampe beim Hintereingang` — ein Punkt, keine Ziffern |
 | mehreren | `9 Budget 2027` als Sammelpunkt, darunter `9.1 Nirgendweg 3`, `9.2 Nirgendweg 5/5a` |
 
-**Warum die Zahl der Häuser gliedert und nicht der Inhalt** (Entscheid vom
-11.08.2026): «Eigentlich muss pro Haus abgestimmt werden, ergo auch je ein
-Traktandum angekündigt werden. Sonst entstehen Missverständnisse.» Der Beschluss
+**Warum die Zahl der Häuser gliedert und nicht der Inhalt.** Der Beschluss
 fällt in jedem Haus einzeln, mit eigener Beschlussfähigkeit und eigener
 Anfechtungsfrist — was einzeln beschlossen wird, muss einzeln angekündigt sein.
 Ein Punkt, der sich erst bei abweichendem Wortlaut aufspaltete, führte in der
@@ -928,17 +875,13 @@ Ebene bewegt er den ganzen Punkt, auf der unteren die Gemeinschaft innerhalb
 ihres Punktes.
 
 Beim Ziehen bleibt die Seite stehen, wo sie ist: Aufklapper offen, Ansicht an
-derselben Stelle. Bis zum 11.08.2026 lud der Browser die Seite neu — der
-Aufklapper schloss sich und die Ansicht sprang nach ganz oben, mitten im
-Sortieren.
+derselben Stelle.
 
 ### Vier Knöpfe, vier verschiedene Dinge
 
 Im Aufklapper «Ändern» stehen mehrere Formulare untereinander, und jeder Knopf
-schickt nur seines ab. Das war nicht zu sehen, solange der erste bloss
-«Speichern» hiess — gefragt am 11.08.2026: «Was bedeutet Erfordernis setzen?»
-Jeder Knopf nennt jetzt seinen Gegenstand, und darüber steht zugeklappt «Was tun
-diese Knöpfe?».
+schickt nur seines ab. Jeder Knopf nennt seinen Gegenstand, und darüber steht
+zugeklappt «Was tun diese Knöpfe?».
 
 | Knopf | Was er übernimmt | Was er nicht anrührt |
 |---|---|---|
@@ -1001,14 +944,8 @@ Erschienenen ist keine Einstimmigkeit. Wer eine unzulässige Basis übergibt,
 bekommt die gesetzliche Vorgabe — lieber die als eine stille Sonderregel.
 
 Die Wahl wirkt bis in die Auszählung: Dieselben Stimmen, dieselbe Schwelle, aber
-Basis 2 statt 3 — nachgewiesen in `tests/domain/auszaehlung.test.ts` («Mehrheit
-wovon»). Und sie steht im Verlauf, sonst liesse sich später nicht belegen, wovon
-gezählt wurde.
-
-> **Woher das kommt.** Gemeldet am 11.08.2026: «Es gibt halt Mehrheit aller und
-> Mehrheit der anwesenden Köpfe, als Beispiel. Das wird nicht abgebildet.» Der
-> Entscheidbaum kannte die Unterscheidung längst — jeder Fall trägt seine Basis
-> aus dem Regelwerk. Beim freien Setzen fehlte sie.
+Basis 2 statt 3. Und sie steht im Verlauf, sonst liesse sich später nicht
+belegen, wovon gezählt wurde.
 
 ### Den Fall finden, ohne ihn zu kennen
 
@@ -1029,7 +966,7 @@ Nützliche bauliche Massnahme · Qualifiziertes Mehr
 Gesucht wird in Titel, Thema, Rechtsgrundlage («647d»), Mehrheitshöhe,
 Begründung und Beispielen. Mehrere Wörter müssen alle vorkommen, aber nicht
 nebeneinander. Die Beispiele stammen aus der **Regelfassung**, nicht aus der
-Suchfunktion (AD-4): Was fachlich zu einem Fall gehört, entscheidet das
+Suchfunktion: Was fachlich zu einem Fall gehört, entscheidet das
 Regelwerk.
 
 Die Liste selbst ist nach den neun Themen des Entscheidbaums gegliedert — «Bauen,
@@ -1132,21 +1069,13 @@ Beleg — er darf nicht ins Leere zeigen.
 **Gemeinschaft → Reglement und Quoren → «Die eine Stimme in der übergeordneten
 Gemeinschaft».**
 
-> Der Abschnitt hiess bis zum 03.09.2026 «Weisung an den Vertreter». Der Auftraggeber dazu:
-> «Ich bin mir da nicht mehr ganz sicher, was gemeint ist.» Der alte Titel nannte
-> das Mittel, nicht die Frage. Der Begriff *Weisung* steht weiterhin im Text und
-> auf dem Weisungsblatt — er erklärt sich dort jetzt, statt vorausgesetzt zu
-> werden.
->
 > **Der Abschnitt erscheint nur, wenn dieses Haus in einer anderen Gemeinschaft
 > als Eigentümerin geführt wird** — also nach dem Schritt «Die Häuser als
-> Mitglieder erfassen» weiter oben. Nicht der Elternbezug entscheidet: Die
-> Häuser des Prüfverbunds tragen keinen und sind trotzdem Mitglieder.
+> Mitglieder erfassen» weiter oben. Nicht der Elternbezug entscheidet: Auch ein
+> Haus ohne ihn kann Mitglied sein.
 >
 > Ist bereits eine Regel hinterlegt, bleibt der Abschnitt ebenfalls stehen,
-> damit keine still verschwindet. Sonst steht dort ein Satz mit dem Weg dorthin:
-> Bei 1014 der 1190 Gemeinschaften im Prüfbestand stand vorher ein Formular, das
-> nie zu etwas führte.
+> damit keine still verschwindet. Sonst steht dort ein Satz mit dem Weg dorthin.
 >
 > **Die Reihenfolge ist damit vorgegeben:** erst die Häuser als Mitglieder
 > erfassen, dann ihre Regel für die eine Stimme hinterlegen.

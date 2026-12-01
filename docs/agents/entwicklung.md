@@ -24,6 +24,8 @@ gemountet, der Lauf schreibt also für alle.
 
 ## Prüflauf und Pre-Commit-Hook
 
+Im Notfall übergeht `OHNE_PRUEFLAUF=1` den Hook; begründet wird es im Commit-Text.
+
 `pruefen` umfasst 39 Wächter, Typprüfung, Kerntests und Datenbanktests, zusammen
 42 Schritte, und braucht rund sechs Minuten. **`scripts/pruefen.sh` fährt ihn
 in einem Einmalcontainer** (`node:24-alpine`) mit dem Baum, in dem das Skript
@@ -132,7 +134,8 @@ nach `build/adapter.js` und legt `scripts/server-einstieg.mjs` als
 `build/index.js` ab. Der Aufsatz setzt die drei Sicherheitsköpfe
 `x-frame-options`, `x-content-type-options` und `referrer-policy` auf jeder
 Antwort aus dem Adapter, auch auf statischen Dateien, die sirv vor dem
-`handle`-Haken ausliefert. `node build` bleibt der Startbefehl; wer den
+`handle`-Haken ausliefert, und beantwortet an Dateien alles ausser GET und HEAD
+mit 405. `node build` bleibt der Startbefehl; wer den
 Adapter-Code sucht, findet ihn in `build/adapter.js`.
 
 **Ein Neustart des Dev-Containers nimmt `node build` mit**: Wer

@@ -10,18 +10,18 @@
  * dann stellt die Verwaltung auf «Zählt nicht mit» und gibt Versammlung B
  * frei; vor dem Saal von B stellt sie zurück. So läuft jede Versammlung unter
  * der Gegenwahl der Gemeinschaft und muss nach ihrer eingefrorenen rechnen.
- * In beiden Sälen sind nur Aebi (300) und Bucher (300) da; bei der
- * Jahresrechnung tritt Bucher in den Ausstand, beim Budget niemand.
+ * In beiden Sälen sind nur Amuster (300) und Bmuster (300) da; bei der
+ * Jahresrechnung tritt Bmuster in den Ausstand, beim Budget niemand.
  *
  * **Die Rechnung** (ZGB Art. 712p Abs. 1; «die Hälfte» heisst mindestens die
  * Hälfte, `domain/beschlussfaehigkeit.ts`): Nötig sind 2 von 4 Eigentümern,
  * zugleich 500 von 1000 Wertquoten, mindestens zwei Eigentümer.
- * - Mit Bucher: 2 Eigentümer, 600 Wertquoten: beschlussfähig.
- * - Ohne Bucher: 1 Eigentümer, 300 Wertquoten: nicht beschlussfähig (beide
+ * - Mit Bmuster: 2 Eigentümer, 600 Wertquoten: beschlussfähig.
+ * - Ohne Bmuster: 1 Eigentümer, 300 Wertquoten: nicht beschlussfähig (beide
  *   Bedingungen und die Mindestzahl verfehlt). Die Beschlussfähigkeit hängt
  *   also an der Person im Ausstand (`ausstandsbefund`, Entscheid 0043).
  * - Mehr der Jahresrechnung unter der Vorgabe: Bezugsgrösse die Anwesenden
- *   und Vertretenen ohne Ausstand, 1 Kopfstimme (Aebi); nötig 1. Aebi Ja:
+ *   und Vertretenen ohne Ausstand, 1 Kopfstimme (Amuster); nötig 1. Amuster Ja:
  *   angenommen, «1 von 1 haben abgestimmt».
  * - Budget ohne Ausstand: Bezugsgrösse 2, nötig 2. Beide Ja: angenommen,
  *   «2 von 2 haben abgestimmt».
@@ -76,7 +76,7 @@ const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const RECHNUNG = 'Jahresrechnung 2026 genehmigen';
 const BUDGET = 'Budget 2027 genehmigen';
-const LEUTE = ['Aebi', 'Bucher', 'Christen', 'Duss'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['300', '300', '200', '200'];
 const [AEBI, BUCHER] = LEUTE;
 
@@ -249,7 +249,7 @@ async function versammlungFreigeben(gemeinschaft, datum) {
 	return id;
 }
 
-/** Eröffnen und nur Aebi und Bucher als anwesend erfassen, je an ihrer Zeile. */
+/** Eröffnen und nur Amuster und Bmuster als anwesend erfassen, je an ihrer Zeile. */
 async function saalMitZweien(id) {
 	await gehe(`/versammlungen/${id}`);
 	await abschicken(seite.locator('form[action="?/eroeffnen"] button[type="submit"]').first());
@@ -265,7 +265,7 @@ async function saalMitZweien(id) {
 	await gehe(`/versammlungen/${id}/leitung`);
 	const text = await seitentext();
 	// Mit beiden: 2 von 4 Eigentümern, 600 von 1000 Wertquoten.
-	behaupte(!/Nicht beschlussfähig:/.test(text), `Mit Aebi und Bucher nicht beschlussfähig: ${text.slice(0, 600)}`);
+	behaupte(!/Nicht beschlussfähig:/.test(text), `Mit Amuster und Bmuster nicht beschlussfähig: ${text.slice(0, 600)}`);
 }
 
 async function rufeAuf(id, titel) {
@@ -274,7 +274,7 @@ async function rufeAuf(id, titel) {
 	await abschicken(zeile.locator('form[action="?/aufrufen"] button[type="submit"]').first());
 }
 
-/** Bucher tritt beim aufgerufenen Traktandum in den Ausstand (wie e2e/ausstand.mjs). */
+/** Bmuster tritt beim aufgerufenen Traktandum in den Ausstand (wie e2e/ausstand.mjs). */
 async function buchersAusstand() {
 	await seite.locator('.eingriffe .wort', { hasText: 'Ausstand' }).first().click();
 	await seite.waitForTimeout(150);
@@ -405,7 +405,7 @@ try {
 
 	// ── Versammlung A: die Vorgabe, gefahren unter «Zählt nicht mit» ────────
 
-	await schritt('A: Mit Aebi und Bucher beschlussfähig, vor dem Ausstand kein Satz', async () => {
+	await schritt('A: Mit Amuster und Bmuster beschlussfähig, vor dem Ausstand kein Satz', async () => {
 		await saalMitZweien(versammlungA);
 		await rufeAuf(versammlungA, RECHNUNG);
 		const text = await seitentext();
@@ -414,7 +414,7 @@ try {
 		return '2 von 4, 600 von 1000';
 	});
 
-	await schritt('A: Bucher im Ausstand, die Leitung nennt den Satz zur Vorgabe', async () => {
+	await schritt('A: Bmuster im Ausstand, die Leitung nennt den Satz zur Vorgabe', async () => {
 		await buchersAusstand();
 		const text = await seitentext();
 		behaupte(
@@ -422,10 +422,10 @@ try {
 			`Der Satz an die Leitung fehlt (eingefroren «Zählt mit», die Gemeinschaft steht auf «Zählt nicht mit»): ${text.slice(0, 1200)}`
 		);
 		behaupte(!text.includes(ABSAGE), 'A rechnet nach der Gemeinschaft statt nach der eingefrorenen Wahl');
-		return 'ohne Bucher 1 von 4, 300 von 1000';
+		return 'ohne Bmuster 1 von 4, 300 von 1000';
 	});
 
-	await schritt('A: Die Abstimmung geht, Aebi Ja, angenommen', async () => {
+	await schritt('A: Die Abstimmung geht, Amuster Ja, angenommen', async () => {
 		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
 		const offen = await seitentext();
 		behaupte(
@@ -465,7 +465,7 @@ try {
 		return 'Gemeinschaft «Zählt mit»';
 	});
 
-	await schritt('B: Bucher im Ausstand, der Satz zur Sperre steht vor dem Klick, ohne «konsultativ»', async () => {
+	await schritt('B: Bmuster im Ausstand, der Satz zur Sperre steht vor dem Klick, ohne «konsultativ»', async () => {
 		await saalMitZweien(versammlungB);
 		await rufeAuf(versammlungB, RECHNUNG);
 		behaupte(!(await seitentext()).includes(ABSAGE), 'Der Satz zur Sperre steht ohne Ausstand');

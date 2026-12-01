@@ -115,7 +115,7 @@ try {
 	let gemeinschaft;
 	let versammlung;
 	const NAME = `Prüflauf Geheim ${LAUF}`;
-	const LEUTE = ['Aebi', 'Bucher'];
+	const LEUTE = ['Amuster', 'Bmuster'];
 
 	await schritt('Anmelden', async () => {
 		await gehe('/anmelden');

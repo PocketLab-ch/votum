@@ -161,7 +161,7 @@ async function meldungstext() {
  * Eine Auswahl nach dem Anfang ihres Textes treffen.
  *
  * **Nicht `selectOption({ label })`**: Die Einträge tragen Zusätze («Whg 1 —
- * frei», «Aebi A1234 — Whg 1»), und ein Vergleich auf Gleichheit findet sie
+ * frei», «Amuster A1234 — Whg 1»), und ein Vergleich auf Gleichheit findet sie
  * nie. Der Fehler sieht dann aus wie ein Zeitüberschritt und nicht wie das, was
  * er ist.
  */
@@ -200,7 +200,7 @@ async function legeHausAn(bezeichnung) {
 	 * Wer hier eine Partei streicht, nimmt dem letzten Schritt seinen Gegenstand
 	 * — und der wird dann nicht rot, sondern findet nichts zu klicken.
 	 */
-	for (const [i, wer] of ['Aebi', 'Bucher', 'Christen', 'Dubs', 'Egli'].entries()) {
+	for (const [i, wer] of ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster'].entries()) {
 		const name = `${wer} ${bezeichnung.slice(-1)}${LAUF.slice(-4)}`;
 		await gehe(`/gemeinschaften/${id}/einheiten`);
 		const ef = seite.locator('form[action$="anlegen"]').first();

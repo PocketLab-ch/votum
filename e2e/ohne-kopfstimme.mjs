@@ -3,11 +3,11 @@
  * `.auftraege/2026-11-27-votum-k6-zaehlpunkte-bau.md`, Block A).
  *
  * **Der Weg.** Eine Gemeinschaft zählt die Kopfstimmen je Einheit, Nebenobjekte ohne Kopfstimme. Vier Wohnungen zu
- * 240 und ein Parkplatz zu 40 von 1000; der Parkplatz gehört Egger allein. Ein Traktandum der gewöhnlichen
- * Verwaltung (einfaches Mehr der Anwesenden und Vertretenen) wird freigegeben; im Saal sind Aebi, Bucher, Christen
- * und Egger. Aebi und Bucher stimmen Ja, Christen und Egger Nein.
+ * 240 und ein Parkplatz zu 40 von 1000; der Parkplatz gehört Emuster allein. Ein Traktandum der gewöhnlichen
+ * Verwaltung (einfaches Mehr der Anwesenden und Vertretenen) wird freigegeben; im Saal sind Amuster, Bmuster, Cmuster
+ * und Emuster. Amuster und Bmuster stimmen Ja, Cmuster und Emuster Nein.
  *   - Nach dem Reglement ist der Antrag angenommen: 2 Ja von 3 Kopfstimmen, nötig 2.
- *   - Mit je einer Kopfstimme für Egger wäre er abgelehnt: 2 Ja von 4, nötig 3.
+ *   - Mit je einer Kopfstimme für Emuster wäre er abgelehnt: 2 Ja von 4, nötig 3.
  * Die Leitung sieht mit dem Ergebnis die Warnung mit beiden Rechnungen, bevor sie es im Saal vorliest; das
  * Schliessen schreibt das Ergebnis fest, einen Schritt dazwischen gibt es nicht. Das Protokoll nennt sie nicht
  * (Entscheid 0086, «nur Leitung»). Die Rechnung aller Fälle misst
@@ -39,8 +39,8 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const TITEL = 'Gartenpflege neu vergeben';
-const LEUTE = ['Aebi', 'Bucher', 'Christen', 'Dubach', 'Egger'].map((n) => `${n} ${LAUF}`);
-/** Je Eigentümer seine Einheit: Bezeichnung, Art, Quote. Egger gehört nur der Parkplatz. */
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster'].map((n) => `${n} ${LAUF}`);
+/** Je Eigentümer seine Einheit: Bezeichnung, Art, Quote. Emuster gehört nur der Parkplatz. */
 const EINHEITEN = [
 	['Whg 1', 'unit', '240'],
 	['Whg 2', 'unit', '240'],
@@ -154,7 +154,7 @@ try {
 		behaupte(!seite.url().includes('/anmelden'), 'Anmeldung fehlgeschlagen');
 	});
 
-	await schritt('Gemeinschaft je Einheit, Nebenobjekte ohne Kopfstimme; Egger nur mit Parkplatz', async () => {
+	await schritt('Gemeinschaft je Einheit, Nebenobjekte ohne Kopfstimme; Emuster nur mit Parkplatz', async () => {
 		await gehe('/gemeinschaften/neu');
 		await seite.fill('input[name="name"]', NAME);
 		await seite.fill('input[name="quotaDenominator"]', '1000');
@@ -219,7 +219,7 @@ try {
 		return 'freigegeben';
 	});
 
-	await schritt('Zwei Ja, zwei Nein, eines davon Egger; die Leitung sieht mit dem Ergebnis beide Rechnungen', async () => {
+	await schritt('Zwei Ja, zwei Nein, eines davon Emuster; die Leitung sieht mit dem Ergebnis beide Rechnungen', async () => {
 		await gehe(`/versammlungen/${versammlung}`);
 		await abschicken(seite.locator('form[action="?/eroeffnen"] button[type="submit"]').first());
 		for (const wer of IM_SAAL) {
@@ -251,7 +251,7 @@ try {
 		const kasten = (await karte.innerText()).replace(/\s+/g, ' ');
 		behaupte(kasten.includes(WARNUNG), `Die Warnung fehlt an der Leitung: ${kasten.slice(0, 1600)}`);
 		behaupte(kasten.includes(ZWEITES), `Das zweite Ergebnis fehlt: ${kasten.slice(0, 1600)}`);
-		return 'angenommen; mit Eggers Kopfstimme abgelehnt';
+		return 'angenommen; mit Emusters Kopfstimme abgelehnt';
 	});
 
 	await schritt('Das Protokoll und die Auswertung nennen die Warnung nicht', async () => {

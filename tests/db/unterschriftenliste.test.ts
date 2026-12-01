@@ -17,7 +17,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { erzeugeUnterschriftenliste, type Listenangaben } from '$lib/server/pdf/unterschriftenliste';
-import { platzierungenVonSeite, type Platzierung } from './pdftext';
+import { linienVonSeite, platzierungenVonSeite, type Platzierung } from './pdftext';
 
 function angaben(zeilen: Listenangaben['zeilen']): Listenangaben {
 	return {
@@ -99,6 +99,35 @@ function engsteStelle(
 	return engste;
 }
 
+/** Unter der letzten Zeile (7.5 Punkte, Zeilenhöhe 10.125) bleibt ein halber Millimeter bis zur Linie; gemessen 11.54. */
+const MINDESTABSTAND = 11;
+
+/** Auf jedem Blatt: keine Trennlinie läuft durch Schrift. Gibt die Zahl der Blätter zurück. */
+async function pruefeTrennlinien(bytes: Uint8Array, parteien: number): Promise<number> {
+	const { PDFDocument } = await import('pdf-lib');
+	const blaetter = (await PDFDocument.load(bytes)).getPageCount();
+	let geprueft = 0;
+	let gesamt = 0;
+	for (let blatt = 0; blatt < blaetter; blatt++) {
+		const linien = (await linienVonSeite(bytes, blatt)).filter((l) => Math.round(l.x) === 45);
+		gesamt += linien.length;
+		for (const { y } of linien) {
+			for (const t of await platzierungenVonSeite(bytes, blatt)) {
+				const abstand = t.y - y;
+				if (Math.abs(abstand) > 20) continue;
+				geprueft++;
+				// Eine Grossletter mit Punkten reicht rund 0.97 des Schriftgrads hoch (gemessen an DejaVu Sans), eine Unterlänge 0.24 tief.
+				if (abstand < 0) expect(-abstand, `«${t.text}» unter der Linie, Blatt ${blatt + 1}`).toBeGreaterThan(t.groesse * 1.15);
+				else expect(abstand, `«${t.text}» über der Linie, Blatt ${blatt + 1}`).toBeGreaterThan(t.groesse * 0.4);
+			}
+		}
+	}
+	// Je Blatt der Kopf, je Partei eine.
+	expect(gesamt).toBe(parteien + blaetter);
+	expect(geprueft).toBeGreaterThan(parteien * 2);
+	return blaetter;
+}
+
 describe('Die Unterschriftenliste', () => {
 	it('setzt eine Zeile mit gemeinschaftlichem Eigentum ohne Überlagerung', async () => {
 		const bytes = await erzeugeUnterschriftenliste(
@@ -160,5 +189,35 @@ describe('Die Unterschriftenliste', () => {
 			const engste = engsteStelle(await platzierungenVonSeite(bytes, i));
 			expect(engste && `Blatt ${i + 1}: «${engste.oben.text}» über «${engste.unten.text}»`).toBeNull();
 		}
+	});
+
+	it('hält die Trennlinien von der Schrift darüber und darunter weg', async () => {
+		// Bestand, gerendert 01.12.2026: 8.5 Punkte über der Grundlinie lief die Linie durch die Punkte von «Ä» und «Ö».
+		const bytes = await erzeugeUnterschriftenliste(
+			angaben([allein('Anna Muster'), allein('Ärni-Öhler Übelhart'), gemeinschaftlich(), gemeinschaftlich(), allein('Beat Muster')])
+		);
+		await pruefeTrennlinien(bytes, 5);
+	});
+
+	it('hält sie auch auf den Folgeblättern von der Schrift weg (S4-7)', async () => {
+		const viele = Array.from({ length: 12 }, () => [allein('Ärni-Öhler Übelhart'), gemeinschaftlich()]).flat();
+		expect(await pruefeTrennlinien(await erzeugeUnterschriftenliste(angaben(viele)), viele.length)).toBeGreaterThan(1);
+	});
+
+	it('gibt einer Zeile mit umbrechender Einheitenspalte den Platz, den sie braucht (S4-8)', async () => {
+		// Kurzer Name, kein Vermerk: Hier bestimmt allein die Spalte der Einheiten die Höhe.
+		const vieleEinheiten = {
+			...allein('Anna Muster'),
+			einheiten: Array.from({ length: 40 }, (_, i) => `Einstellplatz ${i + 1}`)
+		};
+		const bytes = await erzeugeUnterschriftenliste(angaben([vieleEinheiten, allein('Beat Muster'), vieleEinheiten]));
+		const texte = await platzierungenVonSeite(bytes);
+		expect(texte.filter((p) => p.text.includes('Einstellplatz')).length).toBeGreaterThan(8);
+		expect(engsteStelle(texte)).toBeNull();
+		await pruefeTrennlinien(bytes, 3);
+		// Der Zuschlag: Zwischen der untersten Zeile und der Linie bleibt mehr als die blosse Unterlänge.
+		const linien = (await linienVonSeite(bytes)).filter((l) => Math.round(l.x) === 45).map((l) => l.y);
+		const unterste = Math.min(...texte.filter((p) => p.text.includes('Einstellplatz') && p.y > linien[1] - 20).map((p) => p.y).filter((y) => y > linien[1]));
+		expect(unterste - linien[1]).toBeGreaterThan(MINDESTABSTAND);
 	});
 });

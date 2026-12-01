@@ -162,7 +162,7 @@ async function legeHausAn(bezeichnung) {
 	behaupte(id && id !== 'neu', `${bezeichnung} nicht angelegt, Adresse ${seite.url()}`);
 
 	const namen = [];
-	for (const [i, wer] of ['Aebi', 'Bucher', 'Christen'].entries()) {
+	for (const [i, wer] of ['Amuster', 'Bmuster', 'Cmuster'].entries()) {
 		const name = `${wer} ${bezeichnung.slice(-1)}${LAUF.slice(-4)}`;
 		await gehe(`/gemeinschaften/${id}/einheiten`);
 		const ef = seite.locator('form[action$="anlegen"]').first();

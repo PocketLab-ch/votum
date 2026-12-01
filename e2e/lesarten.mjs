@@ -45,9 +45,9 @@ const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const TITEL = 'Wahl der Bewirtschaftung';
 const LEUTE = [
-	['Aebi', 200],
-	['Bucher', 200],
-	['Christen', 600]
+	['Amuster', 200],
+	['Bmuster', 200],
+	['Cmuster', 600]
 ].map(([n, q]) => [`${n} ${LAUF}`, q]);
 
 let nr = 0;
@@ -343,9 +343,9 @@ try {
 		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
 		await oeffneErfassung();
 		for (const [wer, wahl] of [
-			['Aebi', 'yes'],
-			['Bucher', 'yes'],
-			['Christen', 'no']
+			['Amuster', 'yes'],
+			['Bmuster', 'yes'],
+			['Cmuster', 'no']
 		]) {
 			await seite
 				.locator('tr', { hasText: wer })

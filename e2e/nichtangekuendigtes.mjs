@@ -177,7 +177,7 @@ try {
 	let ohneAngabe;
 	let mitAngabe;
 	const NAME = `Prüflauf Nichtangekündigtes ${LAUF}`;
-	const LEUTE = ['Aebi', 'Bucher'];
+	const LEUTE = ['Amuster', 'Bmuster'];
 
 	await schritt('Anmelden', async () => {
 		await gehe('/anmelden');
@@ -488,8 +488,8 @@ try {
 		const form = seite.locator('form[action="?/erfassen"]');
 		await form.locator('input[name="art"][value="eigentuemer"]').check();
 		await seite.waitForTimeout(150);
-		await form.locator('select[name="bevollmaechtigt"]').selectOption({ label: 'Aebi' });
-		await form.locator('ul.liste li', { hasText: 'Bucher' }).first().locator('input[name="vertritt"]').check();
+		await form.locator('select[name="bevollmaechtigt"]').selectOption({ label: 'Amuster' });
+		await form.locator('ul.liste li', { hasText: 'Bmuster' }).first().locator('input[name="vertritt"]').check();
 		await abschicken(form.locator('button[type="submit"]').first());
 		await gehe(`/versammlungen/${universal}/vollmachten`);
 		const vorlegen = seite.locator('form[action="?/vorlegen"] button[type="submit"]');
@@ -506,10 +506,10 @@ try {
 			'Mit einer blossen Vollmacht wird eine Abstimmung angeboten'
 		);
 		behaupte(
-			/Nur mit Vollmacht vertreten sind: Bucher/.test(await seitentext()),
+			/Nur mit Vollmacht vertreten sind: Bmuster/.test(await seitentext()),
 			`Der Grund fehlt: ${(await seitentext()).slice(0, 500)}`
 		);
-		return 'Bucher nur mit Vollmacht';
+		return 'Bmuster nur mit Vollmacht';
 	});
 
 	await schritt('Alle selbst da: erst mit Bestätigung, dann angenommen', async () => {
@@ -530,13 +530,13 @@ try {
 		await universalEroeffnen(universal, GESCHAEFTE[1]);
 		await gehe(`/versammlungen/${universal}/anwesenheit`);
 		await abschicken(
-			seite.locator('tr', { hasText: 'Bucher' }).first().locator('form[action="?/verlassen"] button[type="submit"]'),
+			seite.locator('tr', { hasText: 'Bmuster' }).first().locator('form[action="?/verlassen"] button[type="submit"]'),
 			{ begruendung: 'Prüflauf: geht ohne Stimme.' }
 		);
-		const marke = await abstimmenUndSchliessen(universal, GESCHAEFTE[1], ['Aebi']);
+		const marke = await abstimmenUndSchliessen(universal, GESCHAEFTE[1], ['Amuster']);
 		behaupte(marke === 'kein Beschluss', `Die Marke ist «${marke}» statt «kein Beschluss»`);
 		behaupte(
-			/Ohne Stimme gegangen: Bucher/.test(await seitentext()),
+			/Ohne Stimme gegangen: Bmuster/.test(await seitentext()),
 			'Die Leitungsseite nennt nicht, wer ohne Stimme gegangen ist'
 		);
 		await alleEinlassen(universal);
@@ -548,11 +548,11 @@ try {
 		await gehe(`/versammlungen/${universal}/leitung`);
 		const w = seite.locator('form[action="?/widerspruch"]');
 		behaupte(await w.count(), 'Kein Formular für den Widerspruch');
-		await waehleNachAnfang(w.locator('select[name="partei"]'), 'Bucher');
+		await waehleNachAnfang(w.locator('select[name="partei"]'), 'Bmuster');
 		await abschicken(w.locator('button[type="submit"]').first());
 		const marke = await abstimmenUndSchliessen(universal, GESCHAEFTE[2], LEUTE);
 		behaupte(marke === 'kein Beschluss', `Die Marke ist «${marke}» statt «kein Beschluss»`);
-		behaupte(/Widersprochen hat: Bucher/.test(await seitentext()), 'Der Widerspruch steht nicht da');
+		behaupte(/Widersprochen hat: Bmuster/.test(await seitentext()), 'Der Widerspruch steht nicht da');
 		return marke;
 	});
 
@@ -560,7 +560,7 @@ try {
 		await universalEroeffnen(universal, GESCHAEFTE[3]);
 		await gehe(`/versammlungen/${universal}/anwesenheit`);
 		await abschicken(
-			seite.locator('tr', { hasText: 'Bucher' }).first().locator('form[action="?/verlassen"] button[type="submit"]'),
+			seite.locator('tr', { hasText: 'Bmuster' }).first().locator('form[action="?/verlassen"] button[type="submit"]'),
 			{ begruendung: 'Prüflauf: geht vor der Neueröffnung.' }
 		);
 		await gehe(`/versammlungen/${universal}/leitung`);
@@ -634,7 +634,7 @@ try {
 		await gehe(`/versammlungen/${universal}/leitung`);
 		const w = seite.locator('form[action="?/widerspruch"]:has(input[name="traktandum"])');
 		behaupte(await w.count(), `Kein Widerspruch vor dem Eröffnen: ${(await seitentext()).slice(0, 400)}`);
-		await waehleNachAnfang(w.locator('select[name="partei"]'), 'Bucher');
+		await waehleNachAnfang(w.locator('select[name="partei"]'), 'Bmuster');
 		await abschicken(w.locator('button[type="submit"]').first());
 		await gehe(`/versammlungen/${universal}/leitung`);
 		behaupte((await seitentext()).includes(FRUEHER), 'Die Leitungsseite nennt den früheren Beschluss nicht');
@@ -686,7 +686,7 @@ try {
 		await gehe(`/versammlungen/${universal}/leitung`);
 		const w = seite.locator('form[action="?/widerspruch"]:has(input[name="traktandum"])');
 		behaupte(await w.count(), `Kein Formular für den Widerspruch vor dem Eröffnen: ${(await seitentext()).slice(0, 400)}`);
-		await waehleNachAnfang(w.locator('select[name="partei"]'), 'Bucher');
+		await waehleNachAnfang(w.locator('select[name="partei"]'), 'Bmuster');
 		await abschicken(w.locator('button[type="submit"]').first());
 		await gehe(`/versammlungen/${universal}/leitung`);
 		behaupte(
@@ -694,7 +694,7 @@ try {
 			'Nach dem Widerspruch steht «Abstimmung freigeben» noch da'
 		);
 		behaupte(
-			/Bucher hat um \d\d:\d\d vor dem Eröffnen widersprochen/.test(await seitentext()),
+			/Bmuster hat um \d\d:\d\d vor dem Eröffnen widersprochen/.test(await seitentext()),
 			`Die Leitungsseite nennt den Widerspruch nicht: ${(await seitentext()).slice(0, 600)}`
 		);
 		return 'festgehalten';
@@ -710,16 +710,16 @@ try {
 		const entwurf = (await seite.locator('textarea[name="body"]').first().inputValue()).replace(/\s+/g, ' ');
 		for (const [muster, was] of [
 			[/Alle 2 stimmberechtigten Parteien waren bei der Abstimmung persönlich anwesend/, '5b'],
-			[/Kein Beschluss: Bucher hat die Versammlung vor dem Schluss der Abstimmung verlassen/, '5c Weggang'],
-			[/hat Bucher der Beschlussfassung widersprochen/, '5c Widerspruch'],
-			[/Der 1\. Durchgang ergab keinen Beschluss: Bucher hatte die Versammlung/, 'nach Neueröffnung'],
+			[/Kein Beschluss: Bmuster hat die Versammlung vor dem Schluss der Abstimmung verlassen/, '5c Weggang'],
+			[/hat Bmuster der Beschlussfassung widersprochen/, '5c Widerspruch'],
+			[/Der 1\. Durchgang ergab keinen Beschluss: Bmuster hatte die Versammlung/, 'nach Neueröffnung'],
 			[
-				/Nicht als Universalversammlung zur Abstimmung gebracht: Um \d\d:\d\d hat Bucher widersprochen, dass heute darüber beschlossen wird/,
+				/Nicht als Universalversammlung zur Abstimmung gebracht: Um \d\d:\d\d hat Bmuster widersprochen, dass heute darüber beschlossen wird/,
 				'Widerspruch vor dem Eröffnen'
 			],
 			[
 				// Mit der Nummer des Durchgangs (`docs/freigabe.md`, Punkt (c); H6).
-				/Neu abgestimmt wurde nicht: Um \d\d:\d\d hat Bucher widersprochen, dass heute neu darüber beschlossen wird\. Es bleibt beim Beschluss aus dem \d+\. Durchgang\./,
+				/Neu abgestimmt wurde nicht: Um \d\d:\d\d hat Bmuster widersprochen, dass heute neu darüber beschlossen wird\. Es bleibt beim Beschluss aus dem \d+\. Durchgang\./,
 				'Rückkommen, dann Widerspruch'
 			]
 		]) {
@@ -730,11 +730,11 @@ try {
 
 	/*
 	 * **Nur über die Leitung vertreten heisst nicht «verlassen»** (Codeprüfung
-	 * Block 4a, N-4). Unter «vertreten» ist Bucher von Anfang an nur über Aebi
-	 * da; nach dem Eröffnen kreuzt die Leitung Aebi als ihren Vertreter an.
+	 * Block 4a, N-4). Unter «vertreten» ist Bmuster von Anfang an nur über Amuster
+	 * da; nach dem Eröffnen kreuzt die Leitung Amuster als ihren Vertreter an.
 	 * Kein Beschluss, aber mit diesem Grund, auf der Leitungsseite und im
-	 * Protokoll. Ohne den Bau rot: Dort stand «Ohne Stimme gegangen: Bucher» und
-	 * «Bucher hat die Versammlung … verlassen». Zuletzt, weil er die Einstellung
+	 * Protokoll. Ohne den Bau rot: Dort stand «Ohne Stimme gegangen: Bmuster» und
+	 * «Bmuster hat die Versammlung … verlassen». Zuletzt, weil er die Einstellung
 	 * der Gemeinschaft umstellt.
 	 */
 	await schritt('Nur über die Leitung vertreten: kein Beschluss, nicht «verlassen»', async () => {
@@ -757,8 +757,8 @@ try {
 		const form = seite.locator('form[action="?/erfassen"]');
 		await form.locator('input[name="art"][value="eigentuemer"]').check();
 		await seite.waitForTimeout(150);
-		await form.locator('select[name="bevollmaechtigt"]').selectOption({ label: 'Aebi' });
-		await form.locator('ul.liste li', { hasText: 'Bucher' }).first().locator('input[name="vertritt"]').check();
+		await form.locator('select[name="bevollmaechtigt"]').selectOption({ label: 'Amuster' });
+		await form.locator('ul.liste li', { hasText: 'Bmuster' }).first().locator('input[name="vertritt"]').check();
 		await abschicken(form.locator('button[type="submit"]').first());
 		await gehe(`/versammlungen/${v}/vollmachten`);
 		const vorlegen = seite.locator('form[action="?/vorlegen"] button[type="submit"]');
@@ -777,8 +777,8 @@ try {
 		 * nachträgliche Kreuz entsteht.
 		 */
 		await gehe(`/versammlungen/${v}/leitung`);
-		const kreuz = seite.locator('details.vertreter label', { hasText: 'Aebi' }).first().locator('input');
-		behaupte(await kreuz.count(), `Aebi steht nicht unter den Vertretern: ${(await seitentext()).slice(0, 400)}`);
+		const kreuz = seite.locator('details.vertreter label', { hasText: 'Amuster' }).first().locator('input');
+		behaupte(await kreuz.count(), `Amuster steht nicht unter den Vertretern: ${(await seitentext()).slice(0, 400)}`);
 		await kreuz.evaluate((el) => {
 			el.checked = true;
 		});
@@ -795,10 +795,10 @@ try {
 		behaupte(marke === 'kein Beschluss', `Die Marke ist «${marke}» statt «kein Beschluss»`);
 		const text = await seitentext();
 		behaupte(
-			/Nur über eine Vollmacht der Leitung vertreten: Bucher \(durch Aebi/.test(text),
+			/Nur über eine Vollmacht der Leitung vertreten: Bmuster \(durch Amuster/.test(text),
 			`Die Leitungsseite nennt den Grund nicht: ${text.slice(0, 600)}`
 		);
-		behaupte(!/Ohne Stimme gegangen: Bucher/.test(text), 'Die Leitungsseite sagt «Ohne Stimme gegangen»');
+		behaupte(!/Ohne Stimme gegangen: Bmuster/.test(text), 'Die Leitungsseite sagt «Ohne Stimme gegangen»');
 		behaupte(
 			/Neu eröffnen können Sie, sobald die Partei selbst da ist oder durch jemanden vertreten wird/.test(text),
 			'Der Weg danach spricht von einem Weggang'
@@ -811,12 +811,12 @@ try {
 		await gehe(`/versammlungen/${v}/protokoll`);
 		const entwurf = (await seite.locator('textarea[name="body"]').first().inputValue()).replace(/\s+/g, ' ');
 		behaupte(
-			/Kein Beschluss: Bucher war bei der Abstimmung durch Aebi[^.]* vertreten\. Die Sitzungsleitung hat Aebi[^.]* um \d\d:\d\d als Person erfasst/.test(
+			/Kein Beschluss: Bmuster war bei der Abstimmung durch Amuster[^.]* vertreten\. Die Sitzungsleitung hat Amuster[^.]* um \d\d:\d\d als Person erfasst/.test(
 				entwurf
 			),
 			`Der Vermerk nennt den Grund nicht: ${entwurf.slice(0, 900)}`
 		);
-		behaupte(!/Bucher hat die Versammlung/.test(entwurf), 'Das Protokoll sagt «verlassen»');
+		behaupte(!/Bmuster hat die Versammlung/.test(entwurf), 'Das Protokoll sagt «verlassen»');
 		return 'Grund statt Weggang';
 	});
 } catch {

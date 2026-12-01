@@ -188,7 +188,7 @@ describe('K4 Fonds: das Häkchen nennt die Wartezeit nach der Frist', () => {
 	it('wartet Wochen und fragt nach Post der Schlichtungsbehörde, wie die übrigen sieben Stellen', () => {
 		expect(FONDSREGEL_HAEKCHEN_ENTFERNT).toContain('Warten Sie nach Ablauf der Frist noch einige Wochen');
 		expect(FONDSREGEL_HAEKCHEN_ENTFERNT).toContain('ob Post der Schlichtungsbehörde gekommen ist');
-		// Der Baustein beginnt klein; nach einem Punkt stand er als Satz ohne Anfang (Lauf von OpenCode).
+		// Der Baustein beginnt klein; nach einem Punkt stand er als Satz ohne Anfang.
 		expect(FONDSREGEL_HAEKCHEN_ENTFERNT).toContain('oder bezahlen aus dem Fonds erst nach Ablauf der Anfechtungsfrist von einem Monat');
 		expect(FONDSREGEL_HAEKCHEN_ENTFERNT).not.toMatch(/\. erst nach Ablauf/);
 	});

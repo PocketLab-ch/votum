@@ -68,7 +68,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const TITEL = 'Kostenschlüssel im Reglement neu nach Flächen';
-const LEUTE = ['Aebi', 'Bucher', 'Christen', 'Duss', 'Egli', 'Furrer'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster', 'Fmuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['200', '180', '170', '160', '150', '140'];
 
 /** `rueckkommenKartensatz` unter «Nach dem Gesetz», Beschluss ohne die Ja-Stimmen aller. */

@@ -43,7 +43,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const TITEL = 'Bewirtschaftung zur Prozessführung ermächtigen';
-const LEUTE = ['Aebi', 'Bucher', 'Christen'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['200', '200', '600'];
 
 /** W8, die Folge der milden Wahl (nach der Fachprüfung, F-1): nur unter «Einfaches Mehr». */
@@ -286,9 +286,9 @@ try {
 		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
 		await oeffneErfassung();
 		for (const [wer, wahl] of [
-			['Aebi', 'yes'],
-			['Bucher', 'yes'],
-			['Christen', 'no']
+			['Amuster', 'yes'],
+			['Bmuster', 'yes'],
+			['Cmuster', 'no']
 		]) {
 			await seite
 				.locator('tr', { hasText: wer })

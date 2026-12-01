@@ -47,7 +47,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
-const LEUTE = ['Aebi', 'Bucher', 'Christen'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['300', '300', '400'];
 
 const TRAKTANDEN = [
@@ -294,7 +294,7 @@ try {
 			await abschicken(zeile.locator('form[action="?/aufrufen"] button[type="submit"]').first());
 			await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
 			await oeffneErfassung();
-			for (const [i, wer] of ['Aebi', 'Bucher', 'Christen'].entries()) {
+			for (const [i, wer] of ['Amuster', 'Bmuster', 'Cmuster'].entries()) {
 				await seite
 					.locator('tr', { hasText: wer })
 					.first()

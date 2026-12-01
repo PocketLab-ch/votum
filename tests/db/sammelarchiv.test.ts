@@ -154,7 +154,7 @@ describe('archiviereMehrere', () => {
 	it('archiviert die Klammer zuerst, auch wenn das Kind vorn in der Liste steht', async () => {
 		/*
 		 * **Der Test, um den es hier eigentlich geht.** Die Auswahl kommt nach
-		 * Namen sortiert: «Aarestrasse» vor «Zentrum», auch wenn es darunter
+		 * Namen sortiert: «Altbau» vor «Zentrum», auch wenn es darunter
 		 * hängt. Ohne die Sortierung nach Tiefe ginge das Haus zuerst einzeln ins
 		 * Archiv, trüge ein eigenes `archived_at` — und bliebe beim Hervorholen
 		 * der Klammer zurück.

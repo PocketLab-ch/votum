@@ -12,24 +12,24 @@
  * Drehbuch rot, und das ist richtig: Es misst die Umsetzung, nicht den Stand
  * von `main`.
  *
- * **Der Weg.** Eine Gemeinschaft mit drei Eigentümern (Amsler, Brunner,
- * Caflisch), L8 auf der Vorgabe «Vollmachten ruhen», eine Versammlung mit
+ * **Der Weg.** Eine Gemeinschaft mit drei Eigentümern (Amuster, Bmuster,
+ * Cmuster), L8 auf der Vorgabe «Vollmachten ruhen», eine Versammlung mit
  * einem Traktandum, freigegeben. Unter «Vollmachten» vorab erfasst, nicht
- * bestätigt: Brunner an «Prüfverwaltung Muster AG» und Caflisch an «Zweite
+ * bestätigt: Bmuster an «Prüfverwaltung Muster AG» und Cmuster an «Zweite
  * Verwaltung AG», je mit dem Häkchen «Bevollmächtigt ist die Verwaltung».
  * Dann wird die Versammlung eröffnet.
  *
- *   - Fall 2: Einlass aufgeklappt, Namensfeld leer: Brunner ausgegraut mit
+ *   - Fall 2: Einlass aufgeklappt, Namensfeld leer: Bmuster ausgegraut mit
  *     «bereits bevollmächtigt an Prüfverwaltung Muster AG».
- *   - Fall 3 (Gegenprobe): «Erika Beispiel»: Brunner bleibt gesperrt, das
+ *   - Fall 3 (Gegenprobe): «Erika Beispiel»: Bmuster bleibt gesperrt, das
  *     Kästchen ist leer.
  *   - Fall 4: «prüfverwaltung  muster ag» (klein, doppeltes Leerzeichen):
- *     Brunner wählbar mit «Vollmacht auf diesen Namen erfasst», das Kästchen
- *     angekreuzt. Kästchen abgewählt, Brunner gewählt, abgesendet: Brunner
+ *     Bmuster wählbar mit «Vollmacht auf diesen Namen erfasst», das Kästchen
+ *     angekreuzt. Kästchen abgewählt, Bmuster gewählt, abgesendet: Bmuster
  *     anwesend durch Vertretung; unter Vollmachten bestätigt, mit dem Knopf
  *     «Als Verwaltung kennzeichnen» (die Kennzeichnung ist weg).
  *   - Fall 5: «Zweite Verwaltung AG», Kästchen unberührt (angekreuzt),
- *     Caflisch gewählt, abgesendet: Caflisch anwesend; unter Vollmachten
+ *     Cmuster gewählt, abgesendet: Cmuster anwesend; unter Vollmachten
  *     bestätigt, mit dem Knopf «Kennzeichnung entfernen» (sie bleibt).
  *
  * Fall 1 ist das Vorerfassen selbst (Schritte «Vollmacht vorab …»).
@@ -60,7 +60,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const NAME = `Prüflauf Einlass vorab ${LAUF}`;
-const LEUTE = ['Amsler', 'Brunner', 'Caflisch'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['400', '300', '300'];
 const [AMSLER, BRUNNER, CAFLISCH] = LEUTE;
 /** Erfunden. */
@@ -375,12 +375,12 @@ try {
 		return 'k-decharge, freigegeben';
 	});
 
-	await schritt('Fall 1: Vollmacht für Brunner vorab an «Prüfverwaltung Muster AG», mit Häkchen, nicht bestätigt', async () => {
+	await schritt('Fall 1: Vollmacht für Bmuster vorab an «Prüfverwaltung Muster AG», mit Häkchen, nicht bestätigt', async () => {
 		await erfasseVorab(v, BRUNNER, VERWALTUNG);
 		return 'erfasst, unbestätigt, Kennzeichnung «Verwaltung»';
 	});
 
-	await schritt('Fall 1: Vollmacht für Caflisch vorab an «Zweite Verwaltung AG», mit Häkchen, nicht bestätigt', async () => {
+	await schritt('Fall 1: Vollmacht für Cmuster vorab an «Zweite Verwaltung AG», mit Häkchen, nicht bestätigt', async () => {
 		await erfasseVorab(v, CAFLISCH, ZWEITE);
 		return 'erfasst, unbestätigt, Kennzeichnung «Verwaltung»';
 	});
@@ -392,100 +392,100 @@ try {
 		behaupte(await seite.locator('details.dritte summary').count(), `Der Einlass für dritte Personen fehlt: ${(await seitentext()).slice(0, 400)}`);
 	});
 
-	await schritt('Fall 2: Namensfeld leer: Brunner ausgegraut mit «bereits bevollmächtigt an Prüfverwaltung Muster AG»', async () => {
+	await schritt('Fall 2: Namensfeld leer: Bmuster ausgegraut mit «bereits bevollmächtigt an Prüfverwaltung Muster AG»', async () => {
 		const form = await einlassMaske(v);
 		behaupte(
 			(await form.locator('input[name="bevollmaechtigtName"]').inputValue()) === '',
 			'Das Namensfeld ist nicht leer'
 		);
 		const b = eintragVon(form, BRUNNER);
-		behaupte(await b.count(), `Brunner steht in «Vollmacht für» nicht: ${sauber(await form.innerText()).slice(0, 500)}`);
-		behaupte(await b.locator('input[name="vertritt"]').isDisabled(), 'Brunner ist wählbar, obwohl vorab bevollmächtigt');
+		behaupte(await b.count(), `Bmuster steht in «Vollmacht für» nicht: ${sauber(await form.innerText()).slice(0, 500)}`);
+		behaupte(await b.locator('input[name="vertritt"]').isDisabled(), 'Bmuster ist wählbar, obwohl vorab bevollmächtigt');
 		const t = sauber(await b.innerText());
-		behaupte(t.includes(gesperrtAn(VERWALTUNG)), `Brunner trägt nicht «${gesperrtAn(VERWALTUNG)}»: ${t}`);
-		behaupte(!t.includes(HINWEIS_FREI), `Brunner trägt den Hinweis «${HINWEIS_FREI}» ohne Namen: ${t}`);
+		behaupte(t.includes(gesperrtAn(VERWALTUNG)), `Bmuster trägt nicht «${gesperrtAn(VERWALTUNG)}»: ${t}`);
+		behaupte(!t.includes(HINWEIS_FREI), `Bmuster trägt den Hinweis «${HINWEIS_FREI}» ohne Namen: ${t}`);
 		const c = eintragVon(form, CAFLISCH);
-		behaupte(await c.locator('input[name="vertritt"]').isDisabled(), 'Caflisch ist wählbar, obwohl vorab bevollmächtigt');
-		behaupte(sauber(await c.innerText()).includes(gesperrtAn(ZWEITE)), `Caflisch trägt nicht «${gesperrtAn(ZWEITE)}»`);
-		behaupte(!(await eintragVon(form, AMSLER).locator('input[name="vertritt"]').isDisabled()), 'Amsler ist gesperrt, obwohl frei');
+		behaupte(await c.locator('input[name="vertritt"]').isDisabled(), 'Cmuster ist wählbar, obwohl vorab bevollmächtigt');
+		behaupte(sauber(await c.innerText()).includes(gesperrtAn(ZWEITE)), `Cmuster trägt nicht «${gesperrtAn(ZWEITE)}»`);
+		behaupte(!(await eintragVon(form, AMSLER).locator('input[name="vertritt"]').isDisabled()), 'Amuster ist gesperrt, obwohl frei');
 		return t;
 	});
 
-	await schritt('Fall 3 (Gegenprobe): «Erika Beispiel»: Brunner bleibt gesperrt, das Kästchen ist leer', async () => {
+	await schritt('Fall 3 (Gegenprobe): «Erika Beispiel»: Bmuster bleibt gesperrt, das Kästchen ist leer', async () => {
 		const form = await einlassMaske(v);
 		await form.locator('input[name="bevollmaechtigtName"]').fill(FREMD);
 		await seite.waitForTimeout(500);
 		const b = eintragVon(form, BRUNNER);
-		behaupte(await b.locator('input[name="vertritt"]').isDisabled(), 'Brunner ist für eine fremde Person wählbar');
+		behaupte(await b.locator('input[name="vertritt"]').isDisabled(), 'Bmuster ist für eine fremde Person wählbar');
 		const t = sauber(await b.innerText());
-		behaupte(t.includes(gesperrtAn(VERWALTUNG)), `Brunner trägt nicht «${gesperrtAn(VERWALTUNG)}»: ${t}`);
-		behaupte(!t.includes(HINWEIS_FREI), `Brunner trägt den Hinweis «${HINWEIS_FREI}» für eine fremde Person: ${t}`);
+		behaupte(t.includes(gesperrtAn(VERWALTUNG)), `Bmuster trägt nicht «${gesperrtAn(VERWALTUNG)}»: ${t}`);
+		behaupte(!t.includes(HINWEIS_FREI), `Bmuster trägt den Hinweis «${HINWEIS_FREI}» für eine fremde Person: ${t}`);
 		const haken = form.locator('input[name="istVerwaltung"]');
 		behaupte(sauber(await form.locator('label.verwaltungshaken').innerText()).includes(HAKEN_TEXT), `Das Kästchen «${HAKEN_TEXT}» fehlt`);
 		behaupte(!(await haken.isChecked()), 'Das Kästchen ist für eine fremde Person angekreuzt');
 		return 'gesperrt, Kästchen leer';
 	});
 
-	await schritt('Fall 4: «prüfverwaltung  muster ag»: Brunner wählbar, Hinweis, Kästchen angekreuzt', async () => {
+	await schritt('Fall 4: «prüfverwaltung  muster ag»: Bmuster wählbar, Hinweis, Kästchen angekreuzt', async () => {
 		const form = await einlassMaske(v);
 		await form.locator('input[name="bevollmaechtigtName"]').fill(VERWALTUNG_GETIPPT);
 		const b = eintragVon(form, BRUNNER);
 		await warteBis(
 			async () => !(await b.locator('input[name="vertritt"]').isDisabled()),
-			`Brunner bleibt für den Namen «${VERWALTUNG_GETIPPT}» gesperrt: ${sauber(await b.innerText())}`
+			`Bmuster bleibt für den Namen «${VERWALTUNG_GETIPPT}» gesperrt: ${sauber(await b.innerText())}`
 		);
 		const t = sauber(await b.innerText());
-		behaupte(t.includes(HINWEIS_FREI), `Brunner trägt nicht «${HINWEIS_FREI}»: ${t}`);
-		behaupte(!t.includes('bereits bevollmächtigt'), `Brunner trägt noch eine Sperre: ${t}`);
+		behaupte(t.includes(HINWEIS_FREI), `Bmuster trägt nicht «${HINWEIS_FREI}»: ${t}`);
+		behaupte(!t.includes('bereits bevollmächtigt'), `Bmuster trägt noch eine Sperre: ${t}`);
 		const haken = form.locator('input[name="istVerwaltung"]');
 		await warteBis(() => haken.isChecked(), 'Das Kästchen «Bevollmächtigt ist die Verwaltung» ist nicht angekreuzt');
 		const vorher = await form.locator('input[name="istVerwaltungVorher"]').inputValue();
 		behaupte(vorher === 'ja', `Das versteckte Feld istVerwaltungVorher steht auf «${vorher}», erwartet «ja»`);
-		// Caflisch hängt an einem anderen Namen und bleibt gesperrt.
-		behaupte(await eintragVon(form, CAFLISCH).locator('input[name="vertritt"]').isDisabled(), 'Caflisch ist für diesen Namen wählbar');
+		// Cmuster hängt an einem anderen Namen und bleibt gesperrt.
+		behaupte(await eintragVon(form, CAFLISCH).locator('input[name="vertritt"]').isDisabled(), 'Cmuster ist für diesen Namen wählbar');
 		return t;
 	});
 
-	await schritt('Fall 4: Kästchen abgewählt, Brunner gewählt, abgesendet: Brunner anwesend durch Vertretung', async () => {
+	await schritt('Fall 4: Kästchen abgewählt, Bmuster gewählt, abgesendet: Bmuster anwesend durch Vertretung', async () => {
 		const form = await einlassMaske(v);
 		await form.locator('input[name="bevollmaechtigtName"]').fill(VERWALTUNG_GETIPPT);
 		const haken = form.locator('input[name="istVerwaltung"]');
 		await warteBis(() => haken.isChecked(), 'Das Kästchen ist nicht vorbelegt');
 		await haken.uncheck();
 		const box = eintragVon(form, BRUNNER).locator('input[name="vertritt"]');
-		await warteBis(async () => !(await box.isDisabled()), 'Brunner bleibt gesperrt');
+		await warteBis(async () => !(await box.isDisabled()), 'Bmuster bleibt gesperrt');
 		await box.check();
 		await abschicken(form.locator('button[type="submit"]').first());
 		const text = await seitentext();
 		behaupte(
 			text.includes(quittungsanfang(VERWALTUNG_GETIPPT, BRUNNER)) && text.includes(QUITTUNG_ENDE),
-			`Keine Quittung des Einlasses für Brunner: ${text.slice(0, 600)}`
+			`Keine Quittung des Einlasses für Bmuster: ${text.slice(0, 600)}`
 		);
 		await gehe(`/versammlungen/${v}/anwesenheit`);
 		const zeile = sauber(await seite.locator('tr', { hasText: BRUNNER }).first().innerText());
-		behaupte(/vertreten durch/.test(zeile), `Brunner steht nicht als vertreten da: ${zeile.slice(0, 300)}`);
-		behaupte(/anwesend/i.test(zeile), `Brunner steht nicht als anwesend da: ${zeile.slice(0, 300)}`);
+		behaupte(/vertreten durch/.test(zeile), `Bmuster steht nicht als vertreten da: ${zeile.slice(0, 300)}`);
+		behaupte(/anwesend/i.test(zeile), `Bmuster steht nicht als anwesend da: ${zeile.slice(0, 300)}`);
 		return zeile;
 	});
 
-	await schritt('Fall 4: Unter Vollmachten ist Brunners Vollmacht bestätigt, mit dem Knopf «Als Verwaltung kennzeichnen»', async () => {
+	await schritt('Fall 4: Unter Vollmachten ist Bmusters Vollmacht bestätigt, mit dem Knopf «Als Verwaltung kennzeichnen»', async () => {
 		const k = await wirksameVollmacht(v, BRUNNER);
-		behaupte(/Bestätigt/.test(k.text), `Die Vollmacht für Brunner ist nicht bestätigt: ${k.text.slice(0, 300)}`);
-		behaupte(!/· Verwaltung/.test(k.text), `Die Vollmacht für Brunner trägt noch die Kennzeichnung «Verwaltung»: ${k.text.slice(0, 300)}`);
-		behaupte(k.kennzeichnen === 1, `Der Knopf «${KNOPF_KENNZEICHNEN}» fehlt an Brunners Vollmacht`);
-		behaupte(k.entfernen === 0, `Der Knopf «${KNOPF_ENTFERNEN}» steht an Brunners Vollmacht`);
+		behaupte(/Bestätigt/.test(k.text), `Die Vollmacht für Bmuster ist nicht bestätigt: ${k.text.slice(0, 300)}`);
+		behaupte(!/· Verwaltung/.test(k.text), `Die Vollmacht für Bmuster trägt noch die Kennzeichnung «Verwaltung»: ${k.text.slice(0, 300)}`);
+		behaupte(k.kennzeichnen === 1, `Der Knopf «${KNOPF_KENNZEICHNEN}» fehlt an Bmusters Vollmacht`);
+		behaupte(k.entfernen === 0, `Der Knopf «${KNOPF_ENTFERNEN}» steht an Bmusters Vollmacht`);
 		return 'bestätigt, ohne Kennzeichnung';
 	});
 
-	await schritt('Fall 5: «Zweite Verwaltung AG», Kästchen unberührt (angekreuzt), Caflisch gewählt, abgesendet', async () => {
+	await schritt('Fall 5: «Zweite Verwaltung AG», Kästchen unberührt (angekreuzt), Cmuster gewählt, abgesendet', async () => {
 		const form = await einlassMaske(v);
 		await form.locator('input[name="bevollmaechtigtName"]').fill(ZWEITE);
 		const c = eintragVon(form, CAFLISCH);
 		await warteBis(
 			async () => !(await c.locator('input[name="vertritt"]').isDisabled()),
-			`Caflisch bleibt für den Namen «${ZWEITE}» gesperrt: ${sauber(await c.innerText())}`
+			`Cmuster bleibt für den Namen «${ZWEITE}» gesperrt: ${sauber(await c.innerText())}`
 		);
-		behaupte(sauber(await c.innerText()).includes(HINWEIS_FREI), `Caflisch trägt nicht «${HINWEIS_FREI}»`);
+		behaupte(sauber(await c.innerText()).includes(HINWEIS_FREI), `Cmuster trägt nicht «${HINWEIS_FREI}»`);
 		const haken = form.locator('input[name="istVerwaltung"]');
 		await warteBis(() => haken.isChecked(), 'Das Kästchen «Bevollmächtigt ist die Verwaltung» ist nicht angekreuzt');
 		await c.locator('input[name="vertritt"]').check();
@@ -493,20 +493,20 @@ try {
 		const text = await seitentext();
 		behaupte(
 			text.includes(quittungsanfang(ZWEITE, CAFLISCH)) && text.includes(QUITTUNG_ENDE),
-			`Keine Quittung des Einlasses für Caflisch: ${text.slice(0, 600)}`
+			`Keine Quittung des Einlasses für Cmuster: ${text.slice(0, 600)}`
 		);
 		await gehe(`/versammlungen/${v}/anwesenheit`);
 		const zeile = sauber(await seite.locator('tr', { hasText: CAFLISCH }).first().innerText());
-		behaupte(/vertreten durch/.test(zeile) && /anwesend/i.test(zeile), `Caflisch steht nicht als anwesend durch Vertretung da: ${zeile.slice(0, 300)}`);
+		behaupte(/vertreten durch/.test(zeile) && /anwesend/i.test(zeile), `Cmuster steht nicht als anwesend durch Vertretung da: ${zeile.slice(0, 300)}`);
 		return zeile;
 	});
 
-	await schritt('Fall 5: Unter Vollmachten ist Caflischs Vollmacht bestätigt, mit dem Knopf «Kennzeichnung entfernen»', async () => {
+	await schritt('Fall 5: Unter Vollmachten ist Cmusters Vollmacht bestätigt, mit dem Knopf «Kennzeichnung entfernen»', async () => {
 		const k = await wirksameVollmacht(v, CAFLISCH);
-		behaupte(/Bestätigt/.test(k.text), `Die Vollmacht für Caflisch ist nicht bestätigt: ${k.text.slice(0, 300)}`);
-		behaupte(/· Verwaltung/.test(k.text), `Die Vollmacht für Caflisch trägt die Kennzeichnung «Verwaltung» nicht mehr: ${k.text.slice(0, 300)}`);
-		behaupte(k.entfernen === 1, `Der Knopf «${KNOPF_ENTFERNEN}» fehlt an Caflischs Vollmacht`);
-		behaupte(k.kennzeichnen === 0, `Der Knopf «${KNOPF_KENNZEICHNEN}» steht an Caflischs Vollmacht`);
+		behaupte(/Bestätigt/.test(k.text), `Die Vollmacht für Cmuster ist nicht bestätigt: ${k.text.slice(0, 300)}`);
+		behaupte(/· Verwaltung/.test(k.text), `Die Vollmacht für Cmuster trägt die Kennzeichnung «Verwaltung» nicht mehr: ${k.text.slice(0, 300)}`);
+		behaupte(k.entfernen === 1, `Der Knopf «${KNOPF_ENTFERNEN}» fehlt an Cmusters Vollmacht`);
+		behaupte(k.kennzeichnen === 0, `Der Knopf «${KNOPF_KENNZEICHNEN}» steht an Cmusters Vollmacht`);
 		return 'bestätigt, Kennzeichnung bleibt';
 	});
 } catch {

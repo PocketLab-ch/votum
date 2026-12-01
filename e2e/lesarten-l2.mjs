@@ -43,7 +43,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const TITEL = 'Kleine Reparaturen über die Bewirtschaftung';
-const LEUTE = ['Aebi', 'Bucher', 'Christen'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['200', '200', '600'];
 
 let nr = 0;
@@ -268,9 +268,9 @@ try {
 		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
 		await oeffneErfassung();
 		for (const [wer, wahl] of [
-			['Aebi', 'yes'],
-			['Bucher', 'yes'],
-			['Christen', 'no']
+			['Amuster', 'yes'],
+			['Bmuster', 'yes'],
+			['Cmuster', 'no']
 		]) {
 			await seite
 				.locator('tr', { hasText: wer })

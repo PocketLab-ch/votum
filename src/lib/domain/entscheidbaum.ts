@@ -2504,9 +2504,9 @@ export const HERKUNFT_FINDEN_EINSICHT = ersetzeJeEinmal('HERKUNFT_FINDEN_ABWEICH
  * auch in `NACH_DER_ANFECHTUNGSFRIST`, dort mit Stillstand und Kostenvorschuss
  * nach der Fachprüfung (`…-antragsmuster-fonds-wartezeit-fach-runde2.md`, F2-2).
  *
- * **Exportiert und ohne Kommentar in der Kette**, damit `check:texte` jeden
+ * **Exportiert**, damit `check:texte` jeden
  * Satz misst (`scripts/lib/textform.mjs`, Konstantenform): Die Form liest nur
- * `export const NAME = '…' + '…'` und hört am ersten Bezeichner auf
+ * `export const NAME = '…' + '…'`, auch mit Kommentaren dazwischen, und hört am ersten Bezeichner auf
  * (Codeprüfung 17.11.2026, Durchgang 2, N1).
  *
  * **Nach einem Wechsel auch die bisherige** (Block b2b, Laienprüfung B2A-R3-L-1): wie die Kurzform seit
@@ -2721,8 +2721,7 @@ export const EINWAND_VOLLZUG_SCHLUSS =
  * «nach Ablauf der Frist» (Laien M1), die Zustellung mit der ZPO belegt und BGE
  * 140 III 561 an den drei Monaten (Fach F-1, N-3), Stillstand und Vorschuss (F-2,
  * Laien R2 M4, Fach N-4), der Fall «Erreicht der Antrag die Bestimmung» vorn
- * (Laien R2 M5). Kommentare stehen hier und nicht in der Kette, damit
- * `check:texte` jeden Satz misst.
+ * (Laien R2 M5).
  *
  * **«durch das Warten» statt «bis dahin»** (Block c3b2; Fach C3A-R4-F-2, Fachfrage C3B2-F-3-2): gewartet wird auch
  * über die Frist hinaus, wie `wasEilt` seit c3a. Runde 1 (Laien C3B2-L-5): mit Beispiel und Grenze, seit der

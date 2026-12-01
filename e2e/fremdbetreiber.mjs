@@ -83,7 +83,7 @@
  * Wirkung an den Routen.
  */
 import { execFile } from 'node:child_process';
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash, generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
@@ -93,6 +93,7 @@ import {
 	ARTEN,
 	kreuzEinordnen,
 	kreuzgegenhaelfte,
+	kreuzAbgleich,
 	kreuzmerkmal,
 	kreuzsatz,
 	kreuzversuch,
@@ -2133,6 +2134,18 @@ async function kreuzlauf() {
 			if (process.env.KREUZ_PROTOKOLL) {
 				writeFileSync(process.env.KREUZ_PROTOKOLL, JSON.stringify(protokoll, null, '\t'));
 			}
+			const datei = new URL('./fremdbetreiber-kreuz-erwartet.json', import.meta.url);
+			const schreiben = process.env.KREUZ_ERWARTET_SCHREIBEN === '1';
+			const abgleich = kreuzAbgleich({
+				protokoll,
+				befunde: rot.length + fehler.length,
+				nur: Boolean(KREUZ_NUR),
+				schreiben,
+				erwartet: schreiben && !existsSync(datei) ? {} : JSON.parse(readFileSync(datei, 'utf8')),
+				schreibe: (erwartung) => writeFileSync(datei, `${JSON.stringify(erwartung, null, '\t')}\n`)
+			});
+			if (schreiben) console.log(`       Erwartung neu geschrieben, geändert: ${abgleich.geaendert.join('\n         ') || 'nichts'}`);
+			rot.push(...abgleich.rot);
 			const je = new Map();
 			for (const p of protokoll) je.set(p.ausgang, (je.get(p.ausgang) ?? 0) + 1);
 			console.log(

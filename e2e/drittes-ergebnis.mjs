@@ -39,7 +39,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const TITEL = 'Bewirtschaftung zur Prozessführung ermächtigen';
-const LEUTE = ['Aebi', 'Bucher', 'Christen', 'Dubach', 'Egger'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['400', '300', '100', '100', '100'];
 /** Nur die ersten drei sind im Saal. */
 const IM_SAAL = LEUTE.slice(0, 3);

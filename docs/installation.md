@@ -111,9 +111,7 @@ docker compose -p versammlung-prod --env-file .env.betrieb -f compose.prod.yml u
 ```
 
 `scripts/abbild-bauen.sh` setzt den Tag in **beiden** Dateien, sobald es
-`.env.betrieb` gibt (seit 03.09.2026). Davor schrieb es nur `.env` und meldete
-«gesetzt» — der Betrieb lief danach weiter auf der vorigen Fassung, ohne dass
-es jemandem auffiel. Einen Betrieb auf einem anderen Host erreicht es
+`.env.betrieb` gibt. Einen Betrieb auf einem anderen Host erreicht es
 nicht, dort kommt der Tag über die Registry («Abbild aus einer Registry»).
 
 ### Abbild bauen
@@ -143,7 +141,7 @@ belegen, welcher Code gezählt hat.
 
 Zurück auf eine frühere Fassung: `VERSAMMLUNG_TAG` auf den alten Tag zeigen
 lassen — in der Datei, mit der der Stapel läuft — und `up -d` wiederholen. Die Abbilder bleiben bestehen.
-Migrationen laufen dabei **nicht** rückwärts — sie sind nur anfügend (AD-14),
+Migrationen laufen dabei **nicht** rückwärts — sie sind nur anfügend,
 und eine ältere Anwendung mit einer neueren Datenbank ist der Regelfall, nicht
 der Notfall.
 
@@ -163,8 +161,8 @@ den Namen ohne Tag und `VERSAMMLUNG_TAG` auf den gepushten Tag setzen.
 | Anwendungsport | 3100, für alle | `VERSAMMLUNG_BIND`, voreingestellt nur der Wirt |
 | Container | schreibbar, Docker-Vorgaben | `app` und `migrate` mit schreibgeschütztem Dateisystem, `/tmp` als tmpfs, ohne Capabilities, `no-new-privileges`; schreibbar bleibt nur die Ablage unter `/daten` |
 
-Der einmalige Migrationscontainer ist **kein** dritter Laufzeitteil im Sinn von
-AD-13: Er endet, bevor die Anwendung startet. Der eigene Schritt ist nötig, weil
+Der einmalige Migrationscontainer ist **kein** dritter Laufzeitteil: Er endet,
+bevor die Anwendung startet. Der eigene Schritt ist nötig, weil
 zwei gleichzeitig startende Anwendungscontainer sonst dieselbe Migration
 nebeneinander ausführten.
 
@@ -253,16 +251,12 @@ ab, und das ist die richtige Antwort.
 zusätzliches Leerzeichen bricht sie so sicher wie ein geändertes `CREATE TABLE`.
 
 **Und der Bruch zeigt sich erst beim nächsten Start.** Das ist die eigentliche
-Falle: Ein laufender Container liest die Migrationen nie wieder. Am 08.09.2026
-lag eine so entstandene Abweichung **einen Tag lang** unbemerkt auf dem
-Entwicklungsstapel — eingespielt um 17:00, Datei danach im Kopfkommentar
-nachgebessert, committet um 19:36. Dazwischen war alles grün: Prüflauf,
-Durchstiche, die Anwendung selbst. Erst ein Rollout startete den Container neu,
-und er kam nicht mehr hoch. Wer den Fehler dann sucht, sucht ihn am Container
-und findet dort nichts.
+Falle: Ein laufender Container liest die Migrationen nie wieder. Solange er
+läuft, sieht alles gut aus; beim nächsten Start kommt er nicht mehr hoch. Wer
+den Fehler dann sucht, sucht ihn am Container und findet dort nichts.
 
 > **Deshalb: nach jeder Arbeit an einer Migration einmal
-> `docker compose restart app`**, bevor der Block als fertig gilt. Das ist der
+> `docker compose restart app`**, bevor sie als fertig gilt. Das ist der
 > einzige Weg, den Blindgänger am selben Tag zu finden.
 
 **Wenn es doch passiert ist**, entscheidet eine Frage über den Weg: Hat die
@@ -313,7 +307,8 @@ mit TLS davor. Vier Punkte:
 - **Die Adresse der Besucher muss ankommen.** Tragen Sie
   `VERSAMMLUNG_ADRESSKOPFZEILE=x-forwarded-for` ein, wenn genau ein Proxy davor
   steht und die Zeile setzt. Ohne Eintrag sieht die Anwendung nur den Proxy, und
-  die Sperre gegen das Durchprobieren von Kennwörtern trifft alle zugleich.
+  die Sperre gegen das Durchprobieren von Kennwörtern trifft alle zugleich, ebenso die Grenze
+  der Saalmeldungen je Adresse (60 in zehn Minuten).
   Begründung unter «Wenn die Anmeldung sperrt».
 
 ## Erstes Konto anlegen
@@ -349,15 +344,12 @@ Drei Dinge daran sind nicht beliebig:
   Migrationslauf.
 - **Das Kennwort über ein Rohr.** `-e VERSAMMLUNG_PASSWORT="…"` stellte den Wert
   in die Argumentliste des docker-Prozesses, und die steht in der Prozessliste
-  des Wirts. Das Skript liest seit dem 11.09.2026 auch von der Standardeingabe.
+  des Wirts. Das Skript liest auch von der Standardeingabe.
   Über `VERSAMMLUNG_PASSWORT` geht es weiterhin, wo die Variable im aufrufenden
   Prozess schon gesetzt ist. Mindestens zwölf Zeichen.
 
-`scripts/benutzer-anlegen.mjs` liegt seit dem 11.09.2026 im Betriebsabbild. Der
-frühere Weg über ein zweites `node:24-alpine` mit eingehängtem
-Arbeitsverzeichnis setzte ein ausgepacktes `node_modules` auf dem Wirt voraus —
-auf einem frisch aufgesetzten Rechner gibt es das nicht, und `argon2` bringt
-eine native Erweiterung mit.
+`scripts/benutzer-anlegen.mjs` liegt im Betriebsabbild; ein ausgepacktes
+`node_modules` auf dem Wirt braucht es dafür nicht.
 
 **Nur das erste Konto braucht diesen Weg.** Alle weiteren legt die Verwaltung
 in der Anwendung an, unter «Betreiber → Konten führen».
@@ -371,8 +363,8 @@ dort die erste Anmeldung; wie das wirkt, steht in
 
 ## Das Geheimnis für abgelegte Zugangsschlüssel
 
-Seit dem 14.08.2026 lassen sich KI-Kette und Zeitstempeldienst in der Anwendung
-einrichten. Deren Zugangsschlüssel liegen dann verschlüsselt in der Datenbank —
+KI-Kette und Zeitstempeldienst lassen sich in der Anwendung einrichten. Deren
+Zugangsschlüssel liegen dann verschlüsselt in der Datenbank —
 dafür braucht es einen Schlüssel in der Umgebung:
 
 ```bash
@@ -468,25 +460,6 @@ Versuch wechseln. Stehen zwei Proxys hintereinander, ist der hinterste Eintrag
 die Adresse des vorderen Proxys, und die Sperre träfe wieder alle zugleich;
 dafür ist die Anwendung heute nicht eingerichtet.
 
-### Prüflauf vor jedem Commit
-
-Einmal je Arbeitskopie:
-
-```bash
-./scripts/hooks-einrichten.sh
-```
-
-Danach läuft vor jedem Commit `npm run pruefen` im Container — Schichtenwächter,
-Typen, Kern- und Datenbanktests. Bei einem Fehler kommt der Commit nicht
-zustande, und die letzten vierzig Zeilen der Ausgabe stehen da.
-
-Reine Doku-Änderungen (`*.md`) überspringen den Lauf: Eine Minute Wartezeit für
-einen Tippfehler im Handbuch wäre der sicherste Weg, den Hook abzuschalten.
-Nicht enthalten ist der Browserdurchlauf — er braucht einen laufenden Server und
-gehört vor eine Auslieferung, nicht vor jeden Commit.
-
-Für den Notfall: `git commit --no-verify` oder `OHNE_PRUEFLAUF=1 git commit`.
-
 ## Sichern
 
 **Datenbank und Dateiablage gehören zusammen und werden zusammen gesichert.**
@@ -504,8 +477,7 @@ docker run --rm -v <projekt>_dateien:/daten:ro -v "$PWD":/sicherung alpine \
 `<projekt>` ist der Compose-Projektname, für einen Betriebsstapel etwa
 `versammlung-prod` (mit `-p versammlung-prod` auch bei `compose exec`);
 `versammlung_dateien` ist die Ablage des Entwicklungsstapels. Die Rollen gehören
-dazu, seit das Rückspielen in einen leeren Cluster durchgespielt ist (15.10.2026):
-`pg_dump` nimmt `versammlung_app` nicht mit.
+dazu: `pg_dump` nimmt `versammlung_app` nicht mit.
 
 Zurückspielen in umgekehrter Reihenfolge: erst die Dateien, dann die Datenbank,
 dann die Anwendung starten.
@@ -536,7 +508,7 @@ im Saal. Das Geheimnis gehört deshalb getrennt gesichert (`docs/dienste.md`,
 «Das Geheimnis für Zugangsschlüssel»), die Kennwörter der Datenbank dagegen
 nicht: Sie werden beim Rückspielen neu gesetzt.
 
-**Zurückspielen**, am 15.10.2026 auf einen Wegwerfstapel durchgespielt:
+**Zurückspielen** (an einem Wegwerfstapel erprobt):
 
 1. `sha256sum -c SHA256SUMS` im Sicherungsordner.
 2. Die drei Teile mit dem privaten Schlüssel entschlüsseln, am besten in einem
@@ -687,4 +659,4 @@ danach weg. Sie fassen Ihre Daten nicht an.
 | Beamer und Telefone hinken hinterher | Der Reverse-Proxy puffert den Datenstrom | `proxy_buffering off` für die Stromroute |
 | Band «getrennt» über jeder Seite | Ein eingerichteter Dienst antwortet nicht | Der Text nennt, was ohne ihn trotzdem geht — siehe [Dienste einbinden](dienste.md) |
 | Ein Eigentümer kommt mit seiner Karte nicht herein | Zu diesem Zugang ist bereits ein Gerät angemeldet | In der Anwesenheitssicht **Zugang freigeben**, oder **Code ausgeben** |
-| Die Siegelseite meldet «… ist noch offen, obwohl die Versammlung geschlossen ist» | Ein Durchgang ist aus einem Fehler offen geblieben (vor der Behebung M7-A1 durch ein Rennen zwischen Eröffnen und Schluss). Schliessen lässt er sich nicht mehr, und die Leitungsseite zeigt nach dem Schluss keinen Abbruchknopf | Den Durchgang ohne Ergebnis abbrechen: als angemeldete Leitung `POST /versammlungen/<id>/leitung?/abbrechen` mit dem Feld `begruendung` und dem Wert von `ORIGIN` als Kopfzeile `Origin`; gehört die Versammlung zu einem gemeinsamen Abend, zusätzlich `notweg=ja`, sonst verweist die Aktion auf die Abendseite. Er gilt dann als abgebrochen, ohne Verkündung, und das Versiegeln geht |
+| Die Siegelseite meldet «… ist noch offen, obwohl die Versammlung geschlossen ist» | Ein Durchgang ist aus einem Fehler offen geblieben (in einer älteren Fassung durch ein Rennen zwischen Eröffnen und Schluss). Schliessen lässt er sich nicht mehr, und die Leitungsseite zeigt nach dem Schluss keinen Abbruchknopf | Den Durchgang ohne Ergebnis abbrechen: als angemeldete Leitung `POST /versammlungen/<id>/leitung?/abbrechen` mit dem Feld `begruendung` und dem Wert von `ORIGIN` als Kopfzeile `Origin`; gehört die Versammlung zu einem gemeinsamen Abend, zusätzlich `notweg=ja`, sonst verweist die Aktion auf die Abendseite. Er gilt dann als abgebrochen, ohne Verkündung, und das Versiegeln geht |

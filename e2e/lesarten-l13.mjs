@@ -92,7 +92,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
-const LEUTE = ['Aebi', 'Bucher', 'Christen', 'Dubach', 'Egli', 'Furrer'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster', 'Fmuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['170', '170', '170', '170', '160', '160'];
 const [AEBI, BUCHER, CHRISTEN, DUBACH, EGLI, FURRER] = LEUTE;
 /** Drei Ja zu 170, zwei Nein, der fünfte im Ausstand. */
@@ -166,7 +166,7 @@ const NACH_ABLEHNUNG_2 = 'Bei der Zählweise «Alle Eigentümer» wirkt jeder, d
  * dahinter die Zahlen; geprüft wird der Satz bis zum Doppelpunkt und dass Wertquoten folgen (L1 zählt nur sie).
  */
 const L1_GLEICH = 'Nach der anderen Lesart («Wertquote fällt heraus») dasselbe Ergebnis: ';
-const L1_GLEICH_VORLAGE = 'leitung: `Nach der anderen ${wort} («${r.wahl}») dasselbe Ergebnis${zahlenWennGleich(r, geheim)}.`';
+const L1_GLEICH_VORLAGE = 'leitung: `Nach der anderen ${wort} («${r.wahl}») dasselbe Ergebnis${zahlenWennGleich(r, geheim)}.` +';
 const AUSZAEHLUNG = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib', 'domain', 'auszaehlung.ts');
 /** Der Anfang jedes Satzes zum zweiten Ergebnis an L13, für die Prüfungen «fehlt» (Zeilen 252, 394). */
 const ZWEITES_ANFANG = 'Nach der anderen Zählweise';
@@ -176,6 +176,12 @@ const PROT_NACH_ANNAHME_2 = 'Das Bundesgericht hat für diese Art von Beschluss 
 /** `protokollNachAblehnung` (Zeilen 181, 183). */
 const PROT_NACH_ABLEHNUNG_1 = 'Die Ablehnung gilt, bis die Versammlung neu beschliesst oder ein Gericht sie aufhebt.';
 const PROT_NACH_ABLEHNUNG_2 = 'Hebt das Gericht die Ablehnung auf, ist der Antrag damit nicht angenommen.';
+/** Aus `JE_EINHEIT_OHNE_WEG` (Fassung 2026-12-18): der Weg, der Monat der Abwesenden und das Zuwarten. */
+const JE_EINHEIT_OHNE_WEG = [
+	'Ohne dieses Häkchen ist der Beschluss ganz sicher nur, wenn er die Mehrheit je Eigentümer und je Einheit gezählt erreicht.',
+	'Wer weder da noch vertreten war, hat dafür in der Regel einen Monat ab Erhalt des Protokolls; stellen Sie es deshalb rasch und nachweisbar zu.',
+	'Ist die Sache nicht dringlich, setzen Sie ihn erst um, wenn die Frist für alle abgelaufen ist und einige Wochen danach keine Post der Schlichtungsbehörde gekommen ist.'
+];
 /** Abschnitt 4a, Art. 647d (Zeilen 276, 277); ab der Fassung 2026-11-29 in drei Sätzen (K5 Gruppe 2, A10). */
 const W4A_1 = 'Gezählt werden trotzdem die Köpfe der Anwesenden und Vertretenen. So hat es das Bundesgericht für nützliche bauliche Massnahmen bestätigt (BGE 144 III 510 E. 2.2.4). Das Bundesgericht folgt damit der herrschenden Lehre (SVIT-Kommentar Rz. 181 und 190 f. ad Art. 712m).';
 const W4A_2 = 'Die Einstellung Ihrer Gemeinschaft zur Zählweise gilt hier deshalb nicht.';
@@ -699,7 +705,8 @@ try {
 		eingesetzt(AUSSTAND_RUECKKOMMEN_VORLAGE, [['hier 1 Partei', 'hier 3 Parteien'], ['bei 10.', 'bei 6.']]);
 		// Der eine Satz ausserhalb des Wächters, an seine Vorlage im Code gebunden.
 		behaupte(
-			readFileSync(AUSZAEHLUNG, 'utf8').includes(L1_GLEICH_VORLAGE),
+			// Wie beim Wächter ohne Rücksicht auf den Umbruch: Seit `dae51454` steht die Vorlage auf zwei Zeilen.
+			readFileSync(AUSZAEHLUNG, 'utf8').replace(/\s+/g, ' ').includes(L1_GLEICH_VORLAGE),
 			`Die Vorlage des Satzes zu L1 steht nicht mehr in auszaehlung.ts: ${L1_GLEICH_VORLAGE}`
 		);
 		return `${Object.keys(SAETZE).length} Sätze an den Wächter gebunden, einer an auszaehlung.ts`;
@@ -846,6 +853,7 @@ try {
 		await ablegen('v2-karte-nuetzlich', nuetzlich);
 		steht(nuetzlich, W4A_1, 'Karte 647d');
 		steht(nuetzlich, W4A_2_AB_2026_12_18, 'Karte 647d');
+		for (const satz of JE_EINHEIT_OHNE_WEG) steht(nuetzlich, satz, 'Karte 647d, sicherer Weg je Einheit');
 		fehlt(nuetzlich, W4A_2, 'Karte 647d', W4A_2_AB_2026_12_18);
 		fehlt(nuetzlich, W4C_1, 'Karte 647d', W4A_2_AB_2026_12_18);
 
@@ -855,6 +863,16 @@ try {
 		steht(reglement, REGEL_VERGLEICH, 'Karte Reglement');
 		steht(reglement, REGEL_SICHER, 'Karte Reglement');
 		fehlt(reglement, W4C_1, 'Karte Reglement', REGEL_VERGLEICH);
+
+		// Art. 712g Abs. 3: der sichere Weg auch dort (Fassung 2026-12-18; S4-6). Gelesen wird die Karte, kein Traktandum dazu.
+		for (const [karte, weg] of [
+			['Reglement ändern', 'ast=a-reglement&p=f3-1-reglement'],
+			['Nutzungsrecht zuteilen', 'ast=a-reglement&p=f3-1-nutzungsrecht']
+		]) {
+			const text = await kartentext(v2, T_WICHTIG, weg);
+			await ablegen(`v2-karte-712g-${weg.split('-').pop()}`, text);
+			for (const satz of JE_EINHEIT_OHNE_WEG) steht(text, satz, `Karte «${karte}», sicherer Weg je Einheit`);
+		}
 
 		const klausel = await kartentext(v2, T_KLAUSEL, 'ast=a-bauen&p=f1-0-nein,f1-1-ja');
 		await ablegen('v2-karte-klausel', klausel);

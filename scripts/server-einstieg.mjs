@@ -24,13 +24,75 @@
  * `build/index.js` ab und verschiebt den adapter-eigenen Einstieg nach
  * `build/adapter.js`; von dort kommt `server` samt Port, Socket-Aktivierung und
  * geordnetem Beenden.
+ *
+ * **Und die Methoden** (V1 des Pentests vor E5; gemessen 01.12.2026: statische
+ * Dateien beantworteten auch POST, PUT, DELETE, OPTIONS und TRACE mit 200 und
+ * dem Inhalt, weil sirv die Methode nicht ansieht). Eine Datei lässt sich nur
+ * lesen; alles ausser GET und HEAD bekommt 405 mit `allow`. Gemeint sind nur
+ * Pfade, hinter denen eine Datei liegt: Die Routen der Anwendung entscheiden
+ * selbst (400 oder 405), und ein POST an eine Seite bleibt, was er ist.
+ *
+ * Die vorhandenen Zuhörer rufen wir dafür selbst auf, statt einen davorzusetzen:
+ * Ein vorangestellter Zuhörer kann eine Antwort beenden, aber nicht verhindern,
+ * dass der nächste noch einmal schreibt.
  */
+import { readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { server } from './adapter.js';
 
-server.server.prependListener('request', (req, res) => {
+const ORT = dirname(fileURLToPath(import.meta.url));
+
+/** Alle Dateien unter `ordner` als URL-Pfad; ein fehlender Ordner hat keine. */
+function dateien(ordner, vor = '') {
+	let eintraege;
+	try {
+		eintraege = readdirSync(ordner, { withFileTypes: true });
+	} catch {
+		return [];
+	}
+	return eintraege.flatMap((e) =>
+		e.isDirectory() ? dateien(join(ordner, e.name), `${vor}/${e.name}`) : [`${vor}/${e.name}`]
+	);
+}
+
+// Beim Start gelesen, wie sirv es am gebauten Stand auch tut.
+const STATISCH = new Set([...dateien(join(ORT, 'client')), ...dateien(join(ORT, 'prerendered'))]);
+
+/**
+ * Ob hinter diesem Pfad eine Datei liegt, gesucht wie in sirv. Nur die absolute
+ * Form ist mit Absicht strenger: sirv findet unter ihr nichts.
+ */
+function istStatisch(url) {
+	let pfad = (url ?? '/').split(/[?#]/)[0];
+	// Die absolute Form (`TRACE http://host/pfad`) trägt den Pfad hinter dem Host.
+	if (!pfad.startsWith('/')) pfad = URL.canParse(pfad) ? new URL(pfad).pathname : '/';
+	if (pfad.includes('%')) {
+		try {
+			pfad = decodeURI(pfad);
+		} catch {
+			// Unlesbar kodiert: sirv nimmt den Pfad dann, wie er ist.
+		}
+	}
+	const kurz = pfad.endsWith('/') ? pfad.slice(0, -1) : pfad;
+	return [kurz, `${kurz}.html`, `${kurz}.htm`, `${kurz}/index`, `${kurz}/index.html`, `${kurz}/index.htm`].some((p) =>
+		STATISCH.has(p)
+	);
+}
+
+const http = server.server;
+const zuhoerer = http.listeners('request');
+http.removeAllListeners('request');
+http.on('request', (req, res) => {
 	res.setHeader('x-frame-options', 'DENY');
 	res.setHeader('x-content-type-options', 'nosniff');
 	res.setHeader('referrer-policy', 'same-origin');
+	if (req.method !== 'GET' && req.method !== 'HEAD' && istStatisch(req.url)) {
+		res.writeHead(405, { allow: 'GET, HEAD', connection: 'close' });
+		res.end();
+		return;
+	}
+	for (const z of zuhoerer) z.call(http, req, res);
 });
 
 export * from './adapter.js';

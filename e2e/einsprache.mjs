@@ -1,18 +1,18 @@
 /**
  * Der Einsprachebeschluss nach ZGB Art. 712c Abs. 2 im Browser.
  *
- * **Der Fall:** Vier Eigentümer zu je einem Viertel, alle anwesend. Aebi
+ * **Der Fall:** Vier Eigentümer zu je einem Viertel, alle anwesend. Amuster
  * verkauft ihre Wohnung. Über die Einsprache der übrigen entscheidet die
- * Versammlung ohne sie: Bucher und Christen sagen Ja, Duss Nein. Ohne Aebi
- * steht es 2 Ja von 3 Kopfstimmen, nötig sind 2, also angenommen. Zählte Aebi mit,
+ * Versammlung ohne sie: Bmuster und Cmuster sagen Ja, Dmuster Nein. Ohne Amuster
+ * steht es 2 Ja von 3 Kopfstimmen, nötig sind 2, also angenommen. Zählte Amuster mit,
  * wäre die Basis 4, nötig wären 3, und der Beschluss wäre abgelehnt.
  *
  * **Was das Drehbuch prüft.** Die Kette in der Oberfläche: Das Traktandum
  * entsteht über den Entscheidbaum (Ast «Sonderfälle», Frage `f8-1`, Antwort
  * «Einsprache …»), die Karte nennt Rechtsgrundlage und 14-Tage-Frist. Ohne
- * eingetragene Betroffene sperrt die Freigabe; mit Aebi als Betroffener ist sie
- * frei. In der Leitung fehlt Aebi in der Stimmerfassung, die Bezugsgrösse ist
- * 3, das Ergebnis angenommen. Das Protokoll nennt Aebi und den Grund.
+ * eingetragene Betroffene sperrt die Freigabe; mit Amuster als Betroffener ist sie
+ * frei. In der Leitung fehlt Amuster in der Stimmerfassung, die Bezugsgrösse ist
+ * 3, das Ergebnis angenommen. Das Protokoll nennt Amuster und den Grund.
  *
  * Wortlaut und Rechnung am Kern prüft `tests/domain/einsprache-712c.test.ts`,
  * die Datenhaltung samt Sperre `tests/db/einsprache-712c.test.ts`. Hier läuft
@@ -44,11 +44,11 @@ const ANTWORT = 'Einsprache gegen Verkauf, Vermietung, Nutzniessung oder Wohnrec
 const TITEL = 'Einsprache gegen den Verkauf von Whg 1';
 /*
  * **Der Zeitstempel gehört an den Namen** (Pendenzen 20.10.2026): Ohne ihn
- * bleiben «Aebi», «Bucher», «Christen» und «Duss» nach
+ * bleiben «Amuster», «Bmuster», «Cmuster» und «Dmuster» nach
  * `scripts/testdaten-entfernen.sql` stehen, weil kein Namensmuster auf sie
- * passt. Die Prüfungen unten suchen «Aebi» weiter als Teilzeichenkette.
+ * passt. Die Prüfungen unten suchen «Amuster» weiter als Teilzeichenkette.
  */
-const LEUTE = ['Aebi', 'Bucher', 'Christen', 'Duss'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster'].map((n) => `${n} ${LAUF}`);
 const BETROFFENE = LEUTE[0];
 
 let nr = 0;
@@ -322,7 +322,7 @@ try {
 		return 'gesperrt, mit Grund';
 	});
 
-	await schritt('Aebi als Betroffene eintragen, danach ist die Freigabe frei', async () => {
+	await schritt('Amuster als Betroffene eintragen, danach ist die Freigabe frei', async () => {
 		/*
 		 * Kriterium 3, zweite Richtung, und der Aufbau für die Abstimmung. Der
 		 * Eintrag steht am Traktandum im Entwurf, wie bei der Ausschlussklage;
@@ -382,7 +382,7 @@ try {
 		return '4 von 4';
 	});
 
-	await schritt('Leitung: Einsprache aufgerufen, Aebi als betroffen genannt', async () => {
+	await schritt('Leitung: Einsprache aufgerufen, Amuster als betroffen genannt', async () => {
 		await gehe(`/versammlungen/${versammlung}/leitung`);
 		const zeile = seite.locator('.baum li', { hasText: TITEL }).first();
 		behaupte(await zeile.count(), `Die Einsprache fehlt im Baum: ${(await seitentext()).slice(0, 500)}`);
@@ -393,7 +393,7 @@ try {
 			/Einsprache gegen den Verkauf/.test(jetzt),
 			`Aufgerufen ist etwas anderes: ${jetzt.slice(0, 200)}`
 		);
-		// Nur der Saalhinweis, nicht die ganze Seite: Aebi steht auch anderswo.
+		// Nur der Saalhinweis, nicht die ganze Seite: Amuster steht auch anderswo.
 		const hinweis = seite.locator('p.saalhinweis', { hasText: 'Unmittelbar betroffen:' });
 		behaupte(
 			(await hinweis.count()) === 1,
@@ -401,16 +401,16 @@ try {
 		);
 		const betroffen = (await hinweis.innerText()).replace(/\s+/g, ' ');
 		behaupte(
-			/^Unmittelbar betroffen: Aebi\b/.test(betroffen),
+			/^Unmittelbar betroffen: Amuster\b/.test(betroffen),
 			`Als betroffen steht jemand anderes: ${betroffen}`
 		);
-		return 'aufgerufen, Aebi betroffen';
+		return 'aufgerufen, Amuster betroffen';
 	});
 
-	await schritt('Abstimmung öffnen, Aebi steht nicht in der Erfassung', async () => {
+	await schritt('Abstimmung öffnen, Amuster steht nicht in der Erfassung', async () => {
 		/*
 		 * Kriterium 4. Der Nachweis ist die Erfassung: Die drei übrigen sind da,
-		 * Aebi nicht. Die Abwesenheit wird erst behauptet, nachdem die drei
+		 * Amuster nicht. Die Abwesenheit wird erst behauptet, nachdem die drei
 		 * anderen positiv belegt sind; damit hängt sie an der geladenen Tabelle
 		 * und nicht an einem leeren Nicht-Ereignis.
 		 */
@@ -423,27 +423,27 @@ try {
 		const erfassung = seite.locator('form[action="?/erfassen"]');
 		behaupte(await erfassung.count(), 'Keine Erfassungstabelle');
 		const wen = (await erfassung.locator('tr').allInnerTexts()).join(' ').replace(/\s+/g, ' ');
-		for (const wer of ['Bucher', 'Christen', 'Duss']) {
+		for (const wer of ['Bmuster', 'Cmuster', 'Dmuster']) {
 			behaupte(new RegExp(wer).test(wen), `${wer} fehlt in der Erfassung: ${wen.slice(0, 300)}`);
 		}
 		behaupte(
-			!/Aebi/.test(wen),
+			!/Amuster/.test(wen),
 			`Die Betroffene steht in der Erfassung: ${wen.slice(0, 300)}`
 		);
-		return 'Bucher, Christen und Duss erfassbar';
+		return 'Bmuster, Cmuster und Dmuster erfassbar';
 	});
 
 	await schritt('Zwei Ja und ein Nein: 2 Ja von 3 Kopfstimmen, angenommen', async () => {
 		/*
-		 * **Der Prüfstein.** Mit Aebi wäre die Basis 4 und nötig 3; 2 Ja wären
+		 * **Der Prüfstein.** Mit Amuster wäre die Basis 4 und nötig 3; 2 Ja wären
 		 * abgelehnt. Ohne sie ist die Basis 3, nötig 2, und der Beschluss steht.
 		 * Derselbe Sachverhalt, ein anderes Ergebnis.
 		 */
 		await oeffneErfassung();
 		for (const [wer, wahl] of [
-			['Bucher', 'yes'],
-			['Christen', 'yes'],
-			['Duss', 'no']
+			['Bmuster', 'yes'],
+			['Cmuster', 'yes'],
+			['Dmuster', 'no']
 		]) {
 			const zeile = seite.locator('tr', { hasText: wer }).first();
 			const knopf = zeile.locator(`input[type="radio"][value="${wahl}"]`).first();
@@ -471,7 +471,7 @@ try {
 		return '2 Ja von 3 Kopfstimmen, angenommen';
 	});
 
-	await schritt('Das Protokoll nennt Aebi und den Grund', async () => {
+	await schritt('Das Protokoll nennt Amuster und den Grund', async () => {
 		/*
 		 * Kriterium 5. Wortlaut aus `src/lib/domain/auszaehlung.ts`; geprüft wird
 		 * der Anfang, damit eine spätere Ergänzung am Satz den Schritt nicht
@@ -494,7 +494,7 @@ try {
 			/Art\. 712c Abs\. 2 ZGB/.test(entwurf),
 			`Die Fundstelle fehlt im Protokoll: ${entwurf.slice(0, 1200)}`
 		);
-		return 'Aebi genannt, mit Grundlage';
+		return 'Amuster genannt, mit Grundlage';
 	});
 } catch {
 	/* der Fehler steht schon in der Liste */

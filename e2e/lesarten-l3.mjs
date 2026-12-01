@@ -2,15 +2,15 @@
  * Durchstich: Lesart L3, Einsprache je Eigentümer in einer Gemeinschaft je
  * Einheit (Migration 172, Fassung 2026-10-28, Entscheide 0018 und 0022).
  *
- * **Der Fall.** Die Gemeinschaft zählt nach dem Reglement je Einheit. Aebi
- * verkauft Whg 1 und stimmt nicht mit; Bucher und Christen haben je eine
- * Wohnung, Duss drei. Bucher und Christen sagen Ja, Duss Nein. Nach der Vorgabe
+ * **Der Fall.** Die Gemeinschaft zählt nach dem Reglement je Einheit. Amuster
+ * verkauft Whg 1 und stimmt nicht mit; Bmuster und Cmuster haben je eine
+ * Wohnung, Dmuster drei. Bmuster und Cmuster sagen Ja, Dmuster Nein. Nach der Vorgabe
  * je Eigentümer steht es 2 zu 1, angenommen; je Einheit 2 zu 3, abgelehnt.
  *
  * **Was das Drehbuch prüft.** Traktandenliste und Leitung nennen die
- * Zählweise vor der Abstimmung (Kriterium 7); die Erfassung zeigt Duss mit
+ * Zählweise vor der Abstimmung (Kriterium 7); die Erfassung zeigt Dmuster mit
  * einer Stimme (Codeprüfung M-b). Gezählt wird von Hand: ohne zweite Zählung
- * sagt die Leitung ab und nennt Duss mit drei Stimmen (Kriterium 5), mit beiden
+ * sagt die Leitung ab und nennt Dmuster mit drei Stimmen (Kriterium 5), mit beiden
  * Dreizahlen ist der Antrag angenommen, und die Leitung nennt nach dem
  * Schliessen das Ergebnis je Einheit mit Zahlen (Kriterium 4). Das Protokoll
  * nennt die Zählweise und das abweichende Ergebnis (Kriterium 7).
@@ -47,11 +47,11 @@ const ANTWORT = 'Einsprache gegen Verkauf, Vermietung, Nutzniessung oder Wohnrec
 const TITEL = 'Einsprache gegen den Verkauf von Whg 1';
 /*
  * **Der Zeitstempel gehört an den Namen** (Pendenzen 20.10.2026): Ohne ihn
- * bleiben «Aebi», «Bucher», «Christen» und «Duss» nach
+ * bleiben «Amuster», «Bmuster», «Cmuster» und «Dmuster» nach
  * `scripts/testdaten-entfernen.sql` stehen, weil kein Namensmuster auf sie
- * passt. Die Prüfungen unten suchen «Aebi» weiter als Teilzeichenkette.
+ * passt. Die Prüfungen unten suchen «Amuster» weiter als Teilzeichenkette.
  */
-const LEUTE = ['Aebi', 'Bucher', 'Christen', 'Duss'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster'].map((n) => `${n} ${LAUF}`);
 const BETROFFENE = LEUTE[0];
 
 let nr = 0;
@@ -167,7 +167,7 @@ try {
 		behaupte(!seite.url().includes('/anmelden'), 'Anmeldung fehlgeschlagen');
 	});
 
-	await schritt('Gemeinschaft je Einheit, Duss mit drei Wohnungen', async () => {
+	await schritt('Gemeinschaft je Einheit, Dmuster mit drei Wohnungen', async () => {
 		await gehe('/gemeinschaften/neu');
 		// A5, Punkt 12a: die Grenze am Versprechen zum Stichentscheid.
 		behaupte(
@@ -183,7 +183,7 @@ try {
 		gemeinschaft = seite.url().split('/gemeinschaften/')[1].split(/[/?#]/)[0];
 		behaupte(gemeinschaft, `Nicht angelegt: ${seite.url()}`);
 
-		// Whg 1 bis 3 je 200 für Aebi, Bucher, Christen; Whg 4 bis 6 für Duss.
+		// Whg 1 bis 3 je 200 für Amuster, Bmuster, Cmuster; Whg 4 bis 6 für Dmuster.
 		const einheiten = [
 			[0, '200'],
 			[1, '200'],
@@ -342,7 +342,7 @@ try {
 		return 'gesperrt, mit Grund';
 	});
 
-	await schritt('Aebi als Betroffene eintragen, danach ist die Freigabe frei', async () => {
+	await schritt('Amuster als Betroffene eintragen, danach ist die Freigabe frei', async () => {
 		/*
 		 * Kriterium 3, zweite Richtung, und der Aufbau für die Abstimmung. Der
 		 * Eintrag steht am Traktandum im Entwurf, wie bei der Ausschlussklage;
@@ -402,7 +402,7 @@ try {
 		return '4 von 4';
 	});
 
-	await schritt('Leitung: Einsprache aufgerufen, Aebi als betroffen genannt', async () => {
+	await schritt('Leitung: Einsprache aufgerufen, Amuster als betroffen genannt', async () => {
 		await gehe(`/versammlungen/${versammlung}/leitung`);
 		const zeile = seite.locator('.baum li', { hasText: TITEL }).first();
 		behaupte(await zeile.count(), `Die Einsprache fehlt im Baum: ${(await seitentext()).slice(0, 500)}`);
@@ -413,7 +413,7 @@ try {
 			/Einsprache gegen den Verkauf/.test(jetzt),
 			`Aufgerufen ist etwas anderes: ${jetzt.slice(0, 200)}`
 		);
-		// Nur der Saalhinweis, nicht die ganze Seite: Aebi steht auch anderswo.
+		// Nur der Saalhinweis, nicht die ganze Seite: Amuster steht auch anderswo.
 		const hinweis = seite.locator('p.saalhinweis', { hasText: 'Unmittelbar betroffen:' });
 		behaupte(
 			(await hinweis.count()) === 1,
@@ -427,13 +427,13 @@ try {
 		);
 		const betroffen = (await hinweis.innerText()).replace(/\s+/g, ' ');
 		behaupte(
-			/^Unmittelbar betroffen: Aebi\b/.test(betroffen),
+			/^Unmittelbar betroffen: Amuster\b/.test(betroffen),
 			`Als betroffen steht jemand anderes: ${betroffen}`
 		);
-		return 'aufgerufen, Aebi betroffen';
+		return 'aufgerufen, Amuster betroffen';
 	});
 
-	await schritt('Abstimmung öffnen, Duss mit einer Stimme in der Erfassung', async () => {
+	await schritt('Abstimmung öffnen, Dmuster mit einer Stimme in der Erfassung', async () => {
 		await gehe(`/versammlungen/${versammlung}/leitung`);
 		const oeffnen = seite.locator('form[action="?/oeffnen"] button[type="submit"]');
 		behaupte(await oeffnen.count(), `Kein Öffnen: ${(await seitentext()).slice(0, 400)}`);
@@ -442,19 +442,19 @@ try {
 		await oeffneErfassung();
 		const erfassung = seite.locator('form[action="?/erfassen"]');
 		behaupte(await erfassung.count(), 'Keine Erfassungstabelle');
-		const duss = (await erfassung.locator('tr', { hasText: 'Duss' }).first().innerText()).replace(/\s+/g, ' ');
-		behaupte(/\b1 K\b/.test(duss), `Duss steht nicht mit einer Stimme in der Erfassung: ${duss}`);
-		// A5, Punkt 9: je Zählung; Duss zählt nur je Einheit anders.
+		const duss = (await erfassung.locator('tr', { hasText: 'Dmuster' }).first().innerText()).replace(/\s+/g, ' ');
+		behaupte(/\b1 K\b/.test(duss), `Dmuster steht nicht mit einer Stimme in der Erfassung: ${duss}`);
+		// A5, Punkt 9: je Zählung; Dmuster zählt nur je Einheit anders.
 		const hinweise = (await seite.content()).replace(/\s+/g, ' ');
 		behaupte(
-			/Bei der Zählung je Einheit zählen diese Anwesenden nicht einfach einmal: [^<]*Duss[^<]*mit 3 Stimmen/.test(hinweise),
-			'Die Zählhilfe je Einheit nennt Duss nicht'
+			/Bei der Zählung je Einheit zählen diese Anwesenden nicht einfach einmal: [^<]*Dmuster[^<]*mit 3 Stimmen/.test(hinweise),
+			'Die Zählhilfe je Einheit nennt Dmuster nicht'
 		);
 		behaupte(
-			!/Bei der Zählung je Eigentümer zählen diese Anwesenden[^<]*Duss/.test(hinweise),
-			'Die Zählhilfe je Eigentümer nennt Duss, obwohl er dort einmal zählt'
+			!/Bei der Zählung je Eigentümer zählen diese Anwesenden[^<]*Dmuster/.test(hinweise),
+			'Die Zählhilfe je Eigentümer nennt Dmuster, obwohl er dort einmal zählt'
 		);
-		return 'Duss: 1 K';
+		return 'Dmuster: 1 K';
 	});
 
 	await schritt('Von Hand gezählt: ohne zweite Zählung sagt die Leitung ab (Kriterium 5)', async () => {
@@ -467,7 +467,7 @@ try {
 		}
 		const text = (await summen.innerText()).replace(/\s+/g, ' ');
 		behaupte(/Bei der Einsprache zweimal zählen/.test(text), `Die Anleitung zum zweimal Zählen fehlt: ${text.slice(0, 600)}`);
-		behaupte(/Duss \S+ mit 3 Stimmen/.test(text), `Die Zählhilfe nennt Duss nicht mit 3 Stimmen: ${text.slice(0, 600)}`);
+		behaupte(/Dmuster \S+ mit 3 Stimmen/.test(text), `Die Zählhilfe nennt Dmuster nicht mit 3 Stimmen: ${text.slice(0, 600)}`);
 
 		await summen.locator('input[name="ja"]').fill('2');
 		await summen.locator('input[name="nein"]').fill('1');
@@ -478,7 +478,7 @@ try {
 			/Tragen Sie auch die Zählung je Einheit ein\./.test(absage),
 			`Keine Absage ohne zweite Zählung: ${absage.slice(0, 900)}`
 		);
-		return 'abgesagt, Duss mit 3 Stimmen genannt';
+		return 'abgesagt, Dmuster mit 3 Stimmen genannt';
 	});
 
 	await schritt('Mit beiden Dreizahlen: angenommen, je Einheit abgelehnt (Kriterium 4)', async () => {
@@ -598,7 +598,7 @@ try {
 		return zweiteVersammlung.slice(0, 8);
 	});
 
-	await schritt('Aebi als Betroffene, freigeben, eröffnen, alle anwesend', async () => {
+	await schritt('Amuster als Betroffene, freigeben, eröffnen, alle anwesend', async () => {
 		await gehe(`/versammlungen/${zweiteVersammlung}/traktanden`);
 		const zeile = seite.locator('li[data-traktandum]', { hasText: ZWEITER_TITEL }).first();
 		await zeile.locator('button.titel').click();

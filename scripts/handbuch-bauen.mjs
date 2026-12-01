@@ -645,6 +645,39 @@ export function ohneInterneAbschnitte(roh, datei) {
   return zeilen.join("\n");
 }
 
+/**
+ * **Interne Geschichte** gehört nicht ins öffentliche Handbuch (Schritt 6, 01.12.2026): wer was
+ * wann entschied oder prüfte, Entscheid-, Befund- und Anforderungsnummern, Commits und Papiere, die niemand ausserhalb öffnen kann.
+ * Fachwörter bleiben frei («Entscheidbaum», «der Entscheid des Vorsitzes», «Befund» der
+ * Antragsprüfung). Gilt ausserhalb der Marke `nur-intern`. Eine andere Wendung sieht die Regel nicht.
+ */
+export const INTERNE_GESCHICHTE = [
+  { muster: /\bAuftraggeber|\bProduktentscheid|\bPraxisdurchlauf/g, was: "der Auftraggeber" },
+  { muster: /\bEntscheide?n? 0\d{3}\b/g, was: "eine Entscheidnummer" },
+  { muster: /\b(?:Fach|Laien|Code|Feature|Zweit|Rechts|Sicherheits)prüfung(?:en)?\b|\bBefund [A-Z]+\d*-?\d|\bErhebung N\d|(?<!\p{L})Ä-\d+\b|\(M\d,? \d/gu, was: "eine Prüfrunde oder Befundnummer" },
+  { muster: /`[0-9a-f]{7,40}`|\bCommits? [0-9a-f]{7,40}\b/g, was: "ein Commit" },
+  { muster: /\bquellen\b|\.[a]uftraege|\b(?:pendenzen(?:-\w+)?|proben|freigabe)\.md|\b(?:rechtspruefung|befunde|plan|bericht|erhebung|abgleich|anwalt\w*|zweitpruefung|echte-protokolle|einordnung|gegenlesung|juristische-pruefung|pruefauftrag|vorbereitung|veroeffentlichung)-[\w-]+\.md\b|\bdocs\/(?:audit|ausit|pruefung)\//g, was: "ein internes Papier" },
+  { muster: /\b(?:N?FR|AD)-\d+\b/g, was: "eine Anforderungsnummer" },
+  { muster: /\bstand hier\b|\bPrüfverbunds?\b|\bPrüfbestand\b|\bKorrekturrunde|\bAudit vom\b|\bEntscheid vom \d|\bBlock [A-Za-z]\d|\bF\d[a-z]? B\d|\bPrüfdurchgang\b|\bDeepSeek\b|\bPrüflauf vor jedem|\b[Gg]emeldet am \d/g, was: "Entwicklungsgeschichte" },
+];
+
+/** Die Regel, deretwegen ein Abschnitt überhaupt `nur-intern` ist; sie gilt darin nicht. */
+const WERKZEUGREGEL = /^ein Werkzeug dieses Hauses\b/;
+
+/**
+ * Die Betriebsangaben **innerhalb** der Marken. Der Abschnitt fehlt nur im gebauten
+ * Handbuch; im öffentlichen Quelltext steht er (Pendenz N21, 01.12.2026).
+ * @param {string} roh
+ * @param {string} datei
+ * @param {{ muster: RegExp, was: string }[]} [regeln]
+ * @returns {{ zeile: number, treffer: string, was: string }[]}
+ */
+export function betriebsangabenInterner(roh, datei, regeln = BETRIEBSANGABEN) {
+  const offen = ohneInterneAbschnitte(roh, datei).split("\n");
+  const nurInnen = roh.split("\n").map((z, i) => (offen[i] === z ? "" : z)).join("\n");
+  return betriebsangaben(nurInnen, datei, regeln.filter((r) => !WERKZEUGREGEL.test(r.was)));
+}
+
 // ─── Lauf ────────────────────────────────────────────────────────────────
 
 /** @param {Einstellung} cfg */
@@ -698,10 +731,12 @@ function bauen(cfg) {
 
   // Vor dem ersten Schreiben: Eine Quelle mit Betriebsangaben baut gar kein Handbuch.
   const betrieb = dateien.flatMap((f, i) =>
-    betriebsangaben(kapitel[i].roh, f).map((b) => `${f}:${b.zeile}: «${b.treffer}», ${b.was}`)
+    [...betriebsangaben(kapitel[i].roh, f), ...betriebsangaben(kapitel[i].roh, f, INTERNE_GESCHICHTE), ...betriebsangabenInterner(readFileSync(join(quelle, f), "utf8"), f)].map(
+      (b) => `${f}:${b.zeile}: «${b.treffer}», ${b.was}`
+    )
   );
   if (betrieb.length) {
-    console.error("handbuch-bauen: Betriebsangaben in einer Quelle des öffentlichen Handbuchs:");
+    console.error("handbuch-bauen: Betriebsangaben oder interne Geschichte in einer Quelle des öffentlichen Handbuchs:");
     for (const b of betrieb) console.error(`  · ${b}`);
     console.error(
       "  Das Handbuch ist ohne Anmeldung lesbar. Den Satz kürzen oder in die Betriebsdoku verlegen;\n" +

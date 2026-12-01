@@ -9,7 +9,7 @@ import { legeAb, liesHochgeladene } from './dateien';
 import { legeNutzniessungAn, type Nutzniessung, type NutzniessungEingabe } from '$lib/domain/nutzniessung';
 import type { Id } from '$lib/domain/types';
 import { zeichenzahl } from '$lib/domain/zeichenzahl';
-import { istKalendertag } from '$lib/domain/datum';
+import { datumLang, istKalendertag } from '$lib/domain/datum';
 
 export interface NutzniessungMitEinheit extends Nutzniessung {
 	unitLabel: string;
@@ -196,8 +196,8 @@ export async function beendeNutzniessung(
 	per: string | null
 ): Promise<{ getilgt: boolean; name: string }> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
-		const [z] = await tx<{ holder_name: string; unit_id: string }[]>`
-			SELECT holder_name, unit_id FROM usufruct WHERE id = ${nutzniessungId}
+		const [z] = await tx<{ holder_name: string; unit_id: string; beginn: string }[]>`
+			SELECT holder_name, unit_id, valid_from::text AS beginn FROM usufruct WHERE id = ${nutzniessungId}
 		`;
 		if (!z) {
 			throw new FachlicherFehler('unbekannt', 'Diese Nutzniessung gibt es nicht.', 'id');
@@ -206,6 +206,14 @@ export async function beendeNutzniessung(
 		if (per) {
 			if (!istKalendertag(per)) {
 				throw new FachlicherFehler('datum_ungueltig', 'Das Ende ist kein gültiges Datum.', 'per');
+			}
+			// Die Schranke `usufruct_zeitraum` verlangt dasselbe, sagt aber nicht warum (S4-4).
+			if (per <= z.beginn) {
+				throw new FachlicherFehler(
+					'ende_vor_beginn',
+					`Das Ende muss nach dem Beginn liegen. Diese Nutzniessung besteht seit dem ${datumLang(z.beginn)}.`,
+					'per'
+				);
 			}
 			await tx`UPDATE usufruct SET valid_to = ${per} WHERE id = ${nutzniessungId}`;
 			await schreibeVerlauf(

@@ -12,6 +12,7 @@ import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
 import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
 import { gibVersammlungFrei } from '$lib/server/freigabe';
 import { holeOderErzeugeSaalmerkmal, meldeUeberSaal } from '$lib/server/saaleinstieg';
+import { actions } from '../../src/routes/e/[merkmal]/+page.server';
 import { imKontext, ohneKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 const DECKEL = 500;
@@ -93,6 +94,10 @@ describe('saaleinstieg_melden: Deckel je Versammlung', () => {
 			kennung: 'saal_voll'
 		});
 		expect(await zeilen(versammlung)).toBe(DECKEL);
+		// Die Absage am Deckel gibt den Platz der Bremse zurück: auch beim 61. Mal der Satz zum Deckel.
+		for (let i = 0; i < 61; i += 1) {
+			await expect(meldeUeberSaal(merkmal, 'Eine zu viel', undefined, '192.0.2.9', 1_000_000)).rejects.toMatchObject({ kennung: 'saal_voll' });
+		}
 	});
 
 	it('zählt je Versammlung: eine andere nimmt weiter an', async () => {
@@ -118,5 +123,70 @@ describe('saaleinstieg_melden: Deckel je Versammlung', () => {
 
 		// 200 Zeichen gehen durch, gezählt wie `zeichenzahl()`.
 		expect((await meldeUeberSaal(merkmal, 'Person', '😀'.repeat(200))).gemeldet).toBe(true);
+	});
+});
+
+/** V2 (Produktentscheid 01.12.2026): die Bremse je Absender, neben dem Deckel. */
+describe('meldeUeberSaal: Bremse je Absender', () => {
+	it('nimmt sechzig an, verweist danach an den Eingang und lässt andere Absender frei', async () => {
+		const { versammlung, merkmal } = await laufendeVersammlung('Saalbremse 1', '2027-05-04');
+		const jetzt = Date.now();
+		for (let i = 0; i < 60; i += 1) {
+			expect((await meldeUeberSaal(merkmal, `Person ${i}`, undefined, '192.0.2.1', jetzt)).gemeldet).toBe(true);
+		}
+		const zuViel = meldeUeberSaal(merkmal, 'Person 61', undefined, '192.0.2.1', jetzt);
+		await expect(zuViel).rejects.toMatchObject({ kennung: 'saal_gebremst' });
+		await expect(zuViel).rejects.toThrow('Bitte melden Sie sich am Eingang');
+		expect(await zeilen(versammlung)).toBe(60);
+
+		expect((await meldeUeberSaal(merkmal, 'Andere', undefined, '192.0.2.2', jetzt)).gemeldet).toBe(true);
+		// Ohne Adresse bremst nur der Deckel: niemand wird ausgesperrt.
+		for (let i = 0; i < 61; i += 1) {
+			expect((await meldeUeberSaal(merkmal, `Ohne Adresse ${i}`, undefined, null, jetzt)).gemeldet).toBe(true);
+		}
+		// Je Versammlung: Derselbe Absender ist an einer anderen frei.
+		const andere = await laufendeVersammlung('Saalbremse 1b', '2027-05-08');
+		expect((await meldeUeberSaal(andere.merkmal, 'Andere Versammlung', undefined, '192.0.2.1', jetzt)).gemeldet).toBe(true);
+		expect((await meldeUeberSaal(merkmal, 'Später', undefined, '192.0.2.1', jetzt + 600_000)).gemeldet).toBe(true);
+	});
+
+	it('hält auch bei hundert gleichzeitigen Anfragen', async () => {
+		const { versammlung, merkmal } = await laufendeVersammlung('Saalbremse 2', '2027-05-05');
+		const jetzt = Date.now();
+		const laeufe = await Promise.allSettled(
+			Array.from({ length: 100 }, (_, i) => meldeUeberSaal(merkmal, `Person ${i}`, undefined, '192.0.2.3', jetzt))
+		);
+		expect(laeufe.filter((l) => l.status === 'fulfilled')).toHaveLength(60);
+		expect(await zeilen(versammlung)).toBe(60);
+	});
+
+	it('zählt nur, was geschrieben wurde: ein erfundenes Merkmal und eine Absage verbrauchen nichts', async () => {
+		const { merkmal } = await laufendeVersammlung('Saalbremse 3', '2027-05-06');
+		const jetzt = Date.now();
+		for (let i = 0; i < 70; i += 1) {
+			expect((await meldeUeberSaal('gibt-es-nicht', `Person ${i}`, undefined, '192.0.2.4', jetzt)).gemeldet).toBe(false);
+			await expect(meldeUeberSaal(merkmal, 'x', undefined, '192.0.2.4', jetzt)).rejects.toMatchObject({ kennung: 'name_zu_kurz' });
+		}
+		expect((await meldeUeberSaal(merkmal, 'Person', undefined, '192.0.2.4', jetzt)).gemeldet).toBe(true);
+	});
+
+	it('gilt über die Route, mit der Adresse aus der Anfrage', async () => {
+		const { versammlung, merkmal } = await laufendeVersammlung('Saalbremse 4', '2027-05-07');
+		const schicke = (herkunft: string | null) => {
+			const daten = new FormData();
+			daten.set('name', 'Erfundene Person');
+			return actions.default({
+				request: new Request('http://probe.invalid/e', { method: 'POST', body: daten }),
+				params: { merkmal },
+				locals: { herkunft }
+			} as never);
+		};
+		for (let i = 0; i < 60; i += 1) expect(await schicke('192.0.2.5')).toEqual({ gemeldet: true });
+		expect(await schicke('192.0.2.5')).toMatchObject({
+			status: 400,
+			data: { fehler: { nachricht: expect.stringContaining('Bitte melden Sie sich am Eingang') } }
+		});
+		expect(await schicke('192.0.2.6')).toEqual({ gemeldet: true });
+		expect(await zeilen(versammlung)).toBe(61);
 	});
 });

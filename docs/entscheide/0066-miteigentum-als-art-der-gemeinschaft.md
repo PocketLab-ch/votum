@@ -10,7 +10,7 @@
 Frage aus K3, Block A, der Kaskade `.auftraege/2026-11-19-votum-pendenzen-kaskade.md` (Erhebung
 N6, Pendenz «Miteigentümergemeinschaft am Abend nach den Regeln des Stockwerkeigentums»,
 Fachprüfung 17.11.2026, F4). An einem gemeinsamen Abend (Entscheid 0058) kann neben dem
-Stockwerkeigentum eine Einstellhalle im Miteigentum tagen. Wie weit soll der Umbau zuerst
+Stockwerkeigentum eine Gemeinschaft im Miteigentum tagen. Wie weit soll der Umbau zuerst
 gehen? Gewählte Antwort:
 
 > «Art und eigene Regel (Empfohlen): Bei der Gemeinschaft wird ‹Miteigentum› angekreuzt. Dann

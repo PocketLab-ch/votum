@@ -46,7 +46,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const TITEL = 'Ermächtigung zur Ausschlussklage';
-const LEUTE = ['Aebi', 'Bucher', 'Christen', 'Dorn', 'Eger'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['200', '200', '200', '200', '200'];
 
 /** Die Folge der milden Wahl (Katalog, L9): nur unter «Anwesende und Vertretene». */
@@ -351,9 +351,9 @@ try {
 		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
 		await oeffneErfassung();
 		for (const [wer, wahl] of [
-			['Bucher', 'yes'],
-			['Christen', 'yes'],
-			['Dorn', 'no']
+			['Bmuster', 'yes'],
+			['Cmuster', 'yes'],
+			['Dmuster', 'no']
 		]) {
 			await seite
 				.locator('tr', { hasText: wer })

@@ -769,10 +769,10 @@ describe('Das Vollmachtsformular (Befund 25)', () => {
 
 	it('setzt den Namen davor, wo die Adresse eine andere ist', async () => {
 		const bytes = await erzeugeVollmachtsformular(
-			{ ...rahmen, gemeinschaftName: 'STWEG Bärenhof', gemeinschaftAdresse: 'Aareweg 3, 3000 Bern' },
+			{ ...rahmen, gemeinschaftName: 'STWEG Bärenhof', gemeinschaftAdresse: 'Musterweg 3, 3000 Bern' },
 			[{ name: 'Anna Muster', einheiten: ['Whg 1'] }]
 		);
-		expect(await textVonSeite(bytes)).toContain('STWEG Bärenhof, Aareweg 3, 3000 Bern');
+		expect(await textVonSeite(bytes)).toContain('STWEG Bärenhof, Musterweg 3, 3000 Bern');
 	});
 
 	it('bietet kein Feld für eine Weisung an', async () => {

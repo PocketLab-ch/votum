@@ -3,7 +3,7 @@
  * Entscheid 0045, Punkte 1 bis 7; Einteilung F3b, B4).
  *
  * **Der Weg.** Eine Gemeinschaft mit drei Eigentümern zu 400, 300 und 300 von
- * 1000 (Amsler, Brügger, Caflisch). Brügger kommt nicht selbst; er hat die
+ * 1000 (Amuster, Bmuster, Cmuster). Bmuster kommt nicht selbst; er hat die
  * Verwaltung bevollmächtigt, und die Vollmacht trägt das Häkchen
  * «Bevollmächtigt ist die Verwaltung». Erfasst und bestätigt wird sie am
  * Einlass, wenn die Verwaltung als dritte Person mit der Papiervollmacht
@@ -22,11 +22,11 @@
  * Wahl, die bei ihrer Freigabe galt, die Einladung ebenso (Kriterium 3).
  *
  * **Die Rechnung** (einfaches Mehr: mehr als die Hälfte der Köpfe, die
- * zählen; Amsler Ja, Caflisch Nein, die Verwaltung für Brügger Ja, wo Votum
+ * zählen; Amuster Ja, Cmuster Nein, die Verwaltung für Bmuster Ja, wo Votum
  * die Stimme annimmt):
  *
- * - V1, Entlastung, ruhen: Brügger steht ohne Erklärung im Ausstand. Basis 2
- *   (Amsler, Caflisch), 1 Ja, nötig 2: abgelehnt. Grenzen nach «leitung»
+ * - V1, Entlastung, ruhen: Bmuster steht ohne Erklärung im Ausstand. Basis 2
+ *   (Amuster, Cmuster), 1 Ja, nötig 2: abgelehnt. Grenzen nach «leitung»
  *   (Entscheid 0045, Punkt 2): die ruhende Vollmacht Ja ergibt 2 Ja von 3,
  *   nötig 2, angenommen; Nein ergibt 1 Ja von 3, abgelehnt. Die Grenzen
  *   unterscheiden sich: «nicht bestimmbar», eine ruhende Vollmacht, Rat zur
@@ -79,7 +79,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
-const [AMSLER, BRUEGGER, CAFLISCH] = ['Amsler', 'Brügger', 'Caflisch'].map((n) => `${n} ${LAUF}`);
+const [AMSLER, BRUEGGER, CAFLISCH] = ['Amuster', 'Bmuster', 'Cmuster'].map((n) => `${n} ${LAUF}`);
 const LEUTE = [AMSLER, BRUEGGER, CAFLISCH];
 const QUOTEN = ['400', '300', '300'];
 const VERWALTUNG = `Musterverwaltung Seeblick AG ${LAUF}`;
@@ -316,7 +316,7 @@ async function saalAufbauen(versammlung) {
 	await haken.check();
 	await abschicken(dritte.locator('button[type="submit"]'));
 
-	// Die übrigen zwei selbst; Brügger ist schon anwesend und hat keinen Knopf.
+	// Die übrigen zwei selbst; Bmuster ist schon anwesend und hat keinen Knopf.
 	for (let i = 0; i < 4; i++) {
 		await gehe(`/versammlungen/${versammlung}/anwesenheit`);
 		const knopf = seite.locator('form[action="?/bestaetigen"] button[type="submit"]:not([hidden])');
@@ -332,7 +332,7 @@ async function saalAufbauen(versammlung) {
 	behaupte(await wirksam.count(), `Die Vollmacht der Verwaltung ist nicht wirksam: ${(await seitentext()).slice(0, 400)}`);
 	const zeile = eng(await wirksam.first().innerText());
 	behaupte(/Bestätigt/.test(zeile) && /· Verwaltung/.test(zeile), `Bestätigt mit Merkmal «Verwaltung» fehlt: ${zeile.slice(0, 300)}`);
-	behaupte(zeile.includes(BRUEGGER), `Die Vollmacht gilt nicht für Brügger: ${zeile.slice(0, 300)}`);
+	behaupte(zeile.includes(BRUEGGER), `Die Vollmacht gilt nicht für Bmuster: ${zeile.slice(0, 300)}`);
 }
 
 /** Ein Traktandum aufrufen und den Text vor dem Eröffnen zurückgeben. */
@@ -620,7 +620,7 @@ try {
 	// rechnet trotzdem nach «ruhen», der Wahl bei ihrer Freigabe.
 	await schritt('Versammlung 1 im Saal: Vollmacht der Verwaltung, bestätigt am Einlass', async () => {
 		await saalAufbauen(v1);
-		return 'Amsler, Caflisch selbst; Brügger über die Verwaltung';
+		return 'Amuster, Cmuster selbst; Bmuster über die Verwaltung';
 	});
 
 	await schritt('V1, Entlastung unter «ruhen»: die Stimme der Verwaltung zählt nicht (Kriterium 6)', async () => {
@@ -635,7 +635,7 @@ try {
 		const { zeilen, sperren } = await stimmeAb({ [AMSLER]: 'yes', [CAFLISCH]: 'no' }, 2);
 		behaupte(
 			!zeilen.some((z) => z.includes(BRUEGGER)),
-			`Brügger steht in der Erfassung, obwohl seine Vollmacht ruht: ${zeilen.join(' | ')}`
+			`Bmuster steht in der Erfassung, obwohl seine Vollmacht ruht: ${zeilen.join(' | ')}`
 		);
 		behaupte(
 			sperren.includes(`«${BRUEGGER}» ist über «${VERWALTUNG}» vertreten`) &&
@@ -657,7 +657,7 @@ try {
 		const vorher = await rufeAuf(v1, PROTOKOLL);
 		behaupte(!vorher.includes(LEITUNG_RUHEN), 'Der Satz unter «ruhen» steht auch am Traktandum ohne Häkchen');
 		const { zeilen } = await stimmeAb({ [AMSLER]: 'yes', [BRUEGGER]: 'yes', [CAFLISCH]: 'no' }, 3);
-		behaupte(zeilen.some((z) => z.includes(BRUEGGER)), 'Brügger fehlt in der Erfassung ohne Häkchen');
+		behaupte(zeilen.some((z) => z.includes(BRUEGGER)), 'Bmuster fehlt in der Erfassung ohne Häkchen');
 		const { satz, kasten } = await ergebnis(v1, PROTOKOLL);
 		behaupte(satz.startsWith('Angenommen'), `Ohne Häkchen nicht angenommen: ${satz.slice(0, 400)}`);
 		behaupte(/2 Ja von 3/.test(kasten), `Nicht 2 Ja von 3 Köpfen: ${kasten.slice(0, 900)}`);
@@ -710,7 +710,7 @@ try {
 		const liste = eng((await seite.locator('ul.ausstandsliste').allInnerTexts()).join(' '));
 		behaupte(!liste.includes(VERWALTUNG), `Unter «leitung» steht die Verwaltung ohne Erklärung im Ausstand: «${liste}»`);
 		const { zeilen } = await stimmeAb({ [AMSLER]: 'yes', [BRUEGGER]: 'yes', [CAFLISCH]: 'no' }, 3);
-		behaupte(zeilen.some((z) => z.includes(BRUEGGER)), 'Brügger fehlt in der Erfassung unter «leitung»');
+		behaupte(zeilen.some((z) => z.includes(BRUEGGER)), 'Bmuster fehlt in der Erfassung unter «leitung»');
 		const { satz, kasten } = await ergebnis(v2, ENTLASTUNG);
 		behaupte(satz.startsWith('Angenommen'), `Unter «leitung» nicht angenommen: ${satz.slice(0, 400)}`);
 		behaupte(

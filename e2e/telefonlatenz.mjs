@@ -1,4 +1,3 @@
-import { zugang } from './zugang.mjs';
 /**
  * Wie lange braucht ein Traktandumsaufruf bis aufs Telefon?
  *
@@ -38,6 +37,7 @@ import { zugang } from './zugang.mjs';
  *   node e2e/telefonlatenz.mjs                              # Entwicklungsstapel
  *   ZIEL=http://127.0.0.1:3200 node e2e/telefonlatenz.mjs   # Betriebsstapel
  */
+import { zugang } from './zugang.mjs';
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
 const BENUTZER = process.env.BENUTZER ?? 'pruefer';
 const KENNWORT = zugang('KENNWORT');

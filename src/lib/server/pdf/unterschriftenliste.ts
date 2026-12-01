@@ -105,6 +105,11 @@ export async function erzeugeUnterschriftenliste(a: Listenangaben): Promise<Uint
 	kopfzeile();
 
 	const MINDESTHOEHE = mm(11);
+	/**
+	 * Wie hoch die Trennlinie über der nächsten Grundlinie liegt. Mit 3 mm (8.5 Punkten) berührte sie die Punkte von
+	 * «Ä» und «Ö» bei 9.5 Punkten Schrift (gerendert 01.12.2026).
+	 */
+	const TRENNLINIE = mm(4.5);
 	const normal = { schrift: blatt.schriften.normal, groesse: 9.5 };
 	const klein = { schrift: blatt.schriften.normal, groesse: 7.5, farbe: GRAU };
 
@@ -137,8 +142,8 @@ export async function erzeugeUnterschriftenliste(a: Listenangaben): Promise<Uint
 		// Der Vermerk beginnt eine Zeile unter dem Namen, um `mm(1)` angehoben.
 		const links = vermerk ? name - mm(1) + hoeheVon(vermerk, mm(50), klein) : name;
 		const einheiten = hoeheVon(z.einheiten.join(', ') || '—', mm(58), klein);
-		// `mm(3.5)`: Der Abstand bis zur Trennlinie, die bei `y + mm(3)` liegt.
-		return Math.max(MINDESTHOEHE, Math.max(links, einheiten) + mm(3.5));
+		// Der halbe Millimeter hält den Text von der Trennlinie weg, die um `TRENNLINIE` über der nächsten Grundlinie liegt.
+		return Math.max(MINDESTHOEHE, Math.max(links, einheiten) + TRENNLINIE + mm(0.5));
 	}
 
 	for (const z of a.zeilen) {
@@ -183,8 +188,8 @@ export async function erzeugeUnterschriftenliste(a: Listenangaben): Promise<Uint
 
 		y -= zeilenhoehe;
 		seite.drawLine({
-			start: { x: rand, y: y + mm(3) },
-			end: { x: A4.breite - rand, y: y + mm(3) },
+			start: { x: rand, y: y + TRENNLINIE },
+			end: { x: A4.breite - rand, y: y + TRENNLINIE },
 			thickness: 0.3,
 			color: LINIE
 		});

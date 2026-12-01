@@ -159,3 +159,20 @@ export async function zeilenVonSeite(bytes: Uint8Array, seitennummer = 0): Promi
 export async function textVonSeite(bytes: Uint8Array, seitennummer = 0): Promise<string> {
 	return (await zeilenVonSeite(bytes, seitennummer)).join(' ');
 }
+
+/** Die waagrechten Linien einer Seite, ihre Höhe in Punkten von der unteren Blattkante und ihr linker Rand. */
+export async function linienVonSeite(bytes: Uint8Array, seitennummer = 0): Promise<{ x: number; y: number }[]> {
+	const dokument = await PDFDocument.load(bytes);
+	const inhalt = dokument.getPage(seitennummer).node.Contents();
+	const teile = inhalt instanceof PDFArray ? inhalt.asArray() : [inhalt];
+	const linien: { x: number; y: number }[] = [];
+	for (const teil of teile) {
+		const strom = dokument.context.lookup(teil);
+		if (!(strom instanceof PDFRawStream)) continue;
+		const quelle = new TextDecoder('latin1').decode(decodePDFRawStream(strom).decode());
+		for (const t of quelle.matchAll(/(-?[\d.]+) (-?[\d.]+) m\s+(-?[\d.]+) (-?[\d.]+) l\s+S/g)) {
+			if (t[2] === t[4]) linien.push({ x: Number(t[1]), y: Number(t[2]) });
+		}
+	}
+	return linien;
+}

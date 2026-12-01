@@ -43,7 +43,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const TITEL = 'Neue Veloständer';
-const LEUTE = ['Aebi', 'Bucher', 'Christen', 'Duss'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster'].map((n) => `${n} ${LAUF}`);
 
 let nr = 0;
 const fehler = [];
@@ -248,10 +248,10 @@ try {
 		await seite.locator('.eingriffe .wort', { hasText: 'Ausstand' }).first().click();
 		await seite.waitForTimeout(200);
 		const form = seite.locator('form[action="?/ausstand"]');
-		await form.locator('input[type="search"]').fill('Duss');
+		await form.locator('input[type="search"]').fill('Dmuster');
 		await seite.waitForTimeout(200);
 		// Über den Namen, nicht das erste Kästchen (Codeprüfung Teil 4).
-		await form.locator('.wahlliste label', { hasText: 'Duss' }).first().click();
+		await form.locator('.wahlliste label', { hasText: 'Dmuster' }).first().click();
 		await form.locator('input[name="grund"]').fill('Der Auftrag geht an seine eigene Firma.');
 		await abschicken(form.locator('button[type="submit"]'));
 
@@ -269,9 +269,9 @@ try {
 		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
 		await oeffneErfassung();
 		for (const [wer, wahl] of [
-			['Aebi', 'yes'],
-			['Bucher', 'yes'],
-			['Christen', 'no']
+			['Amuster', 'yes'],
+			['Bmuster', 'yes'],
+			['Cmuster', 'no']
 		]) {
 			await seite
 				.locator('tr', { hasText: wer })

@@ -43,6 +43,18 @@ export const MINDESTLAENGE = 20;
 export const ZEICHENKETTE = String.raw`(?:'(?:[^'\\]|\\.)*'|\`(?:[^\`\\]|\\.)*\`)`;
 
 /**
+ * Was zwischen den Teilen einer Verkettung stehen darf: Leerraum und Kommentare.
+ *
+ * **Nur Leerraum zu erlauben, schnitt die Kette am Kommentar ab** (K6VP-R3): Gemessen wurde der Teil davor, und ein
+ * Satz mit 192 Zeichen blieb unbemerkt. Dasselbe gilt für den Kommentar vor dem ersten Teil; dort fiel die Stelle ganz weg.
+ * Der Blockkommentar endet an seinem ersten Ende: Mit `[\s\S]*?` durfte er beim Rücksetzen weiterwachsen, fing den Text
+ * der nächsten Anweisung und lief bei vielen Blöcken exponentiell (Codeprüfung Schritt 4, N1, N2).
+ */
+const LUECKE = String.raw`(?:\s|//[^\n]*(?=\n)|/\*(?:[^*]|\*(?!/))*\*/)*`;
+
+const KETTE = `${ZEICHENKETTE}(?:${LUECKE}\\+${LUECKE}${ZEICHENKETTE})*`;
+
+/**
  * Die Feldform: `nachricht: '…' + '…'`.
  *
  * **Der Abschluss war das Loch** (22.09.2026, beim Bauen des Abschnitts «DER
@@ -85,7 +97,7 @@ export const ZEICHENKETTE = String.raw`(?:'(?:[^'\\]|\\.)*'|\`(?:[^\`\\]|\\.)*\`
  * eine Stelle in `src/lib/domain/namensvorschlag.ts`, und die hängt heute
  * beide Zweige eines Ternärs zu einem Unsinnswort aneinander.
  */
-export const FELDFORM_QUELLE = String.raw`\b(?:nachricht|grund|satz|text|beschreibung)\s*:\s*(${ZEICHENKETTE}(?:\s*\+\s*${ZEICHENKETTE})*)`;
+export const FELDFORM_QUELLE = String.raw`\b(?:nachricht|grund|satz|text|beschreibung)\s*:${LUECKE}(${KETTE})`;
 
 /**
  * Ein frischer Ausdruck für die Feldform.
@@ -102,7 +114,7 @@ export function feldform() {
 	return new RegExp(FELDFORM_QUELLE, 'g');
 }
 
-const SEITENFEHLERFORM_QUELLE = String.raw`\berror\(\s*\d{3}\s*,\s*(${ZEICHENKETTE}(?:\s*\+\s*${ZEICHENKETTE})*)`;
+const SEITENFEHLERFORM_QUELLE = String.raw`\berror\(\s*\d{3}\s*,${LUECKE}(${KETTE})`;
 
 /**
  * Ein frischer Ausdruck für die Seitenfehlerform: `error(400, '…' + '…')`.
@@ -134,7 +146,34 @@ export function seitenfehlerform() {
 	return new RegExp(SEITENFEHLERFORM_QUELLE, 'g');
 }
 
-const KONSTANTENFORM_QUELLE = String.raw`\bexport\s+const\s+[A-Za-z0-9_]+\s*(?::\s*[^=\n]+)?=\s*(${ZEICHENKETTE}(?:\s*\+\s*${ZEICHENKETTE})*)`;
+/** Ein Bezeichner in der Verkettung (`WARTEZEIT_KURZ`, `worte.satz`), kein Aufruf und kein Zugriff über Klammern. */
+const NAME_IN_KETTE = String.raw`[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*(?![\w$.(\[\`])`;
+
+const KETTE_MIT_NAMEN = `(?:${ZEICHENKETTE}|${NAME_IN_KETTE})(?:${LUECKE}\\+${LUECKE}(?:${ZEICHENKETTE}|${NAME_IN_KETTE}))*`;
+
+const KONSTANTENFORM_QUELLE = String.raw`\bexport\s+const\s+[A-Za-z0-9_]+\s*(?::\s*[^=\n]+)?=${LUECKE}(${KETTE_MIT_NAMEN})`;
+
+/**
+ * Die Textstücke einer Konstante zwischen den Bezeichnern (S4-7).
+ *
+ * **Je Stück gemessen, nicht zusammengehängt:** Was der Bezeichner trägt, weiss
+ * die Form nicht; er kann mitten im Satz stehen oder einen ganzen Satz sein. Das
+ * Stück allein ist eine untere Schranke und klebt keine zwei Sätze zusammen. Ein
+ * Satz, der erst mit dem Bezeichner über die Grenze kommt, bleibt ungemessen.
+ *
+ * @param {string} kette Die Fangstelle der Konstantenform.
+ * @returns {string[]}
+ */
+export function konstantenteile(kette) {
+	const stuecke = [''];
+	for (const [ganz] of kette.matchAll(
+		/\/\/[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|[A-Za-z_$][\w$.]*|[\s\S]/g
+	)) {
+		if (/^[A-Za-z_$]/.test(ganz)) stuecke.push('');
+		else stuecke[stuecke.length - 1] += ganz;
+	}
+	return stuecke.map(satzAus).filter(Boolean);
+}
 
 /**
  * Ein frischer Ausdruck für eine exportierte Textkonstante.
@@ -224,7 +263,7 @@ export function satzfunktionen(quelle) {
 /** Obergrenze der Lesarten je Ausdruck, damit eine lange Kette nicht aufbläht. */
 const LESARTEN_HOECHSTENS = 32;
 
-const AUFBAUFORM_QUELLE = String.raw`\bz\.push\(\s*(${ZEICHENKETTE}(?:\s*\+\s*${ZEICHENKETTE})*)\s*\)`;
+const AUFBAUFORM_QUELLE = String.raw`\bz\.push\(${LUECKE}(${KETTE})${LUECKE}\)`;
 
 /**
  * Ein frischer Ausdruck für die Aufbauform: `z.push('…')`.
@@ -391,7 +430,10 @@ export function saetze(text) {
  * @returns {string} Der sichtbare Satz, leer wenn nichts Lesbares darin steht.
  */
 export function satzAus(fangstelle) {
-	const stuecke = [...fangstelle.matchAll(/'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)]
+	const stuecke = [
+		// Kommentare werden mitgelesen und verworfen: Ein Anführungszeichen darin ist kein Text.
+		...fangstelle.matchAll(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)
+	]
 		.map((m) => (m[1] ?? m[2] ?? '').replace(/\$\{[^}]*\}/g, '…'))
 		.filter((t) => t.includes(' '));
 	return stuecke.join('').replace(/\\'/g, "'").replace(/\s+/g, ' ').trim();

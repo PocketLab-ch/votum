@@ -3,9 +3,9 @@
  * Migration 204; Auftrag `.auftraege/2026-11-27-votum-k6-zaehlpunkte-bau.md`, Block B).
  *
  * **Der Weg.** Eine Gemeinschaft zählt die Kopfstimmen je Einheit; das Häkchen «Gilt auch für das qualifizierte Mehr»
- * zeigt die Maske nur bei «je Einheit», und es bleibt leer. Aebi gehören drei Wohnungen zu 100, Bucher und Christen je
- * eine zu 350. Ein Traktandum der wichtigeren Verwaltung (qualifiziertes Mehr) wird freigegeben; im Saal stimmt Aebi
- * Nein, Bucher und Christen Ja.
+ * zeigt die Maske nur bei «je Einheit», und es bleibt leer. Amuster gehören drei Wohnungen zu 100, Bmuster und Cmuster je
+ * eine zu 350. Ein Traktandum der wichtigeren Verwaltung (qualifiziertes Mehr) wird freigegeben; im Saal stimmt Amuster
+ * Nein, Bmuster und Cmuster Ja.
  *   - Je Eigentümer: 2 Ja von 3 Kopfstimmen und 700 von 1000 Wertquoten, angenommen.
  *   - Je Einheit wäre es 2 von 5 Kopfstimmen, abgelehnt.
  * Das Protokoll sagt an der Zeile des Traktandums, dass je Eigentümer gezählt wurde, und im Kopf, dass das beim
@@ -40,7 +40,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const TITEL = 'Neue Heizung';
-const LEUTE = ['Aebi', 'Bucher', 'Christen'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster'].map((n) => `${n} ${LAUF}`);
 /** Je Eigentümer seine Einheiten: Bezeichnung und Quote. */
 const EINHEITEN = [
 	[
@@ -65,6 +65,18 @@ const FREIGABEHINWEIS = 'Mindestens ein Traktandum braucht das qualifizierte Meh
 const VORBEHALT = 'kann eine Kopfstimme je Eigentümer zählen';
 /** Ein zweites Traktandum mit einem Vergleichsergebnis, das die Köpfe anders zählt (L4). */
 const WAHL = 'Bewirtschaftung mit erweiterten Befugnissen';
+/** Die zwei Sätze am Vergleichsergebnis (`VERGLEICH_ZAEHLT_PROTOKOLL.je_einheit`, `vergleichZaehltLeitung`). */
+const VERGLEICH_PROTOKOLL =
+	'Dieses Ergebnis zählt die Köpfe je Einheit nach dem Reglement; das verkündete Ergebnis zählt nach dem Gesetz eine Stimme je Eigentümer.';
+/** Die andere Richtung (`VERGLEICH_ZAEHLT_PROTOKOLL.je_eigentuemer`). */
+const VERGLEICH_JE_EIGENTUEMER =
+	'Dieses Ergebnis zählt die Köpfe nach dem Gesetz, eine Stimme je Eigentümer. So zählt man beim qualifizierten ' +
+	'Mehr, wenn das Reglement die Zählung je Einheit nicht klar auch dafür vorsieht. Das verkündete Ergebnis richtet ' +
+	'sich nach einem anderen Mehr und zählt die Köpfe je Einheit nach dem Reglement.';
+const VERGLEICH_LEITUNG =
+	'je Einheit, im gezählten Ergebnis je Eigentümer. Am gesetzlichen qualifizierten Mehr zählt Votum je Eigentümer, weil «Gilt auch für das qualifizierte Mehr» nicht eingestellt ist.';
+/** Der Satz der Auszählmappe (`MAPPE_QUALIFIZIERT_JE_EIGENTUEMER`). */
+const MAPPENSATZ = 'Ganz sicher ist ein solcher Beschluss nur, wenn er die Mehrheit je Eigentümer und je Einheit gezählt erreicht.';
 const KOPF_VERGLEICH = 'Nennt das Protokoll daneben ein Ergebnis nach einer anderen Auslegung';
 
 let nr = 0;
@@ -202,7 +214,7 @@ try {
 		return 'leer; der Kasten nennt die Zählung je Eigentümer';
 	});
 
-	await schritt('Aebi drei Wohnungen zu 100, Bucher und Christen je eine zu 350', async () => {
+	await schritt('Amuster drei Wohnungen zu 100, Bmuster und Cmuster je eine zu 350', async () => {
 		for (const [i, wer] of LEUTE.entries()) {
 			await gehe(`/gemeinschaften/${gemeinschaft}/eigentuemer`);
 			const pf = seite.locator('form[action$="anlegen"]').first();
@@ -277,16 +289,22 @@ try {
 
 	await schritt('Papier: Zettel und Zählblatt je Eigentümer, Karte und Liste mit Vorbehalt', async () => {
 		const zettel = await pdftext(`/versammlungen/${versammlung}/stimmzettel.pdf`, 'stimmzettel.pdf');
-		behaupte(zettel.includes('1 Kopfstimme von 3 (je Eigentümer)'), `Aebis Zettel nennt nicht 1 von 3: ${zettel.slice(0, 1500)}`);
+		behaupte(zettel.includes('1 Kopfstimme von 3 (je Eigentümer)'), `Amusters Zettel nennt nicht 1 von 3: ${zettel.slice(0, 1500)}`);
 		behaupte(zettel.includes('statt 5.'), 'Das Zählblatt nennt die abweichende Gesamtzahl nicht');
 		const liste = await pdftext(`/versammlungen/${versammlung}/unterschriftenliste.pdf`, 'unterschriftenliste.pdf');
 		behaupte(liste.includes(VORBEHALT), 'Der Vorbehalt fehlt auf der Unterschriftenliste');
 		const karten = await pdftext(`/versammlungen/${versammlung}/zugaenge/karten.pdf`, 'karten.pdf', { form: 'sammel' });
 		behaupte(karten.includes(VORBEHALT), 'Der Vorbehalt fehlt auf der Zugangskarte');
-		return 'vier Papiere';
+		const mappe = await kontext.request.get(`${ZIEL}/versammlungen/${versammlung}/auszaehlung.xlsx`);
+		behaupte(mappe.ok(), `Auszählmappe: ${mappe.status()}`);
+		const datei = `${AUFNAHMEN}/auszaehlung.xlsx`;
+		await writeFile(datei, await mappe.body());
+		const blatt = execFileSync('unzip', ['-p', datei, 'xl/worksheets/*'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+		behaupte(blatt.includes(MAPPENSATZ), 'Der Satz zum sicheren Weg fehlt in der Auszählmappe');
+		return 'vier Papiere und die Auszählmappe';
 	});
 
-	await schritt('Aebi Nein, Bucher und Christen Ja: angenommen, 2 Ja von 3 Kopfstimmen', async () => {
+	await schritt('Amuster Nein, Bmuster und Cmuster Ja: angenommen, 2 Ja von 3 Kopfstimmen', async () => {
 		await gehe(`/versammlungen/${versammlung}`);
 		await abschicken(seite.locator('form[action="?/eroeffnen"] button[type="submit"]').first());
 		for (const wer of LEUTE) {
@@ -300,9 +318,9 @@ try {
 		await abschicken(zeile.locator('form[action="?/aufrufen"] button[type="submit"]').first());
 		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
 		await oeffneErfassung();
-		// Die Erfassungsliste nennt die Kopfstimmen am Traktandum (`kopfstimmenAn`): Aebi eine, nicht drei.
+		// Die Erfassungsliste nennt die Kopfstimmen am Traktandum (`kopfstimmenAn`): Amuster eine, nicht drei.
 		const aebi = (await seite.locator('form[action="?/erfassen"] tr', { hasText: LEUTE[0] }).first().innerText()).replace(/\s+/g, ' ');
-		behaupte(!/\b3 Kopfstimmen\b/.test(aebi), `Die Erfassung nennt Aebi drei Kopfstimmen: ${aebi}`);
+		behaupte(!/\b3 Kopfstimmen\b/.test(aebi), `Die Erfassung nennt Amuster drei Kopfstimmen: ${aebi}`);
 		for (const [wer, wahl] of [
 			[LEUTE[0], 'no'],
 			[LEUTE[1], 'yes'],
@@ -337,7 +355,10 @@ try {
 		}
 		await abschicken(seite.locator('form[action="?/erfassen"] button[type="submit"]').first());
 		await abschicken(seite.locator('form[action="?/schliessen"] button[type="submit"]').first());
-		return 'geschlossen';
+		await gehe(`/versammlungen/${versammlung}/leitung`);
+		const kasten = (await seite.locator('article.ergebnis', { hasText: WAHL }).first().innerText()).replace(/\s+/g, ' ');
+		behaupte(kasten.includes(VERGLEICH_LEITUNG), `Die Leitung liest nicht, wie das Vergleichsergebnis zählt: ${kasten.slice(0, 2400)}`);
+		return 'geschlossen, mit dem Satz zur Zählweise';
 	});
 
 	await schritt('Das Protokoll sagt an der Zeile und im Kopf, wie gezählt wurde', async () => {
@@ -348,7 +369,68 @@ try {
 		behaupte(entwurf.includes(ZEILE), `Die Zeile zur Zählung fehlt: ${entwurf.slice(0, 2400)}`);
 		behaupte(entwurf.includes(KOPF), `Der Kopf nennt das qualifizierte Mehr nicht: ${entwurf.slice(0, 2400)}`);
 		behaupte(entwurf.includes(KOPF_VERGLEICH), `Der Kopf nennt das Vergleichsergebnis nicht: ${entwurf.slice(0, 2400)}`);
-		return 'Zeile und Kopf';
+		behaupte(entwurf.includes(VERGLEICH_PROTOKOLL), `Der Satz am Vergleichsergebnis fehlt: ${entwurf.slice(0, 2400)}`);
+		return 'Zeile, Kopf und Vergleichsergebnis';
+	});
+
+	await schritt('Umgekehrt: Zählt L4 das einfache Mehr, nennt das Protokoll das Vergleichsergebnis je Eigentümer', async () => {
+		await gehe(`/gemeinschaften/${gemeinschaft}/lesarten`);
+		await seite.locator('input[name="L4"][value="einfach"]').check();
+		await abschicken(seite.locator('form[action="?/lesarten"] button[type="submit"]').first());
+		behaupte(/Lesarten gespeichert\./.test(await seitentext()), 'Keine Quittung «Lesarten gespeichert»');
+
+		await gehe('/versammlungen/neu');
+		await seite.locator('input[name="art"][value="einzeln"]').check();
+		await seite.waitForTimeout(150);
+		await seite.locator(`input[name="gemeinschaft"][value="${gemeinschaft}"]`).check();
+		await seite.fill('input[name="datum"]', '2027-12-19');
+		await seite.fill('input[name="uhrzeit"]', '19:00');
+		await seite.fill('input[name="ort"]', 'Prüfsaal');
+		await abschicken(seite.locator('button[form="anlegen"]').first());
+		const zweite = seite.url().split('/versammlungen/')[1]?.split(/[/?#]/)[0];
+		behaupte(zweite && zweite !== 'neu' && zweite !== versammlung, `Nicht angelegt: ${seite.url()}`);
+
+		await gehe(`/versammlungen/${zweite}/traktanden`);
+		await seite.locator('.neu button.haupt').click();
+		await seite.waitForTimeout(250);
+		const tf = seite.locator('form[action="?/anlegen"]').first();
+		await tf.locator('input[name="titel"]').fill(WAHL);
+		await tf.locator('input[name="art"][value="abstimmung"]').check();
+		await seite.waitForTimeout(200);
+		await tf
+			.locator('textarea[name="antragswortlaut"], input[name="antragswortlaut"]')
+			.first()
+			.fill('Die Bewirtschaftung erhält erweiterte Befugnisse.');
+		await tf.locator('select[name="erfordernis"]').selectOption('k-bewirtschaftung-waehlen-erweitert');
+		await abschicken(tf.locator('button[type="submit"]').first());
+		await gehe(`/versammlungen/${zweite}/freigabe`);
+		await abschicken(seite.locator('form[action$="freigeben"] button[type="submit"]').first());
+		await gehe(`/versammlungen/${zweite}`);
+		await abschicken(seite.locator('form[action="?/eroeffnen"] button[type="submit"]').first());
+		for (const wer of LEUTE) {
+			await gehe(`/versammlungen/${zweite}/anwesenheit`);
+			const zeile = seite.locator('tr', { hasText: wer }).first();
+			await abschicken(zeile.locator('form[action="?/bestaetigen"] button[type="submit"]:not([hidden])').first());
+		}
+		await gehe(`/versammlungen/${zweite}/leitung`);
+		await abschicken(seite.locator('.baum li', { hasText: WAHL }).first().locator('form[action="?/aufrufen"] button[type="submit"]').first());
+		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
+		await oeffneErfassung();
+		for (const [wer, wahl] of [
+			[LEUTE[0], 'yes'],
+			[LEUTE[1], 'no'],
+			[LEUTE[2], 'no']
+		]) {
+			await seite.locator('tr', { hasText: wer }).first().locator(`input[type="radio"][value="${wahl}"]`).first().check();
+		}
+		await abschicken(seite.locator('form[action="?/erfassen"] button[type="submit"]').first());
+		await abschicken(seite.locator('form[action="?/schliessen"] button[type="submit"]').first());
+		await gehe(`/versammlungen/${zweite}/protokoll`);
+		await abschicken(seite.locator('form[action="?/entwurf"] button[type="submit"]').first());
+		const entwurf = (await seite.locator('textarea[name="body"]').first().inputValue()).replace(/\s+/g, ' ');
+		behaupte(entwurf.includes(VERGLEICH_JE_EIGENTUEMER), `Der Satz am Vergleichsergebnis je Eigentümer fehlt: ${entwurf.slice(0, 2600)}`);
+		behaupte(!entwurf.includes(VERGLEICH_PROTOKOLL), 'Das Protokoll nennt das Vergleichsergebnis in der falschen Richtung');
+		return 'der Satz zur anderen Richtung steht da';
 	});
 
 	await schritt('Mit gesetztem Häkchen sagt der Kasten «So wird gezählt» es', async () => {

@@ -208,6 +208,10 @@ const l13 = (id, wahl) =>
 const RW16 = holeRegelwerk('2026-11-16');
 const l13Neu = (id, wahl) =>
   wendeReglementAn(waehleErfordernis(RW16, id).ergebnis, [], null, { ...LESARTEN_VORGABE, ...wahl }).erfordernis;
+// Fassung 2026-12-16 und später: Das gesetzliche qualifizierte Mehr zählt je Eigentümer, ausser mit Häkchen.
+const RW1218 = holeRegelwerk('2026-12-18');
+const q1218 = (id, wahl) =>
+  wendeReglementAn(waehleErfordernis(RW1218, id).ergebnis, [], null, { ...LESARTEN_VORGABE, ...wahl }).erfordernis;
 const L11 = waehleNeu(mitLesartNeu('L11'));
 const L12 = waehleNeu(mitLesartNeu('L12'));
 // L17 (Fassung 2026-11-20): an beiden Karten, die sie tragen.
@@ -422,6 +426,25 @@ const MAPPEN = [
       ['Aebi fehlt', ['fehlt', 'ja', 'nein', 'ja']]
     ]
   })),
+  ...[false, true].map((haekchen) => ({
+    // Migration 204, K6 Block B: Aebi hat drei Einheiten. Ohne Häkchen zählt das qualifizierte Mehr je Eigentümer, mit
+    // Häkchen je Einheit; das einfache Mehr daneben immer je Einheit. \`koepfe\` nennt die Zählung, die der Lauf erwartet.
+    name: 'Qualifiziertes Mehr in einer Gemeinschaft je Einheit, ' + (haekchen ? 'mit' : 'ohne') + ' Häkchen',
+    m: { ...gemeinschaft([['Aebi', [100, 100, 100]], ['Berger', [250]], ['Caduff', [250]], ['Diener', [200]]], 'per_unit'), qualifiedPerUnit: haekchen },
+    posten: [
+      { nummer: '1', titel: 'Wichtig', e: q1218('k-verwaltung-wichtig', {}), vergleiche: ['L13', 'L1'], koepfe: haekchen ? 6 : 4 },
+      { nummer: '2', titel: 'L4 nach der Vorgabe', e: q1218('k-bewirtschaftung-waehlen-erweitert', {}), vergleiche: ['L4', 'L13', 'L1'], koepfe: haekchen ? 6 : 4 },
+      { nummer: '3', titel: 'Einfaches Mehr', e: q1218('k-organ-waehlen', {}), vergleiche: [], koepfe: 6 }
+    ],
+    lagen: [
+      ['je Eigentümer angenommen, je Einheit nicht', ['nein', 'ja', 'ja', 'ja']],
+      ['je Einheit angenommen, je Eigentümer nicht', ['ja', 'ja', 'nein', 'nein']],
+      ['alle ja', ['ja', 'ja', 'ja', 'ja']],
+      ['Aebi im Ausstand', ['ausstand', 'ja', 'ja', 'nein']],
+      ['Aebi fehlt', ['fehlt', 'ja', 'ja', 'nein']],
+      ['niemand hat abgestimmt', ['offen', 'offen', 'offen', 'offen']]
+    ]
+  })),
   ...['wertquote', 'wertquote_verwalter', 'verwalter', 'vorsitz'].map((art) => ({
     // A1 Frage 1: Stichentscheid nur beim einfachen Mehr ohne Wertquoten. Die
     // Wertquoten von Ja und Nein sind im zweiten Gleichstand gleich (500 zu 500).
@@ -461,6 +484,13 @@ const KLASSE = (s) => s.startsWith('ANGENOMMEN') ? 'ANGENOMMEN' : s.startsWith('
 
 const soll = [];
 let nr = 0;
+// Die Kopfzahl eines Postens prüft der Lauf nur in der Lage «alle ja»; ohne sie fiele die Prüfung still weg (S4-8).
+for (const mappe of MAPPEN) {
+  if (mappe.posten.some((p) => p.koepfe !== undefined) && !mappe.lagen.some(([, s]) => s.every((w) => w === 'ja'))) {
+    throw new Error(mappe.name + ': ein Posten nennt seine Köpfe, aber keine Lage «alle ja» prüft sie');
+  }
+}
+
 for (const mappe of MAPPEN) {
   const m = mappe.m;
   const liste = stimmkraftliste(m);
@@ -543,6 +573,10 @@ for (const mappe of MAPPEN) {
       };
       const andere = new Map(vergleicheZu(def.e, m).map((v) => [v.worte.kennung, v.erfordernis]));
       const haupt = zaehleAus(kernlage(def.e));
+      // Zählte der Kern anders als gemeint, wäre der Vergleich mit Calc grün und der Fall nicht der, den er prüft.
+      if (def.koepfe !== undefined && stimmen.every((w) => w === 'ja') && haupt.koepfe.ja !== def.koepfe) {
+        throw new Error(mappe.name + ' · ' + def.titel + ': ' + haupt.koepfe.ja + ' Köpfe, erwartet ' + def.koepfe);
+      }
       const spaltenDesPostens = [{ e: def.e, a: haupt, r: p, kennung: null }];
       for (const v of p.vergleiche ?? []) {
         const e = v.kennung === 'L5' ? def.e : andere.get(v.kennung);

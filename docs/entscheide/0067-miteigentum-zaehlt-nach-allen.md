@@ -13,7 +13,7 @@ Frage nach der Fachprüfung zu Entscheid 0066
 nahm an, die Mehrheitsrechnung könne bei einer Miteigentümergemeinschaft bleiben. Im
 Miteigentum verlangt das Gesetz für Reparaturen, Erneuerungen und wichtigere
 Verwaltungsgeschäfte die Mehrheit aller Miteigentümer; Votum zählt wie im Stockwerkeigentum
-nur die Anwesenden. Was soll vor dem ersten Abend gebaut werden? Gewählte Antwort:
+nur die Anwesenden. Was soll zuerst gebaut werden? Gewählte Antwort:
 
 > «Sicher zählen (Empfohlen): Bei Miteigentum zählt Votum an diesen Geschäften nach allen
 > Miteigentümern (die bestehende Einstellung ‹Alle Eigentümer› wird dort Vorgabe, auch bei
@@ -34,14 +34,14 @@ nur die Anwesenden. Was soll vor dem ersten Abend gebaut werden? Gewählte Antwo
 - `wortlautErklaerung*` und die Sätze zur Monatsfrist werden bei Miteigentum durch die Fassungen
   des Fachberichts ersetzt (M2, M3), mit Laien- und Fachprüfung.
 - An den Knoten der Gruppen C, D (Fonds) und E des Fachberichts ein Hinweis auf die Ordnung;
-  die Rechnung je Knoten (Tabelle zu Frage 4) bleibt Pendenz bis nach der ersten Versammlung.
+  die Rechnung je Knoten (Tabelle zu Frage 4) bleibt Pendenz.
 
 ## Anlass
 
-Ohne die Änderung führte Votum einen Beschluss der Halle als angenommen, dem nach dem Gesetz die
+Ohne die Änderung führte Votum einen Beschluss der Miteigentümer als angenommen, dem nach dem Gesetz die
 Mehrheit aller fehlt (Fachbericht M1, «kippt zu locker»).
 
 ## Alternativen
 
-- **Alles je Geschäft vor dem Abend** (rund 25 Geschäftsarten): grosser Bau. Nicht gewählt.
+- **Alles je Geschäft sofort** (rund 25 Geschäftsarten): grosser Bau. Nicht gewählt.
 - **Nur ein Hinweis:** Votum zeigte weiter «angenommen». Nicht gewählt.

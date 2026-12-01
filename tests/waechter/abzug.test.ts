@@ -9,10 +9,11 @@
  * den Wächter ohne Fixture über den echten Export, damit der Bestand grün ist.
  */
 import { afterAll, describe, expect, it } from 'vitest';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fahreWaechterMit } from './waechterlauf';
+import { fremdeAuszeichnung } from '../../scripts/lib/abzugzeichen.mjs';
 
 const SKRIPT = join(process.cwd(), 'scripts', 'check-abzug.mjs');
 const VERZEICHNISSE: string[] = [];
@@ -242,5 +243,38 @@ describe('Der Abzugswächter und die Abschnitte einer Karte', () => {
 		const lauf = fahre(abzugMitAbschnitt(fall, fall.mit, {}, fall.inFrage === true));
 		expect(lauf.ausgabe).not.toContain('dort nicht zeigt');
 		expect(lauf.rot).toBe(false);
+	});
+});
+
+/** Die Website setzt den Abzug per `innerHTML` (Härtung, 01.12.2026). */
+describe('fremde Auszeichnung im Abzug', () => {
+	it.each([
+		'Mehr als <b>drei</b> Köpfe',
+		'Verwaltung & Ausschuss',
+		'weniger als < 3',
+		'&lt;script&gt;',
+		'<strong onclick="x">fett</strong>',
+		'<a href="javascript:x">da</a>',
+		'<a href="//fremd.example/">da</a>',
+		'<a href="//fremd/">da</a>',
+		'<a href="/ratgeber/" onmouseover="x">da</a>'
+	])('weist «%s» ab', (text) => {
+		const l = fahre(abzug(text));
+		expect(l.rot).toBe(true);
+		expect(l.ausgabe).toContain('innerHTML');
+		expect(l.ausgabe).toContain('/knoten/0/begruendung');
+	});
+
+	it('lässt gewöhnlichen Text und die Marken des Exports stehen', () => {
+		expect(fahre(abzug('<strong>Fett</strong><br><a href="/ratgeber/#faq-anfechtung">da</a>')).rot).toBe(false);
+		expect(fahre(abzug('Ein Satz mit «Wort», "Wort" und 5 > 3.')).rot).toBe(false);
+	});
+
+	it('findet auch einen Schlüssel und läuft im Export vor der Ausgabe', () => {
+		expect(fremdeAuszeichnung({ a: [{ 'b<': 1 }] })).toEqual(['/a/0/b<: Schlüssel']);
+		const quelle = readFileSync('scripts/quorumsbaum-export.mjs', 'utf8');
+		const wo = quelle.indexOf('= fremdeAuszeichnung(abzug)');
+		expect(wo).toBeGreaterThan(0);
+		expect(quelle.slice(wo)).toMatch(/throw new Error[\s\S]*process\.stdout\.write\(JSON\.stringify\(abzug/);
 	});
 });

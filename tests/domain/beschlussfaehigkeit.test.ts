@@ -599,7 +599,7 @@ describe('Eigentümer ohne Kopfstimme', () => {
 });
 
 /**
- * **Miteigentum** (Entscheid 0066, K3 Block A, N6). Die Halle aus dem Anlass:
+ * **Miteigentum** (Entscheid 0066, K3 Block A, N6). Ein erfundenes Beispiel:
  * sechs Miteigentümer, jede Ordnung verlangt «die Hälfte aller Miteigentümer»
  * ohne Anteile und ohne «mindestens zwei», die zweite ist «in jedem Fall»
  * beschlussfähig. Votum rechnete bis hierher nach Art. 712p und verlangte die

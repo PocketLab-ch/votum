@@ -84,23 +84,23 @@ const ABEND_B = `STWEG Musterweg 5${ZUSATZ}`;
  * hier kürzt, merkt es nicht am Aufbau, sondern mitten im Test.
  */
 const EINHEITEN = [
-	{ label: 'EG links, 3.5 Zimmer', quote: 48, wer: 'Ammann Beatrice' },
-	{ label: 'EG rechts, 4.5 Zimmer', quote: 60, wer: 'Berger Thomas' },
-	{ label: 'EG Gartenwohnung, 2.5 Zimmer', quote: 44, wer: 'Blaser Rita' },
-	{ label: '1. OG links, 3.5 Zimmer', quote: 52, wer: 'Bühlmann Marcel' },
-	{ label: '1. OG rechts, 4.5 Zimmer', quote: 64, wer: 'Eggimann Sandra' },
-	{ label: '1. OG Mitte, 2.5 Zimmer', quote: 46, wer: 'Fankhauser Peter' },
-	{ label: '2. OG links, 3.5 Zimmer', quote: 52, wer: 'Gerber Nicole' },
-	{ label: '2. OG rechts, 4.5 Zimmer', quote: 64, wer: 'Hofer Daniel' },
-	{ label: '2. OG Mitte, 2.5 Zimmer', quote: 46, wer: 'Imhof Claudia' },
-	{ label: '3. OG links, 3.5 Zimmer', quote: 54, wer: 'Kaufmann Stefan' },
-	{ label: '3. OG rechts, 4.5 Zimmer', quote: 66, wer: 'Lüthi Monika' },
-	{ label: '3. OG Mitte, 2.5 Zimmer', quote: 48, wer: 'Marti Andreas' },
-	{ label: '4. OG links, 3.5 Zimmer', quote: 54, wer: 'Neuenschwander Barbara' },
-	{ label: '4. OG rechts, 4.5 Zimmer', quote: 66, wer: 'Roth Christian' },
-	{ label: '4. OG Mitte, 2.5 Zimmer', quote: 48, wer: 'Schneider Esther' },
-	{ label: 'Attika Süd, 4.5 Zimmer', quote: 92, wer: 'Wenger Ueli' },
-	{ label: 'Attika Nord, 4.5 Zimmer', quote: 96, wer: 'Zbinden Franziska' }
+	{ label: 'EG links, 3.5 Zimmer', quote: 48, wer: 'Amuster Beatrice' },
+	{ label: 'EG rechts, 4.5 Zimmer', quote: 60, wer: 'Bermuster Thomas' },
+	{ label: 'EG Gartenwohnung, 2.5 Zimmer', quote: 44, wer: 'Blamuster Rita' },
+	{ label: '1. OG links, 3.5 Zimmer', quote: 52, wer: 'Bumuster Marcel' },
+	{ label: '1. OG rechts, 4.5 Zimmer', quote: 64, wer: 'Emuster Sandra' },
+	{ label: '1. OG Mitte, 2.5 Zimmer', quote: 46, wer: 'Fmuster Peter' },
+	{ label: '2. OG links, 3.5 Zimmer', quote: 52, wer: 'Gmuster Nicole' },
+	{ label: '2. OG rechts, 4.5 Zimmer', quote: 64, wer: 'Hmuster Daniel' },
+	{ label: '2. OG Mitte, 2.5 Zimmer', quote: 46, wer: 'Imuster Claudia' },
+	{ label: '3. OG links, 3.5 Zimmer', quote: 54, wer: 'Kmuster Stefan' },
+	{ label: '3. OG rechts, 4.5 Zimmer', quote: 66, wer: 'Lmuster Monika' },
+	{ label: '3. OG Mitte, 2.5 Zimmer', quote: 48, wer: 'Mmuster Andreas' },
+	{ label: '4. OG links, 3.5 Zimmer', quote: 54, wer: 'Nmuster Barbara' },
+	{ label: '4. OG rechts, 4.5 Zimmer', quote: 66, wer: 'Rmuster Christian' },
+	{ label: '4. OG Mitte, 2.5 Zimmer', quote: 48, wer: 'Smuster Esther' },
+	{ label: 'Attika Süd, 4.5 Zimmer', quote: 92, wer: 'Wmuster Ueli' },
+	{ label: 'Attika Nord, 4.5 Zimmer', quote: 96, wer: 'Zmuster Franziska' }
 ];
 
 /*
@@ -145,22 +145,22 @@ const TRAKTANDEN = [
 	{ titel: 'Verschiedenes', art: 'kenntnisnahme' }
 ];
 
-/** Die beiden kleinen Häuser für Teil D. «Dürig Anita» steht in beiden. */
+/** Die beiden kleinen Häuser für Teil D. «Dmuster Anita» steht in beiden. */
 const ABENDHAUS_A = [
-	{ label: 'Whg 1', quote: 200, wer: 'Aeschlimann Urs' },
-	{ label: 'Whg 2', quote: 180, wer: 'Brand Silvia' },
-	{ label: 'Whg 3', quote: 170, wer: 'Christen Markus' },
-	{ label: 'Whg 4', quote: 160, wer: 'Dürig Anita' },
-	{ label: 'Whg 5', quote: 150, wer: 'Frei Robert' },
-	{ label: 'Whg 6', quote: 140, wer: 'Gasser Heidi' }
+	{ label: 'Whg 1', quote: 200, wer: 'Amuster Urs' },
+	{ label: 'Whg 2', quote: 180, wer: 'Bmuster Silvia' },
+	{ label: 'Whg 3', quote: 170, wer: 'Cmuster Markus' },
+	{ label: 'Whg 4', quote: 160, wer: 'Dmuster Anita' },
+	{ label: 'Whg 5', quote: 150, wer: 'Fmuster Robert' },
+	{ label: 'Whg 6', quote: 140, wer: 'Gmuster Heidi' }
 ];
 const ABENDHAUS_B = [
-	{ label: 'Whg 1', quote: 200, wer: 'Dürig Anita', verknuepfen: true },
-	{ label: 'Whg 2', quote: 180, wer: 'Hostettler Kurt' },
-	{ label: 'Whg 3', quote: 170, wer: 'Jaggi Petra' },
-	{ label: 'Whg 4', quote: 160, wer: 'Kummer Beat' },
-	{ label: 'Whg 5', quote: 150, wer: 'Lanz Ruth' },
-	{ label: 'Whg 6', quote: 140, wer: 'Moser Felix' }
+	{ label: 'Whg 1', quote: 200, wer: 'Dmuster Anita', verknuepfen: true },
+	{ label: 'Whg 2', quote: 180, wer: 'Hmuster Kurt' },
+	{ label: 'Whg 3', quote: 170, wer: 'Jmuster Petra' },
+	{ label: 'Whg 4', quote: 160, wer: 'Kmuster Beat' },
+	{ label: 'Whg 5', quote: 150, wer: 'Lmuster Ruth' },
+	{ label: 'Whg 6', quote: 140, wer: 'Mmuster Felix' }
 ];
 
 let nummer = 0;
@@ -560,7 +560,7 @@ try {
 		await schritt(`${ABEND_A} und ${ABEND_B}, je 6 Parteien`, async () => {
 			abend.a = await legeGemeinschaftAn(ABEND_A, ABENDHAUS_A);
 			abend.b = await legeGemeinschaftAn(ABEND_B, ABENDHAUS_B);
-			return 'Dürig Anita steht in beiden Häusern';
+			return 'Dmuster Anita steht in beiden Häusern';
 		});
 
 		await schritt('Ein gemeinsamer Abend, geführt, vor der Zuordnung gesetzt', async () => {
@@ -671,7 +671,7 @@ try {
 			`    Eingang        ${ZIEL}/tage/${tag}/einlass`,
 			`    Karten ${ABEND_A}  ${ABLAGE}/karten-musterweg-3${ZUSATZWEG}.pdf`,
 			`    Karten ${ABEND_B}  ${ABLAGE}/karten-musterweg-5${ZUSATZWEG}.pdf`,
-			'    Dürig Anita ist in beiden Häusern stimmberechtigt (D3).',
+			'    Dmuster Anita ist in beiden Häusern stimmberechtigt (D3).',
 			`    In ${ABEND_B} ist die Frage abgeschaltet (D5).`
 		);
 	}

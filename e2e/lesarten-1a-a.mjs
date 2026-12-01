@@ -2,16 +2,16 @@
  * Durchstich: 1a und das Mehr aus Gesetz und Reglement (Lesarten Block 6,
  * Migration 173, Entscheid 0023).
  *
- * **Der Weg.** Fünf Eigentümer: Aebi, Bucher, Christen und Egger mit je 100,
- * Duss mit 600. Egger fehlt. Zwei Traktanden:
+ * **Der Weg.** Fünf Eigentümer: Amuster, Bmuster, Cmuster und Emuster mit je 100,
+ * Dmuster mit 600. Emuster fehlt. Zwei Traktanden:
  *
- * - **Ermächtigung zur Ausschlussklage gegen Duss** (1a): Aebi und Bucher Ja,
- *   Christen Nein. An allen ausser dem Beklagten 2 Ja von 4, nötig 3,
+ * - **Ermächtigung zur Ausschlussklage gegen Dmuster** (1a): Amuster und Bmuster Ja,
+ *   Cmuster Nein. An allen ausser dem Beklagten 2 Ja von 4, nötig 3,
  *   abgelehnt; an den Anwesenden 2 von 3, nötig 2, angenommen. Leitung und
  *   Protokoll nennen es.
  * - **Revisionsstelle wählen** (Anhang A): Der Baum schlägt das einfache Mehr
- *   vor, die Leitung wählt mit Begründung das qualifizierte. Aebi, Bucher und
- *   Christen Ja, Duss Nein: Wertquoten 300 von 1000, abgelehnt; nach dem Mehr
+ *   vor, die Leitung wählt mit Begründung das qualifizierte. Amuster, Bmuster und
+ *   Cmuster Ja, Dmuster Nein: Wertquoten 300 von 1000, abgelehnt; nach dem Mehr
  *   aus Gesetz und Reglement angenommen. Die Leitung nennt es, das Protokoll
  *   nicht.
  *
@@ -43,9 +43,9 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
-const KLAGE = 'Ermächtigung zur Ausschlussklage gegen Duss';
+const KLAGE = 'Ermächtigung zur Ausschlussklage gegen Dmuster';
 const WAHL = 'Revisionsstelle wählen';
-const NAMEN = ['Aebi', 'Bucher', 'Christen', 'Duss', 'Egger'];
+const NAMEN = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster'];
 const LEUTE = NAMEN.map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['100', '100', '100', '600', '100'];
 
@@ -210,7 +210,7 @@ try {
 		return '100 + 100 + 100 + 600 + 100 von 1000';
 	});
 
-	await schritt('Versammlung mit zwei Traktanden; Duss beklagt', async () => {
+	await schritt('Versammlung mit zwei Traktanden; Dmuster beklagt', async () => {
 		await gehe('/versammlungen/neu');
 		await seite.locator('input[name="art"][value="einzeln"]').check();
 		await seite.waitForTimeout(150);
@@ -222,7 +222,7 @@ try {
 		versammlung = seite.url().split('/versammlungen/')[1]?.split(/[/?#]/)[0];
 		behaupte(versammlung && versammlung !== 'neu', `Nicht angelegt: ${seite.url()}`);
 
-		await neuesTraktandum(KLAGE, 'Die Verwaltung wird ermächtigt, gegen Duss auf Ausschluss zu klagen.', 'k-ausschlussklage');
+		await neuesTraktandum(KLAGE, 'Die Verwaltung wird ermächtigt, gegen Dmuster auf Ausschluss zu klagen.', 'k-ausschlussklage');
 		await gehe(`/versammlungen/${versammlung}/traktanden`);
 		const kz = seite.locator('li[data-traktandum]', { hasText: KLAGE }).first();
 		await kz.locator('button.titel').click();
@@ -255,7 +255,7 @@ try {
 		return 'qualifiziert statt einfach, freigegeben';
 	});
 
-	await schritt('Eröffnen; alle da ausser Egger', async () => {
+	await schritt('Eröffnen; alle da ausser Emuster', async () => {
 		await gehe(`/versammlungen/${versammlung}`);
 		await abschicken(seite.locator('form[action="?/eroeffnen"] button[type="submit"]').first());
 		for (let i = 0; i < LEUTE.length + 2; i++) {
@@ -278,7 +278,7 @@ try {
 	});
 
 	await schritt('Ausschlussklage: abgelehnt, an den Anwesenden angenommen (Kriterien 1, 5)', async () => {
-		const r = await stimmeAb(KLAGE, [['Aebi', 'yes'], ['Bucher', 'yes'], ['Christen', 'no']]);
+		const r = await stimmeAb(KLAGE, [['Amuster', 'yes'], ['Bmuster', 'yes'], ['Cmuster', 'no']]);
 		behaupte(r.satz.startsWith('Abgelehnt'), `Nicht abgelehnt: ${r.satz.slice(0, 300)}`);
 		behaupte(
 			/Gezählt nur an den Anwesenden und Vertretenen ausser dem Beklagten, wie es ein Teil der Fachliteratur genügen lässt, wäre er angenommen: 2 Ja von 3 Kopfstimmen, nötig 2\./.test(r.kasten),
@@ -288,7 +288,7 @@ try {
 	});
 
 	await schritt('Wahl: abgelehnt, nach Gesetz und Reglement angenommen (Kriterien 3, 4)', async () => {
-		const r = await stimmeAb(WAHL, [['Aebi', 'yes'], ['Bucher', 'yes'], ['Christen', 'yes'], ['Duss', 'no']]);
+		const r = await stimmeAb(WAHL, [['Amuster', 'yes'], ['Bmuster', 'yes'], ['Cmuster', 'yes'], ['Dmuster', 'no']]);
 		behaupte(/Nach Gesetz und Reglement gälte/.test(r.vorher), `Die Ankündigung fehlt vor der Abstimmung: ${r.vorher.slice(0, 900)}`);
 		behaupte(r.satz.startsWith('Abgelehnt'), `Nicht abgelehnt: ${r.satz.slice(0, 300)}`);
 		behaupte(

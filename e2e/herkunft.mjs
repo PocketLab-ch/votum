@@ -1,4 +1,3 @@
-import { zugang } from './zugang.mjs';
 /**
  * Die Herkunftssperre am GEBAUTEN Stand (V4).
  *
@@ -52,6 +51,7 @@ import { zugang } from './zugang.mjs';
  * **Gegen den Entwicklungsserver läuft dieser Durchstich absichtlich rot**
  * (die beiden 403 bleiben aus), Schritt 01 sagt dann, woran es liegt.
  */
+import { zugang } from './zugang.mjs';
 const ZIEL = process.env.ZIEL;
 if (!ZIEL) {
 	console.error(

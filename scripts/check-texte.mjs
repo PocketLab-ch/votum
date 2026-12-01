@@ -36,6 +36,7 @@ import {
 	abschnitte,
 	feldform,
 	konstantenform,
+	konstantenteile,
 	satzAus,
 	satzfunktionen,
 	saetze,
@@ -336,8 +337,8 @@ function meldungen(quelle) {
 		// Zerlegung und Platzhalter stehen in `textform.mjs`, weil die Probe
 		// dieselbe Form messen muss wie der Wächter. Zwei Kopien derselben
 		// Regel laufen auseinander, sobald eine geändert wird.
-		const satz = satzAus(treffer[1]);
-		if (satz.length > MINDESTLAENGE) raus.push({ satz, bauform });
+		const texte = bauform === 'konstante' ? konstantenteile(treffer[1]) : [satzAus(treffer[1])];
+		for (const satz of texte) if (satz.length > MINDESTLAENGE) raus.push({ satz, bauform });
 	}
 	// Die Satzfunktions-Bauform liest der Parser, nicht eine Regex (A6, zweite
 	// Runde): Sie fängt auch Ternäre, einzelne `return '…'` und `text(…)`.
@@ -481,7 +482,9 @@ let ausSeiten = 0;
  * **Die Zahlen sind gemessen, nicht geschätzt** (Abstand bewusst klein).
  * Gemessen wurden 3988 Textläufe aus Seiten sowie 576 Absagen, 317 Felder und
  * 119 Seitenfehler und 72 Aufbauabschnitte. Die fünfte Bauform kam am
- * 20.10.2026 dazu: 129 exportierte Textkonstanten gemessen, Schranke 100.
+ * 20.10.2026 dazu: 129 exportierte Textkonstanten gemessen, Schranke 100;
+ * am 01.12.2026, seit die Form über Kommentare hinweg liest, 787 (vorher 708);
+ * seit sie auch hinter einem Bezeichner weiterliest (S4-7), 810, Schranke 807: Ohne die Zerlegung in Stücke sind es 805.
  * Die sechste (Satzfunktionen) kam am 29.10.2026 dazu (A6): 536 Lesarten aus
  * Rückgaben und Textzellen gemessen, Schranke 350.
  * Eine geschätzte Schranke ist in beide Richtungen wertlos:
@@ -493,7 +496,7 @@ const UNTERGRENZEN = {
 	feld: 300,
 	seitenfehler: 110,
 	aufbau: 60,
-	konstante: 100,
+	konstante: 807,
 	satzfunktion: 350
 };
 

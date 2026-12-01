@@ -9,8 +9,8 @@
  * **Der Weg.** Eine Gemeinschaft mit fünf Eigentümern zu 250, 200, 200, 175
  * und 175 von 1000, Köpfe je Eigentümer, L8 auf der Vorgabe «Vollmachten
  * ruhen». Die Verwaltung (erfunden: «Prüfverwaltung Muster AG») hält die
- * Vollmachten von Dällenbach und Egger, mit dem Häkchen «Bevollmächtigt ist
- * die Verwaltung», bestätigt beim Einlass; Amsler, Brunner und Caflisch sind
+ * Vollmachten von Dmuster und Emuster, mit dem Häkchen «Bevollmächtigt ist
+ * die Verwaltung», bestätigt beim Einlass; Amuster, Bmuster und Cmuster sind
  * selbst da. Alle Mehr sind einfache Mehr der Anwesenden und Vertretenen nach
  * Köpfen (`k-bewirtschaftung-waehlen`, `k-bewirtschaftung-abberufen`,
  * `k-verwaltung-gewoehnlich`): angenommen mit mehr als der Hälfte der
@@ -19,23 +19,23 @@
  * Versammlung 1: Traktandum «Entlastung und Wiederwahl der Verwaltung» mit dem
  * Häkchen. Nach der Freigabe am Abend:
  *
- *   - Folgeantrag zur Wiederwahl, 3 Ja (Amsler, Verwaltung für Dällenbach und
- *     Egger) zu 2 Nein: angenommen. Am Verwaltungsknoten gibt es keinen Knopf.
+ *   - Folgeantrag zur Wiederwahl, 3 Ja (Amuster, Verwaltung für Dmuster und
+ *     Emuster) zu 2 Nein: angenommen. Am Verwaltungsknoten gibt es keinen Knopf.
  *   - Folgeantrag «Entschädigung der gewählten Verwaltung»
  *     (`k-verwaltung-gewoehnlich`), Angabe «andere Verwaltung» gedrückt: die
- *     Vollmachten zählen. Amsler Ja, Brunner und Caflisch Nein, die Verwaltung
+ *     Vollmachten zählen. Amuster Ja, Bmuster und Cmuster Nein, die Verwaltung
  *     Ja: 3 Ja, 2 Nein, Bezugsgrösse 5, nötig 3, angenommen. Nach dem Durchgang
  *     ist kein Knopf mehr da.
  *   - Folgeantrag «Spesen der gewählten Verwaltung», Angabe gemacht und vor
- *     dem ersten Durchgang zurückgenommen: die Vollmachten ruhen. Amsler Ja,
- *     Brunner und Caflisch Nein: 1 Ja, 2 Nein, Bezugsgrösse 3, nötig 2,
+ *     dem ersten Durchgang zurückgenommen: die Vollmachten ruhen. Amuster Ja,
+ *     Bmuster und Cmuster Nein: 1 Ja, 2 Nein, Bezugsgrösse 3, nötig 2,
  *     abgelehnt. Ohne die Angabe stünde es mit der Verwaltung Ja 3 zu 2.
  *
  * Versammlung 2, dieselbe Gemeinschaft: Traktandum «Kündigung des
  * Verwaltungsvertrags und Abberufung der Verwaltung» mit dem Häkchen und dem
  * Mehr `k-verwaltung-gewoehnlich`. Folgeantrag zur Abberufung: 1 Ja, 4 Nein,
  * nicht angenommen. Folgeantrag «Kündigung des Verwaltungsvertrags», Angabe
- * «Kündigung» gedrückt: Amsler, Brunner, Caflisch Ja, die Verwaltung Nein,
+ * «Kündigung» gedrückt: Amuster, Bmuster, Cmuster Ja, die Verwaltung Nein,
  * 3 Ja, 2 Nein von 5, nötig 3, angenommen, die zwei Nein gezählt.
  *
  * Das Protokoll trägt die Zeile zur Angabe an den Folgeanträgen «Entschädigung»
@@ -71,7 +71,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const NAME = `Prüflauf Lesart L8 Angabe ${LAUF}`;
-const LEUTE = ['Amsler', 'Brunner', 'Caflisch', 'Dällenbach', 'Egger'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['250', '200', '200', '175', '175'];
 const [AMSLER, BRUNNER, CAFLISCH, DAELLENBACH, EGGER] = LEUTE;
 const SELBST_DA = [AMSLER, BRUNNER, CAFLISCH];
@@ -627,7 +627,7 @@ try {
 
 	await schritt('Am Abend: drei selbst da, die Verwaltung mit zwei bestätigten Vollmachten', async () => {
 		await abendBeginnt(v1);
-		return `${VERWALTUNG} für Dällenbach und Egger, 5 von 5`;
+		return `${VERWALTUNG} für Dmuster und Emuster, 5 von 5`;
 	});
 
 	await schritt('Folgeantrag zur Wiederwahl aufgenommen', async () => {
@@ -653,7 +653,7 @@ try {
 		return 'kein Knopf, Satz zur Wahl steht da';
 	});
 
-	await schritt('Wiederwahl: Amsler Ja, Brunner und Caflisch Nein, die Verwaltung für Dällenbach und Egger Ja, angenommen', async () => {
+	await schritt('Wiederwahl: Amuster Ja, Bmuster und Cmuster Nein, die Verwaltung für Dmuster und Emuster Ja, angenommen', async () => {
 		await oeffne();
 		await erfasse([
 			[AMSLER, 'yes'],
@@ -818,7 +818,7 @@ try {
 		return 'kein Knopf';
 	});
 
-	await schritt('K4: Abberufung: Amsler Ja, alle anderen Nein; 1 Ja, 4 Nein von 5, nicht angenommen', async () => {
+	await schritt('K4: Abberufung: Amuster Ja, alle anderen Nein; 1 Ja, 4 Nein von 5, nicht angenommen', async () => {
 		await oeffne();
 		await erfasse([
 			[AMSLER, 'yes'],

@@ -54,11 +54,10 @@ Arbeitsverzeichnis).
   nach F5.
 - **Vor einer zweiten Versammlung:** was nur die zweite Versammlung nach einer
   gescheiterten ersten trifft, darunter das Pflichttraktandum gleichen Titels
-  (`pendenzen.md`, «Aus Lesarten Block 7»). Die erste echte Versammlung ist eine
-  erste.
-- **Bedingung der Freigabe:** Das Reglement der ersten Gemeinschaft sieht keinen
+  (`pendenzen.md`, «Aus Lesarten Block 7»).
+- **Bedingung der Freigabe:** Das Reglement einer Gemeinschaft, die tagt, sieht keinen
   Stichentscheid beim qualifizierten Mehr oder nach Wertquoten vor.
-- **Nach der ersten Versammlung:** alle übrigen Punkte, darunter die Quote
+- **Nach dem ersten Einsatz:** alle übrigen Punkte, darunter die Quote
   Betroffener an der Einsprache («Aus Lesarten Block 6») und die Auszählmappe
   ohne L7 und L8, für die das Handbuch den Weg von Hand nennt.
 
@@ -66,5 +65,5 @@ Arbeitsverzeichnis).
 
 - A7 «Im Saal erfassen» (Bestimmung während der Versammlung nachtragen, neu
   rechnen): folgerichtiger, aber ein neuer Weg mitten in der Sitzung.
-- Betrieb «privat bleibt»: erste Versammlung mit Erfassung durch die Leitung,
+- Betrieb «privat bleibt»: Einsatz mit Erfassung durch die Leitung,
   ohne Pentest; nicht gewählt.

@@ -151,7 +151,7 @@ try {
 	let gemeinschaft;
 	let versammlung;
 	const NAME = `Prüflauf Stichentscheid ${LAUF}`;
-	const LEUTE = ['Aebi', 'Bucher', 'Christen', 'Duss'];
+	const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster'];
 
 	await schritt('Anmelden', async () => {
 		await gehe('/anmelden');
@@ -318,10 +318,10 @@ try {
 		await oeffneErfassung();
 
 		for (const [wer, wahl] of [
-			['Aebi', 'yes'],
-			['Bucher', 'yes'],
-			['Christen', 'no'],
-			['Duss', 'no']
+			['Amuster', 'yes'],
+			['Bmuster', 'yes'],
+			['Cmuster', 'no'],
+			['Dmuster', 'no']
 		]) {
 			const zeile = seite.locator('tr', { hasText: wer }).first();
 			const knopf = zeile.locator(`input[type="radio"][value="${wahl}"]`).first();

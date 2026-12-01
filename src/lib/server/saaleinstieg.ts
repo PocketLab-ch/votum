@@ -12,6 +12,7 @@ import { alsBetreiber, sql } from './db';
 import { istKennung } from './kennungen';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { bestaetigeAnwesenheit } from './anwesenheit';
+import { imSaalfenster, saalmeldungFrei } from '$lib/domain/saaldrossel';
 import { FachlicherFehler } from '$lib/domain/gemeinschaft';
 import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
 import type { Id, Zeitpunkt } from '$lib/domain/types';
@@ -231,6 +232,42 @@ export async function loeseSaaleinstiegAuf(merkmal: string): Promise<Saalbefund>
 const UNBEKANNT = 'Dieser Zugang ist nicht gültig.';
 
 /**
+ * Die letzten Meldungen je Saalmerkmal und Absender, im Speicher.
+ *
+ * Nur angenommene Meldungen zählen: Ein erfundenes Merkmal belegt keinen
+ * Eintrag, sonst füllte gerade die Bremse den Speicher. Der Platz wird vor dem
+ * Schreiben belegt, damit hundert gleichzeitige Anfragen nicht alle dieselbe
+ * freie Zahl sehen, und zurückgegeben, wenn nichts geschrieben wurde. Nach
+ * einem Neustart beginnt die Zählung von vorn; die Obergrenze der Versammlung
+ * steht in der Datenbank und bleibt.
+ */
+const saalzeiten = new Map<string, number[]>();
+
+function reserviereSaalmeldung(
+	merkmal: string,
+	absender: string | null,
+	jetzt: number
+): { zurueck: () => void } | null {
+	if (!absender) return { zurueck: () => {} };
+	for (const [k, zeiten] of saalzeiten) {
+		if (imSaalfenster(zeiten, jetzt).length === 0) saalzeiten.delete(k);
+	}
+	const schluessel = `${merkmal}\n${absender}`;
+	const zeiten = imSaalfenster(saalzeiten.get(schluessel) ?? [], jetzt);
+	if (!saalmeldungFrei(zeiten, jetzt)) return null;
+	zeiten.push(jetzt);
+	saalzeiten.set(schluessel, zeiten);
+	return {
+		zurueck: () => {
+			const da = saalzeiten.get(schluessel);
+			const i = da?.lastIndexOf(jetzt) ?? -1;
+			if (da && i >= 0) da.splice(i, 1);
+			if (da?.length === 0) saalzeiten.delete(schluessel);
+		}
+	};
+}
+
+/**
  * Meldet sich über den Saal-QR.
  *
  * Gibt bewusst nur zurück, ob es geklappt hat. Der Melder erfährt nichts über
@@ -239,7 +276,10 @@ const UNBEKANNT = 'Dieser Zugang ist nicht gültig.';
 export async function meldeUeberSaal(
 	merkmal: string,
 	name: string,
-	bemerkung?: string
+	bemerkung?: string,
+	/** Die Adresse des Absenders (`locals.herkunft`); ohne sie bremst nur die Obergrenze. */
+	absender: string | null = null,
+	jetzt: number = Date.now()
 	/**
 	 * Gibt Betreiber und Versammlung mit zurück, damit die Route den Stand
 	 * verkünden kann.
@@ -268,12 +308,21 @@ export async function meldeUeberSaal(
 		throw new FachlicherFehler('bemerkung_zu_lang', 'Die Bemerkung ist zu lang.', 'bemerkung');
 	}
 
+	const platz = reserviereSaalmeldung(merkmal, absender, jetzt);
+	if (!platz) {
+		throw new FachlicherFehler(
+			'saal_gebremst',
+			'Von hier kamen eben sehr viele Meldungen. Bitte melden Sie sich am Eingang, oder versuchen Sie es in zehn Minuten noch einmal.'
+		);
+	}
+
 	let z: { saaleinstieg_melden: string | null } | undefined;
 	try {
 		[z] = await sql<{ saaleinstieg_melden: string | null }[]>`
 			SELECT saaleinstieg_melden(${merkmal}, ${gekuerzt}, ${bemerkung?.trim() || null})
 		`;
 	} catch (fehler) {
+		platz.zurueck();
 		// Der Deckel je Versammlung (D10, Migration 162). Ein Grund mehr, zum
 		// Eingang zu gehen, nicht ein Fehler der Person.
 		if (fehler instanceof postgres.PostgresError && fehler.code === 'VO162') {
@@ -284,7 +333,10 @@ export async function meldeUeberSaal(
 		}
 		throw fehler;
 	}
-	if (!z?.saaleinstieg_melden) return { gemeldet: false };
+	if (!z?.saaleinstieg_melden) {
+		platz.zurueck();
+		return { gemeldet: false };
+	}
 
 	const befund = await loeseSaaleinstiegAuf(merkmal);
 	return {

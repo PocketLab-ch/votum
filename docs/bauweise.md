@@ -71,7 +71,7 @@ am gemeinsamen Abend.
 
 Damit blieb von den offenen Fragen des PRD noch der Zeitstempeldienst auf Prod.
 Die **juristische Gegenlesung** des Entscheidbaums galt bis zum 16.11.2026 als
-Bedingung vor der ersten echten Versammlung; sie entfällt nach Entscheid 0052.
+Bedingung vor dem ersten Einsatz; sie entfällt nach Entscheid 0052.
 Die offenen Fragen sind nach Entscheid 0044 eingeordnet, fest gerechnet oder
 als Lesart der Gemeinschaft einstellbar; freigegeben wurde am 12.11.2026 ohne
 sie.
@@ -432,6 +432,7 @@ Skript — benutzt aber denselben Parser.
 | Skript | `check-texte` | Ein sichtbarer Satz über 180 Zeichen oder ein Hauswort wie «Momentaufnahme», «Manifest», «Anzeigecode»: Was auf dem Bildschirm steht, muss ein Laie verstehen (Auftraggeber, 25.08.2026). Rechtsbegriffe sind ausgenommen — «Wertquote» und «Traktandum» stehen so im ZGB. Gemessen werden sechs Bauformen, seit dem 20.10.2026 auch `export const NAME = '…'`, seit dem 29.10.2026 Rückgaben und `text(…)`-Zellen über den TypeScript-Parser, ein Ternär je Zweig, und die Satzgrenze überspringt «S.», «Rz.», «Art.», «Abs.» und Verwandte; lange Bestandssätze stehen mit Länge und Grund in `scripts/texte-ausnahmen.tsv`, Hauswörter im Bestand mit Satzanfang in `scripts/texte-jargon-ausnahmen.tsv` |
 | Skript | `check-archivsicht` | Eine Vorgabe `sicht: Sicht = 'aktiv'` an einem Leseweg: Sie entscheidet still für jeden künftigen Aufrufer (25.08.2026 — löste ein Haus aus seiner MEG, liess eine zweite Erstversammlung zu, sperrte am Einlass eine Stimmberechtigte aus) |
 | Skript | `check-umlaute` | **Sperrklinke wie `check-personendaten`:** ASCII-Umschreibungen (`fuer`, `ueber`, `Pruef` und sechs weitere Stämme, auch im Wortinnern) in Kommentaren und Zeichenketten unter `src/` und im Fliesstext unter `docs/`. Je Muster eine Obergrenze in `scripts/umlaut-sperre.tsv`, die nur sinken darf; rot auch, wenn die Zahl der Fundstellen gesunken ist und die Obergrenze nicht mitgesenkt wurde. Bezeichner, Pfade, Routen und CSS-Klassen zählen nicht; im Svelte-Markup liest er Attributwerte und `{…}`-Ausdrücke, nicht den Fliesstext zwischen den Marken (20.10.2026) |
+| Skript | `check-internverweise` | **Sperrklinke:** ein neuer Verweis auf ein Papier, das ausserhalb des Hauses niemand öffnen kann (Aufträge, Prüfberichte, Quellensammlung, interne Doku), gezählt je Muster und Bereich des öffentlichen Stands, Obergrenzen in `scripts/internverweise-sperre.tsv`. Dazu über `docs/entscheide/`: bestimmte Wendungen, mit denen ein Entscheid eine Gemeinschaft oder den Betrieb beschreibt; der Wortlaut bleibt frei (01.12.2026) |
 | Skript | `check-anrede` | Eine Du-Form («du», «dich», «dir», «dein…») in einer Zeichenkette, einem Attributwert oder einem `{…}`-Ausdruck einer Oberfläche: Votum spricht Leitung und Eigentümer mit «Sie» an, im Haus wird geduzt, und das kann hineinrutschen (Entscheid 0034). Ausgenommen sind, je Datei mit Grund in `scripts/anrede-ausnahmen.tsv`, die Aufträge an das Sprachmodell; ein unbenutzter Eintrag ist rot. Kommentare und Blockmarken (`{#each …}`) liest er nicht |
 | Skript | `check-zeichenzahl` | Eine Längenschranke, die `.length` zählt: JavaScript zählt UTF-16-Einheiten, Postgres zählt Zeichen. Bei einer Untergrenze ist die Anwendung dadurch lockerer als ihre eigene `CHECK`-Schranke — ein Name aus einem einzigen Bildzeichen kam am Satz vorbei und schlug als rohe 500 durch (26.08.2026) |
 | Skript | `check-kennungen` | Eine Aktion unter `gemeinschaften/[id=kennung]`, die eine Kennung aus dem Formular nimmt, ohne sie an die Gemeinschaft der Adresse zu binden: Wer zwei Gemeinschaften verwaltet, trifft mit der Kennung aus der einen die Aktion der anderen (26.08.2026 — elf Aktionen auf vier Seiten, darunter Tilgen und Berichtigen) |
@@ -583,7 +584,8 @@ per Hook vor jedem Commit am Code und per CI nach jedem Push.
 Kapitel des öffentlichen Handbuchs zwischen `<!-- nur-intern: Grund -->` und
 `<!-- /nur-intern -->` steht, je allein auf einer Zeile, lässt
 `scripts/handbuch-bauen.mjs` weg; es bleibt in `docs/` und im Quelltext des
-Spiegels. Eine Marke ohne Gegenstück oder eine, die nicht erkannt wird, bricht
+Spiegels, und der Bau liest ihn deshalb auf Betriebsangaben (ohne die Regel zum
+Werkzeug, seit 01.12.2026). Eine Marke ohne Gegenstück oder eine, die nicht erkannt wird, bricht
 den Bau ab. Anlass: Der Abschnitt zur Übernahme aus dem Verwaltungswerkzeug des
 Hauses (Produktentscheid 16.11.2026); damit er nicht still zurückkommt, sperrt
 ihn zudem eine Regel in `scripts/betriebsangaben-sperre.json`. Wächter:

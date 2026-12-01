@@ -44,12 +44,12 @@ const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 // Mit Zeitstempel, damit `scripts/testdaten-entfernen.sql` sie findet (Pendenzen 20.10.2026).
 const LEUTE = [
-	['Aebi', '200'],
-	['Bucher', '200'],
-	['Christen', '150'],
-	['Duss', '150'],
-	['Egli', '150'],
-	['Frei', '150']
+	['Amuster', '200'],
+	['Bmuster', '200'],
+	['Cmuster', '150'],
+	['Dmuster', '150'],
+	['Emuster', '150'],
+	['Fmuster', '150']
 ].map(([n, q]) => [`${n} ${LAUF}`, q]);
 const ALT = 'Fassadensanierung';
 const NEU = 'Neue Heizung';

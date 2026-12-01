@@ -9,7 +9,9 @@ import {
 	BETRIEBSANGABEN_HAUS,
 	BETRIEBSANGABEN_SPERRDATEI,
 	CONFIG,
+	INTERNE_GESCHICHTE,
 	betriebsangaben,
+	betriebsangabenInterner,
 	ladeBetriebsangaben,
 	ohneInterneAbschnitte
 } from '../../scripts/handbuch-bauen.mjs';
@@ -100,6 +102,110 @@ describe('Abschnitte nur für das Repo', () => {
 	});
 });
 
+describe('Betriebsangaben innerhalb der Marke (N21)', () => {
+	const roh = (innen: string) => ['vorher host-alpha', '<!-- nur-intern: Probe -->', innen, '<!-- /nur-intern -->', 'nachher'].join('\n');
+	const regeln = [
+		{ was: 'ein Host oder eine Adresse dieses Hauses', muster: /\bhost-alpha\b/g },
+		{ was: 'ein Werkzeug dieses Hauses (Probe)', muster: /\bhauswerkzeug\b/g }
+	];
+
+	it('meldet sie mit der Zeile der Quelle, ausserhalb nichts', () => {
+		expect(betriebsangabenInterner(roh('läuft auf host-alpha'), 'probe.md', regeln)).toEqual([
+			{ zeile: 3, treffer: 'host-alpha', was: regeln[0].was }
+		]);
+		expect(betriebsangabenInterner(roh('leer'), 'probe.md', regeln)).toEqual([]);
+	});
+
+	it('lässt das Werkzeug des Hauses stehen, deretwegen es die Marke gibt', () => {
+		expect(betriebsangabenInterner(roh('das hauswerkzeug'), 'probe.md', regeln)).toEqual([]);
+	});
+
+	it('findet im Bestand keine und läuft im Bau mit', () => {
+		for (const datei of CONFIG.dateien ?? []) {
+			const text = readFileSync(join(CONFIG.quellen[0], datei), 'utf8');
+			expect(betriebsangabenInterner(text, datei), datei).toEqual([]);
+		}
+		expect(readFileSync(join(process.cwd(), 'scripts/handbuch-bauen.mjs'), 'utf8').split('betriebsangabenInterner(').length - 1).toBe(2);
+	});
+});
+
+describe('interne Geschichte (Schritt 6)', () => {
+	it('steht in keinem Kapitel', () => {
+		for (const datei of CONFIG.dateien ?? []) {
+			const text = ohneInterneAbschnitte(readFileSync(join(CONFIG.quellen[0], datei), 'utf8'), datei);
+			expect(betriebsangaben(text, datei, INTERNE_GESCHICHTE), datei).toEqual([]);
+		}
+	});
+
+	it.each([
+		'(Produktentscheid 27.08.2026)',
+		'Der Auftraggeber wollte das so.',
+		'Bei Miteigentum zählt Votum nach allen (Entscheide 0066 und 0067).',
+		'siehe Entscheid 0045, Punkt 11',
+		'Laien- und Fachprüfung',
+		'Befund B2 der Codeprüfung',
+		'seit `248c9d90`',
+		`in ${['proben', 'md'].join('.')}`,
+		'(FR-52, AD-9)',
+		'aus der Korrekturrunde',
+		'Audit vom 08.08.2026',
+		'Entscheid vom 11.08.2026',
+		'(Block A3b)',
+		'Seit Block c3b2',
+		'F4c B2b',
+		'Prüfdurchgang vom 05.09.2026',
+		'(M2, 06.10.2026)',
+		'Ä-28',
+		'Review DeepSeek',
+		'Commit 2433c990',
+		`siehe ${['anwaltspaket-x', 'md'].join('.')}`,
+		'Bis zum 25.08. stand hier etwas anderes.'
+	])('erkennt «%s»', (text) => {
+		expect(betriebsangaben(text, 'probe.md', INTERNE_GESCHICHTE)).not.toEqual([]);
+	});
+
+	it.each([
+		'Entscheidet der Vorsitz, tragen Sie den Entscheid ein; der Entscheidbaum hilft.',
+		'Die Prüfung kann diesen Satz als Befund zurückgeben.',
+		'BGE 144 III 510 E. 2.2.4; SVIT-Kommentar Rz. 190 ad Art. 712m',
+		'Ab der Fassung 2026-11-18 rechnet Votum anders.'
+	])('lässt «%s» stehen', (text) => {
+		expect(betriebsangaben(text, 'probe.md', INTERNE_GESCHICHTE)).toEqual([]);
+	});
+});
+
+/** Der Bau selbst über eine Wegwerfquelle: Ohne ihn hielte nur eine Zählung der Aufrufe. */
+describe('der Bau bricht ab', () => {
+	function baue(datei: string, zusatz: string): { status: number | null; ausgabe: string } {
+		const ort = realpathSync(mkdtempSync(join(tmpdir(), 'handbuchbau-')));
+		try {
+			mkdirSync(join(ort, 'scripts'));
+			mkdirSync(join(ort, 'docs'));
+			for (const n of ['handbuch-bauen.mjs', 'betriebsangaben-sperre.json']) {
+				if (existsSync(join('scripts', n))) cpSync(join('scripts', n), join(ort, 'scripts', n));
+			}
+			for (const d of CONFIG.dateien ?? []) cpSync(join(CONFIG.quellen[0], d), join(ort, 'docs', d));
+			const pfad = join(ort, 'docs', datei);
+			writeFileSync(pfad, `${readFileSync(pfad, 'utf8')}\n\n${zusatz}\n`);
+			const lauf = spawnSync('node', [join(ort, 'scripts', 'handbuch-bauen.mjs')], { cwd: ort, encoding: 'utf8' });
+			return { status: lauf.status, ausgabe: `${lauf.stdout}${lauf.stderr}` };
+		} finally {
+			rmSync(ort, { recursive: true, force: true });
+		}
+	}
+
+	it('an interner Geschichte, an einer Betriebsangabe in der Marke, sonst nicht', () => {
+		const gut = baue('verbund.md', 'Ein gewöhnlicher Satz.');
+		expect(gut.status, gut.ausgabe).toBe(0);
+		const geschichte = baue('verbund.md', 'Der Auftraggeber wollte das so.');
+		expect(geschichte.status, geschichte.ausgabe).toBe(1);
+		expect(geschichte.ausgabe).toContain('der Auftraggeber');
+		const adresse = baue('verbund.md', `<!-- nur-intern: Probe -->\nläuft auf ${PRIVAT_10}\n<!-- /nur-intern -->`);
+		expect(adresse.status, adresse.ausgabe).toBe(1);
+		expect(adresse.ausgabe).toContain('eine private IP-Adresse');
+	});
+});
+
 describe('die Sperrdatei des Betriebs', () => {
 	// Im öffentlichen Stand fehlt sie mit Absicht; dort ist dieser Test rot wie der
 	// Personendaten-Wächter (docs/veroeffentlichung-personendaten.md). Im internen Repo
@@ -108,6 +214,8 @@ describe('die Sperrdatei des Betriebs', () => {
 		expect(existsSync(BETRIEBSANGABEN_SPERRDATEI)).toBe(true);
 		expect(BETRIEBSANGABEN_HAUS?.length ?? 0).toBeGreaterThanOrEqual(4);
 		for (const regel of BETRIEBSANGABEN_HAUS ?? []) expect(BETRIEBSANGABEN).toContain(regel);
+		// So heisst die Regel, die innerhalb der Marke nicht gilt; sonst griffe die Ausnahme ins Leere.
+		expect((BETRIEBSANGABEN_HAUS ?? []).filter((r) => /^ein Werkzeug dieses Hauses\b/.test(r.was))).toHaveLength(1);
 	});
 
 	it('fällt aus jedem öffentlichen Stand', () => {

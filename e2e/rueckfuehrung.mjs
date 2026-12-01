@@ -137,7 +137,7 @@ try {
 
 		await gehe(`/gemeinschaften/${gemeinschaft}/eigentuemer`);
 		const ef = seite.locator('form[action$="anlegen"]').first();
-		await ef.locator('input[name="displayName"]').fill('Aebi');
+		await ef.locator('input[name="displayName"]').fill('Amuster');
 		await abschicken(ef.locator('button[type="submit"]'));
 
 		// Ohne Zuordnung bleibt die Einheit ohne Eigentümer — und die Versammlung

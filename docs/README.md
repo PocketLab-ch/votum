@@ -19,9 +19,7 @@ Sitzungsleitung entscheidet.
 
 | Sie wollen … | Lesen Sie |
 |---|---|
-| wissen, was ins Werkzeug gehört und wo es sperren darf | [Leitplanken](leitplanken.md) |
 | die Anwendung aufsetzen, sichern, aktualisieren | [Installation](installation.md) |
-| eine Seite bauen oder umbauen (Entwicklung) | [Gestaltung der Seiten](gestaltung.md) |
 | Authentik, Dateiablage oder die KI anbinden | [Dienste einbinden](dienste.md) |
 | eine Versammlung vorbereiten und führen | [Eine Versammlung führen](versammlung-fuehren.md) |
 | mehrere Gemeinschaften an einem Abend führen | [Der Verbund](verbund.md) |
@@ -100,11 +98,9 @@ Tagen mehrere Gemeinschaften an einem gemeinsamen Abend, steht auf der
 Startseite **eine** Kachel: die des Abends, mit der Zahl der Gemeinschaften und
 dem Weg in seine Sitzungsleitung.
 
-Bis zum 25.08.2026 stand dort je eine Kachel pro Haus — beim Nirgendwerk die MEG
-Umgebung **und** Nirgendweg 5/5a nebeneinander, mit demselben Datum, derselben
-Zeit, demselben Ort. Das las sich wie zwei Sitzungen, die gleichzeitig zu führen
-wären. Geführt wird eine: der Abend. Die Kopfzeile sagte das schon richtig, die
-Kacheln nicht.
+Je eine Kachel pro Haus, mit demselben Datum, derselben Zeit und demselben Ort,
+läse sich wie mehrere Sitzungen, die gleichzeitig zu führen wären. Geführt wird
+eine: der Abend.
 
 Der Fortschritt einer solchen Kachel ist der des **am wenigsten weiten** Hauses,
 und der nächste Schritt ist dessen Schritt. Ein Mittelwert verspräche einen
@@ -150,12 +146,11 @@ Rz. 50 ad Art. 712n). Wer die Stimme ausübt, steht in `legal_representatives`
 und muss eine der genannten Personen sein. Eine Drittperson vertritt über eine
 Vollmacht.
 
-**Die Angabe ist freiwillig** (Produktentscheid 27.08.2026, Migration 096).
-Fehlt sie, geht die Zeile trotzdem durch: Ist am Abend nur einer der
-Mitberechtigten da, darf die Sitzungsleitung ihn zählen, auch ohne Vollmacht
-(Wermelinger, Rz. 19 ad Art. 712o). Führt die Datei eine Personenliste, aber
-keine Vertretung, fällt die Übernahme weiterhin auf die erstgenannte Person
-zurück; ob dieser Rückfall bleiben soll, ist offen.
+**Die Angabe ist freiwillig.** Fehlt sie, geht die Zeile trotzdem durch: Ist am
+Abend nur einer der Mitberechtigten da, darf die Sitzungsleitung ihn zählen,
+auch ohne Vollmacht (Wermelinger, Rz. 19 ad Art. 712o). Führt die Datei eine
+Personenliste, aber keine Vertretung, fällt die Übernahme weiterhin auf die
+erstgenannte Person zurück; ob dieser Rückfall bleiben soll, ist offen.
 
 Hängen an einer Zeile schon Mitberechtigte, lässt eine spätere Übernahme sie
 unangetastet. Weicht die Datei ab, steht das vor dem Übernehmen in der
@@ -163,11 +158,10 @@ Vorschau.
 
 ## Archivieren: da behalten, aus dem Weg räumen
 
-Was einmal da war, blieb bis zum 25.08.2026 für immer in jeder Liste. Löschen
-geht nur, solange nichts daran hängt — bei einer Versammlung nur im Entwurf,
-bei einer Eigentümerzeile gar nicht mehr, sobald ein festgehaltener Stand oder eine
-Weisung daran hängt. Das ist richtig so: Ein Nachweis darf nicht ins Leere
-zeigen. Für alles andere gibt es jetzt das Archiv.
+Löschen geht nur, solange nichts daran hängt — bei einer Versammlung nur im
+Entwurf, bei einer Eigentümerzeile gar nicht mehr, sobald ein festgehaltener
+Stand oder eine Weisung daran hängt. Das ist richtig so: Ein Nachweis darf nicht
+ins Leere zeigen. Für alles andere gibt es das Archiv.
 
 **Archivierbar sind vier Dinge:** Gemeinschaften, Versammlungen,
 Eigentümerzeilen und Personen. Der Weg steht jeweils an ihrer eigenen Seite
@@ -184,11 +178,10 @@ Gelöscht wird **nichts**.
 
 ### Die Gruppe ist eine Einheit
 
-**Wer eine Gemeinschaft archiviert, archiviert die ganze Gruppe** (Auftraggeber,
-25.08.2026: «Gruppen müssen als gesamte Gruppe archiviert und wiederhergestellt
-werden, weil diese zusammenhängen»). Eine Klammer nimmt ihre Häuser mit, die
-Häuser ihre Versammlungen — und das Hervorholen bringt alles gemeinsam zurück.
-Die Rückfrage nennt vorher, was mitgeht.
+**Wer eine Gemeinschaft archiviert, archiviert die ganze Gruppe**, weil sie
+zusammenhängt. Eine Klammer nimmt ihre Häuser mit, die Häuser ihre Versammlungen
+— und das Hervorholen bringt alles gemeinsam zurück. Die Rückfrage nennt vorher,
+was mitgeht.
 
 Zur Gruppe gehört der Baum «steht unter» (`parent_stweg_id`), **nicht** die
 Mitgliedschaft in einer MEG. Die MEG Umgebung gehört den fünf Häusern, aber sie
@@ -213,8 +206,8 @@ anlegt, stünde in der Liste, während seine Klammer im Archiv liegt.
 
 ### Die Regeln, die dabei gelten
 
-**Archiviert wird, was versiegelt ist** (Auftraggeber, 25.08.2026). Jeder andere
-Zustand wird abgewiesen, und die Meldung nennt je einen eigenen Weg heraus:
+**Archiviert wird, was versiegelt ist.** Jeder andere Zustand wird abgewiesen,
+und die Meldung nennt je einen eigenen Weg heraus:
 
 | Zustand | Warum nicht | Was stattdessen |
 |---|---|---|
@@ -288,11 +281,11 @@ Jeder Leseweg, den das Archiv betrifft, verlangt die Sicht als **Pflichtangabe**
 (`'aktiv'` oder `'alle'`) — der Übersetzer weist einen Aufruf ohne sie ab. Die
 Faustregel dahinter: **Auswahllisten filtern, Nachschlagen und Prüfungen nie.**
 
-Eine Vorgabe stand hier einen halben Tag lang und traf dreimal das Falsche: Die
-Elternauswahl verlor die archivierte Klammer und löste beim nächsten Speichern
-das Haus aus der MEG; die Doppelprüfung beim Anlegen sah die archivierte
-Erstversammlung nicht mehr; der Einlass verlor die archivierte Person.
-`scripts/check-archivsicht.mjs` hält fest, dass die Vorgabe nicht zurückkommt.
+Eine Vorgabe träfe dreimal das Falsche: Die Elternauswahl verlöre die
+archivierte Klammer und löste beim nächsten Speichern das Haus aus der MEG; die
+Doppelprüfung beim Anlegen sähe die archivierte Erstversammlung nicht mehr; der
+Einlass verlöre die archivierte Person. `scripts/check-archivsicht.mjs` hält
+fest, dass es keine Vorgabe gibt.
 
 ### Der Schalter statt einer Archivseite
 
@@ -321,9 +314,7 @@ Einladung standen. Geschützt ist, wer nicht da ist und auf die Traktandenliste
 vertraut hat. Bei der Universalversammlung müssen alle Eigentümer nach der
 Einstellung da sein, die Leitung bestätigt, dass niemand widerspricht, und geht
 jemand ohne Stimme oder widerspricht nach dem Eröffnen, entsteht «kein
-Beschluss». Bis zum
-29.09.2026 stand hier, auch mit Zustimmung aller Anwesenden sei es nie zulässig;
-das Gesetz enthält dieses Verbot nicht.
+Beschluss».
 
 Ohne diese Angabe bleiben im Saal zwei Wege offen: der **Folgeantrag** zu einem angekündigten
 Antrag, in dessen Kern die Sache liegt, und die **Kenntnisnahme** heute mit dem

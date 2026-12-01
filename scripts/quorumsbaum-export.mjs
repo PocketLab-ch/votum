@@ -134,6 +134,7 @@
  * grüner Wächter bedeutet also «die richtige Fassung ist eingetragen», nicht
  * «der Abzug lässt sich erzeugen».
  */
+import { fremdeAuszeichnung } from './lib/abzugzeichen.mjs';
 import {
 	ANGEHOERIGE_BERATUNG,
 	ENTHALTUNG_SATZ,
@@ -2843,6 +2844,11 @@ if (dopplungen.length > 0) {
 	throw new Error(
 		`Wortdopplung im Website-Abzug: ${dopplungen.map((t) => `«${abzugText.slice(Math.max(0, t.index - 60), t.index + t[0].length + 20)}»`).join(', ')}`
 	);
+}
+
+const zeichen = fremdeAuszeichnung(abzug);
+if (zeichen.length > 0) {
+	throw new Error(`Fremde Auszeichnung im Website-Abzug, die Website setzt ihn per innerHTML: ${zeichen.join(', ')}`);
 }
 
 process.stdout.write(JSON.stringify(abzug, null, '\t') + '\n');

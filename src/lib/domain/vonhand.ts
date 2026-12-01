@@ -758,7 +758,7 @@ export const VON_HAND_WAS_EILT =
 // Wer die Anfechtung erhält und wo gefragt wird nach der Laien- und Fachprüfung der
 // Korrektur (`quellen` `pruefung/berichte/2026-11-15-votum-wartezeit-kern-*`).
 // «seit mehr als einem Monat erhalten»: ab dem Erhalt, wie der Satz im Protokoll (Runde 3,
-// F7-13 und L7-17). Keine Kommentare in der Kette, damit `check:texte` jeden Satz misst.
+// F7-13 und L7-17).
 // Seit Block c3a hinter der Bedingung die Kurzform (Codeprüfung b2a, Durchgang 2; Fachfrage C3A-F-4-1, die
 // Bedingung «keine Anfechtung bekannt» bleibt, weil die Kurzform nur nach Post fragt): mit der bisherigen nach
 // einem Wechsel, dem Weg über die Schlichtungsbehörde und dem Ende nach der Schlichtung.

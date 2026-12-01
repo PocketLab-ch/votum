@@ -28,12 +28,12 @@ reparieren. Der Alleinbetrieb bekommt keine Meldung: Eine, die jeden Tag
 dasteht, wird nicht mehr gelesen.
 
 Gefragt werden Authentik, Mailausgang, eine angebundene Verwaltungssoftware, falls
-eingerichtet, und, seit dem 14.08.2026, **KI-Kette und Zeitstempeldienst**. Bei diesen beiden wird geprüft, **ob das
-Haus antwortet, nicht ob der Schlüssel gilt**: Ein echter Modellaufruf bei jedem
-Seitenaufbau kostete Geld und Sekunden, ein echter Zeitstempel belastete eine
-fremde Stelle für nichts. Ob Schlüssel und Modellname stimmen, sagt der
-Prüfknopf unter «Äussere Dienste» — und der ist die richtige Stelle dafür: Man
-drückt ihn, wenn man etwas geändert hat.
+eingerichtet, und **KI-Kette und Zeitstempeldienst**. Bei diesen beiden wird
+geprüft, **ob das Haus antwortet, nicht ob der Schlüssel gilt**: Ein echter
+Modellaufruf bei jedem Seitenaufbau kostete Geld und Sekunden, ein echter
+Zeitstempel belastete eine fremde Stelle für nichts. Ob Schlüssel und Modellname
+stimmen, sagt der Prüfknopf unter «Äussere Dienste» — und der ist die richtige
+Stelle dafür: Man drückt ihn, wenn man etwas geändert hat.
 
 Bei der KI genügt **eine** antwortende Stufe. Fällt die erste aus, weicht die
 Kette aus; das als Störung zu melden hiesse, die Ausweichung als Fehler zu
@@ -62,10 +62,9 @@ Versammlung aus, käme sonst niemand mehr herein.
    Personen frei, die eine Versammlung führen dürfen.
 
 > **Wer einen bestehenden Provider als Vorlage klont, erbt seine Einstellungen** —
-> und die passen nicht unbedingt. Am 20.08.2026 kamen aus der Vorlage
-> `sub_mode = user_email`, sieben `grant_types` und ein fremder Anmeldefluss mit.
-> Nichts davon wäre aufgefallen: Die Anmeldung hätte funktioniert, nur die
-> spätere Zuordnung nie gepasst.
+> und die passen nicht unbedingt. Mitkommen können etwa `sub_mode = user_email`,
+> zusätzliche `grant_types` und ein fremder Anmeldefluss. Nichts davon fällt
+> auf: Die Anmeldung funktioniert, nur die spätere Zuordnung passt nie.
 
 ### In der Anwendung eintragen
 
@@ -77,10 +76,9 @@ AUTHENTIK_CLIENT_SECRET=…
 
 Bleibt eines der drei Felder leer, erscheint der Knopf gar nicht.
 
-**Im Container kommt nur an, was Compose durchreicht.** Bis zum 20.08.2026
-standen die drei Zeilen zwar in `compose.prod.yml`, aber nicht in
-`docker-compose.yml` — wer sie in die `.env` des Entwicklungsstapels schrieb,
-sah den Knopf trotzdem nie und suchte den Fehler bei Authentik.
+**Im Container kommt nur an, was Compose durchreicht.** Fehlen die drei Zeilen
+in der Compose-Datei, mit der der Stapel läuft, erscheint der Knopf nie, auch
+wenn sie in der `.env` stehen; der Fehler liegt dann nicht bei Authentik.
 
 ### Hinter einem Reverse-Proxy
 
@@ -142,7 +140,7 @@ Fenster. Das Ausserdienststellen ist der stärkere Griff.
 
 ### Die Verknüpfung wieder lösen
 
-**Zwei Wege, je nachdem wer löst** (Vorgabe des Auftraggebers, 16.09.2026):
+**Zwei Wege, je nachdem wer löst:**
 
 | Wer | Wo | Was mit den Sitzungen geschieht |
 |---|---|---|
@@ -226,14 +224,13 @@ steht die Antwort in zwei Sekunden fest.
 
 ### Eigentümerzugang über Authentik
 
-**Beides steht seit dem 20.08.2026: die Kennung kommt von selbst an, und der
-Anmeldeweg ist gebaut.** Bis dahin war zwar die Ablage vorhanden
-(`person.authentik_subject`, Migration 030), aber leer — der einzige Weg, sie zu
-füllen, wäre Handarbeit gewesen, und die veraltet genau dann, wenn sie zählt:
-beim Eigentümerwechsel. Jetzt kommt die Authentik-User-UUID je Eigentümer mit der
-Übernahme der Stammdaten, aus einer angebundenen Verwaltungssoftware oder aus einer
-Datei in der wahlfreien Spalte `person_authentik`, und wird an der Partei abgelegt
-(siehe [Die Authentik-Kennung bei der Übernahme](#die-authentik-kennung-bei-der-ubernahme-seit-20082026)).
+**Die Kennung kommt von selbst an.** Von Hand gepflegt, würde sie genau dann
+veralten, wenn sie zählt: beim Eigentümerwechsel. Deshalb kommt die Authentik-User-UUID je
+Eigentümer mit der Übernahme der Stammdaten, aus einer angebundenen
+Verwaltungssoftware oder aus einer Datei in der wahlfreien Spalte
+`person_authentik`, und wird an der Partei abgelegt (siehe [Die
+Authentik-Kennung bei der
+Übernahme](#die-authentik-kennung-bei-der-ubernahme-seit-20082026)).
 
 **Der Anmeldeweg:** Auf `/z` erscheint neben dem
 Eingabefeld für den Code der Knopf «Mit meinem Konto anmelden» — sofern
@@ -276,14 +273,14 @@ Hier liegen Nutzniessungsverträge, Anträge und später das Abschlusspaket. Der
 Dateiname ist die Prüfsumme des Inhalts; unter einem Namen steht immer genau
 dieser Inhalt und nie eine zweite Fassung.
 
-Geschrieben wird atomar (F3, 15.10.2026): erst eine Teildatei im selben
-Verzeichnis (Endung `.teil`), dann umbenennen auf den Endnamen. Ein Abbruch
-mitten im Schreiben lässt deshalb nie eine halbe Datei unter dem
-Prüfsummennamen stehen, sondern höchstens eine liegengelassene Teildatei. Sie
-stört weder die Ablage noch die Sicherung und wird nicht automatisch
-aufgeräumt. Abgelegt wird jedes Mal neu, auch wenn unter dem Endnamen schon
-eine Datei liegt; eine beschädigte Datei wird so ersetzt, sobald derselbe
-Inhalt wieder abgelegt wird. Von selbst erkannt wird sie nicht.
+Geschrieben wird atomar: erst eine Teildatei im selben Verzeichnis (Endung
+`.teil`), dann umbenennen auf den Endnamen. Ein Abbruch mitten im Schreiben
+lässt deshalb nie eine halbe Datei unter dem Prüfsummennamen stehen, sondern
+höchstens eine liegengelassene Teildatei. Sie stört weder die Ablage noch die
+Sicherung und wird nicht automatisch aufgeräumt. Abgelegt wird jedes Mal neu,
+auch wenn unter dem Endnamen schon eine Datei liegt; eine beschädigte Datei wird
+so ersetzt, sobald derselbe Inhalt wieder abgelegt wird. Von selbst erkannt wird
+sie nicht.
 
 **Zusammen mit der Datenbank zu sichern, nie getrennt.** Die Datenbank verweist
 über die Prüfsumme auf die Datei. Wer nur eines von beidem sichert, hat später
@@ -304,15 +301,14 @@ Setzen Sie es auf dem Notebook im Versammlungsraum, nicht auf dem Server.
 
 ## Zwei Wege, etwas einzurichten
 
-Seit dem 14.08.2026 lassen sich **KI-Kette und Zeitstempeldienst in der
-Anwendung** einrichten: «Betreiber → Äussere Dienste», der Verwaltung
-vorbehalten. Vorher ging beides nur über Umgebungsvariablen, und das hatte zwei
-Folgen, die im Betrieb weh taten:
+**KI-Kette und Zeitstempeldienst lassen sich in der Anwendung** einrichten:
+«Betreiber → Äussere Dienste», der Verwaltung vorbehalten. Der Weg über
+Umgebungsvariablen hat zwei Folgen, die im Betrieb weh tun:
 
-- Ein Modellwechsel verlangte Zugriff auf den Server und einen **Neustart** des
+- Ein Modellwechsel verlangt Zugriff auf den Server und einen **Neustart** des
   Containers — der trifft alle, auch eine laufende Versammlung.
-- Der **Zustand war nirgends zu sehen.** Ein abgelaufener Zugangsschlüssel fiel
-  niemandem auf, bis im Saal jemand auf «Vorschlag holen» drückte.
+- Der **Zustand ist nirgends zu sehen.** Ein abgelaufener Zugangsschlüssel fällt
+  niemandem auf, bis im Saal jemand auf «Vorschlag holen» drückt.
 
 | | in der Anwendung | in der Umgebung |
 |---|---|---|
@@ -400,15 +396,13 @@ nie; der Zeitstempel gälte als «nicht angeheftet», und niemand fände den Gru
 genug. Wer vor Gericht damit argumentieren will, nimmt einen **nach ZertES
 anerkannten** Anbieter. Anerkannt sind (Stand 08/2026, Liste beim BAKOM):
 **DigiCert Switzerland AG, SIGN8 AG, SwissSign AG, Swisscom (Schweiz) AG**
-sowie das BIT für die Bundesverwaltung. **Sectigo ist nicht darunter** — die
-frühere Fassung dieses Absatzes nannte es fälschlich, korrigiert am 22.08.2026
-nach der Rechtsprüfung (`rechtspruefung-siegel-2026-08-22.md`, Befund B-3).
+sowie das BIT für die Bundesverwaltung. **Sectigo ist nicht darunter.**
 Ausländische Anbieter helfen nicht weiter: Qualifizierte Zertifikate aus der EU
 werden in der Schweiz nicht automatisch anerkannt; ein Verhandlungsmandat dazu
 ist seit dem 29.01.2025 in Arbeit, ohne Zeitplan.
 
 Im Betrieb ist DigiCert der Hauptdienst und freetsa der Ersatz
-(Produktentscheid 13.11.2026, Abschnitt «Der Ersatzdienst» unten).
+(Abschnitt «Der Ersatzdienst» unten).
 
 **Was der Wechsel bringt — und was nicht.** Keine gesetzliche Vermutung: Die
 Gleichstellung mit der eigenhändigen Unterschrift (OR Art. 14 Abs. 2bis) setzt
@@ -535,8 +529,7 @@ den Hauptdienst; ein Ersatz dort wäre eine Ausweichung, deren Zustand niemand
 sieht. Er wird ausschliesslich in der Anwendung eingetragen und steht mit
 Setzen und Entfernen im Verlauf.
 
-**Was einzutragen ist** (Produktentscheid 13.11.2026, «Hauptdienst DigiCert,
-freetsa Ersatz»):
+**Was einzutragen ist:**
 
 | | Hauptdienst | Ersatzdienst |
 |---|---|---|
@@ -567,22 +560,21 @@ Stufe**: Er ruft genau die an, auf deren Knopf gedrückt wurde — nicht über d
 Kette, denn die wiche bei Ausfall aus, und dann meldete die Prüfung «geht» und
 gemeint wäre die Nachbarstufe.
 
-**Die Reihenfolge stellen die Pfeile um** (seit 17.08.2026). Eine neue Stufe
+**Die Reihenfolge stellen die Pfeile um.** Eine neue Stufe
 kommt ans Ende — eine, die stillschweigend zur ersten würde, wechselte das
 Modell, das im Saal antwortet. Wer sie nach vorn holen will, schiebt sie mit
 «↑» dorthin; getauscht wird immer mit dem Nachbarn, und die Nummern werden
 lückenlos neu vergeben.
 
-Bis dahin liess sich die Reihenfolge **nur beim Anlegen** bestimmen: Das
-Änderungsformular fasst Bezeichnung, Adresse, Modell, Geduld und Schlüssel an,
-die Nummer nicht. Wer tauschen wollte, musste beide Stufen entfernen und neu
-anlegen — und verlor dabei die Zugangsschlüssel, denn angezeigt werden sie nie
-wieder. Der Tausch selbst braucht eine **aufschiebbare** Eindeutigkeit
-(Migration 065): Er durchläuft zwangsläufig einen Zwischenstand mit zwei
-gleichen Nummern, und ein Hilfswert ist nicht zu haben — `position` reicht nur
-von 1 bis 9, bei neun Stufen ist keine Nummer frei. Jeder Tausch steht als
-eigene Art im Verlauf (`ai.stage.moved`): Wer später fragt, warum ein anderes
-Haus im Protokollvermerk steht, sucht genau diesen Eintrag.
+Das Änderungsformular fasst Bezeichnung, Adresse, Modell, Geduld und Schlüssel
+an, die Nummer nicht. Entfernen Sie eine Stufe zum Tauschen nicht: Dabei geht
+ihr Zugangsschlüssel verloren, denn angezeigt wird er nie wieder. Der Tausch
+selbst braucht eine **aufschiebbare** Eindeutigkeit (Migration 065): Er
+durchläuft zwangsläufig einen Zwischenstand mit zwei gleichen Nummern, und ein
+Hilfswert ist nicht zu haben — `position` reicht nur von 1 bis 9, bei neun
+Stufen ist keine Nummer frei. Jeder Tausch steht als eigene Art im Verlauf
+(`ai.stage.moved`): Wer später fragt, warum ein anderes Haus im Protokollvermerk
+steht, sucht genau diesen Eintrag.
 
 Über die Umgebung geht es weiterhin:
 
@@ -701,9 +693,9 @@ Deshalb die drei Riegel zusammen und nicht die Maskierung allein:
 ### Der Weg zurück: was hereinkommt
 
 Die drei Riegel oben regeln, was **hinausgeht**. Der Rückweg hat eine eigene
-Frage, und sie wurde im Audit vom 08.08.2026 gestellt: Der geprüfte Text ist
-nicht immer der eigene. Ein Traktandum darf von einem Eigentümer stammen, und wer
-einen Antrag einreicht, kann darin die Maschine ansprechen.
+Frage: Der geprüfte Text ist nicht immer der eigene. Ein Traktandum darf von
+einem Eigentümer stammen, und wer einen Antrag einreicht, kann darin die
+Maschine ansprechen.
 
 Der übliche Schaden fällt aus — Svelte setzt Text als Text, an keiner Stelle wird
 eine Modellantwort als Auszeichnung eingesetzt, und keine der vier Funktionen
@@ -715,11 +707,6 @@ danach `laufe()` aus dem Regelwerk. Es kann aber sehr wohl **falsch abbiegen**,
 und es gibt zu jedem Schritt eine **Begründung** in freiem Text zurück. Deshalb
 steht auch dieser Weg gekennzeichnet da — und deshalb steht über dem Vorschlag
 der Satz «Lesen Sie die Antworten, nicht das Ergebnis».
-
-> **Nachtrag vom 08.08.2026.** Der Audit-Bericht desselben Tages führte den
-> Erfordernisvorschlag als «Wirkung: keine». Das war zu grosszügig: «kein
-> erfundenes Erfordernis» ist nicht dasselbe wie «keine Wirkung». Die Abnahme
-> hat es aufgedeckt.
 
 Beim **Protokollentwurf** fällt jeder Absatz durch, der eine Zahl, einen
 Platzhalter oder einen Lückentext enthält, die nicht in der Notiz standen. Ein
@@ -748,8 +735,7 @@ Knöpfe sucht und den Satz daneben nicht liest, hält die Stufen für unverände
 **Der Prüfknopf antwortet an der Stufe**, auf deren Knopf gedrückt wurde: «…
 antwortete in 262 ms («Bereit»)» in grün, die Absage in Warnfarbe, beides
 unmittelbar unter der Zeile. Während des Anrufs heisst der Knopf «fragt an …»
-und ist gesperrt. Bis zum 17.08.2026 stand die Antwort als unformatierter Absatz
-am Seitenkopf, 380 px über dem Knopf — gemeldet als «es geschieht nicht viel».
+und ist gesperrt.
 
 ### Die KI abschalten — an welcher Stelle?
 
@@ -918,13 +904,6 @@ mit, aus einer angebundenen Verwaltungssoftware oder aus der Spalte
 die Grundlage des Eigentümerzugangs (siehe oben) und steht danach bei den
 Eigentümern als «Authentik-Kennung hinterlegt».
 
-> **Dieser Absatz sagte bis zum 15.09.2026 das Gegenteil** («Sie bewirkt heute
-> noch nichts: Einen Anmeldeweg für Eigentümer gibt es nicht»). Das stimmte, als
-> er geschrieben wurde, und war seit den Migrationen 067/068/071 überholt —
-> während derselbe Text weiter oben den gebauten Weg bereits beschrieb. Ein
-> Widerspruch im selben Dokument ist schlimmer als eine Lücke, weil man der
-> falschen Hälfte glaubt.
-
 Das Stimmrecht folgt unverändert aus dem festgehaltenen Stand, nie aus einer
 Kennung. Und die Kennung muss **vor der Freigabe** stehen: Eingelöst wird gegen
 `snapshot_party`, und die Freigabe friert ein.
@@ -1025,17 +1004,14 @@ fehlt.
 ### Wann sie kommt
 
 Einen **Werktag** vor dem letzten Tag, an dem die Einladung nach der erfassten
-Frist bei allen sein soll (im Code `versandfrist`). Bis zum Empfang zu rechnen
-ist die vorsichtige Regel der Anwendung, nicht die Rechtslage: Ein Reglement
-kann ab Versand rechnen, dann gilt nach ihm dessen Regel (Produktentscheid
-06.10.2026, «Als Regel der Anwendung»; Rz. 23, 24 ad Art. 712n). Fällt dieser
-Tag auf ein Wochenende oder einen allgemeinen Feiertag, wird auf den letzten
-Werktag davor vorgezogen. Als Feiertag zählen Neujahr, Karfreitag, Ostermontag,
-Auffahrt, Pfingstmontag, der 1. August, Weihnachten und der Stephanstag
-(Produktentscheid 06.10.2026, «Bundesweite Feiertage», seither «allgemeine»:
-rechtlich ist nur der 1. August ein Bundesfeiertag, Art. 110 Abs. 3 BV; die
-übrigen sind kantonal, gelten aber fast überall; `feiertage.ts`). Die
-beweglichen rechnet die Anwendung aus dem Ostersonntag, eine Liste mit
+Frist bei allen sein soll (im Code `versandfrist`). Die Anwendung rechnet
+dabei vorsichtig bis zum Empfang; rechnet ein Reglement ab Versand, gilt nach ihm
+dessen Regel. Fällt dieser Tag auf ein Wochenende oder einen allgemeinen Feiertag,
+wird auf den letzten Werktag davor vorgezogen. Als Feiertag zählen Neujahr,
+Karfreitag, Ostermontag, Auffahrt, Pfingstmontag, der 1. August, Weihnachten und
+der Stephanstag (rechtlich ist nur der 1. August ein Bundesfeiertag, Art. 110
+Abs. 3 BV; die übrigen sind kantonal, gelten aber fast überall; `feiertage.ts`).
+Die beweglichen rechnet die Anwendung aus dem Ostersonntag, eine Liste mit
 Jahreszahlen gibt es nicht. Kantonale Feiertage kennt sie nicht, weil sie nicht
 weiss, in welchem Kanton die Bewirtschaftung arbeitet: Fällt der errechnete Tag
 auf einen kantonalen Feiertag, kommt die Erinnerung an diesem Tag statt am
@@ -1056,22 +1032,18 @@ die Einladung mit Traktandenliste daneben hinausgeht. Ihn mitzuzählen hiesse,
 die Erinnerung abzuschalten, obwohl die Einladung selbst noch nirgends steht.
 
 Oder sobald jemand **von Hand vermerkt**, dass die Einladung verschickt ist
-(Haken «Die Einladung ist verschickt» auf der Seite Vorbereitung; vom 06.10.2026
-bis 07.10.2026 «… ist bei allen angekommen»). Das
+(Haken «Die Einladung ist verschickt» auf der Seite Vorbereitung). Das
 ist der Weg für alle, die sie ausserhalb der Anwendung schreiben und über ihr
-eigenes Mailprogramm verschicken — bis zum 02.09.2026 bekamen sie die Erinnerung
-trotzdem, bis die Versammlung vorbei war.
+eigenes Mailprogramm verschicken; ohne den Vermerk kommt die Erinnerung
+trotzdem.
 
-**Ausser nach einer Milderung des Mehrs** (Produktentscheid 06.10.2026, «Ja,
-erneut erinnern»; Migration 145). Wird das Mehr eines Traktandums nach der
-Freigabe milder, muss die berichtigte Einladung neu hinaus, und die erste ist
-meist schon erzeugt. Solange die berichtigte aussteht, zählt das Ereignis
+**Ausser nach einer Milderung des Mehrs.** Wird das Mehr eines Traktandums nach
+der Freigabe milder, muss die berichtigte Einladung neu hinaus, und die erste
+ist meist schon erzeugt. Solange die berichtigte aussteht, zählt das Ereignis
 «Einladung erzeugt» deshalb nicht. Ein Vermerk zählt, wenn er nach der
 Milderung gesetzt wurde, auch nach dem letzten Fristtag (`neuversandVermerkt`,
-dieselbe Bedingung wie beim Hinweis; Produktentscheid 07.10.2026, «Nur noch
-aufmerksam machen»). Bis 07.10.2026 zählte er nur bis zum letzten Fristtag
-(`neuversandGilt`). Wird das Mehr vorher zurückgestellt, entfällt die
-Erinnerung ebenfalls.
+dieselbe Bedingung wie beim Hinweis). Wird das Mehr vorher zurückgestellt,
+entfällt die Erinnerung ebenfalls.
 
 Die Mail hat dann einen eigenen Wortlaut und nennt die gemilderten Traktanden.
 Sie macht aufmerksam und stellt keine Bedingung: Das mildere Mehr nimmt die
@@ -1080,53 +1052,45 @@ die Anwendung prüft das nicht. Nach Fristablauf sagt sie bedingt, was folgt
 («Ist sie noch nicht verschickt …»), weil sie auch kommt, wenn die berichtigte
 Einladung rechtzeitig hinausging und nur der Haken fehlt, etwa wenn der
 Zeitgeber am Erinnerungstag nicht lief. Den Link zum Vermerk trägt sie vor
-und nach Fristablauf; bis 07.10.2026 nur davor.
+und nach Fristablauf.
 
 ### Der Vermerk «Die Einladung ist verschickt»
 
-Ein Hilfsmittel, kein Zwangsinstrument (Vorgabe des Auftraggebers, 02.09.2026). Er schaltet
-die Fristwarnung und die Erinnerung ab, sonst nichts: keine Rechte, keine
-Schranke, und der Schritt «Einladung erzeugen» gilt dadurch **nicht** als
-erledigt — dort entsteht ein PDF, und das entsteht so nicht.
+Ein Hilfsmittel, kein Zwangsinstrument. Er schaltet die Fristwarnung und die
+Erinnerung ab, sonst nichts: keine Rechte, keine Schranke, und der Schritt
+«Einladung erzeugen» gilt dadurch **nicht** als erledigt — dort entsteht ein
+PDF, und das entsteht so nicht.
 
 **Nach einer Milderung** (`domain/einladungsmehr.ts`): Wurde das Mehr eines
 Traktandums nach der Freigabe gemildert, nimmt die Anwendung den Vermerk zurück,
 falls er stand. Ein neuer Vermerk danach nimmt den Hinweis auf der Seite
 Vorbereitung und die Erinnerung weg; am Mehr ändert er nichts. Das mildere Mehr
-nimmt die Anwendung auch ohne Vermerk, auch beim Eröffnen (Produktentscheid
-07.10.2026, «Nur noch aufmerksam machen»). Vom 06.10.2026 bis 07.10.2026 galt
-«Erste Einladung gilt»: Ohne Vermerk nach der Milderung und bis zum letzten
-Fristtag fiel das Mehr beim Eröffnen auf das der bisherigen Einladung zurück.
-Diesen Rückfall gibt es nicht mehr. Einzelheiten im Handbuch, Schritt 8.
+nimmt die Anwendung auch ohne Vermerk, auch beim Eröffnen. Einzelheiten im
+Handbuch, Schritt 8.
 
 Er ist eine Aussage eines Menschen, kein Nachweis der Anwendung. Deshalb steht
 im Verlauf, wer ihn gesetzt hat und auf welchem Weg, und deshalb lässt er sich
 jederzeit wieder entfernen. Eine weitere Erinnerung bringt das Entfernen allein
 nicht, denn der Merker bleibt gesetzt. Erinnert wird erneut nur, wenn der
 Merker leer ist (vor der ersten Erinnerung, nach einem Fehlschlag oder nach
-einer Rücknahme der Freigabe) oder älter als eine noch ausstehende Milderung. Am Code geprüft, Korrekturrunde
-06.10.2026.
+einer Rücknahme der Freigabe) oder älter als eine noch ausstehende Milderung.
 
 Auch die Rücknahme der Freigabe nimmt den Vermerk zurück
-(`loescheEinladungsmehrBeiRuecknahme`, Produktentscheid 06.10.2026 «Nein,
-Neuversand verlangen»). Die Marke einer früheren Erinnerungsmail fällt dabei
-immer, auch ohne gesetzten Vermerk (Codeprüfung M1, 06.10.2026).
+(`loescheEinladungsmehrBeiRuecknahme`). Die Marke einer früheren Erinnerungsmail
+fällt dabei immer, auch ohne gesetzten Vermerk.
 
-**Seit dem 06.10.2026 setzt die Rücknahme auch den Merker der Erinnerung
-zurück** (Produktentscheide «Rücknahme setzt den Merker zurück» und «Seit
-Rücknahme zählen»; Migration 147). Die Versammlung steht danach wie vor der
-ersten Freigabe, auch wenn vor der Rücknahme schon eine Erinnerung kam: Wie
-dort kann die Erinnerung schon im Entwurf kommen, wenn die Frist naht, und
-dann kommt nach der neuen Freigabe keine weitere; ihr Link vermerkt den
-Versand auch nach der neuen Freigabe (Codeprüfung Teil 1, M2, 06.10.2026). Dazu
-zählt «Einladung erzeugt» nur, wenn es nach der letzten Rücknahme vermerkt
-wurde; dieselbe Bedingung (`vermerkt_seit_ruecknahme`) gilt für die
-Kandidatensuche, den Dienst, den Vorbereitungsschritt «Einladung erzeugen» und
-das Vermerken selbst. Ein neues Erzeugen nach der Rücknahme wird deshalb
-wieder vermerkt, ebenso eine neu erzeugte Traktandenliste. Läuft bei der
-Rücknahme gerade eine Erinnerungsmail, legt der Dienst ihre Marke nicht ab
-(`legeMarkeAb` vergleicht den Merker, und der ist dann leer): Der Link in
-dieser Mail gilt nicht.
+**Die Rücknahme setzt auch den Merker der Erinnerung zurück.** Die Versammlung
+steht danach wie vor der ersten Freigabe, auch wenn vor der Rücknahme schon eine
+Erinnerung kam: Wie dort kann die Erinnerung schon im Entwurf kommen, wenn die
+Frist naht, und dann kommt nach der neuen Freigabe keine weitere; ihr Link
+vermerkt den Versand auch nach der neuen Freigabe. Dazu zählt «Einladung
+erzeugt» nur, wenn es nach der letzten Rücknahme vermerkt wurde; dieselbe
+Bedingung (`vermerkt_seit_ruecknahme`) gilt für die Kandidatensuche, den Dienst,
+den Vorbereitungsschritt «Einladung erzeugen» und das Vermerken selbst. Ein
+neues Erzeugen nach der Rücknahme wird deshalb wieder vermerkt, ebenso eine neu
+erzeugte Traktandenliste. Läuft bei der Rücknahme gerade eine Erinnerungsmail,
+legt der Dienst ihre Marke nicht ab (`legeMarkeAb` vergleicht den Merker, und
+der ist dann leer): Der Link in dieser Mail gilt nicht.
 
 **Zwei Wege führen hin:**
 
@@ -1152,16 +1116,14 @@ nennt den letzten Fristtag. Nach diesem Tag sagt sie bedingt: Ist die
 berichtigte Einladung noch nicht verschickt, kommt sie nicht mehr rechtzeitig
 an; war sie am letzten Tag nicht bei allen, kann ein Beschluss mit dem milderen
 Mehr angefochten werden. Den Knopf zeigt sie trotzdem: Jeder
-Vermerk nach der Milderung zählt (seit dem Produktentscheid 07.10.2026; bis
-dahin gab es nach diesem Tag keinen Knopf). Jede Milderung verbraucht
+Vermerk nach der Milderung zählt. Jede Milderung verbraucht
 die Marke, auch ohne Vermerk; ein Link aus einer Erinnerung davor gilt dann
 nicht mehr. Fällt eine Milderung zwischen den Versand einer Erinnerung und das
 Ablegen ihrer Marke, verwirft der Dienst die Marke (`legeMarkeAb` mit dem
 Merker). Der Link in dieser Mail gilt dann nicht. Die Seite schickt mit, welche Frage sie gezeigt hat. Hat sich die
 Lage bis zum Absenden geändert, löst sie nicht ein und fragt neu. Ob eine berichtigte
 Einladung aussteht, liest sie über `einladung_marke_neuversand` (Migration 146)
-und rechnet nach `neuversandVermerkt`, wie Erinnerung und Hinweis (bis
-07.10.2026 `neuversandGilt`, damals auch beim Eröffnen).
+und rechnet nach `neuversandVermerkt`, wie Erinnerung und Hinweis.
 
 **Ohne `ORIGIN` gibt es keinen Link.** Die Anwendung kennt ihre eigene Adresse
 nur aus dieser Variablen — der Zeitgeber läuft ohne Anfrage, aus der sie sich
@@ -1188,11 +1150,10 @@ schon verschickten Erinnerung bringt eine weitere. Der Zeitpunkt der ersten
 Erinnerung bleibt im Verlauf, dessen Eintrag dann den Grund «Mehr seit der
 Freigabe gemildert» trägt.
 
-**Zeitpunkte nach der Sperre** (Korrekturrunde 06.10.2026, Codeprüfung M1).
-Milderung und Merker schreiben `clock_timestamp()`, nicht `now()`, also den
-Zeitpunkt nach dem Warten auf die Sperre. Sonst läge der Zeitpunkt einer
-Milderung, die auf einen Erinnerungslauf gewartet hat, vor dessen Merker, und
-die Erinnerung zu ihr bliebe aus.
+**Zeitpunkte nach der Sperre.** Milderung und Merker schreiben
+`clock_timestamp()`, nicht `now()`, also den Zeitpunkt nach dem Warten auf die
+Sperre. Sonst läge der Zeitpunkt einer Milderung, die auf einen Erinnerungslauf
+gewartet hat, vor dessen Merker, und die Erinnerung zu ihr bliebe aus.
 
 Offen bleibt dabei ein Fall: Nimmt der Mailserver die Nachricht an und bricht
 die Verbindung erst danach ab, gilt das als Fehlschlag, der Merker wird

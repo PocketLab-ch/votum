@@ -14,7 +14,7 @@
  * nicht geklärt ist, statt eine Lage als gesichert zu behaupten.
  *
  * **Die Rechnung je Karte** (Fachbericht, Tabelle zu Frage 4) bleibt Pendenz
- * bis nach der ersten Versammlung (Entscheid 0067). Bis dahin rechnen die
+ * (Entscheid 0067). Bis sie gebaut ist, rechnen die
  * Karten der Gruppen C und D wie im Stockwerkeigentum und sagen das.
  */
 

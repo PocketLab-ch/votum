@@ -53,8 +53,7 @@ const GEDULD_MS = 10_000;
  * **Warum nicht öfter.** Beim Versiegeln steht jemand davor und wartet. Ohne
  * Netz scheitert jeder Versuch an der Namensauflösung, im Container (Alpine,
  * musl) aber erst nach deren Wartezeit von rund 5 Sekunden (`EAI_AGAIN`): vier
- * Anläufe mit den Pausen zusammen 23 Sekunden, gemessen am 20.11.2026 mit
- * `docker run --network none node:24-alpine` (`docs/proben.md`). Beim hängenden Dienst ist die
+ * Anläufe mit den Pausen zusammen 23 Sekunden (gemessen am 20.11.2026). Beim hängenden Dienst ist die
  * obere Schranke rund 33 Sekunden. Seit dem Ersatzdienst (13.11.2026) kommt
  * sein einer Anlauf dazu, zusammen rund 43 Sekunden; mehr wäre im Saal nicht
  * zu vertreten.

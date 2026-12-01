@@ -46,7 +46,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const TITEL = 'Ermächtigung zur Ausschlussklage';
-const LEUTE = ['Aebi', 'Bucher', 'Christen', 'Dorn', 'Eger'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['200', '200', '200', '200', '200'];
 
 /** Die Folge der milden Wahl (Katalog, L10): nur unter «Fallen aus der Zahl». */
@@ -337,10 +337,10 @@ try {
 		await seite.locator('.eingriffe .wort', { hasText: 'Ausstand' }).first().click();
 		await seite.waitForTimeout(200);
 		const form = seite.locator('form[action="?/ausstand"]');
-		await form.locator('input[type="search"]').fill('Dorn');
+		await form.locator('input[type="search"]').fill('Dmuster');
 		await seite.waitForTimeout(200);
 		// Über den Namen, nicht das erste Kästchen (Codeprüfung Teil 4).
-		await form.locator('.wahlliste label', { hasText: 'Dorn' }).first().click();
+		await form.locator('.wahlliste label', { hasText: 'Dmuster' }).first().click();
 		await form
 			.locator('input[name="grund"]')
 			.fill('Ehefrau des Beklagten in gerader Linie (ZGB Art. 68 sinngemäss).');
@@ -361,9 +361,9 @@ try {
 		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
 		await oeffneErfassung();
 		for (const [wer, wahl] of [
-			['Aebi', 'yes'],
-			['Bucher', 'yes'],
-			['Christen', 'no']
+			['Amuster', 'yes'],
+			['Bmuster', 'yes'],
+			['Cmuster', 'no']
 		]) {
 			await seite
 				.locator('tr', { hasText: wer })

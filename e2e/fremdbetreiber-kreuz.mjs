@@ -24,7 +24,9 @@
  * **Mit Gegenhälfte** (seit 28.10.2026, Auftrag 2c): Nach dem Durchgang mit
  * B schickt der Lauf jedes Feld noch einmal mit der Kennung von A. Erst der
  * Vergleich sagt, ob eine Absage an der Kennung hängt (`kreuzgegenhaelfte`:
- * «B abgelehnt, A durch» oder «A weiter», «beide abgelehnt», «B durch»).
+ * «B abgelehnt, A durch» oder «A weiter», «beide abgelehnt», «B durch»). Wo A
+ * durchgeht, steht in `fremdbetreiber-kreuz-erwartet.json`; ein anderer Ausgang
+ * macht den Lauf rot (seit 01.12.2026, `kreuzSchwaecher`).
  * Wege, die vor der Kennung an einem Zustand von A enden, fahren in einem
  * eigenen Zustand (`zustand` im Urteil, vorbereitet und zurückgesetzt in
  * `kreuzZustaende` in `fremdbetreiber.mjs`).
@@ -50,7 +52,8 @@
  *
  * Umgebung: `KREUZ_PROTOKOLL=<datei>` schreibt das Protokoll je Versuch als
  * JSON, `KREUZ_NUR=<muster>` fährt nur die Versuche, deren «Weg [Feld]» passt,
- * `KREUZ_RUHE_MS` (300) wartet vor dem zweiten Abdruck. Die Zahl der
+ * `KREUZ_RUHE_MS` (300) wartet vor dem zweiten Abdruck,
+ * `KREUZ_ERWARTET_SCHREIBEN=1` schreibt die Erwartung neu, nur aus einem ganzen Lauf ohne Befund, und nennt, was sich ändert. Die Zahl der
  * Wiederholungen nach einem Verbindungsfehler steht am Ende der Gegenhälfte;
  * seit `sql()` asynchron läuft, ist sie 0.
  *
@@ -64,6 +67,15 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { felderAus, felderVon, kernsatz, rumpf } from './fremdbetreiber-felder.mjs';
+
+/**
+ * Ein Kalendertag der Schweiz, relativ zu heute. Mit einem erreichten Tag endet die Gegenhälfte von
+ * `eigentuemer?/vertretungBeenden` und `nutzniessung?/beenden` an der Absage zum Datum, «A weiter» statt «A durch»;
+ * seit 01.12.2026 macht das den Lauf rot (`kreuzSchwaecher`). Am `datum` ändert ein erreichter Tag heute nichts; relativ ist es trotzdem.
+ */
+function hiesigerTag(versatzTage = 0) {
+	return new Date(Date.now() + versatzTage * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+}
 
 // ── Wege aus dem Baum ───────────────────────────────────────────────────────
 
@@ -501,7 +513,7 @@ export const KREUZWEGE = {
 		felder: { partei: 'standPartei' }
 	},
 	...Object.fromEntries(
-		['vorlegen', 'bestaetigen', 'zurueckweisen', 'widerrufen', 'nachreichen'].map((aktion) => [
+		['vorlegen', 'bestaetigen', 'zurueckweisen', 'widerrufen', 'nachreichen', 'verwaltung'].map((aktion) => [
 			`POST /versammlungen/[id=kennung]/vollmachten?/${aktion}`,
 			{
 				felder: { id: 'vollmacht' },
@@ -514,7 +526,7 @@ export const KREUZWEGE = {
 		datei: 'datei'
 	},
 	...Object.fromEntries(
-		['vorlegen', 'bestaetigen', 'zurueckweisen', 'widerrufen'].map((aktion) => [
+		['vorlegen', 'bestaetigen', 'zurueckweisen', 'widerrufen', 'verwaltung'].map((aktion) => [
 			`POST /tage/[id=kennung]/vollmachten?/${aktion}`,
 			{ felder: { id: 'vollmacht' } }
 		])
@@ -530,13 +542,13 @@ export const KREUZWEGE = {
 	// die Auswahl der Häuser gelesen ist (`versammlungen.ts`).
 	'POST /tage/[id=kennung]/leitung?/vertagen': {
 		zuletzt: true,
-		fuellen: { datum: '2026-12-01', grund: '' }
+		fuellen: { datum: hiesigerTag(30), grund: '' }
 	},
 	'POST /tage/[id=kennung]/leitung?/schliessen': { zuletzt: true },
 	'POST /tage/[id=kennung]/leitung?/abbrechen': { zuletzt: true },
-	'POST /gemeinschaften/[id=kennung]/eigentuemer?/vertretungBeenden': { felder: { id: 'vertretung' }, fuellen: { bis: '2026-12-31' } },
+	'POST /gemeinschaften/[id=kennung]/eigentuemer?/vertretungBeenden': { felder: { id: 'vertretung' }, fuellen: { bis: hiesigerTag(60) } },
 	'POST /gemeinschaften/[id=kennung]/nutzniessung?/berichtigen': { felder: { id: 'nutzniessung' }, fuellen: { holderName: 'E2E Kreuz' } },
-	'POST /gemeinschaften/[id=kennung]/nutzniessung?/beenden': { felder: { id: 'nutzniessung' }, fuellen: { per: '2026-12-31' } },
+	'POST /gemeinschaften/[id=kennung]/nutzniessung?/beenden': { felder: { id: 'nutzniessung' }, fuellen: { per: hiesigerTag(60) } },
 	'POST /gemeinschaften/[id=kennung]/reglement?/bestaetigen': { felder: { tag: { keine: 'ein Datum, kein Abend' } } },
 	...Object.fromEntries(
 		['ausstand', 'beklagtenumfang', 'betroffeneAus', 'betroffeneEin', 'vorabVermerken', 'vorabZurueck'].flatMap(
@@ -747,7 +759,7 @@ const FUELLWERTE = {
 	// erfassen», «Datum fehlt», «Einstieg unbekannt», und die Leitung einer
 	// Versammlung am Abend sagt ohne Notweg ab, bevor sie ein Feld liest.
 	antragswortlaut: 'Prüflauf Kreuz',
-	datum: '2026-12-01',
+	datum: hiesigerTag(30),
 	notweg: 'ja',
 	ast: 'a-sonderfaelle'
 };
@@ -1006,10 +1018,67 @@ export function kreuzgegenhaelfte(b, a) {
 	if (!a?.gefuellt) return 'Gegenhälfte nicht gefüllt';
 	if (b.status === 0 || b.fuenfhundert || !istAbsage(b)) return 'B durch';
 	if (a.status === 0 || a.fuenfhundert) return 'B abgelehnt, A ohne Antwort oder 500';
-	if (!istAbsage(a)) return 'B abgelehnt, A durch';
+	if (!istAbsage(a)) return DURCH;
 	const gleich = a.satz === b.satz && a.status === b.status && (a.ort ?? '') === (b.ort ?? '');
 	return gleich ? 'beide abgelehnt' : 'B abgelehnt, A weiter';
 }
+
+/**
+ * Wo die Gegenhälfte schwächer geworden ist als gemessen (S4-5).
+ *
+ * **Der Anlass:** «B abgelehnt, A weiter» statt «A durch» stand nur im
+ * Protokoll. Scheitert A an einer späteren Stelle, etwa an einem Datum, sagt
+ * der Vergleich nicht mehr, dass die Absage an der Kennung hängt, und der Lauf
+ * blieb grün. `erwartet` nennt je Weg und Feld den gemessenen Ausgang
+ * (`fremdbetreiber-kreuz-erwartet.json`); jeder andere ist rot, auch ein
+ * stärkerer, damit die Erwartung mitgeht. Im Teillauf (`KREUZ_NUR`) ist der
+ * Zustand von A weniger verbraucht; dort zählt nur, was schwächer wurde.
+ *
+ * @param {{ weg: string, feld: string, ausgang?: string }[]} protokoll
+ * @param {Record<string, string>} erwartet «Weg [Feld]» → Ausgang
+ * @param {boolean} ganz Ob der Lauf alle Wege fuhr.
+ * @returns {string[]}
+ */
+export function kreuzSchwaecher(protokoll, erwartet, ganz) {
+	const ausgang = new Map(protokoll.map((p) => [kreuzschluessel(p), p.ausgang]));
+	const raus = [];
+	for (const [e, soll] of Object.entries(erwartet)) {
+		const ist = ausgang.get(e);
+		if (ist === undefined) {
+			if (ganz) raus.push(`${e}: steht in der Erwartung, wurde aber nicht gefahren`);
+		} else if (ist !== soll && (ganz || ist !== DURCH)) raus.push(`${e}: «${ist}» statt «${soll}»`);
+	}
+	for (const [e, ist] of ausgang) {
+		if (ganz && !(e in erwartet)) raus.push(`${e}: «${ist}» steht nicht in der Erwartung`);
+	}
+	return raus;
+}
+
+/** Die Erwartung aus einem Protokoll, sortiert. */
+export function kreuzErwartung(protokoll) {
+	return Object.fromEntries(protokoll.map((p) => [kreuzschluessel(p), p.ausgang]).sort(([x], [y]) => (x < y ? -1 : 1)));
+}
+
+/**
+ * Hält das Protokoll gegen die Erwartung oder schreibt sie neu. Geschrieben wird
+ * nur aus einem ganzen Lauf ohne Befund; sonst wirft sie.
+ *
+ * @param {{ protokoll: object[], befunde: number, nur: boolean, schreiben: boolean, erwartet: Record<string, string>, schreibe: (erwartung: Record<string, string>) => void }} o
+ * @returns {{ rot: string[], geaendert: string[] }}
+ */
+export function kreuzAbgleich({ protokoll, befunde, nur, schreiben, erwartet, schreibe }) {
+	const abweichend = kreuzSchwaecher(protokoll, erwartet, !nur);
+	if (!schreiben) return { rot: abweichend, geaendert: [] };
+	if (nur) throw new Error('KREUZ_ERWARTET_SCHREIBEN gilt nur für den ganzen Lauf, nicht mit KREUZ_NUR');
+	if (befunde > 0) throw new Error('Die Erwartung wird nur aus einem Lauf ohne Befund geschrieben');
+	schreibe(kreuzErwartung(protokoll));
+	return { rot: [], geaendert: abweichend };
+}
+
+const kreuzschluessel = (p) => `${p.weg} [${p.feld}]`;
+
+/** Der stärkste Ausgang: Die Absage hängt an der Kennung, mit der eigenen geht der Weg durch. */
+export const DURCH = 'B abgelehnt, A durch';
 
 // Allein aufgerufen: den Lauf über `fremdbetreiber.mjs --kreuz` fahren.
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

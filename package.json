@@ -25,6 +25,7 @@
     "check:hausklassen": "node scripts/check-hausklassen.mjs",
     "check:meldungen": "node scripts/check-meldungen.mjs",
     "check:personendaten": "node scripts/check-personendaten.mjs",
+    "check:internverweise": "node scripts/check-internverweise.mjs",
     "check:absagen": "node scripts/check-absagen.mjs",
     "check:regellese": "node scripts/check-regellese.mjs",
     "check:abzug": "node scripts/check-abzug.mjs",
@@ -53,7 +54,7 @@
     "probe:ki": "vitest run --config probe/live.config.ts",
     "test:watch": "vitest",
     "check:reissleine": "node scripts/reissleine-an.mjs",
-    "pruefen": "npm run check:reissleine && npm run check:lesbar && npm run check:schichten && npm run check:code && npm run check:probe && npm run check:css && npm run check:stil && npm run check:themenfarben && npm run check:anzeigeart && npm run check:seitenaufbau && npm run check:stroeme && npm run check:stromnamen && npm run check:datum && npm run check:kibindung && npm run check:hausklassen && npm run check:meldungen && npm run check:personendaten && npm run check:absagen && npm run check:regellese && npm run check:abzug && npm run check:haken && npm run check:vorgabeknopf && npm run check:bindziel && npm run check:fokusmarke && npm run check:archivsicht && npm run check:kennungen && npm run check:abendbindung && npm run check:kernbindung && npm run check:zustand && npm run check:zeitzone && npm run check:suchpfad && npm run check:erfordernisweg && npm run check:kopfgewicht && npm run check:vertretungsgrund && npm run check:waechternamen && npm run check:ci && npm run check:texte && npm run check:umlaute && npm run check:anrede && npm run check:aufraeumen && npm run check:zeichenzahl && npm run check:handbuch && npm run check && npm run test && npm run test:db",
+    "pruefen": "npm run check:reissleine && npm run check:lesbar && npm run check:schichten && npm run check:code && npm run check:probe && npm run check:css && npm run check:stil && npm run check:themenfarben && npm run check:anzeigeart && npm run check:seitenaufbau && npm run check:stroeme && npm run check:stromnamen && npm run check:datum && npm run check:kibindung && npm run check:hausklassen && npm run check:meldungen && npm run check:personendaten && npm run check:internverweise && npm run check:absagen && npm run check:regellese && npm run check:abzug && npm run check:haken && npm run check:vorgabeknopf && npm run check:bindziel && npm run check:fokusmarke && npm run check:archivsicht && npm run check:kennungen && npm run check:abendbindung && npm run check:kernbindung && npm run check:zustand && npm run check:zeitzone && npm run check:suchpfad && npm run check:erfordernisweg && npm run check:kopfgewicht && npm run check:vertretungsgrund && npm run check:waechternamen && npm run check:ci && npm run check:texte && npm run check:umlaute && npm run check:anrede && npm run check:aufraeumen && npm run check:zeichenzahl && npm run check:handbuch && npm run check && npm run test && npm run test:db",
     "migrate": "node --experimental-strip-types src/lib/server/migrate.ts",
     "check:vertretungsgrund": "node scripts/check-vertretungsgrund.mjs",
     "check:ci": "node scripts/check-ci-skripte.mjs"

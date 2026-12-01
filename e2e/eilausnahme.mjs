@@ -2,9 +2,9 @@
  * Durchstich: die Eilausnahme nach einer milderen Wahl der Leitung (Block c3a, Fassung 2026-12-08; Fach B2A-R2-F-3,
  * Fachfrage C3A-F-1-1).
  *
- * **Der Weg.** Fünf Eigentümer: Aebi, Bucher, Christen und Egger mit je 100, Duss mit 600. Egger fehlt. Ein
+ * **Der Weg.** Fünf Eigentümer: Amuster, Bmuster, Cmuster und Emuster mit je 100, Dmuster mit 600. Emuster fehlt. Ein
  * Traktandum, eine wichtige Verwaltungshandlung (Art. 647b Abs. 1): Der Baum schlägt das qualifizierte Mehr vor, die Leitung wählt mit
- * Begründung das einfache. Aebi, Bucher und Christen Ja, Duss Nein: nach Köpfen angenommen, nach dem Mehr aus Gesetz
+ * Begründung das einfache. Amuster, Bmuster und Cmuster Ja, Dmuster Nein: nach Köpfen angenommen, nach dem Mehr aus Gesetz
  * und Reglement an den Wertquoten verfehlt (300 von 1000, nötig 501). Die Leitung liest «wo es nicht eilt», was eilt,
  * und in der Kurzform den Weg über die Schlichtungsbehörde. Aufbau wie `lesarten-1a-a.mjs`.
  *
@@ -33,7 +33,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const BAU = 'Hauswartvertrag abschliessen';
-const NAMEN = ['Aebi', 'Bucher', 'Christen', 'Duss', 'Egger'];
+const NAMEN = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster'];
 const LEUTE = NAMEN.map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['100', '100', '100', '600', '100'];
 
@@ -225,7 +225,7 @@ try {
 		return 'einfach statt qualifiziert, freigegeben';
 	});
 
-	await schritt('Eröffnen; alle da ausser Egger', async () => {
+	await schritt('Eröffnen; alle da ausser Emuster', async () => {
 		await gehe(`/versammlungen/${versammlung}`);
 		await abschicken(seite.locator('form[action="?/eroeffnen"] button[type="submit"]').first());
 		for (let i = 0; i < LEUTE.length + 2; i++) {
@@ -248,7 +248,7 @@ try {
 	});
 
 	await schritt('Angenommen, nach Gesetz und Reglement verfehlt; was eilt (C3A-F-1-1)', async () => {
-		const r = await stimmeAb(BAU, [['Aebi', 'yes'], ['Bucher', 'yes'], ['Christen', 'yes'], ['Duss', 'no']]);
+		const r = await stimmeAb(BAU, [['Amuster', 'yes'], ['Bmuster', 'yes'], ['Cmuster', 'yes'], ['Dmuster', 'no']]);
 		behaupte(r.satz.startsWith('Angenommen'), `Nicht angenommen: ${r.satz.slice(0, 300)}`);
 		behaupte(/wäre er abgelehnt: .*300 Ja von 1000 Wertquoten, nötig 501\./.test(r.kasten), `Das Ergebnis nach Gesetz und Reglement fehlt: ${r.kasten.slice(0, 1500)}`);
 		behaupte(

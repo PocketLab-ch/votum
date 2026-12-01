@@ -90,25 +90,25 @@ die Beschlussfähigkeit dann nach der Regel fest, die Sie aus der Ordnung unter
 «Beschlussfähigkeit» erfassen, auch wenn sie milder ist als beim
 Stockwerkeigentum; ohne erfasste Regel rechnet es keine Schwelle und schreibt
 ins Protokoll, dass das Gesetz keine Mindestzahl kennt und viele Beschlüsse die
-Mehrheit aller Miteigentümer brauchen (Entscheide 0066 und 0067; Schritt 12).
-Ein Wechsel zurück zum Stockwerkeigentum geht erst, wenn keine mildere Regel
-mehr erfasst ist, und keiner der beiden Wechsel von der Freigabe einer
-Einladung bis zum Siegel ihres Protokolls.
+Mehrheit aller Miteigentümer brauchen (Schritt 12). Ein Wechsel zurück zum
+Stockwerkeigentum geht erst, wenn keine mildere Regel mehr erfasst ist, und
+keiner der beiden Wechsel von der Freigabe einer Einladung bis zum Siegel ihres
+Protokolls.
 
-**Bei Miteigentum zählt Votum die «Mehrheit aller» nach allen** (Entscheid
-0067): Grössere Reparaturen, Umbauten und wichtigere Verwaltungsgeschäfte
-(ZGB Art. 647a Abs. 2 bis 647e Abs. 2) brauchen die Zustimmung der Mehrheit
-aller Miteigentümer, auch der abwesenden. Bei sechs Miteigentümern sind das
-vier Ja, gleich wie viele da sind. Die Lesarten L9 und L13 stehen deshalb fest
-auf «alle», die Lesarten zum Mehr (L2, L4, L6, L11, L12, L17) fest auf dem
-Wortlaut des Gesetzes; zählt Ihre Ordnung ausdrücklich nur die Anwesenden,
-erfassen Sie das unter «Reglement und Quoren» als Regel der Ordnung. Eine
-Bestimmung, die das Gesetz vorbehält («soweit das Gesetz nichts anderes
-vorschreibt»), ist keine solche Abweichung. Die Wahl einer Verwaltung zählt
-nach ZGB Art. 647a Abs. 2 ebenfalls nach allen. An Karten, die sich auf eine
-Regel nur des Stockwerkeigentums stützen (etwa Abberufung der Verwaltung,
-Erneuerungsfonds, Wertquoten), steht ein Hinweis; Votum rechnet dort vorläufig
-wie im Stockwerkeigentum, prüfen Sie das Mehr an der Ordnung.
+**Bei Miteigentum zählt Votum die «Mehrheit aller» nach allen**: Grössere
+Reparaturen, Umbauten und wichtigere Verwaltungsgeschäfte (ZGB Art. 647a Abs. 2
+bis 647e Abs. 2) brauchen die Zustimmung der Mehrheit aller Miteigentümer, auch
+der abwesenden. Bei sechs Miteigentümern sind das vier Ja, gleich wie viele da
+sind. Die Lesarten L9 und L13 stehen deshalb fest auf «alle», die Lesarten zum
+Mehr (L2, L4, L6, L11, L12, L17) fest auf dem Wortlaut des Gesetzes; zählt Ihre
+Ordnung ausdrücklich nur die Anwesenden, erfassen Sie das unter «Reglement und
+Quoren» als Regel der Ordnung. Eine Bestimmung, die das Gesetz vorbehält
+(«soweit das Gesetz nichts anderes vorschreibt»), ist keine solche Abweichung.
+Die Wahl einer Verwaltung zählt nach ZGB Art. 647a Abs. 2 ebenfalls nach allen.
+An Karten, die sich auf eine Regel nur des Stockwerkeigentums stützen (etwa
+Abberufung der Verwaltung, Erneuerungsfonds, Wertquoten), steht ein Hinweis;
+Votum rechnet dort vorläufig wie im Stockwerkeigentum, prüfen Sie das Mehr an
+der Ordnung.
 
 **Wertquoten-Nenner.** Üblich sind Tausendstel; manche Reglemente rechnen in
 Zehntausendsteln oder Hundertsteln. Nehmen Sie, was im Reglement steht. Die
@@ -276,8 +276,8 @@ Die Gemeinschaft kann jede Vorgabe umstellen.
 | L17 | Mit welchem Mehr wird über die Bezahlung einer Arbeit aus dem Erneuerungsfonds entschieden, wenn Reglement und Errichtungsbeschluss es nicht sagen? | Strengere Auffassung | Nach dem SVIT-Kommentar |
 
 Bei L4 ist die Vorgabe seit der Fassung 2026-11-13 das qualifizierte Mehr nach
-dem Wortlaut von Art. 647b Abs. 1 ZGB, vorher war es das einfache (Entscheid
-0048). Wer L4 nie umgestellt hatte, steht seither auf der neuen Vorgabe; der
+dem Wortlaut von Art. 647b Abs. 1 ZGB, vorher war es das einfache. Wer L4 nie
+umgestellt hatte, steht seither auf der neuen Vorgabe; der
 Verlauf der Gemeinschaft nennt dafür «Votum, neue Vorgabe». Wer das einfache
 Mehr selbst eingestellt hatte, bleibt dort. Freigegebene Versammlungen rechnen
 weiter nach der Wahl, die bei der Freigabe galt. Haben Sie ein Traktandum zu
@@ -451,15 +451,14 @@ Abweichung der Leitung mit einem anderen Mehr.
   abgelaufen ist und die Nachfrage bei der Bewirtschaftung nichts ergeben hat.
   Ergebnisse aus früheren Fassungen behalten den Satz von damals. An der Wahl einer Bewirtschaftung nennt der Rat dazu den
   Vertrag mit der neuen, ab der Fassung 2026-12-08 an der Abberufung auch,
-  dass sie sofort wirkt. Seit Block c3b2 (26.11.2026, für alle Fassungen) rät
-  er an der Wahl, die Klausel zum Teil des Antrags zu machen, über den
-  abgestimmt wird; ist das
+  dass sie sofort wirkt. An der Wahl rät er, unabhängig von der Fassung, die Klausel zum
+  Teil des Antrags zu machen, über den abgestimmt wird; ist das
   nicht geschehen, bestimmen Sie noch in dieser Versammlung, wer sie mit der neuen
   vereinbart, mit einer Vollmacht der Versammlung, wenn das Reglement es nicht
   regelt.
 
-**Was der Rat überall sagt, nicht nur hier** (seit Block c3b2, für alle
-Fassungen). An der Abberufung einer Bewirtschaftung sagt er, dass sie der Bank
+**Was der Rat überall sagt, nicht nur hier** (für alle Fassungen). An der
+Abberufung einer Bewirtschaftung sagt er, dass sie der Bank
 und den anderen Vertragspartnern gegenüber schon mit Ihrer Mitteilung an sie
 wirkt. Bei der zweiten Nachfrage, nach einer Klagebewilligung, fragen Sie auch
 die Person, die die Gemeinschaft in der Schlichtung vertreten hat, etwa einen
@@ -1029,12 +1028,11 @@ Rz. 19 ad Art. 712o). Am Einlass entscheidet ohnehin der Zugangscode und nicht
 der gedruckte Name. Wo Sie es wissen, tragen Sie es ein; wo nicht, wählen Sie
 «Niemand bezeichnet» und lassen es offen. Erfunden wird hier nichts.
 
-**Zur Wahl steht nur, wer selbst beteiligt ist** (Produktentscheid 27.08.2026).
-Soll jemand Aussenstehendes die Stimme abgeben, ist das keine Vertretung der
-Gemeinschaft, sondern eine **Vollmacht**, und die läuft über ihren eigenen Weg.
-Zwei Wege für dieselbe Sache liefen früher oder später auseinander, und dann
-stünde am Versammlungstag Vertretung gegen Vollmacht, mit zwei Zahlen für
-dieselbe Stimme.
+**Zur Wahl steht nur, wer selbst beteiligt ist.** Soll jemand Aussenstehendes
+die Stimme abgeben, ist das keine Vertretung der Gemeinschaft, sondern eine
+**Vollmacht**, und die läuft über ihren eigenen Weg. Zwei Wege für dieselbe
+Sache liefen früher oder später auseinander, und dann stünde am Versammlungstag
+Vertretung gegen Vollmacht, mit zwei Zahlen für dieselbe Stimme.
 
 Erfasst wird das als **eine einzige Eigentümerzeile**. Beim Erfassen steht dazu
 die Frage **«Wem gehört die Einheit?»** mit zwei Antworten: *Alleineigentum*
@@ -1274,10 +1272,10 @@ beeinflussen — und dagegen hilft nur, dass Sie wissen, was Sie vor sich haben.
 > Alles darin hat ein Sprachmodell formuliert oder gewählt, und zwar aus einem
 > Text, den nicht zwingend Sie geschrieben haben.
 
-Die Regel gilt in **beide** Richtungen, und darauf kam es bei der Abnahme an: Im
-Protokollentwurf steht Ihr eigenes Votum links **ausserhalb** des Kastens und der
-Vorschlag rechts darin — sonst wäre Ihr eigener Satz als Maschinenantwort
-ausgewiesen. Beim Erfordernisvorschlag steht der ermittelte Fall ausserhalb (den
+Die Regel gilt in **beide** Richtungen: Im Protokollentwurf steht Ihr eigenes
+Votum links **ausserhalb** des Kastens und der Vorschlag rechts darin — sonst
+wäre Ihr eigener Satz als Maschinenantwort ausgewiesen. Beim
+Erfordernisvorschlag steht der ermittelte Fall ausserhalb (den
 rechnet die Anwendung aus dem Regelwerk) und der Weg dorthin darin.
 
 Ein Filter dagegen wäre wirkungslos: Wer weiss, dass gefiltert wird, formuliert
@@ -1344,11 +1342,6 @@ Frage für Frage zeigt. Drei Knöpfe halten fest, was Sie damit gemacht haben:
   nichts. Sie sagen ja gerade, dass Sie selbst entscheiden — den Baum durchlaufen
   Sie danach wie immer.
 
-> **Bis zum 03.09.2026 setzte auch der erste Knopf nichts.** Er hielt nur fest,
-> *dass* Sie der Empfehlung gefolgt sind. Wer ihn drückte und weiterging, stand
-> mit einem Traktandum ohne Erfordernis da — gefunden im Praxisdurchlauf, an
-> einer laufenden Versammlung.
-
 Dieselbe Auswahl steht auch beim **Folgeantrag im Saal** (*Sitzungsleitung →
 Traktandum aufnehmen*). Dort ist sie am wichtigsten: Ein Folgeantrag entsteht in
 der Versammlung, braucht vor der Abstimmung ein Erfordernis, und der Weg über
@@ -1400,24 +1393,23 @@ Drei Dinge, die Sie wissen müssen:
   eine Regel hinterlegt, die in jeder Hinsicht strenger ist als das Gesetz,
   steht der Satz auch, weil umstritten ist, ob das Reglement seine eigene
   Änderung erschweren darf (Rz. 40 und 125 ad Art. 712g). Das gilt
-  unabhängig von L6 (Entscheid 0042).
+  unabhängig von L6.
   **Fehlt der Satz, ist das Mehr nicht unbedingt unbestritten.** Beim
   Übertragen der Zuständigkeit für gewöhnliche Verwaltungshandlungen rechnet
   die Anwendung nach der Voreinstellung die mildere Lesart; die Gemeinschaft
   kann auf der Seite [«Lesarten»](#lesarten-der-gemeinschaft) umstellen. Bei
   der Wahl der Bewirtschaftung, wenn das Reglement ihre Kompetenzen schon
   erweitert hat, rechnet sie seit der Fassung 2026-11-13 nach der Vorgabe das
-  qualifizierte Mehr nach dem Wortlaut von Art. 647b Abs. 1 ZGB (Lesart L4,
-  Entscheid 0048); Traktanden älterer Fassungen rechnen dort weiter das
-  einfache. Die mildere Lesart rechnet sie auch bei dieser Wahl, wenn Ihre
-  Gemeinschaft dort «Einfaches Mehr» eingestellt hat, ebenso bei der
-  Ermächtigung zur Prozessführung, wenn sie dort «Einfaches Mehr»
-  eingestellt hat, und an der Ermächtigung zur Ausschlussklage, wenn sie dort
-  «Anwesende und Vertretene ohne den Beklagten» eingestellt hat; dann sagt es
-  der Satz zur Lesart vor der Abstimmung. Den Streit
-  nennt die Karte des Erfordernisses; Sie sehen sie, wenn Sie den
-  Entscheidbaum bis zu diesem Fall durchgehen, unter «Erfordernis ändern» oder
-  unter «Mehrheiten» im Kopfmenü.
+  qualifizierte Mehr nach dem Wortlaut von Art. 647b Abs. 1 ZGB (Lesart L4);
+  Traktanden älterer Fassungen rechnen dort weiter das einfache. Die mildere
+  Lesart rechnet sie auch bei dieser Wahl, wenn Ihre Gemeinschaft dort
+  «Einfaches Mehr» eingestellt hat, ebenso bei der Ermächtigung zur
+  Prozessführung, wenn sie dort «Einfaches Mehr» eingestellt hat, und an der
+  Ermächtigung zur Ausschlussklage, wenn sie dort «Anwesende und Vertretene ohne
+  den Beklagten» eingestellt hat; dann sagt es der Satz zur Lesart vor der
+  Abstimmung. Den Streit nennt die Karte des Erfordernisses; Sie sehen sie, wenn
+  Sie den Entscheidbaum bis zu diesem Fall durchgehen, unter «Erfordernis
+  ändern» oder unter «Mehrheiten» im Kopfmenü.
 - **Teile, die verschieden zu beschliessen sind, gehören einzeln in die
   Einladung.** Enthält ein Projekt Teile, die rechtlich verschieden zu
   beschliessen sind, etwa notwendige und nützliche Massnahmen? Oder zeichnen
@@ -1526,17 +1518,17 @@ ein Verlust, den Sie nirgends sähen. Ändern Sie jene, oder heben Sie sie
 zuerst auf.
 
 > **Sechs Fälle, in denen die hinterlegte Regel danebensteht statt zu gelten**
-> (seit dem 15.08.2026 nach dem Rechtsgrund des einzelnen Ergebnisses, nicht
-> mehr pauschal nach der Einstimmigkeit). Die Regel verschwindet dabei nie;
-> der Grund steht auf der Ergebniskarte unter **Reglementsvorbehalt**, und die
-> Erfassungsseite sagt Ihnen je Geschäftsart voraus, wo Ihre Regel greift.
+> (ab der Fassung 2026-08-15 nach dem Rechtsgrund des einzelnen Ergebnisses,
+> in älteren Fassungen pauschal nach der Einstimmigkeit). Die Regel verschwindet dabei nie; der Grund steht auf der
+> Ergebniskarte unter **Reglementsvorbehalt**, und die Erfassungsseite sagt
+> Ihnen je Geschäftsart voraus, wo Ihre Regel greift.
 >
 > | Fall | Warum |
 > |---|---|
 > | **Grenzfall** | Offen ist nicht die Schwelle, sondern die Einordnung. Die Regel anzuwenden hiesse, genau diese Frage stillschweigend zu beantworten. |
-> | **Zwingendes Recht** | Manche Erfordernisse lässt das Gesetz nicht anrühren, oder die Anwendung rechnet dort vorsichtig: die Abberufung der Bewirtschaftung, die Genehmigung geänderter Wertquoten, Quoren- und Zuständigkeitsbestimmungen, Vorkaufs- und Einspracherechte, die Aufhebung, seit der Fassung 2026-10-19 eine Mehrheitsregel für Verkauf, Belastung oder Zweckänderung und, nach der strengeren Lesart, eine Bestimmung über etwas anderes als Nutzung und Verwaltung, seit der Fassung 2026-10-27 ebenso die Übertragung an Bewirtschaftung, Ausschuss oder Delegierten, die bei einem Geschäft der Versammlung das letzte Wort gibt; sie braucht die Zustimmung aller Eigentümer (Rz. 45 ad Art. 712m, Rz. 91 ad Art. 712g; Entscheid 0018). Eine abweichende Reglementsbestimmung wendet die Anwendung nicht an. Seit der Fassung 2026-10-15 sagen zwei Karten genauer, warum: Bei der Abberufung darf ein Reglement das Mehr weder erschweren noch erleichtern (SVIT-Kommentar Rz. 64 ad Art. 712g; anderer Meinung K. Müller, nach Donau Rz. 740); bei den Wertquoten ist umstritten, ob die Gemeinschaft auf die Genehmigung durch die Versammlung verzichten kann (Rz. 86 f. ad Art. 712e), eine Erleichterung erörtert der Kommentar nicht. Wird eine solche Bestimmung im Saal eingewendet, zählen Sie so, wie es die Karte sagt, also nach dem Gesetz oder, wo sie es so nennt, nach der strengeren Lesart, und halten den Einwand im Protokoll fest. |
-> | **Gesperrt, weil umstritten** | Seit der Fassung 2026-10-15 nur noch die luxuriöse bauliche Massnahme und Verkauf oder Belastung des Grundstücks. Bei der luxuriösen Massnahme geht strenger als die Zustimmung aller nicht, und ob ein Reglement sie erleichtern darf, ist umstritten (Rz. 136 ad Art. 712a). Beim Verkauf wendet der SVIT-Kommentar die andere Ordnung nach Art. 648 Abs. 2 ausdrücklich auch im Stockwerkeigentum an (Rz. 18 ad Art. 712g), anderer Meinung ist Marxer für das Stockwerkeigentum im Baurecht (Rz. 351); umstritten ist, ob eine solche Ordnung spätere Erwerber bindet (Marxer Rz. 352 mit Fn. 1257). So sagt es die Karte seit der Fassung 2026-10-16; vorher stellte sie den Streit strenger dar als die Quelle. Die Anwendung wendet eine hinterlegte Regel dort nicht an und rechnet nach dem Gesetz; wird sie im Saal eingewendet, halten Sie den Einwand im Protokoll fest. Bis zur Fassung 2026-10-15 stand diese Zeile für acht Karten und schloss mit «Wurde sie es, dürfen Sie nach ihr auszählen»; einen Weg dazu gab es in der Anwendung nicht. |
-> | **Einordnen** | Betrifft das Mehr der Reglementsänderung (ZGB Art. 712g Abs. 3), seit der Fassung 2026-10-06, und die Ermächtigung zur Ausschlussklage (ZGB Art. 649b Abs. 2), seit der Fassung 2026-10-07. Die Anwendung wendet Ihre Regel an, wenn sie in jeder Hinsicht strenger oder in jeder Hinsicht milder ist als das Gesetz. Ist sie in einem Punkt strenger und in einem anderen milder, etwa zwei Drittel der Anwesenden nach Köpfen ohne die Wertquoten des Gesetzes, rechnet sie nach dem Gesetz und nennt Ihre Regel dazu. Hinterlegen Sie die Regel so, wie sie im Reglement steht. Bei der Ausschlussklage liest die Anwendung «alle Eigentümer» als alle ohne den Beklagten (wörtlich genommen bräuchte es manchmal eine Ja-Stimme mehr), und der Beklagte stimmt in keinem Fall mit, auch nicht unter einer Regel, die auf die Anwesenden abstellt. Ob eine Verschärfung beim Reglement überhaupt gilt, ist umstritten, und eine Erleichterung musste selbst einstimmig beschlossen sein (Art. 712g Rz. 84). Bei der Ausschlussklage lässt das Gesetz für dieses Mehr eine andere Regel zu (ZGB Art. 649b Abs. 2: «wenn nichts anderes vereinbart ist»). Sie muss schon bei der Gründung festgelegt oder später mit Zustimmung aller Eigentümer eingeführt worden sein; ein Reglementsbeschluss mit qualifiziertem Mehr genügt nicht (ZGB Art. 712g Abs. 2). Der SVIT-Kommentar hält die Bestimmung für zwingend, nennt das selbst umstritten, und eine Verschärfung für unzulässig (Art. 712g Rz. 55, Art. 712a Rz. 206). Wie eine hinterlegte Bestimmung eingeführt wurde, prüft die Anwendung nicht. Eine Abweichung von der gesetzlichen Zählweise muss einstimmig beschlossen werden (Art. 712m Rz. 186). Ob sie trotzdem gilt, wenn sie ohne Einstimmigkeit ins Reglement kam und nicht rechtzeitig angefochten wurde, ist nicht geklärt. Dafür spricht BGE 143 III 537 E. 4.2.4: Dort hielt das Bundesgericht einen Wechsel von Köpfen zu Anteilen, der ohne Einstimmigkeit beschlossen worden war, nur für anfechtbar. Für eine Bestimmung zu diesem Mehr hat kein Gericht entschieden. Eine neue Bestimmung zu diesem Mehr führen Sie mit Zustimmung aller Eigentümer ein (seit der Fassung 2026-11-04). Eine mildere Regel wendet die Anwendung auch dort an; sicher ist die Ermächtigung erst, wenn sie auch die Mehrheit über alle ohne den Beklagten erreicht. Diese Zahl nennt Ihnen Votum ab der Fassung 2026-10-25 nach der Auszählung selbst, wenn das Ergebnis abweicht; von Hand zählen müssen Sie sie nicht mehr (Entscheid 0023). Traktanden aus älteren Fassungen behalten ihr Erfordernis: bei der Reglementsänderung nur eine Regel, die nachweislich nicht strenger ist, bei der Ausschlussklage ab der Fassung vom 15.08.2026 keine. Dass der Beklagte nicht mitstimmt, gilt seit dem 29.09.2026 aber in jeder Fassung, auch unter einer anderen Bezugsgrösse. |
+> | **Zwingendes Recht** | Manche Erfordernisse lässt das Gesetz nicht anrühren, oder die Anwendung rechnet dort vorsichtig: die Abberufung der Bewirtschaftung, die Genehmigung geänderter Wertquoten, Quoren- und Zuständigkeitsbestimmungen, Vorkaufs- und Einspracherechte, die Aufhebung, seit der Fassung 2026-10-19 eine Mehrheitsregel für Verkauf, Belastung oder Zweckänderung und, nach der strengeren Lesart, eine Bestimmung über etwas anderes als Nutzung und Verwaltung, seit der Fassung 2026-10-27 ebenso die Übertragung an Bewirtschaftung, Ausschuss oder Delegierten, die bei einem Geschäft der Versammlung das letzte Wort gibt; sie braucht die Zustimmung aller Eigentümer (Rz. 45 ad Art. 712m, Rz. 91 ad Art. 712g). Eine abweichende Reglementsbestimmung wendet die Anwendung nicht an. Seit der Fassung 2026-10-15 sagen zwei Karten genauer, warum: Bei der Abberufung darf ein Reglement das Mehr weder erschweren noch erleichtern (SVIT-Kommentar Rz. 64 ad Art. 712g; anderer Meinung K. Müller, nach Donau Rz. 740); bei den Wertquoten ist umstritten, ob die Gemeinschaft auf die Genehmigung durch die Versammlung verzichten kann (Rz. 86 f. ad Art. 712e), eine Erleichterung erörtert der Kommentar nicht. Wird eine solche Bestimmung im Saal eingewendet, zählen Sie so, wie es die Karte sagt, also nach dem Gesetz oder, wo sie es so nennt, nach der strengeren Lesart, und halten den Einwand im Protokoll fest. |
+> | **Gesperrt, weil umstritten** | Seit der Fassung 2026-10-15 nur noch die luxuriöse bauliche Massnahme und Verkauf oder Belastung des Grundstücks. Bei der luxuriösen Massnahme geht strenger als die Zustimmung aller nicht, und ob ein Reglement sie erleichtern darf, ist umstritten (Rz. 136 ad Art. 712a). Beim Verkauf wendet der SVIT-Kommentar die andere Ordnung nach Art. 648 Abs. 2 ausdrücklich auch im Stockwerkeigentum an (Rz. 18 ad Art. 712g), anderer Meinung ist Marxer für das Stockwerkeigentum im Baurecht (Rz. 351); umstritten ist, ob eine solche Ordnung spätere Erwerber bindet (Marxer Rz. 352 mit Fn. 1257). So sagt es die Karte seit der Fassung 2026-10-16; vorher stellte sie den Streit strenger dar als die Quelle. Die Anwendung wendet eine hinterlegte Regel dort nicht an und rechnet nach dem Gesetz; wird sie im Saal eingewendet, halten Sie den Einwand im Protokoll fest. |
+> | **Einordnen** | Betrifft das Mehr der Reglementsänderung (ZGB Art. 712g Abs. 3), seit der Fassung 2026-10-06, und die Ermächtigung zur Ausschlussklage (ZGB Art. 649b Abs. 2), seit der Fassung 2026-10-07. Die Anwendung wendet Ihre Regel an, wenn sie in jeder Hinsicht strenger oder in jeder Hinsicht milder ist als das Gesetz. Ist sie in einem Punkt strenger und in einem anderen milder, etwa zwei Drittel der Anwesenden nach Köpfen ohne die Wertquoten des Gesetzes, rechnet sie nach dem Gesetz und nennt Ihre Regel dazu. Hinterlegen Sie die Regel so, wie sie im Reglement steht. Bei der Ausschlussklage liest die Anwendung «alle Eigentümer» als alle ohne den Beklagten (wörtlich genommen bräuchte es manchmal eine Ja-Stimme mehr), und der Beklagte stimmt in keinem Fall mit, auch nicht unter einer Regel, die auf die Anwesenden abstellt. Ob eine Verschärfung beim Reglement überhaupt gilt, ist umstritten, und eine Erleichterung musste selbst einstimmig beschlossen sein (Art. 712g Rz. 84). Bei der Ausschlussklage lässt das Gesetz für dieses Mehr eine andere Regel zu (ZGB Art. 649b Abs. 2: «wenn nichts anderes vereinbart ist»). Sie muss schon bei der Gründung festgelegt oder später mit Zustimmung aller Eigentümer eingeführt worden sein; ein Reglementsbeschluss mit qualifiziertem Mehr genügt nicht (ZGB Art. 712g Abs. 2). Der SVIT-Kommentar hält die Bestimmung für zwingend, nennt das selbst umstritten, und eine Verschärfung für unzulässig (Art. 712g Rz. 55, Art. 712a Rz. 206). Wie eine hinterlegte Bestimmung eingeführt wurde, prüft die Anwendung nicht. Eine Abweichung von der gesetzlichen Zählweise muss einstimmig beschlossen werden (Art. 712m Rz. 186). Ob sie trotzdem gilt, wenn sie ohne Einstimmigkeit ins Reglement kam und nicht rechtzeitig angefochten wurde, ist nicht geklärt. Dafür spricht BGE 143 III 537 E. 4.2.4: Dort hielt das Bundesgericht einen Wechsel von Köpfen zu Anteilen, der ohne Einstimmigkeit beschlossen worden war, nur für anfechtbar. Für eine Bestimmung zu diesem Mehr hat kein Gericht entschieden. Eine neue Bestimmung zu diesem Mehr führen Sie mit Zustimmung aller Eigentümer ein (seit der Fassung 2026-11-04). Eine mildere Regel wendet die Anwendung auch dort an; sicher ist die Ermächtigung erst, wenn sie auch die Mehrheit über alle ohne den Beklagten erreicht. Diese Zahl nennt Ihnen Votum ab der Fassung 2026-10-25 nach der Auszählung selbst, wenn das Ergebnis abweicht; von Hand zählen müssen Sie sie nicht mehr. Traktanden aus älteren Fassungen behalten ihr Erfordernis: bei der Reglementsänderung nur eine Regel, die nachweislich nicht strenger ist, bei der Ausschlussklage ab der Fassung vom 15.08.2026 keine. Dass der Beklagte nicht mitstimmt, gilt seit dem 29.09.2026 aber in jeder Fassung, auch unter einer anderen Bezugsgrösse. |
 > | **Nur verschärfen** | Seit der Fassung 2026-10-20 die Einsprache gegen Verkauf, Vermietung, Nutzniessung oder Wohnrecht (ZGB Art. 712c Abs. 2): Erleichtern lässt sich ihr Mehr nie. Die Anwendung wendet nur eine Regel an, die Sie für genau diesen Fall hinterlegt haben und die in keiner Hinsicht milder ist als das Gesetz. Hinterlegen Sie nur eine, die so zustande kam, wie der Rechtssatz der Karte es verlangt; prüfen kann die Anwendung das nicht. Eine mildere, eine nicht vergleichbare und eine Regel für die ganze Grundordnung wendet sie nicht an, und die Einstellung, Enthaltungen nicht zu zählen, greift hier nicht. Die Karte nennt jeweils den Grund. |
 > | **Kenntnisnahme** | Es wird nicht abgestimmt. |
 >
@@ -1558,9 +1550,7 @@ zuerst auf.
 > Prozessführung, gewöhnliche Verwaltungshandlung und die Zuständigkeit dafür.
 > Dazu kommen die zwei Fälle unter «Einordnen», wenn Ihre Regel sich
 > einordnen lässt, und seit der Fassung 2026-10-20 die Einsprache, wenn Ihre
-> Regel strenger ist. (Bis zum 29.09.2026 nannte diese Stelle acht Fälle; die
-> Prozessführung, die erweiterten Kompetenzen und die gewöhnliche
-> Verwaltungshandlung fehlten, obwohl die Anwendung dort Ihre Regel anwendet.)
+> Regel strenger ist.
 >
 > **An den erweiterten Kompetenzen der Bewirtschaftung nur eine Regel für
 > genau diesen Fall** (seit der Fassung 2026-10-30). Eine Regel für die ganze
@@ -1584,12 +1574,12 @@ zuerst auf.
 > Einladung in diesen Kasten.
 >
 > **Seit der Fassung 2026-10-15 auch dort, wo das Gesetz eine einstimmige
-> Vereinbarung verlangt** (Produktentscheid 07.10.2026 nach einer
-> Fachprüfung): bei der notwendigen und der nützlichen baulichen Massnahme,
-> der Benutzungsweise, der Zweckbestimmung und den wichtigeren
+> Vereinbarung verlangt**: bei der notwendigen und der nützlichen baulichen
+> Massnahme, der Benutzungsweise, der Zweckbestimmung und den wichtigeren
 > Verwaltungshandlungen. Rechtmässig ist Ihre Regel dort nur, wenn alle
 > Eigentümer ihr zugestimmt haben, nicht nur die Anwesenden, oder wenn sie im
-> Begründungsakt steht, und wenn sie klar gefasst ist; bei der
+> Begründungsakt steht (ZGB Art. 712g Abs. 2; bei der Zweckbestimmung Art. 648
+> Abs. 2), und wenn sie klar gefasst ist; bei der
 > Zweckbestimmung braucht es in der Regel die Unterschrift aller (Rz. 8a ad
 > Art. 712m). Ob eine mit weniger beschlossene Bestimmung nach Ablauf der
 > Anfechtungsfrist trotzdem gilt, ist nicht geklärt; die Karte nennt beide
@@ -1620,9 +1610,9 @@ zuerst auf.
 > sie im Begründungsakt steht. Ob ein Reglement das Mehr dort senken darf, ist
 > umstritten, und der SVIT-Kommentar ist darin nicht eindeutig: Rz. 54 ad
 > Art. 712g lässt es zu, Rz. 136 ad Art. 712a hält das System von Art. 647e
-> Abs. 1 und 2 für zwingend (so sagt es die Karte seit der Fassung 2026-10-16;
-> Produktentscheid 08.10.2026: Die Anwendung wendet eine mildere Regel weiter
-> an, die Gemeinschaft trägt die Wahl). Sagen Sie vor
+> Abs. 1 und 2 für zwingend (so sagt es die Karte seit der Fassung 2026-10-16).
+> Die Anwendung wendet eine mildere Regel trotzdem an; das Risiko trägt die
+> Gemeinschaft. Sagen Sie vor
 > der Abstimmung an, nach welcher Bestimmung gezählt wird. Erreicht der
 > Beschluss auch das gesetzliche Erfordernis, kommt es auf Ihre Bestimmung nicht
 > an. Sonst ist er angreifbarer. Bei den Beschlüssen nach
@@ -1643,18 +1633,12 @@ zuerst auf.
 > Liegenschaft nach. Ist nichts gekommen, vollziehen Sie. Ist ein Gesuch
 > eingegangen, vollziehen Sie nur, was eilt, bis das Verfahren endgültig
 > abgeschlossen ist. Wie lange danach noch geklagt werden kann und wen Sie dann
-> beim Gericht fragen, sagt die Karte (seit Block c3b2 für alle Fassungen).
+> beim Gericht fragen, sagt die Karte (für alle Fassungen).
 > Ein bestehendes Traktandum ziehen Sie auf der
 > Reglementsseite nach, solange die Versammlung nicht eröffnet ist.
 >
-> > **Diese Zeile sagte bis zum 23.09.2026 das Gegenteil** («Mildern darf ein
-> > Reglement, wo das Gesetz das zulässt, ZGB Art. 647b bis 647d»). Genau für
-> > Art. 647b bis 647d tut die Anwendung das seither nicht mehr: Sie fallen
-> > unter Art. 712g Abs. 2. Wer die alte Zeile las, erwartete seine Regel
-> > angewandt zu sehen und fand sie nicht.
->
-> **Die Karte erklärt dann Ihre Regel, nicht das Gesetz** (seit 29.09.2026,
-> Fassung 2026-10-08). Unter der Formel steht, dass das Mehr aus Ihrem
+> **Die Karte erklärt dann Ihre Regel, nicht das Gesetz** (seit der Fassung
+> 2026-10-08). Unter der Formel steht, dass das Mehr aus Ihrem
 > Reglement stammt. Was das Gesetz verlangt hätte und warum, steht darunter im
 > eigenen Abschnitt **Zum gesetzlichen Erfordernis**, direkt nach dem
 > Reglementsvorbehalt. Was dort über das Rechnen der Anwendung steht, gilt
@@ -1673,9 +1657,9 @@ zuerst auf.
 
 #### Warnungen am Erfordernis
 
-Seit dem 17.10.2026 steht in der Traktandenliste unter dem Erfordernis eine
-Warnung, wenn eine dieser drei Lagen zutrifft. Keine davon sperrt etwas; die
-Anwendung sagt es, Sie entscheiden.
+In der Traktandenliste steht unter dem Erfordernis eine Warnung, wenn eine
+dieser drei Lagen zutrifft. Keine davon sperrt etwas; die Anwendung sagt es, Sie
+entscheiden.
 
 - **Zirkulationsbeschluss als Traktandum.** Er entsteht nicht durch eine
   Abstimmung, sondern schriftlich: Alle Eigentümer unterschreiben den Antrag,
@@ -1776,12 +1760,8 @@ nichts.**
 > gab. Wer den Weg Zeile für Zeile liest, findet so etwas in Sekunden; wer nur
 > das Ergebnis liest, übernimmt es.
 >
-> Genau dieser Fall war am 05.08.2026 der Anlass, die **Hilfetexte** des Astes
-> «Bauen, sanieren, erneuern» zu schärfen (Fassung 2026-08-05): Sie sagten, was
-> Erhaltung ist, aber nicht, was sie **nicht** ist. Danach lagen achtzehn von
-> achtzehn Einordnungen richtig — vorher fünf von sechs, mit dem Liftanbau als
-> hartnäckigem Ausreisser. Was einem Modell hilft, hilft auch dem Menschen, der
-> den Baum durchläuft.
+> Die **Hilfetexte** des Astes «Bauen, sanieren, erneuern» sagen deshalb seit
+> der Fassung 2026-08-05 auch, was Erhaltung **nicht** ist.
 
 Die Einschätzung ist ausserdem **nicht reproduzierbar**: Derselbe Text kann
 morgen anders eingeordnet werden. Sie ist ein zweites Paar Augen, das manchmal
@@ -1825,7 +1805,7 @@ Vorher prüft die Anwendung und trennt dabei zwei Stufen:
 
 | Stufe | Bedeutung |
 |---|---|
-| **Das steht der Freigabe entgegen** | Hält auf. Etwas wäre falsch, ohne dass es auffiele. Dazu, gewollt, eine Ausschlussklage ohne eingetragene beklagte Partei (seit 29.09.2026) und eine Einsprache ohne eingetragene Partei, die verkauft, vermietet oder belastet (seit der Fassung 2026-10-20). |
+| **Das steht der Freigabe entgegen** | Hält auf. Etwas wäre falsch, ohne dass es auffiele. Dazu, gewollt, eine Ausschlussklage ohne eingetragene beklagte Partei und eine Einsprache ohne eingetragene Partei, die verkauft, vermietet oder belastet (seit der Fassung 2026-10-20). |
 | **Auffällig, hält aber nicht auf** | Lässt sich nachholen. Geht mit der Freigabe in den Verlauf. |
 
 Zählt Ihre Gemeinschaft je Einheit und braucht ein Traktandum das qualifizierte
@@ -2148,8 +2128,8 @@ Wer also § 15 «zwei Drittel für eine Erhöhung des Erneuerungsfondsbeitrags»
 erfasst, **verschärft damit auch die anderen vier**. Ein Budget, das mit 3:2
 angenommen wäre, gilt dann als abgelehnt.
 
-**Seit dem 22.08.2026 können Sie das steuern.** Sobald eine Geschäftsart mehr
-als einen Fall umfasst, fragt die Seite: «Wofür genau gilt die Regel?» — für
+**Das können Sie steuern.** Sobald eine Geschäftsart mehr als einen Fall
+umfasst, fragt die Seite: «Wofür genau gilt die Regel?» — für
 alle Geschäfte der Art, oder nur für einen bestimmten. Nennt Ihre
 Reglementsklausel einen einzelnen Fall («Erhöhung des
 Erneuerungsfondsbeitrags»), wählen Sie ihn.
@@ -2279,17 +2259,17 @@ sagen Sie das strengere Mehr zu Beginn des Traktandums an. Was nach der Eröffnu
 und nach dem Schluss gilt, steht auf der Seite «Reglement» im Absatz unter dem
 Häkchen: vor der Abstimmung das Mehr der Karte am Traktandum übernehmen, danach ein
 «angenommen», das nur Ihre Regel erreicht, mit «Beschluss von Hand festhalten»
-berichtigen (Entscheid 0070). Ein Traktandum, das erst
-nach der Freigabe dazukommt, etwa ein Folgeantrag, oder dessen Fall Sie nach der
-Freigabe wechseln, zeigt den Hinweis nach dem Häkchen von heute. Der Quorum-Finder ohne Traktandum zeigt immer den Hinweis nach
-dem Häkchen von heute.
+berichtigen. Ein Traktandum, das erst nach der Freigabe dazukommt, etwa ein
+Folgeantrag, oder dessen Fall Sie nach der Freigabe wechseln, zeigt den Hinweis
+nach dem Häkchen von heute. Der Quorum-Finder ohne Traktandum zeigt immer den
+Hinweis nach dem Häkchen von heute.
 
 Legen Sie Arbeit und Bezahlung in zwei Traktanden, zuerst die Arbeit, und sagen
 Sie in deren Antrag, wie sie bezahlt wird, wenn die Bezahlung aus dem Fonds
 nicht zustande kommt oder angefochten ist, etwa über einen Sonderbeitrag nach dem
 Verteiler der Arbeit; den Wortlaut je Fall zeigt die Karte. Stehen beide in einem einzigen Antrag, muss er beide Mehr
 erreichen; Votum rechnet je Traktandum nur eines. Das Antragsmuster für
-notwendige Massnahmen nennt den Fonds deshalb seit dem 17.11.2026 nicht mehr.
+notwendige Massnahmen nennt den Fonds deshalb nicht.
 
 ### Pendenzen — wer erledigt was bis wann
 
@@ -2493,7 +2473,7 @@ sollte dort auch stehen, **wie** unterschrieben wird.
 | **Ausländisch signiert** | Auch Signaturen ausländischer Anbieter kann der Validator nach eigener Angabe nicht vollständig prüfen, **auch deren qualifizierte nicht**. Wer die Prüfstelle nutzen will, signiert bei einem in der Schweiz anerkannten Anbieter. |
 
 So steht es in der Anleitung des Validators, gelesen am 26.11.2026 («cannot be
-verified in full», `docs/proben.md`, «(c3b3)»); zu Kosten sagt sie nichts.
+verified in full»); zu Kosten sagt sie nichts.
 
 **Die Falle steckt in einem Klick.** Dienste wie Skribble signieren über Swisscom
 wahlweise nach Schweizer Recht (ZertES) oder nach EU-Recht (eIDAS). Wählen Sie
@@ -2510,9 +2490,6 @@ Bewahren Sie auch neben der elektronischen Fassung einen Ausdruck auf, möglichs
 von Hand unterschrieben. Der SVIT-Kommentar empfiehlt ihn auf jeden Fall, auch
 wenn Ihr Reglement die rein elektronische Fassung erlaubt (Rz. 123, 141 ad
 Art. 712n).
-
-Die rechtliche Einordnung dazu — Formvorschriften, ZertES, Beweisrecht,
-Datenschutz — steht in `rechtspruefung-siegel-2026-08-22.md`.
 
 ### Der Schluss
 
@@ -2702,19 +2679,19 @@ mitstimmen. Sie kommt in dieselbe Spalte wie die Stimme, also dorthin, wo sonst
 Betroffene»** unter dem nötigen Mehr: Beim Beklagten der Ausschlussklage nicht,
 bei einer Zuteilung, für die es ihre Zustimmung braucht, schon. Dort stimmen sie
 ab wie alle anderen, ausser sie sind im Ausstand; eine 9 nähme sie sonst aus der
-Rechnung (Review DeepSeek zu
-Lesarten Block 2, 21.10.2026). Die Zeile steht nur, wo ein Traktandum der Mappe
+Rechnung. Die Zeile steht nur, wo ein Traktandum der Mappe
 Betroffene ausnimmt. Gehört eine Wohnung dem Beklagten mit anderen, nennt die
-Zeile für sie die 7 (siehe Ausschlussklage); bis A3 war es «leer», und leer
-zählte die Wohnung in einer Quote der Anwesenden mit, die Anwendung nicht.
+Zeile für sie die 7 (siehe Ausschlussklage). Lassen Sie das Feld
+nicht leer: Sonst zählt die Mappe diese Wohnung in einer Quote der Anwesenden mit, die
+Anwendung nicht.
 
 **Bei der Einsprache in einer Gemeinschaft je Einheit** (Lesart L3, seit der
 Fassung 2026-10-28) trägt die Mappe eine zweite Spalte «Stimme je Eigentümer».
 Nach der Wahl «je Eigentümer» rechnet die Einsprache mit ihr und die Spalte
 «zum Vergleich» je Einheit; nach der Wahl «je Einheit» umgekehrt.
 
-**Die Spalten «zum Vergleich»** (seit A3, 30.10.2026). Kündigt die Karte ein
-zweites Ergebnis an, nach der anderen Lesart (L1 bis L6, L11, L12, L17), nach der anderen
+**Die Spalten «zum Vergleich».** Kündigt die Karte ein zweites Ergebnis an, nach
+der anderen Lesart (L1 bis L6, L11, L12, L17), nach der anderen
 Zählweise der Köpfe (L13), nach der anderen
 Zählbasis an der Ausschlussklage oder nach dem Mehr aus Gesetz und Reglement,
 steht neben dem Traktandum eine Spalte, die dieselben Stimmen nach der anderen
@@ -2748,8 +2725,8 @@ der anderen Wahl zu L10 rechnet die Mappe nicht, weil sich aus denselben
 Einträgen nicht beide Zahlen bilden lassen; es nennt die Leitungsseite nach der
 Auszählung.
 
-**Die 8: nur über eine Person im Ausstand vertreten** (seit Lesarten Block 2).
-Wer einer Person Vollmacht gegeben hat, die bei diesem Traktandum im Ausstand
+**Die 8: nur über eine Person im Ausstand vertreten.** Wer einer Person
+Vollmacht gegeben hat, die bei diesem Traktandum im Ausstand
 ist, kann hier nicht stimmen, ist aber selbst nicht ausgeschlossen (BGE 134 III
 481 E. 3.8). Die Stimme seines Vertreters ist ungültig (E. 3.9); ob er dann in
 der Zahl bleibt, hat das Bundesgericht nicht entschieden. Votum zählt ihn wie
@@ -2815,7 +2792,7 @@ von vierzehn Traktanden zeigt und darüber schweigt, liest sich wie eine
 vollständige.
 
 **Den Stichentscheid** rechnet die Mappe wie die Anwendung, nur beim einfachen
-Mehr ohne Wertquoten (seit A2 und A3, für jede Art): nach Wertquoten selbst
+Mehr ohne Wertquoten (für jede Art): nach Wertquoten selbst
 («ANGENOMMEN (Stichentscheid)»); entscheidet nach dem Reglement eine Person,
 steht im Ergebnis «GLEICHSTAND», und ihr Entscheid wird nachgetragen. Zählen
 nach einer Regel Ihres Reglements die Köpfe nicht, steht bei gleichen
@@ -2883,9 +2860,8 @@ jeder mit einem Zugangscode selbst stimmberechtigt machen.
 **Wer seinen Code einlöst, steht damit in der Warteschlange.** Scannt der
 Eigentümer den QR seiner Karte oder den Code, den Sie ihm ausgeben, während die
 Versammlung läuft, erscheint er sofort im Einlasskasten — ohne dass er auf
-seinem Telefon noch etwas drücken muss. Vorher stand dort ein Knopf «Jetzt
-anmelden»: ein Tipp im Gedränge für eine Aussage, die schon gemacht war. Die
-Sicherung bleibt unangetastet: **Sie** geben frei, und erst das zählt.
+seinem Telefon noch etwas drücken muss. Die Sicherung bleibt unangetastet:
+**Sie** geben frei, und erst das zählt.
 
 **Vor dem Eröffnen braucht der Scan einen Tipp.** Solange die Versammlung noch
 nicht eröffnet ist, zeigt das Telefon nach dem Scan «Ihre Karte ist bereit.
@@ -2897,8 +2873,7 @@ Eingang scannt, bevor Sie eröffnen, tippt also einmal; danach geht es ohne.
 Partei der Weg — «selbst angemeldet», «über eigenes Konto», «Karte gescannt»,
 «von Hand erfasst», «auf der Unterschriftenliste», «durch Vertretung». Wer eine
 Anmeldung freigibt, bestätigt sie; der Weg bleibt der, den die Person genommen
-hat. (Bis zum 24.08.2026 stand dort danach «Karte gescannt», auch wenn niemand
-je eine Karte in der Hand hatte.)
+hat.
 
 **Digital oder von Hand?** Steht der Schalter aus Schritt 10 auf «fragen»,
 tragen die Einlassknöpfe die Frage: statt «Freigeben» stehen **«Freigeben,
@@ -2932,12 +2907,10 @@ Vermerk «von Hand» lässt sich an der Zeile jederzeit zurücknehmen. «Digital
 nimmt die Partei aus der Liste, und zurück führt kein Weg — im Haus bleibt dann
 noch die nochmals gescannte Karte, am gemeinsamen Abend nichts.
 
-Die Zeile in der Liste war bis zum 10.09.2026 der letzte Eingang, der nicht
-fragte: Wer so erfasst wurde, stimmte am eigenen Gerät ab,
-auch wenn er Ihnen gerade das Gegenteil gesagt hatte. **Am gemeinsamen Abend
-fragen zwei Wege danach statt vorher** — der Kartenscanner und dieselbe Zeile
-—, weil dort erst nach dem Erfassen feststeht, welches Haus gemeint ist; die
-Frage steht dann fünf Sekunden lang im Kasten darüber.
+**Am gemeinsamen Abend fragen zwei Wege danach statt vorher** — der
+Kartenscanner und die Zeile in der Liste —, weil dort erst nach dem Erfassen
+feststeht, welches Haus gemeint ist; die Frage steht dann fünf Sekunden lang im
+Kasten darüber.
 
 **Wenn Sie sich vertippen.** Direkt nach dem Erfassen steht fünf Sekunden lang
 ein **Zurück** da, mit heruntergezählter Restzeit. Danach führen zwei Wege
@@ -3009,9 +2982,11 @@ Fünf Wege herein:
 3. **QR auf der Leinwand** — führt zu einem Formular, nicht in die Versammlung.
    Die Person tippt ihren Namen, Sie ordnen zu. Je Versammlung nimmt dieser Weg
    höchstens 500 Meldungen an, weil der QR für alle derselbe ist und sonst jeder,
-   der ihn abfotografiert, die Liste fluten könnte. Ist die Grenze erreicht,
-   verweist das Formular an den Eingang.
-4. **Das eigene Konto** (seit 20.08.2026) — wo die Anmeldung über Authentik
+   der ihn abfotografiert, die Liste fluten könnte. Dazu nimmt Votum von einer
+   Internetadresse höchstens 60 Meldungen in zehn Minuten an; im WLAN des Saals
+   teilen sich alle eine. Ist eine Grenze erreicht, verweist das Formular an den
+   Eingang; nach zehn Minuten geht es bei der zweiten von selbst weiter.
+4. **Das eigene Konto** — wo die Anmeldung über Authentik
    eingerichtet ist und der Eigentümer dort hinterlegt ist, meldet er sich ohne
    Karte an. Er landet in derselben Warteliste wie alle anderen, und Sie lassen
    ihn ein wie alle anderen. In der Liste steht «über eigenes Konto» statt
@@ -3042,7 +3017,7 @@ Fünf Wege herein:
 **Ein Gerät je Zugang — mit einer Ausnahme für das eigene Konto.** Ein zweiter
 Versuch mit demselben **Kartencode** wird abgewiesen und verdrängt das erste
 Gerät nicht. Wer sich dagegen über **Authentik** anmeldet, übernimmt ein bereits
-angemeldetes Gerät (seit 20.08.2026): Der Kartencode ist Besitz — wer das Papier
+angemeldetes Gerät: Der Kartencode ist Besitz — wer das Papier
 hat, kommt herein —, die Anmeldung am Konto ist Identität. Den Berechtigten vor
 der eigenen Tür stehen zu lassen, schützt niemanden.
 
@@ -3198,8 +3173,7 @@ sich selbst, und je Partei gibt es höchstens **eine** offene oder wirksame
 Vollmacht — zwei gleichzeitige wären zwei Personen für dieselbe Stimme.
 
 Sobald Sie oben wählen, **wer** ausübt, ist genau diese Partei unten gesperrt:
-«übt hier selbst aus — niemand bevollmächtigt sich selbst». Die Regel gab es
-immer; bis zum 24.08.2026 merkte man sie erst beim Abschicken.
+«übt hier selbst aus — niemand bevollmächtigt sich selbst».
 
 **Was gesperrt ist, steht trotzdem in der Liste — mit Grund.** Drei Lagen, in
 denen eine Vollmacht nichts bewirken kann:
@@ -3210,7 +3184,7 @@ denen eine Vollmacht nichts bewirken kann:
 | Für sie besteht schon eine Vollmacht | «bereits bevollmächtigt an …» |
 | Sie wird selbst vertreten und soll ausüben | «wird selbst vertreten durch …» |
 
-Eine Ausnahme beim Einlass einer **dritten Person** (seit 11.11.2026): Ist ihre
+Eine Ausnahme beim Einlass einer **dritten Person**: Ist ihre
 Vollmacht schon unter Vollmachten erfasst, etwa die der Verwaltung, wird die
 Partei frei, sobald Sie den Namen der Person eintippen, wie er erfasst ist
 (Gross- und Kleinschreibung zählen nicht, ebenso wenig doppelte Leerzeichen
@@ -3267,9 +3241,8 @@ Person vertreten. Wollen Sie festhalten, dass jemand mehr Blätter vorgelegt hat
 schreiben Sie es in die Bemerkung oder ins Protokoll — dort trägt es keine
 Stimme.
 
-**Hier stand bis zum 24.09.2026, die Anwendung warne nur.** Das stimmte, und die
-Auszählung wusste von der Grenze nichts; gezählt wurde trotzdem. Wer die
-Vollmachtenseite nicht öffnete, erfuhr von der Überschreitung gar nichts.
+Abgewiesen werden überzählige Vollmachten seit dem 24.09.2026. Davor warnte die
+Anwendung nur auf der Vollmachtenseite; gezählt wurde trotzdem.
 
 **Wer für die Eigentümerin selbst handelt, zählt Votum nicht mit.** Beim
 Erfassen steht die Frage «Handelt für die Eigentümerin selbst?». Zur Wahl
@@ -3277,35 +3250,32 @@ stehen **Organ einer juristischen Person** (Verwaltungsrat oder
 Geschäftsführung einer AG oder GmbH, der die Wohnung gehört), **gesetzliche
 Vertretung** (Beistand, Vormund, elterliche Sorge) und **mitberechtigt, aber
 nicht im Register** (unten). Votum zählt diese Vertretungen nicht zur
-Höchstzahl des Reglements (Zweitprüfung vom 17.09.2026, Ä-28). Gesichert ist
-das nur beim Organ, das als die Eigentümerin selbst gilt (Rz. 24 ad
-Art. 712m); bei gesetzlicher Vertretung und Mitberechtigten ist es rechtlich
-nicht geklärt. «Register» heisst hier immer das Register der Verwaltung in
-Votum, nicht das Grundbuch. Der Grund steht danach im Protokoll bei der
-Vertretung. **An der Universalversammlung zählt davon seit dem 30.09.2026
-nur das Organ als selbst da**, «mitberechtigt» nicht mehr: Dort müssen alle
-Eigentümer der Wohnung persönlich da sein (Abschnitt «Die
+Höchstzahl des Reglements. Gesichert ist das nur beim Organ, das als die
+Eigentümerin selbst gilt (Rz. 24 ad Art. 712m); bei gesetzlicher Vertretung und
+Mitberechtigten ist es rechtlich nicht geklärt. «Register» heisst hier immer das
+Register der Verwaltung in Votum, nicht das Grundbuch. Der Grund steht danach im
+Protokoll bei der Vertretung. **An der Universalversammlung zählt davon seit dem
+30.09.2026 nur das Organ als selbst da**, «mitberechtigt» nicht mehr: Dort
+müssen alle Eigentümer der Wohnung persönlich da sein (Abschnitt «Die
 Universalversammlung»). Für die Höchstzahl bleibt es, wie hier beschrieben.
 
-**Ein Grund gilt für genau eine Partei** (seit dem 03.11.2026). Kommt die
-Geschäftsführerin für ihre Firma und bringt zwei gewöhnliche Vollmachten mit,
-erfassen Sie die Firma mit «Organ» und die beiden anderen einzeln, ohne Grund.
-Wählen Sie einen Grund für mehrere Parteien zugleich, sagt Votum ab. Bis dahin
-galt ein Grund für alle angekreuzten, und die fremden Vollmachten fielen mit
-aus der Höchstzahl.
+**Ein Grund gilt für genau eine Partei.** Kommt die Geschäftsführerin für ihre
+Firma und bringt zwei gewöhnliche Vollmachten mit, erfassen Sie die Firma mit
+«Organ» und die beiden anderen einzeln, ohne Grund. Wählen Sie einen Grund für
+mehrere Parteien zugleich, sagt Votum ab. Vor dem 03.11.2026 galt ein Grund für
+alle angekreuzten Parteien; ihre Vollmachten zählten dann nicht zur Höchstzahl.
 
-**Mitberechtigte, die im Register stehen, erkennt Votum selbst** (Produktentscheid vom
-03.11.2026, fachgeprüft). Gehört eine Wohnung mehreren gemeinsam, gibt eine
-von ihnen die eine Stimme ab (ZGB Art. 712o Abs. 1). Ist nur eine da, gilt sie
-als von den übrigen bevollmächtigt, ohne ausdrückliche Vollmacht
-(SVIT-Kommentar, Rz. 19 und 24 ad Art. 712o). Steht die eintretende Person im
-Register als Mitberechtigte der gemeinsamen Partei und wählen Sie diese
-Partei bei «Vollmacht für», setzt Votum für **diese** Vertretung selbst
-«mitberechtigt an derselben Einheit»: ohne Nachweis und ausserhalb der
-Höchstzahl. Jede andere Vollmacht derselben Person zählt wie gewöhnlich.
-Mitberechtigte ohne eigene Einheit kommen mit der Karte der gemeinsamen Einheit
-herein und brauchen gar keine Vollmacht (Schritt 3, «Am Einlass entscheidet
-die Karte, nicht die Person»).
+**Mitberechtigte, die im Register stehen, erkennt Votum selbst.** Gehört eine
+Wohnung mehreren gemeinsam, gibt eine von ihnen die eine Stimme ab (ZGB
+Art. 712o Abs. 1). Ist nur eine da, gilt sie als von den übrigen bevollmächtigt, ohne
+ausdrückliche Vollmacht (SVIT-Kommentar, Rz. 19 und 24 ad Art. 712o). Steht die
+eintretende Person im Register als Mitberechtigte der gemeinsamen Partei und
+wählen Sie diese Partei bei «Vollmacht für», setzt Votum für **diese**
+Vertretung selbst «mitberechtigt an derselben Einheit»: ohne Nachweis und
+ausserhalb der Höchstzahl. Jede andere Vollmacht derselben Person zählt wie
+gewöhnlich. Mitberechtigte ohne eigene Einheit kommen mit der Karte der
+gemeinsamen Einheit herein und brauchen gar keine Vollmacht (Schritt 3, «Am
+Einlass entscheidet die Karte, nicht die Person»).
 
 **Ob die Stimmführung zur Höchstzahl zählt, stellt die Gemeinschaft ein**
 (Lesart L15, [«Lesarten der Gemeinschaft»](#lesarten-der-gemeinschaft)). Nach
@@ -3362,29 +3332,28 @@ Verstorbene; für Erben belegt er nichts. Häkchen und Upload sind dieselben wie
 bei der Vollmacht; die Beschriftung nennt dann den Nachweis der
 Mitberechtigung. Protokoll und Verlauf vermerken «nicht als Mitberechtigte im
 Register eingetragen, Nachweis der Mitberechtigung». Dass hier ein Nachweis
-verlangt wird, folgert die Fachprüfung aus Rz. 27 ad Art. 712m und Rz. 19 ad
+verlangt wird, ist eine Folgerung aus Rz. 27 ad Art. 712m und Rz. 19 ad
 Art. 712o. Fehlt der Nachweis, kann die Person nicht als Mitberechtigte
 stimmen; mit einer Vollmacht der übrigen Mitberechtigten geht es als
 gewöhnliche Vollmacht (bei Miteigentum genügt ihre Mehrheit, Rz. 18 ad
 Art. 712o).
 
-**Auch bei Alleineigentum** (seit der Fachprüfung vom 03.11.2026). Stirbt die
-Alleineigentümerin, gehört die Einheit von Gesetzes wegen ihren Erben
-gemeinsam (Art. 560 Abs. 2, 602 Abs. 2 ZGB), auch wenn Votum sie noch als
-Einzelperson führt. Kommt eine Erbin mit Erbbescheinigung, wählen Sie bei
-der Partei der Verstorbenen ebenfalls «mitberechtigt, aber nicht im
-Register». Ist sie Alleinerbin, ist sie Alleineigentümerin; wählen Sie auch
-dann «mitberechtigt, aber nicht im Register» und lassen Sie die Verwaltung das
-Register vor der nächsten Versammlung berichtigen. Ist ein Willensvollstrecker
-eingesetzt, verwaltet er den Nachlass (Art. 518 Abs. 1 und 2, 602 Abs. 2 ZGB);
-ob dann er an der Versammlung stimmt, sagt keine Stelle ausdrücklich. Am
-sichersten stimmt er oder eine Person mit seiner Vollmacht (Folgerung aus
-Rz. 14 und 29a ad Art. 712o). Hat die Behörde für die Erbengemeinschaft eine
-Vertretung bestellt (Art. 602 Abs. 3 ZGB), stimmt diese Vertretung: Der
-Vertreter einer Gemeinschaft kann auch von einer Behörde bestimmt werden und
-übt das Stimmrecht allein aus (SVIT-Kommentar Rz. 14, 17 und 18a ad
-Art. 712o; BGE 125 III 219 E. 1a). Klären Sie vor der Versammlung, wer für die
-Erbengemeinschaft stimmt, und lassen Sie sich das belegen, etwa mit der
+**Auch bei Alleineigentum.** Stirbt die Alleineigentümerin, gehört die Einheit
+von Gesetzes wegen ihren Erben gemeinsam (Art. 560 Abs. 2, 602 Abs. 2 ZGB), auch
+wenn Votum sie noch als Einzelperson führt. Kommt eine Erbin mit
+Erbbescheinigung, wählen Sie bei der Partei der Verstorbenen ebenfalls
+«mitberechtigt, aber nicht im Register». Ist sie Alleinerbin, ist sie
+Alleineigentümerin; wählen Sie auch dann «mitberechtigt, aber nicht im Register»
+und lassen Sie die Verwaltung das Register vor der nächsten Versammlung
+berichtigen. Ist ein Willensvollstrecker eingesetzt, verwaltet er den Nachlass
+(Art. 518 Abs. 1 und 2, 602 Abs. 2 ZGB); ob dann er an der Versammlung stimmt,
+sagt keine Stelle ausdrücklich. Am sichersten stimmt er oder eine Person mit
+seiner Vollmacht (Folgerung aus Rz. 14 und 29a ad Art. 712o). Hat die Behörde
+für die Erbengemeinschaft eine Vertretung bestellt (Art. 602 Abs. 3 ZGB), stimmt
+diese Vertretung: Der Vertreter einer Gemeinschaft kann auch von einer Behörde
+bestimmt werden und übt das Stimmrecht allein aus (SVIT-Kommentar Rz. 14, 17 und
+18a ad Art. 712o; BGE 125 III 219 E. 1a). Klären Sie vor der Versammlung, wer
+für die Erbengemeinschaft stimmt, und lassen Sie sich das belegen, etwa mit der
 Bescheinigung als Willensvollstrecker oder mit dem Entscheid der Behörde.
 
 Die Vorgabe ist **«nein, gewöhnliche Vollmacht»**, und zwar bewusst: Wer nichts
@@ -3623,8 +3592,6 @@ Hat der Saal ohne Votum doch beschlossen, steht unter «Beschluss von Hand
 festhalten», wie Sie das festhalten und was es für den Beschluss heisst. Ein
 Ausweg aus der fehlenden Beschlussfähigkeit ist das nicht; der Beschluss bleibt
 anfechtbar.
-Hier stand bis zum 17.09.2026, das Aufrufen verlange eine Bestätigung. Gebaut war
-das nie.
 
 **Die zweite Versammlung darf frühestens am elften Tag nach der ersten
 stattfinden.** Das Gesetz sagt «nicht vor Ablauf von zehn Tagen» (ZGB
@@ -3698,7 +3665,7 @@ der sagt, was gilt: dass die Versammlung zu früh angesetzt ist, dass sie keine
 Beschlüsse fassen darf, und dass ein Eigentümer, der nicht zugestimmt hat, sie
 innert eines Monats seit seiner Kenntnis beim Gericht anfechten kann.
 
-**Im Protokoll nennt der Vermerk die eine Ausnahme** (seit 17.10.2026): eine
+**Im Protokoll nennt der Vermerk die eine Ausnahme**: eine
 Universalversammlung. Das heisst: Bei jedem Beschluss sind alle Eigentümer
 anwesend, und niemand hat der Durchführung widersprochen (Wermelinger, Rz. 39
 ad Art. 712p, Rz. 28 ad Art. 712n). Ob dafür eine Vertretung genügt, sagt das
@@ -3722,11 +3689,6 @@ Versammlung: Sie lässt sich nicht hinter die zweite schieben, und sie lässt si
 nicht mehr verschieben, sobald die zweite freigegeben ist. Dann steht der Vermerk
 nämlich schon in einer versandten Einladung.
 
-Bis zum 24.09.2026 fragte das Formular stattdessen «Warum ist der Abstand
-kürzer?» und liess Sie nach einer Begründung weitermachen. Ein solches Feld sieht
-aus wie ein vorgesehener Weg; den gibt es nicht, und wer ihn benutzte,
-dokumentierte nur seinen eigenen Verstoss.
-
 ### Schritt 13 — Abstimmen
 
 **Versammlung → Sitzungsleitung.**
@@ -3743,12 +3705,11 @@ flowchart LR
 freigeben** öffnet die Frage und legt das Mehrheitserfordernis für diesen
 Durchgang fest. **Abstimmung schliessen** friert den Stand dieses Augenblicks
 ein, also Anwesenheit, Vollmachten und Ausstand. **Im selben Schritt wird das Ergebnis
-verkündet** (seit 21.08.2026): Es erscheint auf Leinwand und Telefonen, und
-einen eigenen Knopf dafür gibt es nicht. Nur bei einem offenen Gleichstand
-wartet die Verkündung, bis der Stichentscheid feststeht oder neu abgestimmt
-ist. Mit dem Verkünden wird auch das **Ergebnis** festgeschrieben (seit
-25.09.2026). Danach ändert es sich nicht
-mehr, weder im Protokoll noch in der Auswertung, auch nicht, wenn die
+verkündet**: Es erscheint auf Leinwand und Telefonen, und einen eigenen Knopf
+dafür gibt es nicht. Nur bei einem offenen Gleichstand wartet die Verkündung,
+bis der Stichentscheid feststeht oder neu abgestimmt ist. Mit dem Verkünden wird
+auch das **Ergebnis** festgeschrieben (seit 25.09.2026). Danach ändert es sich
+nicht mehr, weder im Protokoll noch in der Auswertung, auch nicht, wenn die
 Anwendung später eine Zählregel anders rechnet. Berichtigen lässt sich ein
 verkündetes Ergebnis nicht, ausser einem eigenen Eintrag beim Beschluss von
 Hand (siehe dort), und überholen kann es die Sitzungsleitung auch nicht mehr:
@@ -3758,7 +3719,7 @@ einen Beschluss falsch wiedergibt. Stimmt die Grundlage schon während der
 Abstimmung nicht, schliessen Sie deshalb nicht, sondern brechen ohne Ergebnis
 ab (siehe «Ohne Ergebnis abbrechen»).
 
-**Mit dem Klick bestätigen Sie die Zuordnung** (seit 15.10.2026). Direkt über
+**Mit dem Klick bestätigen Sie die Zuordnung.** Direkt über
 dem Knopf steht ein Satz wie «Mit ‹Abstimmung freigeben› bestätigen Sie:
 Geschäftsart ‹Gewöhnliche Verwaltungshandlungen›, nötige Mehrheit ‹Einfaches
 Mehr›; im Ausstand niemand; anwesend oder vertreten 12 von 14 Parteien.» Die
@@ -3775,31 +3736,29 @@ Laden der Seite; abgestimmt wird mit dem Stand beim Klick, und dieser steht auch
 im Verlauf. Kommt dazwischen jemand in den Saal, weist Votum deshalb nicht ab.
 Wer im Ausstand ist, zählt bei den Anwesenden mit. Am gemeinsamen Abend, wenn
 mehrere Gemeinschaften nacheinander tagen, steht derselbe Satz über
-«Abstimmung eröffnen», und seit dem 16.10.2026 auch über dem Knopf «Abstimmen»
+«Abstimmung eröffnen» und über dem Knopf «Abstimmen»
 unter «Einzeln führen», dort für die Gemeinschaft der Zeile.
 
 **Ist das Mehr mit den Anwesenden nicht zu erreichen, steht das vor dem
-Eröffnen der Abstimmung da** (seit 17.10.2026), an jeder Versammlung, mit
-Zahlen und aus derselben Rechnung wie das Ergebnis. Den Satz sehen nur Sie,
-nicht Leinwand und Telefone, und nur, wenn die Versammlung beschlussfähig ist.
-Gesperrt wird nichts: Lassen Sie trotzdem abstimmen, ist der Antrag abgelehnt.
-Bei einem Rückkommen auf einen gefassten Beschluss heisst das: Der
-Rückkommensantrag ist abgelehnt, und der frühere Beschluss gilt.
-Der Satz nennt auch die Wege. Die Versammlung kann das Traktandum verschieben,
-ans Ende des Abends oder auf eine spätere Versammlung; beantragen kann das
-jeder Eigentümer an der Versammlung als Ordnungsantrag, und die Versammlung
-entscheidet darüber (Wermelinger, Rz. 98a ad Art. 712n). Auf diesen Weg
-hinweisen dürfen Sie als Leitung jederzeit. Oder alle Eigentümer
+Eröffnen der Abstimmung da**, an jeder Versammlung, mit Zahlen und aus derselben
+Rechnung wie das Ergebnis. Den Satz sehen nur Sie, nicht Leinwand und Telefone,
+und nur, wenn die Versammlung beschlussfähig ist. Gesperrt wird nichts: Lassen
+Sie trotzdem abstimmen, ist der Antrag abgelehnt. Bei einem Rückkommen auf einen
+gefassten Beschluss heisst das: Der Rückkommensantrag ist abgelehnt, und der
+frühere Beschluss gilt. Der Satz nennt auch die Wege. Die Versammlung kann das
+Traktandum verschieben, ans Ende des Abends oder auf eine spätere Versammlung;
+beantragen kann das jeder Eigentümer an der Versammlung als Ordnungsantrag, und
+die Versammlung entscheidet darüber (Wermelinger, Rz. 98a ad Art. 712n). Auf
+diesen Weg hinweisen dürfen Sie als Leitung jederzeit. Oder alle Eigentümer
 unterschreiben nach der Versammlung einen Zirkulationsbeschluss, sofern das
 Reglement ihn nicht ausschliesst (siehe Schritt 6, «Warnungen am
 Erfordernis»); bei der Ausschlussklage nennt der Satz diesen Weg nicht. Kommen weitere Eigentümer
 oder Vollmachten dazu, rechnet die Anwendung neu.
 
-**Am Rückkommen und im Durchgang danach lauten die Wege anders** (seit
-06.11.2026, F4c B2b; Laien- und Fachprüfung, `quellen` Frage 88). Am
+**Am Rückkommen und im Durchgang danach lauten die Wege anders.** Am
 Rückkommensantrag gehört auf das Blatt des Zirkulationsbeschlusses der
 Wortlaut der Aufhebung, nicht der Rückkommensantrag; verschieben lässt sich
-der Antrag nur ans Ende des Abends, und das steht seit dem 20.11.2026 vorn, gleich
+der Antrag nur ans Ende des Abends, und das steht vorn, gleich
 nach dem Satz, was eine Abstimmung jetzt ergäbe. An einer späteren Versammlung ist
 die Aufhebung ein eigenes Traktandum, das die Einladung nennen muss, und bis dahin
 gilt der Beschluss. Bis dahin führt die Bewirtschaftung ihn aus; was umgesetzt ist,
@@ -3808,12 +3767,12 @@ selbst einberufen oder ein Fünftel der Eigentümer verlangen (ohne diese Sätze
 Reglement und Hausordnung, unter «Klausel anwenden» und, vorerst, wenn das Mehr aus
 einer Regel Ihres Reglements zum Rückkommen kommt). Wer dem Beschluss nicht
 zugestimmt hat, kann ihn unabhängig vom Rückkommen innert eines Monats anfechten
-(ausser unter «Klausel anwenden»; `quellen` Frage 96). Im Durchgang nach einem angenommenen Rückkommen sagt der
-Satz, dass auch eine Ablehnung den früheren Beschluss aufhebt («Nein heisst
-Nein»), und auch dieser Durchgang lässt sich nur ans Ende des Abends
-verschieben: Das Rückkommen geht nicht an eine spätere Versammlung mit. Erkannt
-wird der Rückkommensantrag am Traktandum, nicht am Titel, also auch, wenn das
-Mehr aus einer Regel Ihres Reglements zum Rückkommen kommt.
+(ausser unter «Klausel anwenden»). Im Durchgang nach einem angenommenen
+Rückkommen sagt der Satz, dass auch eine Ablehnung den früheren Beschluss
+aufhebt («Nein heisst Nein»), und auch dieser Durchgang lässt sich nur ans Ende
+des Abends verschieben: Das Rückkommen geht nicht an eine spätere Versammlung
+mit. Erkannt wird der Rückkommensantrag am Traktandum, nicht am Titel, also
+auch, wenn das Mehr aus einer Regel Ihres Reglements zum Rückkommen kommt.
 
 **Unter L6 sagt das Rückkommen, wie es rechnet.** Es braucht dasselbe Mehr wie
 der Beschluss und damit dieselbe Einstellung; die Karte nennt sie und dass die
@@ -3931,7 +3890,7 @@ laden.
 **Sitzungsleitung → beim aufgerufenen Traktandum → «Ausstand».**
 
 **Schon vorab: Traktandenliste → beim Traktandum → Abschnitt «Ausstand» →
-«Ausstand erklären»** (seit 17.10.2026). Solange die Versammlung bevorsteht,
+«Ausstand erklären».** Solange die Versammlung bevorsteht,
 erklären Sie den Ausstand dort und nehmen ihn dort auch wieder zurück. Die
 Seite nennt sofort, wessen Vollmachten bei diesem Traktandum ruhen werden. So
 können Sie die Vertretenen vor der Versammlung informieren. Deren Stimmen
@@ -4064,8 +4023,7 @@ Wiederwahl, und im Zweifel immer, stimmen Sie die Wiederwahl, samt der
 Erneuerung des Vertrags zu den bisherigen Bedingungen, einerseits und
 Entschädigung, Entlastung oder neue Vertragsbedingungen andererseits in
 getrennten Traktanden ab und setzen das Häkchen nur beim zweiten. Zeigt sich erst am Abend, dass ein
-Traktandum mit Häkchen eine Wahl oder Wiederwahl ist, gibt es zwei Lagen
-(Entscheid 0045, Punkt 9):
+Traktandum mit Häkchen eine Wahl oder Wiederwahl ist, gibt es zwei Lagen:
 
 - **Der Antrag lautet nur auf die Wahl.** Stellen Sie das nötige Mehr unter
   «Nötige Mehrheit ändern» auf «Bewirtschaftung wählen» und stimmen Sie hier
@@ -4186,8 +4144,7 @@ Ergebnis:
   Sie der Versammlung, wie Sie entschieden haben, und fragen Sie, ob jemand
   die Zählung beanstandet. Das Protokoll nennt Ihre Angabe; bis zur ersten
   Abstimmung nehmen Sie sie mit «Angabe zurücknehmen» zurück, und nach einer
-  ohne Ergebnis abgebrochenen Abstimmung können Sie sie noch machen
-  (Entscheid 0045, Punkt 11).
+  ohne Ergebnis abgebrochenen Abstimmung können Sie sie noch machen.
 - **Wahl nicht angenommen:** Ging es im Folgeantrag um eine andere
   Kandidatur, ist die Wahl aus dem ursprünglichen Antrag noch offen; nehmen
   Sie sie als Folgeantrag auf. Ist die Wiederwahl nicht angenommen, darf die
@@ -4234,7 +4191,7 @@ Ergebnis:
   er ihren Ausstand erklärt, und das Protokoll nennt die Angabe. Ohne die
   Angabe ruhen sie dort von selbst, weil der Folgeantrag das Häkchen
   übernimmt. Unter «Die Sitzungsleitung entscheidet» zählen sie ohnehin, bis
-  Sie ihren Ausstand erklären (Entscheid 0045, Punkt 11).
+  Sie ihren Ausstand erklären.
 
 Den Folgeantrag nehmen Sie jeweils mit «Gegenantrag» auf, wo er noch fehlt.
 
@@ -4297,18 +4254,16 @@ baulichen Massnahme braucht es ihre Zustimmung, bei der Ermächtigung zur
 Ausschlussklage zählt der Beklagte nicht mit. Kennt das Erfordernis keine
 Betroffenen, führt der Eintrag über «Nötige Mehrheit ändern»: Zuerst das
 Erfordernis auf den passenden Fall setzen, danach lässt sich die Person
-eintragen, und ihre Zustimmung zählt. Im Traktandenformular gilt seit dem
-14.11.2026 dasselbe: Es nimmt Betroffene nur an, wo das Erfordernis sie kennt,
-auch eines, das Sie im selben Formular wählen.
-Den Beklagten tragen Sie schon im
-Traktandenformular unter «Beklagte Partei» ein: Ohne ihn lässt sich die
-Einladung nicht freigeben und die Abstimmung nicht eröffnen (seit 29.09.2026).
-Eintragen und austragen lassen sie sich hier, sobald das Traktandum
-aufgerufen ist, also ab der Eröffnung, nicht aber, während darüber abgestimmt
-wird. Im Entwurf gilt weiter das Traktandenformular; einen Vorab-Vermerk
-nimmt es nicht auf. Ein Schreiben, das vor der Versammlung eintrifft,
-vermerken Sie deshalb nach der Eröffnung, bevor Sie das Traktandum zur
-Abstimmung freigeben.
+eintragen, und ihre Zustimmung zählt. Im Traktandenformular gilt dasselbe: Es
+nimmt Betroffene nur an, wo das Erfordernis sie kennt, auch eines, das Sie im
+selben Formular wählen. Den Beklagten tragen Sie schon im Traktandenformular
+unter «Beklagte Partei» ein: Ohne ihn lässt sich die Einladung nicht freigeben
+und die Abstimmung nicht eröffnen. Eintragen und austragen lassen sie sich hier,
+sobald das Traktandum aufgerufen ist, also ab der Eröffnung, nicht aber, während
+darüber abgestimmt wird. Im Entwurf gilt weiter das Traktandenformular; einen
+Vorab-Vermerk nimmt es nicht auf. Ein Schreiben, das vor der Versammlung
+eintrifft, vermerken Sie deshalb nach der Eröffnung, bevor Sie das Traktandum
+zur Abstimmung freigeben.
 
 **Ist niemand eingetragen**, lässt sich die Abstimmung nicht eröffnen, wenn
 das Erfordernis die Zustimmung verlangt. Der Hinweis an der Stelle des Knopfs
@@ -4833,9 +4788,9 @@ Anwendung beim Traktandum. Eine Vereinbarung, die die gesetzliche Regel
 verdrängt, ohne dass irgendwo steht, dass der Vertrag vorliegt, ist im Streitfall
 schwer zu verteidigen. Gesperrt wird deswegen nichts.
 
-**Neben der Stimme: die schriftliche Zustimmung** (seit dem 03.11.2026). Bei
-zwei Geschäften braucht es zusätzlich die Zustimmung der nutzniessenden Person.
-Eine Stimme im Saal ist das nicht; gezählt wird wie in der Tabelle oben.
+**Neben der Stimme: die schriftliche Zustimmung.** Bei zwei Geschäften braucht
+es zusätzlich die Zustimmung der nutzniessenden Person. Eine Stimme im Saal ist
+das nicht; gezählt wird wie in der Tabelle oben.
 
 - **Wertquoten ändern** (ZGB Art. 712e Abs. 2): Ändert sich die Quote einer
   Einheit mit Nutzniessung, braucht das Grundbuch die schriftliche Zustimmung
@@ -4877,15 +4832,15 @@ angekündigt.
 Vier Dinge nimmt Ihnen die Anwendung dabei ab:
 
 1. **Das Mehrheitserfordernis wählen oder herleiten Sie, wie bei einem neu
-   angelegten Traktandum.** Geerbt wird es seit dem Produktentscheid
-   08.10.2026 nicht mehr: Vorher stand im Verlauf «von Hand gewählt», wo
-   niemand gewählt hatte. Wählen Sie den Fall gleich im Aufnahmeformular oder
-   leiten Sie ihn über den Entscheidbaum her («Nötige Mehrheit»); ohne eines
-   steht der Folgeantrag ohne Mehr da. Milder als die Einladung geht es nicht:
-   Nennt sie für das angekündigte Traktandum ein Mehr, setzt die Anwendung es
-   auch für den Folgeantrag als Untergrenze. Verglichen werden Köpfe,
-   Wertquoten und Enthaltungen. Ob der Folgeantrag die Zustimmung der
-   Betroffenen braucht, richtet sich nach seinem Inhalt (Punkt 4). Das
+   angelegten Traktandum.** Geerbt wird es seit dem 08.10.2026 nicht mehr; bei
+   früheren Folgeanträgen steht im Verlauf «von Hand gewählt», auch wo niemand
+   gewählt hat. Wählen Sie den Fall gleich im
+   Aufnahmeformular oder leiten Sie ihn über den Entscheidbaum her («Nötige
+   Mehrheit»); ohne eines steht der Folgeantrag ohne Mehr da. Milder als die
+   Einladung geht es nicht: Nennt sie für das angekündigte Traktandum ein Mehr,
+   setzt die Anwendung es auch für den Folgeantrag als Untergrenze. Verglichen
+   werden Köpfe, Wertquoten und Enthaltungen. Ob der Folgeantrag die Zustimmung
+   der Betroffenen braucht, richtet sich nach seinem Inhalt (Punkt 4). Das
    Formular nennt die Untergrenze unter der Mehrauswahl und warnt, wenn das
    gewählte Mehr milder ist. Nehmen Sie ihn trotzdem auf, steht er da, aber
    ohne Mehr. Setzen Sie es mit «Erfordernis setzen» in seiner Zeile. Am
@@ -5033,14 +4988,9 @@ verschwindet, und über den Grundantrag lässt sich abstimmen wie zuvor.
 
 **Ein Rückzug lässt sich zurücknehmen.** Der Knopf «Rückzug zurücknehmen» steht
 an zwei Stellen: am aufgerufenen Traktandum im Kasten «Aktuelles Geschäft», und
-seit dem 06.09.2026 auch an der Zeile in der Liste, solange das Traktandum nicht
+auch an der Zeile in der Liste, solange das Traktandum nicht
 gerade aufgerufen ist. Zulässig ist die Rücknahme, solange über den Antrag keine
 Abstimmung eröffnet wurde; danach weist die Anwendung sie ab und sagt, warum.
-
-> **Warum das hier steht.** Im Prüfdurchgang vom 05.09.2026 suchte die
-> Bewirtschaftung den Weg vergeblich: «Kein Knopf in der Zeile, keiner auf der
-> Traktandenseite, nichts im Handbuch.» Der Knopf am aufgerufenen Traktandum gab
-> es damals schon — nur ruft man ein zurückgezogenes gerade nicht auf.
 
 > **Und wenn der Gegenantrag angenommen wird?** Dann entscheidet die
 > Sitzungsleitung, ob der Grundantrag noch zur Abstimmung kommt. Die Anwendung
@@ -5092,9 +5042,7 @@ Der Ablauf, geführt:
    > Warum darunter und nicht als neuer Punkt am Ende: Beschlossen werden darf
    > nur, was angekündigt war. Der Rückkommensantrag liegt im Kern des
    > angekündigten Punktes — seine Nummer sagt das, und keine Nummer der
-   > Einladung verschiebt sich dadurch. Bis zum 21.08.2026 stand er am Ende der
-   > Liste und trug eine eigene Hauptnummer; wer ihn dorthin zog, wo er
-   > hingehört, schob damit alle nachfolgenden Nummern um eins.
+   > Einladung verschiebt sich dadurch.
 2. **Darüber abstimmen lassen** wie über jedes andere Geschäft. Sie müssen ihn
    nicht suchen: Am behandelten Geschäft steht ab jetzt, unter welcher Nummer er
    in der Liste steht, und daneben der Knopf **«Rückkommensantrag N
@@ -5240,10 +5188,9 @@ Der Ablauf, geführt:
    fest, was die Versammlung selbst ohne Votum beschlossen hat, und ersetzt das
    Rückkommen nicht (siehe «Beschluss von Hand festhalten»).
 
-> **Am behandelten Geschäft steht kein «Abstimmung freigeben».** Das ist Absicht
-> und seit dem 20.08.2026 so: Der Knopf war da, und jeder Klick endete in einer
-> roten Absage, weil ein zweiter Durchgang einen Beschluss der Versammlung
-> braucht. An seiner Stelle steht jetzt, was gilt — und wo es weitergeht. Der
+> **Am behandelten Geschäft steht kein «Abstimmung freigeben».** Das ist
+> Absicht: Ein zweiter Durchgang braucht einen Beschluss der Versammlung. An der
+> Stelle des Knopfs steht, was gilt — und wo es weitergeht. Der
 > ordentliche Weg zu einem neuen Beschluss bleibt das Rückkommen. Eine
 > Ausnahme: Ist die Versammlung beim Festhalten des Beschlusses nicht
 > beschlussfähig gewesen, kann die Gemeinschaft den direkten zweiten Durchgang
@@ -5489,9 +5436,9 @@ Anwendung prüft das nicht und hält Sie nicht auf.
 > Einheiten nicht «2 zu 1» da, was jeder als Zählfehler läse. Bei zwei Stufen
 > nennt das Protokoll auch die gleichen Wertquoten.
 
-> **Vom 27.09. bis zum Bau des Eintrags** rechnete die Anwendung beim
+> **Vom 27.09. bis zum 04.10.2026** rechnete die Anwendung beim
 > Verwalter-Stichentscheid nach dem Gesetz, und der Gleichstand war dort eine
-> Ablehnung. Seit dem 28.09.2026 gilt die Klausel wieder; oben steht, wie sie
+> Ablehnung. Seither gilt die Klausel wieder; oben steht, wie sie
 > angewandt wird.
 
 **Ein Rückkommensbeschluss trägt genau einen neuen Durchgang**, über den
@@ -5509,9 +5456,9 @@ Hand festhalten»).
 die Versammlung ihn mit einem neuen Beschluss ersetzt (Rz. 207 ad Art. 712m;
 Rz. 202a ad Art. 712g). War der Durchgang nach dem Rückkommen fehlerhaft, ist
 der Weg deshalb ein neues Rückkommen, über den bisherigen Antrag wie über einen
-Folgeantrag. Bis dahin liess die Anwendung die Neuabstimmung auf einen solchen
-Durchgang zu und rechnete danach wieder mit dem früheren Beschluss; ob das
-rechtlich trug, war offen. Ein Beschluss von Hand überholt einen verkündeten
+Folgeantrag. Vor dem 14.10.2026 liess die Anwendung die Neuabstimmung auf einen
+solchen Durchgang zu und rechnete danach wieder mit dem früheren Beschluss; ob das
+rechtlich trägt, ist offen. Ein Beschluss von Hand überholt einen verkündeten
 Durchgang nur, wenn Sie einen eigenen Eintrag berichtigen oder die Versammlung
 selbst mit dem nötigen Mehr neu beschlossen hat (siehe «Beschluss von Hand
 festhalten»).
@@ -5532,11 +5479,6 @@ kann sie widerrufen oder abändern, und dafür braucht es einen Beschluss mit de
 erforderlichen Mehr (Wermelinger, SVIT-Kommentar 2023, Rz. 202a ad Art. 712g).
 Nicht möglich sind **zwei Anträge nebeneinander**: Solange über einen noch nicht
 entschieden ist, steht kein zweiter daneben.
-
-> **Hier stand bis zum 23.09.2026 «jederzeit und voraussetzungslos» (BGer
-> 5C.40/2005 E. 3).** Beides trug nicht: Rz. 202a nennt ausdrücklich zwei
-> Bedingungen, und die Erwägung liess sich nicht aufschlagen. Der publizierte
-> Auszug von BGE 131 III 459 enthält nur E. 5.
 
 **Und die Anwendung nennt die Grenzen.** Ist der Beschluss schon ausgeführt,
 oder wurde daraufhin etwas einseitig erklärt (eine Kündigung, eine Abberufung),
@@ -5570,8 +5512,7 @@ hier nicht rückgängig.
 Das Protokoll nennt beide Durchgänge mit Uhrzeit und Präsenz — die Zahlen des
 ersten beim Festhalten, die des zweiten beim Schluss. Ob die Sitzungsleitung
 ohne Beschluss der Versammlung neu abstimmen lassen darf, ist rechtlich nicht
-geklärt (`quellen`, Frage 59); die Anwendung hält sie nicht auf, und die Wahl
-liegt bei Ihnen.
+geklärt; die Anwendung hält sie nicht auf, und die Wahl liegt bei Ihnen.
 
 **Über das Rückkommen (wie bisher).** Der zweite Durchgang braucht einen
 angenommenen Rückkommensantrag, wie oben beschrieben.
@@ -5623,19 +5564,18 @@ dabei kein Traktandum aufgerufen (etwa weil der Abend den Aufruf zurückgenommen
 hat), steht nur «Aufrufen»: Rufen Sie das Traktandum des offenen Durchgangs auf,
 dann erscheinen Schliessen und Maske.
 
-**Die Maske ist als Notweg gekennzeichnet** (seit dem 03.10.2026). Zugeklappt
-trägt sie die Marke «Notweg» vor dem Titel. Aufgeklappt steht zuerst ein
-Warnkasten: Votum lässt niemanden abstimmen, zählt nicht und prüft kein Mehr;
-Sie zählen selbst, prüfen das Mehr und ob Betroffene zustimmen müssen, und sagen
-der Versammlung vor dem Festhalten an, dass der Beschluss ohne Votum
-festgehalten wird, weil Wand und Protokoll das nicht zeigen. Darunter steht das
-Mehr des Traktandums mit seiner Bezugsgrösse, wie vor dem Eröffnen der
-Abstimmung, auch wenn eine Abstimmung offen ist; hängt die Zahl an der
-Anwesenheit, steht dabei, dass sie mit der in Votum erfassten Anwesenheit
-gerechnet ist. Zählen Enthaltungen nach Reglement nicht mit oder müssen
-Betroffene zustimmen, sagt die Zeile auch das; nennt Votum kein berechenbares
-Mehr, sagt sie, dass Sie es nach Reglement prüfen. Ist die Versammlung nicht
-beschlussfähig, folgt weiter unten ein zweiter Warnkasten mit
+**Die Maske ist als Notweg gekennzeichnet.** Zugeklappt trägt sie die Marke
+«Notweg» vor dem Titel. Aufgeklappt steht zuerst ein Warnkasten: Votum lässt
+niemanden abstimmen, zählt nicht und prüft kein Mehr; Sie zählen selbst, prüfen
+das Mehr und ob Betroffene zustimmen müssen, und sagen der Versammlung vor dem
+Festhalten an, dass der Beschluss ohne Votum festgehalten wird, weil Wand und
+Protokoll das nicht zeigen. Darunter steht das Mehr des Traktandums mit seiner
+Bezugsgrösse, wie vor dem Eröffnen der Abstimmung, auch wenn eine Abstimmung
+offen ist; hängt die Zahl an der Anwesenheit, steht dabei, dass sie mit der in
+Votum erfassten Anwesenheit gerechnet ist. Zählen Enthaltungen nach Reglement
+nicht mit oder müssen Betroffene zustimmen, sagt die Zeile auch das; nennt Votum
+kein berechenbares Mehr, sagt sie, dass Sie es nach Reglement prüfen. Ist die
+Versammlung nicht beschlussfähig, folgt weiter unten ein zweiter Warnkasten mit
 der Rechtsfolge.
 
 **Das ist ein Notweg, kein zweiter Weg zur Abstimmung.** Er hält fest, was die
@@ -6017,17 +5957,17 @@ trotzdem.)
 
 **Folgeanträge zu einem Traktandum der Einladung** stehen im Protokoll des Abends unter ihrer Gemeinschaft, je
 mit eigener Überschrift «Folgeantrag 9.1 «Titel»» (die Nummer aus der
-Gemeinschaft) und mit ihrem Ergebnis (Entscheid 0045, Punkt 11). Ein
-Folgeantrag ohne Ergebnis zählt als Lücke wie jede Abstimmung, ein
-zurückgezogener nicht. Ist über den ursprünglichen Antrag wegen der
-Folgeanträge nicht abgestimmt worden, sagt ein Satz dort, warum, und er zählt
-nicht als Lücke, auch nicht in der Ablaufleiste und auf der Seite «Wie steht
-es im Saal?». Ein zurückgezogener Antrag steht mit seinem Grund da («Vor der
-Abstimmung zurückgezogen: …») und zählt nirgends als Lücke, auch nicht der
-Antrag zum Traktandum selbst. Nennen Sie im Grund, von wem der Rückzug kam, mit
-der Rolle statt des Namens, etwa «auf Wunsch der Antragstellerin» oder «die
-Verwaltung zieht zurück»: Das Protokoll übernimmt den Grund wörtlich und geht an
-alle beteiligten Gemeinschaften, die keine Eigentümernamen erhalten. **Ein Rückkommen** steht unter dem Traktandum, auf
+Gemeinschaft) und mit ihrem Ergebnis. Ein Folgeantrag ohne Ergebnis zählt als
+Lücke wie jede Abstimmung, ein zurückgezogener nicht. Ist über den
+ursprünglichen Antrag wegen der Folgeanträge nicht abgestimmt worden, sagt ein
+Satz dort, warum, und er zählt nicht als Lücke, auch nicht in der Ablaufleiste
+und auf der Seite «Wie steht es im Saal?». Ein zurückgezogener Antrag steht mit
+seinem Grund da («Vor der Abstimmung zurückgezogen: …») und zählt nirgends als
+Lücke, auch nicht der Antrag zum Traktandum selbst. Nennen Sie im Grund, von wem
+der Rückzug kam, mit der Rolle statt des Namens, etwa «auf Wunsch der
+Antragstellerin» oder «die Verwaltung zieht zurück»: Das Protokoll übernimmt den
+Grund wörtlich und geht an alle beteiligten Gemeinschaften, die keine
+Eigentümernamen erhalten. **Ein Rückkommen** steht unter dem Traktandum, auf
 das es zurückkommt, mit eigener Überschrift («9.1.1 Rückkommen auf …») und
 seinem Ergebnis, auch wenn es abgelehnt wurde; ein Folgeantrag nach dem
 Rückkommen folgt darunter. Ein gestelltes Rückkommen ohne Abstimmung zählt als
@@ -6084,7 +6024,7 @@ liess, und legen Sie den Antrag einer neuen Versammlung vor.
 
 #### Wenn im Saal eine strengere Bestimmung eingewendet wird
 
-Seit E2 (Fassung 2026-11-11; Entscheid 0046, A7). Votum zählt an den Karten mit
+Gilt seit der Fassung 2026-11-11. Votum zählt an den Karten mit
 vereinbarter Ordnung (notwendige und nützliche bauliche Massnahme, erweiterte
 Kompetenzen der Bewirtschaftung, Benutzungsweise, Zweckbestimmung, wichtigere
 Verwaltungshandlungen) nach dem Gesetz, solange keine Abweichung hinterlegt ist.
@@ -6269,9 +6209,7 @@ Anwendung ab: Ein Ausstand jetzt verschöbe die Bezugsgrösse unter den bereits
 abgegebenen Stimmen weg. Brechen Sie die Abstimmung ohne Ergebnis ab, erklären
 Sie den Ausstand und geben Sie sie neu frei (siehe «Ohne Ergebnis abbrechen»).
 Schliessen Sie nicht: Das verkündet ein Ergebnis auf falscher Grundlage, und
-ändern kann es danach nur noch die Versammlung über ein Rückkommen. Bis zum
-25.09.2026 stand hier «stimmen Sie neu ab», und wer das tat, wurde abgewiesen;
-bis zum 14.10.2026 «setzen Sie am Ergebnis eine Neuabstimmung an». Ein
+ändern kann es danach nur noch die Versammlung über ein Rückkommen. Ein
 geschlossener Durchgang hält fest, wer beim Schliessen im Ausstand war, und ein
 später erklärter oder zurückgenommener Ausstand ändert ihn nicht mehr.
 
@@ -6899,9 +6837,9 @@ Formulierung, die darüber hinweggeht.
 > **«Hergeleitet als …» in der Klammer.** Beim Erfordernis steht die Fallgruppe
 > des Entscheidbaums, aus der die Schwelle stammt — etwa «Décharge und
 > Protokollgenehmigung», eine Gruppe, die beide Geschäfte abdeckt, weil sie
-> dieselbe Schwelle haben. Ohne die Worte «hergeleitet als» las sich der
-> Gruppenname wie die Bezeichnung des Traktandums: Unter der Protokollgenehmigung
-> stand «Décharge», und das sah nach einem Fehler aus (Befund des Auftraggebers, 03.09.2026).
+> dieselbe Schwelle haben. Ohne die Worte «hergeleitet als» läse sich der
+> Gruppenname wie die Bezeichnung des Traktandums: Unter der
+> Protokollgenehmigung stünde «Décharge», und das sähe nach einem Fehler aus.
 > Die Fundstelle steht weiterhin daneben — beides zusammen ist der Nachweis, den
 > es im Anfechtungsfall braucht.
 
@@ -6918,7 +6856,7 @@ was darüber hinausgeht, machen Sie im heruntergeladenen Dokument.
 
 > **Die Leerzeile trennt, sie fügt keinen Zwischenraum ein.** In der
 > Textverarbeitung setzt der Absatzabstand die Trennung selbst; eine zusätzliche leere Zeile im Dokument
-> ergäbe die Lücken, die das Protokoll bis zum 03.09.2026 auseinanderzog. Wo eine
+> ergäbe Lücken, die das Protokoll auseinanderziehen. Wo eine
 > **Aufzählung** endet oder beginnt, bleibt sie stehen — dort ist sie die einzige
 > Trennung, die es gibt.
 
@@ -7022,10 +6960,9 @@ heraus statt des ganzen Pakets: Seine Prüfsumme steht einzeln im
 Inhaltsverzeichnis, es lässt sich also prüfen, ohne dass die übrigen
 herausgehen.
 
-**Die Herausgabe liegt bei Ihnen, nicht beim Eigentümer** (Produktentscheid
-22.09.2026). Wer ein Konto hat, gibt heraus; der Eigentümerzugang führt nicht
-dorthin. Das Blatt trägt alle Namen dieses Traktandums, nicht nur den der
-fragenden Person.
+**Die Herausgabe liegt bei Ihnen, nicht beim Eigentümer.** Wer ein Konto hat,
+gibt heraus; der Eigentümerzugang führt nicht dorthin. Das Blatt trägt alle
+Namen dieses Traktandums, nicht nur den der fragenden Person.
 
 **Jede Herausgabe steht im Verlauf**, mit Traktandum und Prüfsumme und ohne die
 Namen. Im Streit ist «wer hat das wann bekommen» sonst nicht mehr zu
@@ -7109,7 +7046,7 @@ ausgetauscht wurde, lässt sich so nicht sagen.
 > Zeitstempel von einem Dienst, der heute nicht mehr eingestellt ist, wird das
 > vermerkt — verworfen wird deswegen nichts.
 > Dasselbe gilt, wenn für den Hauptdienst kein Zertifikat angeheftet ist und
-> nur für den Ersatzdienst eines (13.11.2026).
+> nur für den Ersatzdienst eines.
 
 **Das Paket sagt selbst, welchem Dienst es vertraute.** Seit dem 22.09.2026
 steht die Zeitstempelstelle im Paket: mit Name, Adresse und dem Fingerabdruck
@@ -7120,13 +7057,13 @@ Jahre später noch prüfen, ob ein Stempel von der erwarteten Stelle kommt. Wer
 tatsächlich gestempelt hat, sagt der Stempel selbst und die Siegelseite
 («Bezeugt durch …»).
 
-**Der Ersatzdienst steht daneben** (13.11.2026). War beim Versiegeln neben
-dem Hauptdienst ein Ersatz eingetragen und für ihn ein Zertifikat angeheftet,
-führt das Paket auch ihn mit Name, Adresse und Zertifikat. Er springt ein,
-wenn der Hauptdienst keinen geprüften Stempel liefert; ein Stempel von ihm ist deshalb kein
-Widerspruch, sondern der vorgesehene Fall. Steht am Siegel «Bezeugt durch …
-(Ersatz)», nennt die Bemerkung daneben den Grund des Hauptdienstes und ist auf
-der Siegelseite zu sehen.
+**Der Ersatzdienst steht daneben** (seit dem 13.11.2026). War beim Versiegeln
+neben dem Hauptdienst ein Ersatz eingetragen und für ihn ein Zertifikat
+angeheftet, führt das Paket auch ihn mit Name, Adresse und Zertifikat. Er
+springt ein, wenn der Hauptdienst keinen geprüften Stempel liefert; ein Stempel
+von ihm ist deshalb kein Widerspruch, sondern der vorgesehene Fall. Steht am
+Siegel «Bezeugt durch … (Ersatz)», nennt die Bemerkung daneben den Grund des
+Hauptdienstes und ist auf der Siegelseite zu sehen.
 
 **Das setzt voraus, dass Sie das Zertifikat angeheftet haben.** Ohne Anheftung
 gibt es keine Erwartung, die mitreisen könnte, und das Paket schreibt dann
@@ -7443,15 +7380,14 @@ Reglement …) mit der Zahl der Einträge dahinter, und ein **Zeitraum** von–b
 Die Felder wirken zusammen; gesucht wird im ganzen Bestand und nicht nur auf der
 angezeigten Seite.
 
-**Die Angaben stehen in Worten** (seit dem 03.10.2026): «Bezeichnung: Wert»,
-etwa «Gemeinschaft: Haus Beispiel · Datum: 2026-12-19». Eine Kennung erscheint
-als Name, wo die Seite den Gegenstand kennt (Versammlungen, Gemeinschaften);
-sonst als «interne Kennung 01a0f6c1…», und als «(liess sich nicht zuordnen; …)»,
-wenn gesucht und nichts gefunden wurde. Leere Felder entfallen, ausser sie sagen
-etwas: «keine», «leer», «nicht erhoben». Verschachteltes steht in Klammern.
-Seit dem 06.10.2026 stehen auch die Werte in Worten, wo es dafür einen
-festen Wortlaut gibt: «Zählweise: eine Kopfstimme je Eigentümer» statt
-«per_owner». Gespeichert bleibt das Codewort.
+**Die Angaben stehen in Worten**: «Bezeichnung: Wert», etwa «Gemeinschaft: Haus
+Beispiel · Datum: 2026-12-19». Eine Kennung erscheint als Name, wo die Seite den
+Gegenstand kennt (Versammlungen, Gemeinschaften); sonst als «interne Kennung
+01a0f6c1…», und als «(liess sich nicht zuordnen; …)», wenn gesucht und nichts
+gefunden wurde. Leere Felder entfallen, ausser sie sagen etwas: «keine», «leer»,
+«nicht erhoben». Verschachteltes steht in Klammern. Auch die Werte stehen in
+Worten, wo es dafür einen festen Wortlaut gibt: «Zählweise: eine Kopfstimme je
+Eigentümer» statt «per_owner». Gespeichert bleibt das Codewort.
 **Die Suche läuft über die gespeicherten Angaben**, nicht über die Anzeige: Ein
 Name, den erst die Anzeige aus einer Kennung macht, findet sie nicht, die ersten
 Zeichen der Kennung schon. Ebenso findet sie «per_owner», nicht «Kopfstimme».

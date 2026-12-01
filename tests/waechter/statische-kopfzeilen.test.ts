@@ -70,10 +70,55 @@ describe('Sicherheitsköpfe auf statischen Antworten', () => {
 		expect(paket.scripts.build).toContain('node scripts/nachbau-einstieg.mjs');
 	});
 
-	it('setzt die Köpfe vor dem Adapter-Handler', () => {
-		const einstieg = lies('scripts/server-einstieg.mjs');
-		expect(einstieg).toContain("prependListener('request'");
-		expect(einstieg).toContain("from './adapter.js'");
+	/**
+	 * Der Einstieg selbst, vor einem Adapter aus der Probe, der jede Methode mit
+	 * 200 beantwortet wie sirv (V1, 01.12.2026).
+	 */
+	it('setzt die Köpfe vor dem Adapter und weist an Dateien alles ausser GET und HEAD ab', () => {
+		const baum = wegwerfbaum({
+			'build/package.json': '{"type":"module"}',
+			'build/adapter.js':
+				"import http from 'node:http';\n" +
+				'const h = http.createServer();\n' +
+				"let zweiter = 0;\n" +
+				"h.on('request', (req, res) => res.end('inhalt'));\n" +
+				"h.on('request', () => { zweiter += 1; });\n" +
+				'h.listen(0);\n' +
+				'export const server = { server: h };\n' +
+				'export const gesehen = () => zweiter;\n',
+			'build/index.js': lies('scripts/server-einstieg.mjs'),
+			'build/client/robots.txt': 'x',
+			'build/client/handbuch/index.html': 'x',
+			'build/client/mit leer.txt': 'x',
+			'probe.mjs':
+				"import http from 'node:http';\n" +
+				"import { server, gesehen } from './build/index.js';\n" +
+				'const { port } = server.server.address();\n' +
+				'const frage = (method, path) => new Promise((gut, schlecht) => http.request({ port, method, path }, (r) => { r.resume(); r.on("end", () => gut([r.statusCode, r.headers.allow ?? "", r.headers["x-frame-options"] ?? ""])); }).on("error", schlecht).end());\n' +
+				'const aus = {};\n' +
+				"for (const m of ['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'TRACE']) for (const p of ['/robots.txt', '/handbuch', '/handbuch/', '/robots.txt?x=1', '/mit%20leer.txt', '/seite', '/e/abc']) aus[`${m} ${p}`] = await frage(m, p);\n" +
+				'console.log(JSON.stringify({ aus, gesehen: gesehen() }));\n' +
+				'process.exit(0);\n'
+		});
+		try {
+			const lauf = spawnSync('node', ['probe.mjs'], { cwd: baum, encoding: 'utf8' });
+			expect(lauf.stderr).toBe('');
+			const { aus, gesehen } = JSON.parse(lauf.stdout) as { aus: Record<string, [number, string, string]>; gesehen: number };
+			let durch = 0;
+			for (const [was, [status, allow, rahmen]] of Object.entries(aus)) {
+				const [methode, pfad] = was.split(' ');
+				const datei = !['/seite', '/e/abc'].includes(pfad);
+				const zu = datei && !['GET', 'HEAD'].includes(methode);
+				expect(status, was).toBe(zu ? 405 : 200);
+				expect(allow, was).toBe(zu ? 'GET, HEAD' : '');
+				expect(rahmen, was).toBe('DENY');
+				if (!zu) durch += 1;
+			}
+			// Beide Zuhörer des Adapters laufen weiter, auch der, der nur zählt.
+			expect(gesehen).toBe(durch);
+		} finally {
+			rmSync(baum, { recursive: true, force: true });
+		}
 	});
 
 	it('sperrt die App-Wege und die Einlöse-Unterpfade, lässt die Code-Seiten mit noindex offen und die Hilfe erreichbar', () => {

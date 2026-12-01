@@ -9,8 +9,8 @@
  * **Der Weg.** Eine Gemeinschaft mit fünf Eigentümern zu 250, 200, 200, 175
  * und 175 von 1000, Köpfe je Eigentümer, L8 auf der Vorgabe «Vollmachten
  * ruhen». Die Verwaltung (erfunden: «Prüfverwaltung Muster AG») hält die
- * Vollmachten von Dällenbach und Egger, mit dem Häkchen «Bevollmächtigt ist
- * die Verwaltung», bestätigt beim Einlass; Amsler, Brunner und Caflisch sind
+ * Vollmachten von Dmuster und Emuster, mit dem Häkchen «Bevollmächtigt ist
+ * die Verwaltung», bestätigt beim Einlass; Amuster, Bmuster und Cmuster sind
  * selbst da. Alle Mehr sind einfache Mehr der Anwesenden und Vertretenen nach
  * Köpfen (`k-decharge`, `k-bewirtschaftung-waehlen`,
  * `k-bewirtschaftung-abberufen`, `k-verwaltung-gewoehnlich`, Regelwerk
@@ -24,14 +24,14 @@
  * Freigabe teilt die Leitung am Abend mit «Gegenantrag» auf:
  *
  *   - **Folgeantrag zur Wiederwahl** (9a, E45-9a). Das geerbte Häkchen wirkt
- *     nicht, die Vollmachten zählen. Amsler Ja, Brunner und Caflisch Nein, die
- *     Verwaltung für Dällenbach und Egger Ja: 3 Ja, 2 Nein, Bezugsgrösse 5,
+ *     nicht, die Vollmachten zählen. Amuster Ja, Bmuster und Cmuster Nein, die
+ *     Verwaltung für Dmuster und Emuster Ja: 3 Ja, 2 Nein, Bezugsgrösse 5,
  *     nötig 3, **angenommen**. Ohne die zwei Stimmen der Verwaltung stünde
  *     es 1 zu 2 bei 3 und wäre abgelehnt: Hier entscheiden ihre Vollmachten.
  *   - Danach **sperrt Votum den Grundantrag** (9d, `teil_entschieden`): an
  *     der Leitung nur noch der Satz zur Sperre, das Freigeben abgewiesen.
  *   - **Folgeantrag zur Entlastung** (9b, E45-9b). Das geerbte Häkchen wirkt,
- *     die zwei Vollmachten ruhen: Dällenbach und Egger stehen nicht in der
+ *     die zwei Vollmachten ruhen: Dmuster und Emuster stehen nicht in der
  *     Erfassung, der Satz zur Sperre nennt sie. Alle drei Anwesenden Ja:
  *     3 Ja, Bezugsgrösse 3, nötig 2, **angenommen**. Die Grenzen nach
  *     Entscheid 0045, Punkt 2: mit beiden ruhenden Ja 5 von 5, mit beiden
@@ -55,7 +55,7 @@
  *   - **Als Folgeantrag** nimmt es die Abberufung an (9c, E45-9c). Das
  *     Häkchen wirkt nicht von selbst, die Vollmachten zählen; der Satz an die
  *     Leitung empfiehlt keine Richtung und nennt die Abgabe des Vorsitzes.
- *     Die drei Anwesenden Ja, die Verwaltung für Dällenbach und Egger Nein:
+ *     Die drei Anwesenden Ja, die Verwaltung für Dmuster und Emuster Nein:
  *     3 Ja, 2 Nein, Bezugsgrösse 5, nötig 3, **angenommen**; die zwei Nein
  *     sind gezählt.
  *   - Danach sperrt Votum den Grundantrag (9d, Art «Abberufung»), und das
@@ -93,7 +93,7 @@ const { chromium } = require(PLAYWRIGHT_PFAD);
 const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const NAME = `Prüflauf Lesart L8 Folgeantrag ${LAUF}`;
-const LEUTE = ['Amsler', 'Brunner', 'Caflisch', 'Dällenbach', 'Egger'].map((n) => `${n} ${LAUF}`);
+const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['250', '200', '200', '175', '175'];
 const [AMSLER, BRUNNER, CAFLISCH, DAELLENBACH, EGGER] = LEUTE;
 const SELBST_DA = [AMSLER, BRUNNER, CAFLISCH];
@@ -634,7 +634,7 @@ try {
 
 	await schritt('Am Abend: drei selbst da, die Verwaltung mit zwei bestätigten Vollmachten', async () => {
 		await abendBeginnt(v1);
-		return `${VERWALTUNG} für Dällenbach und Egger, 5 von 5`;
+		return `${VERWALTUNG} für Dmuster und Emuster, 5 von 5`;
 	});
 
 	await schritt('Grundantrag aufgerufen: Satz zum Ruhen, Folgeantrag zur Wiederwahl aufgenommen', async () => {

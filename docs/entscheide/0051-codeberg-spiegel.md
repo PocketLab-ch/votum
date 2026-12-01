@@ -56,6 +56,5 @@ es keins zeigen darf.
 
 - Alle drei Werkzeuge zugleich auf Codeberg: verworfen zugunsten eines Testlaufs
   mit Votum (PocketLab 0002).
-- Das interne Repo mit Geschichte spiegeln: verworfen, die Geschichte vor der
-  Bereinigung vom 27.10.2026 trägt die echten Namen noch
-  (`docs/veroeffentlichung-personendaten.md`).
+- Das interne Repo mit Geschichte spiegeln: verworfen, die ältere
+  Geschichte trägt Angaben, die nicht öffentlich werden.

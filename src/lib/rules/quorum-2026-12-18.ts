@@ -64,8 +64,7 @@ function fehler(text: string): never {
  * wenn er nur je Eigentümer reicht, ohne Pflicht zur Handrechnung; Runde 2 (Fach K6VP-R2-F-1, Variante B; Laien
  * K6VP-R2-L-2) Fristbeginn für Abwesende und Wartezeit (wie `NACH_DER_ANFECHTUNGSFRIST` im Kern, der mit 1895 Zeichen
  * an fünf Karten zu lang wäre); Runde 3 (Fach K6VP-R3-F-1) der Fall mit Gesuch und die Klagefrist nach der
- * Schlichtung, nach der Kurzform `WARTEN_DANACH` der Fassung 2026-12-10. **Keine Kommentare in der Verkettung:**
- * Dann misst `check:texte` die Sätze nicht (Fach K6VP-R3, Hinweis).
+ * Schlichtung, nach der Kurzform `WARTEN_DANACH` der Fassung 2026-12-10.
  */
 export const JE_EINHEIT_OHNE_WEG =
 	'Zählt Ihre Gemeinschaft je Einheit, zählt Votum die Köpfe hier je Eigentümer, ausser es ist auch «Gilt auch für ' +

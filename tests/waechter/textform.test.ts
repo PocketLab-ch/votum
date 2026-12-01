@@ -26,6 +26,7 @@ import {
 	abschnitte,
 	feldform,
 	konstantenform,
+	konstantenteile,
 	satzAus,
 	satzfunktionen,
 	saetze,
@@ -204,6 +205,14 @@ describe('Die Aufbauform', () => {
 		expect(satz).toBe('Es enthält alles, was die Beschlüsse trägt.');
 	});
 
+	it.each([
+		"z.push('Es enthält alles, was die Beschlüsse trägt.' /* Grund */);",
+		"z.push(/* Grund */ 'Es enthält alles, was die Beschlüsse trägt.');",
+		"z.push(\n\t'Es enthält alles, was die Beschlüsse trägt.' // Grund\n);"
+	])('liest über einen Kommentar vor der Klammer hinweg: %s (S4-8)', (quelle) => {
+		expect(abschnitte(quelle)).toEqual(['Es enthält alles, was die Beschlüsse trägt.']);
+	});
+
 	it('trennt an einer Überschrift, auch ohne Trennlinie darunter', () => {
 		/*
 		 * **Diese Probe fehlte, und die Regel war ungeprüft** (Code-Review
@@ -334,11 +343,71 @@ describe('Die Konstantenform', () => {
 		expect(satz).toContain('Vollmachten ruhen');
 	});
 
+	it.each([
+		["'Vorn steht ein kurzer Satz. ' + WARTEZEIT + 'LANG'", 'Bezeichner in der Mitte'],
+		["WARTEZEIT + 'LANG'", 'Bezeichner vorn'],
+		["worte.vorn /* Grund */ +\n\t// Zeile\n\t'LANG' + WARTEZEIT", 'Glied eines Objekts, Kommentare']
+	])('liest hinter einem Bezeichner weiter: %s (S4-7)', (kette) => {
+		const lang = 'Dieser Satz steht hinter einem Bezeichner, ' + 'zählt weiter, '.repeat(12) + 'und hört hier auf.';
+		const [treffer] = [...`export const X =\n\t${kette.replace('LANG', lang)};`.matchAll(konstantenform())];
+		const teile = konstantenteile(treffer[1]);
+		expect(teile).toContain(lang);
+		expect(teile.join(' ')).not.toContain('WARTEZEIT');
+		// Zwei Stücke werden nicht zu einem Satz geklebt.
+		if (kette.startsWith("'Vorn")) expect(teile).toEqual(['Vorn steht ein kurzer Satz.', lang]);
+	});
+
 	it('misst einen zu langen Satz in einer exportierten Konstante', () => {
 		const lang = 'Diese Konstante steht als Satz auf einer Seite. ' + 'Sie zählt weiter, '.repeat(12) + 'und hört hier auf.';
 		const [satz] = meldungen(`export const LANG = '${lang}'`, konstantenform);
 		const laengster = Math.max(...saetze(satz).map((s) => s.length));
 		expect(laengster).toBeGreaterThan(HOECHSTE_SATZLAENGE);
+	});
+
+	it.each([
+		['// Anlass: «warum» hier\n', 'Zeilenkommentar'],
+		["// it's mit einem Anführungszeichen\n", 'Zeilenkommentar mit Anführungszeichen'],
+		["/* Block 'a b' */", 'Blockkommentar']
+	])('liest die Verkettung über einen Kommentar hinweg: %s', (kommentar) => {
+		// K6VP-R3: Die Kette endete am Kommentar, und ein Satz mit 192 Zeichen blieb ungemessen.
+		const teile = ["'Der erste Teil des Satzes läuft weiter, '", "'und der zweite Teil gehört dazu.'"];
+		const erwartet = 'Der erste Teil des Satzes läuft weiter, und der zweite Teil gehört dazu.';
+		for (const kette of [
+			`${teile[0]} +\n\t${kommentar}\n\t${teile[1]}`,
+			`${teile[0]}\n\t${kommentar}\n\t+ ${teile[1]}`,
+			`${kommentar}\n\t${teile[0]} + ${teile[1]}`
+		]) {
+			expect(meldungen(`export const X =\n\t${kette};`, konstantenform)).toEqual([erwartet]);
+			expect(meldungen(`{ nachricht: ${kette} }`)).toEqual([erwartet]);
+			expect(meldungen(`error(400, ${kette})`, seitenfehlerform)).toEqual([erwartet]);
+			expect(abschnitte(`z.push(${kette});`)).toEqual([erwartet]);
+		}
+	});
+
+	it.each([
+		"export const A = /* x */ 5;\nexport const B = /* y */ 'Der zweite Satz steht allein in B.';",
+		"export const A = /* x */ f();\n/** Doku */\nexport const B = 'Der zweite Satz steht allein in B.';"
+	])('greift über einen Blockkommentar nicht auf die nächste Anweisung über', (quelle) => {
+		const treffer = [...quelle.matchAll(konstantenform())];
+		expect(treffer).toHaveLength(1);
+		expect(treffer[0][0].startsWith('export const B')).toBe(true);
+		const geklebt = "export const A = 'Der erste Satz steht in A allein.' /* a */;\nconst z = u /* b */ + 'Der zweite gehört nicht dazu.';";
+		expect(meldungen(geklebt, konstantenform)).toEqual(['Der erste Satz steht in A allein.']);
+	});
+
+	it('bleibt bei vielen Blockkommentaren schnell', () => {
+		// 28, nicht mehr: Das frühere Muster braucht dafür rund 3.5 s und endet; bei 40 stünde der Lauf.
+		const anfang = performance.now();
+		expect(meldungen(`export const A = ${'/* x */ '.repeat(28)}5;`, konstantenform)).toEqual([]);
+		expect(performance.now() - anfang).toBeLessThan(500);
+	});
+
+	it('zählt einen auskommentierten Teil nicht mit', () => {
+		const [satz] = meldungen(
+			"export const X =\n\t'Der erste Teil steht hier, ' +\n\t// 'ein gestrichener Teil, ' +\n\t'der zweite Teil auch.';",
+			konstantenform
+		);
+		expect(satz).toBe('Der erste Teil steht hier, der zweite Teil auch.');
 	});
 
 	it('greift nicht auf die nächste Anweisung über', () => {
@@ -356,6 +425,7 @@ describe('Die Konstantenform', () => {
 
 	it('lässt eine Konstante ohne Zeichenkette in Ruhe', () => {
 		expect(meldungen('export const FASSUNGEN = neueListe();', konstantenform)).toHaveLength(0);
+		expect(meldungen("export const A = andere['Ein Schlüssel mit vielen Wörtern darin'];", konstantenform)).toHaveLength(0);
 		expect(meldungen("export const ARTEN = ['natuerlich', 'juristisch'];", konstantenform)).toHaveLength(0);
 	});
 });

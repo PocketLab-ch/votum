@@ -371,7 +371,7 @@ describe('Der Hinweis an der Freigabe', () => {
 });
 
 describe('Satzlängen der neuen Texte', () => {
-	it('bleiben unter der Hausgrenze, auch die, die `check:texte` wegen eines Kommentars nicht misst', () => {
+	it('bleiben unter der Hausgrenze', () => {
 		for (const t of [
 			VORBEHALT_QUALIFIZIERT,
 			VORBEHALT_EINSPRACHE,

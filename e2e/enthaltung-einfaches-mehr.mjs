@@ -140,9 +140,9 @@ try {
 	let anzeigecode;
 	const NAME = `Prüflauf Enthaltung ${LAUF}`;
 	const LEUTE = [
-		['Aebi', '340'],
-		['Bucher', '330'],
-		['Christen', '330']
+		['Amuster', '340'],
+		['Bmuster', '330'],
+		['Cmuster', '330']
 	];
 
 	await schritt('Anmelden', async () => {
@@ -473,9 +473,9 @@ try {
 		await gehe(`/versammlungen/${versammlung}/leitung`);
 		await oeffneErfassung();
 		for (const [wer, wahl] of [
-			['Aebi', 'yes'],
-			['Bucher', 'no'],
-			['Christen', 'abstain']
+			['Amuster', 'yes'],
+			['Bmuster', 'no'],
+			['Cmuster', 'abstain']
 		]) {
 			const z = seite.locator('tr', { hasText: wer }).first();
 			const knopf = z.locator(`input[type="radio"][value="${wahl}"]`).first();

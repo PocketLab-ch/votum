@@ -131,7 +131,7 @@ try {
 	let gemeinschaft;
 	let versammlung;
 	const NAME = `Prüflauf Rückkommen Stichentscheid ${LAUF}`;
-	const LEUTE = ['Aebi', 'Bucher', 'Christen', 'Duss'];
+	const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster'];
 
 	await schritt('Anmelden', async () => {
 		await gehe('/anmelden');
@@ -283,7 +283,7 @@ try {
 		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
 		await gehe(`/versammlungen/${versammlung}/leitung`);
 		await oeffneErfassung();
-		for (const [wer, wahl] of [['Aebi', 'yes'], ['Bucher', 'yes'], ['Christen', 'yes'], ['Duss', 'no']]) {
+		for (const [wer, wahl] of [['Amuster', 'yes'], ['Bmuster', 'yes'], ['Cmuster', 'yes'], ['Dmuster', 'no']]) {
 			await seite.locator('tr', { hasText: wer }).first().locator(`input[type="radio"][value="${wahl}"]`).first().check();
 		}
 		await oeffneErfassung();

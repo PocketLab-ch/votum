@@ -1,0 +1,47 @@
+# Sperrliste für scripts/check-internverweise.mjs: Muster, Bereich, Obergrenze,
+# durch Tab getrennt. Die Obergrenze darf nur sinken (steigen nur, wenn eine neue Zeile mit
+# export-ignore oder ein weiteres Muster alte Verweise mitzählen lässt); das prüft der
+# Review. Neu messen: node scripts/check-internverweise.mjs --zaehlen
+auftraege	docs/entscheide	47
+auftraege	e2e	11
+auftraege	migrations	14
+auftraege	scripts	4
+auftraege	src/lib/domain	10
+auftraege	src/lib/rules	35
+auftraege	tests	26
+interne-doku	.	8
+interne-doku	docs	12
+interne-doku	docs/agents	5
+interne-doku	docs/entscheide	24
+interne-doku	e2e	18
+interne-doku	migrations	23
+interne-doku	probe	3
+interne-doku	scripts	16
+interne-doku	src	9
+interne-doku	src/lib/components	5
+interne-doku	src/lib/domain	34
+interne-doku	src/lib/rules	16
+interne-doku	src/lib/server	16
+interne-doku	tests	44
+pruefberichte	docs	1
+pruefberichte	docs/entscheide	17
+pruefberichte	migrations	2
+pruefberichte	scripts	22
+pruefberichte	src	1
+pruefberichte	src/lib/components	2
+pruefberichte	src/lib/domain	58
+pruefberichte	src/lib/rules	101
+pruefberichte	src/lib/server	5
+pruefberichte	tests	35
+quellen	.	1
+quellen	docs	4
+quellen	docs/entscheide	33
+quellen	e2e	4
+quellen	migrations	7
+quellen	scripts	26
+quellen	src	2
+quellen	src/lib/components	3
+quellen	src/lib/domain	96
+quellen	src/lib/rules	135
+quellen	src/lib/server	7
+quellen	tests	68

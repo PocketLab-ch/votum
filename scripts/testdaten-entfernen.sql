@@ -347,12 +347,12 @@ DELETE FROM person p
 
 -- Dieselben Personen, aber am **Konto** erkannt statt am Namen (25.08.2026).
 --
--- `e2e/sitzungsfuehrung.mjs` erfasst Eigentümer, die schlicht «Ackermann»,
--- «Brunner», «Caduff» heissen. Die Gemeinschaft darüber trägt den Zeitstempel
--- und verschwindet mit dem Aufräumen — die Personen bleiben, weil «Ackermann»
--- auf kein Muster passt. Am 25.08.2026 waren so 115 verwaiste Personen
+-- `e2e/sitzungsfuehrung.mjs` erfasste Eigentümer, die nur einen Nachnamen
+-- trugen, ohne Zeitstempel. Die Gemeinschaft darüber trägt den Zeitstempel
+-- und verschwindet mit dem Aufräumen — die Personen bleiben, weil ein blosser
+-- Nachname auf kein Muster passt. Am 25.08.2026 waren so 115 verwaiste Personen
 -- aufgelaufen und drängten in der Eigentümerliste auf 233 Zeilen; der Auftraggeber sah
--- zwei Dutzend gleichnamige «Ackermann» und fragte nach.
+-- zwei Dutzend Gleichnamige und fragte nach.
 --
 -- **Warum das trotzdem kein «hat keine Partei» ist**: Der Grund bleibt die
 -- Herkunft, nicht die fehlende Zuordnung. Wer das Register vorbereitet, legt
@@ -363,7 +363,7 @@ DELETE FROM person p
 --
 -- **Gedacht als Rückhalt, gebraucht wird sie noch.** Seit `sitzungsfuehrung.mjs`
 -- den Zeitstempel anhängt, fängt die Namensregel dessen Zeilen schon. Aber
--- `e2e/einsprache.mjs` legt «Aebi» bis «Duss» ohne Muster an (Pendenz), und auf einem
+-- `e2e/einsprache.mjs` legte seine Eigentümer ohne Muster an, und auf einem
 -- Stapel blieben vier davon stehen, angelegt von einem `prueflauf-…`-Konto.
 -- Deshalb gehört `prueflauf-%` dazu: So heissen die Konten, die ein Durchstich
 -- mit `benutzer-anlegen.mjs` bekommt.

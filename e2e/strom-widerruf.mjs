@@ -1,4 +1,3 @@
-import { zugang } from './zugang.mjs';
 /**
  * Schliesst der Ereignisstrom, wenn die Sitzungsleitung das Gerät abmeldet?
  *
@@ -18,6 +17,7 @@ import { zugang } from './zugang.mjs';
  *
  * Aufruf: `node e2e/strom-widerruf.mjs`
  */
+import { zugang } from './zugang.mjs';
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
 const BENUTZER = process.env.BENUTZER ?? 'pruefer';
 const KENNWORT = zugang('KENNWORT');

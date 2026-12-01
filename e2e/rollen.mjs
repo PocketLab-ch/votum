@@ -1,4 +1,3 @@
-import { zugang } from './zugang.mjs';
 /**
  * Die Rollenprobe: Hält der Wächter, was die Tabelle verspricht?
  *
@@ -32,6 +31,7 @@ import { zugang } from './zugang.mjs';
  * `KEKS_SECURE=ja` oder `KEKS_SECURE=nein` die Erwartung vor, etwa
  * `KEKS_SECURE=nein` gegen den Entwicklungsstapel über seine https-Adresse.
  */
+import { zugang } from './zugang.mjs';
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
 const VERWALTUNG = process.env.BENUTZER ?? 'pruefer';
 const VERWALTUNG_KENNWORT = zugang('KENNWORT');
