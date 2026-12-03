@@ -15,7 +15,7 @@ import { MITEIGENTUM_RECHTSGRUNDLAGE } from './miteigentum';
 import { FachlicherFehler } from './gemeinschaft';
 import { anteilInWorten } from './beschlussfaehigkeit';
 import { UNABHAENGIG_VON_KOEPFEN, schwelle as rechneSchwelle, schwelleInWorten, type Schwelle } from './mehrheit';
-import { AUSSCHLUSSKLAGE_KNOTEN, betroffeneStimmenNichtMit, EINSPRACHE_KNOTEN, EINWAND_IM_SAAL, einwandImSaal, einwandStrengerAb, kennzahlenNachZaehlweise, NACH_DER_ANFECHTUNGSFRIST, sperreNachLehre, vereinbartBedingung, kastenEinmalAb, kastenResteAb, handUndAusstandAb, resteC2Ab, resteC3cAb, qualifiziertAbDerFassung, GESUCH_GENUEGT, GESUCH_RAT, NOTWENDIGE_MASSNAHME_KNOTEN, vollzugKlarAb, type Erfordernis, type Ergebniskarte, type Kennzahlen } from './entscheidbaum';
+import { AUSSCHLUSSKLAGE_KNOTEN, betroffeneStimmenNichtMit, EINSPRACHE_KNOTEN, EINWAND_IM_SAAL, einwandImSaal, einwandStrengerAb, kennzahlenNachZaehlweise, NACH_DER_ANFECHTUNGSFRIST, sperreNachLehre, vereinbartBedingung, kastenEinmalAb, kastenResteAb, handUndAusstandAb, resteC2Ab, resteC3cAb, qualifiziertAbDerFassung, GESUCH_GENUEGT, GESUCH_RAT, NOTWENDIGE_MASSNAHME_KNOTEN, vollzugKlarAb, gegliederterRegeltext, kastenText, type Erfordernis, type Ergebniskarte, type Kennzahlen, type Reglementskasten } from './entscheidbaum';
 import { nachAblaufDerFrist, WARTEZEIT_KURZ } from './wartezeit';
 import { bezugsgroessenHinweis, bezugsgroessensatz, GESCHAEFTSARTEN, quotenwirkungssatz, regelKannGreifen, regelNurFallgenau, UMSTRITTEN_SATZ, type Ergebnistyp, type Geschaeftsart, type Kopfbasis, type Quotenbasis, type Regelwerk, type Reglementsverhalten } from './regelwerk';
 import type { Id } from './types';
@@ -59,9 +59,10 @@ export const KOPFBASIS_HINWEIS =
 	// Fachprüfung Runde 3, R3-F-2: ausser das Reglement misst ausdrücklich an den Anwesenden (Rz. 192a).
 	// Codeprüfung N6: das Feld erscheint erst mit dem Häkchen.
 	'gelesen (BGE 144 III 510 E. 2.2.4). Bei den Wertquoten (Häkchen «Zusätzlich eine Wertquotenschwelle») ' +
+	// Schritt 8 (S4-2): in zwei Sätzen, einer hatte 255 Zeichen.
 	'wählen Sie in beiden Fällen «alle Wertquoten der ' +
-	'Gemeinschaft», ausser Ihr Reglement misst das Wertquotenmehr ausdrücklich an den Anwesenden und ' +
-	'Vertretenen (Rz. 191 und 192a ad Art. 712m). «Alle Eigentümer, auch die abwesenden» passt bei den Köpfen nur, wo das Reglement sagt, ' +
+	'Gemeinschaft». Ausgenommen ist ein Reglement, das das Wertquotenmehr ausdrücklich an den Anwesenden und ' +
+	'Vertretenen misst (Rz. 191 und 192a ad Art. 712m). «Alle Eigentümer, auch die abwesenden» passt bei den Köpfen nur, wo das Reglement sagt, ' +
 	'dass auch die Abwesenden mitzählen, die sich nicht vertreten lassen. Wer sich enthält, zählt nach ' +
 	'herrschender Lehre bei den Köpfen mit und wirkt wie ein Nein; lassen Sie dafür «Enthaltungen bleiben in der ' +
 	'Bezugsgrösse» angekreuzt.';
@@ -78,14 +79,19 @@ export const OHNE_KOEPFE_HINWEIS =
 	'Wählen Sie das nur, wenn Ihr Reglement das Mehr allein nach Wertquoten bemisst, etwa «Mehrheit ' +
 	'der an der Versammlung vertretenen Anteile (Wertquoten)». Steht dort nur «Anteile», kann auch ' +
 	'eine Stimme je Einheit gemeint sein; klären Sie das vor der Versammlung. Stellen Sie unten die ' +
-	'Schwelle so ein, wie das Reglement sie nennt: für die vertretenen Wertquoten «mehr als» 1 von 2 ' +
-	'und «nur die anwesenden oder vertretenen», bei einer neuen Regel schon so vorbelegt; für alle ' +
-	'Wertquoten «alle Wertquoten der Gemeinschaft». Nimmt es die Enthaltungen aus der Bezugsgrösse, ' +
+	// Schritt 8 (S4-2): in drei Sätzen, einer hatte 258 Zeichen.
+	'Schwelle so ein, wie das Reglement sie nennt. Für die vertretenen Wertquoten wählen Sie «mehr als» 1 von 2 ' +
+	'und «nur die anwesenden oder vertretenen»; so ist eine neue Regel schon vorbelegt. Für alle ' +
+	'Wertquoten wählen Sie «alle Wertquoten der Gemeinschaft». Nimmt es die Enthaltungen aus der Bezugsgrösse, ' +
 	// Laien- und Fachprüfung Runde 3: Der Haken ist vorgegeben (R3-L1); die Nichtabgabe wirkt wie ein Nein (R3-L3, R3-F2).
 	'entfernen Sie den vorgegebenen Haken bei «Enthaltungen bleiben in der Bezugsgrösse». Wer anwesend ' +
 	'ist und nichts abgibt, zählt in Votum weiter mit und wirkt wie ein Nein; fragen Sie vor dem Schliessen ' +
 	'nach, wer noch nicht abgestimmt hat. Votum wendet die Regel nur an, wo das Gesetz ' +
-	'das einfache Mehr verlangt; wo es mehr verlangt, zählt es nach dem Gesetz. Abgestimmt wird mit ' +
+	// Schritt 8 (Fach S7F-R2-5): an der Ausschlussklage (einfaches Mehr) ordnet Votum die Regel als gemischt ein und
+	// zählt nach dem Gesetz; der Satz sagte, sie gelte an jedem einfachen Mehr.
+	'das einfache Mehr verlangt und die Karte eine abweichende Regel zulässt; sonst zählt es nach dem Gesetz. ' +
+	'An der Ermächtigung zur Ausschlussklage zählt es deshalb nach dem Gesetz: Dort lässt sich eine Regel ohne ' +
+	'Köpfe weder als strenger noch als milder einordnen. Abgestimmt wird mit ' +
 	'einzelnen Stimmen; von Hand zählen lässt sich nicht, weil die Wertquoten an der Einheit hängen. ' +
 	'Ob die Versammlung beschlussfähig ist, rechnet Votum unverändert nach Personen und Anteilen. Am ' +
 	'gemeinsamen Abend gilt die Regel nur für diese Gemeinschaft.';
@@ -856,6 +862,8 @@ export function vergleicheMasse(
  * `k-reglement-eigene-schranke` in der Fassung 2026-10-18).
  */
 export const KLAUSEL_GEGENMEINUNG =
+	// Bleibt ein Satz (Schritt 8, Frage 4): Er ist wortgleich mit der Gegenmeinung der eingefrorenen Fassung 2026-10-18
+	// (`tests/domain/sonderinhalt-ae12.test.ts`); geteilt sagten Traktandum und Karte dasselbe verschieden.
 	'gilt die Klausel nicht, und es genügt das qualifizierte Mehr nach Art. 712g Abs. 3 ZGB ' +
 	'(Wermelinger, SVIT-Kommentar 2023, Art. 712g Rz. 40 und 125; offengelassen in BGer ' +
 	'5C.50/2004 E. 4.2).';
@@ -2166,7 +2174,8 @@ export const FONDSREGEL_HAEKCHEN_ENTFERNT =
 	'Karte erreicht hätte. An einer milderen Regel zählt Votum weiter nach ihr, es gilt aber das Mehr der Karte. ' +
 	// K3F3-F-2, K3F2-L-4: das Mehr ausgeschrieben, Köpfe an den Anwesenden, Wertquoten an allen (`ENTNAHME_KARTE`).
 	// K3F4-L-1: die Zustimmenden, nicht die Anwesenden, und gegen die Hälfte aller Wertquoten.
-	'Das heisst: Mehr als die Hälfte der anwesenden und vertretenen Eigentümer stimmt zu, und diese Zustimmenden ' +
+	// Schritt 8 (S4-2): in zwei Sätzen, einer hatte 196 Zeichen.
+	'Das heisst: Mehr als die Hälfte der anwesenden und vertretenen Eigentümer stimmt zu. Diese Zustimmenden ' +
 	'haben zusammen mehr als die Hälfte aller Wertquoten, auch der Wertquoten der Abwesenden. Vergleichen Sie ' +
 	'die Ja-Wertquoten mit der Hälfte aller Wertquoten, nicht mit der Bezugsgrösse, die Votum daneben zeigt. Vor ' +
 	// K3F4-L-3: ansagen wie im Handbuch, nicht schriftlich ankündigen.
@@ -2180,7 +2189,8 @@ export const FONDSREGEL_HAEKCHEN_ENTFERNT =
 	'steht oder der alle zugestimmt haben; für Sie gilt das Mehr der Karte. ' +
 	// K3F3-F-1: Das Mehr der Einladung bleibt im Saal die Untergrenze; der Notweg macht nur aus «angenommen»
 	// ein «abgelehnt» (`quellen` `fragen.md`, das gedruckte Mehr als Untergrenze).
-	'Sagt Votum das Übernehmen ab, weil Ihre Regel in einem Punkt mehr verlangt als die Karte, gilt beides: ' +
+	// Schritt 8 (S4-2): in zwei Sätzen, einer hatte 185 Zeichen.
+	'Sagt Votum das Übernehmen ab, weil Ihre Regel in einem Punkt mehr verlangt als die Karte, gilt beides. ' +
 	'Angenommen ist der Antrag nur, wenn er Ihre Regel und das Mehr der Karte erreicht. Sagen Sie das an und ' +
 	'lassen Sie abstimmen. Zeigt Votum danach «angenommen», prüfen Sie selbst, ob der Antrag auch das Mehr der ' +
 	'Karte erreicht; ebenso, wenn schon abgestimmt war. Erreicht er es nicht, halten Sie mit «Beschluss von Hand ' +
@@ -2193,7 +2203,8 @@ export const FONDSREGEL_HAEKCHEN_ENTFERNT =
 	'Schreiben Sie in jedem dieser Fälle auf der Seite «Protokoll» beim Traktandum die Köpfe und die Wertquoten ' +
 	// K3F4-F-3, K3F4-L-2: «gemessen», weil es an der strengeren Regel und nach dem Schluss nicht angewandt wird.
 	'dazu und ob der Antrag das Mehr der Karte erreicht hat. Halten Sie dort auch fest, dass Sie das Ergebnis am ' +
-	'Mehr der Karte gemessen haben, weil sich nicht belegen lässt, dass Ihre Regel im Begründungsakt steht oder alle ' +
+	// Schritt 8 (S4-2): in zwei Sätzen, einer hatte 196 Zeichen.
+	'Mehr der Karte gemessen haben. Der Grund: Es lässt sich nicht belegen, dass Ihre Regel im Begründungsakt steht oder alle ' +
 	'Eigentümer ihr zugestimmt haben. Ist die Versammlung schon geschlossen, lässt sich das Ergebnis in Votum ' +
 	'nicht mehr ändern; den Vermerk können Sie noch dazuschreiben, bevor Sie das Protokoll verschicken. Erreicht ' +
 	// K5 Gruppe 6 (K4): Fristbeginn und Wartezeit mit demselben Baustein wie die drei Reglementskarten
@@ -3092,16 +3103,30 @@ export function karteMitEnthaltung(
 		return {
 			...karte,
 			stimmwirkung: [...karte.stimmwirkung, ...saetze],
-			reglementsvorbehalt: karte.reglementsvorbehalt
-				? // Im Stand-Satz vorne gleich die Ausnahme (Laienprüfung Runde 2,
-					// B8): Wer nach «gezählt wird nach dem Gesetz» aufhört, kündigte
-					// sonst auch die Enthaltungen nach dem Gesetz an.
-					karte.reglementsvorbehalt.replace(
-						'keine Abweichung hinterlegt; gezählt wird nach dem Gesetz.',
-						'keine Abweichung hinterlegt; gezählt wird nach dem Gesetz, ausser bei den ' +
-							'Enthaltungen (siehe unten).'
-					) + ausnahme
-				: karte.reglementsvorbehalt,
+			// Im Stand-Satz vorne gleich die Ausnahme (Laienprüfung Runde 2, B8): Wer nach «gezählt wird nach dem
+			// Gesetz» aufhört, kündigte sonst auch die Enthaltungen nach dem Gesetz an. Ab 2026-12-20 im gegliederten
+			// Kasten als eigener Satz direkt hinter dem Stand.
+			...(karte.reglementsvorbehalt
+				? kastenFelder(
+						karte,
+						(text) => text.replace(STAND_GESETZ, STAND_GESETZ_AUSSER_ENTHALTUNG) + ausnahme,
+						// Ab 2026-12-20 der erste Satz der Ausnahme offen hinter dem Stand, auf den «siehe unten» zeigt, und
+						// der Rest vorne in den Einzelheiten (Codeprüfung Schritt 8, Block 2, M3).
+						// Steht der Stand vorne, folgt die Ausnahme gleich darauf, statt den Satz zu verlängern (er läge sonst
+						// über 180 Zeichen); sonst hinter «Was gilt».
+						(kasten) => {
+							const [erster, rest] = ersterSatzDerAusnahme(ausnahme, fundstelle);
+							const gilt = kasten.gilt.startsWith(STAND_EIN_SATZ)
+								? `${STAND_EIN_SATZ} ${erster}${kasten.gilt.slice(STAND_EIN_SATZ.length)}`
+								: `${kasten.gilt} ${erster}`;
+							return {
+								...kasten,
+								gilt,
+								einzelheiten: [rest, kasten.einzelheiten].filter((t): t is string => !!t).join(' ') || null
+							};
+						}
+					)
+				: {}),
 			/*
 			 * **Auch der Block zum Wortlaut** (Fachprüfung 07.10.2026, Runde 3,
 			 * B1). Bei der notwendigen Massnahme sagt er «Gezählt wird nach den
@@ -3163,6 +3188,50 @@ export function karteMitEnthaltung(
 	};
 }
 
+/** Der Stand ohne hinterlegte Regel ab 2026-12-20, in einem Satz; er endet auf `STAND_GESETZ`. */
+const STAND_EIN_SATZ =
+	'Geprüft wurde die Liste der hinterlegten Regeln, nicht Ihr Reglement, und für diesen Fall ist dort keine ' +
+	'Abweichung hinterlegt; gezählt wird nach dem Gesetz.';
+
+/** Der Satz zum Stand ohne hinterlegte Regel, den die Enthaltungsklausel um ihre Ausnahme ergänzt. */
+const STAND_GESETZ = 'keine Abweichung hinterlegt; gezählt wird nach dem Gesetz.';
+const STAND_GESETZ_AUSSER_ENTHALTUNG =
+	'keine Abweichung hinterlegt; gezählt wird nach dem Gesetz, ausser bei den Enthaltungen (siehe unten).';
+
+/**
+ * Die Felder des Kastens nach einer Änderung: bis 2026-12-19 am Text, ab 2026-12-20 am gegliederten Kasten
+ * (`reglementskasten`), und `reglementsvorbehalt` dann aus ihm, damit beide nicht auseinanderlaufen.
+ */
+function kastenFelder(
+	karte: Ergebniskarte,
+	amText: (text: string) => string,
+	amKasten: (kasten: Reglementskasten) => Reglementskasten
+): Pick<Ergebniskarte, 'reglementsvorbehalt' | 'reglementskasten'> {
+	if (!karte.reglementskasten) return { reglementsvorbehalt: amText(karte.reglementsvorbehalt) };
+	const kasten = amKasten(karte.reglementskasten);
+	return { reglementskasten: kasten, reglementsvorbehalt: kastenText(kasten) };
+}
+
+/**
+ * Der erste Satz der Ausnahme zur Enthaltungsklausel und der Rest (ab 2026-12-20). Geteilt wird hinter der Fundstelle
+ * am ersten Satzende, nicht an einem Punkt in ihr («Art. 7»).
+ */
+function ersterSatzDerAusnahme(ausnahme: string, fundstelle: string): [string, string | null] {
+	const t = ausnahme.trim();
+	const nachFundstelle = t.indexOf(`(${fundstelle})`) + fundstelle.length + 2;
+	const ende = t.indexOf('. ', nachFundstelle);
+	return ende < 0 ? [t, null] : [t.slice(0, ende + 1), t.slice(ende + 2)];
+}
+
+/** Ein ganz neuer Kastentext unter einer hinterlegten Regel; ab 2026-12-20 gegliedert (`gegliederterRegeltext`). */
+function kastenAusText(
+	karte: Ergebniskarte,
+	text: string,
+	fundstelle: string
+): Pick<Ergebniskarte, 'reglementsvorbehalt' | 'reglementskasten'> {
+	return kastenFelder(karte, () => text, () => gegliederterRegeltext(text, karte, fundstelle));
+}
+
 export function karteMitReglement(
 	karte: Ergebniskarte,
 	regel: Reglementsregel | null,
@@ -3216,20 +3285,34 @@ export function karteMitReglement(
 			// mit Rechtssatz und Bedingung, der Stand gehört davor.
 			e?.reglementsverhalten === 'nur_verschaerfen'
 		) {
+			const stand =
+				'Für diesen Fall ist in dieser Gemeinschaft keine Abweichung hinterlegt; gezählt ' +
+				'wird nach dem Gesetz. Geprüft wurde dabei nicht Ihr Reglement, sondern die Liste ' +
+				'der hinterlegten Regeln.';
 			return {
 				...mitFreitext,
-				reglementsvorbehalt:
-					'Für diesen Fall ist in dieser Gemeinschaft keine Abweichung hinterlegt; gezählt ' +
-					'wird nach dem Gesetz. Geprüft wurde dabei nicht Ihr Reglement, sondern die Liste ' +
-					`der hinterlegten Regeln. ${mitFreitext.reglementsvorbehalt}`
+				...kastenFelder(
+					mitFreitext,
+					(text) => `${stand} ${text}`,
+					// Ab 2026-12-20 der Stand zuerst unter «Was gilt», in einem Satz, damit offen Platz bleibt für das, was
+					// die Leitung tut (Fachprüfung Schritt 8, S8F-1, S8F-2); das Ende bleibt `STAND_GESETZ` für die
+					// Enthaltungsklausel.
+					(kasten) => ({ ...kasten, gilt: `${STAND_EIN_SATZ} ${kasten.gilt}` })
+				)
 			};
 		}
+		const zusatz =
+			' Für diesen Fall ist in dieser Gemeinschaft ' +
+			'keine Abweichung hinterlegt — geprüft wurde also nicht Ihr Reglement, sondern nur ' +
+			'die Liste der hinterlegten Regeln.';
 		return {
 			...mitFreitext,
-			reglementsvorbehalt:
-				`${mitFreitext.reglementsvorbehalt} Für diesen Fall ist in dieser Gemeinschaft ` +
-				'keine Abweichung hinterlegt — geprüft wurde also nicht Ihr Reglement, sondern nur ' +
-				'die Liste der hinterlegten Regeln.'
+			...kastenFelder(
+				mitFreitext,
+				(text) => `${text}${zusatz}`,
+				// Ab 2026-12-20 an «Was gilt», nicht ans Ende der Einzelheiten: Der Stand gehört zu dem, was gilt.
+				(kasten) => ({ ...kasten, gilt: kasten.gilt + zusatz })
+			)
 		};
 	}
 
@@ -3254,7 +3337,7 @@ export function karteMitReglement(
 			...(erweiterung
 				? { einwandImSaal: einwandImSaal({ gegenstand: 'erweiterung', einstimmigkeit: null }) }
 				: {}),
-			reglementsvorbehalt: vorbehaltInWorten(
+			...kastenAusText(mitFreitext, vorbehaltInWorten(
 				vorbehalt,
 				regel,
 				karte.reglementsrecht,
@@ -3265,7 +3348,7 @@ export function karteMitReglement(
 				// An der Kennung, nicht an der Wahl: Die Aufrufer geben das Erfordernis vor
 				// der Lesart der Gemeinschaft (`hergeleitet`), und dort steht die Wahl des Knotens.
 				e?.gemeinschaftslesart?.kennung === 'L17'
-			)
+			), regel.fundstelle)
 		};
 	}
 
@@ -3366,7 +3449,9 @@ export function karteMitReglement(
 		// und der Hinweis behauptete eine Herleitung, die nicht stattfand
 		// (Befund B-29 der Prüfung vom 15.08.2026).
 		wortlautHinweis: null,
-		reglementsvorbehalt:
+		// Ab 2026-12-20 gegliedert (`kastenAusText`).
+		...kastenAusText(
+			karte,
 			`Angewandt wird die hinterlegte Regel dieser Gemeinschaft (${regel.fundstelle}), ` +
 			/*
 			 * **Unter «Alle Eigentümer» nicht «das gesetzliche Erfordernis»**
@@ -3417,6 +3502,8 @@ export function karteMitReglement(
 					'Klären Sie deshalb vor der Versammlung, ob Ihre Bestimmung gilt, also ob sie im ' +
 					'Begründungsakt steht oder von allen Eigentümern unterschrieben ist.'
 				: ''),
+			regel.fundstelle
+		),
 		hinweise: regel.hinweis ? [...hinweiseUnterDerRegel, regel.hinweis] : hinweiseUnterDerRegel,
 		/*
 		 * **Die Bezugsgrösse folgt der Regel** (23.08.2026, Prüflauf I, B-22).

@@ -489,15 +489,18 @@ export function textFuerErinnerung(t: Erinnerungstexte, abgelaufen: boolean): st
 		`    Bei allen bis ${t.frist}`,
 		'',
 		/*
-		 * **Bis zum Empfang als Regel der Anwendung** (Produktentscheid
-		 * 06.10.2026, «Als Regel der Anwendung», Fachprüfung Runde 3; Rz. 23, 24
-		 * ad Art. 712n): Ein Reglement kann ab Versand rechnen. Die Folge und der
-		 * Rat zum neuen Termin gelten nur, wo die Einladung nach dessen Regel zu
-		 * spät ist, ohne Reglementsfrist nach den erfassten Tagen.
+		 * **Bis zum Empfang, ohne Vorrang des Reglements** (Entscheid 0088,
+		 * Produktentscheid 02.12.2026 «1a»; Fachfrage S7F-10; Rz. 24a, 30 ad
+		 * Art. 712n): Ob eine Regel «ab Versand» des Reglements vorgeht, ist nicht
+		 * geklärt; geplant wird mit dem Empfang. Die Folge und der Rat zum neuen
+		 * Termin gelten deshalb, wo die Einladung nach der erfassten Frist nicht
+		 * rechtzeitig bei allen ist. Bis zum 02.12.2026 hiess es nach dem
+		 * Produktentscheid 06.10.2026 («Als Regel der Anwendung»), nach einer
+		 * solchen Regel gelte die des Reglements.
 		 */
 		`Erfasst ist eine Einberufungsfrist von ${t.tage} Tagen${beleg}. Die Anwendung rechnet ` +
-			`vorsichtig damit, dass die Einladung bis zum ${t.frist} bei allen ist; rechnet Ihr ` +
-			'Reglement ab Versand, gilt dessen Regel.',
+			`damit, dass die Einladung bis zum ${t.frist} bei allen ist. Ob eine Regel Ihres ` +
+			'Reglements «ab Versand» vorgeht, ist nicht geklärt; planen Sie mit dem Empfang.',
 		// Ohne «Nennt es keine, gelten die erfassten Tage» (Fachprüfung Runde 4,
 		// Rz. 25 bis 27 ad Art. 712n): Ohne Reglementsfrist gibt es keine
 		// Tageszahl, die als Grenze gilt; angemessen entscheidet im Streit das Gericht.

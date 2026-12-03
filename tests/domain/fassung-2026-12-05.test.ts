@@ -66,7 +66,7 @@ function kaesten(rw: Regelwerk, id: string): { ohne: string; mit: string; saal: 
 
 describe('Fassung 2026-12-05', () => {
 	it('ist die aktuelle und in sich stimmig', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		expect(pruefeRegelwerk(NEU)).toEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toEqual([]);
 		expect(kastenResteAb('2026-12-04')).toBe(false);

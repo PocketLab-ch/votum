@@ -501,7 +501,12 @@ sicher ist sie, wenn die Ja-Stimmen zweierlei erreichen. Je Eigentümer gezählt
 sind es mehr als die Hälfte aller Eigentümer ausser dem Beklagten. Je Einheit
 gezählt, sind es mehr als die Hälfte aller Einheiten ausser denen, die ihm
 allein gehören. Nebenobjekte zählen dabei nur, wenn «Nebenobjekte tragen eine
-eigene Kopfstimme» eingestellt ist. Sagen Sie mit der Einladung allen,
+eigene Kopfstimme» eingestellt ist. Zählt Ihr Reglement das Mehr allein nach
+Wertquoten, ist ebenso nicht geklärt, ob das für diese Ermächtigung gilt. Votum
+zählt hier die Köpfe nach dem Gesetz. Ganz sicher ist sie, wenn die Ja-Stimmen
+zudem die Schwelle Ihres Reglements bei den Wertquoten erreichen. Das rechnen
+Sie selbst nach; die Wertquoten des Beklagten und der Angehörigen im Ausstand
+zählen dabei mit, wie ein Nein. Sagen Sie mit der Einladung allen,
 dass Fernbleiben wie ein Nein wirkt und wer nicht kommen kann, eine Vollmacht
 geben kann; eine Vollmacht an den Beklagten oder an Angehörige im Ausstand
 wirkt dabei wie ein Nein. Wer trotzdem mit der schwächeren Ermächtigung klagt,
@@ -527,7 +532,10 @@ Angehörigen in der Zahl.
 
 **Ohne Bewirtschaftung** (Karte «Bewirtschaftung zur Prozessführung
 ermächtigen», ab Fassung 2026-12-15, am Anfang der Begründung; der Satz zur Wahl
-ab Fassung 2026-12-17). Hat Ihre
+ab Fassung 2026-12-17; ab der Fassung 2026-12-19 «hat das Bundesgericht nicht
+entschieden», «etwa eine Eigentümerin oder eine Anwältin» und «was die
+Vertreterin darf», bis dahin «hat kein Gericht entschieden», «ohne Wahl etwa eine
+Eigentümerin» und «was sie darf»). Hat Ihre
 Gemeinschaft keine Bewirtschaftung, gilt Folgendes bis zum Satz «Was folgt, gilt
 für jede Gemeinschaft». Bewirtschaftung ist hier, wen die Versammlung zur
 Verwaltung gewählt oder das Gericht eingesetzt hat, auch eine Eigentümerin (Rz.
@@ -542,7 +550,8 @@ Stimmen Sie darüber vor der Ermächtigung ab; dann gilt diese Karte für sie wi
 für eine Bewirtschaftung. Ob der Säumige über diese Wahl mitstimmt, ist nicht
 geklärt. Belegt ist, dass bei der Wahl einer Verwaltung alle mitstimmen, auch
 wer gewählt wird (BGE 134 III 481 E. 3.5). Ob das auch gilt, wenn die Gewählte
-den Prozess gegen einen Eigentümer führen soll, hat kein Gericht entschieden.
+den Prozess gegen einen Eigentümer führen soll, hat das Bundesgericht nicht
+entschieden.
 Planen Sie die Wahl deshalb so, dass sie auch ohne die Stimmen des Säumigen und
 seiner Angehörigen zustande kommt. Dazu gehören auch Stimmen, die sie mit einer
 Vollmacht für andere abgeben. Bestimmen Sie zudem in der Ermächtigung in jedem
@@ -550,9 +559,9 @@ Fall mit Namen, wer die Gemeinschaft in diesem Prozess vertritt, auch wenn die
 Wahl zustande kommt. Darüber stimmt der Säumige nicht mit (Rz. 125 ad Art.
 712m). Stellen Sie auch dann den eigenen Antrag zu Betreibung und vorläufiger
 Eintragung, der weiter unten steht. Vertreten kann die Gewählte oder eine andere
-Person, ohne Wahl etwa eine Eigentümerin. Nie aber die Gegenpartei oder einer
+Person, etwa eine Eigentümerin oder eine Anwältin. Nie aber die Gegenpartei oder einer
 ihrer Angehörigen (Ehegatte, Verwandte in gerader Linie). Nennen Sie im
-Beschluss, was sie darf. Bei ausstehenden Beiträgen sind das Schlichtung, Klage und die
+Beschluss, was die Vertreterin darf. Bei ausstehenden Beiträgen sind das Schlichtung, Klage und die
 definitive Eintragung des Pfandrechts, bei einem Prozess gegen die Gemeinschaft
 die Verteidigung. Nennen Sie in jedem Fall, dass sie einen Vergleich schliessen,
 ein Rechtsmittel ergreifen und eine Anwältin beauftragen darf. Nennen Sie auch,
@@ -660,8 +669,8 @@ nicht mehr, holen Sie Rat ein, bevor Sie den Beschluss umsetzen; läuft schon di
 Frist für die Klage, gilt, was unten zur Frist steht. Verlangt eine hinterlegte
 Bestimmung Ihres Reglements ein strengeres Mehr, rechnen Sie auch nach ihr, so
 wie sie das Mehr misst. Stimmt die Versammlung geheim ab, bewahren Sie die
-Stimmzettel oder die Aufzeichnung der Stimmen auf und prüfen Sie nach der
-Versammlung, ob ein Ergebnis an diesen Stimmen hängt. In Votum stehen sie dann
+Stimmzettel oder die Aufzeichnung der Stimmen auf. Prüfen Sie nach der
+Versammlung, ob ein Ergebnis an den Stimmen der Partnerin hängt. In Votum stehen sie dann
 auf dem Stimmnachweisblatt im Abschlusspaket. Wissen Sie nicht, wie sie gestimmt
 hat, auch als Vertreterin, etwa auf neutralen Zetteln, nehmen Sie an, alle diese
 Stimmen lauteten bei einer Annahme Ja, bei einer Ablehnung Nein. Rechnen Sie
@@ -693,8 +702,8 @@ Sie es mit einer Eigentümerin, am besten mit der, die die vorläufige Eintragun
 verlangt hat. Tun Sie
 das noch im Saal. Stimmt die
 Versammlung geheim ab, sprechen Sie es dort vorsorglich an und prüfen Sie gleich
-nach der Versammlung. Hängt die Ablehnung an diesen Stimmen, vereinbaren Sie es
-sofort. Einen Beschluss braucht sie dafür nicht. Verlangt das Gericht ohne
+nach der Versammlung. Hängt die Ablehnung an den Stimmen der Partnerin, vereinbaren
+Sie es sofort. Einen Beschluss braucht sie dafür nicht. Verlangt das Gericht ohne
 Bewirtschaftung eine Vollmacht, gilt, was in dieser Karte beim Satz «Verlangt
 das Gericht eine Vollmacht, genehmigen Sie» steht. Das Gesuch muss vor Ablauf der
 Frist gestellt sein, besser einige Tage vorher, und nennt den Grund, möglichst
@@ -707,7 +716,14 @@ anderen Person zu geben. Legt die Partnerin sie im Saal vor, lassen Sie sie
 damit stimmen, auch wenn sie selbst nicht Eigentümerin ist, sofern Ihr Reglement
 die Vertretung durch sie nicht ausschliesst. Rechnen Sie dann die Proben wie
 oben. Stimmt die Versammlung offen ab, halten Sie dazu ebenso fest, wie sie
-stimmt. Bis zur Fassung 2026-12-12 rechnet die Karte die Probe für eine
+stimmt. Ab der Fassung 2026-12-19 steht im Hinweis zur Vollmacht an
+den Säumigen hinter «Die Stimme seines Vertreters ist ungültig»: Ist der Ehegatte
+oder Verwandte selbst nicht Eigentümer, ist das nicht geklärt; hängt die Annahme
+daran, lassen Sie die Ermächtigung bestätigen. Und vor «Rechnen Sie dann die
+Proben wie oben» steht: Lässt es nur Familienmitglieder zu, ist nicht sicher, ob
+die eingetragene Partnerin dazugehört. Bitten Sie dann, die Vollmacht einer
+Person zu geben, die das Reglement ausdrücklich nennt. Legt sie die Vollmacht
+trotzdem vor, lassen Sie sie stimmen. Bis zur Fassung 2026-12-12 rechnet die Karte die Probe für eine
 Ablehnung ohne ihre Stimmen und ohne sie in der Zahl. Dort «kann» die
 Bewirtschaftung eine Verlängerung beantragen, die Bitte um eine andere Vollmacht
 kommt «möglichst schon mit der Einladung», und der Rat zur Einladung nennt die
@@ -724,7 +740,11 @@ Gerichts; ab der Fassung 2026-12-15 wie hier.
 2026-12-09). Über die Klage gegen einen Säumigen stimmen er, sein Ehegatte und
 seine Verwandten in gerader Linie nicht mit, auch wenn diese selbst zahlen. Sie
 stimmen darüber weder selbst noch durch einen Vertreter noch als Vertreter
-anderer (BGE 134 III 481 E. 3.8; SVIT-Kommentar Rz. 150 ad Art. 712m). Wer einem
+anderer (BGE 134 III 481 E. 3.8; SVIT-Kommentar Rz. 150 ad Art. 712m). Ab der
+Fassung 2026-12-19: Ob ein Ehegatte oder Verwandter, der nicht Eigentümer ist,
+als Vertreter anderer ausgeschlossen ist, ist nicht geklärt. Zählen Sie seine
+Stimme dafür nicht und hängt die Annahme daran, lassen Sie die Ermächtigung
+bestätigen. Wer einem
 von ihnen eine Vollmacht gegeben hat, für den stimmt dabei niemand; die Stimme
 seines Vertreters ist ungültig (BGE 134 III 481 E. 3.8, 3.9). Das kann das
 Ergebnis ändern. Zählen auch die Wertquoten, wie nach dem SVIT-Kommentar in der
@@ -832,9 +852,12 @@ in der Regel. Weil der Ausstand in Votum je Traktandum gilt, gehen Sie so vor:
   zusätzlich, wenn es doch vollständig zurückkommt, und hängt an keiner Zählung; ist die Annahme knapp oder
   umstritten, bitten Sie die Fehlenden, noch zu unterschreiben. Nach einer
   Ablehnung gilt es nur, wenn bis zu seiner Frist doch die Blätter aller, die
-  mitstimmen dürfen, unterschrieben zurückkommen; hat jemand unterschrieben und
-  dann dagegen gestimmt, holen Sie Rat ein, bevor sich die Bewirtschaftung auf
-  das Blatt stützt. Schreiben Sie in die Einladung, dass eine Unterschrift auf
+  mitstimmen dürfen, unterschrieben zurückkommen. Ab der Fassung 2026-12-19: Hat
+  jemand unterschrieben und an der Versammlung dagegen gestimmt, ist nicht
+  geklärt, ob seine Unterschrift noch zählt. Sicher ist dann ein neues Blatt an
+  alle oder eine weitere Versammlung. Läuft eine Frist des Gerichts, holen Sie
+  sofort Rat ein. Bis 2026-12-18 heisst es dort «holen Sie Rat ein, bevor sich
+  die Bewirtschaftung auf das Blatt stützt». Schreiben Sie in die Einladung, dass eine Unterschrift auf
   dem Blatt an der Versammlung nicht als Stimme zählt und dass sich vertreten
   lassen kann, wer nicht kommen kann; bis 2026-12-13 heisst es «wer zustimmt und
   nicht kommen kann, gibt für die Versammlung eine Vollmacht». Er, sein Ehegatte
@@ -1447,9 +1470,8 @@ Regel, stellt sich bei den Köpfen dieselbe Frage; ausser bei nützlichen
 baulichen Massnahmen wählen Sie die Zählweise dann auf der Seite «Lesarten»
 (Zählweise der Köpfe, Lesart L13). Bei den Wertquoten (Häkchen «Zusätzlich eine
 Wertquotenschwelle») wählen Sie bei beiden Klauseln «alle Wertquoten der
-Gemeinschaft»,
-ausser Ihr Reglement misst das Wertquotenmehr ausdrücklich an den Anwesenden
-und Vertretenen (Rz. 191 und 192a ad Art. 712m). «Alle
+Gemeinschaft». Ausgenommen ist ein Reglement, das das Wertquotenmehr ausdrücklich
+an den Anwesenden und Vertretenen misst (Rz. 191 und 192a ad Art. 712m). «Alle
 Eigentümer, auch die abwesenden» passt bei den Köpfen nur, wo das Reglement
 sagt, dass auch die Abwesenden mitzählen, die sich nicht vertreten lassen.
 Wer sich enthält, zählt
@@ -1478,8 +1500,10 @@ dazu «Rückkommen auf einen Beschluss» (der Ordnungsantrag folgt dem einfachen
 Mehr des Reglements, Rz. 98a ad Art. 712n). Wo
 keine Regel hinterlegt ist, zählt Votum nach dem Gesetz, also nach Köpfen; die
 Erfassungsseite sagt je Geschäftsart, wo Ihre Regel greift. Wo das Gesetz mehr
-verlangt als das einfache Mehr, rechnet Votum nach dem Gesetz und nennt Ihre
-Regel auf der Karte. **Beim Rückkommen** gilt für einen angenommenen Beschluss
+verlangt als das einfache Mehr oder die Karte keine abweichende Regel zulässt,
+rechnet Votum nach dem Gesetz und nennt Ihre Regel auf der Karte; an der
+Ermächtigung zur Ausschlussklage etwa lässt sich eine Regel ohne Köpfe weder als
+strenger noch als milder einordnen (seit Schritt 8 sagt das auch die Maske). **Beim Rückkommen** gilt für einen angenommenen Beschluss
 dasselbe Mehr wie für ihn, unter Ihrer Regel also die Wertquoten. Für das
 Rückkommen auf einen abgelehnten Antrag zählt Votum nach Köpfen (einfaches Mehr
 als Ordnungsantrag), solange Sie für «Rückkommen auf einen Beschluss» keine
@@ -1654,6 +1678,119 @@ zuerst auf.
 > Bei der **Beschlussfähigkeit** gilt das Gegenteil: Dort darf ein Reglement nur
 > erschweren (ZGB Art. 712p), und eine Erleichterung wird beim Erfassen
 > abgewiesen.
+
+#### Der Reglementsvorbehalt: offen, was gilt, der Rest zum Aufklappen
+
+Ab der Fassung 2026-12-20 steht der Abschnitt «Reglementsvorbehalt» an der Ergebniskarte in drei Teilen. Offen stehen
+**Was gilt** und **Was Sie tun**, zusammen höchstens sechs Sätze. Ist eine Regel hinterlegt, kommt der Satz dazu, der
+sie nennt; greift die Einstellung Ihrer Gemeinschaft zu den Enthaltungen, kommt deren Ausnahme dazu; zusammen sind es
+nie mehr als sieben. Kein offener Satz ist länger als 180 Zeichen, ausser dem Satz, der Ihre Regel mit ihrer
+Fundstelle und ihrem Mehr in Worten nennt. Unter **Einzelheiten**, zum Aufklappen, steht, was der Abschnitt bis zur
+Fassung 2026-12-19 in einem Absatz sagte: Kern und Belege, Streitstand, das Tun im Einzelnen. Ältere Fassungen zeigen
+ihn weiter in einem Absatz.
+
+Ohne hinterlegte Regel steht an den Karten, an denen Ihr Reglement eine andere Ordnung vorsehen darf, zuerst: «Geprüft
+wurde die Liste der hinterlegten Regeln, nicht Ihr Reglement, und für diesen Fall ist dort keine Abweichung
+hinterlegt; gezählt wird nach dem Gesetz.» Unter «Was gilt» folgt, was Ihr Reglement hier darf, und die Bedingung
+(Liste unten). Unter «Was Sie tun» steht: «Klären Sie vor der Einladung, wie eine abweichende Bestimmung eingeführt
+wurde; hinterlegen Sie sie, wenn alle Eigentümer ihr zugestimmt haben oder sie im Begründungsakt steht. Sonst ist
+nicht jede Wahl gleich sicher; welche sicherer ist und wann Votum eine hinterlegte Bestimmung nicht anwendet, steht
+unter «Einzelheiten».»
+
+An der Erweiterung der Kompetenzen der Bewirtschaftung steht statt des ersten Satzes: «Meint eine Bestimmung Ihres
+Reglements klar auch diese Erweiterung, hinterlegen Sie sie für diesen Fall, wenn alle ihr zugestimmt haben oder sie
+im Begründungsakt steht.» An der Zweckbestimmung: «Regelt Ihr Reglement die Zweckbestimmung selbst, hinterlegen Sie
+die Bestimmung für genau diesen Fall, wenn alle ihr zugestimmt haben oder sie im Begründungsakt steht.» Am Ausweg der
+luxuriösen Massnahme: «Enthält Ihr Reglement hier eine mildere Bestimmung, hinterlegen Sie sie, wenn alle ihr
+zugestimmt haben oder sie im Begründungsakt steht, und nennen das in der Fundstelle.» An der notwendigen baulichen
+Massnahme steht statt des zweiten Satzes: «Kennen Sie eine strengere Bestimmung, die nicht hinterlegt ist, sagen Sie
+vor der Abstimmung an, dass nach dem Gesetz gezählt wird, und halten Sie fest, ob der Antrag sie erreicht. Verfehlt
+ein angenommener Antrag sie, lassen Sie vor Ablauf der Anfechtungsfrist nur ausführen, was einen drohenden Schaden
+abwendet. Die Anfechtungsfrist dauert einen Monat; für Abwesende ohne Vertretung beginnt sie in der Regel erst, wenn
+sie das Protokoll erhalten haben.» Die Bedingung steht dort im Satz unter «Was Sie tun», nicht noch einmal unter «Was
+gilt».
+
+Was gilt, je Karte mit langem Abschnitt:
+
+| Karte | Was gilt (Kurzfassung) |
+|---|---|
+| Notwendige bauliche Massnahme | Ihr Reglement darf dieses Mehr nach den meisten Autoren verschärfen, aber nicht bis zur Einstimmigkeit; ob es das Mehr erleichtern darf, ist umstritten. |
+| Nützliche bauliche Massnahme | Ihr Reglement darf dieses Mehr nach dem Kommentar verschärfen, aber nicht bis zur Einstimmigkeit; ob es das Mehr bis zum einfachen Mehr erleichtern darf, ist umstritten. Rechtmässig ist eine solche Bestimmung nur, wenn alle Eigentümer ihr zugestimmt haben oder sie im Begründungsakt steht; eine unklar gefasste gilt nicht. |
+| Wichtigere Verwaltungshandlung | Ihr Reglement darf dieses Mehr nach dem SVIT-Kommentar erschweren oder erleichtern, wenn das nicht missbräuchlich ist; ob es sich überhaupt ändern lässt, ist umstritten. Rechtmässig ist eine solche Bestimmung nur, wenn alle Eigentümer ihr zugestimmt haben oder sie im Begründungsakt steht; eine unklar gefasste gilt nicht. |
+| Benutzungsweise ändern | Ihr Reglement darf dieses Mehr nach dem SVIT-Kommentar erschweren oder erleichtern, wenn das nicht missbräuchlich ist; ob es sich überhaupt ändern lässt, ist umstritten. Rechtmässig ist eine solche Bestimmung nur, wenn alle Eigentümer ihr zugestimmt haben oder sie im Begründungsakt steht; eine unklar gefasste gilt nicht. |
+| Bewirtschaftung mit erweiterten Kompetenzen | Ihr Reglement kann hier ein anderes Mehr vorsehen, aber nur mit einer Bestimmung, die klar diese Erweiterung meint; ob sich das Mehr überhaupt ändern lässt, ist umstritten. Rechtmässig ist eine solche Bestimmung nur, wenn alle Eigentümer ihr zugestimmt haben oder sie im Begründungsakt steht; eine unklar gefasste gilt nicht. |
+| Zweckbestimmung der Liegenschaft ändern | Ihr Reglement darf für die Änderung der Zweckbestimmung ein anderes Mehr vorsehen. Rechtmässig ist eine solche Ordnung nur, wenn alle Eigentümer ihr zugestimmt haben, in der Regel mit ihrer Unterschrift, oder wenn sie im Begründungsakt steht. |
+| Luxuriöse Massnahme mit Kostenübernahme durch die übrigen | Nach dem SVIT-Kommentar darf Ihr Reglement das Mehr für diesen Ausweg nicht erhöhen; ob es das Mehr senken darf, ist umstritten. Rechtmässig ist eine solche Bestimmung nur, wenn alle Eigentümer ihr zugestimmt haben oder sie im Begründungsakt steht; eine unklar gefasste gilt nicht. |
+| Grundstücksteil verkaufen oder mit einer Dienstbarkeit belasten | Eine andere Ordnung für Verkauf und Belastung lässt das Gesetz zu, wenn alle Eigentümer sie vereinbart haben; ob das hier gilt und spätere Erwerber bindet, ist offen. |
+| Wertquoten ändern | Wer von der Änderung unmittelbar betroffen ist, muss einzeln zustimmen; ohne die Zustimmung eines betroffenen Eigentümers ist die Änderung nichtig. |
+| Beschluss auf dem Zirkularweg | Ohne Versammlung ist ein Beschluss sicher, wenn alle Eigentümer schriftlich zustimmen; ein Mehrheitsbeschluss auf diesem Weg ist unsicher, auch wenn Ihr Reglement ihn vorsieht. |
+| Luxuriöse bauliche Massnahme | Strenger als die Zustimmung aller geht nicht, und ob Ihr Reglement sie erleichtern darf, ist umstritten. |
+| Gemeinschaftliche Teile und Sonderrecht neu abgrenzen | Ob ein Teil gemeinschaftlich ist oder zum Sonderrecht gehört, ändert nur eine öffentlich beurkundete Vereinbarung aller, nicht ein Beschluss nach einer Mehrheitsregel. |
+| Aus dem Erneuerungsfonds bezahlen, was nicht zu seinem Zweck gehört | Eine Regel der Gemeinschaft senkt die Zustimmung aller hier nicht; haben die Eigentümer diesen Zweck bei der Schaffung des Fonds ausdrücklich vereinbart, gilt eine eigene Karte. |
+| Bewirtschaftung abberufen | Ein Reglement darf das einfache Mehr der Abberufung nach herrschender Lehre weder erschweren noch erleichtern. |
+
+Ist eine Regel hinterlegt, stehen offen der Satz, der sie nennt, ob sie gilt und wonach gezählt wird; unter «Was Sie
+tun» die Ansage vor der Abstimmung, der Vermerk im Protokoll, wann Sie vollziehen, wie eine Regel, die hier nicht
+greift, doch angewandt wird, und der Einwand im Saal. Der Rest steht unter «Einzelheiten», in seiner Reihenfolge.
+
+Rat, der nicht den Abend betrifft, steht ab dieser Fassung hier statt im Abschnitt; dort steht ein Verweis. Es sind
+die vier Abschnitte unten. Ist eine Regel hinterlegt, stehen das Gesuch an das Gericht und die Zustellung in anderem
+Wortlaut weiter unter «Einzelheiten».
+
+**Wo Sie nachsehen, wie eine Bestimmung eingeführt wurde.**
+Begründungsakt, Reglement und alte Protokolle hat oft die Bewirtschaftung, nach einem Wechsel auch die frühere. Als
+Eigentümer dürfen Sie die Protokolle bei der Bewirtschaftung einsehen (SVIT-Kommentar Rz. 126b ad Art. 712n). Ohne
+Bewirtschaftung bewahrt sie auf, wer den Vorsitz führte (ZGB Art. 712n Abs. 2). Den Begründungsakt und ein im
+Grundbuch angemerktes, also dort vermerktes Reglement erhalten Sie als Eigentümer auch beim Grundbuchamt. Dort liegt
+oft auch das Protokoll, mit dem das Reglement oder eine Änderung angenommen wurde. Ob es seither geändert wurde, zeigt
+die Anmerkung nicht; vergleichen Sie die Fassung dort mit der heute geltenden (SVIT-Kommentar Rz. 172 ad Art. 712g).
+Weicht das Reglement dort ab, suchen Sie die Protokolle der Änderungen. Es gilt die zuletzt wirksam beschlossene
+Fassung, auch wenn sie nicht angemerkt ist. Fragen Sie Bewirtschaftung und Grundbuchamt früh, Wochen vor der
+Einladung, und nicht nacheinander; eine Auskunft des Grundbuchamts kann einige Wochen dauern.
+
+**Die Einführung einer Bestimmung anfechten.**
+Die Frist, den Beschluss anzufechten, mit dem eine solche Bestimmung eingeführt wurde, beträgt einen Monat seit
+Kenntnis. Für Abwesende ohne Vertretung läuft sie in der Regel ab Erhalt des Protokolls (Rz. 230 ad Art. 712m). Haben
+Sie bei der Einführung nicht zugestimmt, können Sie diesen Beschluss innert dieser Monatsfrist anfechten; ist sie
+abgelaufen, ist das in der Regel nicht mehr möglich. Angefochten wird beim Gericht, in der Regel zuerst mit einem
+Gesuch an die Schlichtungsbehörde. Ein Schreiben an die Verwaltung genügt nicht.
+
+**Notwendige Massnahme: das Gesuch an das Gericht.** Jeder Eigentümer kann verlangen, dass das Gericht die
+notwendigen Arbeiten anordnet, auch wenn eine strengere Bestimmung Ihres Reglements gilt (ZGB Art. 647 Abs. 2 Ziff. 1;
+Rz. 235a ad Art. 712m).
+Das Gesuch geht direkt an das Gericht am Ort der Liegenschaft, ohne Schlichtung, und nennt die nötigen Arbeiten genau
+(ZPO Art. 29 Abs. 1 Bst. b, 198 Bst. a, 249 Bst. d Ziff. 1; Rz. 101 und 103 ad Art. 712a). Ob das nach einem Monat
+noch geht, ist nicht geklärt. Sicher ist, das Gesuch innert eines Monats ab der Versammlung einzureichen, auch für
+Eigentümer, die dort fehlten. Ist der Monat vorbei, etwa weil das Protokoll spät kam, reicht er es trotzdem ein. Geht
+es nur um die Arbeiten, genügt das Gesuch; eine eigene Anfechtung der Ablehnung braucht es dafür nicht (Rz. 124 ad
+Art. 712a). «Genau» heisst: welche Arbeiten an welchem Bauteil. Legen Sie eine Offerte bei und wenn möglich den
+Bericht einer Fachperson, dass die Arbeiten nötig sind. Das Gericht entscheidet hier vor allem nach Schriftstücken
+(ZPO Art. 254 Abs. 1). Wer zudem die Ablehnung anfechten will, weil die Bestimmung nicht gelte, tut das innert eines
+Monats, als Abwesender ohne Vertretung in der Regel ab Erhalt des Protokolls. Das ist ein eigenes Verfahren, in der
+Regel zuerst mit einem Gesuch an die Schlichtungsbehörde. Für das Gesuch lohnt sich der Rat einer Anwältin oder eines
+Anwalts, für zwei Verfahren nebeneinander erst recht.
+
+**Notwendige Massnahme: die Unsicherheit beenden.** Gemeint ist die Unsicherheit, ob eine strengere Bestimmung
+rechtmässig eingeführt wurde.
+Ganz beenden lässt sich die Unsicherheit über die Einführung Ihrer Regel nur, wenn alle Eigentümer der Regel oder
+ihrer Aufhebung zustimmen. Am sichersten unterschreiben alle denselben Antrag mit ihrem Wortlaut. Schliesst Ihr
+Reglement schriftliche Beschlüsse aus, stimmen alle an einer Versammlung zu, an der alle da oder vertreten sind (Rz.
+127 ad Art. 712m). Hat jemand an einer Einheit eine Nutzniessung oder ein Wohnrecht, braucht es auch seine Zustimmung.
+Bei einer solchen Regel stimmt er nach herrschender Lehre mit (Rz. 45 ad Art. 712o). Gehört eine Einheit mehreren,
+unterschreiben alle den Antrag oder einer mit schriftlicher Vollmacht der übrigen, die diesen Antrag nennt (Rz. 22 ad
+Art. 712o). An der Versammlung stimmt für die Einheit eine Person; sicher ist es, wenn die übrigen ihr eine
+schriftliche Vollmacht geben. Stimmen alle der Regel zu, kommt es nicht mehr darauf an, wie sie eingeführt wurde, und
+Sie können sie hinterlegen, damit Votum nach ihr zählt. Ob ein Reglement hier überhaupt vom Gesetz abweichen darf,
+klärt auch das nicht; das ist der Streit, den die Karte dazu nennt. Stimmen nicht alle zu, verkleinern Sie die
+Unsicherheit nur. Lässt sich nicht belegen, dass ein damals Abwesender das Protokoll der Einführung erhalten hat,
+stellen Sie es nachweisbar zu. Es geht an den heutigen Eigentümer seiner Einheit, an jeden, wenn sie mehreren gehört,
+und an einen Nutzniesser oder Wohnberechtigten; das zeigt der Grundbuchauszug. Wissen Sie nicht, wer damals fehlte,
+stellen Sie es allen heutigen Eigentümern, Nutzniessern und Wohnberechtigten zu. Holt jemand ein Einschreiben nicht
+ab, stellen Sie es noch einmal so zu, dass der Tag belegt ist, etwa gegen Quittung, und rechnen ab diesem Tag. Mit der
+Zustellung beginnt für jeden die Frist von einem Monat, die Einführung anzufechten (Rz. 230 ad Art. 712m). Ist sie für
+den Letzten abgelaufen, kann die Einführung in der Regel nicht mehr angefochten werden. Ob die Regel dann gilt, ist
+nicht geklärt (dazu die Einzelheiten der Karte); zählen Sie deshalb weiter nach dem Gesetz. Ist eine so eingeführte
+Regel nur anfechtbar, gilt sie danach; ist sie nichtig, nützt die Zustellung nichts.
 
 #### Warnungen am Erfordernis
 
@@ -1907,9 +2044,9 @@ Haken nach der Milderung gesetzt war.
 
 Ist unter **Gemeinschaft → Reglement und Quoren** eine Einberufungsfrist
 erfasst, nennt der Hinweis ihren letzten Tag. Die Anwendung rechnet dabei
-vorsichtig damit, dass die Einladung an diesem Tag bei allen ist. Rechnet Ihr
-Reglement ab Versand, genügt nach ihm eine rechtzeitig verschickte Einladung;
-die Anwendung bleibt bei ihrer vorsichtigen Regel. Ist der Tag vorbei, setzt
+damit, dass die Einladung an diesem Tag bei allen ist, wie der SVIT-Kommentar
+(Rz. 24a, 30 ad Art. 712n). Ob eine Regel Ihres Reglements «ab Versand»
+vorgeht, ist nicht geklärt; planen Sie mit dem Empfang. Ist der Tag vorbei, setzt
 die Anwendung ein milderes Mehr nur, wenn es auf derselben Seite unter «Mehr
 nach Ablauf der Einberufungsfrist milder stellen» zugelassen ist; die Vorgabe
 ist «Nicht zulassen». Die Einstellung betrifft nur das Setzen nach dem letzten
@@ -4987,8 +5124,8 @@ gab keine Abstimmung, also auch keine Mehrheit dagegen), der Reihenfolgehinweis
 verschwindet, und über den Grundantrag lässt sich abstimmen wie zuvor.
 
 **Ein Rückzug lässt sich zurücknehmen.** Der Knopf «Rückzug zurücknehmen» steht
-an zwei Stellen: am aufgerufenen Traktandum im Kasten «Aktuelles Geschäft», und
-auch an der Zeile in der Liste, solange das Traktandum nicht
+an zwei Stellen: am aufgerufenen Traktandum im Kasten «Aktuelles Geschäft» und
+an der Zeile in der Liste, solange das Traktandum nicht
 gerade aufgerufen ist. Zulässig ist die Rücknahme, solange über den Antrag keine
 Abstimmung eröffnet wurde; danach weist die Anwendung sie ab und sagt, warum.
 
@@ -5484,8 +5621,10 @@ entschieden ist, steht kein zweiter daneben.
 oder wurde daraufhin etwas einseitig erklärt (eine Kündigung, eine Abberufung),
 kann die Versammlung zwar neu beschliessen, das Geschehene aber nicht
 rückgängig machen (Wermelinger, SVIT-Kommentar 2023, Rz. 202a ad Art. 712g).
-Für eine rückwirkende Änderung der Kostenverteilung braucht es zudem die
-Zustimmung der Benachteiligten oder Einstimmigkeit (Rz. 79a ad Art. 712h).
+Für eine rückwirkende Änderung der Kostenverteilung braucht es nach dem
+SVIT-Kommentar zudem die Zustimmung der Benachteiligten oder Einstimmigkeit
+(Rz. 79a ad Art. 712h); aus hinreichenden Gründen kann eine Rückwirkung
+ausnahmsweise zulässig sein (Rz. 202a ad Art. 712g).
 
 **Das ist ein Hinweis, keine Sperre.** Ob eine dieser Lagen vorliegt, weiss die
 Anwendung nicht; es steht in keiner Spalte. Sie entscheiden.
@@ -6087,7 +6226,9 @@ Ab Fassung 2026-12-11 sagt der Abschnitt an der Zweckbestimmung dazu:
 - Das Blatt erhalten alle, die es nicht im Saal unterschrieben haben: wer
   fehlte, sich enthielt, nicht stimmte, Nein stimmte oder vor dem Unterschreiben
   ging. Wer im Saal ist, erhält es gleich dort. Verkündet wird «an der Versammlung abgelehnt, weil
-  Zustimmungen fehlen».
+  Zustimmungen fehlen». Dass auch unterschreiben kann, wer im Saal Nein stimmte,
+  ist nicht ausdrücklich entschieden. Hängt die Annahme an einer solchen
+  Unterschrift, ist sie erst mit einem neuen Blatt an alle sicher.
 - Ins Protokoll kommt, wer das Blatt erhält und bis wann. Dazu kommt, dass der
   Antrag angenommen ist, wenn bis dahin alle Blätter da sind; braucht es eine
   öffentliche Beurkundung, ist er erst mit der Urkunde angenommen. Sobald alle
@@ -6106,7 +6247,11 @@ sagt auch, wann eine signierte Datei genügt. An der Zweckbestimmung steht dort
 zudem, dass die Frist kürzer als einen Monat ist und Sie das Notariat schon vor
 der Versammlung fragen. Der Hinweis über der Maske sagt für alle Fassungen ab
 2026-12-05, dass Sie das Ergebnis wie sonst mit der Abstimmung feststellen. Er
-nennt auch, was aufs Blatt und ins Protokoll gehört und wer das Blatt erhält.
+nennt auch, was aufs Blatt und ins Protokoll gehört und wer das Blatt erhält. Seit dem
+02.12.2026 endet er wie die Karte mit dem Vorbehalt, dass nicht ausdrücklich
+entschieden ist, ob auch unterschreiben kann, wer im Saal Nein stimmte; hängt die
+Annahme an einer solchen Unterschrift, ist sie erst mit einem neuen Blatt an alle
+sicher.
 
 Ab Fassung 2026-12-12 kommt dazu: Einen neuen Versuch kann jeder Eigentümer
 anstossen. Am einfachsten schickt die Bewirtschaftung oder, ohne sie, die

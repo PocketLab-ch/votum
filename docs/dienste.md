@@ -159,7 +159,7 @@ trägt. Wer neu verknüpfen will, öffnet die erste Anmeldung eigens.
 **Eine gelöste Kennung kehrt nur zu ihrem eigenen Konto zurück.** Wer an einem
 Konto **im Dienst** löst, hinterlässt eine Spur (`app_user.oidc_subject_zuletzt`);
 diese Kennung kommt danach über den Adressweg an kein anderes Konto mehr. Der
-Grund steht in `migrations/112_geloeste_kennung.sql`: Solange eine Kennung
+Grund: Solange eine Kennung
 gesetzt ist, trägt sie ihren Besitzer zwingend ins eigene Konto — erst das Lösen
 macht aus dieser stillen Schranke einen Knopf, den der Betroffene selbst drückt.
 Ohne die Spur könnte sich eine Sitzungsleitung entkoppeln, in Authentik die
@@ -569,7 +569,7 @@ lückenlos neu vergeben.
 Das Änderungsformular fasst Bezeichnung, Adresse, Modell, Geduld und Schlüssel
 an, die Nummer nicht. Entfernen Sie eine Stufe zum Tauschen nicht: Dabei geht
 ihr Zugangsschlüssel verloren, denn angezeigt wird er nie wieder. Der Tausch
-selbst braucht eine **aufschiebbare** Eindeutigkeit (Migration 065): Er
+selbst braucht eine **aufschiebbare** Eindeutigkeit: Er
 durchläuft zwangsläufig einen Zwischenstand mit zwei gleichen Nummern, und ein
 Hilfswert ist nicht zu haben — `position` reicht nur von 1 bis 9, bei neun
 Stufen ist keine Nummer frei. Jeder Tausch steht als eigene Art im Verlauf
@@ -1005,8 +1005,9 @@ fehlt.
 
 Einen **Werktag** vor dem letzten Tag, an dem die Einladung nach der erfassten
 Frist bei allen sein soll (im Code `versandfrist`). Die Anwendung rechnet
-dabei vorsichtig bis zum Empfang; rechnet ein Reglement ab Versand, gilt nach ihm
-dessen Regel. Fällt dieser Tag auf ein Wochenende oder einen allgemeinen Feiertag,
+dabei bis zum Empfang, wie der SVIT-Kommentar (Rz. 24a, 30 ad Art. 712n). Ob
+eine Regel des Reglements «ab Versand» vorgeht, ist nicht geklärt; geplant wird
+mit dem Empfang. Fällt dieser Tag auf ein Wochenende oder einen allgemeinen Feiertag,
 wird auf den letzten Werktag davor vorgezogen. Als Feiertag zählen Neujahr,
 Karfreitag, Ostermontag, Auffahrt, Pfingstmontag, der 1. August, Weihnachten und
 der Stephanstag (rechtlich ist nur der 1. August ein Bundesfeiertag, Art. 110
@@ -1122,7 +1123,7 @@ nicht mehr. Fällt eine Milderung zwischen den Versand einer Erinnerung und das
 Ablegen ihrer Marke, verwirft der Dienst die Marke (`legeMarkeAb` mit dem
 Merker). Der Link in dieser Mail gilt dann nicht. Die Seite schickt mit, welche Frage sie gezeigt hat. Hat sich die
 Lage bis zum Absenden geändert, löst sie nicht ein und fragt neu. Ob eine berichtigte
-Einladung aussteht, liest sie über `einladung_marke_neuversand` (Migration 146)
+Einladung aussteht, liest sie über `einladung_marke_neuversand`
 und rechnet nach `neuversandVermerkt`, wie Erinnerung und Hinweis.
 
 **Ohne `ORIGIN` gibt es keinen Link.** Die Anwendung kennt ihre eigene Adresse
@@ -1139,7 +1140,7 @@ eine zweite Nachricht. Er wird **vor** dem Versand gesetzt und nur bei einem
 Fehlschlag wieder freigegeben — lieber eine Erinnerung zu wenig als ein
 Postfach voll derselben.
 
-**Nach einer Milderung wird der Merker nicht zurückgesetzt** (Migration 145).
+**Nach einer Milderung wird der Merker nicht zurückgesetzt**.
 «Nach der Milderung erinnert» heisst: `invitation_reminder_sent_at` liegt nicht
 vor `released_requirement_relaxed_at`. Ist er älter, gilt er als frei, und der
 Dienst beansprucht ihn mit derselben Bedingung im selben `UPDATE`, nachdem er

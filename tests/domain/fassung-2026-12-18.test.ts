@@ -68,7 +68,7 @@ const karte = (rw: typeof NEU, id: string, wahlen: Lesartenwahl = LESARTEN_VORGA
 
 describe('Fassung 2026-12-18', () => {
 	it('ist die aktuelle und besteht die Prüfungen', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		expect(pruefeRegelwerk(NEU)).toEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toEqual([]);
 	});

@@ -21,7 +21,7 @@ import { FachlicherFehler } from './gemeinschaft';
 import { EREIGNISARTEN, ereignis, type Ereignis } from './verlauf';
 import { zeichenzahl } from './zeichenzahl';
 import type { Auszaehlung, Stimmenspiegel } from './auszaehlung';
-import { EINWAND_VOLLZUG, einwandBedingungen, zaehlweiseFuer, type Erfordernis } from './entscheidbaum';
+import { EINWAND_VOLLZUG, NEIN_IM_SAAL_UNTERSCHRIFT, einwandBedingungen, zaehlweiseFuer, type Erfordernis } from './entscheidbaum';
 import { nachAblaufDerFrist, RAT_AN_DIE_BEWIRTSCHAFTUNG, WARTEZEIT_KURZ } from './wartezeit';
 import { FRISTBEGINN } from './protokoll';
 import type { Id, Snapshot, VoteChoice } from './types';
@@ -861,14 +861,15 @@ export const VON_HAND_EINWAND_NICHT_FEST =
 	'dem Gesetz. Sagen Sie das an, mit dem Grund, und schreiben Sie den Einwand beim Traktandum ins Feld ' +
 	'«Voten, Begründungen, Ordnungsentscheide». Etwa: «Eingewendet wurde Reglement Art. …. Es steht ' +
 	'nicht fest, dass diese Bestimmung hier anzuwenden ist; es bleibt beim Ergebnis nach dem Gesetz. ' +
-	'Erreicht der Antrag sie nicht, wird er erst vollzogen, wenn die Anfechtungsfrist für alle abgelaufen ' +
+	'Erreicht der Antrag sie nicht, wird er, ausser es eilt, erst vollzogen, wenn die Anfechtungsfrist für alle ' +
 	// Fachprüfung E2, R4-F-1 (Rz. 207 ad Art. 712m): Der Einwand zählt nur mit Anfechtung.
 	// Die Wartezeit im Mustersatz selbst, mit ihrer Dauer, denn er geht ins Protokoll (K4, T2;
 	// Laien- und Fachprüfung K4, K4-L-1 und K4-F-3).
-	'ist und auch einige Wochen danach keine Mitteilung der Schlichtungsbehörde oder des Gerichts bei der ' +
-	'Bewirtschaftung eingegangen ist, ausser es eilt. Ein Gesuch vom letzten Tag der Frist wahrt sie und wird ' +
+	// Schritt 7, S4-2: zwei Sätze mit 250 und 185 Zeichen, deshalb geteilt.
+	'abgelaufen ist. Dazu muss auch einige Wochen danach keine Mitteilung der Schlichtungsbehörde oder des ' +
+	'Gerichts bei der Bewirtschaftung eingegangen sein. Ein Gesuch vom letzten Tag der Frist wahrt sie und wird ' +
 	'erst später zugestellt. Wer meint, die Bestimmung sei hier anzuwenden, kann den Beschluss innert eines ' +
-	'Monats anfechten, in der Regel mit einem Schlichtungsgesuch; ein Schreiben an die Verwaltung genügt ' +
+	'Monats anfechten, in der Regel mit einem Schlichtungsgesuch. Ein Schreiben an die Verwaltung genügt ' +
 	// Mit dem Fristbeginn wie im Protokoll (Laienprüfung E2, R5-L-1).
 	`nicht. ${FRISTBEGINN}» ${EINWAND_VOLLZUG}`;
 export const VON_HAND_EINWAND_FOLGE =
@@ -942,7 +943,9 @@ export const VON_HAND_EINWAND_ZEIGER_NUR_MILDER =
 	'bis wann. Schreiben Sie dazu, dass der Antrag angenommen ist, wenn bis dahin alle Blätter da sind; braucht es ' +
 	'eine öffentliche Beurkundung, ist er erst mit der Urkunde angenommen. Wie Sie die ' +
 	'Zustimmung der Abwesenden einholen, steht auf der Karte im Abschnitt ' +
-	'«Wird im Saal eine Bestimmung eingewendet».';
+	'«Wird im Saal eine Bestimmung eingewendet». ' +
+	// Featureprüfung Schritt 7, Z1: dieselben zwei Sätze wie an der Karte, am Ende, damit kein «dann» seinen Bezug verliert.
+	NEIN_IM_SAAL_UNTERSCHRIFT;
 /** Am gemeinsamen Abend: über dem Kasten «Notweg und Beschluss von Hand» (Codeprüfung E2, M2). */
 export const VON_HAND_EINWAND_ZEIGER_ABEND =
 	'Wird eine Bestimmung des Reglements eingewendet, die nicht hinterlegt ist: Öffnen Sie unten «Notweg ' +
@@ -994,8 +997,9 @@ export const VON_HAND_EINWAND_HIER_NICHT =
 	// Mit dem Fristbeginn für Abwesende wie an den übrigen Stellen (K5 Gruppe 6, K4) und mit der Wartezeit
 	// nach der Frist (K4, T2; Codeprüfung 17.11.2026). «ausser es eilt» beim Vollzug, nicht hinter dem
 	// Fristbeginn, wo es den Beginn der Frist einzuschränken schien.
+	// Schritt 7, S4-2: 258 Zeichen, deshalb geteilt.
 	'Erreicht ein angenommener Antrag die eingewendete Bestimmung nicht, vollziehen Sie ihn, ausser es eilt, ' +
-	'erst nach Ablauf der Anfechtungsfrist von einem Monat; für Abwesende ohne Vertretung beginnt sie in der ' +
+	'erst nach Ablauf der Anfechtungsfrist von einem Monat. Für Abwesende ohne Vertretung beginnt sie in der ' +
 	// «nach Ablauf der Frist» statt «danach», das sich auf den Erhalt bezog (Codeprüfung K5 G6, N10).
 	`Regel erst, wenn sie das Protokoll erhalten haben. ${nachAblaufDerFrist(WARTEZEIT_KURZ)}`;
 export const VON_HAND_EINWAND_OHNE_ANNAHME =

@@ -253,9 +253,10 @@ describe('Der Link in der Erinnerung', () => {
 	 */
 	it('vor und nach Ablauf: Einstieg, Folgen, Vermerk nach dem Versand, Verantwortung', () => {
 		const regel =
+			// Seit Schritt 7 ohne Vorrang des Reglements (Entscheid 0088; Fachfrage S7F-10).
 			'Erfasst ist eine Einberufungsfrist von 20 Tagen (Reglement Ziff. 12). Die Anwendung ' +
-			'rechnet vorsichtig damit, dass die Einladung bis zum 14. August 2026 bei allen ist; ' +
-			'rechnet Ihr Reglement ab Versand, gilt dessen Regel.';
+			'rechnet damit, dass die Einladung bis zum 14. August 2026 bei allen ist. Ob eine Regel Ihres ' +
+			'Reglements «ab Versand» vorgeht, ist nicht geklärt; planen Sie mit dem Empfang.';
 		const folgen =
 			'Zu spät heisst: nach der Frist Ihres Reglements oder, nennt es keine, zu knapp, um sich ' +
 			'vorzubereiten und teilzunehmen. Kommt die Einladung zu spät, aber vor der Versammlung ' +
@@ -585,10 +586,10 @@ describe('Die Erinnerung nach einer Milderung', () => {
 		// «zu spät» und «fehlt» getrennt, vor Ablauf ebenso wie nach (Fachprüfung
 		// Restpunkte Runde 1, B1 und B4, 06.10.2026); der ganze Wortlaut steht in
 		// der Probe «vor und nach Ablauf» oben.
-		// Bis zum Empfang als vorsichtige Regel der Anwendung, nicht als Rechtslage
-		// (Produktentscheid «Als Regel der Anwendung», Fachprüfung Runde 3).
-		expect(text).toMatch(/rechnet vorsichtig damit, dass die Einladung bis zum .+ bei allen ist/);
-		expect(text).toContain('rechnet Ihr Reglement ab Versand, gilt dessen Regel.');
+		// Bis zum Empfang, ohne Vorrang des Reglements (Entscheid 0088; Fachfrage S7F-10).
+		expect(text).toMatch(/rechnet damit, dass die Einladung bis zum .+ bei allen ist\./);
+		expect(text).toContain('Ob eine Regel Ihres Reglements «ab Versand» vorgeht, ist nicht geklärt; planen Sie mit dem Empfang.');
+		expect(text).not.toContain('gilt dessen Regel');
 		expect(text).toContain('zu knapp, um sich vorzubereiten und teilzunehmen.');
 		expect(text).not.toContain('nach der Regel Ihres Reglements');
 		// Auch vor Ablauf die Nichtigkeit (Fachprüfung Restpunkte Runde 1: ohne

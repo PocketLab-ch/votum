@@ -2,6 +2,7 @@
  * Fassung 2026-12-17: Der Satz zur Wahl an der Prozessführung ohne Bewirtschaftung wird vorsichtiger (Entscheid 0085;
  * `quellen` Frage 103). Auftrag `.auftraege/2026-11-27-votum-k6-zaehlpunkte-bau.md`, Block C.
  */
+import { nachDieserFassung as nachDieserFassung_2026_12_19 } from '$lib/rules/quorum-2026-12-19';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,7 +30,7 @@ const BISHER = 'Über die Wahl stimmt auch der Säumige mit (BGE 134 III 481 E. 
 
 describe('Fassung 2026-12-17', () => {
 	it('ist die aktuelle und besteht die Prüfungen', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		expect(pruefeRegelwerk(NEU)).toStrictEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toStrictEqual([]);
 	});
@@ -100,17 +101,19 @@ describe('Fassung 2026-12-17', () => {
 		expect(website).toContain(WAHL_NEU);
 		expect(website).not.toContain(BISHER);
 		const skript = datei('scripts/quorumsbaum-export.mjs');
-		// Seit K6 vor Prod zieht der Abzug die Fassung 2026-12-18; sie trägt diesen Satz unverändert, die Begründung kommt
-		// weiter von hier.
-		expect(skript).toContain("import { REGELWERK_2026_12_18 } from '../src/lib/rules/quorum-2026-12-18.ts';");
-		expect(skript).toContain("import { begruendungAufDerWebsite } from '../src/lib/rules/quorum-2026-12-17.ts';");
-		expect(skript).toContain("import { nachDieserFassung } from '../src/lib/rules/quorum-2026-12-18.ts';");
-		expect(skript).toContain('const rw = REGELWERK_2026_12_18;');
+		// Seit Schritt 7 zieht der Abzug die Fassung 2026-12-19 und ihre Begründung, die diesen Satz an drei Stellen
+		// ergänzt (Liste D; `fassung-2026-12-19.test.ts`).
+		// Seit Schritt 8 bezieht der Export die Fassung 2026-12-20.
+		expect(skript).toContain("import { REGELWERK_2026_12_20 } from '../src/lib/rules/quorum-2026-12-20.ts';");
+		expect(skript).toContain("import { begruendungAufDerWebsite } from '../src/lib/rules/quorum-2026-12-19.ts';");
+		expect(skript).toContain("import { nachDieserFassung } from '../src/lib/rules/quorum-2026-12-20.ts';");
+		expect(skript).toContain('const rw = REGELWERK_2026_12_20;');
 	});
 
 	it('das Handbuch trägt den neuen Satz, nicht mehr den alten', () => {
 		const handbuch = datei('docs/versammlung-fuehren.md').replace(/\s+/g, ' ');
-		expect(handbuch).toContain(WAHL_NEU);
+		// Seit Schritt 7 (Liste D) im Wortlaut der Fassung 2026-12-19 (`fassung-2026-12-19.test.ts`).
+		expect(handbuch).toContain(nachDieserFassung_2026_12_19(WAHL_NEU));
 		expect(handbuch).not.toContain(BISHER);
 	});
 });

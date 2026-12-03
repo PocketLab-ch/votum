@@ -105,6 +105,7 @@ import {
 	RAT_WEITERGEBEN,
 	zweiteErmaechtigung,
 	L9_JE_EINHEIT,
+	L9_WERTQUOTEN,
 	jeEinheitAmSicherenWeg
 } from './lesarten';
 import {
@@ -2042,7 +2043,7 @@ export const ZAEHLBASIS_WEG =
 	'Vollmacht geben kann. Eine Vollmacht an den Beklagten oder an Angehörige im Ausstand wirkt dabei wie ' +
 	// Block c3c (Fachfrage C3C-F-1-2; Codeprüfung c3c, M1): auch nach einer Annahme, wo der sichere Weg am meisten
 	// zählt; am Schluss, damit «Fehlt sie» die Ermächtigung behält (Codeprüfung c3c, N8).
-	`ein Nein. ${L9_JE_EINHEIT}`;
+	`ein Nein. ${L9_JE_EINHEIT} ${L9_WERTQUOTEN}`;
 
 /**
  * Wer trotzdem mit der schwächeren Ermächtigung klagt: welche Frist, auch die
@@ -4348,7 +4349,7 @@ function zaehlbasisInWorten(
 				'Sicherer ist, den Antrag an einer weiteren Versammlung erneut zu stellen, auch einer ' +
 				'ausserordentlichen; nötig ist dann mehr als die Hälfte aller Eigentümer ausser dem Beklagten. ' +
 				// Block c3c (Fachfrage C3C-F-1-2), wie unter L10.
-				`${L9_JE_EINHEIT} ` +
+				`${L9_JE_EINHEIT} ${L9_WERTQUOTEN} ` +
 				'Sagen Sie mit der Einladung allen, dass Fernbleiben wie ein Nein wirkt und wer nicht kommen ' +
 				'kann, eine Vollmacht geben kann. Eine Vollmacht an den Beklagten oder an Angehörige im Ausstand ' +
 				'wirkt dabei wie ein Nein.',
@@ -5035,7 +5036,7 @@ export function angehoerigenhinweis(
 			? 'Hier misst sie an den Anwesenden und Vertretenen. Sicher ist die Ermächtigung aber erst mit ' +
 				'der Mehrheit aller Eigentümer ohne den Beklagten, und aus dieser Zahl nimmt Art. 649b Abs. 2 ' +
 				// Block c3c (Codeprüfung c3c, N7): der Satz zur Kopfstimme je Einheit; unter L9 steht er in `ZAEHLBASIS_WEG`.
-				`nur ihn. ${e.gemeinschaftslesart?.kennung === 'L9' ? '' : `${L9_JE_EINHEIT} `}` +
+				`nur ihn. ${e.gemeinschaftslesart?.kennung === 'L9' ? '' : `${L9_JE_EINHEIT} ${L9_WERTQUOTEN} `}` +
 				'Nach der Auszählung nennt Ihnen die Anwendung auch das Ergebnis an dieser Zahl. ' +
 				// Laienprüfung L6-9: die Folge ausschreiben.
 				'Dort bleiben die Angehörigen im Ausstand in der Zahl und wirken wie ein Nein; es braucht also ' +
@@ -5068,7 +5069,9 @@ export function angehoerigenhinweis(
 				`Ja-Stimmen mehr als die Hälfte dieser Zahl, ist die Ermächtigung sicher. ${L9_JE_EINHEIT} Sonst ist ein ` +
 				'angenommener Beschluss angreifbar, bis die Anfechtungsfrist von einem ' +
 				'Monat ungenutzt abgelaufen ist, für Abwesende ohne Vertretung in der Regel ab ' +
-				'Zustellung des Protokolls. Halten Sie im Protokoll fest, wie viele Ja-Stimmen es waren, ' +
+				// Schritt 7, Codeprüfung M3: `L9_WERTQUOTEN` hinter dem Satz mit «Sonst», damit dieser an «sicher» hängt.
+				`Zustellung des Protokolls. ${L9_WERTQUOTEN} ` +
+				'Halten Sie im Protokoll fest, wie viele Ja-Stimmen es waren, ' +
 				'wie viele Eigentümer ohne den Beklagten es sind und ob die Ermächtigung damit sicher oder ' +
 				'angreifbar ist, und stellen Sie es rasch und nachweisbar allen zu, auch dem Beklagten. ' +
 				'Die ermächtigten Eigentümer klagen am sichersten erst einige Wochen nach Ablauf der ' +

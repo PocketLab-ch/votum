@@ -109,6 +109,9 @@ async function gehe(pfad) {
 }
 
 async function seitentext() {
+	// Ab der Fassung 2026-12-20 steht ein Teil des Kastens «Reglementsvorbehalt» unter den zugeklappten «Einzelheiten»,
+	// und `innerText` liest Zugeklapptes nicht (Schritt 8, Durchstich vor Ausrollen B); deshalb vorher aufklappen.
+	await seite.locator('main details.einzelheiten:not([open])').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
 	const haupt = await seite.locator('main').innerText();
 	const quittungen = await seite
 		.locator('.einblender')

@@ -199,7 +199,7 @@ Zwei Folgen, die dazugehören:
 
 Technisch steht `archived_at` deshalb nur auf **einer** Zeile: derjenigen, auf
 der die Entscheidung fiel. Die Zugehörigkeit leitet sich beim Lesen ab
-(`stweg_archiv_wegen`, Migration 087). Ein Teilbaum, dem man das Kennzeichen
+(`stweg_archiv_wegen`). Ein Teilbaum, dem man das Kennzeichen
 aufschriebe, ginge auseinander — das Hervorholen wüsste nicht mehr, wen es
 mitnehmen soll, und ein Haus, das man später unter einer archivierten Klammer
 anlegt, stünde in der Liste, während seine Klammer im Archiv liegt.

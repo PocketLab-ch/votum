@@ -467,6 +467,18 @@ export interface Ergebnisknoten {
 	 */
 	reglementskern?: string;
 	/**
+	 * Was gilt, in einem oder zwei Sätzen, offen im gegliederten Kasten «Reglement» ab Fassung 2026-12-20 (Schritt 8):
+	 * was Ihr Reglement hier darf und die Bedingung. Der ganze Rechtssatz steht dann unter «Einzelheiten». Eine
+	 * Zusammenfassung, keine neue Aussage: Sie sagt nichts, was der Rechtssatz nicht trägt.
+	 */
+	reglementskurz?: string;
+	/**
+	 * Wo ein langer Hinweis in Absätze bricht (ab Fassung 2026-12-20, Schritt 8): `hinweis` ist der Anfang des Hinweises,
+	 * `absaetze` die Anfänge der Sätze, mit denen ein neuer Absatz beginnt. Der Wortlaut bleibt derselbe; die Website
+	 * und ihre Ersetzungen lesen den Hinweis in einem Stück (`inAbsaetzen` in `domain/hinweisabsaetze.ts`).
+	 */
+	hinweisabsaetze?: readonly { hinweis: string; absaetze: readonly string[] }[];
+	/**
 	 * Was gilt, wenn an der Versammlung eine Zustimmung fehlt, und der sichere
 	 * Weg dann; nur an Knoten mit Einstimmigkeit, ab Fassung 2026-10-29. Auf der
 	 * Karte ein eigenes Feld nach der Stimmwirkung (`Ergebniskarte`), damit eine

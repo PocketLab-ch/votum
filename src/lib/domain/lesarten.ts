@@ -534,9 +534,10 @@ export const L16_FOLGE =
 	// Laienprüfung L-7 (ohne «Vorgabe»), L-8 (der Ausweg); Fachprüfung F2 und F-6: Nichtigkeit wie
 	// bei L5 eingeordnet, mit Rz. 31 und 33 ad Art. 712p.
 	// Fachprüfung Runde 2, R2-F-3 (die Wertquoten gehören zur Hürde) und R2-F-4 (Rz. 32).
-	'Sieht ein Gericht die Folgeversammlung als neue erste an, kann ein Beschluss angefochten werden, für den ' +
-	'nicht so viele Eigentümer mit so vielen Wertquoten da oder vertreten waren, wie eine erste braucht. Ob er ' +
-	'sogar nichtig sein kann, also ungültig auch ohne Anfechtung, beurteilt die Lehre verschieden; im Zweifel ' +
+	// Schritt 7, S4-2: zwei Sätze mit 204 und 197 Zeichen, deshalb geteilt.
+	'Sieht ein Gericht die Folgeversammlung als neue erste an, kann ein Beschluss angefochten werden. Das gilt, ' +
+	'wenn für ihn nicht so viele Eigentümer mit so vielen Wertquoten da oder vertreten waren, wie eine erste braucht. Ob er ' +
+	'sogar nichtig sein kann, also ungültig auch ohne Anfechtung, beurteilt die Lehre verschieden. Im Zweifel ' +
 	'gilt ein solcher Beschluss als anfechtbar (SVIT-Kommentar Rz. 31 bis 33 ad Art. 712p). Erreicht die ' +
 	'Folgeversammlung, was eine erste braucht, stellt sich die Frage nicht.';
 
@@ -726,6 +727,19 @@ export const L9_JE_EINHEIT =
 	'Ermächtigung gilt. Ganz sicher ist sie, wenn die Ja-Stimmen zweierlei erreichen. Je Eigentümer gezählt, sind es ' +
 	'mehr als die Hälfte aller Eigentümer ausser dem Beklagten. Je Einheit gezählt, sind es mehr als die Hälfte aller Einheiten ' +
 	'ausser denen, die ihm allein gehören. Nebenobjekte zählen dabei nur, wenn «Nebenobjekte tragen eine eigene Kopfstimme» eingestellt ist.';
+
+/**
+ * Hinter `L9_JE_EINHEIT`, überall, wo es steht (Schritt 7, A-3; Fachfrage S7F-2, Laien S7L-2): Unter einer Regel «Köpfe
+ * zählen nicht» zählt Votum an der Ermächtigung nach dem Gesetz. Die Karte rechnet ein Mehr mit Köpfen und ordnet
+ * Regeln ein (`einordnen`); eine Regel ohne Köpfe ist dagegen «gemischt» und wird nicht angewandt (`wendeReglementAn`,
+ * gemessen in `fassung-2026-12-19.test.ts`). Ob die Regel des Reglements trotzdem gilt, ist offen wie die Kopfstimme je
+ * Einheit; der sichere Weg erreicht beides. Kerntext, gilt für alle Fassungen.
+ */
+export const L9_WERTQUOTEN =
+	'Zählt Ihr Reglement das Mehr allein nach Wertquoten, ist ebenso nicht geklärt, ob das für diese Ermächtigung gilt. ' +
+	'Votum zählt hier die Köpfe nach dem Gesetz. Ganz sicher ist sie, wenn die Ja-Stimmen zudem die Schwelle Ihres ' +
+	'Reglements bei den Wertquoten erreichen. Das rechnen Sie selbst nach; die Wertquoten des Beklagten und der ' +
+	'Angehörigen im Ausstand zählen dabei mit, wie ein Nein.';
 
 /**
  * Der Rat an L11 nach einer Annahme mit dem einfachen Mehr, die das
@@ -1737,7 +1751,7 @@ export const LESARTEN: readonly Lesart[] = [
 			'Wird eine Ermächtigung mit der Mehrheit der Anwesenden nicht innert der Frist angefochten, gilt sie in der Regel (SVIT-Kommentar Rz. 207 ad Art. 712m, Rz. 219a ad Art. 712a). ' +
 			'Ob das Gericht im Ausschlussprozess trotzdem prüft, ob die Mehrheit aller erreicht war, hat kein Gericht entschieden. Die Klage kann deshalb auch scheitern, wenn niemand angefochten hat. ' +
 			// Block c3c (Codeprüfung c3c, M1): wie an `ZAEHLBASIS_WEG`.
-			`Den Streit um die Zahl vermeidet nur eine Ermächtigung mit der Mehrheit aller Eigentümer ohne den Beklagten. ${L9_JE_EINHEIT}`
+			`Den Streit um die Zahl vermeidet nur eine Ermächtigung mit der Mehrheit aller Eigentümer ohne den Beklagten. ${L9_JE_EINHEIT} ${L9_WERTQUOTEN}`
 	},
 	{
 		/*
@@ -1819,7 +1833,7 @@ export const LESARTEN: readonly Lesart[] = [
 			'trotzdem nachprüft, ob die Mehrheit mit ihnen in der Zahl erreicht war, hat kein Gericht entschieden. ' +
 			'Die Klage kann deshalb auch scheitern, wenn niemand angefochten hat. Den Streit um die Zahl vermeidet ' +
 			// Block c3c (Codeprüfung c3c, M2): wie unter L9.
-			`nur eine Ermächtigung, die die Mehrheit auch mit den Angehörigen in der Zahl erreicht. ${L9_JE_EINHEIT}`,
+			`nur eine Ermächtigung, die die Mehrheit auch mit den Angehörigen in der Zahl erreicht. ${L9_JE_EINHEIT} ${L9_WERTQUOTEN}`,
 		// W9 nach den Prüfrunden 2 und 3 zu L9: der Grundsatz vor der offenen Frage,
 		// der sichere Weg auch für den Eilfall und mit Bedingung, Vollmachten neutral
 		// an alle, «frühestens» statt «am sichersten», mit der Frist auch des
@@ -1837,7 +1851,7 @@ export const LESARTEN: readonly Lesart[] = [
 			// Laienprüfung E1 L10, L-2 und L-3: die Zustellung als erster Schritt, die
 			// Frist auch der Angehörigen im Ausstand, die zur Abstimmung hinausgehen.
 			// Block c3c (Codeprüfung c3c, M2): der Satz zur Kopfstimme je Einheit hinter dem Rat zur weiteren Versammlung.
-			`kann. Eine Vollmacht an den Beklagten oder an Angehörige im Ausstand wirkt dabei wie ein Nein. ${L9_JE_EINHEIT} Das ` +
+			`kann. Eine Vollmacht an den Beklagten oder an Angehörige im Ausstand wirkt dabei wie ein Nein. ${L9_JE_EINHEIT} ${L9_WERTQUOTEN} Das ` +
 			'Protokoll nennt beide Ergebnisse und die offene Frage, damit die Klagenden das Risiko kennen; stellen ' +
 			// Laienprüfung Runde 2, R-1 und R-2: eindeutiger Bezug, der spätere Beginn
 			// als Vorsicht (Fachprüfung Runde 2 zu F4: Art. 75, Rz. 230 und 230a).
@@ -1859,7 +1873,7 @@ export const LESARTEN: readonly Lesart[] = [
 			'Sicherer ist, den Antrag an einer weiteren Versammlung erneut zu stellen, auch einer ' +
 			'ausserordentlichen; nötig ist dann mehr als die Hälfte aller Eigentümer ausser dem Beklagten. ' +
 			// Block c3c (Fachfrage C3C-F-1-2).
-			`${L9_JE_EINHEIT} Sagen ` +
+			`${L9_JE_EINHEIT} ${L9_WERTQUOTEN} Sagen ` +
 			'Sie mit der Einladung allen, dass Fernbleiben wie ein Nein wirkt und wer nicht kommen kann, eine ' +
 			'Vollmacht geben kann. Die Angehörigen im Ausstand zählen dabei wie ein Nein, ebenso eine Vollmacht an ' +
 			'sie oder an den Beklagten.',
@@ -2088,7 +2102,11 @@ export const LESARTEN: readonly Lesart[] = [
 			'Lassen Sie das Blatt mit dem Wortlaut dann gleich hier unterschreiben; sonst gilt der Weg zur Zustimmung aller auf der Karte. ' +
 			// Laienprüfung Runde 2, R2-L-1: die Bremse auch im Saal; Fachprüfung Runde 3,
 			// R3-F-1: mit allen Unterschriften ohne Wartezeit (Rz. 128 ad Art. 712m).
-			'Vergeben Sie Aufträge erst, wenn alle eingetragenen Eigentümer unterschrieben haben oder die Frist abgelaufen ist; was dabei gilt, steht in den Hinweisen der Karte «Luxuriöse bauliche Massnahme».',
+			// Schritt 7, B (S4-1, S6-1): die Wochen nach der Frist. In einem Satz 274 Zeichen (`check:texte`, Schranke
+			// 180), deshalb in drei geteilt. Kerntext, gilt für alle Fassungen.
+			'Vergeben Sie Aufträge erst, wenn alle eingetragenen Eigentümer unterschrieben haben. Sonst erst, wenn die ' +
+			'Frist abgelaufen ist und einige Wochen danach keine Post der Schlichtungsbehörde gekommen ist. Was dabei ' +
+			'gilt, steht in den Hinweisen der Karte «Luxuriöse bauliche Massnahme».',
 		// Fachprüfung E1 L12, F-5: Fehlt nur die Zustimmung Abwesender, ist der
 		// schriftliche Beschluss der schnelle Weg. Steht nur im Rat nach einer
 		// Ablehnung, die «anwesende» angenommen hätte.

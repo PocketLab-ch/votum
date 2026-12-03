@@ -1738,7 +1738,21 @@ handelt) und 2026-12-17 (Block C K6, Entscheid 0085, nur `k-prozessfuehrung`: im
 offen ist, ob der Säumige über die Wahl einer Bewirtschaftung mitstimmt; die Wahl ohne seine Stimmen planen und die
 Vertreterin in jedem Fall in der Ermächtigung bestimmen) und 2026-12-18 (K6 vor Prod: an Art. 647d Abs. 1, den vier
 Karten zu Art. 712g Abs. 3 und unter L6 an der eigenen Schranke `JE_EINHEIT_OHNE_WEG`, der sichere Weg zur Kopfstimme
-je Einheit ohne «mehr als die Hälfte aller Eigentümer»; an Art. 647d die Wahl zu L13 beim Namen). Sie
+je Einheit ohne «mehr als die Hälfte aller Eigentümer»; an Art. 647d die Wahl zu L13 beim Namen) und 2026-12-19
+(Schritt 7: an `k-prozessfuehrung` offen, ob ein Ehegatte oder Verwandter, der nicht Eigentümer ist, als Vertreter
+ausgeschlossen ist, und ob die Unterschrift zählt, wenn jemand dagegen gestimmt hat; die Partnerin, wenn das Reglement
+nur Familienmitglieder zulässt; an `JE_EINHEIT_OHNE_WEG`, was Votum verkündet und dass offen ist, ob der Beschluss nach
+der Frist sicher gilt; die Wochen nach der Frist an der gewöhnlichen Zuständigkeit und am Ausweg der luxuriösen
+Massnahme; der Abbruch an der Hilfe zu `f1-1`; als Kerntext für alle Fassungen `L9_WERTQUOTEN` hinter
+`L9_JE_EINHEIT`, das Blatt nach einem Nein im Saal und die Wochen nach der Frist an den Folgen der Wahl und an L12;
+dazu Liste D: «nach Ablauf dieser drei Monate» am sicheren Weg zur Kopfstimme je Einheit, an der Prozessführung ohne
+Bewirtschaftung «das Bundesgericht», «eine Eigentümerin oder eine Anwältin» und «was die Vertreterin darf», im Kern der
+Satz zur Spalte «je Einheit» in der Auszählmappe und zehn lange Sätze geteilt; Proben
+`tests/domain/fassung-2026-12-19.test.ts`) und 2026-12-20 (Schritt 8: der Kasten «Reglement» gegliedert, offen «Was
+gilt» und «Was Sie tun», zum Aufklappen «Einzelheiten»; die Karte trägt `reglementskasten`, `reglementsvorbehalt` ist
+dessen Text in einem Stück, beide setzt nur zusammen, wer `kastenText` rechnet; die Gliederung hängt an
+`KASTEN_GEGLIEDERT_AB`, die Kästen der älteren Fassungen hält `tests/domain/kasten-eingefroren.test.ts` fest, über
+Regeln, Enthaltungsklausel, Miteigentum und Lesarten). Sie
 ändern kein Erfordernis und brauchen keine Migration. **Eine Fassung, die die
 Rechnung ändert**, ohne neue Karten: 2026-10-25 (Angehörige im Ausstand an der
 Ausschlussklage), 2026-11-16 (Ausstand unter einer von Hand gesetzten
@@ -2322,10 +2336,10 @@ Behauptung über fremdes Recht, und sie stünde still im Weg, sobald sich jemand
 darauf verlässt.
 
 Aus ihr folgt der **letzte Tag, an dem die Einladung bei allen sein soll**
-(im Code `versandfrist`): Versammlungstag minus Frist. Bis zum Empfang zu
-rechnen ist die vorsichtige Regel der Anwendung; ein Reglement kann ab Versand
-rechnen, dann gilt nach ihm dessen Regel (Produktentscheid 06.10.2026, «Als
-Regel der Anwendung»; Rz. 23, 24 ad Art. 712n). Er steht
+(im Code `versandfrist`): Versammlungstag minus Frist. Die Anwendung rechnet
+bis zum Empfang, wie der SVIT-Kommentar (Rz. 24a, 30 ad Art. 712n). Ob eine
+Regel des Reglements «ab Versand» vorgeht, ist nicht geklärt; geplant wird mit
+dem Empfang (Entscheid 0088). Er steht
 am Vorbereitungsschritt «Einladung erzeugen», und einen Werktag davor geht eine
 Erinnerung an die Bewirtschaftung, wenn bis dahin keine Einladung erzeugt und kein
 Versand vermerkt wurde. Nach einer Rücknahme der Freigabe zählt nur, was danach

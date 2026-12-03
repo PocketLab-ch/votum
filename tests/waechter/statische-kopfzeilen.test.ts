@@ -90,13 +90,16 @@ describe('Sicherheitsköpfe auf statischen Antworten', () => {
 			'build/client/robots.txt': 'x',
 			'build/client/handbuch/index.html': 'x',
 			'build/client/mit leer.txt': 'x',
+			// S6-10: je ein Weg, den `istStatisch` eigens kennt: vorgerenderte Seiten und die Endung `.html`.
+			'build/prerendered/vorab.html': 'x',
+			'build/client/blatt.html': 'x',
 			'probe.mjs':
 				"import http from 'node:http';\n" +
 				"import { server, gesehen } from './build/index.js';\n" +
 				'const { port } = server.server.address();\n' +
 				'const frage = (method, path) => new Promise((gut, schlecht) => http.request({ port, method, path }, (r) => { r.resume(); r.on("end", () => gut([r.statusCode, r.headers.allow ?? "", r.headers["x-frame-options"] ?? ""])); }).on("error", schlecht).end());\n' +
 				'const aus = {};\n' +
-				"for (const m of ['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'TRACE']) for (const p of ['/robots.txt', '/handbuch', '/handbuch/', '/robots.txt?x=1', '/mit%20leer.txt', '/seite', '/e/abc']) aus[`${m} ${p}`] = await frage(m, p);\n" +
+				"for (const m of ['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'TRACE']) for (const p of ['/robots.txt', '/handbuch', '/handbuch/', '/robots.txt?x=1', '/mit%20leer.txt', '/vorab', '/blatt', 'http://probe.test/robots.txt', '/seite', '/e/abc', 'http://probe.test/seite']) aus[`${m} ${p}`] = await frage(m, p);\n" +
 				'console.log(JSON.stringify({ aus, gesehen: gesehen() }));\n' +
 				'process.exit(0);\n'
 		});
@@ -107,7 +110,7 @@ describe('Sicherheitsköpfe auf statischen Antworten', () => {
 			let durch = 0;
 			for (const [was, [status, allow, rahmen]] of Object.entries(aus)) {
 				const [methode, pfad] = was.split(' ');
-				const datei = !['/seite', '/e/abc'].includes(pfad);
+				const datei = !['/seite', '/e/abc', 'http://probe.test/seite'].includes(pfad);
 				const zu = datei && !['GET', 'HEAD'].includes(methode);
 				expect(status, was).toBe(zu ? 405 : 200);
 				expect(allow, was).toBe(zu ? 'GET, HEAD' : '');

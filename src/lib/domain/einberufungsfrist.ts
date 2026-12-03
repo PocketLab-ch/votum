@@ -16,13 +16,14 @@
  * Dieser Tag heisst im Code Versandfrist (`versandfrist`); er ist der letzte
  * zulässige Tag, nicht der erste unzulässige.
  *
- * **Bis zum Empfang ist die Regel der Anwendung, nicht die Rechtslage**
- * (Produktentscheid 06.10.2026, «Als Regel der Anwendung», auf Fachprüfung
- * Runde 3; Rz. 23, 24, 30 ad Art. 712n). Sie rechnet vorsichtig damit, dass
- * die Einladung an diesem Tag bei allen ist. Rechnet ein Reglement ab
- * Versand, genügt nach ihm eine rechtzeitig verschickte Einladung; die Texte
- * sagen das, und die Folge «kann angefochten werden» nur für den Fall, dass
- * sie nach der Regel des Reglements zu spät ist.
+ * **Bis zum Empfang, ohne Vorrang einer Regel «ab Versand»** (Entscheid 0088,
+ * Produktentscheid 02.12.2026; Fachfrage S7F-10; Rz. 24a, 30 ad Art. 712n). Die
+ * Anwendung rechnet damit, dass die Einladung an diesem Tag bei allen ist, wie
+ * der SVIT-Kommentar. Ob eine Regel des Reglements «ab Versand» vorgeht, ist nicht
+ * geklärt; die Texte raten, mit dem Empfang zu planen, und nennen die Folge «kann
+ * angefochten werden» für eine Einladung, die zu spät ankommt. Bis zum 02.12.2026
+ * galt nach dem Produktentscheid 06.10.2026 («Als Regel der Anwendung») nach einer
+ * solchen Regel die des Reglements.
  * Seit dem 06.10.2026 heisst «zu spät» ohne Reglementsfrist «zu knapp, um sich
  * vorzubereiten und teilzunehmen», und kommt die Einladung erst nach dem
  * Versammlungstag oder gar nicht, nennen Fristwarnung und Erinnerungsmail die
@@ -87,9 +88,9 @@ export function pruefeEinberufungsfrist(
 }
 
 /**
- * Der letzte Tag, an dem die Einladung nach der Regel der Anwendung bei allen
- * sein soll (vorsichtig bis zum Empfang, siehe Kopf). Der Name stammt aus der
- * Zeit, als die Anwendung ab Versand rechnete.
+ * Der letzte Tag, an dem die Einladung bei allen sein soll (bis zum Empfang,
+ * Entscheid 0088, siehe Kopf). Der Name stammt aus der Zeit, als die Anwendung
+ * ab Versand rechnete.
  *
  * `null`, solange keine Frist hinterlegt ist — die Anwendung errät sie nicht.
  */
@@ -313,8 +314,9 @@ export function fristlage(heute: string, e: Fristeingabe): Fristlage {
 				'Einladung rechtzeitig kam, sagt der Haken nicht. ' +
 				VERANTWORTUNG +
 				' ' +
-				'Die Anwendung rechnet vorsichtig bis zum Empfang; rechnet Ihr Reglement ab Versand, gilt ' +
-				'dessen Regel. ' +
+				// Schritt 7, D (S6-8; Fachfrage S7F-10; Entscheid 0088): ob eine Regel «ab Versand» vorgeht, ist offen.
+				'Die Anwendung rechnet bis zum Empfang, wie der SVIT-Kommentar (Rz. 24a, 30 ad Art. 712n). Ob eine ' +
+				'Regel Ihres Reglements «ab Versand» vorgeht, ist nicht geklärt; planen Sie mit dem Empfang. ' +
 				/*
 				 * **Zu spät und ganz fehlend getrennt** (Fachprüfung Runde 1, B1 und B2,
 				 * Abschnitt «Offen» des Prüfberichts Hinweise lesbar, 06.10.2026).

@@ -299,7 +299,13 @@ try {
 		// Ab 2026-11-11 ein eigener Abschnitt unter dem «Reglementsvorbehalt» (Laienprüfung E2, L-1).
 		const kasten = karte.locator('.block:has(h3:text-is("Reglementsvorbehalt"))').first();
 		behaupte(await kasten.count(), 'Der Kasten «Reglementsvorbehalt» fehlt an der Karte');
-		const vorbehalt = sauber(await kasten.innerText());
+		// Ab der Fassung 2026-12-20 stehen beide Stellen unter den zugeklappten «Einzelheiten» (Schritt 8); `innerText`
+		// liest den geschlossenen Teil nicht, `textContent` liest den ganzen Kasten (Featureprüfung Schritt 8, Befund 1).
+		const vorbehalt = sauber((await kasten.textContent()) ?? '');
+		behaupte(
+			(await kasten.locator('details.einzelheiten summary').count()) === 1,
+			'Der Kasten trägt die Einzelheiten nicht zum Aufklappen'
+		);
 		behaupte(
 			vorbehalt.includes('steht im Abschnitt «Wird im Saal eine Bestimmung eingewendet»'),
 			`Der Vorbehalt verweist nicht auf den Abschnitt: ${vorbehalt.slice(0, 1500)}`

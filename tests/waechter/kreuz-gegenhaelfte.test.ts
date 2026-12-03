@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** Über einen berechneten Pfad, damit svelte-check die untypisierten Drehbücher nicht mitliest. */
-const { DURCH, kreuzAbgleich, kreuzErwartung, kreuzgegenhaelfte, kreuzSchwaecher } = await import(join(process.cwd(), 'e2e', 'fremdbetreiber-kreuz.mjs'));
+const { DURCH, kreuzAbgleich, kreuzEinordnen, kreuzErwartung, kreuzgegenhaelfte, kreuzSchwaecher, kreuzwegeErheben } = await import(
+	join(process.cwd(), 'e2e', 'fremdbetreiber-kreuz.mjs')
+);
 
 const p = (weg: string, ausgang: string) => ({ weg, feld: 'id', ausgang });
 const WEITER = 'B abgelehnt, A weiter';
@@ -67,5 +69,40 @@ describe('kreuzSchwaecher', () => {
 			expect(schluessel.filter((s) => s.includes(weg) && erwartet[s] === DURCH), weg).not.toEqual([]);
 		}
 		expect(readFileSync('e2e/fremdbetreiber.mjs', 'utf8')).toMatch(/\n\t\t\trot\.push\(\.\.\.abgleich\.rot\);/);
+	});
+});
+
+/**
+ * **Wege und Erwartung im Prüflauf** (S6-4, 02.12.2026). `fremdbetreiber-kreuz` gehört nicht zu den vier Läufen vor einer
+ * Auslieferung; eine neue Route unter einem Mandantenpfad machte ihn rot, aber erst beim nächsten Lauf von Hand. Was
+ * sich ohne Stapel sagen lässt, steht deshalb hier: Jedes Kennungsfeld hat ein Urteil, jedes Urteil einen Weg, und die
+ * Erwartung nennt genau die Felder, die der Lauf fährt (gemessen 02.12.2026: 352 Wege, 300 Felder, beide Seiten gleich).
+ * Den Ausgang eines neuen Felds misst nur der Lauf gegen den gebauten Stand; bis dahin steht er als `ungemessen` in der
+ * Erwartung, und der Lauf meldet ihn rot, bis er mit `KREUZ_ERWARTET_SCHREIBEN=1` geschrieben ist.
+ */
+describe('Wege und Erwartung, ohne Stapel', () => {
+	const UNGEMESSEN = 'ungemessen';
+	const einordnung = kreuzEinordnen(kreuzwegeErheben(process.cwd()));
+	const gefahren = (einordnung.eingeordnet as { schluessel: string; versuche: { feld: string }[] }[]).flatMap((w) =>
+		w.versuche.map((v) => `${w.schluessel} [${v.feld}]`)
+	);
+	const erwartet = JSON.parse(readFileSync('e2e/fremdbetreiber-kreuz-erwartet.json', 'utf8')) as Record<string, string>;
+
+	it('ordnet jeden Weg und jedes Kennungsfeld ein', () => {
+		expect(einordnung.eingeordnet.length).toBeGreaterThanOrEqual(300);
+		// Neue Route: das Urteil in `KREUZWEGE` (`e2e/fremdbetreiber-kreuz.mjs`) schreiben.
+		expect([...einordnung.fehlend, ...einordnung.unbekannt]).toEqual([]);
+	});
+
+	it('nennt in der Erwartung genau die Felder, die der Lauf fährt', () => {
+		expect(gefahren.length).toBeGreaterThanOrEqual(300);
+		// Neues Feld: mit «ungemessen» eintragen und den Kreuzlauf gegen den gebauten Stand fahren; weggefallenes: streichen.
+		expect(gefahren.filter((s) => !(s in erwartet)).sort(), 'ohne Erwartung').toEqual([]);
+		expect(Object.keys(erwartet).filter((s) => !gefahren.includes(s)), 'Erwartung ohne Feld').toEqual([]);
+	});
+
+	it('lässt «ungemessen» im Lauf rot, bis gemessen ist', () => {
+		expect(kreuzSchwaecher([p('a', DURCH)], { 'a [id]': UNGEMESSEN }, true)).toEqual([`a [id]: «${DURCH}» statt «${UNGEMESSEN}»`]);
+		expect(kreuzSchwaecher([p('a', WEITER)], { 'a [id]': UNGEMESSEN }, false)).toHaveLength(1);
 	});
 });

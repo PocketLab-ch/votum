@@ -111,6 +111,8 @@ const ABDRUCK: Record<string, string> = {
 	'2026-12-16': '0a4d9dce42c07e065cad1c1383b67375a9c1a85e8d080c49fce9d97ba1f59d57',
 	'2026-12-17': '4847c91a47acba4009fde5938f558838f4fe1a1c2d157347fc40b477f0057d80',
 	'2026-12-18': 'abd2c9bace2e8fdd8c0fc42591e4febb8e6e6c7a6ebbb045a75d26547ca517f2',
+	'2026-12-19': 'd7e663789a1be8b7a1550b49e4c68c2c96327d255a873b133abd9297529fd0ba',
+	'2026-12-20': '17c6e196c437a7b5397f69e6b513a35a61ba05f3279ef92d7c8208abb4abd24d',
 };
 
 const abdruck = (fassung: string) => createHash('sha256').update(JSON.stringify(FASSUNGEN[fassung])).digest('hex');

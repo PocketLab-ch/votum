@@ -15,6 +15,7 @@ import {
 	ladeBetriebsangaben,
 	ohneInterneAbschnitte
 } from '../../scripts/handbuch-bauen.mjs';
+import { ungepruefteZweige } from './zweige';
 
 /**
  * Betriebsangaben im öffentlichen Handbuch (`scripts/handbuch-bauen.mjs`).
@@ -129,6 +130,97 @@ describe('Betriebsangaben innerhalb der Marke (N21)', () => {
 	});
 });
 
+/** Was die Regeln der internen Geschichte treffen; je Zweig mindestens eine Probe (S6-10). */
+const ERKENNT = [
+	'(Produktentscheid 27.08.2026)',
+	'Der Auftraggeber wollte das so.',
+	'aus dem Praxisdurchlauf',
+	'Bei Miteigentum zählt Votum nach allen (Entscheide 0066 und 0067).',
+	'siehe Entscheid 0045, Punkt 11',
+	'Laien- und Fachprüfung',
+	'Befund B2 der Codeprüfung',
+	'Befund K6B-2 war offen',
+	'aus der Erhebung N3',
+	'seit `248c9d90`',
+	`in ${['proben', 'md'].join('.')}`,
+	'(FR-52)',
+	'(NFR-3)',
+	'(AD-9)',
+	'Laienprüfung',
+	'Codeprüfung',
+	'Featureprüfungen',
+	'Zweitprüfung',
+	'Rechtsprüfung',
+	'Sicherheitsprüfung',
+	'im Prüfverbund',
+	'der Prüfbestand',
+	'Prüflauf vor jedem Commit',
+	'gemeldet am 3. Mai',
+	'die Migrationsnummer 87',
+	// Zur Laufzeit zusammengesetzt: Wörtlich zählte `check-internverweise` sie als neue Verweise.
+	...['pendenzen-sicherheit', 'freigabe'].map((n) => `in ${n}.md`),
+	...[
+		'rechtspruefung',
+		'befunde',
+		'plan',
+		'bericht',
+		'erhebung',
+		'abgleich',
+		'anwaltsfragen',
+		'zweitpruefung',
+		'echte-protokolle',
+		'einordnung',
+		'gegenlesung',
+		'juristische-pruefung',
+		'pruefauftrag',
+		'vorbereitung',
+		'veroeffentlichung'
+	].map((n) => `siehe ${n}-x.md`),
+	...['audit', 'ausit', 'pruefung'].map((n) => `unter ${['docs', n, ''].join('/')}`),
+	'aus den quellen nachgelesen',
+	`im Ordner ${['.auf', 'traege'].join('')}`,
+	'aus der Korrekturrunde',
+	'Audit vom 08.08.2026',
+	'Entscheid vom 11.08.2026',
+	'(Block A3b)',
+	'Seit Block c3b2',
+	'F4c B2b',
+	'Prüfdurchgang vom 05.09.2026',
+	'(M2, 06.10.2026)',
+	'Ä-28',
+	'Review DeepSeek',
+	'Commit 2433c990',
+	`siehe ${['anwaltspaket-x', 'md'].join('.')}`,
+	'Bis zum 25.08. stand hier etwas anderes.',
+	// S6-3: Migrationsnummern in jeder Schreibweise.
+	'(`quorum_finding`, Migration 080)',
+	'die Migrationen 012, 015 und 111',
+	'die Migrationsdatei 087',
+	'seit Migrationsstand 140',
+	'Migration Nr. 5',
+	'in migrations/112 steht der Grund',
+	`steht in ${['112_geloeste_kennung', 'sql'].join('.')}`,
+	'von 080 bis zur 087',
+	'von 080 bis zum 087',
+	// Codeprüfung Block E, N1: jede Regel über den Zeilenumbruch.
+	'Entscheid\n0045',
+	'Audit\nvom 3. Mai'
+];
+
+/** Was frei bleibt: Fachwörter, Fundstellen, Daten und Zahlen ohne Migration. */
+const LAESST = [
+	'Entscheidet der Vorsitz, tragen Sie den Entscheid ein; der Entscheidbaum hilft.',
+	'Die Prüfung kann diesen Satz als Befund zurückgeben.',
+	'BGE 144 III 510 E. 2.2.4; SVIT-Kommentar Rz. 190 ad Art. 712m',
+	'Ab der Fassung 2026-11-18 rechnet Votum anders.',
+	'Migrationen laufen beim Start des Anwendungscontainers durch.',
+	'Die Frist läuft bis zum 04.08.2026.',
+	'bis zum 100. Tag',
+	// Codeprüfung Block E, N3: «bis zum» nur nach einer Nummer.
+	'gilt bis zum 2027 so',
+	'Wertquoten bis zur 1000'
+];
+
 describe('interne Geschichte (Schritt 6)', () => {
 	it('steht in keinem Kapitel', () => {
 		for (const datei of CONFIG.dateien ?? []) {
@@ -137,40 +229,24 @@ describe('interne Geschichte (Schritt 6)', () => {
 		}
 	});
 
-	it.each([
-		'(Produktentscheid 27.08.2026)',
-		'Der Auftraggeber wollte das so.',
-		'Bei Miteigentum zählt Votum nach allen (Entscheide 0066 und 0067).',
-		'siehe Entscheid 0045, Punkt 11',
-		'Laien- und Fachprüfung',
-		'Befund B2 der Codeprüfung',
-		'seit `248c9d90`',
-		`in ${['proben', 'md'].join('.')}`,
-		'(FR-52, AD-9)',
-		'aus der Korrekturrunde',
-		'Audit vom 08.08.2026',
-		'Entscheid vom 11.08.2026',
-		'(Block A3b)',
-		'Seit Block c3b2',
-		'F4c B2b',
-		'Prüfdurchgang vom 05.09.2026',
-		'(M2, 06.10.2026)',
-		'Ä-28',
-		'Review DeepSeek',
-		'Commit 2433c990',
-		`siehe ${['anwaltspaket-x', 'md'].join('.')}`,
-		'Bis zum 25.08. stand hier etwas anderes.'
-	])('erkennt «%s»', (text) => {
+	it.each(ERKENNT)('erkennt «%s»', (text) => {
 		expect(betriebsangaben(text, 'probe.md', INTERNE_GESCHICHTE)).not.toEqual([]);
 	});
 
-	it.each([
-		'Entscheidet der Vorsitz, tragen Sie den Entscheid ein; der Entscheidbaum hilft.',
-		'Die Prüfung kann diesen Satz als Befund zurückgeben.',
-		'BGE 144 III 510 E. 2.2.4; SVIT-Kommentar Rz. 190 ad Art. 712m',
-		'Ab der Fassung 2026-11-18 rechnet Votum anders.'
-	])('lässt «%s» stehen', (text) => {
+	it.each(LAESST)('lässt «%s» stehen', (text) => {
 		expect(betriebsangaben(text, 'probe.md', INTERNE_GESCHICHTE)).toEqual([]);
+	});
+
+	/** S6-10: Jeder Zweig jeder Regel hat eine Probe, die ohne ihn anders ausfiele (`zweige.ts`). */
+	it('hat für jeden Zweig eine eigene Probe', () => {
+		expect(ungepruefteZweige(INTERNE_GESCHICHTE.map((r) => r.muster), [...ERKENNT, ...LAESST])).toEqual([]);
+	});
+
+	/** S6-3: Markdown bricht um; die Regel sieht die Nummer auch auf der nächsten Zeile und nennt die Zeile des Anfangs. */
+	it('findet eine Migrationsnummer über den Zeilenumbruch', () => {
+		expect(betriebsangaben('erste Zeile\nein Konto gehören darf (Migration\n155):', 'probe.md', INTERNE_GESCHICHTE)).toEqual([
+			{ zeile: 2, treffer: 'Migration\n155', was: 'eine Migrationsnummer' }
+		]);
 	});
 });
 
@@ -194,7 +270,12 @@ describe('der Bau bricht ab', () => {
 		}
 	}
 
-	it('an interner Geschichte, an einer Betriebsangabe in der Marke, sonst nicht', () => {
+	/**
+	 * **Mit 20 Sekunden statt 5** (gemessen 02.12.2026): Drei Kindprozesse prüfen je die ganze Quelle, rund ein halbes
+	 * MB, einer rendert sie; allein 70 bis 140 ms je Lauf, in der vollen Sammlung 471 ms für alle drei. Am 02.12.2026
+	 * riss er unter fremder Last die 5 Sekunden, ohne Befund. Die Grenze der Datenbanktests (`vitest.config.db.ts`).
+	 */
+	it('an interner Geschichte, an einer Betriebsangabe in der Marke, sonst nicht', { timeout: 20_000 }, () => {
 		const gut = baue('verbund.md', 'Ein gewöhnlicher Satz.');
 		expect(gut.status, gut.ausgabe).toBe(0);
 		const geschichte = baue('verbund.md', 'Der Auftraggeber wollte das so.');

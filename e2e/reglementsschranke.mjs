@@ -82,7 +82,12 @@ async function gehe(pfad) {
 	await seite.waitForTimeout(250);
 }
 
-const seitentext = async () => (await seite.locator('main').innerText()).replace(/\s+/g, ' ');
+// Ab der Fassung 2026-12-20 steht ein Teil des Kastens «Reglementsvorbehalt» unter den zugeklappten «Einzelheiten»,
+// und `innerText` liest Zugeklapptes nicht (Schritt 8, Durchstich vor Ausrollen B); deshalb vorher aufklappen.
+const seitentext = async () => {
+	await seite.locator('main details.einzelheiten:not([open])').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
+	return (await seite.locator('main').innerText()).replace(/\s+/g, ' ');
+};
 
 try {
 	let gemeinschaft;

@@ -50,6 +50,19 @@ import { uebernimmTraktanden } from '$lib/server/vorlagen';
 import { EREIGNISARTEN } from '$lib/domain/verlauf';
 import { ENTNAHME_ID, VEREINBART_ID } from '$lib/rules/quorum-2026-11-20';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
+import { saetze } from '../../scripts/lib/textform.mjs';
+
+/**
+ * Ab der Fassung 2026-12-20 steht der Kasten gegliedert, und ein Text aus mehreren Sätzen kann auf «Was gilt», «Was Sie
+ * tun» und «Einzelheiten» verteilt stehen (Schritt 8); geprüft wird deshalb jeder Satz, nicht der Text am Stück.
+ */
+function enthaeltSaetze(text: string, konstante: string): boolean {
+	return (saetze(konstante) as string[]).every((s) => text.includes(s));
+}
+/** Der erste Satz eines Texts: Fehlt er, fehlt der Text, auch wenn er im Kasten verteilt stünde. */
+function ersterSatz(konstante: string): string {
+	return (saetze(konstante) as string[])[0];
+}
 
 let betreiber: string;
 let benutzer: string;
@@ -210,7 +223,7 @@ describe('Am Traktandum, bei der Freigabe und im Kasten «nachziehen»', () => {
 			erstelleReglementsregel(handelnder(betreiber), regelEingabe(id, { gesichert: true }))
 		);
 		const e = await erfordernisVon(a);
-		expect(e?.fassung).toBe('2026-12-18');
+		expect(e?.fassung).toBe('2026-12-20');
 		expect(e?.quelle).toBe('reglement');
 		expect(e?.kopfSchwelle).toEqual({ zaehler: 1, nenner: 2, art: 'mehr_als' });
 		await gibVersammlungFrei(handelnder(betreiber), a.versammlung);
@@ -430,13 +443,13 @@ describe('Nach der Freigabe: Karte, Kasten und Übernehmen mit dem Häkchen von 
 		const a = await versammlung('Damals ohne Häkchen', '2027-12-28', async (id) => {
 			regelId = (await erstelleReglementsregel(handelnder(betreiber), regelEingabe(id, { strenger: true }))).id;
 		});
-		expect((await karteAmTraktandum(a)).satz).toContain(FONDSENTNAHME_STRENGER_OHNE_HAEKCHEN);
+		expect(enthaeltSaetze((await karteAmTraktandum(a)).satz, FONDSENTNAHME_STRENGER_OHNE_HAEKCHEN)).toBe(true);
 		await gibVersammlungFrei(handelnder(betreiber), a.versammlung);
 
 		await setzeHaekchen(a.gemeinschaft, regelId, true, true);
 		const gesetzt = await karteAmTraktandum(a);
-		expect(gesetzt.satz).toContain(FONDSENTNAHME_STRENGER_OHNE_HAEKCHEN);
-		expect(gesetzt.satz).not.toContain(FONDSENTNAHME_MIT_HAEKCHEN);
+		expect(enthaeltSaetze(gesetzt.satz, FONDSENTNAHME_STRENGER_OHNE_HAEKCHEN)).toBe(true);
+		expect(gesetzt.satz).not.toContain(ersterSatz(FONDSENTNAHME_MIT_HAEKCHEN));
 		expect(await veralteteErfordernisse(betreiber, a.gemeinschaft)).toEqual([]);
 
 		// «Übernehmen» hält fest, was die Karte zeigt, also das Häkchen von damals.
@@ -446,7 +459,7 @@ describe('Nach der Freigabe: Karte, Kasten und Übernehmen mit dem Häkchen von 
 		expect((await erfordernisVon(a))?.regelGesichert).toBe(false);
 
 		await setzeHaekchen(a.gemeinschaft, regelId, false, true);
-		expect((await karteAmTraktandum(a)).satz).toContain(FONDSENTNAHME_STRENGER_OHNE_HAEKCHEN);
+		expect(enthaeltSaetze((await karteAmTraktandum(a)).satz, FONDSENTNAHME_STRENGER_OHNE_HAEKCHEN)).toBe(true);
 	});
 
 	it('ein Geschäft des Abends, nach der Freigabe neu gesetzt, behält das Häkchen von damals (Codeprüfung M1)', async () => {
@@ -491,13 +504,13 @@ describe('Nach der Freigabe: Karte, Kasten und Übernehmen mit dem Häkchen von 
 		await gibVersammlungFrei(handelnder(betreiber), a.versammlung);
 		await setzeHaekchen(a.gemeinschaft, regelId, false, true);
 		const entfernt = await karteAmTraktandum(a);
-		expect(entfernt.satz).toContain(FONDSENTNAHME_MIT_HAEKCHEN);
-		expect(entfernt.satz).not.toContain(FONDSENTNAHME_STRENGER_OHNE_HAEKCHEN);
+		expect(enthaeltSaetze(entfernt.satz, FONDSENTNAHME_MIT_HAEKCHEN)).toBe(true);
+		expect(entfernt.satz).not.toContain(ersterSatz(FONDSENTNAHME_STRENGER_OHNE_HAEKCHEN));
 		expect(await veralteteErfordernisse(betreiber, a.gemeinschaft)).toEqual([]);
 
 		// Im Entwurf gilt wieder das Häkchen der Gemeinschaft, und das Traktandum ist veraltet.
 		await nimmVersammlungsfreigabeZurueck(handelnder(betreiber), a.versammlung, 'Prüflauf, erfunden');
-		expect((await karteAmTraktandum(a)).satz).toContain(FONDSENTNAHME_STRENGER_OHNE_HAEKCHEN);
+		expect(enthaeltSaetze((await karteAmTraktandum(a)).satz, FONDSENTNAHME_STRENGER_OHNE_HAEKCHEN)).toBe(true);
 		expect(await veralteteErfordernisse(betreiber, a.gemeinschaft)).toHaveLength(1);
 	});
 

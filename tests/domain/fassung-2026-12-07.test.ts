@@ -22,7 +22,8 @@ import {
 } from '$lib/domain/entscheidbaum';
 import { karteMitReglement, type Reglementsregel } from '$lib/domain/reglement';
 import { verlangeEinwandOhneOffenenDurchgang, VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '$lib/domain/vonhand';
-import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
+import { saetze } from '../../scripts/lib/textform.mjs';
+import { satzlaengeInOrdnung } from './satzlaenge-schritt8';
 import { ERSETZUNGEN, MEHRERE_SAEUMIGE, MEHRERE_SAEUMIGE_VOTUM, VOR_K } from '$lib/rules/quorum-2026-12-07';
 import { MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER } from '$lib/rules/quorum-2026-12-03';
 import { VOR_K as VOR_K_VORHER } from '$lib/rules/quorum-2026-12-04';
@@ -61,7 +62,7 @@ const NUR_STRENGER = 'Scheitert ein Antrag nur an einer strengeren Bestimmung od
 
 describe('Fassung 2026-12-07', () => {
 	it('ist die aktuelle und in sich stimmig', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		expect(pruefeRegelwerk(NEU)).toEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toEqual([]);
 		expect(handUndAusstandAb('2026-12-06')).toBe(false);
@@ -203,6 +204,7 @@ describe('Fassung 2026-12-07', () => {
 			((t) => t.slice(t.indexOf('Fällt das Ergebnis'), t.indexOf('Wird im Saal bestritten')))(kaesten(NEU, NOTWENDIG).mit),
 			lesartVon('L11')!.stattNaechsterVersammlung ?? ''
 		];
-		for (const t of neue) for (const s of saetze(t)) expect(s.length, s).toBeLessThanOrEqual(HOECHSTE_SATZLAENGE);
+		// Seit Schritt 8 misst der Satzteiler über «Bst.» und «i.V.m.» hinweg; die seither bekannten langen Sätze nimmt `satzlaengeInOrdnung` aus (S8-1).
+		expect(neue.flatMap((t) => saetze(t)).filter((s) => !satzlaengeInOrdnung(s))).toEqual([]);
 	});
 });

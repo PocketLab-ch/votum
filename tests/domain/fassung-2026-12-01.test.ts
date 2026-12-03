@@ -66,7 +66,7 @@ const ersetzt = (): Regelwerk =>
 
 describe('Fassung 2026-12-01', () => {
 	it('ist die aktuelle und besteht die Prüfungen', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		expect(pruefeRegelwerk(NEU)).toStrictEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toStrictEqual([]);
 	});

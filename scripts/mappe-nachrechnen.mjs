@@ -144,7 +144,7 @@ function gemeinschaft(parteien, headCountMode = 'per_owner', tieBreak = 'keiner'
 }
 
 /** Vier Parteien mit ungleichen, nicht runden Wertquoten. */
-const VIER = [['Aebi', [400]], ['Berger', [300]], ['Caduff', [201]], ['Diener', [99]]];
+const VIER = [['Amuster', [400]], ['Bmuster', [300]], ['Cmuster', [201]], ['Dmuster', [99]]];
 
 /** Die Grundfälle von Hand, wie bis A2: beide Schwellenarten, L1 nach beiden Wahlen, 1e. */
 const grund = (nummer, titel, e) => ({ nummer, titel, e: { titel, quelle: 'hergeleitet', rechtsgrundlage: '', fassung: 'f1', ...e } });
@@ -158,7 +158,7 @@ const GRUNDFAELLE = [
     quotenbasis: 'alle_quoten', quotenSchwelle: HAELFTE, enthaltungZaehltMit: true, ausstandslesart: 'bleibt' }),
   grund('4', 'Alle Wertquoten, fällt heraus', { typ: 'qualifiziertes_mehr', kopfbasis: 'anwesend_vertreten', kopfSchwelle: HAELFTE,
     quotenbasis: 'alle_quoten', quotenSchwelle: HAELFTE, enthaltungZaehltMit: true, ausstandslesart: 'faellt_heraus' }),
-  // 1e (Fassung 2026-10-25): Ausschlussklage gegen Diener mit einer Quote der
+  // 1e (Fassung 2026-10-25): Ausschlussklage gegen Dmuster mit einer Quote der
   // Anwesenden. Wer hier im Ausstand ist, ist Angehöriger und bekommt 7 (Review
   // DeepSeek Block 2, Befund 1); der Beklagte bekommt 9 und stimmt nicht.
   { ...grund('5', 'Ausschlussklage', { typ: 'qualifiziertes_mehr', kopfbasis: 'alle_ausser_betroffene', kopfSchwelle: HAELFTE,
@@ -178,12 +178,12 @@ const LAGEN_VIER = [
   ['drei ja eine enthaltung', ['ja', 'ja', 'ja', 'enthaltung']],
   ['einer im Ausstand', ['ja', 'ja', 'nein', 'ausstand']],
   ['zwei im Ausstand', ['ja', 'nein', 'ausstand', 'ausstand']],
-  // Lesarten Block 2: Diener nur über Caduff vertreten, der im Ausstand ist (8).
+  // Lesarten Block 2: Dmuster nur über Cmuster vertreten, der im Ausstand ist (8).
   ['einer im Ausstand vertritt einen anderen', ['ja', 'nein', 'ausstand', 'ruht']],
-  // Codeprüfung der Review-Behebung, N5: eine 8 neben einer 7. Aebi ist nur über
-  // Berger vertreten, der an der Ausschlussklage als Angehöriger 7 bekommt.
+  // Codeprüfung der Review-Behebung, N5: eine 8 neben einer 7. Amuster ist nur über
+  // Bmuster vertreten, der an der Ausschlussklage als Angehöriger 7 bekommt.
   ['Vollmacht über einen Angehörigen im Ausstand', ['ruht', 'ausstand', 'ja', 'nein']],
-  ['Caduff fehlt', ['ja', 'nein', 'fehlt', 'ja']],
+  ['Cmuster fehlt', ['ja', 'nein', 'fehlt', 'ja']],
   ['niemand hat abgestimmt', ['offen', 'offen', 'offen', 'offen']]
 ];
 
@@ -364,7 +364,7 @@ const MAPPEN = [
         e: uebersteuere(RW16, l13Neu('k-verwaltung-wichtig', {}), 'qualifiziertes_mehr', 'So stand es in der Einladung', { kopfbasis: 'alle_eigentuemer' }).ergebnis,
         ausstandMit: 7 },
       // Fachprüfung Textrunde 0050, Runde 3, R3-F-1: An der Ausschlussklage mit von Hand
-      // gesetzter Basis aller trägt Diener als Beklagter eine 9 und fällt aus der Zahl;
+      // gesetzter Basis aller trägt Dmuster als Beklagter eine 9 und fällt aus der Zahl;
       // Angehörige im Ausstand bleiben mit 7. An der Einsprache fallen Betroffene und
       // Ausstand beide mit 9 heraus, wie unter L13, das dort nicht wirkt
       // (Folge aus Entscheid 0050, Antwort 1: dieselbe Regel wie unter L13).
@@ -378,10 +378,10 @@ const MAPPEN = [
     lagen: LAGEN_VIER
   },
   {
-    // Featureprüfung Regel 43, M3: Diener ist im Ausstand und zugleich als
+    // Featureprüfung Regel 43, M3: Dmuster ist im Ausstand und zugleich als
     // betroffen eingetragen, wie es das Traktandenformular zulässt. Unter L13
-    // «Alle Eigentümer» bleibt Diener in der Kopfzahl (Antwort 9), an der
-    // Ausschlussklage fällt Diener als Beklagter weiter heraus. Bis zur Behebung
+    // «Alle Eigentümer» bleibt Dmuster in der Kopfzahl (Antwort 9), an der
+    // Ausschlussklage fällt Dmuster als Beklagter weiter heraus. Bis zur Behebung
     // zählte der Kern hier eine Kopfstimme weniger als die Mappe.
     name: 'Zählweise der Köpfe (L13), im Ausstand und betroffen',
     m: gemeinschaft(VIER),
@@ -391,22 +391,22 @@ const MAPPEN = [
       { nummer: '3', titel: 'Wichtig, Vorgabe', e: l13('k-verwaltung-wichtig', {}), betroffen: 'p4', vergleiche: ['L13', 'L1'] },
       { nummer: '4', titel: 'Ausschlussklage', e: nachWahl(KLAGE_NEU, {}), betroffen: 'p4' }
     ],
-    // Diener steht in jeder Lage im Ausstand; sonst trüge «betroffen» eine 9
+    // Dmuster steht in jeder Lage im Ausstand; sonst trüge «betroffen» eine 9
     // für jemanden ein, der nicht im Ausstand ist.
     lagen: [
       ['zwei ja ein nein', ['ja', 'ja', 'nein', 'ausstand']],
       ['ein ja zwei nein', ['ja', 'nein', 'nein', 'ausstand']],
       ['drei ja', ['ja', 'ja', 'ja', 'ausstand']],
-      ['Caduff ebenfalls im Ausstand', ['ja', 'nein', 'ausstand', 'ausstand']],
+      ['Cmuster ebenfalls im Ausstand', ['ja', 'nein', 'ausstand', 'ausstand']],
       ['niemand hat abgestimmt', ['offen', 'offen', 'offen', 'ausstand']]
     ]
   },
   {
-    // A2, Pendenz «Gemeinsame Wohnung des Beklagten»: Diener gehört gemeinsam,
+    // A2, Pendenz «Gemeinsame Wohnung des Beklagten»: Dmuster gehört gemeinsam,
     // der Antrag richtet sich nur gegen eine Person; mit einer Regel über die
     // anwesenden Wertquoten zählte «leer» dort mit, der Kern nicht.
     name: 'Gemeinsame Wohnung des Beklagten',
-    m: gemeinschaft([['Aebi', [400]], ['Berger', [300]], ['Caduff', [201]], ['Diener', [99], true]]),
+    m: gemeinschaft([['Amuster', [400]], ['Bmuster', [300]], ['Cmuster', [201]], ['Dmuster', [99], true]]),
     posten: [
       { nummer: '1', titel: 'Ausschlussklage', e: KLAGE, betroffen: 'p4', vergleiche: ['1a'] },
       { nummer: '2', titel: 'Ausschlussklage, Wertquoten der Anwesenden',
@@ -415,22 +415,22 @@ const MAPPEN = [
     lagen: LAGEN_VIER
   },
   ...['je_eigentuemer', 'je_einheit'].map((wahl) => ({
-    // L3: Aebi hat drei Einheiten; je Einheit 3 zu 2, je Eigentümer 1 zu 2.
+    // L3: Amuster hat drei Einheiten; je Einheit 3 zu 2, je Eigentümer 1 zu 2.
     name: 'Einsprache, ' + wahl,
-    m: gemeinschaft([['Aebi', [200, 200, 100]], ['Berger', [200]], ['Caduff', [200]], ['Diener', [100]]], 'per_unit'),
+    m: gemeinschaft([['Amuster', [200, 200, 100]], ['Bmuster', [200]], ['Cmuster', [200]], ['Dmuster', [100]]], 'per_unit'),
     posten: [{ nummer: '1', titel: 'Einsprache', e: { ...waehle('k-einsprache'), einspracheLesart: wahl }, betroffen: 'p4', vergleiche: ['L3'] }],
     lagen: [
       ['je Einheit angenommen', ['ja', 'nein', 'nein', 'nein']],
       ['alle ja', ['ja', 'ja', 'ja', 'ja']],
-      ['Aebi nein', ['nein', 'ja', 'ja', 'offen']],
-      ['Aebi fehlt', ['fehlt', 'ja', 'nein', 'ja']]
+      ['Amuster nein', ['nein', 'ja', 'ja', 'offen']],
+      ['Amuster fehlt', ['fehlt', 'ja', 'nein', 'ja']]
     ]
   })),
   ...[false, true].map((haekchen) => ({
-    // Migration 204, K6 Block B: Aebi hat drei Einheiten. Ohne Häkchen zählt das qualifizierte Mehr je Eigentümer, mit
+    // Migration 204, K6 Block B: Amuster hat drei Einheiten. Ohne Häkchen zählt das qualifizierte Mehr je Eigentümer, mit
     // Häkchen je Einheit; das einfache Mehr daneben immer je Einheit. \`koepfe\` nennt die Zählung, die der Lauf erwartet.
     name: 'Qualifiziertes Mehr in einer Gemeinschaft je Einheit, ' + (haekchen ? 'mit' : 'ohne') + ' Häkchen',
-    m: { ...gemeinschaft([['Aebi', [100, 100, 100]], ['Berger', [250]], ['Caduff', [250]], ['Diener', [200]]], 'per_unit'), qualifiedPerUnit: haekchen },
+    m: { ...gemeinschaft([['Amuster', [100, 100, 100]], ['Bmuster', [250]], ['Cmuster', [250]], ['Dmuster', [200]]], 'per_unit'), qualifiedPerUnit: haekchen },
     posten: [
       { nummer: '1', titel: 'Wichtig', e: q1218('k-verwaltung-wichtig', {}), vergleiche: ['L13', 'L1'], koepfe: haekchen ? 6 : 4 },
       { nummer: '2', titel: 'L4 nach der Vorgabe', e: q1218('k-bewirtschaftung-waehlen-erweitert', {}), vergleiche: ['L4', 'L13', 'L1'], koepfe: haekchen ? 6 : 4 },
@@ -440,8 +440,8 @@ const MAPPEN = [
       ['je Eigentümer angenommen, je Einheit nicht', ['nein', 'ja', 'ja', 'ja']],
       ['je Einheit angenommen, je Eigentümer nicht', ['ja', 'ja', 'nein', 'nein']],
       ['alle ja', ['ja', 'ja', 'ja', 'ja']],
-      ['Aebi im Ausstand', ['ausstand', 'ja', 'ja', 'nein']],
-      ['Aebi fehlt', ['fehlt', 'ja', 'ja', 'nein']],
+      ['Amuster im Ausstand', ['ausstand', 'ja', 'ja', 'nein']],
+      ['Amuster fehlt', ['fehlt', 'ja', 'ja', 'nein']],
       ['niemand hat abgestimmt', ['offen', 'offen', 'offen', 'offen']]
     ]
   })),
@@ -449,7 +449,7 @@ const MAPPEN = [
     // A1 Frage 1: Stichentscheid nur beim einfachen Mehr ohne Wertquoten. Die
     // Wertquoten von Ja und Nein sind im zweiten Gleichstand gleich (500 zu 500).
     name: 'Stichentscheid ' + art,
-    m: gemeinschaft([['Aebi', [300]], ['Berger', [200]], ['Caduff', [250]], ['Diener', [250]]], 'per_owner', art),
+    m: gemeinschaft([['Amuster', [300]], ['Bmuster', [200]], ['Cmuster', [250]], ['Dmuster', [250]]], 'per_owner', art),
     posten: [
       { nummer: '1', titel: 'Einfaches Mehr', e: EINFACH, vergleiche: [] },
       { nummer: '2', titel: 'Qualifiziertes Mehr', e: QUALIFIZIERT, vergleiche: ['L1'] }

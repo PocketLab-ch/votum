@@ -48,7 +48,7 @@ const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const NAME = `Prüflauf Säumige Folgeanträge ${LAUF}`;
 const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster'].map((n) => `${n} ${LAUF}`);
-const [AMSLER, BRUNNER, CAFLISCH, DAELLENBACH, EGGER] = LEUTE;
+const [AMUSTER, BMUSTER, CMUSTER, DMUSTER, EMUSTER] = LEUTE;
 const QUOTEN = ['200', '200', '200', '200', '200'];
 
 const GRUND = 'Bewirtschaftung zur Prozessführung ermächtigen';
@@ -460,9 +460,9 @@ try {
 		await form.locator('input[name="art"][value="eigentuemer"]').check();
 		await seite.waitForTimeout(150);
 		await waehleNachAnfang(form.locator('select[name="bevollmaechtigt"]'), 'Amuster');
-		const caflisch = form.locator('ul.liste li', { hasText: 'Cmuster' }).first();
-		behaupte(await caflisch.count(), `Cmuster steht nicht zur Auswahl: ${(await seitentext()).slice(0, 300)}`);
-		await caflisch.locator('input[type="checkbox"][name="vertritt"]').check();
+		const cmuster = form.locator('ul.liste li', { hasText: 'Cmuster' }).first();
+		behaupte(await cmuster.count(), `Cmuster steht nicht zur Auswahl: ${(await seitentext()).slice(0, 300)}`);
+		await cmuster.locator('input[type="checkbox"][name="vertritt"]').check();
 		await abschicken(form.locator('button[type="submit"]').first());
 		// Erfassen überträgt nichts, erst die Bestätigung macht die Vollmacht wirksam.
 		await gehe(`/versammlungen/${versammlung}/vollmachten`);
@@ -473,7 +473,7 @@ try {
 		behaupte(await bestaetigen.count(), `Nichts zu bestätigen: ${(await seitentext()).slice(0, 300)}`);
 		await abschicken(bestaetigen.first());
 		await gehe(`/versammlungen/${versammlung}/vollmachten`);
-		const karte = seite.locator('article.vollmacht.wirksam', { hasText: CAFLISCH }).first();
+		const karte = seite.locator('article.vollmacht.wirksam', { hasText: CMUSTER }).first();
 		behaupte(await karte.count(), `Die Vollmacht für Cmuster ist nicht wirksam: ${(await seitentext()).slice(0, 400)}`);
 
 		// Cmuster bestätigt sich nicht selbst; sie ist über Amuster vertreten.
@@ -489,7 +489,7 @@ try {
 					}
 				}
 				return false;
-			}, CAFLISCH);
+			}, CMUSTER);
 			if (!marke) break;
 			await abschicken(seite.locator('button[data-ziel="1"]').first());
 		}
@@ -514,7 +514,7 @@ try {
 
 	await schritt('2a. Klage gegen Amuster aufgerufen, Amuster im Ausstand, Vollmacht von Cmuster ruht (Seite)', async () => {
 		await rufeAuf(FOLGE_A);
-		await erklaereAusstand(AMSLER, 'Beklagter: Ausstand nach ZGB Art. 68.');
+		await erklaereAusstand(AMUSTER, 'Beklagter: Ausstand nach ZGB Art. 68.');
 		const ruhend = seite.locator('p.ruhend');
 		behaupte(await ruhend.count(), `Keine ruhende Vollmacht auf der Seite: ${(await seitentext()).slice(0, 700)}`);
 		const satz = sauber(await ruhend.first().innerText());
@@ -530,7 +530,7 @@ try {
 		for (const wer of ['Bmuster', 'Dmuster', 'Emuster']) {
 			behaupte(new RegExp(wer).test(wen), `${wer} fehlt in der Erfassung: ${wen.slice(0, 400)}`);
 		}
-		await erfasse([[BRUNNER, 'yes'], [DAELLENBACH, 'yes'], [EGGER, 'yes']]);
+		await erfasse([[BMUSTER, 'yes'], [DMUSTER, 'yes'], [EMUSTER, 'yes']]);
 		await schliesse();
 		return 'drei Stimmen erfasst';
 	});
@@ -538,7 +538,7 @@ try {
 	await schritt(`3. Ergebnis der Klage gegen Amuster: angenommen, «war nur über» Amuster (ruhendeVertretungenBei)`, async () => {
 		const k = await ergebniskarte(FOLGE_A);
 		behaupte(k.satz.startsWith('Angenommen'), `Nicht angenommen: ${k.satz.slice(0, 300)}`);
-		behaupte(k.text.includes(WAR_NUR_UEBER(CAFLISCH, AMSLER)), `Der Hinweis zur ruhenden Vollmacht fehlt: ${k.text.slice(0, 1800)}`);
+		behaupte(k.text.includes(WAR_NUR_UEBER(CMUSTER, AMUSTER)), `Der Hinweis zur ruhenden Vollmacht fehlt: ${k.text.slice(0, 1800)}`);
 		return k.satz.slice(0, 120);
 	});
 
@@ -563,7 +563,7 @@ try {
 
 	await schritt('2c. Klage gegen Bmuster aufgerufen, Bmuster im Ausstand, die Vollmacht von Cmuster gilt', async () => {
 		await rufeAuf(FOLGE_B);
-		await erklaereAusstand(BRUNNER, 'Beklagter: Ausstand nach ZGB Art. 68.');
+		await erklaereAusstand(BMUSTER, 'Beklagter: Ausstand nach ZGB Art. 68.');
 		const ruhende = seite.locator('p.ruhend');
 		if (await ruhende.count()) {
 			throw new Error(`Eine Vollmacht ruht, obwohl Amuster hier mitstimmt: ${sauber(await ruhende.first().innerText())}`);
@@ -578,9 +578,9 @@ try {
 
 	await schritt('2d. Stimmen bei der Klage gegen Bmuster', async () => {
 		const wen = await erfassungstext();
-		const zeilen = [[AMSLER, 'yes'], [DAELLENBACH, 'yes'], [EGGER, 'yes']];
+		const zeilen = [[AMUSTER, 'yes'], [DMUSTER, 'yes'], [EMUSTER, 'yes']];
 		// Cmuster hat eine eigene Zeile, wenn Votum die Vertretung einzeln führt; sonst stimmt Amuster für sie mit.
-		if (/Cmuster/.test(wen)) zeilen.push([CAFLISCH, 'yes']);
+		if (/Cmuster/.test(wen)) zeilen.push([CMUSTER, 'yes']);
 		await erfasse(zeilen);
 		await schliesse();
 		return `${zeilen.length} Zeilen erfasst`;
@@ -606,7 +606,7 @@ try {
 		behaupte(entwurf.includes(erwartet), `Der Satz «gegenstandslos» fehlt oder weicht ab.\nErwartet: ${erwartet}\nEntwurf: ${entwurf.slice(0, 2500)}`);
 		// `ruhendInWorten`, Protokollfassung (domain/auszaehlung.ts): ohne Fundstelle, als Feststellung.
 		behaupte(
-			entwurf.includes(`«${CAFLISCH}» war nur über ${AMSLER} vertreten; ${AMSLER} durfte bei diesem Traktandum niemanden vertreten.`),
+			entwurf.includes(`«${CMUSTER}» war nur über ${AMUSTER} vertreten; ${AMUSTER} durfte bei diesem Traktandum niemanden vertreten.`),
 			`Das Protokoll nennt die ruhende Vollmacht bei der Klage gegen Amuster nicht: ${entwurf.slice(0, 1500)}`
 		);
 		// Und bei der Klage gegen Bmuster nicht: Der Satz steht genau einmal.

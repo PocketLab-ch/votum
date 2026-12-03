@@ -473,11 +473,14 @@ function stimmeJeEigentuemer(p: Mappenpartei): number {
 export const MAPPE_QUALIFIZIERT_JE_EIGENTUEMER =
 	// Codeprüfung K6B, Durchgang 2, N4: die Fassungsgrenze wie im Kasten «So wird gezählt»; ältere Traktanden derselben
 	// Mappe zählen je Einheit.
+	// Schritt 7, S4-2: der erste Satz hatte 190 Zeichen, deshalb geteilt.
 	'An Traktanden mit qualifiziertem Mehr nach dem Gesetz ab der Fassung 2026-12-16 zählt Votum hier eine Stimme je ' +
-	'Eigentümer, weil «Gilt auch für das qualifizierte Mehr» nicht eingestellt ist. Ihre Formeln rechnen mit der Spalte ' +
+	'Eigentümer. Denn «Gilt auch für das qualifizierte Mehr» ist nicht eingestellt. Ihre Formeln rechnen mit der Spalte ' +
 	'«Stimme je Eigentümer». Ganz sicher ist ein solcher Beschluss nur, wenn er die Mehrheit je Eigentümer und je ' +
 	'Einheit gezählt erreicht. Holen Sie dafür vor der Versammlung Vollmachten ein. Die Zählung je Einheit rechnet diese ' +
-	'Mappe nicht.';
+	// Schritt 7, Liste D (Fach K6VPM-R3-F-1, Wortlaut der Fachprüfung): «je Eigentümer» neben «je Einheit» in der Zeile
+	// «Köpfe gezählt» las sich wie die zwei Zählungen des sicheren Wegs. Kerntext, gilt für alle Mappen.
+	'Mappe nicht. Eine Spalte «je Einheit» neben einem solchen Traktandum rechnet ein anderes Mehr.';
 
 /** Die Zeile unter «Nötiges Mehr», in der jede Spalte sagt, wie sie die Köpfe zählt (`koepfeGezaehlt`). */
 export const MAPPE_KOEPFE_GEZAEHLT = 'Köpfe gezählt';

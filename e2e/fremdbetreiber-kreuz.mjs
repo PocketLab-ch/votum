@@ -57,6 +57,11 @@
  * Wiederholungen nach einem Verbindungsfehler steht am Ende der Gegenhälfte;
  * seit `sql()` asynchron läuft, ist sie 0.
  *
+ * Was ohne Stapel geht, hält der Prüflauf (S6-4, 02.12.2026,
+ * `tests/waechter/kreuz-gegenhaelfte.test.ts`): jedes Kennungsfeld mit Urteil, jedes
+ * Urteil mit Weg, und die Erwartung nennt genau die gefahrenen Felder. Ein neues Feld
+ * steht dort als `ungemessen`, bis dieser Lauf es misst; bis dahin endet er rot.
+ *
  * Nicht im Vor-Auslieferungslauf: Der Lauf darf rot enden, solange die
  * Befunde offen sind (Berichte
  * `.auftraege/2026-10-27-votum-eigener-pfad-fremde-kennung-bericht.md` und

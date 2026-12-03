@@ -7,7 +7,9 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { ENTSCHEID, MUSTER_FEST, breit } from '../../scripts/lib/internverweise-muster.mjs';
 import { fahreWaechter } from './waechterlauf';
+import { ungepruefteZweige } from './zweige';
 
 const SKRIPT = join(process.cwd(), 'scripts', 'check-internverweise.mjs');
 const BAEUME: string[] = [];
@@ -126,6 +128,91 @@ describe('Entscheide', () => {
 
 	it('werden nur unter docs/entscheide/ gelesen', () => {
 		expect(lauf({ 'docs/versammlung-fuehren.md': 'nach der ersten Versammlung' }).rot).toBe(false);
+	});
+});
+
+/**
+ * S6-10: Jeder Zweig der festen Muster hat eine Probe, die ohne ihn anders ausfiele (`zweige.ts`). Ohne Lauf über einen
+ * Baum, deshalb hier vollständig; die Läufe oben belegen, dass der Wächter die Muster anwendet.
+ */
+describe('jeder Zweig hat eine Probe', () => {
+	const VERWEISE: [string, boolean][] = [
+		['Auftrag .auftraege/probe.md', true],
+		['pruefung/berichte/probe.md', true],
+		['pruefung/zu-pruefen-probe.md', true],
+		['`quellen` Frage 1', true],
+		['in `quellen/themen`', true],
+		['quellen Frage 88', true],
+		['quellen, Frage 88', true],
+		['siehe quellen/themen/probe', true],
+		['siehe quellen/pruefung/probe', true],
+		['siehe quellen/volltexte/probe', true],
+		['siehe quellen/_tools/probe', true],
+		['im Quellen-Repo', true],
+		['im quellen-Repo', true],
+		['im Repo quellen', true],
+		['in den Repos quellen', true],
+		['im Repository quellen', true],
+		['im Repo «quellen»', true],
+		['im Repo server-infrastruktur', true],
+		['const quellen = CONFIG.quellen[0]; // die Quellen', false],
+		['dequellen/themen', false],
+		['quellen/andere', false]
+	];
+	const SAETZE: [string, boolean][] = [
+		['Das bleibt bis nach der ersten Versammlung.', true],
+		['Das kommt nach dem ersten Abend.', true],
+		['Das gilt bis zur ersten Versammlung.', true],
+		['Das gilt bis zum ersten Abend.', true],
+		['Es gehört vor die erste Versammlung.', true],
+		['Es gehört vor den ersten Abend.', true],
+		['Vor der ersten echten Sitzung.', true],
+		['Nach der ersten Gemeinschaft.', true],
+		['Nach der ersten Sitzung.', true],
+		['Am Tag nach der ersten Versammlung.', false],
+		['Innert der Frist nach der ersten Versammlung.', false],
+		['Mit Ablauf nach der ersten Versammlung.', false],
+		['Nach der ersten Versammlung (Art. 712p).', false],
+		['Nach der ersten Versammlung (Rz. 12).', false],
+		['Die voraussichtlich erste Gemeinschaft.', true],
+		['Das Reglement der ersten Gemeinschaft.', true],
+		['Ein Beschluss der Halle.', true],
+		['Die Halle der Einstellhalle.', true],
+		['Die Halle aus dem Anlass.', true],
+		['Die erste echte Versammlung.', true],
+		['Die erste echte Gemeinschaft.', true],
+		['Auf Prod gibt es drei.', true],
+		['Am Prod gibt es drei.', true],
+		['Im Prod gibt es drei.', true],
+		['Auf dem Prod gibt es drei.', true],
+		['Nach jedem Prod-Ausrollen.', false],
+		['In der Prod-Datenbank.', true],
+		['Der Prod-Host.', true],
+		['Der Prod-Bestand.', true],
+		['Das Prod-System.', true],
+		['Gezählt am Betrieb: drei.', true],
+		['Gemessen am Betrieb: drei.', true],
+		['Abgefragt am Betrieb: drei.', true],
+		['Am Betrieb gemessen: drei.', true],
+		['Am Betrieb gezählt: drei.', true],
+		['Am Betrieb abgefragt: drei.', true]
+	];
+
+	it.each(VERWEISE)('Verweis «%s»: %s', (probe, erwartet) => {
+		const muster = Object.values(MUSTER_FEST).map((m) => new RegExp(m.source, m.flags.replace('g', '')));
+		expect(muster.some((m) => m.test(probe))).toBe(erwartet);
+	});
+
+	it.each(SAETZE)('Entscheid «%s»: %s', (probe, erwartet) => {
+		expect(ENTSCHEID.some(({ muster }) => new RegExp(breit(muster).source, 'i').test(probe))).toBe(erwartet);
+	});
+
+	it('an den Verweisen', () => {
+		expect(ungepruefteZweige(Object.values(MUSTER_FEST), VERWEISE.map(([p]) => p))).toEqual([]);
+	});
+
+	it('an den Entscheiden', () => {
+		expect(ungepruefteZweige(ENTSCHEID.map((e) => e.muster), SAETZE.map(([p]) => p), breit)).toEqual([]);
 	});
 });
 

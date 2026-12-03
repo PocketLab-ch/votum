@@ -99,6 +99,7 @@ import { nachDieserFassung as nachDieserFassung_2026_12_13 } from '$lib/rules/qu
 import { nachDieserFassung as nachDieserFassung_2026_12_14 } from '$lib/rules/quorum-2026-12-14';
 import { nachDieserFassung as nachDieserFassung_2026_12_15 } from '$lib/rules/quorum-2026-12-15';
 import { nachDieserFassung as nachDieserFassung_2026_12_16 } from '$lib/rules/quorum-2026-12-16';
+import { nachDieserFassung as nachDieserFassung_2026_12_19 } from '$lib/rules/quorum-2026-12-19';
 import {
 	ERSETZUNGEN as ERSETZUNGEN_2026_12_02,
 	nachDieserFassung as nachDieserFassung_2026_12_02
@@ -130,6 +131,11 @@ import {
 	QUOTE_BEKLAGTER,
 	VERSCHAERFUNG_ALT_ANFANG
 } from '$lib/rules/quorum-2026-10-07';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '$lib/rules/quorum-2026-12-20';
+
+// Seit Schritt 8 (Fassung 2026-12-20, S8L-3) nennt der Hinweis zur Partnerin zweimal «an den Stimmen der Partnerin»;
+// das Handbuch folgt der aktuellen Karte.
+const nachSchritt8 = (t: string) => ERSETZUNGEN_2026_12_20.reduce((x, [alt, neu]) => x.split(alt).join(neu), t);
 
 const ALT = holeRegelwerk('2026-07-30');
 const NEU = holeRegelwerk('2026-08-05');
@@ -183,6 +189,8 @@ describe('Die Fassung 2026-08-05 gegenüber 2026-07-30', () => {
 		// Sie trägt Beschlüsse, die schon gefasst sind.
 		expect(ALT.fragen.find((f) => f.id === 'f1-1')!.hilfe).not.toMatch(/Erhalten lässt sich nur/);
 		expect(alleFassungen().map((r) => r.fassung)).toEqual([
+			'2026-12-20',
+			'2026-12-19',
 			'2026-12-18',
 			'2026-12-17',
 			'2026-12-16',
@@ -1556,7 +1564,7 @@ describe('Die Fassung 2026-09-23 gegenüber 2026-09-22', () => {
 
 	it('ist nicht mehr die aktuelle Fassung und weiter als nicht gegengelesen gekennzeichnet', () => {
 		// Seit der Fassung 2026-09-24 leitet die Anwendung unter jener her.
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		/*
 		 * **Und das bleibt so, obwohl gerade zwei Prüfungen gelaufen sind.**
 		 * Sie prüften die Vorfassung; die Texte hier sind neu und deshalb
@@ -3602,6 +3610,11 @@ describe('Die Fassung 2026-10-08 gegenüber 2026-10-07', () => {
 		bekannt
 			.get('k-prozessfuehrung')!
 			.add(nachDieserFassung_2026_12_16(nachDieserFassung_2026_11_15(GEGEN_EIGENTUEMER_2026_11_10)));
+		// Ab der Fassung 2026-12-19 (Schritt 7, A-5, A-7) der Vertreter, der nicht Eigentümer ist, und das Reglement, das
+		// nur Familienmitglieder zulässt; unter jeder Regel wie vorher.
+		bekannt
+			.get('k-prozessfuehrung')!
+			.add(nachDieserFassung_2026_12_19(nachDieserFassung_2026_11_15(GEGEN_EIGENTUEMER_2026_11_10)));
 		// Ab der Fassung 2026-11-27 die ausstehenden Beiträge (VK-L-3): Verjährung, Pfandrecht und die Frist nach
 		// der vorläufigen Eintragung gelten unter jeder Regel; der Hinweis sagt nichts über das Mehr. Die Fassung
 		// 2026-12-01 lässt ihn, wie er ist: Antrag auf die definitive Eintragung und eigener Beschluss stehen nur
@@ -3714,6 +3727,8 @@ describe('Die Fassung 2026-10-08 gegenüber 2026-10-07', () => {
 		for (const satz of bekannt.values()) {
 			for (const h of [...satz]) satz.add(ERSETZUNGEN_2026_11_30.reduce((t, [alt, neu]) => t.split(alt).join(neu), h));
 		}
+		// Ab der Fassung 2026-12-20 (Schritt 8, S8L-3) der Hinweis zur Partnerin mit «an den Stimmen der Partnerin».
+		for (const satz of bekannt.values()) for (const h of [...satz]) satz.add(nachSchritt8(h));
 		const erweitert = AKTUELL.knoten.find((k) => k.id === 'k-bewirtschaftung-erweitert')!;
 		expect(erweitert.hinweiseUnterRegel ?? []).toContainEqual({ hinweis: DELEGATION_RZ_115_2026_11_04, zumGesetz: true });
 		expect(bekannt.get('k-bewirtschaftung-erweitert')?.has(DELEGATION_RZ_115_2026_11_04)).toBe(false);

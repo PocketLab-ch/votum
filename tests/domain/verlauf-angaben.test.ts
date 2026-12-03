@@ -59,7 +59,8 @@ describe('Die Angaben in Worten', () => {
 			/Risiko/
 		);
 		expect(angabenInWorten({ risiko: false })).not.toContain('Risiko: nein');
-		expect(RISIKO_NEIN).toMatch(/^Risiko: Das Mehr ist nicht milder als vorgeschlagen; nicht geprüft/);
+		// Seit Schritt 7 (S4-2) zwei Sätze statt Strichpunkt.
+		expect(RISIKO_NEIN).toMatch(/^Risiko: Das Mehr ist nicht milder als vorgeschlagen\. Nicht geprüft/);
 		// «ja» bleibt, mit dem Grund daneben.
 		expect(angabenInWorten({ risiko: true, risikoGrund: 'abschwaechung' })).toMatch(/^Risiko: ja · Risikogrund: /);
 	});

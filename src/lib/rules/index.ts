@@ -96,6 +96,8 @@ import { REGELWERK_2026_12_15 } from './quorum-2026-12-15';
 import { REGELWERK_2026_12_16 } from './quorum-2026-12-16';
 import { REGELWERK_2026_12_17 } from './quorum-2026-12-17';
 import { REGELWERK_2026_12_18 } from './quorum-2026-12-18';
+import { REGELWERK_2026_12_19 } from './quorum-2026-12-19';
+import { REGELWERK_2026_12_20 } from './quorum-2026-12-20';
 import { REGELWERK_2026_11_30 } from './quorum-2026-11-30';
 
 /** Alle bekannten Fassungen, nach Kennung. */
@@ -184,11 +186,13 @@ export const FASSUNGEN: Record<string, Regelwerk> = {
 	[REGELWERK_2026_12_15.fassung]: REGELWERK_2026_12_15,
 	[REGELWERK_2026_12_16.fassung]: REGELWERK_2026_12_16,
 	[REGELWERK_2026_12_17.fassung]: REGELWERK_2026_12_17,
-	[REGELWERK_2026_12_18.fassung]: REGELWERK_2026_12_18
+	[REGELWERK_2026_12_18.fassung]: REGELWERK_2026_12_18,
+	[REGELWERK_2026_12_19.fassung]: REGELWERK_2026_12_19,
+	[REGELWERK_2026_12_20.fassung]: REGELWERK_2026_12_20
 };
 
 /** Die Fassung, unter der neue Herleitungen laufen. */
-export const AKTUELLE_FASSUNG = REGELWERK_2026_12_18.fassung;
+export const AKTUELLE_FASSUNG = REGELWERK_2026_12_20.fassung;
 
 /**
  * Holt eine Fassung. Ohne Angabe die aktuelle.

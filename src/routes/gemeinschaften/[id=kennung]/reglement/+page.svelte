@@ -1502,20 +1502,19 @@
 			{:else}
 				<p>
 					<!-- «bei allen», nicht «hinausgegangen» (Produktentscheid 06.10.2026, «Jetzt
-					     richtigstellen»), und zwar als vorsichtige Regel der Anwendung, nicht als
-					     Rechtslage (Produktentscheid «Als Regel der Anwendung», Fachprüfung
-					     Runde 3; Rz. 23, 24, 30 ad Art. 712n). Hier, wo erfasst wird, einmal
-					     ausführlich. Erfasst sein kann auch der Rat von zehn Tagen. -->
+					     richtigstellen»). Ob eine Regel des Reglements «ab Versand» vorgeht, ist nicht
+					     geklärt; geplant wird mit dem Empfang (Entscheid 0088, löst den Wortlaut von
+					     «Als Regel der Anwendung» ab; Fachfrage S7F-10; Rz. 24a, 30 ad Art. 712n). Hier,
+					     wo erfasst wird, einmal ausführlich. Erfasst sein kann auch der Rat von zehn Tagen. -->
 					Erfasst sind <strong>{data.einberufungsfrist.tage} Tage</strong>
 					{#if data.einberufungsfrist.fundstelle}
 						<span class="quelle">({data.einberufungsfrist.fundstelle})</span>
 					{/if}: So lange vor der Versammlung soll die Einladung bei allen sein, bei einer
 					Versammlung am {data.einberufungsfrist.beispielVersammlung} also bis zum
 					<strong>{data.einberufungsfrist.beispielVersand}</strong>. Die Anwendung rechnet damit
-					vorsichtig bis zum Empfang. Rechnet Ihr Reglement die Frist ab Versand, genügt nach ihm
-					eine Einladung, die bis zu diesem Tag verschickt ist; die Anwendung erinnert trotzdem
-					nach ihrer Regel. Angefochten werden kann ein Beschluss, wenn die Einladung nach der
-					Regel des Reglements zu spät kommt. Die Post braucht Zeit, ins Ausland länger; planen
+					vorsichtig bis zum Empfang. Ob eine Regel Ihres Reglements «ab Versand» vorgeht, ist
+					nicht geklärt; planen Sie mit dem Empfang. Kommt die Einladung zu spät an, kann ein
+					Beschluss angefochten werden. Die Post braucht Zeit, ins Ausland länger; planen
 					Sie genug Vorlauf ein. Die Vorbereitung zeigt den Tag, bis zu dem die Einladung bei allen
 					sein soll. Einen Werktag vorher geht eine Erinnerung an die Bewirtschaftung, wenn bis dahin keine
 					Einladung erzeugt und nicht vermerkt wurde, dass sie verschickt ist. Sie ist eine letzte Kontrolle, kein Anstoss zum Versand: Für die Post ist es dann meist schon zu
@@ -1574,7 +1573,8 @@
 				B2, B4, B5): Die Einstellung betrifft nur das Setzen nach dem letzten Tag,
 				ein vorher gesetztes milderes Mehr bleibt; «Zulassen» nennt, wo der
 				Hinweis steht, und dass das Risiko bleibt; der Grund bei «Nicht
-				zulassen» gilt auch für ein Reglement, das ab Versand rechnet; ohne
+				zulassen» gilt auch, wenn eine Regel des Reglements «ab Versand» vorginge, was
+				nicht geklärt ist (Entscheid 0088); ohne
 				erfasste Frist die Folge statt «wirkt nicht», mit Frist kein Satz dazu.
 				Bis dahin «braucht es», «Massgebend ist, wann sie bei allen ist, nicht
 				wann sie verschickt wurde» und «Ohne erfasste Frist wirkt die Einstellung

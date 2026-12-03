@@ -841,8 +841,9 @@ export function wegNachKeinemBeschluss(k: KeinBeschluss): string {
 export const KREUZ_ZURUECKNEHMEN =
 	// «Nur», damit die Berichtigung nicht als zweiter Weg zum Beschluss liest
 	// (Laienprüfung Runde 5, L5-1).
+	// Schritt 7, S4-2: der erste Satz hatte 269 Zeichen, deshalb geteilt; «Nur» bleibt vorn.
 	'Nur wenn ein Kreuz bei den Vertretern falsch erfasst war, etwa weil die Person gar nicht für ' +
-	'Sie oder die Verwaltung handelt, nehmen Sie es zurück, sagen das im Saal und halten beim ' +
+	'Sie oder die Verwaltung handelt, nehmen Sie es zurück. Sagen Sie das im Saal, und halten Sie beim ' +
 	'Traktandum im Feld «Voten, Begründungen, Ordnungsentscheide» fest, warum es falsch war. Danach zählt diese Vertretung wieder, und Sie können neu eröffnen. An dieser ' +
 	'Abstimmung ändert das nichts mehr: Sie bleibt ohne Beschluss.';
 

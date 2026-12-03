@@ -94,14 +94,14 @@ const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 
 const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster', 'Fmuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['170', '170', '170', '170', '160', '160'];
-const [AEBI, BUCHER, CHRISTEN, DUBACH, EGLI, FURRER] = LEUTE;
+const [AMUSTER, BMUSTER, CMUSTER, DMUSTER, EMUSTER, FMUSTER] = LEUTE;
 /** Drei Ja zu 170, zwei Nein, der fünfte im Ausstand. */
 const DREI_ZU_ZWEI = [
-	[AEBI, 'yes'],
-	[BUCHER, 'yes'],
-	[CHRISTEN, 'yes'],
-	[DUBACH, 'no'],
-	[FURRER, 'no']
+	[AMUSTER, 'yes'],
+	[BMUSTER, 'yes'],
+	[CMUSTER, 'yes'],
+	[DMUSTER, 'no'],
+	[FMUSTER, 'no']
 ];
 
 const T_WICHTIG = 'Neuer Hauswartvertrag';
@@ -176,10 +176,13 @@ const PROT_NACH_ANNAHME_2 = 'Das Bundesgericht hat für diese Art von Beschluss 
 /** `protokollNachAblehnung` (Zeilen 181, 183). */
 const PROT_NACH_ABLEHNUNG_1 = 'Die Ablehnung gilt, bis die Versammlung neu beschliesst oder ein Gericht sie aufhebt.';
 const PROT_NACH_ABLEHNUNG_2 = 'Hebt das Gericht die Ablehnung auf, ist der Antrag damit nicht angenommen.';
-/** Aus `JE_EINHEIT_OHNE_WEG` (Fassung 2026-12-18): der Weg, der Monat der Abwesenden und das Zuwarten. */
+/**
+ * Aus `JE_EINHEIT_OHNE_WEG` (Fassung 2026-12-18): der Weg, der Monat der Abwesenden und das Zuwarten. Ab der Fassung
+ * 2026-12-19 «für die Anfechtung» statt «dafür» (Codeprüfung Schritt 7, M2).
+ */
 const JE_EINHEIT_OHNE_WEG = [
 	'Ohne dieses Häkchen ist der Beschluss ganz sicher nur, wenn er die Mehrheit je Eigentümer und je Einheit gezählt erreicht.',
-	'Wer weder da noch vertreten war, hat dafür in der Regel einen Monat ab Erhalt des Protokolls; stellen Sie es deshalb rasch und nachweisbar zu.',
+	'Wer weder da noch vertreten war, hat für die Anfechtung in der Regel einen Monat ab Erhalt des Protokolls; stellen Sie es deshalb rasch und nachweisbar zu.',
 	'Ist die Sache nicht dringlich, setzen Sie ihn erst um, wenn die Frist für alle abgelaufen ist und einige Wochen danach keine Post der Schlichtungsbehörde gekommen ist.'
 ];
 /** Abschnitt 4a, Art. 647d (Zeilen 276, 277); ab der Fassung 2026-11-29 in drei Sätzen (K5 Gruppe 2, A10). */
@@ -331,6 +334,9 @@ async function gehe(pfad) {
 }
 
 async function seitentext() {
+	// Ab der Fassung 2026-12-20 steht ein Teil des Kastens «Reglementsvorbehalt» unter den zugeklappten «Einzelheiten»,
+	// und `innerText` liest Zugeklapptes nicht (Schritt 8, Durchstich vor Ausrollen B); deshalb vorher aufklappen.
+	await seite.locator('main details.einzelheiten:not([open])').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
 	const haupt = await seite.locator('main').innerText();
 	const quittungen = await seite
 		.locator('.einblender')
@@ -449,6 +455,8 @@ async function kartentext(versammlung, titel, weg) {
 	const id = await seite.locator('li[data-traktandum]', { hasText: titel }).first().getAttribute('data-traktandum');
 	behaupte(id, `Das Traktandum «${titel}» steht nicht in der Liste`);
 	await gehe(`/versammlungen/${versammlung}/traktanden/${id}/erfordernis?${weg}`);
+	// Die «Einzelheiten» des Kastens aufklappen, wie in `seitentext` (Schritt 8).
+	await seite.locator('main details.einzelheiten:not([open])').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
 	return sauber(await seite.locator('main').innerText());
 }
 
@@ -466,7 +474,7 @@ function baumzeile(titel) {
 }
 
 /** Ein Traktandum aufrufen, den fünften in den Ausstand setzen und den Text vor der Abstimmung lesen. */
-async function rufeAufMitAusstand(versammlung, zeile, imAusstand = [EGLI]) {
+async function rufeAufMitAusstand(versammlung, zeile, imAusstand = [EMUSTER]) {
 	await gehe(`/versammlungen/${versammlung}/leitung`);
 	const knopf = zeile().locator('form[action="?/aufrufen"] button[type="submit"]');
 	behaupte(await knopf.count(), `Kein Knopf zum Aufrufen: ${(await seitentext()).slice(0, 600)}`);
@@ -803,8 +811,8 @@ try {
 		// Der Beklagte der Klage; an der nützlichen Massnahme ein Betroffener, dessen
 		// Zustimmung Art. 647d Abs. 2 verlangt (ohne ihn sperrt die Leitung das Öffnen).
 		// Er stimmt Ja und zählt mit (`betroffeneStimmenNichtMit` ist dort falsch).
-		await trageBetroffenenEin(v2, T_KLAGE, FURRER);
-		await trageBetroffenenEin(v2, T_NUETZLICH, AEBI);
+		await trageBetroffenenEin(v2, T_KLAGE, FMUSTER);
+		await trageBetroffenenEin(v2, T_NUETZLICH, AMUSTER);
 
 		await gehe(`/versammlungen/${v2}/freigabe`);
 		await abschicken(seite.locator('form[action$="freigeben"] button[type="submit"]').first());
@@ -966,11 +974,11 @@ try {
 	await schritt('Zweite Versammlung: zweites Traktandum nach 647b mit vier Ja angenommen, 4 von 6', async () => {
 		await rufeAufMitAusstand(v2, () => baumzeile(T_RUECKKOMMEN));
 		await stimmeAb([
-			[AEBI, 'yes'],
-			[BUCHER, 'yes'],
-			[CHRISTEN, 'yes'],
-			[DUBACH, 'yes'],
-			[FURRER, 'no']
+			[AMUSTER, 'yes'],
+			[BMUSTER, 'yes'],
+			[CMUSTER, 'yes'],
+			[DMUSTER, 'yes'],
+			[FMUSTER, 'no']
 		]);
 		const { satz } = await ergebnis(v2, T_RUECKKOMMEN);
 		behaupte(satz.startsWith('Angenommen'), `Nicht angenommen: ${satz}`);
@@ -999,7 +1007,7 @@ try {
 		const vorher = await rufeAufMitAusstand(
 			v2,
 			() => seite.locator('.baum li', { hasText: 'Rückkommen auf' }).last(),
-			[DUBACH, EGLI, FURRER]
+			[DMUSTER, EMUSTER, FMUSTER]
 		);
 		await ablegen('v2-rueckkommen-vor-abstimmung', vorher);
 		const jetzt = sauber(await seite.locator('li.jetzt, .jetzt').first().innerText());
@@ -1009,9 +1017,9 @@ try {
 		fehlt(vorher, STAMM_KARTE, 'Rückkommen vor der Abstimmung', RUECKKOMMEN_STREIT);
 
 		await stimmeAb([
-			[AEBI, 'yes'],
-			[BUCHER, 'yes'],
-			[CHRISTEN, 'yes']
+			[AMUSTER, 'yes'],
+			[BMUSTER, 'yes'],
+			[CMUSTER, 'yes']
 		]);
 		const { satz, kasten } = await ergebnis(v2, T_RUECKKOMMEN, true);
 		await ablegen('v2-rueckkommen-ergebnis', kasten);
@@ -1069,7 +1077,7 @@ try {
 	});
 
 	await schritt('Auszählmappe nachgerechnet: gleich der App, die 7 rechnet wie die 9 (Punkt 5)', async () => {
-		const eintraege = (ausstand) => ({ [AEBI]: 1, [BUCHER]: 1, [CHRISTEN]: 1, [DUBACH]: 3, [EGLI]: ausstand, [FURRER]: 3 });
+		const eintraege = (ausstand) => ({ [AMUSTER]: 1, [BMUSTER]: 1, [CMUSTER]: 1, [DMUSTER]: 3, [EMUSTER]: ausstand, [FMUSTER]: 3 });
 		const neun = await rechneMappe(mappe, 'neun', T_WICHTIG, eintraege(9));
 		const sieben = await rechneMappe(mappe, 'sieben', T_WICHTIG, eintraege(7));
 		await ablegen('mappe-ergebnis', JSON.stringify({ neun: { haupt: neun.haupt, vergleiche: neun.vergleiche }, sieben: { haupt: sieben.haupt, vergleiche: sieben.vergleiche } }, null, 1));

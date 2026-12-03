@@ -446,7 +446,10 @@ describe('Die Satzgrenze kennt Abkürzungen', () => {
 		['Nr. 9', 'Siehe Nr. 9 und die dort genannte Regel. Der nächste Satz.'],
 		['f.', 'Siehe S. 62 f. und die dort genannte Regel. Der nächste Satz.'],
 		['ff.', 'Siehe S. 62 ff. und die dort genannte Regel. Der nächste Satz.'],
-		['E.', 'Siehe BGE 140 III 561 E. 5.2 und die dort genannte Regel. Der nächste Satz.']
+		['E.', 'Siehe BGE 140 III 561 E. 5.2 und die dort genannte Regel. Der nächste Satz.'],
+		// Seit Schritt 8: An `k-baulich-notwendig` zerfiel ein Satz von 208 Zeichen an «Bst.» in vier kurze.
+		['Bst.', 'Siehe Art. 647 Abs. 2 Ziff. 1 Bst. a und die dort genannte Regel. Der nächste Satz.'],
+		['i.V.m.', 'Siehe Art. 712g i.V.m. Art. 712m und die dort genannte Regel. Der nächste Satz.']
 	];
 
 	for (const [abkuerzung, text] of faelle) {

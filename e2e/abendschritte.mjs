@@ -346,9 +346,9 @@ try {
 		await warteAuf(formular, 'Das Änderungsformular des Nutzungsrechts');
 		await formular.locator('select[name="erfordernis"]').selectOption('k-nutzungsrecht-zuteilung');
 		await seite.waitForTimeout(300);
-		const aebi = formular.locator('label', { hasText: hausA.namen[0] }).locator('input[name="betroffene"]');
-		await warteAuf(aebi, `Das Kästchen für ${hausA.namen[0]} unter «Unmittelbar betroffen»`);
-		await aebi.first().check();
+		const amuster = formular.locator('label', { hasText: hausA.namen[0] }).locator('input[name="betroffene"]');
+		await warteAuf(amuster, `Das Kästchen für ${hausA.namen[0]} unter «Unmittelbar betroffen»`);
+		await amuster.first().check();
 		await abschicken(formular.locator('button[type="submit"]').first());
 		const m = await meldungstext();
 		behaupte(!/nicht|fehlt|braucht/i.test(m), `Speichern des Nutzungsrechts: «${m}»`);

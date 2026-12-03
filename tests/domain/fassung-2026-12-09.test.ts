@@ -26,7 +26,8 @@ import { karteMitReglement, type Reglementsregel } from '$lib/domain/reglement';
 import { VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '$lib/domain/vonhand';
 import { KONSULTATIV_SATZ, KONSULTATIV_WERTUNG } from '$lib/domain/konsultativ';
 import { WIDERSPRUCH_FOLGE_SCHWEIGEN } from '$lib/domain/auszaehlung';
-import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
+import { saetze } from '../../scripts/lib/textform.mjs';
+import { satzlaengeInOrdnung } from './satzlaenge-schritt8';
 import {
 	ALS_VEREINBARUNG,
 	BLATT,
@@ -74,7 +75,7 @@ function kaesten(rw: Regelwerk, id: string): { ohne: string; mit: string; saal: 
 
 describe('Fassung 2026-12-09', () => {
 	it('ist die aktuelle und besteht die Prüfungen', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		expect(RESTE_C2_AB).toBe('2026-12-09');
 		expect(resteC2Ab('2026-12-09')).toBe(true);
 		expect(resteC2Ab('2026-12-08')).toBe(false);
@@ -226,6 +227,7 @@ describe('Fassung 2026-12-09', () => {
 			WIDERSPRUCH_FOLGE_SCHWEIGEN,
 			((t) => t.slice(t.indexOf('Fällt das Ergebnis'), t.indexOf('Wird im Saal bestritten')))(kaesten(NEU, NOTWENDIG).mit)
 		];
-		for (const t of neue) for (const s of saetze(t)) expect(s.length, s).toBeLessThanOrEqual(HOECHSTE_SATZLAENGE);
+		// Seit Schritt 8 misst der Satzteiler über «Bst.» und «i.V.m.» hinweg; die seither bekannten langen Sätze nimmt `satzlaengeInOrdnung` aus (S8-1).
+		expect(neue.flatMap((t) => saetze(t)).filter((s) => !satzlaengeInOrdnung(s))).toEqual([]);
 	});
 });

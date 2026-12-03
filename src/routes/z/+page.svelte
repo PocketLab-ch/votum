@@ -1540,9 +1540,16 @@
 						Diese Gemeinschaft zählt je Einheit; «eine Stimme je Eigentümer» stünde
 						hier unter einer Zeile, die «2 Kopfstimmen» sagt.
 					-->
+					<!--
+						Schritt 7, Liste D (Codeprüfung K6P, N7): Seit Migration 204 zählt ein qualifiziertes
+						Mehr ohne das Häkchen `qualifiedPerUnit` je Eigentümer, ebenso die Einsprache nach L3
+						«je Eigentümer»; «hat darum zwei» stand ohne diesen Vorbehalt. Was am offenen Traktandum
+						gilt, sagt die Zeile oben (`jeEigentuemerHier`).
+					-->
 					<p>
-						<strong>Kopfstimme:</strong> Eine Stimme je Einheit. Diese Gemeinschaft hat es so
-						vereinbart; wem zwei Wohnungen gehören, hat darum zwei.
+						<strong>Kopfstimme:</strong> Eine Stimme je Einheit; so ist es für diese Gemeinschaft
+						eingestellt. Wem zwei Wohnungen gehören, hat darum zwei. Zählt ein Traktandum je
+						Eigentümer, steht das oben bei Ihren Kopfstimmen.
 					</p>
 				{/if}
 				<p>

@@ -406,12 +406,12 @@ try {
 		await form.locator('select[name="bevollmaechtigt"]').selectOption({ label: 'Amuster' });
 
 		// «Vollmacht für» ist eine Liste mit Kästchen; mehrere wären möglich.
-		const bucher = form.locator('ul.liste li', { hasText: 'Bmuster' }).first();
+		const bmuster = form.locator('ul.liste li', { hasText: 'Bmuster' }).first();
 		behaupte(
-			await bucher.count(),
+			await bmuster.count(),
 			`Bmuster steht nicht zur Auswahl: ${(await seitentext()).slice(0, 300)}`
 		);
-		await bucher.locator('input[type="checkbox"][name="vertritt"]').check();
+		await bmuster.locator('input[type="checkbox"][name="vertritt"]').check();
 		await abschicken(form.locator('button[type="submit"]').first());
 
 		// Erfassen überträgt nichts — erst die Bestätigung macht sie wirksam.

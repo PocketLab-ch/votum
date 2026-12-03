@@ -59,7 +59,7 @@ const knoten = (rw: typeof NEU, id: string) => JSON.stringify(rw.knoten.find((k)
 
 describe('Fassung 2026-12-16', () => {
 	it('ist die aktuelle und besteht die Prüfungen', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		expect(QUALIFIZIERT_JE_EINHEIT_AB).toBe(NEU.fassung);
 		expect(pruefeRegelwerk(NEU)).toStrictEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toStrictEqual([]);
@@ -97,8 +97,9 @@ describe('Fassung 2026-12-16', () => {
 		expect(JE_EINHEIT_QUALIFIZIERT_WEBSITE).not.toContain('eingestellt');
 		expect(JE_EINHEIT_ALLGEMEIN_WEBSITE).not.toContain('eingestellt');
 		const skript = readFileSync('scripts/quorumsbaum-export.mjs', 'utf8');
-		// Seit K6 vor Prod zieht der Abzug die Fassung 2026-12-18, die diese Sätze unverändert trägt.
-		expect(skript).toContain("import { REGELWERK_2026_12_18 } from '../src/lib/rules/quorum-2026-12-18.ts';");
+		// Seit Schritt 7 zieht der Abzug die Fassung 2026-12-19, die diese Sätze unverändert trägt.
+		// Seit Schritt 8 bezieht der Export die Fassung 2026-12-20.
+		expect(skript).toContain("import { REGELWERK_2026_12_20 } from '../src/lib/rules/quorum-2026-12-20.ts';");
 		expect(skript).toContain('.replaceAll(JE_EINHEIT_QUALIFIZIERT, JE_EINHEIT_QUALIFIZIERT_WEBSITE)');
 		expect(skript).toContain('.replaceAll(JE_EINHEIT_ALLGEMEIN, JE_EINHEIT_ALLGEMEIN_WEBSITE);');
 		// 4b an Art. 647b Abs. 1 und 647e Abs. 2 und die Grenzfallkarte Nutzung; Art. 647a Abs. 2 und 647c bleiben.
@@ -369,8 +370,9 @@ describe('Der Satz an der Maske (Kriterium 2)', () => {
 	it('steht im geprüften Wortlaut', () => {
 		expect(QUALIFIZIERT_JE_EINHEIT_BESCHRIFTUNG).toBe('Gilt auch für das qualifizierte Mehr');
 		expect(QUALIFIZIERT_JE_EINHEIT_HILFE).toBe(
+			// Seit Schritt 7 (S4-2) der erste Satz geteilt, er hatte 197 Zeichen.
 			'Setzen Sie den Haken nur, wenn Ihr Reglement die Stimme je Einheit klar auch für das qualifizierte Mehr ' +
-				'vorsieht, etwa weil es diese Beschlüsse nennt oder sie ausdrücklich für alle Beschlüsse gibt. Ein ' +
+				'vorsieht. Klar ist es etwa, wenn es diese Beschlüsse nennt oder die Stimme ausdrücklich für alle Beschlüsse gibt. Ein ' +
 				'allgemeiner Satz wie «Jede Einheit hat eine Stimme» genügt dafür nicht sicher; lassen Sie den Haken dann ' +
 				'leer, und Votum zählt dort eine Kopfstimme je Eigentümer.'
 		);

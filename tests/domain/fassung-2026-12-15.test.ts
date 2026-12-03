@@ -28,7 +28,12 @@ import {
 	VERLAENGERN as VERLAENGERN_VORHER,
 	PARTNER_WEBSITE as PARTNER_WEBSITE_VORHER
 } from '$lib/rules/quorum-2026-12-14';
-import { nachDieserFassung as nachDieserFassung_2026_12_17 } from '$lib/rules/quorum-2026-12-17';
+import { nachDieserFassung as nachDieserFassung_2026_12_19 } from '$lib/rules/quorum-2026-12-19';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '$lib/rules/quorum-2026-12-20';
+
+// Seit Schritt 8 (Fassung 2026-12-20, S8L-3) nennt der Hinweis zur Partnerin zweimal «an den Stimmen der Partnerin»;
+// das Handbuch folgt der aktuellen Karte.
+const nachSchritt8 = (t: string) => ERSETZUNGEN_2026_12_20.reduce((x, [alt, neu]) => x.split(alt).join(neu), t);
 
 const NEU = holeRegelwerk('2026-12-15');
 const VOR = holeRegelwerk('2026-12-14');
@@ -45,7 +50,7 @@ const ERSTER_SATZ =
 
 describe('Fassung 2026-12-15', () => {
 	it('ist die aktuelle und in sich stimmig', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		expect(pruefeRegelwerk(NEU)).toStrictEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toStrictEqual([]);
 	});
@@ -216,9 +221,10 @@ describe('Website', () => {
 describe('Handbuch und Kern', () => {
 	it('das Handbuch trägt die Sätze dieser Fassung', () => {
 		const handbuch = datei('docs/versammlung-fuehren.md').replace(/\s+/g, ' ');
-		// Seit der Fassung 2026-12-17 (Block C K6) mit dem Satz zur Wahl jener Fassung; das Handbuch folgt der aktuellen Karte.
-		for (const t of [nachDieserFassung_2026_12_17(OHNE_BEWIRTSCHAFTUNG), EINTRAGUNG_OHNE, RAT_BEI, VERLAENGERN])
-			expect(handbuch, t.slice(0, 40)).toContain(t);
+		// Seit der Fassung 2026-12-17 (Block C K6) mit dem Satz zur Wahl jener Fassung, seit 2026-12-19 (Schritt 7,
+		// Liste D) mit deren drei Ergänzungen; das Handbuch folgt der aktuellen Karte.
+		for (const t of [nachDieserFassung_2026_12_19(OHNE_BEWIRTSCHAFTUNG), EINTRAGUNG_OHNE, RAT_BEI, VERLAENGERN])
+			expect(handbuch, t.slice(0, 40)).toContain(nachSchritt8(t));
 		expect(handbuch).toContain('ab der Fassung 2026-12-15 rechnen Sie die zehn Tage wie bei der Einladung ab Erhalt');
 		expect(handbuch).toContain('Ab 2026-12-15: Wohnt jemand im Ausland');
 	});

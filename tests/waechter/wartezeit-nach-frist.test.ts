@@ -12,9 +12,11 @@ import { nachAblaufDerFrist, nachAblaufFuerAlle, WARTEZEIT_KURZ, WARTEZEIT_KURZ_
 import * as entscheidbaum from '$lib/domain/entscheidbaum';
 import * as lesarten from '$lib/domain/lesarten';
 import { holeRegelwerk } from '$lib/rules';
-import { JE_EINHEIT_OHNE_WEG, JE_EINHEIT_OHNE_WEG_WEBSITE } from '$lib/rules/quorum-2026-12-18';
+import { JE_EINHEIT_OHNE_WEG } from '$lib/rules/quorum-2026-12-18';
+import { JE_EINHEIT_OHNE_WEG_WEBSITE } from '$lib/rules/quorum-2026-12-19';
 import { VERTRAG, WARTEN_DANACH, WARTEN_DANACH_WAHL } from '$lib/rules/quorum-2026-12-10';
 import { VERTRAG_MIT_DER_NEUEN } from '$lib/domain/wartezeit';
+import { ungepruefteZweige } from './zweige';
 
 /**
  * Die Wartezeit nach Ablauf der Anfechtungsfrist (15.11.2026). «Einige Tage»
@@ -136,7 +138,8 @@ describe('Kurzform der Wartezeit an den übrigen Stellen im Kern', () => {
 	it('steht im Mustersatz für das Protokoll beim nicht feststehenden Einwand', () => {
 		// Ohne den Satz für die Leitung dahinter, der die lange Form trägt.
 		const muster = VON_HAND_EINWAND_NICHT_FEST.slice(0, VON_HAND_EINWAND_NICHT_FEST.indexOf(EINWAND_VOLLZUG));
-		expect(muster).toContain('abgelaufen ist und auch einige Wochen danach keine Mitteilung der Schlichtungsbehörde');
+		// Seit Schritt 7 (S4-2) in zwei Sätzen, der erste hatte 250 Zeichen.
+		expect(muster).toContain('abgelaufen ist. Dazu muss auch einige Wochen danach keine Mitteilung der Schlichtungsbehörde');
 		expect(muster).toContain('Ein Gesuch vom letzten Tag der Frist wahrt sie und wird erst später zugestellt.');
 	});
 
@@ -166,27 +169,41 @@ describe('Kurzform der Wartezeit an den übrigen Stellen im Kern', () => {
  * ohne dass etwas rot wurde, weil der Wächter oben nur `reglement.ts` liest. Gelesen werden die geltende Fassung, die
  * exportierten Texte der Lesarten und des Entscheidbaums und der Website-Text (S4-3); ältere Fassungen sind
  * eingefroren, und Sätze, die eine Funktion erst zusammensetzt, sieht er nicht. Ein fremdes «einige Wochen» nach dem
- * Rat kann ihn weiter verdecken, wenn es wie der Rat zum Warten klingt («Einige Wochen danach fragen Sie»). Als Rat zählen «erst», «frühestens»,
- * «nicht vor», «sobald», «warten Sie» und jede Aufforderung in der Sie-Form; andere Wendungen nicht.
+ * Rat deckt ihn nicht: «Einige Wochen danach fragen Sie» zählt nur am Satz gleich nach dem Rat (S6-5, 02.12.2026). Als Rat zählen
+ * «erst», «frühestens», «nicht vor», «sobald», «warten Sie» und jede Aufforderung in der Sie-Form, mit dem Ende der Frist im
+ * selben Teilsatz (bis zum Strichpunkt); «erst dann steht fest» ist kein Rat (S6-5, an der Ausschlussklage). Andere Wendungen
+ * nicht. Jeder Zweig der Muster hat eine eigene Probe (S6-10, unten).
  */
 describe('Die bekannten Wendungen raten nicht, gleich nach Ablauf der Frist zu handeln', () => {
-	const RAT = /\b(?:erst|frühestens|nicht vor|sobald)\b|\b[a-zäöüß]+(?:en|ern|eln) Sie\b/i;
+	const RAT = /\b(?:erst(?! dann steht\b)|frühestens|nicht vor|sobald)\b|\b[a-zäöüß]+(?:en|ern|eln) Sie\b/i;
 	/** Die Wochen am Rat selbst; die späteren («einige Wochen danach keine Post des Gerichts») sind ein anderer Schritt (Codeprüfung Schritt 4, M1). */
 	const WARTEN =
-		/(?:Warten Sie (?:danach|nach Ablauf (?:der|dieser) Frist(?:en)?(?: für alle)?) noch|abgelaufen (?:ist|sind) und|\berst) einige Wochen|(?<=\. )Einige Wochen danach fragen Sie/;
+		/(?:Warten Sie (?:danach|nach Ablauf (?:der|dieser) Frist(?:en)?(?: für alle)?) noch|abgelaufen (?:ist|sind) und|\berst) einige Wochen/;
+	/** Die Wochen im Satz gleich nach dem Rat («Warten Sie dann, bis die Frist abgelaufen ist. Einige Wochen danach fragen Sie …»). */
+	const GLEICH_DANACH = /^Einige Wochen danach fragen Sie\b/;
 	/** Das Ende der Frist, nicht die Zeit davor («vor Ablauf der Frist») und nicht die Frist der Klage. */
 	const FRISTENDE =
 		/(?<!\bvor )\bAblauf (?:[\wäöü]+ ){0,3}(?:Anfechtungsf|F)rist\b(?! für die Klage)|\bFristablauf\b|\b(?:Anfechtungsf|F)rist(?:en)?\b.*\b(?:abgelaufen|verstrichen|vorbei)\b/;
 	/** Im selben Satz ein fremdes «erst einige Wochen» deckt den Rat nicht: Es steht vor dem Ende der Frist. */
 	const FREMD = /\berst einige Wochen\b(?! nach Ablauf)(?=.*(?:Ablauf|abgelaufen|verstrichen|vorbei))/;
 
+	/** Ob ein Satz rät, nach dem Ende der Frist zu handeln: Rat und Fristende im selben Teilsatz. */
+	const gibtRat = (s: string) => s.split(/;\s*/).some((t) => RAT.test(t) && FRISTENDE.test(t));
+
 	/** Die Sätze eines Textes, die einen solchen Rat geben, ohne dass er oder der Text danach die Wochen nennt. */
 	function ohneWartezeit(text: string): string[] {
 		const saetze = text.split(/(?<=[.!?])\s+/);
 		return saetze.filter(
-			(s, i) => RAT.test(s) && FRISTENDE.test(s) && !WARTEN.test([s.replace(FREMD, ''), ...saetze.slice(i + 1).map((t) => t.replace(/\berst einige Wochen(?! nach Ablauf)/g, ''))].join(' '))
+			(s, i) =>
+				gibtRat(s) &&
+				!GLEICH_DANACH.test(saetze[i + 1] ?? '') &&
+				!WARTEN.test([s.replace(FREMD, ''), ...saetze.slice(i + 1).map((t) => t.replace(/\berst einige Wochen(?! nach Ablauf)/g, ''))].join(' '))
 		);
 	}
+
+	/** Der Text ohne die Wochen am ersten Rat, in beiden Formen. */
+	const ohneWochen = (t: string) =>
+		t.replace(WARTEN, (m) => m.replace('einige Wochen', '')).replace(/(?<=[.!?]\s)Einige Wochen danach fragen Sie/, 'Danach fragen Sie');
 
 	/** Jeder Text unter einem Wert, mit dem Pfad (Knoten nach Kennung). */
 	function texte(wert: unknown, pfad = ''): [string, string][] {
@@ -198,14 +215,10 @@ describe('Die bekannten Wendungen raten nicht, gleich nach Ablauf der Frist zu h
 	}
 
 	/**
-	 * Bekannt und offen (01.12.2026): Die zwei Sätze (der zweite an zwei Stellen) stehen seit 2026-10-30 so da. Sie zu ändern braucht eine neue Fassung
-	 * mit Laien- und Fachprüfung (Pendenz S4-1). Wer sie ergänzt, nimmt die Zeile hier heraus; eine überflüssige ist rot.
+	 * Bekannt und offen: leer seit Schritt 7 (Fassung 2026-12-19, Pendenz S4-1). Wer eine Stelle ergänzt, braucht dafür
+	 * eine neue Fassung mit Laien- und Fachprüfung; eine Zeile hier ist eine Ausnahme mit Grund, eine überflüssige ist rot.
 	 */
-	const OFFEN = [
-		'/knoten/k-baulich-luxurioes-ausweg/reglementsrecht: Als Leitung vollziehen Sie einen Beschluss, der auf der Bestimmung beruht, wo es nicht eilt, erst nach Ablauf seiner eigenen Anfechtungsfrist.',
-		'/knoten/k-zustaendigkeit-gewoehnlich/hinweiseUnterRegel/1/hinweis: Wenden Sie den Beschluss, wo es nicht eilt, erst an, wenn diese Frist für alle abgelaufen ist.',
-		'/knoten/k-zustaendigkeit-gewoehnlich/hinweise/2: Wenden Sie den Beschluss, wo es nicht eilt, erst an, wenn diese Frist für alle abgelaufen ist.'
-	];
+	const OFFEN: string[] = [];
 
 	/** Die Texte, die der Kern und die Website ausserhalb der Fassung zeigen (S4-3). */
 	function texteDesKerns(): [string, string][] {
@@ -216,15 +229,8 @@ describe('Die bekannten Wendungen raten nicht, gleich nach Ablauf der Frist zu h
 		];
 	}
 
-	/** Ebenso offen, im Kern gefunden beim Erweitern des Wächters (Pendenz S6-1 in Schritt 7). */
-	const OFFEN_IM_KERN: string[] = [
-		'entscheidbaum/FOLGE_DER_WAHL_NUR_MILDER: Sicherer ist, eine solche nicht zu hinterlegen; sonst vollziehen Sie Beschlüsse, die nur sie erreichen, erst nach Ablauf der Anfechtungsfrist.',
-		'entscheidbaum/FOLGE_DER_WAHL_UNKLAR_AUFHEBEN: Eine mildere hinterlegen Sie besser nicht; sonst vollziehen Sie Beschlüsse, die nur sie erreichen, erst nach Ablauf der Anfechtungsfrist.',
-		'entscheidbaum/FOLGE_DER_WAHL_UNKLAR_NOTWENDIG: Eine mildere hinterlegen Sie besser nicht; sonst vollziehen Sie Beschlüsse, die nur sie erreichen, erst nach Ablauf der Anfechtungsfrist.',
-		'entscheidbaum/FOLGE_DER_WAHL_UNKLAR_NOTWENDIG_GESUCH: Eine mildere hinterlegen Sie besser nicht; sonst vollziehen Sie Beschlüsse, die nur sie erreichen, erst nach Ablauf der Anfechtungsfrist.',
-		'entscheidbaum/FOLGE_DER_WAHL_UNKLAR_NOTWENDIG_GESUCH_ALLEIN: Eine mildere hinterlegen Sie besser nicht; sonst vollziehen Sie Beschlüsse, die nur sie erreichen, erst nach Ablauf der Anfechtungsfrist.',
-		'lesarten/LESARTEN/11/ratNachAnnahme: Vergeben Sie Aufträge erst, wenn alle eingetragenen Eigentümer unterschrieben haben oder die Frist abgelaufen ist; was dabei gilt, steht in den Hinweisen der Karte «Luxuriöse bauliche Massnahme».'
-	];
+	/** Ebenso offen im Kern: leer seit Schritt 7 (Pendenz S6-1; Kerntexte, gelten für alle Fassungen). */
+	const OFFEN_IM_KERN: string[] = [];
 
 	it('nennt an jeder Stelle einige Wochen danach, ausser an den offenen', () => {
 		const { freigabevermerk: _, ...inhalt } = holeRegelwerk() as unknown as Record<string, unknown>;
@@ -233,11 +239,11 @@ describe('Die bekannten Wendungen raten nicht, gleich nach Ablauf der Frist zu h
 		expect([...new Set(gefunden)].sort()).toEqual([...OFFEN].sort());
 		// Ein Lauf, der die Stellen nicht mehr findet, wäre grün ohne Prüfung; gemessen sind es am 01.12.2026 siebzehn weitere.
 		const mitWartezeit = alle.filter(([, t]) =>
-			t.split(/(?<=[.!?])\s+/).some((s) => RAT.test(s) && FRISTENDE.test(s)) && ohneWartezeit(t).length === 0
+			t.split(/(?<=[.!?])\s+/).some(gibtRat) && ohneWartezeit(t).length === 0
 		);
 		expect(mitWartezeit.length).toBeGreaterThanOrEqual(15);
 		// Und der Wächter beisst an jeder: Ohne die Wochen am Rat darf keine spätere Stelle im selben Text genügen.
-		for (const [pfad, t] of mitWartezeit) expect(ohneWartezeit(t.replace(WARTEN, (m) => m.replace('einige Wochen', ''))), pfad).not.toEqual([]);
+		for (const [pfad, t] of mitWartezeit) expect(ohneWartezeit(ohneWochen(t)), pfad).not.toEqual([]);
 	});
 
 	it('gilt auch für Lesarten, Entscheidbaum und Website-Text', () => {
@@ -258,14 +264,21 @@ describe('Die bekannten Wendungen raten nicht, gleich nach Ablauf der Frist zu h
 		'Handeln Sie erst nach Fristablauf.',
 		'Setzen Sie ihn um, wenn die Frist abgelaufen ist. Die Antwort des Gerichts kommt oft erst einige Wochen später.',
 		'Setzen Sie ihn nach Ablauf der Frist um. Ein Urteil kommt erst einige Wochen nach der Klage.',
-		'Die Antwort kommt erst einige Wochen später; setzen Sie ihn um, wenn die Frist abgelaufen ist.'
+		'Die Antwort kommt erst einige Wochen später; setzen Sie ihn um, wenn die Frist abgelaufen ist.',
+		// S6-5: Ein späteres «Einige Wochen danach fragen Sie» gehört zu einem anderen Schritt und deckt den Rat nicht.
+		'Setzen Sie ihn nach Ablauf der Frist um. Scheitert die Schlichtung, kann drei Monate lang geklagt werden. Einige Wochen danach fragen Sie das Gericht.'
 	])('erkennt «%s» (Pendenz S4-3)', (satz) => {
 		expect(ohneWartezeit(satz)).toEqual([satz.split(/(?<=[.!?])\s+/)[0]]);
 	});
 
 	it.each([
 		'Schreiben Sie darauf eine Frist, so steht vor Ablauf der Anfechtungsfrist fest, ob er angenommen ist.',
-		'Liegt die Versammlung nach Ablauf der Frist für die Klage, nennen Sie auch die Genehmigung.'
+		'Liegt die Versammlung nach Ablauf der Frist für die Klage, nennen Sie auch die Genehmigung.',
+		// S6-5: Wie an der Ausschlussklage; der Rat steht vor dem Strichpunkt, das Fristende dahinter, und «erst dann steht fest» rät nichts.
+		'Stellen Sie das Protokoll rasch allen zu; erst dann steht fest, wann die Frist für alle abgelaufen ist.',
+		'Erst dann steht fest, wann die Frist für alle abgelaufen ist.',
+		// Die Wochen im Satz gleich nach dem Rat, wie im abwägenden Rat von L13.
+		'Warten Sie dann, bis die Frist für alle abgelaufen ist. Einige Wochen danach fragen Sie die Bewirtschaftung.'
 	])('lässt «%s» in Ruhe', (satz) => {
 		expect(ohneWartezeit(satz)).toEqual([]);
 	});
@@ -282,5 +295,73 @@ describe('Die bekannten Wendungen raten nicht, gleich nach Ablauf der Frist zu h
 		expect(ohneWartezeit(JE_EINHEIT_OHNE_WEG)).toEqual([]);
 		expect(ohneWartezeit(ohne)).toHaveLength(1);
 		expect(ohneWartezeit('Sie findet nicht vor Ablauf der Einladungsfrist statt.')).toEqual([]);
+	});
+
+	/** S6-10: Jeder Zweig der vier Muster hat eine Probe, die ohne ihn anders ausfiele (`zweige.ts`). */
+	const PROBEN: [string, RegExp, [string, boolean][]][] = [
+		[
+			'RAT',
+			RAT,
+			[
+				['Das gilt erst später.', true],
+				['frühestens dann', true],
+				['nicht vor dem Ende', true],
+				['sobald es geht', true],
+				['Setzen Sie ihn um.', true],
+				['Ändern Sie ihn.', true],
+				['Handeln Sie.', true],
+				['Erst dann steht fest, wann.', false],
+				['Die Frist läuft.', false]
+			]
+		],
+		[
+			'WARTEN',
+			WARTEN,
+			[
+				['Warten Sie danach noch einige Wochen.', true],
+				['Warten Sie nach Ablauf der Frist noch einige Wochen.', true],
+				['Warten Sie nach Ablauf dieser Fristen für alle noch einige Wochen.', true],
+				['wenn die Frist abgelaufen ist und einige Wochen danach nichts kam', true],
+				['wenn die Fristen abgelaufen sind und einige Wochen danach nichts kam', true],
+				['Handeln Sie erst einige Wochen danach.', true],
+				['Einige Wochen danach fragen Sie.', false]
+			]
+		],
+		[
+			'FRISTENDE',
+			FRISTENDE,
+			[
+				['nach Ablauf der Frist', true],
+				['nach Ablauf der Anfechtungsfrist', true],
+				['nach Fristablauf', true],
+				['wenn die Frist abgelaufen ist', true],
+				['wenn die Anfechtungsfrist abgelaufen ist', true],
+				['wenn die Frist verstrichen ist', true],
+				['wenn die Frist vorbei ist', true],
+				['vor Ablauf der Frist', false],
+				['nach Ablauf der Frist für die Klage', false]
+			]
+		],
+		[
+			'FREMD',
+			FREMD,
+			[
+				['Sie kommt erst einige Wochen später, nach Ablauf der Frist.', true],
+				['Sie kommt erst einige Wochen später, wenn die Frist abgelaufen ist.', true],
+				['Sie kommt erst einige Wochen später, wenn die Frist verstrichen ist.', true],
+				['Sie kommt erst einige Wochen später, wenn die Frist vorbei ist.', true],
+				['Handeln Sie erst einige Wochen nach Ablauf der Frist.', false]
+			]
+		]
+	];
+
+	it.each(PROBEN)('%s trifft, was es soll, und hat für jeden Zweig eine Probe', (_, muster, proben) => {
+		for (const [probe, erwartet] of proben) expect(muster.test(probe), probe).toBe(erwartet);
+		expect(ungepruefteZweige([muster], proben.map(([p]) => p))).toEqual([]);
+	});
+
+	it('nimmt die Wochen im nächsten Satz nur gleich nach dem Rat', () => {
+		expect(GLEICH_DANACH.test('Einige Wochen danach fragen Sie die Bewirtschaftung.')).toBe(true);
+		expect(GLEICH_DANACH.test('Danach fragen Sie. Einige Wochen danach fragen Sie die Bewirtschaftung.')).toBe(false);
 	});
 });

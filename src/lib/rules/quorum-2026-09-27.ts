@@ -159,17 +159,13 @@
  * ist Verhalten mit eigener Prüfung. Eigener Block, geführt in
  * `docs/befunde-rechtsfragen-2026-09-23.md`.
  *
- * **Und eine Fundstelle, die sich nicht nachprüfen liess.**
- * `domain/rueckkommen.ts` zitiert im Antragswortlaut wörtlich: ein früherer
- * Beschluss «bleibt nur soweit verbindlich, als er nicht durch einen späteren
- * Beschluss abgeändert wird» (5C.40/2005 E. 3). Der publizierte Auszug dieses
- * Entscheids (BGE 131 III 459) enthält **nur E. 5**; eine E. 3 steht dort
- * nicht, und die zitierten Wörter kommen im ganzen Text nicht vor. Auch
- * Wermelinger zitiert in Rz. 202a «Erw. 3» und meint damit das unpublizierte
- * Volltexturteil. **Das ist kein Beleg dafür, dass der Satz falsch ist** — es
- * ist ein Beleg dafür, dass wir ihn mit unserem Bestand nicht prüfen können.
- * Das Urteil 5C.40/2005 vom 16. Juni 2005 im Volltext zu beschaffen, ist ein
- * einzelner Abruf und steht auf der Quellenbedarfsliste.
+ * **Und eine Fundstelle, die sich damals nicht nachprüfen liess.**
+ * `domain/rueckkommen.ts` zitierte im Antragswortlaut: ein früherer Beschluss
+ * «bleibt nur soweit verbindlich, als er nicht durch einen späteren Beschluss
+ * abgeändert wird» (5C.40/2005 E. 3). Der publizierte Auszug (BGE 131 III 459)
+ * enthält nur E. 5. Seit dem 12.11.2026 liegt das ganze Urteil im Volltext
+ * vor; E. 3 trägt den Satz sinngemäss («ein früherer Beschluss nur soweit
+ * verbindlich bleibt, als er nicht …», Fach S6H-F-2, nachgetragen in Schritt 7).
  */
 import type { Ergebnisknoten } from '$lib/domain/regelwerk';
 import { REGELWERK_2026_09_26 } from './quorum-2026-09-26';

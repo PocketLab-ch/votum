@@ -12,7 +12,7 @@ import { alsBetreiber, sql } from './db';
 import { istKennung } from './kennungen';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { bestaetigeAnwesenheit } from './anwesenheit';
-import { imSaalfenster, saalmeldungFrei } from '$lib/domain/saaldrossel';
+import { imSaalfenster, saalabsender, saalmeldungFrei } from '$lib/domain/saaldrossel';
 import { FachlicherFehler } from '$lib/domain/gemeinschaft';
 import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
 import type { Id, Zeitpunkt } from '$lib/domain/types';
@@ -252,7 +252,8 @@ function reserviereSaalmeldung(
 	for (const [k, zeiten] of saalzeiten) {
 		if (imSaalfenster(zeiten, jetzt).length === 0) saalzeiten.delete(k);
 	}
-	const schluessel = `${merkmal}\n${absender}`;
+	// Über IPv6 nach dem Netz (/64), nicht nach der vollen Adresse (S6-2).
+	const schluessel = `${merkmal}\n${saalabsender(absender)}`;
 	const zeiten = imSaalfenster(saalzeiten.get(schluessel) ?? [], jetzt);
 	if (!saalmeldungFrei(zeiten, jetzt)) return null;
 	zeiten.push(jetzt);

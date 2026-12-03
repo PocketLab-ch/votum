@@ -56,7 +56,8 @@ export const MITEIGENTUM_WORTLAUT =
 	// Fachprüfung Runde 1 zum zweiten Schnitt, Z-5 (Laien L-2): ein Gesetzesvorbehalt ist keine Abweichung.
 	'Eine Bestimmung wie «Mehr der Stimmenden, soweit das Gesetz nichts anderes vorschreibt» behält das ' +
 	// Fachprüfung Runde 2, R2-Z-1: der sichere Weg, nicht eine gesicherte Lage.
-	'Gesetz vor und ist keine ausdrückliche Abweichung; Votum zählt dann nach der Mehrheit aller, das ist der ' +
+	// Schritt 7, S4-2: der Satz hatte 216 Zeichen, deshalb geteilt.
+	'Gesetz vor und ist keine ausdrückliche Abweichung. Votum zählt dann nach der Mehrheit aller, das ist der ' +
 	'sichere Weg. Sicher ist ein Beschluss, dem mehr als die Hälfte aller ' +
 	'Miteigentümer zustimmt.';
 
@@ -356,5 +357,6 @@ export const MITEIGENTUM_ZAEHLT_FEST =
 	// Fachprüfung Runde 1 zum zweiten Schnitt, Z-5 (Laien L-2): ein Gesetzesvorbehalt ist keine Abweichung.
 	'Eine Bestimmung wie «Mehr der Stimmenden, soweit das Gesetz nichts anderes vorschreibt» behält das ' +
 	// Fachprüfung Runde 2, R2-Z-1: der sichere Weg, nicht eine gesicherte Lage.
-	'Gesetz vor und ist keine ausdrückliche Abweichung; Votum zählt dann nach der Mehrheit aller, das ist der ' +
+	// Schritt 7, S4-2: der Satz hatte 216 Zeichen, deshalb geteilt.
+	'Gesetz vor und ist keine ausdrückliche Abweichung. Votum zählt dann nach der Mehrheit aller, das ist der ' +
 	'sichere Weg.';

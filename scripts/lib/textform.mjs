@@ -369,7 +369,7 @@ export function abschnitte(roh) {
 	return raus;
 }
 
-const ABKUERZUNG = /(?:^|[\s(«„])(?:S|Rz|Art|Abs|Ziff|Fn|Nr|E|f|ff)\.$/;
+const ABKUERZUNG = /(?:^|[\s(«„])(?:S|Rz|Art|Abs|Ziff|Bst|Fn|Nr|E|f|ff|i\.V\.m)\.$/;
 
 /**
  * Die Satzgrenzen eines Textes, mit den Abkürzungen des Rechts.
@@ -383,7 +383,9 @@ const ABKUERZUNG = /(?:^|[\s(«„])(?:S|Rz|Art|Abs|Ziff|Fn|Nr|E|f|ff)\.$/;
  * **Die Liste ist absichtlich kurz.** Sie enthält die Abkürzungen, die im
  * Haus in Rechtstexten stehen und auf die Pendenzen ausdrücklich zeigt, dazu
  * «E.» für die Erwägung eines Urteils: Ohne sie riss jede Fundstelle wie
- * «BGE 140 III 561 E. 5.2» den Satz mitten im Zitat. Eine allgemeine Liste
+ * «BGE 140 III 561 E. 5.2» den Satz mitten im Zitat. Seit Schritt 8 (02.12.2026) auch
+ * «Bst.» und «i.V.m.»: An `k-baulich-notwendig` zerfiel ein Satz von 208 Zeichen in vier
+ * kurze, und der Wächter des Kastens sah ihn nicht. Eine allgemeine Liste
  * deutscher Abkürzungen wäre länger, ungenauer und würde bei der nächsten
  * Fassung gepflegt werden müssen; ein Wächter, der zu viel zusammenhält,
  * meldet einen Satz, den niemand so geschrieben hat.

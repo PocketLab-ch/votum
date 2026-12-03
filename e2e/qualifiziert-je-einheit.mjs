@@ -319,8 +319,8 @@ try {
 		await abschicken(seite.locator('form[action="?/oeffnen"] button[type="submit"]').first());
 		await oeffneErfassung();
 		// Die Erfassungsliste nennt die Kopfstimmen am Traktandum (`kopfstimmenAn`): Amuster eine, nicht drei.
-		const aebi = (await seite.locator('form[action="?/erfassen"] tr', { hasText: LEUTE[0] }).first().innerText()).replace(/\s+/g, ' ');
-		behaupte(!/\b3 Kopfstimmen\b/.test(aebi), `Die Erfassung nennt Amuster drei Kopfstimmen: ${aebi}`);
+		const amuster = (await seite.locator('form[action="?/erfassen"] tr', { hasText: LEUTE[0] }).first().innerText()).replace(/\s+/g, ' ');
+		behaupte(!/\b3 Kopfstimmen\b/.test(amuster), `Die Erfassung nennt Amuster drei Kopfstimmen: ${amuster}`);
 		for (const [wer, wahl] of [
 			[LEUTE[0], 'no'],
 			[LEUTE[1], 'yes'],

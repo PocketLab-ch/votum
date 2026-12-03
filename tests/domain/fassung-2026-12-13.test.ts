@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
 import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { L11_JE_EINHEIT, L11_JE_EINHEIT_ALLGEMEIN, L11_JE_EINHEIT_QUALIFIZIERT, L9_JE_EINHEIT, lesartVon, pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
+import { L11_JE_EINHEIT, L11_JE_EINHEIT_ALLGEMEIN, L11_JE_EINHEIT_QUALIFIZIERT, L9_JE_EINHEIT, L9_WERTQUOTEN, lesartVon, pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
 import { ergebniskarte, RESTE_C3C_AB, resteC3cAb } from '$lib/domain/entscheidbaum';
 import { karteMitReglement, type Reglementsregel } from '$lib/domain/reglement';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
@@ -59,7 +59,7 @@ function kasten(rw: Regelwerk, id: string): string {
 
 describe('Fassung 2026-12-13', () => {
 	it('ist die aktuelle und in sich stimmig', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		expect(pruefeRegelwerk(NEU)).toStrictEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toStrictEqual([]);
 	});
@@ -131,7 +131,8 @@ describe('Die Kopfstimme je Einheit am sicheren Weg (Fachfrage C1-F-N-1, Laien C
 		expect(kasten(NEU, k)).toContain(`mehr als die Hälfte aller Eigentümer zugestimmt hat. ${L11_JE_EINHEIT}`);
 		expect(kasten(VOR, k)).not.toContain(L11_JE_EINHEIT);
 		const auszaehlung = datei('src/lib/domain/auszaehlung.ts');
-		expect(auszaehlung).toContain('`${L9_JE_EINHEIT} ` +');
+		// Seit Schritt 7 (A-3) dahinter der Satz zur Regel allein nach Wertquoten (`fassung-2026-12-19.test.ts`).
+		expect(auszaehlung).toContain('`${L9_JE_EINHEIT} ${L9_WERTQUOTEN} ` +');
 		expect(auszaehlung).toContain('kann angefochten werden. \' +\n\t\t\t// Block c3c');
 	});
 
@@ -207,11 +208,11 @@ describe('Das Blatt statt der weiteren Versammlung (Laien C3B4-R2-L-1, R3-L-1; F
 		const absatz = VOR_K[PROZESS]!.find((a) => a.vorspann === 'Bei ausstehenden Beiträgen')!;
 		expect(absatz.text).toContain(MEHRERE_SAEUMIGE);
 		const skript = datei('scripts/quorumsbaum-export.mjs');
-		// Seit 2026-12-14 (c3e) und 2026-12-15 (c3h) Absatz, Regelwerk und Partnerin von der Folgefassung.
-		expect(skript).toContain("import { MEHRERE_SAEUMIGE, VOR_K } from '../src/lib/rules/quorum-2026-12-15.ts';");
+		// Seit 2026-12-14 (c3e), 2026-12-15 (c3h) und 2026-12-19 (Schritt 7) Absatz, Regelwerk und Partnerin von der Folgefassung.
+		expect(skript).toContain("import { MEHRERE_SAEUMIGE, VOR_K } from '../src/lib/rules/quorum-2026-12-19.ts';");
 		expect(skript).toContain("import { JE_EINHEIT, JE_EINHEIT_WEBSITE } from '../src/lib/rules/quorum-2026-12-13.ts';");
-		expect(skript).toContain("import { PARTNER_WEBSITE, VOLLMACHT_AN_IHN_WEBSITE } from '../src/lib/rules/quorum-2026-12-15.ts';");
-		expect(skript).toContain("import { VOLLMACHT_AN_IHN } from '../src/lib/rules/quorum-2026-12-15.ts';");
+		expect(skript).toContain("import { PARTNER_WEBSITE, VOLLMACHT_AN_IHN_WEBSITE } from '../src/lib/rules/quorum-2026-12-19.ts';");
+		expect(skript).toContain("import { VOLLMACHT_AN_IHN } from '../src/lib/rules/quorum-2026-12-19.ts';");
 	});
 });
 
@@ -236,7 +237,9 @@ describe('Codeprüfung c3c', () => {
 		expect(mitWeg.length).toBeGreaterThanOrEqual(4);
 		for (const [pfad, t] of mitWeg) expect(t, pfad).toContain(L9_JE_EINHEIT);
 		// Auf der Karte der Leitung (`auszaehlung.ts`): ZAEHLBASIS_WEG am Schluss, die zwei Stellen zum «sicher» (N7).
-		expect(ZAEHLBASIS_WEG.endsWith(`wie ein Nein. ${L9_JE_EINHEIT}`)).toBe(true);
+		// Seit Schritt 7 (A-3) jeweils mit `L9_WERTQUOTEN` dahinter.
+		expect(ZAEHLBASIS_WEG.endsWith(`wie ein Nein. ${L9_JE_EINHEIT} ${L9_WERTQUOTEN}`)).toBe(true);
+		// Seit der Codeprüfung zu Schritt 7 (M3) steht `L9_WERTQUOTEN` hier hinter dem Satz mit «Sonst».
 		expect(datei('src/lib/domain/auszaehlung.ts')).toContain('ist die Ermächtigung sicher. ${L9_JE_EINHEIT} Sonst ist ein');
 	});
 

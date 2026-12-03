@@ -21,8 +21,8 @@
  * Der Wortlaut (Zeilen mit `>`) bleibt frei: Ein Zitat wird nicht geändert.
  *
  * **Was er nicht liest.** Was `.gitattributes` mit `export-ignore` ausschliesst,
- * Ordner mit Geheimnissen am Stamm, `.env*`, `*.key`, `*.log`, das gebaute Handbuch, Binärformate, sich selbst, seine Sperrdatei
- * und seinen Test. Das Wort «quellen» ohne Pfad und Marke zählt nicht (es ist
+ * Ordner mit Geheimnissen am Stamm, `.env*`, `*.key`, `*.log`, das gebaute Handbuch, Binärformate, sich selbst, seine Sperrdatei,
+ * seinen Test und sein Mustermodul (`scripts/lib/internverweise-muster.mjs`). Das Wort «quellen» ohne Pfad und Marke zählt nicht (es ist
  * auch ein Bezeichner). Für Teil 2 sieht er nur die Wendungen unten; eine andere
  * Umschreibung bleibt Sache der Spiegelprüfung. Hostnamen stehen hier mit
  * Absicht nicht: Diese Datei ist öffentlich.
@@ -32,6 +32,7 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { ENTSCHEID, MUSTER_FEST, breit } from './lib/internverweise-muster.mjs';
 import { mindestens } from './lib/pruefmenge.mjs';
 
 const ARGE = process.argv.slice(2);
@@ -69,22 +70,9 @@ const INTERNE_DOKU = new RegExp(
 );
 
 const MUSTER = {
-	auftraege: /\.auftraege\b/g,
-	pruefberichte: /pruefung\/(?:berichte|zu-pruefen)/g,
-	quellen: /`quellen(?=[`/])|\bquellen,? Frage\b|(?<!\w)quellen\/(?:themen|pruefung|volltexte|_tools)|\b[Qq]uellen-Repo\b|\bRepo(?:s|sitory)? quellen\b|«quellen»|\bserver-infrastruktur\b/g,
+	...MUSTER_FEST,
 	'interne-doku': INTERNE_DOKU
 };
-
-/** Wendungen, mit denen ein Entscheid eine Gemeinschaft oder den Betrieb beschreibt. */
-const ENTSCHEID = [
-	{
-		// Nicht die Frist des Gesetzes: «am Tag nach der ersten Versammlung», «… (Art. 712p)».
-		was: 'eine bestimmte Versammlung',
-		muster: /(?<!\b(?:Tag|Frist|Ablauf) )\b(?:(?:vor|nach) (?:der|dem)|bis zu[rm]|vor (?:die|den)) erste[n]? (?:echten )?(?:Versammlung|Gemeinschaft|Abend|Sitzung)\b(?! \((?:Art|Rz)\.)/i
-	},
-	{ was: 'eine bestimmte Gemeinschaft', muster: /voraussichtlich ersten? Gemeinschaft|(?:Reglement|Beschluss|Halle) der (?:ersten Gemeinschaft|(?:Einstell)?Halle)\b|\bHalle aus dem Anlass\b|\bersten? echten? (?:Versammlung|Gemeinschaft)\b/i },
-	{ was: 'eine Zählung oder ein Zustand am Betrieb', muster: /\b(?:auf|am|im) (?:dem )?Prod\b(?!-Ausrollen)|\bProd-(?:Host|Datenbank|Bestand|System)|\b(?:gemessen|gezählt|abgefragt) am Betrieb\b|\bam Betrieb (?:gemessen|gezählt|abgefragt)\b/i }
-];
 
 const AUS = new Set(['.git', 'node_modules']);
 const AUS_AM_STAMM = new Set(['.svelte-kit', 'build', 'dist', 'certs', 'daten', 'zugang', 'secrets']);
@@ -92,6 +80,7 @@ const BINAER = /\.(ttf|woff2?|otf|eot|png|jpe?g|gif|webp|bmp|ico|svgz|pdf|zip|ja
 const SELBST = new Set([
 	'scripts/check-internverweise.mjs',
 	'scripts/internverweise-sperre.tsv',
+	'scripts/lib/internverweise-muster.mjs',
 	'tests/waechter/internverweise.test.ts',
 	'.gitattributes'
 ]);
@@ -141,8 +130,7 @@ for (const rel of alle) {
 	const zeilen = text.split('\n').map((z) => (/^\s*>/.test(z) ? '' : z.replace(/«[^»]*»/g, (m) => ' '.repeat(m.length))));
 	const fliess = zeilen.join('\n').replace(/«[^»]*»/g, (m) => m.replace(/[^\n]/g, ' '));
 	for (const { was, muster } of ENTSCHEID) {
-		const breit = new RegExp(muster.source.replaceAll(' ', '\\s+'), 'gi');
-		for (const m of fliess.matchAll(breit)) {
+		for (const m of fliess.matchAll(breit(muster))) {
 			const zeile = fliess.slice(0, m.index).split('\n').length;
 			entscheide.push(`${rel}:${zeile}: «${m[0].replace(/\s+/g, ' ')}», ${was}`);
 		}

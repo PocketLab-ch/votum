@@ -5056,8 +5056,8 @@ async function main() {
 			 * der andere von selbst weg. Eine eigene Behauptung dafür könnte
 			 * nicht fehlschlagen und wäre nur eine Zeile, die grün aussieht.
 			 */
-			const aebiZeile = leitung.locator('tr', { hasText: `Amuster ${LAUF}` }).first();
-			await warteAufTreffer(aebiZeile.locator('form[action="?/papierZuruecknehmen"]'), 1);
+			const amusterZeile = leitung.locator('tr', { hasText: `Amuster ${LAUF}` }).first();
+			await warteAufTreffer(amusterZeile.locator('form[action="?/papierZuruecknehmen"]'), 1);
 		};
 
 		await schritt('Einlass auf Papier: ankreuzen, beide Rückwege, im Verlauf finden', async () => {
@@ -5254,7 +5254,7 @@ async function main() {
 			});
 			const zeile = leitung.locator('tr', { hasText: `Cmuster ${LAUF}` });
 			behaupte(await zeile.count(), 'Cmuster steht nicht in der Anwesenheitsliste');
-			const christen = await zeile
+			const cmuster = await zeile
 				.first()
 				.locator('form[action="?/verlassen"] input[name="partei"]')
 				.getAttribute('value');
@@ -5362,7 +5362,7 @@ async function main() {
 				suche();
 				window.__markeBeobachter = new MutationObserver(suche);
 				window.__markeBeobachter.observe(document.body, { childList: true, subtree: true });
-			}, christen);
+			}, cmuster);
 			const start = Date.now();
 			let fokus = 'BODY';
 			let lage = null;
@@ -5388,9 +5388,9 @@ async function main() {
 						imBild = r.top >= 0 && r.bottom <= window.innerHeight;
 					}
 					return { f, treffer: treffer?.getAttribute('data-fokus') ?? null, imBild, anzahl: alle.length };
-				}, christen);
+				}, cmuster);
 				fokus = lage.f;
-				if (fokus.endsWith(`:${christen}`)) break;
+				if (fokus.endsWith(`:${cmuster}`)) break;
 				await new Promise((f) => setTimeout(f, 100));
 			}
 			const spur = await leitung.evaluate(() => {
@@ -5403,7 +5403,7 @@ async function main() {
 				};
 			});
 			behaupte(
-				fokus.endsWith(`:${christen}`),
+				fokus.endsWith(`:${cmuster}`),
 				`Nach «Verlassen» steht der Fokus nicht an Cmusters Zeile, sondern auf «${fokus}». ` +
 					`Nach ${Date.now() - start} ms Suche (die Zeiten unten zählen ab ` +
 					`Beobachtungsbeginn, also vor dem Absenden): ` +

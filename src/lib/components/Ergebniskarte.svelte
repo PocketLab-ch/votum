@@ -8,6 +8,7 @@
 	 * Traktandum, ohne dass jemand sagen könnte, welche gilt.
 	 */
 	import type { Ergebniskarte } from '$lib/domain/entscheidbaum';
+	import { inAbsaetzen } from '$lib/domain/hinweisabsaetze';
 
 	let {
 		karte,
@@ -102,7 +103,12 @@
 		<div class="block">
 			<h3>Zu beachten</h3>
 			<ul>
-				{#each karte.hinweise as hinweis (hinweis)}<li>{hinweis}</li>{/each}
+				<!-- Ab 2026-12-20 ein langer Hinweis in Absätzen (Schritt 8, Frage 2), derselbe Wortlaut. -->
+				{#each karte.hinweise as hinweis (hinweis)}
+					<li>
+						{#each inAbsaetzen(hinweis, karte.hinweisabsaetze) as absatz, i (i)}<p class="absatz">{absatz}</p>{/each}
+					</li>
+				{/each}
 			</ul>
 		</div>
 	{/if}
@@ -123,9 +129,29 @@
 		</div>
 	{/if}
 
+	<!--
+		Ab Fassung 2026-12-20 gegliedert (Schritt 8, Frage 1 B): offen, was gilt und
+		was die Leitung tut; Sonderfälle und Belege zum Aufklappen. Im Saal liest
+		niemand fünfzig Sätze. Ältere Fassungen zeigen den Kasten in einem Absatz.
+	-->
 	<div class="block">
 		<h3>Reglementsvorbehalt</h3>
-		<p>{karte.reglementsvorbehalt}</p>
+		{#if karte.reglementskasten}
+			<h4>Was gilt</h4>
+			<p>{karte.reglementskasten.gilt}</p>
+			{#if karte.reglementskasten.tun}
+				<h4>Was Sie tun</h4>
+				<p>{karte.reglementskasten.tun}</p>
+			{/if}
+			{#if karte.reglementskasten.einzelheiten}
+				<details class="einzelheiten">
+					<summary>Einzelheiten</summary>
+					<p>{karte.reglementskasten.einzelheiten}</p>
+				</details>
+			{/if}
+		{:else}
+			<p>{karte.reglementsvorbehalt}</p>
+		{/if}
 	</div>
 
 	<!--
@@ -246,6 +272,27 @@
 
 	.block ul {
 		padding-left: 1.2rem;
+	}
+
+	/* Ein Hinweis in Absätzen (ab 2026-12-20): Abstand nur zwischen den Absätzen, nicht unter jedem Listenpunkt. */
+	.block li .absatz {
+		margin: 0;
+	}
+
+	.block li .absatz + .absatz {
+		margin-top: 0.4rem;
+	}
+
+	.block h4 {
+		font-size: 0.875rem;
+		margin: 0.5rem 0 0.2rem;
+	}
+
+	.einzelheiten summary {
+		cursor: pointer;
+		font-size: 0.875rem;
+		font-weight: 600;
+		margin-bottom: 0.3rem;
 	}
 
 	.urheber {

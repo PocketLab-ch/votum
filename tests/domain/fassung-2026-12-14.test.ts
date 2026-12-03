@@ -34,6 +34,11 @@ import {
 } from '$lib/rules/quorum-2026-12-13';
 import { lesartVon } from '$lib/domain/lesarten';
 import { RAT_BEI as RAT_BEI_2026_12_15, VERLAENGERN as VERLAENGERN_2026_12_15 } from '$lib/rules/quorum-2026-12-15';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '$lib/rules/quorum-2026-12-20';
+
+// Seit Schritt 8 (Fassung 2026-12-20, S8L-3) nennt der Hinweis zur Partnerin zweimal «an den Stimmen der Partnerin»;
+// das Handbuch folgt der aktuellen Karte.
+const nachSchritt8 = (t: string) => ERSETZUNGEN_2026_12_20.reduce((x, [alt, neu]) => x.split(alt).join(neu), t);
 
 const NEU = holeRegelwerk('2026-12-14');
 const VOR = holeRegelwerk('2026-12-13');
@@ -47,7 +52,7 @@ const prozess = (rw: Regelwerk) => JSON.stringify(knoten(rw, PROZESS));
 
 describe('Fassung 2026-12-14', () => {
 	it('ist die aktuelle und in sich stimmig', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		expect(pruefeRegelwerk(NEU)).toStrictEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toStrictEqual([]);
 	});
@@ -125,11 +130,12 @@ describe('Das Blatt an der Prozessführung (Codeprüfung c3c, N2; Fachfrage C3E-
 		const absatz = VOR_K[PROZESS]!.find((a) => a.vorspann === 'Bei ausstehenden Beiträgen')!;
 		expect(absatz.text).toContain(MEHRERE_SAEUMIGE);
 		const skript = datei('scripts/quorumsbaum-export.mjs');
-		expect(skript).toContain("import { MEHRERE_SAEUMIGE, VOR_K } from '../src/lib/rules/quorum-2026-12-15.ts';");
-		// Seit K6 vor Prod die Fassung 2026-12-18 und ihre Schlüssel; die Bausteine oben bleiben die von 2026-12-15.
-		expect(skript).toContain("import { REGELWERK_2026_12_18 } from '../src/lib/rules/quorum-2026-12-18.ts';");
-		expect(skript).toContain("import { PARTNER_WEBSITE, VOLLMACHT_AN_IHN_WEBSITE } from '../src/lib/rules/quorum-2026-12-15.ts';");
-		expect(skript).toContain("import { nachDieserFassung } from '../src/lib/rules/quorum-2026-12-18.ts';");
+		// Seit Schritt 7 die Fassung 2026-12-19, ihre Schlüssel und ihre Bausteine (Vertreter, Blatt, Partnerin).
+		expect(skript).toContain("import { MEHRERE_SAEUMIGE, VOR_K } from '../src/lib/rules/quorum-2026-12-19.ts';");
+		// Seit Schritt 8 bezieht der Export die Fassung 2026-12-20.
+		expect(skript).toContain("import { REGELWERK_2026_12_20 } from '../src/lib/rules/quorum-2026-12-20.ts';");
+		expect(skript).toContain("import { PARTNER_WEBSITE, VOLLMACHT_AN_IHN_WEBSITE } from '../src/lib/rules/quorum-2026-12-19.ts';");
+		expect(skript).toContain("import { nachDieserFassung } from '../src/lib/rules/quorum-2026-12-20.ts';");
 	});
 });
 
@@ -210,7 +216,7 @@ describe('Handbuch', () => {
 		const handbuch = datei('docs/versammlung-fuehren.md').replace(/\s+/g, ' ');
 		// Seit 2026-12-15 (c3h) Rat und Erstreckung im Wortlaut der Folgefassung (`fassung-2026-12-15.test.ts`).
 		for (const t of [RAT_BEI_2026_12_15, VERLAENGERN_2026_12_15, PARTNER_VOLLMACHT])
-			expect(handbuch, t.slice(0, 40)).toContain(t);
+			expect(handbuch, t.slice(0, 40)).toContain(nachSchritt8(t));
 		expect(handbuch).toContain('Ab der Fassung 2026-12-14');
 		// Codeprüfung c3e, N1, N2, N3: Blatt, Bestätigung und Vollmacht wie die Karte.
 		for (const t of [

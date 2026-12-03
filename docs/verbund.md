@@ -433,7 +433,7 @@ ohne Zeitangabe stehen hinten an.
 
 Beim ersten Traktandum steht in der Steuerung «Beschlussfähigkeit festhalten».
 Der Knopf schreibt in **jeder** Gemeinschaft einen Befund mit Zeitpunkt, Zahlen
-und Ergebnis (`quorum_finding`, Migration 080) — eine gemeinsame
+und Ergebnis (`quorum_finding`) — eine gemeinsame
 Beschlussfähigkeit gibt es nicht.
 
 Ohne diesen Befund rechnet das Protokoll die Beschlussfähigkeit beim Erzeugen
@@ -553,8 +553,8 @@ es bei ihr steht.
 
 **Welcher Punkt oben steht, entscheidet die Uhr.** Aufgerufen wird je
 Versammlung; massgebend ist der Punkt, der **zuletzt** aufgerufen
-wurde. Der Zeitpunkt steht neben dem Punkt (`meeting.current_agenda_item_at`,
-Migration 084) und wird an denselben drei Stellen geschrieben wie der Punkt
+wurde. Der Zeitpunkt steht neben dem Punkt (`meeting.current_agenda_item_at`)
+und wird an denselben drei Stellen geschrieben wie der Punkt
 selbst; ein CHECK hält beides zusammen.
 
 > Der am häufigsten aufgerufene wäre falsch, sobald ein Punkt je Haus abgestimmt
@@ -594,8 +594,8 @@ dem Formular ist erst geprüft, wenn er beim Gebrauch geprüft wurde.
 
 ### Ein QR-Code für den Abend
 
-Auf dem gemeinsamen Monitor steht **ein** Code (`meeting_day.room_entry_token`,
-Migration 081). Er führt auf `/e/tag/<merkmal>` — eine Auswahl «In welchem Haus
+Auf dem gemeinsamen Monitor steht **ein** Code (`meeting_day.room_entry_token`).
+Er führt auf `/e/tag/<merkmal>` — eine Auswahl «In welchem Haus
 wohnen Sie?» — und von dort auf den bekannten Meldeweg der jeweiligen
 Versammlung. Fünf Codes nebeneinander wären fünf Gelegenheiten, den falschen zu
 scannen; das Saalmerkmal führt immer in genau eine Versammlung.
@@ -1035,8 +1035,8 @@ in den einzelnen Versammlungen — eine Liste, deren Nummern eine Sekunde lang
 falsch stehen, ist im Saal schlimmer als eine, die sich nicht verschieben lässt.
 
 **Nur bis zur Freigabe.** Ist ein Haus freigegeben, behält es seine Nummern, auch
-wenn der Abend umgeordnet wird: Ab da steht auf der Einladung, was gilt
-(Migration 072). Die Reihenfolge zieht weiterhin mit — sie ist ein
+wenn der Abend umgeordnet wird: Ab da steht auf der Einladung, was gilt.
+Die Reihenfolge zieht weiterhin mit — sie ist ein
 Ordnungsentscheid, die Nummer ist eine Ankündigung.
 
 Innerhalb eines Sammelpunkts richtet sich die Reihenfolge nach dem Ablauf des

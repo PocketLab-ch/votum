@@ -78,7 +78,7 @@ const RECHNUNG = 'Jahresrechnung 2026 genehmigen';
 const BUDGET = 'Budget 2027 genehmigen';
 const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['300', '300', '200', '200'];
-const [AEBI, BUCHER] = LEUTE;
+const [AMUSTER, BMUSTER] = LEUTE;
 
 // Die Wortlaute aus dem Katalog und den Konstanten, deren Wortlaut der
 // Auftrag F4c und Entscheid 0043 vorgeben (`domain/mehrhinweise.ts`).
@@ -253,7 +253,7 @@ async function versammlungFreigeben(gemeinschaft, datum) {
 async function saalMitZweien(id) {
 	await gehe(`/versammlungen/${id}`);
 	await abschicken(seite.locator('form[action="?/eroeffnen"] button[type="submit"]').first());
-	for (const wer of [AEBI, BUCHER]) {
+	for (const wer of [AMUSTER, BMUSTER]) {
 		await gehe(`/versammlungen/${id}/anwesenheit`);
 		const knopf = seite
 			.locator('tr', { hasText: wer })
@@ -275,11 +275,11 @@ async function rufeAuf(id, titel) {
 }
 
 /** Bmuster tritt beim aufgerufenen Traktandum in den Ausstand (wie e2e/ausstand.mjs). */
-async function buchersAusstand() {
+async function bmustersAusstand() {
 	await seite.locator('.eingriffe .wort', { hasText: 'Ausstand' }).first().click();
 	await seite.waitForTimeout(150);
 	const form = seite.locator('form[action="?/ausstand"]');
-	await form.locator('input[type="search"]').fill(BUCHER);
+	await form.locator('input[type="search"]').fill(BMUSTER);
 	await seite.waitForTimeout(200);
 	await form.locator('.wahlliste input[type="checkbox"]').first().check();
 	await form.locator('input[name="grund"]').fill('Prüflauf: Er hat die Jahresrechnung als Kassier selbst geführt.');
@@ -415,7 +415,7 @@ try {
 	});
 
 	await schritt('A: Bmuster im Ausstand, die Leitung nennt den Satz zur Vorgabe', async () => {
-		await buchersAusstand();
+		await bmustersAusstand();
 		const text = await seitentext();
 		behaupte(
 			text.includes(SATZ_LEITUNG),
@@ -432,7 +432,7 @@ try {
 			/Die Abstimmung ist offen\./.test(offen),
 			`Die Abstimmung öffnet unter der Vorgabe nicht: ${(await quittung()).slice(0, 600)}`
 		);
-		await erfasse([AEBI], '1 von 1 haben abgestimmt');
+		await erfasse([AMUSTER], '1 von 1 haben abgestimmt');
 		const satz = await schliesseUndLies(versammlungA, RECHNUNG);
 		behaupte(
 			satz.startsWith('Angenommen: 1 Ja von 1 Kopfstimme, nötig 1.'),
@@ -469,7 +469,7 @@ try {
 		await saalMitZweien(versammlungB);
 		await rufeAuf(versammlungB, RECHNUNG);
 		behaupte(!(await seitentext()).includes(ABSAGE), 'Der Satz zur Sperre steht ohne Ausstand');
-		await buchersAusstand();
+		await bmustersAusstand();
 		const text = await seitentext();
 		behaupte(
 			text.includes(ABSAGE) && text.includes(ABSAGE_WEG),
@@ -540,7 +540,7 @@ try {
 			/Die Abstimmung ist offen\./.test(await seitentext()),
 			`Das Budget öffnet nicht: ${(await quittung()).slice(0, 600)}`
 		);
-		await erfasse([AEBI, BUCHER], '2 von 2 haben abgestimmt');
+		await erfasse([AMUSTER, BMUSTER], '2 von 2 haben abgestimmt');
 		const satz = await schliesseUndLies(versammlungB, BUDGET);
 		behaupte(
 			satz.startsWith('Angenommen: 2 Ja von 2 Kopfstimmen, nötig 2.'),

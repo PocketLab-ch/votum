@@ -24,9 +24,8 @@ src/lib/domain/auszaehlung.ts	Ausweg, nur bei Beschlüssen nach Köpfen wie der 
 src/lib/domain/konsultativ.ts	Ohne Versammlung entsteht ein Beschluss nur, wenn alle Eigentümer dem Antrag schriftlich mit Untersc	200	Bestandstext; Änderung braucht Laien- und Fachprüfung.
 src/lib/domain/mehrhinweise.ts	… In Votum lässt sich ein milderes Mehr als in der Einladung im Saal nicht mehr setzen; die Abwesend	186	Bestandstext; Änderung braucht Laien- und Fachprüfung.
 src/lib/domain/mehrhinweise.ts	Bei Wahl und Wiederwahl ruhen sie nach dem Bundesgericht nicht (BGE 134 III 481 E. 3.5 und 3.8); wer	193	Bestandstext; Änderung braucht Laien- und Fachprüfung.
-src/lib/domain/reglement.ts	gilt die Klausel nicht, und es genügt das qualifizierte Mehr nach Art. 712g Abs. 3 ZGB (Wermelinger,	189	Bestandstext; Änderung braucht Laien- und Fachprüfung.
 src/lib/domain/traktandenpruefung.ts	Personen erscheinen als Platzhalter in eckigen Klammern: [Person 1] ist eine bestimmte Person, [Pers	205	Bestandstext; Änderung braucht Laien- und Fachprüfung.
-src/lib/domain/versammlung.ts	Werden trotzdem welche gefasst, kann jeder Eigentümer, der nicht zugestimmt hat, sie beim Gericht an	219	Bestandstext; Änderung braucht Laien- und Fachprüfung.
+src/lib/domain/versammlung.ts	Werden trotzdem welche gefasst, kann jeder Eigentümer, der nicht zugestimmt hat, sie beim Gericht an	229	Bestandstext; Änderung braucht Laien- und Fachprüfung. Seit Schritt 8 ganz gemessen: Der Satzteiler trennt nicht mehr an «Bst.» und «i.V.m.».
 src/lib/rules/quorum-2026-10-07.ts	Ist eine Bestimmung Ihres Reglements zu diesem Mehr hinterlegt, wendet dieses Werkzeug sie an, wenn 	239	Regelwerkstext; Änderung braucht Laien- und Fachprüfung.
 src/lib/rules/quorum-2026-10-07.ts	Wendet es eine mildere Bestimmung an, etwa eine Mehrheit der Anwesenden, gilt nicht, was diese Karte	217	Regelwerkstext; Änderung braucht Laien- und Fachprüfung.
 src/lib/rules/quorum-2026-10-07.ts	Gilt das Gesetz, heben Sie die Bestimmung vor der Versammlung auf der Seite «Abweichende Quoren im R	247	Regelwerkstext; Änderung braucht Laien- und Fachprüfung.
@@ -52,7 +51,7 @@ src/lib/rules/quorum-2026-10-08.ts	Soll die Bewirtschaftung Kompetenzen über di
 src/lib/rules/quorum-2026-10-09.ts	Anträge zum Ablauf, etwa der Schluss der Diskussion, sind nicht gemeint: Über sie wird sofort abgest	188	Regelwerkstext; Änderung braucht Laien- und Fachprüfung.
 src/lib/rules/quorum-2026-10-09.ts	Wird doch beschlossen, halten Sie im Protokoll fest, worauf sich der Beschluss stützt: auf die Besti	188	Regelwerkstext; Änderung braucht Laien- und Fachprüfung.
 src/lib/rules/quorum-2026-10-09.ts	Wer an der Versammlung war oder vertreten war, kann sich auf die fehlende Ankündigung nur berufen, w	270	Regelwerkstext; Änderung braucht Laien- und Fachprüfung.
-src/lib/rules/quorum-2026-10-09.ts	Die Frist läuft für Anwesende und Vertretene ab der Versammlung, für die übrigen, sobald sie vom Bes	183	Regelwerkstext; Änderung braucht Laien- und Fachprüfung.
+src/lib/rules/quorum-2026-10-09.ts	Die Frist läuft für Anwesende und Vertretene ab der Versammlung, für die übrigen, sobald sie vom Bes	248	Regelwerkstext; Änderung braucht Laien- und Fachprüfung. Seit Schritt 8 ganz gemessen: Der Satzteiler trennt nicht mehr an «Bst.» und «i.V.m.».
 src/lib/rules/quorum-2026-10-10.ts	Gehört eine Wohnung mehreren, genügt nach dem SVIT-Kommentar eine anwesende Person von ihnen für die	210	Regelwerkstext; Änderung braucht Laien- und Fachprüfung.
 src/lib/rules/quorum-2026-10-10.ts	Es lässt die Vertretung an der Versammlung zu, bei der Universalversammlung spricht der Kommentar ab	186	Regelwerkstext; Änderung braucht Laien- und Fachprüfung.
 src/lib/rules/quorum-2026-10-10.ts	Sonst zählen sie nur, wenn ihre Vollmacht auch Geschäfte deckt, die nicht angekündigt waren; eine Vo	224	Regelwerkstext; Änderung braucht Laien- und Fachprüfung.
@@ -89,8 +88,9 @@ src/lib/domain/ausnahmen.ts	Als Universalversammlung zur Abstimmung g	209	Bestan
 src/lib/domain/auszaehlung.ts	Während der Abstimmung entscheidet sie o	206	Bestand A6, Kürzen braucht die Laienprüfung
 src/lib/domain/entscheidbaum.ts	Rechtmässig ist eine andere Ordnung hier	217	Bestand A6, Kürzen braucht die Laienprüfung
 src/lib/domain/nutzniessung.ts	Nach ZGB Art. 712o Abs. 2 gilt der Nutzn	198	Bestand A6, Kürzen braucht die Laienprüfung
+src/lib/domain/reglement.ts	gilt die Klausel nicht, und es genügt das qualifizierte Mehr nach Art. 712g Abs. 3 ZGB (Wermelinger,	189	Bestandstext; wortgleich mit der Gegenmeinung der eingefrorenen Fassung 2026-10-18 (Schritt 8, Frage 4), deshalb nicht geteilt.
 src/lib/domain/protokoll.ts	Eine früher stattfindende Versammlung da	294	Bestand A6, Kürzen braucht die Laienprüfung
-src/lib/domain/protokoll.ts	Werden ausserhalb dieser Ausnahme Beschl	241	Bestand A6, Kürzen braucht die Laienprüfung
+src/lib/domain/protokoll.ts	Werden ausserhalb dieser Ausnahme Beschl	251	Bestand A6, Kürzen braucht die Laienprüfung. Seit Schritt 8 ganz gemessen: Der Satzteiler trennt nicht mehr an «Bst.» und «i.V.m.».
 src/lib/domain/vonhand.ts	War der Stand bei der Abstimmung ein and	181	Bestand A6, Kürzen braucht die Laienprüfung
 #
 # Die Satzfunktions-Bauform (A6, 29.10.2026) misst auch Ternäre je Zweig,
@@ -109,9 +109,9 @@ src/lib/domain/mehrhinweise.ts	Nach der anderen Lesart («…») würde für 	20
 src/lib/domain/mehrhinweise.ts	Unabhängig davon darf sie ohne Beschluss	353	Bestand A6, Kürzen braucht die Laienprüfung
 src/lib/domain/mehrhinweise.ts	Ihre Gemeinschaft lässt darüber zudem nu	183	Bestand A6, Kürzen braucht die Laienprüfung
 src/lib/domain/protokoll.ts	Soll neu entschieden werden, muss die Sa	209	Bestand A6, Kürzen braucht die Laienprüfung
-src/lib/domain/reglement.ts	Sie wird hier nicht automatisch angewand	234	Bestand A6, Kürzen braucht die Laienprüfung
-src/lib/domain/reglement.ts	Eine Abweichung davon wendet dieses Werk	271	Bestand A6, Kürzen braucht die Laienprüfung
-src/lib/domain/reglement.ts	Sie wird hier nicht angewandt: Sie lässt	284	Bestand A6, Kürzen braucht die Laienprüfung
+src/lib/domain/reglement.ts	Sie wird hier nicht automatisch angewand	234	Bestand A6; im Kasten unter einer hinterlegten Regel, für die Fassungen bis 2026-12-19 wortgleich (Kriterium 2 von Schritt 8); ab 2026-12-20 geteilt (GETEILT_IM_KASTEN) oder nicht mehr erreicht.
+src/lib/domain/reglement.ts	Eine Abweichung davon wendet dieses Werk	271	Bestand A6; im Kasten unter einer hinterlegten Regel, für die Fassungen bis 2026-12-19 wortgleich (Kriterium 2 von Schritt 8); ab 2026-12-20 geteilt (GETEILT_IM_KASTEN) oder nicht mehr erreicht.
+src/lib/domain/reglement.ts	Sie wird hier nicht angewandt: Sie lässt	284	Bestand A6; im Kasten unter einer hinterlegten Regel, für die Fassungen bis 2026-12-19 wortgleich (Kriterium 2 von Schritt 8); ab 2026-12-20 geteilt (GETEILT_IM_KASTEN) oder nicht mehr erreicht.
 src/lib/domain/rueckkommen.ts	Mit dem neuen Beschluss zur Sache wird d	232	Bestand A6, Kürzen braucht die Laienprüfung
 src/lib/rules/quorum-2026-10-29.ts	Das qualifizierte Mehr heisst: Mehr als 	241	Regelwerkstext; Änderung braucht Laien- und Fachprüfung.
 src/lib/rules/quorum-2026-10-29.ts	Erreicht der Beschluss dieses Mehr, aber	196	Regelwerkstext; Änderung braucht Laien- und Fachprüfung.
@@ -145,22 +145,7 @@ src/lib/rules/quorum-2026-12-05.ts	Gegen wen sich die Klage richten muss, hängt
 # Seit 01.12.2026 (K6VP-R3) liest die Konstantenform über Kommentare in der
 # Verkettung hinweg. Die folgenden Sätze sind Bestand, den sie erst jetzt misst,
 # kein dritter Fall für neue Sätze; kürzen braucht Laien- und Fachprüfung.
-src/lib/domain/ausnahmen.ts	Nur wenn ein Kreuz bei den Vertretern falsch erfasst war, etwa weil die Person gar nicht für Sie ode	269	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/auszaehlmappe.ts	An Traktanden mit qualifiziertem Mehr nach dem Gesetz ab der Fassung 2026-12-16 zählt Votum hier ein	190	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/gemeinschaft.ts	Setzen Sie den Haken nur, wenn Ihr Reglement die Stimme je Einheit klar auch für das qualifizierte M	197	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/lesarten.ts	Sieht ein Gericht die Folgeversammlung als neue erste an, kann ein Beschluss angefochten werden, für	204	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/lesarten.ts	Ob er sogar nichtig sein kann, also ungültig auch ohne Anfechtung, beurteilt die Lehre verschieden; 	197	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
 src/lib/domain/lesarten.ts	ob die Bezahlung einer Arbeit aus dem Erneuerungsfonds das qualifizierte Mehr braucht oder das einfa	218	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/miteigentum.ts	Eine Bestimmung wie «Mehr der Stimmenden, soweit das Gesetz nichts anderes vorschreibt» behält das G	216	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/reglement.ts	Bei den Wertquoten (Häkchen «Zusätzlich eine Wertquotenschwelle») wählen Sie in beiden Fällen «alle 	255	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/reglement.ts	Stellen Sie unten die Schwelle so ein, wie das Reglement sie nennt: für die vertretenen Wertquoten «	258	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/reglement.ts	Das heisst: Mehr als die Hälfte der anwesenden und vertretenen Eigentümer stimmt zu, und diese Zusti	196	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/reglement.ts	Sagt Votum das Übernehmen ab, weil Ihre Regel in einem Punkt mehr verlangt als die Karte, gilt beide	185	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/reglement.ts	Halten Sie dort auch fest, dass Sie das Ergebnis am Mehr der Karte gemessen haben, weil sich nicht b	196	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/verlauf.ts	Risiko: Das Mehr ist nicht milder als vorgeschlagen; nicht geprüft hat das Werkzeug, ob ein strenger	185	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/vonhand.ts	Erreicht der Antrag sie nicht, wird er erst vollzogen, wenn die Anfechtungsfrist für alle abgelaufen	250	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/vonhand.ts	Wer meint, die Bestimmung sei hier anzuwenden, kann den Beschluss innert eines Monats anfechten, in 	185	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
-src/lib/domain/vonhand.ts	Erreicht ein angenommener Antrag die eingewendete Bestimmung nicht, vollziehen Sie ihn, ausser es ei	258	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
 src/lib/rules/quorum-2026-10-25.ts	Stellt sie auf die Anwesenden ab, zählen Sie nach der Abstimmung alle Eigentümer ausser dem Beklagte	198	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
 src/lib/rules/quorum-2026-11-10.ts	Geht es um einen Prozess zwischen der Gemeinschaft und einem Eigentümer, gleich wer klagt, etwa wege	234	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
 src/lib/rules/quorum-2026-11-10.ts	Vergeben Sie Aufträge deshalb frühestens, wenn die Frist abgelaufen ist und einige Wochen danach kei	195	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
@@ -168,3 +153,10 @@ src/lib/rules/quorum-2026-11-20.ts	Ist eine nützliche Arbeit einem Eigentümer,
 src/lib/rules/quorum-2026-11-21.ts	Steht die Übertragung schon im Begründungsakt oder kam sie mit der Zustimmung aller ins Reglement, i	182	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
 src/lib/rules/quorum-2026-11-22.ts	Steht die Übertragung schon im Begründungsakt oder kam sie mit der Zustimmung aller ins Reglement, i	182	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
 src/lib/rules/quorum-2026-12-16.ts	Gibt es jeder Einheit eine Kopfstimme, ohne das klar auch dafür zu sagen, ist ein solcher Beschluss 	184	Bestand, erst seit der Messung über Kommentare hinweg sichtbar (K6VP-R3, 01.12.2026); Kürzen braucht Laien- und Fachprüfung
+src/lib/domain/auszaehlung.ts	innert eines Monats, seit er davon weiss: wer hier oder vertreten ist, ab heute, wer weder da noch v	189	Bestand, seit Schritt 8 ganz gemessen (der Satzteiler hält «Bst.» und «i.V.m.»); Änderung braucht Laien- und Fachprüfung (Pendenz S8-1).
+src/lib/domain/entscheidbaum.ts	Ist es zu schwach, kann jeder Eigentümer den Beschluss binnen Monatsfrist gerichtlich anfechten (ZGB	198	Bestand, seit Schritt 8 ganz gemessen (der Satzteiler hält «Bst.» und «i.V.m.»); Änderung braucht Laien- und Fachprüfung (Pendenz S8-1).
+src/lib/rules/quorum-2026-10-30.ts	… Ob das Gericht dann nur die Ablehnung aufhebt oder die Änderung selbst in Kraft setzt, ist nicht s	196	Bestand, seit Schritt 8 ganz gemessen (der Satzteiler hält «Bst.» und «i.V.m.»); Änderung braucht Laien- und Fachprüfung (Pendenz S8-1).
+src/lib/rules/quorum-2026-11-10.ts	Ebenso wenig sein Ehegatte und seine Verwandten in gerader Linie, etwa Eltern, Kinder oder Enkel, di	214	Bestand, seit Schritt 8 ganz gemessen (der Satzteiler hält «Bst.» und «i.V.m.»); Änderung braucht Laien- und Fachprüfung (Pendenz S8-1).
+src/lib/rules/quorum-2026-11-10.ts	Holen Sie die übrigen Unterschriften auf dem Blatt aus dem Saal: Wer es dort nicht unterschrieben ha	197	Bestand, seit Schritt 8 ganz gemessen (der Satzteiler hält «Bst.» und «i.V.m.»); Änderung braucht Laien- und Fachprüfung (Pendenz S8-1).
+src/lib/rules/quorum-2026-11-14.ts	Ihr Reglement darf eine andere Zählweise vorsehen, dafür braucht es aber die Zustimmung aller Eigent	190	Bestand, seit Schritt 8 ganz gemessen (der Satzteiler hält «Bst.» und «i.V.m.»); Änderung braucht Laien- und Fachprüfung (Pendenz S8-1).
+src/lib/rules/quorum-2026-11-14.ts	Soll diese Zählung unabhängig vom Streit gelten, gehört sie ins Reglement; dafür braucht es die Zust	223	Bestand, seit Schritt 8 ganz gemessen (der Satzteiler hält «Bst.» und «i.V.m.»); Änderung braucht Laien- und Fachprüfung (Pendenz S8-1).

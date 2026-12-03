@@ -48,7 +48,7 @@ const kasten = (rw: Regelwerk, id: string) => ergebniskarte(rw, knoten(rw, id)).
 
 describe('Fassung 2026-12-12', () => {
 	it('ist die aktuelle und in sich stimmig', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		expect(pruefeRegelwerk(NEU)).toStrictEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toStrictEqual([]);
 	});
@@ -126,9 +126,9 @@ describe('Mehrere Säumige und die Vollmacht (Laien C3B-L-4, C3B2-R3-L-2; Fachfr
 		const absatz = VOR_K['k-prozessfuehrung']!.find((a) => a.vorspann === 'Bei ausstehenden Beiträgen')!;
 		expect(absatz.text).toContain(MEHRERE_SAEUMIGE);
 		const skript = datei('scripts/quorumsbaum-export.mjs');
-		// Seit 2026-12-13 (c3c), 2026-12-14 (c3e) und 2026-12-15 (c3h) von der Folgefassung, die diesen Absatz weiterführt
-		// (`fassung-2026-12-14.test.ts`).
-		expect(skript).toContain("import { MEHRERE_SAEUMIGE, VOR_K } from '../src/lib/rules/quorum-2026-12-15.ts';");
+		// Seit 2026-12-13 (c3c), 2026-12-14 (c3e), 2026-12-15 (c3h) und 2026-12-19 (Schritt 7) von der Folgefassung, die
+		// diesen Absatz weiterführt (`fassung-2026-12-14.test.ts`).
+		expect(skript).toContain("import { MEHRERE_SAEUMIGE, VOR_K } from '../src/lib/rules/quorum-2026-12-19.ts';");
 	});
 });
 

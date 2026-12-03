@@ -191,10 +191,13 @@ import { LEHRE_UND_GERICHT } from '../src/lib/rules/quorum-2026-11-14.ts';
 // Fassung 2026-12-16 (Block B K6, Entscheid 0087) die Kopfstimme je Einheit am qualifizierten Mehr nur, wenn das
 // Reglement sie klar auch dafür vorsieht. Ab der Fassung 2026-12-17 (Block C K6, Entscheid 0085) an der Prozessführung
 // ohne Bewirtschaftung der vorsichtigere Satz zur Wahl. Ab der Fassung 2026-12-18 (K6 vor Prod) der sichere Weg zur
-// Kopfstimme je Einheit auch an Art. 647d Abs. 1 und den Karten zu Art. 712g Abs. 3. Sie ist die aktuelle.
+// Kopfstimme je Einheit auch an Art. 647d Abs. 1 und den Karten zu Art. 712g Abs. 3. Ab der Fassung 2026-12-19
+// (Schritt 7) an der Prozessführung Vertreter, Blatt und Partnerin, am sicheren Weg zur Kopfstimme je Einheit, was nach
+// der Frist gilt, die Wochen nach der Frist und der Abbruch. Ab der Fassung 2026-12-20 (Schritt 8) der Kasten
+// «Reglement» in Votum gegliedert; die Website behält bis Schritt 9b ihre Kurztexte. Sie ist die aktuelle.
 import { JE_EINHEIT, JE_EINHEIT_WEBSITE } from '../src/lib/rules/quorum-2026-12-13.ts';
-import { REGELWERK_2026_12_18 } from '../src/lib/rules/quorum-2026-12-18.ts';
-import { EINSTELLUNG_647D_NEU, JE_EINHEIT_OHNE_WEG, JE_EINHEIT_OHNE_WEG_WEBSITE } from '../src/lib/rules/quorum-2026-12-18.ts';
+import { REGELWERK_2026_12_20 } from '../src/lib/rules/quorum-2026-12-20.ts';
+import { ABBRUCH, EINSTELLUNG_647D_NEU, JE_EINHEIT_OHNE_WEG, JE_EINHEIT_OHNE_WEG_WEBSITE } from '../src/lib/rules/quorum-2026-12-19.ts';
 import {
 	JE_EINHEIT_ALLGEMEIN,
 	JE_EINHEIT_ALLGEMEIN_WEBSITE,
@@ -202,8 +205,9 @@ import {
 	JE_EINHEIT_QUALIFIZIERT_WEBSITE
 } from '../src/lib/rules/quorum-2026-12-16.ts';
 // Die Website-Bausteine von 2026-12-15 gelten unverändert weiter; die Fassung 2026-12-16 reicht sie nur durch. Die
-// Begründung ab 2026-12-17 (Block C K6) von dort, mit dem Satz zur Wahl ohne Bewirtschaftung.
-import { begruendungAufDerWebsite } from '../src/lib/rules/quorum-2026-12-17.ts';
+// Begründung ab 2026-12-17 (Block C K6) von dort, mit dem Satz zur Wahl ohne Bewirtschaftung; ab 2026-12-19 (Schritt 7,
+// Liste D) von dort, mit «das Bundesgericht», der Anwältin und «was die Vertreterin darf».
+import { begruendungAufDerWebsite } from '../src/lib/rules/quorum-2026-12-19.ts';
 import { AUSSTEHENDE_BEITRAEGE } from '../src/lib/rules/quorum-2026-11-27.ts';
 import {
 	ENTNAHME_ID as FONDS_ENTNAHME_ID,
@@ -238,8 +242,9 @@ import { NACH_K } from '../src/lib/rules/quorum-2026-12-10.ts';
 // Ab 2026-12-12 (c3b4) von dort: was «wie ein Abwesender» bewirkt, die Einladung und der dringende Fall. Ab 2026-12-13
 // (c3c) von dort, mit dem Blatt statt der weiteren Versammlung. Ab 2026-12-14 (c3e) von dort, mit der Folge auf dem
 // Blatt, der Einladungsfrist und dem dringenden Fall. Ab 2026-12-15 (c3h) von dort, mit der Frist für die Äusserung,
-// der Einladung ins Ausland und der vorläufigen Eintragung ohne Bewirtschaftung.
-import { MEHRERE_SAEUMIGE, VOR_K } from '../src/lib/rules/quorum-2026-12-15.ts';
+// der Einladung ins Ausland und der vorläufigen Eintragung ohne Bewirtschaftung. Ab 2026-12-19 (Schritt 7) von dort,
+// mit dem Vertreter, der nicht Eigentümer ist, und der Unterschrift nach einem Nein.
+import { MEHRERE_SAEUMIGE, VOR_K } from '../src/lib/rules/quorum-2026-12-19.ts';
 const TRAKTANDUM = TRAKTANDUM_VORHER.replace(MEHRERE_SAEUMIGE_VORHER, MEHRERE_SAEUMIGE);
 if (TRAKTANDUM === TRAKTANDUM_VORHER) throw new Error('Das Traktandum der Website trägt die mehreren Säumigen nicht.');
 // Ab der Fassung 2026-11-28 die Schlüssel im Wortlaut dieser Fassung: Der Hinweis zur Rücknahme an den Wahlkarten
@@ -251,22 +256,25 @@ if (TRAKTANDUM === TRAKTANDUM_VORHER) throw new Error('Das Traktandum der Websit
 // Ab 2026-12-06 (c1) die Sätze zur eingetragenen Partnerin neu (`PARTNER_WEBSITE` von dort) und Nr 47 der Anwendung neu.
 // Ab 2026-12-13 (c3c) die Sätze zur eingetragenen Partnerin von dort (`PARTNER_WEBSITE`, Proben und Rat), ab 2026-12-14
 // (c3e) von dort, mit Auftrag des Rats, Erstreckung, Reglement und «einem solchen Prozess»; ab 2026-12-15 (c3h) von
-// dort, mit Rat und Erstreckung ohne Bewirtschaftung.
+// dort, mit Rat und Erstreckung ohne Bewirtschaftung; ab 2026-12-19 (Schritt 7) von dort, mit dem Reglement, das nur
+// Familienmitglieder zulässt, und dem Vertreter, der nicht Eigentümer ist.
 import { NR47_ANWENDUNG } from '../src/lib/rules/quorum-2026-12-06.ts';
-import { PARTNER_WEBSITE, VOLLMACHT_AN_IHN_WEBSITE } from '../src/lib/rules/quorum-2026-12-15.ts';
+import { PARTNER_WEBSITE, VOLLMACHT_AN_IHN_WEBSITE } from '../src/lib/rules/quorum-2026-12-19.ts';
 // Ab 2026-12-07 (c2) die mehreren Säumigen in der Begründung. Ab 2026-12-09 (c3b) der Hinweis zur Vollmacht: Der
 // Schlüssel folgt ihm über `nachDieserFassung`, der Wert unten setzt die Konstante selbst ein und braucht deshalb die
 // dieser Fassung, sonst bliebe die Website still bei E. 3.8.
 // Ab 2026-12-13 (c3c) von dort, mit dem Rat zur eingetragenen Partnerin in der Einladung; ab 2026-12-14 (c3e) von dort,
-// «beim Traktandum zu einem solchen Prozess».
-import { VOLLMACHT_AN_IHN } from '../src/lib/rules/quorum-2026-12-15.ts';
+// «beim Traktandum zu einem solchen Prozess»; ab 2026-12-19 (Schritt 7) von dort.
+import { VOLLMACHT_AN_IHN } from '../src/lib/rules/quorum-2026-12-19.ts';
 // Ab 2026-12-10 (c3b2) die Schlüssel im Wortlaut dieser Fassung (die Karten mit der älteren Form der Wartezeit), ab
 // 2026-12-11 (c3b3) mit dem Blatt an den sechs Karten mit Frist, ab 2026-12-12 (c3b4) mit den Säumigen, der Vollmacht
 // an den Säumigen (seit c3b4 auch der Wert oben) und dem Blatt mit Ort und Datum, ab 2026-12-13 (c3c) mit der
 // Kopfstimme je Einheit und den Sätzen zur eingetragenen Partnerin, ab 2026-12-14 (c3e) mit der Prozessführung, ab
 // 2026-12-15 (c3h) mit dem Fall ohne Bewirtschaftung, ab 2026-12-16 (Block B K6) mit dem qualifizierten Mehr je
-// Einheit, ab 2026-12-17 (Block C K6) mit dem Satz zur Wahl, ab 2026-12-18 mit der Erklärung zu Art. 647d.
-import { nachDieserFassung } from '../src/lib/rules/quorum-2026-12-18.ts';
+// Einheit, ab 2026-12-17 (Block C K6) mit dem Satz zur Wahl, ab 2026-12-18 mit der Erklärung zu Art. 647d, ab
+// 2026-12-19 (Schritt 7) mit den Sätzen dieser Fassung.
+// Seit Schritt 8 aus 2026-12-20: Der Hinweis zur Partnerin sagt dort «an den Stimmen der Partnerin» (S8L-3).
+import { nachDieserFassung } from '../src/lib/rules/quorum-2026-12-20.ts';
 import { F1_ANWENDUNG } from '../src/lib/rules/quorum-2026-12-02.ts';
 import { ERRICHTEN_ID as FONDS_ERRICHTEN_ID } from '../src/lib/rules/quorum-2026-11-18.ts';
 import {
@@ -336,7 +344,7 @@ import { HERKUNFT_FINDEN_ABWEICHUNG as HERKUNFT_FINDEN } from '../src/lib/domain
 import { saetze as saetzeVon } from './lib/textform.mjs';
 import { createHash } from 'node:crypto';
 
-const rw = REGELWERK_2026_12_18;
+const rw = REGELWERK_2026_12_20;
 
 /** Die Karten mit Einstimmigkeit, weil statt der Versammlung entschieden wird (ab 2026-10-27). */
 const STATT_VERSAMMLUNG = new Set([BEWIRTSCHAFTUNG_STATT_ID, UEBERTRAGUNG_STATT_ID]);
@@ -1001,6 +1009,22 @@ const SCHRANKE_ZUM_STREIT_WEBSITE = ersetzeGenau(
 	SCHRANKE_NEBENPUNKTE
 );
 
+/** Die Hilfe zu `f1-1` nach dem mechanischen Schritt von `text()`, und wie die Website sie sagt (Eintrag unten). */
+const HILFE_F1_1_SCHLUESSEL =
+	'Reparatur, Ersatz von Defektem durch Gleichwertiges, behördliche Auflage. ' +
+	'Massgebend ist, ob ohne die Massnahme Wert oder Gebrauchsfähigkeit leiden. ' +
+	'<strong>Erhalten lässt sich nur, was schon da ist:</strong> Was neu geschaffen wird, ein Lift, ' +
+	'wo es keinen gab, eine Photovoltaikanlage, ein zusätzlicher Balkon, ist keine ' +
+	'Erhaltung, auch wenn es das Haus aufwertet und alle es vernünftig finden. ' +
+	'Fragen Sie sich zuerst: Bestand die Sache bisher, und wird sie wiederhergestellt?';
+const HILFE_F1_1_WEBSITE =
+	'Reparatur, Ersatz von Defektem durch Gleichwertiges, behördliche Auflage. ' +
+	'Massgebend ist, ob ohne die Massnahme Wert oder Gebrauchsfähigkeit leiden. ' +
+	'<strong>Erhalten lässt sich nur, was schon da ist:</strong> Ein Lift, wo es keinen gab, ' +
+	'eine Photovoltaik-Anlage oder ein zusätzlicher Balkon ist keine Erhaltung, ' +
+	'auch wenn es das Haus aufwertet und alle es vernünftig finden. ' +
+	'Fragen Sie sich zuerst: Bestand die Sache bisher, und wird sie wiederhergestellt?';
+
 const UMFORMULIERUNGEN = new Map([
 	// **Der Grenzfall der Nutzung: die Köpfe nicht als gesichert** (Runde 3, S2; Codeprüfung
 	// M1). Der Hinweis nannte die Zählung unter den Anwesenden ohne Vorbehalt, wo die Karten
@@ -1385,20 +1409,11 @@ const UMFORMULIERUNGEN = new Map([
 	// Der Einschub «— ein Lift, … Balkon —» wird ohne Gedankenstriche zum
 	// Kommasalat (fünf Kommas in einem Satz). Die Beispiele werden zum Subjekt,
 	// der Satz kommt ohne Einschub aus.
-	[
-		'Reparatur, Ersatz von Defektem durch Gleichwertiges, behördliche Auflage. ' +
-			'Massgebend ist, ob ohne die Massnahme Wert oder Gebrauchsfähigkeit leiden. ' +
-			'<strong>Erhalten lässt sich nur, was schon da ist:</strong> Was neu geschaffen wird, ein Lift, ' +
-			'wo es keinen gab, eine Photovoltaikanlage, ein zusätzlicher Balkon, ist keine ' +
-			'Erhaltung, auch wenn es das Haus aufwertet und alle es vernünftig finden. ' +
-			'Fragen Sie sich zuerst: Bestand die Sache bisher, und wird sie wiederhergestellt?',
-		'Reparatur, Ersatz von Defektem durch Gleichwertiges, behördliche Auflage. ' +
-			'Massgebend ist, ob ohne die Massnahme Wert oder Gebrauchsfähigkeit leiden. ' +
-			'<strong>Erhalten lässt sich nur, was schon da ist:</strong> Ein Lift, wo es keinen gab, ' +
-			'eine Photovoltaik-Anlage oder ein zusätzlicher Balkon ist keine Erhaltung, ' +
-			'auch wenn es das Haus aufwertet und alle es vernünftig finden. ' +
-			'Fragen Sie sich zuerst: Bestand die Sache bisher, und wird sie wiederhergestellt?'
-	],
+	[HILFE_F1_1_SCHLUESSEL, HILFE_F1_1_WEBSITE],
+	// Ab der Fassung 2026-12-19 (Schritt 7, C) mit dem Abbruch dahinter. Die Hilfe wird dann geteilt
+	// (`geteilteHilfe`): Der Anfang ist die bisherige Hilfe und trifft den Eintrag davor, der Rest ist der
+	// Abbruch; das Ganze trifft diesen Eintrag, und beide Teile ergeben zusammen das Ganze.
+	[`${HILFE_F1_1_SCHLUESSEL} ${ABBRUCH}`, `${HILFE_F1_1_WEBSITE} ${ABBRUCH}`],
 	// Laiensicht (Auftraggeber, 15.08.2026): Auf der Website steckt die Zählanweisung
 	// im Zahlenbeispiel und im Wortlaut-Kasten der Karte; der zweite Satz der
 	// E2-Formel doppelte sie und überlud den Einstieg. Die App behält die
@@ -2153,7 +2168,10 @@ const REGLEMENT_WEBSITE = new Map([
 	[
 		'k-baulich-luxurioes-ausweg',
 		{
-			zu: 'e431c5af586d',
+			// Ab der Fassung 2026-12-19 (Schritt 7, B) nennt der Rechtssatz der Anwendung die Wochen nach der Frist; die
+			// Website setzt ihre Wartezeit an diesem Kurztext schon selbst (`WARTEN_FORMEN`, `WARTEN_ERWARTET`). Prüfsumme
+			// deshalb ohne neuen Kurztext nachgezogen (bis dahin e431c5af586d).
+			zu: '6998f790d2f7',
 			text:
 				'Erhöhen darf Ihr Reglement dieses Mehr nach dem führenden Kommentar nicht. Ob es das Mehr ' +
 				'senken darf, ist umstritten. Die drei Bedingungen weiter unten gelten in jedem Fall. ' +

@@ -12,7 +12,10 @@
  *
  * Gelesen werden Konstanten in Grossbuchstaben mit mindestens `MINDESTENS`
  * Zeichen. Verkettungen sind zusammengesetzt, eine Lücke (`${…}`) und ein
- * Bezeichner in der Kette stehen für beliebigen Text. Ein Satz, den erst die
+ * Bezeichner in der Kette stehen für eine Zahl oder eine Zeichenkette, die das
+ * Drehbuch selbst trägt, etwa die Fundstelle, die es eingibt. Für beliebigen
+ * Text stand die Lücke bis zum 02.12.2026; dann liess sie den Mittelteil eines
+ * Satzes ungeprüft (S6-6). Ein Satz, den erst die
  * Laufzeit baut oder der als Gegenteil («darf nicht mehr dastehen») erwartet
  * wird, steht mit Grund in `OHNE_QUELLE`.
  */
@@ -121,8 +124,26 @@ function endstueck(satz: string, hinten: string): number {
 	return 0;
 }
 
-/** Ob der Satz in einem Text steht, höchstens über eine Lücke hinweg, mit mindestens zwölf Zeichen auf jeder Seite. */
-function steht(satz: string): boolean {
+/** Was eine Lücke im Satz füllen darf: eine Zahl oder eine Eingabe des Drehbuchs. */
+const fuellt = (fuellung: string, eingaben: ReadonlySet<string>) => /^[\d\s.,'’%/-]+$/.test(fuellung) || eingaben.has(fuellung);
+
+/** Jede Zeichenkette eines Drehbuchs, als die Eingaben, mit denen eine Lücke gefüllt sein darf. */
+function eingabenVon(datei: string): Set<string> {
+	const sf = ts.createSourceFile(datei, readFileSync(datei, 'utf8'), ts.ScriptTarget.Latest, true);
+	const raus = new Set<string>();
+	const besuch = (k: ts.Node): void => {
+		if (ts.isStringLiteralLike(k)) raus.add(k.text);
+		ts.forEachChild(k, besuch);
+	};
+	besuch(sf);
+	return raus;
+}
+
+/**
+ * Ob der Satz in einem Text steht, höchstens über eine Lücke hinweg, mit mindestens zwölf Zeichen auf jeder Seite
+ * und einer Füllung, die `fuellt`.
+ */
+function steht(satz: string, eingaben: ReadonlySet<string> = new Set()): boolean {
 	return QUELLEN.some((q) => {
 		const stuecke = q.split(LUECKE);
 		return stuecke.some((stueck, i) => {
@@ -130,13 +151,14 @@ function steht(satz: string): boolean {
 			if (i === 0) return false;
 			const vorn = anfangsstueck(satz, stuecke[i - 1]);
 			const hinten = endstueck(satz, stueck);
-			return vorn >= 12 && hinten >= 12 && vorn + hinten <= satz.length;
+			return vorn >= 12 && hinten >= 12 && vorn + hinten <= satz.length && fuellt(satz.slice(vorn, satz.length - hinten), eingaben);
 		});
 	});
 }
 
 describe.each(DREHBUECHER)('die Sätze in %s', (name) => {
 	const alle = konstanten(join('e2e', name));
+	const eingaben = eingabenVon(join('e2e', name));
 
 	it('werden gelesen', () => {
 		expect(alle.length).toBeGreaterThanOrEqual(name.startsWith('lesarten') ? 40 : 6);
@@ -144,9 +166,22 @@ describe.each(DREHBUECHER)('die Sätze in %s', (name) => {
 	});
 
 	it('stehen so in der Quelle, ausser die genannten', () => {
-		const fehlen = alle.filter(([, satz]) => !steht(satz)).map(([k]) => k);
+		const fehlen = alle.filter(([, satz]) => !steht(satz, eingaben)).map(([k]) => k);
 		expect(fehlen.sort()).toEqual(Object.keys(OHNE_QUELLE[name]).sort());
 	});
+});
+
+/** S6-6: Der eine Satz über eine Lücke, mit der Fundstelle des Drehbuchs und mit einem anderen Mittelteil. */
+it('lässt über eine Lücke nur eine Eingabe des Drehbuchs oder eine Zahl zu', () => {
+	const eingaben = eingabenVon(join('e2e', 'lesarten-l13.mjs'));
+	const ueberLuecke = konstanten(join('e2e', 'lesarten-l13.mjs')).filter(([, satz]) => !QUELLEN.some((q) => q.includes(satz)) && steht(satz, eingaben));
+	expect(ueberLuecke.map(([k]) => k)).toHaveLength(1);
+	const [, satz] = ueberLuecke[0];
+	const fundstelle = [...eingaben].find((e) => e.length > 5 && satz.includes(e));
+	expect(fundstelle).toBeDefined();
+	expect(steht(satz, new Set())).toBe(false);
+	expect(steht(satz.replace(fundstelle ?? '', '12'), new Set())).toBe(true);
+	expect(steht(satz.replace(fundstelle ?? '', 'ein Mittelteil, den niemand prüft. Und noch ein Satz'), eingaben)).toBe(false);
 });
 
 it('eine geänderte Quelle fiele auf', () => {

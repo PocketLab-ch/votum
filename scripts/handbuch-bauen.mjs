@@ -212,14 +212,15 @@ export function betriebsangaben(text, datei, regeln = BETRIEBSANGABEN) {
   const erlaubt = new Set(BETRIEBSANGABEN_AUSNAHMEN.filter((a) => a.datei === datei).map((a) => a.treffer));
   /** @type {{ zeile: number, treffer: string, was: string }[]} */
   const funde = [];
-  text.split("\n").forEach((zeile, i) => {
-    for (const { muster, was } of regeln) {
-      for (const t of zeile.matchAll(muster)) {
-        if (!erlaubt.has(t[0])) funde.push({ zeile: i + 1, treffer: t[0], was });
-      }
+  // Über den ganzen Text, nicht je Zeile: Markdown bricht um, und «(Migration\n155)» stand so
+  // im Handbuch, ohne dass eine Regel es sah (S6-3, 02.12.2026). Gemeldet wird die Zeile des Anfangs.
+  for (const { muster, was } of regeln) {
+    for (const t of text.matchAll(muster)) {
+      const zeile = text.slice(0, t.index).split("\n").length;
+      if (!erlaubt.has(t[0])) funde.push({ zeile, treffer: t[0], was });
     }
-  });
-  return funde;
+  }
+  return funde.sort((a, b) => a.zeile - b.zeile);
 }
 
 // Wird vor dem Rendern auf die Namen der aufgenommenen Kapitel gesetzt.
@@ -651,6 +652,13 @@ export function ohneInterneAbschnitte(roh, datei) {
  * Fachwörter bleiben frei («Entscheidbaum», «der Entscheid des Vorsitzes», «Befund» der
  * Antragsprüfung). Gilt ausserhalb der Marke `nur-intern`. Eine andere Wendung sieht die Regel nicht.
  */
+/**
+ * Ein Leerzeichen im Muster trifft auch einen Zeilenumbruch: Markdown bricht zwischen den Wörtern um, und die Suche
+ * läuft über den ganzen Text (Codeprüfung Schritt 7, Block E, N1; wie `breit()` in `check-internverweise`).
+ * @param {RegExp} muster
+ */
+const umbruchfest = (muster) => new RegExp(muster.source.replace(/ /g, "\\s+"), muster.flags);
+
 export const INTERNE_GESCHICHTE = [
   { muster: /\bAuftraggeber|\bProduktentscheid|\bPraxisdurchlauf/g, was: "der Auftraggeber" },
   { muster: /\bEntscheide?n? 0\d{3}\b/g, was: "eine Entscheidnummer" },
@@ -658,8 +666,14 @@ export const INTERNE_GESCHICHTE = [
   { muster: /`[0-9a-f]{7,40}`|\bCommits? [0-9a-f]{7,40}\b/g, was: "ein Commit" },
   { muster: /\bquellen\b|\.[a]uftraege|\b(?:pendenzen(?:-\w+)?|proben|freigabe)\.md|\b(?:rechtspruefung|befunde|plan|bericht|erhebung|abgleich|anwalt\w*|zweitpruefung|echte-protokolle|einordnung|gegenlesung|juristische-pruefung|pruefauftrag|vorbereitung|veroeffentlichung)-[\w-]+\.md\b|\bdocs\/(?:audit|ausit|pruefung)\//g, was: "ein internes Papier" },
   { muster: /\b(?:N?FR|AD)-\d+\b/g, was: "eine Anforderungsnummer" },
+  // Migrationsnummern sind Bauweise, nicht Anleitung (S6-3, 02.12.2026): «Migration 087», «Migrationen 012 bis
+  // zum 015», «bis zur 087», ein Pfad `migrations/087…` und ein blosser Dateiname `087_name.sql`.
+  {
+    muster: /\bMigration(?:en|sdatei(?:en)?|sstand|snummer(?:n)?)?\s+(?:Nr\.\s*)?\d{1,4}\b|\bmigrations\/\d|\b\d{3,4}_\w+\.sql\b|\b\d{3}\s+bis\s+zu[mr]\s+\d{3,4}\b(?![.\d])/gi,
+    was: "eine Migrationsnummer",
+  },
   { muster: /\bstand hier\b|\bPrüfverbunds?\b|\bPrüfbestand\b|\bKorrekturrunde|\bAudit vom\b|\bEntscheid vom \d|\bBlock [A-Za-z]\d|\bF\d[a-z]? B\d|\bPrüfdurchgang\b|\bDeepSeek\b|\bPrüflauf vor jedem|\b[Gg]emeldet am \d/g, was: "Entwicklungsgeschichte" },
-];
+].map((r) => ({ ...r, muster: umbruchfest(r.muster) }));
 
 /** Die Regel, deretwegen ein Abschnitt überhaupt `nur-intern` ist; sie gilt darin nicht. */
 const WERKZEUGREGEL = /^ein Werkzeug dieses Hauses\b/;

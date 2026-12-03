@@ -1691,7 +1691,8 @@ export const RISIKO_NEIN =
 	// «keines» vorweg (las sich als Entwarnung, und ein strengeres Mehr kann
 	// eine Ablehnung anfechtbar machen, Rz. 235a ad Art. 712m); «Bezugsgrösse»
 	// ist das Wort der übrigen Seiten statt «Basis».
-	'Risiko: Das Mehr ist nicht milder als vorgeschlagen; nicht geprüft hat das Werkzeug, ob ein ' +
+	// Schritt 7, S4-2: 185 Zeichen, deshalb geteilt.
+	'Risiko: Das Mehr ist nicht milder als vorgeschlagen. Nicht geprüft hat das Werkzeug, ob ein ' +
 	'strengeres zu Recht galt und ob alle Eigentümer oder nur die Anwesenden zählen (Bezugsgrösse)';
 
 /**

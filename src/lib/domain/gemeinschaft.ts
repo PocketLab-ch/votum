@@ -691,8 +691,9 @@ export const QUALIFIZIERT_JE_EINHEIT_BESCHRIFTUNG = 'Gilt auch für das qualifiz
 export const QUALIFIZIERT_JE_EINHEIT_HILFE =
 	// Runde 1 (Laien K6B-L-1, Fach K6B-F-5): ein Beispiel für «klar», und der allgemeine Satz als Fall für «leer»; offen
 	// ist er, nicht ausgeschlossen (Fach K6B-F-3), deshalb «nicht sicher».
-	'Setzen Sie den Haken nur, wenn Ihr Reglement die Stimme je Einheit klar auch für das qualifizierte Mehr vorsieht, ' +
-	'etwa weil es diese Beschlüsse nennt oder sie ausdrücklich für alle Beschlüsse gibt. ' +
+	// Schritt 7, S4-2: der erste Satz hatte 197 Zeichen, deshalb geteilt.
+	'Setzen Sie den Haken nur, wenn Ihr Reglement die Stimme je Einheit klar auch für das qualifizierte Mehr vorsieht. ' +
+	'Klar ist es etwa, wenn es diese Beschlüsse nennt oder die Stimme ausdrücklich für alle Beschlüsse gibt. ' +
 	'Ein allgemeiner Satz wie «Jede Einheit hat eine Stimme» genügt dafür nicht sicher; lassen Sie den Haken dann leer, ' +
 	'und Votum zählt dort eine Kopfstimme je Eigentümer.';
 

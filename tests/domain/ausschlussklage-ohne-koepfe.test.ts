@@ -51,7 +51,8 @@ describe('Ausschlussklage, Regel ohne Köpfe', () => {
 			quotenSchwelle: { zaehler: 1, nenner: 2, art: 'mehr_als' }
 		});
 		expect(ohne.vorbehalt).toBe('gemischt');
-		expect(ohne.text).toContain('weil sie die Köpfe nicht zählt, die das Gesetz hier verlangt');
+		// Ab 2026-12-20 in zwei Sätzen (Schritt 8, Frage 4, `GETEILT_IM_KASTEN`); bis 2026-12-19 «weil sie die Köpfe nicht zählt».
+		expect(ohne.text).toContain('Sie zählt die Köpfe nicht, die das Gesetz hier verlangt');
 		expect(ohne.text).not.toContain('bei den Köpfen mehr');
 	});
 

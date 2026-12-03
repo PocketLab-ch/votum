@@ -16,7 +16,7 @@ import {
 	ZAEHLBASIS_ANWESENDE,
 	type ErgebnisNachAndererLesart
 } from '$lib/domain/auszaehlung';
-import { lesartVon, RAT_WEITERGEBEN, zweiteErmaechtigung, L9_JE_EINHEIT } from '$lib/domain/lesarten';
+import { lesartVon, RAT_WEITERGEBEN, zweiteErmaechtigung, L9_JE_EINHEIT, L9_WERTQUOTEN } from '$lib/domain/lesarten';
 import { VERWALTUNG_ANGABE_ANDERE_LEITUNG } from '$lib/domain/mehrhinweise';
 import { beschriftung } from '$lib/domain/verlauf';
 
@@ -41,8 +41,9 @@ describe('Nr 61: L9, Rat nach einer Ablehnung unter der Vorgabe', () => {
 		expect(leitung).toContain(
 			'Sicherer ist, den Antrag an einer weiteren Versammlung erneut zu stellen, auch einer ' +
 				'ausserordentlichen; nötig ist dann mehr als die Hälfte aller Eigentümer ausser dem Beklagten. ' +
-				// Seit Block c3c (Fachfrage C3C-F-1-2) die Kopfstimme je Einheit, wie unter L10.
-				`${L9_JE_EINHEIT} ` +
+				// Seit Block c3c (Fachfrage C3C-F-1-2) die Kopfstimme je Einheit, wie unter L10; seit Schritt 7 (A-3) die
+				// Regel allein nach Wertquoten.
+				`${L9_JE_EINHEIT} ${L9_WERTQUOTEN} ` +
 				'Sagen Sie mit der Einladung allen, dass Fernbleiben wie ein Nein wirkt und wer nicht kommen ' +
 				'kann, eine Vollmacht geben kann. Eine Vollmacht an den Beklagten oder an Angehörige im Ausstand ' +
 				'wirkt dabei wie ein Nein.'

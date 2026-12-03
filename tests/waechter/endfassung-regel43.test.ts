@@ -78,6 +78,11 @@ import {
 	REGLEMENT_SATZ
 } from '$lib/rules/quorum-2026-11-15';
 import { VOLLMACHT_AN_IHN as VOLLMACHT_AN_IHN_AKTUELL } from '$lib/rules/quorum-2026-12-14';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '$lib/rules/quorum-2026-12-20';
+
+// Seit Schritt 8 (Fassung 2026-12-20, S8L-3) nennt der Hinweis zur Partnerin zweimal «an den Stimmen der Partnerin»;
+// das Handbuch folgt der aktuellen Karte.
+const nachSchritt8 = (t: string) => ERSETZUNGEN_2026_12_20.reduce((x, [alt, neu]) => x.split(alt).join(neu), t);
 
 function tief(w: unknown, aus: string[]): void {
 	if (typeof w === 'string') aus.push(w);
@@ -738,8 +743,9 @@ describe('«Texte nach 0047», die zwölf Punkte', () => {
 		// Seit 2026-12-10 (c3b2) folgen die Schlüssel `nachDieserFassung` der aktuellen Fassung (seit Block C K6
 		// 2026-12-17); der Wert seit c3h bei 2026-12-15, in 2026-12-16 und 2026-12-17 unverändert (dazu seit c3c die
 		// eingetragene Partnerin in der Einladung, C3C-F-3-3).
-		expect(exportskript).toContain("import { VOLLMACHT_AN_IHN } from '../src/lib/rules/quorum-2026-12-15.ts';");
-		expect(exportskript).toContain("import { nachDieserFassung } from '../src/lib/rules/quorum-2026-12-18.ts';");
+		// Seit Schritt 7 Wert und Schlüssel aus 2026-12-19 (Vertreter, der nicht Eigentümer ist).
+		expect(exportskript).toContain("import { VOLLMACHT_AN_IHN } from '../src/lib/rules/quorum-2026-12-19.ts';");
+		expect(exportskript).toContain("import { nachDieserFassung } from '../src/lib/rules/quorum-2026-12-20.ts';");
 		expect(exportskript).toContain('`${ANGEHOERIGE_BERATUNG} ` +');
 		// Seit 2026-12-13 (c3c, Codeprüfung N4) ohne den Rat zur Partnerin, der auf der Website in `PARTNER_WEBSITE` steht.
 		expect(exportskript).toContain('`${VOLLMACHT_AN_IHN_WEBSITE} Bei den Wertquoten zählt trotz des Ausstands das Ganze, auch die Wertquoten des ` +');
@@ -754,11 +760,9 @@ describe('«Texte nach 0047», die zwölf Punkte', () => {
 		const handbuch = datei('docs/versammlung-fuehren.md');
 		// In einem Zug, damit der Schritt nicht in einen anderen Abschnitt wandern kann (Codeprüfung K5 G6, Runde 2).
 		// Seit der Fassung 2026-12-09 mit dem Hinweis zur Vollmacht dieser Fassung (Block c3b), seit 2026-12-12 dem aus c3b4.
-		expect(handbuch).toContain(
-			`Abstimmung nimmt er nicht teil. ${ANGEHOERIGE_BERATUNG} ${VOLLMACHT_AN_IHN_AKTUELL} **Seit der Fassung 2026-12-01**, ` +
+		expect(handbuch).toContain(nachSchritt8(`Abstimmung nimmt er nicht teil. ${ANGEHOERIGE_BERATUNG} ${VOLLMACHT_AN_IHN_AKTUELL} **Seit der Fassung 2026-12-01**, ` +
 				`ergänzt in den Fassungen 2026-12-02, 2026-12-06, 2026-12-13, 2026-12-14, 2026-12-15 und 2026-12-16, sagt die Karte auch, was für eine eingetragene Partnerin des Eigentümers gilt: ` +
-				`${PARTNER_ANWENDUNG} ${PARTNER_VOLLMACHT}`
-		);
+				`${PARTNER_ANWENDUNG} ${PARTNER_VOLLMACHT}`));
 		expect(handbuch).not.toContain('zählen Sie ihre Stimme so, als wäre sie ein Nein');
 		expect(imKern('Seine Angehörigen stimmen nur nicht mit.')).toEqual([]);
 		expect(datei('scripts/quorumsbaum-export.mjs')).not.toContain('kann (BGE 134 III 481 E. 3.8; Rz. 150 ad Art. 712m)');

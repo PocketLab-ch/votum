@@ -62,7 +62,7 @@ const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 const NAME = `Prüflauf Einlass vorab ${LAUF}`;
 const LEUTE = ['Amuster', 'Bmuster', 'Cmuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['400', '300', '300'];
-const [AMSLER, BRUNNER, CAFLISCH] = LEUTE;
+const [AMUSTER, BMUSTER, CMUSTER] = LEUTE;
 /** Erfunden. */
 const VERWALTUNG = 'Prüfverwaltung Muster AG';
 const ZWEITE = 'Zweite Verwaltung AG';
@@ -376,12 +376,12 @@ try {
 	});
 
 	await schritt('Fall 1: Vollmacht für Bmuster vorab an «Prüfverwaltung Muster AG», mit Häkchen, nicht bestätigt', async () => {
-		await erfasseVorab(v, BRUNNER, VERWALTUNG);
+		await erfasseVorab(v, BMUSTER, VERWALTUNG);
 		return 'erfasst, unbestätigt, Kennzeichnung «Verwaltung»';
 	});
 
 	await schritt('Fall 1: Vollmacht für Cmuster vorab an «Zweite Verwaltung AG», mit Häkchen, nicht bestätigt', async () => {
-		await erfasseVorab(v, CAFLISCH, ZWEITE);
+		await erfasseVorab(v, CMUSTER, ZWEITE);
 		return 'erfasst, unbestätigt, Kennzeichnung «Verwaltung»';
 	});
 
@@ -398,16 +398,16 @@ try {
 			(await form.locator('input[name="bevollmaechtigtName"]').inputValue()) === '',
 			'Das Namensfeld ist nicht leer'
 		);
-		const b = eintragVon(form, BRUNNER);
+		const b = eintragVon(form, BMUSTER);
 		behaupte(await b.count(), `Bmuster steht in «Vollmacht für» nicht: ${sauber(await form.innerText()).slice(0, 500)}`);
 		behaupte(await b.locator('input[name="vertritt"]').isDisabled(), 'Bmuster ist wählbar, obwohl vorab bevollmächtigt');
 		const t = sauber(await b.innerText());
 		behaupte(t.includes(gesperrtAn(VERWALTUNG)), `Bmuster trägt nicht «${gesperrtAn(VERWALTUNG)}»: ${t}`);
 		behaupte(!t.includes(HINWEIS_FREI), `Bmuster trägt den Hinweis «${HINWEIS_FREI}» ohne Namen: ${t}`);
-		const c = eintragVon(form, CAFLISCH);
+		const c = eintragVon(form, CMUSTER);
 		behaupte(await c.locator('input[name="vertritt"]').isDisabled(), 'Cmuster ist wählbar, obwohl vorab bevollmächtigt');
 		behaupte(sauber(await c.innerText()).includes(gesperrtAn(ZWEITE)), `Cmuster trägt nicht «${gesperrtAn(ZWEITE)}»`);
-		behaupte(!(await eintragVon(form, AMSLER).locator('input[name="vertritt"]').isDisabled()), 'Amuster ist gesperrt, obwohl frei');
+		behaupte(!(await eintragVon(form, AMUSTER).locator('input[name="vertritt"]').isDisabled()), 'Amuster ist gesperrt, obwohl frei');
 		return t;
 	});
 
@@ -415,7 +415,7 @@ try {
 		const form = await einlassMaske(v);
 		await form.locator('input[name="bevollmaechtigtName"]').fill(FREMD);
 		await seite.waitForTimeout(500);
-		const b = eintragVon(form, BRUNNER);
+		const b = eintragVon(form, BMUSTER);
 		behaupte(await b.locator('input[name="vertritt"]').isDisabled(), 'Bmuster ist für eine fremde Person wählbar');
 		const t = sauber(await b.innerText());
 		behaupte(t.includes(gesperrtAn(VERWALTUNG)), `Bmuster trägt nicht «${gesperrtAn(VERWALTUNG)}»: ${t}`);
@@ -429,7 +429,7 @@ try {
 	await schritt('Fall 4: «prüfverwaltung  muster ag»: Bmuster wählbar, Hinweis, Kästchen angekreuzt', async () => {
 		const form = await einlassMaske(v);
 		await form.locator('input[name="bevollmaechtigtName"]').fill(VERWALTUNG_GETIPPT);
-		const b = eintragVon(form, BRUNNER);
+		const b = eintragVon(form, BMUSTER);
 		await warteBis(
 			async () => !(await b.locator('input[name="vertritt"]').isDisabled()),
 			`Bmuster bleibt für den Namen «${VERWALTUNG_GETIPPT}» gesperrt: ${sauber(await b.innerText())}`
@@ -442,7 +442,7 @@ try {
 		const vorher = await form.locator('input[name="istVerwaltungVorher"]').inputValue();
 		behaupte(vorher === 'ja', `Das versteckte Feld istVerwaltungVorher steht auf «${vorher}», erwartet «ja»`);
 		// Cmuster hängt an einem anderen Namen und bleibt gesperrt.
-		behaupte(await eintragVon(form, CAFLISCH).locator('input[name="vertritt"]').isDisabled(), 'Cmuster ist für diesen Namen wählbar');
+		behaupte(await eintragVon(form, CMUSTER).locator('input[name="vertritt"]').isDisabled(), 'Cmuster ist für diesen Namen wählbar');
 		return t;
 	});
 
@@ -452,24 +452,24 @@ try {
 		const haken = form.locator('input[name="istVerwaltung"]');
 		await warteBis(() => haken.isChecked(), 'Das Kästchen ist nicht vorbelegt');
 		await haken.uncheck();
-		const box = eintragVon(form, BRUNNER).locator('input[name="vertritt"]');
+		const box = eintragVon(form, BMUSTER).locator('input[name="vertritt"]');
 		await warteBis(async () => !(await box.isDisabled()), 'Bmuster bleibt gesperrt');
 		await box.check();
 		await abschicken(form.locator('button[type="submit"]').first());
 		const text = await seitentext();
 		behaupte(
-			text.includes(quittungsanfang(VERWALTUNG_GETIPPT, BRUNNER)) && text.includes(QUITTUNG_ENDE),
+			text.includes(quittungsanfang(VERWALTUNG_GETIPPT, BMUSTER)) && text.includes(QUITTUNG_ENDE),
 			`Keine Quittung des Einlasses für Bmuster: ${text.slice(0, 600)}`
 		);
 		await gehe(`/versammlungen/${v}/anwesenheit`);
-		const zeile = sauber(await seite.locator('tr', { hasText: BRUNNER }).first().innerText());
+		const zeile = sauber(await seite.locator('tr', { hasText: BMUSTER }).first().innerText());
 		behaupte(/vertreten durch/.test(zeile), `Bmuster steht nicht als vertreten da: ${zeile.slice(0, 300)}`);
 		behaupte(/anwesend/i.test(zeile), `Bmuster steht nicht als anwesend da: ${zeile.slice(0, 300)}`);
 		return zeile;
 	});
 
 	await schritt('Fall 4: Unter Vollmachten ist Bmusters Vollmacht bestätigt, mit dem Knopf «Als Verwaltung kennzeichnen»', async () => {
-		const k = await wirksameVollmacht(v, BRUNNER);
+		const k = await wirksameVollmacht(v, BMUSTER);
 		behaupte(/Bestätigt/.test(k.text), `Die Vollmacht für Bmuster ist nicht bestätigt: ${k.text.slice(0, 300)}`);
 		behaupte(!/· Verwaltung/.test(k.text), `Die Vollmacht für Bmuster trägt noch die Kennzeichnung «Verwaltung»: ${k.text.slice(0, 300)}`);
 		behaupte(k.kennzeichnen === 1, `Der Knopf «${KNOPF_KENNZEICHNEN}» fehlt an Bmusters Vollmacht`);
@@ -480,7 +480,7 @@ try {
 	await schritt('Fall 5: «Zweite Verwaltung AG», Kästchen unberührt (angekreuzt), Cmuster gewählt, abgesendet', async () => {
 		const form = await einlassMaske(v);
 		await form.locator('input[name="bevollmaechtigtName"]').fill(ZWEITE);
-		const c = eintragVon(form, CAFLISCH);
+		const c = eintragVon(form, CMUSTER);
 		await warteBis(
 			async () => !(await c.locator('input[name="vertritt"]').isDisabled()),
 			`Cmuster bleibt für den Namen «${ZWEITE}» gesperrt: ${sauber(await c.innerText())}`
@@ -492,17 +492,17 @@ try {
 		await abschicken(form.locator('button[type="submit"]').first());
 		const text = await seitentext();
 		behaupte(
-			text.includes(quittungsanfang(ZWEITE, CAFLISCH)) && text.includes(QUITTUNG_ENDE),
+			text.includes(quittungsanfang(ZWEITE, CMUSTER)) && text.includes(QUITTUNG_ENDE),
 			`Keine Quittung des Einlasses für Cmuster: ${text.slice(0, 600)}`
 		);
 		await gehe(`/versammlungen/${v}/anwesenheit`);
-		const zeile = sauber(await seite.locator('tr', { hasText: CAFLISCH }).first().innerText());
+		const zeile = sauber(await seite.locator('tr', { hasText: CMUSTER }).first().innerText());
 		behaupte(/vertreten durch/.test(zeile) && /anwesend/i.test(zeile), `Cmuster steht nicht als anwesend durch Vertretung da: ${zeile.slice(0, 300)}`);
 		return zeile;
 	});
 
 	await schritt('Fall 5: Unter Vollmachten ist Cmusters Vollmacht bestätigt, mit dem Knopf «Kennzeichnung entfernen»', async () => {
-		const k = await wirksameVollmacht(v, CAFLISCH);
+		const k = await wirksameVollmacht(v, CMUSTER);
 		behaupte(/Bestätigt/.test(k.text), `Die Vollmacht für Cmuster ist nicht bestätigt: ${k.text.slice(0, 300)}`);
 		behaupte(/· Verwaltung/.test(k.text), `Die Vollmacht für Cmuster trägt die Kennzeichnung «Verwaltung» nicht mehr: ${k.text.slice(0, 300)}`);
 		behaupte(k.entfernen === 1, `Der Knopf «${KNOPF_ENTFERNEN}» fehlt an Cmusters Vollmacht`);

@@ -25,6 +25,11 @@ import { OHNE_ZAHLEN as OHNE_ZAHLEN_VORHER, PARTNER_ANWENDUNG as PARTNER_ANWENDU
 import { nachDieserFassung as nachDieserFassung_2026_12_16 } from '$lib/rules/quorum-2026-12-16';
 import { PARTNER_WEBSITE as PARTNER_WEBSITE_VORHER } from '$lib/rules/quorum-2026-12-01';
 import { ZETTEL_GEHEIM } from '$lib/server/pdf/stimmzettel';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '$lib/rules/quorum-2026-12-20';
+
+// Seit Schritt 8 (Fassung 2026-12-20, S8L-3) nennt der Hinweis zur Partnerin zweimal «an den Stimmen der Partnerin»;
+// das Handbuch folgt der aktuellen Karte.
+const nachSchritt8 = (t: string) => ERSETZUNGEN_2026_12_20.reduce((x, [alt, neu]) => x.split(alt).join(neu), t);
 
 const NEU = holeRegelwerk('2026-12-06');
 const VOR = holeRegelwerk('2026-12-05');
@@ -36,7 +41,7 @@ function hinweiseVon(rw: Regelwerk, id: string): string {
 
 describe('Fassung 2026-12-06', () => {
 	it('ist in sich stimmig (aktuell ist seit c2 die Fassung 2026-12-07)', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		expect(pruefeRegelwerk(NEU)).toEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toEqual([]);
 	});
@@ -91,7 +96,7 @@ describe('Fassung 2026-12-06', () => {
 		const handbuch = ohneLeerraum(readFileSync('docs/versammlung-fuehren.md', 'utf8'));
 		// Seit 2026-12-13 (c3c) trägt das Handbuch den Wortlaut der aktuellen Fassung, seit c3e den von 2026-12-14, seit c3h den
 		// von 2026-12-15, seit Block B K6 den von 2026-12-16; 2026-12-17 (Block C K6) lässt diese Sätze, wie sie sind.
-		expect(handbuch).toContain(nachDieserFassung_2026_12_16(PARTNER_ANWENDUNG));
+		expect(handbuch).toContain(nachSchritt8(nachDieserFassung_2026_12_16(PARTNER_ANWENDUNG)));
 		expect(handbuch).not.toContain(OHNE_ZAHLEN_VORHER);
 	});
 

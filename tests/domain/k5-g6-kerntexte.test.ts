@@ -176,7 +176,8 @@ describe('K4 Weisung: das Zuwarten lässt sich bitten und beschliessen', () => {
 describe('K4 Frist: der Grund «Eingewendete Bestimmung» nennt den Fristbeginn für Abwesende', () => {
 	it('beginnt für Abwesende ohne Vertretung mit dem Protokoll, mit der Wartezeit danach', () => {
 		expect(VON_HAND_EINWAND_HIER_NICHT).toContain(
-			'vollziehen Sie ihn, ausser es eilt, erst nach Ablauf der Anfechtungsfrist von einem Monat; für Abwesende ohne Vertretung beginnt sie in der Regel erst, wenn sie das Protokoll erhalten haben.'
+			// Seit Schritt 7 (S4-2) am Strichpunkt geteilt, der Satz hatte 258 Zeichen.
+			'vollziehen Sie ihn, ausser es eilt, erst nach Ablauf der Anfechtungsfrist von einem Monat. Für Abwesende ohne Vertretung beginnt sie in der Regel erst, wenn sie das Protokoll erhalten haben.'
 		);
 		expect(VON_HAND_EINWAND_HIER_NICHT).not.toContain('erhalten haben, ausser es eilt');
 		// «nach Ablauf der Frist» statt «danach» hinter dem Erhalt des Protokolls (Codeprüfung K5 G6, N10).

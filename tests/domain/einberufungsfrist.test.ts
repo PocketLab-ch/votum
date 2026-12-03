@@ -123,8 +123,13 @@ describe('fristlage', () => {
 		const l = fristlage('2026-10-06', OFFEN);
 		expect(l.art).toBe('verpasst');
 		expect(l.satz).toContain('kann ein Beschluss angefochten werden');
-		// Als Regel der Anwendung, mit dem Vorbehalt des Reglements (Fachprüfung Runde 3).
-		expect(l.satz).toContain('rechnet Ihr Reglement ab Versand, gilt dessen Regel');
+		// Bis zum Empfang, ohne Vorrang des Reglements (Entscheid 0088; Fachfrage S7F-10). Bis zum 02.12.2026 galt nach
+		// einer Regel «ab Versand» die des Reglements; das darf nicht zurückkommen.
+		expect(l.satz).toContain(
+			'Die Anwendung rechnet bis zum Empfang, wie der SVIT-Kommentar (Rz. 24a, 30 ad Art. 712n). Ob eine Regel Ihres ' +
+				'Reglements «ab Versand» vorgeht, ist nicht geklärt; planen Sie mit dem Empfang.'
+		);
+		expect(l.satz).not.toContain('gilt dessen Regel');
 		// «Zu spät» auch ohne Reglementsfrist, und die ganz fehlende Einladung mit
 		// ihrer eigenen Folge (Fachprüfung Runde 1, B1 und B2, Abschnitt «Offen»
 		// des Prüfberichts Hinweise lesbar, 06.10.2026; Rz. 66, 68 ad Art. 712n).

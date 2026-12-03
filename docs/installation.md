@@ -217,7 +217,7 @@ eingerichtet, aber wirkungslos: Ein Superuser umgeht den Zeilenschutz immer,
 auch bei `FORCE ROW LEVEL SECURITY`. Setzen Sie `DATABASE_URL` deshalb nie auf
 die privilegierte Rolle, auch nicht vorübergehend zur Fehlersuche.
 
-Die Rolle `versammlung_app` legt Migration 002 an, aber **ohne Kennwort** — ein
+Die Rolle `versammlung_app` legt eine der ersten Migrationen an, aber **ohne Kennwort** — ein
 Kennwort gehört nicht in eine Datei des Repositorys. Gesetzt wird es am Ende des
 Migrationslaufs aus `APP_DB_PASSWORD`. Fehlt die Variable, setzt der Lauf
 nichts: Ein Wartungsaufruf von Hand darf ein bestehendes Kennwort nicht
@@ -418,8 +418,7 @@ Nur wenn kein Verwaltungskonto mehr erreichbar ist, führt der Weg über das
 Skript zurück. Bei gleichem Benutzernamen wird der bestehende Datensatz
 überschrieben, und eine allfällige Sperre fällt weg. Der Name muss dafür in
 genau derselben Schreibweise stehen; in anderer Gross- und Kleinschreibung
-bricht das Skript ab, weil ein Name nur einem Konto gehören darf (Migration
-155):
+bricht das Skript ab, weil ein Name nur einem Konto gehören darf:
 
 ```bash
 docker compose exec -e VERSAMMLUNG_PASSWORT='neues-langes-kennwort' app \

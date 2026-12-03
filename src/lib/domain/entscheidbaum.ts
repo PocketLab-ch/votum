@@ -2095,10 +2095,20 @@ export interface Ergebniskarte {
 	zahlenbeispiel: string | null;
 	wortlautHinweis: string | null;
 	reglementsvorbehalt: string;
+	/**
+	 * Der Kasten gegliedert, ab Fassung 2026-12-20 (`KASTEN_GEGLIEDERT_AB`); `reglementsvorbehalt` ist dann sein Text
+	 * in einem Stück. Wer ihn ändert, setzt beide zusammen und rechnet den Text mit `kastenText` (in `reglement.ts`:
+	 * `kastenFelder`, `kastenAusText`).
+	 */
+	reglementskasten?: Reglementskasten;
 	/** Der Rechtssatz des Knotens zur Reglementsbestimmung, wo er einen hat (ab 2026-10-15). */
 	reglementsrecht?: string;
 	/** Sein Anfang, den der Kasten an `vereinbart` ab 2026-12-03 vor das Tun stellt (`Ergebnisknoten`). */
 	reglementskern?: string;
+	/** Was gilt, kurz, offen im gegliederten Kasten ab 2026-12-20 (`Ergebnisknoten`). */
+	reglementskurz?: string;
+	/** Wo lange Hinweise in Absätze brechen, ab 2026-12-20 (`Ergebnisknoten`, `inAbsaetzen`). */
+	hinweisabsaetze?: Ergebnisknoten['hinweisabsaetze'];
 	/** Gesperrt nach der strengeren Lesart der Lehre, nicht als zwingendes Recht (`SPERRE_NACH_LEHRE`). */
 	sperreNachLehre?: true;
 	gemischteGeschaefte: string | null;
@@ -2191,6 +2201,18 @@ const FOLGE_DER_WAHL =
 	'wenn sie nicht gilt (siehe den Rechtssatz); nicht hinterlegt, zählt es nach dem Gesetz.';
 
 /**
+ * Der Schluss von `FOLGE_DER_WAHL_UNKLAR_AUFHEBEN`, `…_NOTWENDIG` (mit `…_GESUCH` und `…_GESUCH_ALLEIN`) und
+ * `FOLGE_DER_WAHL_NUR_MILDER` (Schritt 7, B; Pendenzen S4-1, S6-1): Ein Gesuch vom letzten Tag der Frist wahrt sie und
+ * kommt erst später an, deshalb die Wochen danach. Bis dahin hing der Teil mit Strichpunkt am Satz davor und sagte nur
+ * «erst nach Ablauf der Anfechtungsfrist». In einem Satz wären es 185 Zeichen (`check:texte`, Schranke 180); geteilt wie
+ * `JE_EINHEIT_OHNE_WEG_WEBSITE` der Fassung 2026-12-18. Kerntext, gilt für alle Fassungen. `FOLGE_DER_WAHL_UNKLAR`
+ * (Fassungen 2026-12-03 und 2026-12-04) gehört nicht zum Auftrag und bleibt.
+ */
+const SONST_WARTEN =
+	'Sonst vollziehen Sie Beschlüsse, die nur sie erreichen, erst, wenn die Anfechtungsfrist für alle abgelaufen ist. ' +
+	'Warten Sie danach noch einige Wochen, ob Post der Schlichtungsbehörde kommt.';
+
+/**
  * Dieselbe Wahl ab Fassung 2026-11-11, an `vereinbart` (Auftrag E2): auch für
  * eine Bestimmung, deren Einführung sich nicht feststellen lässt (R9-L-3:
  * `k-baulich-notwendig` sagte nicht, wonach dann gezählt wird), und mit dem
@@ -2222,8 +2244,9 @@ export const FOLGE_DER_WAHL_UNKLAR_AUFHEBEN =
 	'strengere zu hinterlegen: Verfehlt ein Antrag sie, wird nichts vollzogen, das sich später als ' +
 	'ungültig erweisen könnte. Wer meint, sie gelte nicht, kann die Ablehnung anfechten; das Gericht hebt ' +
 	'die Ablehnung dann nur auf, angenommen ist der Antrag erst mit einem neuen Beschluss. Eine mildere ' +
-	'hinterlegen Sie besser nicht; sonst vollziehen Sie Beschlüsse, die nur sie erreichen, erst nach ' +
-	'Ablauf der Anfechtungsfrist.';
+	'hinterlegen Sie besser nicht. ' +
+	// Schritt 7, B (S4-1, S6-1): die Wochen nach der Frist, als eigener Satz (`SONST_WARTEN`).
+	SONST_WARTEN;
 
 /**
  * Dieselbe Wahl an der notwendigen Massnahme ab 2026-12-05 (Fachprüfung B2B-R1-F-1): Dort trägt «hebt nur auf» nicht,
@@ -2244,8 +2267,9 @@ export const FOLGE_DER_WAHL_UNKLAR_NOTWENDIG =
 	'Art. 647 Abs. 2 Ziff. 1; Rz. 235a ad Art. 712m). Ob das nach einem Monat noch geht, ist nicht geklärt. Sicher ' +
 	'ist, innert eines Monats nach der Ablehnung die Ablehnung anzufechten und dabei zu verlangen, dass das Gericht ' +
 	'die Arbeiten anordnet. Eine mildere ' +
-	'hinterlegen Sie besser nicht; sonst vollziehen Sie Beschlüsse, die nur sie erreichen, erst nach ' +
-	'Ablauf der Anfechtungsfrist.';
+	'hinterlegen Sie besser nicht. ' +
+	// Schritt 7, B (S4-1, S6-1): die Wochen nach der Frist, als eigener Satz (`SONST_WARTEN`).
+	SONST_WARTEN;
 
 /**
  * Dieselbe Wahl an der notwendigen Massnahme ab 2026-12-07 (`handUndAusstandAb`; Fachfrage C2-F-5-1, mittel, und
@@ -2324,8 +2348,9 @@ export const FOLGE_DER_WAHL_NUR_MILDER =
 	'Hier kann eine Bestimmung nur weniger verlangen als das Gesetz. Ob Sie eine hinterlegen, die nicht ' +
 	'nachweislich alle Eigentümer angenommen haben, entscheiden Sie; ein Beschluss nach ihr kann dann ' +
 	'angefochten werden. Nicht hinterlegt, zählt dieses Werkzeug nach dem Gesetz. ' +
-	'Sicherer ist, eine solche nicht zu hinterlegen; sonst vollziehen Sie Beschlüsse, die nur sie erreichen, erst ' +
-	'nach Ablauf der Anfechtungsfrist.';
+	'Sicherer ist, eine solche nicht zu hinterlegen. ' +
+	// Schritt 7, B (S4-1, S6-1), wie oben.
+	SONST_WARTEN;
 
 /** An der notwendigen Massnahme dazu (Fachprüfung E2, F-6, eine Folgerung aus Art. 647 Abs. 2 Ziff. 1). */
 const HINTERLEGEN_NOTWENDIG =
@@ -2995,6 +3020,16 @@ export const EINWAND_IM_SAAL_NUR_MILDER_C3B = ersetzeJeEinmal(
 );
 
 /**
+ * Schritt 7, A-8b (Fachfrage S7F-4, Laien S7L-4): Dass auch unterschreibt, wer im Saal Nein stimmte, ist gefolgert,
+ * nicht entschieden; sicher ist ein neues Blatt. Am Abschnitt der Karte (`EINWAND_IM_SAAL_NUR_MILDER_C3B3`) und am
+ * Hinweis über der Maske (`VON_HAND_EINWAND_ZEIGER_NUR_MILDER`, Featureprüfung Schritt 7, Z1), aus einer Konstante,
+ * damit beide nicht auseinanderlaufen. Kerntext, gilt für alle Fassungen.
+ */
+export const NEIN_IM_SAAL_UNTERSCHRIFT =
+	'Dass auch unterschreiben kann, wer im Saal Nein stimmte, ist nicht ausdrücklich entschieden. Hängt die ' +
+	'Annahme an einer solchen Unterschrift, ist sie erst mit einem neuen Blatt an alle sicher.';
+
+/**
  * Derselbe Abschnitt ab 2026-12-11 (`resteC3bAb`; Block c3b3, Fachfragen C3B3-F-1 bis F-5,
  * `quellen/pruefung/berichte/2026-11-26-votum-c3b3-fachfrage-fach.md`). Die Folge der Frist steht auch auf dem Blatt,
  * sonst trägt sie Rz. 128 nicht (C3B3-F-1-1); kein Verlängern, ein neues Blatt für alle, und der neue Versuch hält
@@ -3025,7 +3060,9 @@ export const EINWAND_IM_SAAL_NUR_MILDER_C3B3 = ersetzeJeEinmal('EINWAND_IM_SAAL_
 		'Fehlt eine Zustimmung, erhalten das Blatt alle, die es nicht im Saal unterschrieben haben: wer fehlte, sich ' +
 			'enthielt, nicht stimmte, Nein stimmte oder vor dem Unterschreiben ging. Verkünden Sie dann: an der ' +
 			'Versammlung abgelehnt, weil Zustimmungen fehlen. Sagen Sie dazu, dass sie das Blatt bis zur Frist ' +
-			'unterschreiben können; wer im Saal ist, erhält es gleich dort.'
+			'unterschreiben können; wer im Saal ist, erhält es gleich dort. ' +
+			// Hinter der Verkündung, damit «dann» an «Fehlt eine Zustimmung» hängt (Fach S7F-R2-4, Laien S7L-R2-2).
+			NEIN_IM_SAAL_UNTERSCHRIFT
 	],
 	[
 		'Sagen Sie das bei der Verkündung, und schicken Sie den Abwesenden das Protokoll mit dem Blatt.',
@@ -3503,6 +3540,384 @@ function reglementssatz(rw: Regelwerk, knoten: Ergebnisknoten): string {
 }
 
 /**
+ * Ab welcher Fassung der Kasten «Reglement» gegliedert ist (Schritt 8, Produktentscheid 02.12.2026): offen, was gilt
+ * und was die Leitung tut, aufklappbar die Einzelheiten. Die Karte trägt dann `reglementskasten`, und
+ * `reglementsvorbehalt` ist dessen Text in einem Stück (`kastenText`). Ältere Fassungen behalten ihren Kasten wortgleich (AD-4, Entscheid 0079); darüber wacht
+ * `tests/domain/kasten-eingefroren.test.ts`.
+ */
+export const KASTEN_GEGLIEDERT_AB = '2026-12-20';
+
+export function kastenGegliedertAb(fassung: string | undefined): boolean {
+	return fassung !== undefined && istKalendertag(fassung) && fassung >= KASTEN_GEGLIEDERT_AB;
+}
+
+/**
+ * Der gegliederte Kasten «Reglement» (ab `KASTEN_GEGLIEDERT_AB`). `gilt` und `tun` stehen offen, `einzelheiten`
+ * zum Aufklappen. `gilt` ist nie leer: Eine Karte mit Kasten sagt zuerst, was gilt.
+ */
+export interface Reglementskasten {
+	gilt: string;
+	tun: string | null;
+	einzelheiten: string | null;
+}
+
+/** Der Kasten in einem Stück, in der Reihenfolge der Abschnitte; so steht er in `reglementsvorbehalt`. */
+export function kastenText(kasten: Reglementskasten): string {
+	return [kasten.gilt, kasten.tun, kasten.einzelheiten].filter((t): t is string => !!t).join(' ');
+}
+
+/**
+ * Was die Leitung an einer Karte mit vereinbarter Ordnung tut, offen im gegliederten Kasten (Schritt 8). Das Tun im
+ * Einzelnen (`tunBeiVereinbart`) steht danach unter «Einzelheiten».
+ */
+export const TUN_VEREINBART =
+	'Klären Sie vor der Einladung, wie eine abweichende Bestimmung eingeführt wurde; hinterlegen Sie sie, wenn alle ' +
+	'Eigentümer ihr zugestimmt haben oder sie im Begründungsakt steht.';
+/** Dasselbe an der Karte, die nur eine Regel für genau diesen Fall anwendet (`regelNurFallgenau`). */
+export const TUN_VEREINBART_FALLGENAU =
+	'Meint eine Bestimmung Ihres Reglements klar auch diese Erweiterung, hinterlegen Sie sie für diesen Fall, wenn ' +
+	'alle ihr zugestimmt haben oder sie im Begründungsakt steht.';
+/** Dasselbe an der Zweckbestimmung, wo das Gesetz die Zustimmung aller verlangt und nur eine Regel für genau diesen Fall greift. */
+export const TUN_VEREINBART_ZWECK =
+	'Regelt Ihr Reglement die Zweckbestimmung selbst, hinterlegen Sie die Bestimmung für genau diesen Fall, wenn ' +
+	'alle ihr zugestimmt haben oder sie im Begründungsakt steht.';
+/** Was Votum mit der hinterlegten Bestimmung tut, und wo die Wahl erklärt ist. */
+export const TUN_VEREINBART_WAHL =
+	'Sonst ist nicht jede Wahl gleich sicher; welche sicherer ist und wann Votum eine hinterlegte Bestimmung nicht ' +
+	'anwendet, steht unter «Einzelheiten».';
+/** Dasselbe am Ausweg der luxuriösen Massnahme, wo nur eine mildere Bestimmung angewandt wird (`nur_mildern`). */
+export const TUN_AUSWEG =
+	'Enthält Ihr Reglement hier eine mildere Bestimmung, hinterlegen Sie sie, wenn alle ihr zugestimmt haben oder sie ' +
+	'im Begründungsakt steht, und nennen das in der Fundstelle.';
+/**
+ * An der notwendigen Massnahme statt `TUN_VEREINBART_WAHL`: was die Leitung im Saal und danach tut, wenn sie eine
+ * strengere Bestimmung kennt, die nicht hinterlegt ist (`NICHT_HINTERLEGT_NOTWENDIG`, kürzer; Fachprüfung Schritt 8,
+ * S8F-2). Die Wahl selbst steht unter «Einzelheiten».
+ */
+export const TUN_NOTWENDIG_NICHT_HINTERLEGT =
+	'Kennen Sie eine strengere Bestimmung, die nicht hinterlegt ist, sagen Sie vor der Abstimmung an, dass nach dem ' +
+	'Gesetz gezählt wird, und halten Sie fest, ob der Antrag sie erreicht. Verfehlt ein angenommener Antrag sie, ' +
+	'lassen Sie vor Ablauf der Anfechtungsfrist nur ausführen, was einen drohenden Schaden abwendet. Die ' +
+	// Fachprüfung Schritt 8, Runde 3, S8F-R3-1: Dauer und Beginn, wie unter einer angewandten Regel.
+	'Anfechtungsfrist dauert einen Monat; für Abwesende ohne Vertretung beginnt sie in der Regel erst, wenn sie das ' +
+	'Protokoll erhalten haben.';
+
+/** Was Votum an einer gesperrten Karte mit Rechtssatz tut (`reglementssatz`, `gesperrt_zwingend`). */
+const WERKZEUG_ZWINGEND =
+	'Eine Reglements- oder Begründungsakt-Bestimmung, die etwas anderes vorsieht, wendet dieses Werkzeug nicht an; ' +
+	'ausgezählt wird nach dem Gesetz.';
+/** Dasselbe an `gesperrt_vereinbarung`. */
+const WERKZEUG_VEREINBARUNG =
+	'Eine abweichende Reglementsbestimmung wendet dieses Werkzeug hier nicht an; gezählt wird nach dem Gesetz.';
+
+/**
+ * Rat, der nicht den Abend betrifft, und der ab 2026-12-20 im Handbuch steht statt im Kasten (Schritt 8, Frage 2):
+ * je Stück der erste und der letzte Satz, wie sie im Kasten stehen, und der Verweis, der an ihre Stelle tritt.
+ * Ein Stück, das in einem Kasten nicht vorkommt, ändert ihn nicht; dass jedes irgendwo greift, prüft
+ * `tests/domain/fassung-2026-12-20.test.ts`. Im Handbuch stehen dieselben Sätze, drei mit angepasstem Bezug.
+ */
+export const IM_HANDBUCH: readonly { anfang: string; ende: string; verweis: string }[] = [
+	{
+		anfang: 'Begründungsakt, Reglement und alte Protokolle hat oft die Bewirtschaftung',
+		ende: 'eine Auskunft des Grundbuchamts kann einige Wochen dauern.',
+		verweis:
+			'Wo Sie Begründungsakt, Reglement und Protokolle finden und welche Fassung gilt, steht im Handbuch unter ' +
+			'«Wo Sie nachsehen, wie eine Bestimmung eingeführt wurde».'
+	},
+	{
+		anfang: 'Die Frist, den Beschluss anzufechten, mit dem',
+		ende: 'Ein Schreiben an die Verwaltung genügt nicht.',
+		verweis:
+			'Wie und bis wann sich der Beschluss anfechten lässt, mit dem eine solche Bestimmung eingeführt wurde, steht ' +
+			'im Handbuch unter «Die Einführung einer Bestimmung anfechten».'
+	},
+	{
+		anfang: 'Das Gesuch geht direkt an das Gericht am Ort der Liegenschaft',
+		ende: 'für zwei Verfahren nebeneinander erst recht.',
+		verweis:
+			'Wie das Gesuch aussieht und bis wann es sicher ist, steht im Handbuch unter «Notwendige Massnahme: das ' +
+			'Gesuch an das Gericht».'
+	},
+	{
+		anfang: 'Ganz beenden lässt sich die Unsicherheit',
+		ende: 'ist sie nichtig, nützt die Zustellung nichts.',
+		verweis:
+			'Wie sich die Unsicherheit über die Einführung beenden lässt, steht im Handbuch unter «Notwendige ' +
+			'Massnahme: die Unsicherheit beenden».'
+	}
+];
+
+/**
+ * Die Sätze eines Kastentexts, geteilt wie in `scripts/lib/textform.mjs` (`saetze`): an Satzzeichen mit Leerraum
+ * danach, aber nicht hinter den Abkürzungen der Fundstellen. Der Kern lädt nichts aus `scripts/`, deshalb hier
+ * eigens; dass beide gleich teilen, prüft `tests/domain/fassung-2026-12-20.test.ts`.
+ */
+const ABKUERZUNG_IM_KASTEN = /(?:^|[\s(«„])(?:S|Rz|Art|Abs|Ziff|Bst|Fn|Nr|E|f|ff|i\.V\.m)\.$/;
+export function kastensaetze(text: string): string[] {
+	const raus: string[] = [];
+	for (const teil of text.split(/(?<=[.!?])\s+/)) {
+		const vorher = raus[raus.length - 1];
+		if (vorher !== undefined && ABKUERZUNG_IM_KASTEN.test(vorher)) raus[raus.length - 1] = `${vorher} ${teil}`;
+		else if (teil.trim()) raus.push(teil);
+	}
+	return raus;
+}
+
+/** Unter einer hinterlegten Regel offen, wo immer sie im Text stehen: was gezählt wird. */
+const IMMER_OFFEN = [
+	/^Ausgezählt wird nach dem Gesetz\.$/,
+	/^Gezählt wird nach dem Gesetz\.$/,
+	// An der Fondsregel die Bedingung, auf die «Trifft die Bedingung zu» zeigt, und wonach sonst gezählt wird
+	// (Laienprüfung Schritt 8, Runde 2, S8L-R2-1).
+	/^Steht Ihre Regel in der ursprünglichen Fassung des Begründungsakts oder haben ihr alle Eigentümer zugestimmt, gilt sie auch nach der strengeren Auffassung\.$/,
+	/^Nach der strengeren Auffassung gilt auch eine strengere Regel nur sicher, wenn/,
+	/^Sonst wird nach dem Erfordernis dieser Karte ausgezählt\.$/
+];
+/**
+ * Unter einer hinterlegten Regel unter «Was Sie tun», wo immer sie im Text stehen: der Saal, der Vermerk im Protokoll,
+ * der Vollzug, und wie eine Regel, die hier nicht greift, doch angewandt wird (Laienprüfung Schritt 8, S8L-1, S8L-2).
+ */
+const IMMER_TUN = [
+	/^Wird eine abweichende Bestimmung im Saal eingewendet, halten Sie den Einwand im Protokoll fest\.$/,
+	/^Sagen Sie (?:vor der Abstimmung )?an\b/,
+	/^Fällt das Ergebnis nach Ihrer Bestimmung anders aus als nach dem Gesetz, halten Sie im Protokoll fest/,
+	// Codeprüfung Schritt 8, Block 3, zweiter Durchgang, M3: Unter einer angewandten Regel ist das der Satz für den Saal.
+	/^Wird im Saal bestritten, dass Ihre Bestimmung so eingeführt wurde, halten Sie den Einwand im Protokoll fest\.$/,
+	/^Erreicht ein Antrag nur Ihre Bestimmung, nicht die Zustimmung aller, halten Sie das im Protokoll fest/,
+	/^Erreicht ein angenommener Beschluss das gesetzliche Erfordernis nicht sicher/,
+	/^Meint sie diese Erweiterung klar mit\b/,
+	/^Trifft die Bedingung zu, setzen Sie auf der Seite «Reglement»/,
+	/^Eine Abweichung davon wendet dieses Werkzeug nur an, wenn Ihr Reglement die Zweckbestimmung selbst regelt/,
+	// Fachprüfung Schritt 8, S8F-4, und Laien Runde 2, S8L-R2-2: an der Fondsregel, was mit einer schon freigegebenen
+	// Einladung gilt (der Weg im Saal dazu steht unter «Einzelheiten»), und unter der strengeren Regel der Vermerk.
+	/^Ist die Einladung schon freigegeben, zählt Votum für diese Versammlung nach dem Mehr, das beim Traktandum steht/,
+	/^Trifft das zu, setzen Sie auf der Seite «Reglement» das Häkchen/,
+	/^Erreicht ein Antrag das Mehr dieser Karte, aber nicht das Ihrer Regel/
+];
+
+/**
+ * Wie viele Sätze unter einer hinterlegten Regel offen stehen: sechs wie ohne Regel und der Kopfsatz, der die Regel mit
+ * ihrer Fundstelle nennt (Fachprüfung Schritt 8, S8F-4: Zählung und Weg im Saal gehören offen dazu).
+ */
+export const OFFEN_UNTER_REGEL = 7;
+
+/** Ein Satz, der an den vorigen anschliesst und mit ihm unter «Was Sie tun» steht. */
+const FOLGESATZ = /^(?:Tun Sie das|Halten Sie (?:das|es|dann)|Haben ihr alle zugestimmt oder steht sie im Begründungsakt|Die Anfechtungsfrist dauert einen Monat|Sonst rechnet Votum trotzdem nach Ihrer Regel)\b/;
+
+/**
+ * Lange Sätze im Kasten unter einer hinterlegten Regel, ab 2026-12-20 geteilt (Schritt 8, Frage 4; Ausnahmeliste
+ * `scripts/texte-ausnahmen.tsv`, Bestand A6). Die Fassungen bis 2026-12-19 behalten ihren Wortlaut (Kriterium 2), die
+ * Ausnahmezeilen bleiben deshalb stehen.
+ */
+export const GETEILT_IM_KASTEN: readonly (readonly [string, string])[] = [
+	[
+		// Fachprüfung Schritt 8, Runde 2, S8F-R2-1: hinterlegen nur mit der Bedingung, nicht weil die Einführung bekannt ist.
+		'Meint sie diese Erweiterung klar mit, hinterlegen Sie sie vor dem Versand der Einladung für genau diesen Fall; ' +
+			'ein bestehendes Traktandum ziehen Sie danach nach.',
+		'Meint sie diese Erweiterung klar mit und haben ihr alle zugestimmt oder steht sie im Begründungsakt, hinterlegen ' +
+			'Sie sie für genau diesen Fall. Tun Sie das vor dem Versand der Einladung; ein bestehendes Traktandum ziehen Sie ' +
+			'danach nach.'
+	],
+	[
+		// Der Vollzug unter einer angewandten Regel (Laienprüfung Schritt 8, S8L-1): offen unter «Was Sie tun».
+		'Anfechtungsfrist von einem Monat; für Abwesende ohne Vertretung beginnt sie in der Regel erst,',
+		'Anfechtungsfrist. Die Anfechtungsfrist dauert einen Monat; für Abwesende ohne Vertretung beginnt sie in der ' +
+			'Regel erst,'
+	],
+	[
+		// Der Satz danach zeigte mit «es» auf das Protokoll im Satz davor, der unter «Was Sie tun» steht
+		// (Codeprüfung Schritt 8, Block 3, zweiter Durchgang, H1).
+		'Stellen Sie es deshalb rasch und nachweisbar zu',
+		'Stellen Sie das Protokoll rasch und nachweisbar zu'
+	],
+	[
+		// Dritter Codedurchgang Schritt 8, M1: die Sätze zur Fondsregel einzeln lesbar, wo sie offen und zugeklappt stehen.
+		'bis Sie es so neu herleiten.',
+		'bis Sie es mit «Erfordernis neu herleiten» neu herleiten.'
+	],
+	['Ist sie auch schon verschickt,', 'Ist die Einladung auch schon verschickt,'],
+	['Ist sie noch nicht verschickt,', 'Ist die Einladung noch nicht verschickt,'],
+	[
+		// Dritter Codedurchgang Schritt 8, N4: «dort» zeigte nach dem Verweis ins Handbuch auf das Handbuch.
+		'Ein bestehendes Traktandum ziehen Sie dort nach,',
+		'Ein bestehendes Traktandum ziehen Sie auf der Reglementsseite nach,'
+	],
+	[
+		'Eine Abweichung davon wendet dieses Werkzeug nur an, wenn Ihr Reglement die Zweckbestimmung selbst regelt und ' +
+			'Sie diese Bestimmung auf der Reglementsseite für genau diesen Fall hinterlegen, vor dem Versand der ' +
+			'Einladung; ein bestehendes Traktandum ziehen Sie danach nach.',
+		'Eine Abweichung davon wendet dieses Werkzeug nur an, wenn Ihr Reglement die Zweckbestimmung selbst regelt. ' +
+			'Haben ihr alle zugestimmt oder steht sie im Begründungsakt, hinterlegen Sie sie dann für genau diesen Fall. ' +
+			'Tun Sie das vor dem Versand der Einladung; ein bestehendes Traktandum ziehen Sie danach nach.'
+	],
+	[
+		'Sie wird hier nicht angewandt: Sie lässt sich nicht eindeutig als strenger oder als milder einordnen als das ' +
+			'Gesetz, zum Beispiel weil sie bei den Köpfen mehr verlangt, bei den Wertquoten aber weniger, oder weil sie ' +
+			'einen höheren Anteil verlangt, ihn aber nur an den Anwesenden misst.',
+		'Sie wird hier nicht angewandt: Sie lässt sich nicht eindeutig als strenger oder als milder einordnen als das ' +
+			'Gesetz. Das ist etwa so, wenn sie bei den Köpfen mehr verlangt, bei den Wertquoten aber weniger, oder wenn ' +
+			'sie einen höheren Anteil verlangt, ihn aber nur an den Anwesenden misst.'
+	],
+	[
+		'Sie wird hier nicht angewandt: Sie lässt sich nicht eindeutig als strenger oder als milder einordnen als das ' +
+			'Gesetz, weil sie die Köpfe nicht zählt, die das Gesetz hier verlangt, dafür aber Wertquoten, die das Gesetz ' +
+			'hier nicht zählt.',
+		'Sie wird hier nicht angewandt: Sie lässt sich nicht eindeutig als strenger oder als milder einordnen als das ' +
+			'Gesetz. Sie zählt die Köpfe nicht, die das Gesetz hier verlangt, dafür aber Wertquoten, die das Gesetz hier ' +
+			'nicht zählt.'
+	]
+];
+
+/**
+ * Der gegliederte Kasten unter einer hinterlegten Regel (ab 2026-12-20, Schritt 8, Produktentscheid 02.12.2026 «mit
+ * Regel mitgliedern»). Keine neue Aussage, nur die Ordnung, und die Reihenfolge der Sätze bleibt in jedem Abschnitt:
+ *  - «Was gilt»: der Kopfsatz mit der Regel und ihrer Fundstelle, wie lang er auch ist, und der Satz danach (ob die
+ *    Regel gilt oder das gesetzliche Erfordernis), wenn er nicht über 180 Zeichen hat; dann die Kurzfassung des Knotens,
+ *    wenn sie neben dem Übrigen in `OFFEN_UNTER_REGEL` passt, und weitere Sätze vor dem Rechtssatz, solange Platz ist;
+ *    dahinter die Kurzfassung des
+ *    Knotens (`reglementskurz`) und die Sätze aus `IMMER_OFFEN`;
+ *  - «Was Sie tun»: die Sätze aus `IMMER_TUN`;
+ *  - «Einzelheiten»: alles Übrige, ohne den Rat, der ins Handbuch gewandert ist (`imHandbuch`).
+ */
+export function gegliederterRegeltext(
+	text: string,
+	karte: Pick<Ergebniskarte, 'reglementsrecht' | 'reglementskern' | 'reglementskurz'>,
+	/** Die Fundstelle der Regel: Sie kann Punkte tragen («lit. b», «1. Mai»), der Kopfsatz endet erst hinter ihr. */
+	fundstelle?: string
+): Reglementskasten {
+	const geteilt = GETEILT_IM_KASTEN.reduce((t, [alt, neu]) => t.split(alt).join(neu), text);
+	const anker = [karte.reglementskern, karte.reglementsrecht].find((t): t is string => !!t && geteilt.includes(t));
+	const vorRecht = anker ? geteilt.slice(0, geteilt.indexOf(anker)) : geteilt;
+	const nachFundstelle = fundstelle && vorRecht.includes(`(${fundstelle})`) ? vorRecht.indexOf(`(${fundstelle})`) + fundstelle.length + 2 : -1;
+	// Hinter der Fundstelle teilt der Satzteiler wie überall; nur die Fundstelle selbst bleibt ganz (Codeprüfung N1).
+	const nachKopf = nachFundstelle < 0 ? [] : kastensaetze(vorRecht.slice(nachFundstelle));
+	const kopfteil =
+		nachFundstelle < 0 || nachKopf.length === 0
+			? kastensaetze(vorRecht)
+			: [`${vorRecht.slice(0, nachFundstelle)}${nachKopf[0]}`, ...nachKopf.slice(1)];
+	const rechtsteil = kastensaetze(anker ? geteilt.slice(geteilt.indexOf(anker)) : '');
+	const kurzfassung = anker && karte.reglementskurz ? kastensaetze(karte.reglementskurz) : [];
+	const alle = [...kopfteil, ...rechtsteil];
+	// Ein Folgesatz («Tun Sie das …») geht mit dem Satz, an den er anschliesst.
+	const tun: string[] = [];
+	for (const [i, satz] of alle.entries()) {
+		const vorher = alle[i - 1];
+		if (IMMER_TUN.some((m) => m.test(satz)) || (FOLGESATZ.test(satz) && vorher !== undefined && tun.includes(vorher))) tun.push(satz);
+	}
+	const auchOffen = alle.filter((s) => IMMER_OFFEN.some((m) => m.test(s)));
+	const gezogen = new Set([...tun, ...auchOffen]);
+	const kopfsaetze = kopfteil.filter((s) => !gezogen.has(s));
+	// Vorrang: der Kopfsatz und der Satz danach, dann Tun und was gezählt wird, dann die Kurzfassung, wenn
+	// sie noch in `OFFEN_UNTER_REGEL` passt (sie fasst nur den Rechtssatz unter «Einzelheiten» zusammen), dann weitere Kopfsätze.
+	const fest = Math.min(kopfsaetze.length, kopfsaetze[1] !== undefined && zeichenzahl(kopfsaetze[1]) <= 180 ? 2 : 1);
+	const kurz = fest + tun.length + auchOffen.length + kurzfassung.length <= OFFEN_UNTER_REGEL ? kurzfassung : [];
+	let platz = OFFEN_UNTER_REGEL - fest - kurz.length - tun.length - auchOffen.length;
+	const offen: string[] = [];
+	const weiter: string[] = [];
+	for (const [i, satz] of kopfsaetze.entries()) {
+		// Der Kopfsatz nennt die Regel mit ihrer Fundstelle, die die Gemeinschaft eingibt; er steht immer offen, der zweite
+		// (ob sie gilt, oder das gesetzliche Erfordernis) auch, wenn er nicht zu lang ist.
+		if (i < fest || (weiter.length === 0 && platz > 0 && zeichenzahl(satz) <= 180)) {
+			if (i >= fest) platz--;
+			offen.push(satz);
+		} else weiter.push(satz);
+	}
+	const einzelheiten = [...weiter, ...rechtsteil.filter((s) => !gezogen.has(s))].join(' ');
+	return {
+		gilt: [...offen, ...kurz, ...auchOffen].join(' '),
+		tun: tun.length ? tun.join(' ') : null,
+		einzelheiten: einzelheiten ? imHandbuch(einzelheiten) : null
+	};
+}
+
+/**
+ * Ersetzt in `text` jedes Stück aus `IM_HANDBUCH`, das darin steht, durch seinen Verweis, und teilt die Sätze aus
+ * `GETEILT_IM_KASTEN`: Beides gilt für den gegliederten Kasten mit und ohne Regel.
+ */
+export function imHandbuch(text: string): string {
+	let t = GETEILT_IM_KASTEN.reduce((x, [alt, neu]) => x.split(alt).join(neu), text);
+	for (const { anfang, ende, verweis } of IM_HANDBUCH) {
+		const von = t.indexOf(anfang);
+		if (von < 0) continue;
+		const bis = t.indexOf(ende, von);
+		if (bis < 0) throw new Error(`Kasten: «${anfang.slice(0, 40)}…» steht ohne sein Ende «${ende.slice(0, 40)}…».`);
+		t = t.slice(0, von) + verweis + t.slice(bis + ende.length);
+	}
+	return t;
+}
+
+/**
+ * Der gegliederte Kasten eines Knotens ab `KASTEN_GEGLIEDERT_AB`, ohne hinterlegte Regel (Schritt 8). Offen steht, was
+ * gilt und was die Leitung tut, zusammen höchstens sechs Sätze; unter «Einzelheiten» steht, was der Kasten bis
+ * 2026-12-19 im Ganzen sagte, ohne den Rat, der ins Handbuch gewandert ist (`imHandbuch`). Den Stand («keine
+ * Abweichung hinterlegt») stellt `karteMitReglement` zu «Was gilt».
+ */
+function reglementskasten(rw: Regelwerk, knoten: Ergebnisknoten): Reglementskasten {
+	const recht = knoten.reglementsrecht;
+	const kurz = knoten.reglementskurz;
+	if (sperreNachLehre(knoten)) return { gilt: reglementssatz(rw, knoten), tun: null, einzelheiten: null };
+	switch (knoten.reglementsverhalten) {
+		case 'vereinbart':
+			if (kurz && knoten.reglementskern && recht?.startsWith(knoten.reglementskern)) {
+				return {
+					gilt: kurz,
+					tun: `${
+						!regelNurFallgenau(knoten) ? TUN_VEREINBART : knoten.typ === 'einstimmigkeit' ? TUN_VEREINBART_ZWECK : TUN_VEREINBART_FALLGENAU
+					} ${knoten.id === NOTWENDIGE_MASSNAHME_KNOTEN ? TUN_NOTWENDIG_NICHT_HINTERLEGT : TUN_VEREINBART_WAHL}`,
+					// Wie bis 2026-12-19 in einem Stück: Kern, Tun im Einzelnen, Rest des Rechtssatzes.
+					einzelheiten: imHandbuch(reglementssatz(rw, knoten))
+				};
+			}
+			break;
+		case 'nur_mildern':
+			if (kurz && recht) {
+				const satz = reglementssatz(rw, knoten);
+				const tun = satz.indexOf('Enthält Ihr Reglement hier eine mildere Bestimmung');
+				const folge = satz.indexOf(FOLGE_DER_WAHL);
+				if (tun < 0 || folge < tun) break;
+				// Offen das Hinterlegen und was Votum tut; die Folgen der Wahl unter «Einzelheiten», hinter dem Rechtssatz.
+				return {
+					gilt: kurz,
+					tun: `${TUN_AUSWEG} ${TUN_VEREINBART_WAHL}`,
+					einzelheiten: imHandbuch(`${satz.slice(0, tun).trim()} ${satz.slice(tun, folge).trim()} ${FOLGE_DER_WAHL}`)
+				};
+			}
+			break;
+		case 'gesperrt_zwingend':
+		case 'gesperrt_vereinbarung':
+			if (recht) {
+				const werkzeug = knoten.reglementsverhalten === 'gesperrt_zwingend' ? WERKZEUG_ZWINGEND : WERKZEUG_VEREINBARUNG;
+				return kurz
+					? { gilt: `${kurz} ${werkzeug}`, tun: EINWAND_IM_SAAL, einzelheiten: imHandbuch(recht) }
+					: { gilt: `${recht} ${werkzeug}`, tun: EINWAND_IM_SAAL, einzelheiten: null };
+			}
+			break;
+		case 'einordnen': {
+			// Der lange Satz zur gemischten Regel unter «Einzelheiten»; das Übrige offen.
+			const satz = reglementssatz(rw, knoten);
+			const lang = satz.indexOf('Ist sie in einem Punkt strenger und in einem anderen milder');
+			const hinweis = ' Was rechtlich gilt, steht im Hinweis zu dieser Karte.';
+			if (lang < 0) break;
+			const mitHinweis = satz.endsWith(hinweis);
+			const ohneHinweis = mitHinweis ? satz.slice(0, -hinweis.length) : satz;
+			return {
+				gilt: `${ohneHinweis.slice(0, lang).trim()}${mitHinweis ? hinweis : ''}`,
+				tun: null,
+				einzelheiten: ohneHinweis.slice(lang)
+			};
+		}
+		case 'nur_verschaerfen': {
+			const satz = reglementssatz(rw, knoten);
+			const tun = satz.indexOf('Hinterlegen Sie nur ein Mehr, das so zustande kam.');
+			const rest = satz.indexOf('Kann es eine Bestimmung nicht einordnen');
+			if (tun < 0 || rest < tun) break;
+			return { gilt: satz.slice(0, tun).trim(), tun: satz.slice(tun, rest).trim(), einzelheiten: satz.slice(rest) };
+		}
+	}
+	return { gilt: reglementssatz(rw, knoten), tun: null, einzelheiten: null };
+}
+
+/**
  * Ab dieser Fassung trägt die Erklärung des Wortlauts an einer Karte mit gesetzlichem qualifiziertem Mehr den Satz zur
  * Kopfstimme je Einheit am qualifizierten Mehr (`L11_JE_EINHEIT_QUALIFIZIERT`), auch wo ihr Artikel den Satz zum
  * einfachen Mehr führt (Auftrag `.auftraege/2026-11-28-votum-k6-vor-prod.md`). Der Fall: die gewöhnliche Zuständigkeit
@@ -3560,23 +3975,32 @@ function wortlautErklaerungDesArtikels(rw: Regelwerk, knoten: Ergebnisknoten): s
  * zählt dafür nicht (Fachprüfung Runde 2).
  */
 export function karteImMiteigentum<K extends Ergebniskarte>(karte: K, mitRegel: boolean): K {
-	const { einwandImSaal: _einwand, reglementsrecht: _recht, reglementskern: _kern, ...ohne } = karte;
+	const { einwandImSaal: _einwand, reglementsrecht: _recht, reglementskern: _kern, reglementskurz: _kurz, ...ohne } = karte;
 	void _einwand;
 	void _recht;
 	void _kern;
+	void _kurz;
 	const hinweise = karte.hinweise.filter((h) => !h.includes('«Lesarten»'));
 	const hinweiseUnterRegel = karte.hinweiseUnterRegel.filter((h) => !JSON.stringify(h).includes('«Lesarten»'));
-	const reglementsvorbehalt =
-		!mitRegel && karte.reglementsvorbehalt ? MITEIGENTUM_ORDNUNGSVORBEHALT : karte.reglementsvorbehalt;
-	const { freigabevermerk: _vermerk, ...gelesen } = ohne;
+	const ordnung = !mitRegel && !!karte.reglementsvorbehalt;
+	const reglementsvorbehalt = ordnung ? MITEIGENTUM_ORDNUNGSVORBEHALT : karte.reglementsvorbehalt;
+	// Ab 2026-12-20 der gegliederte Kasten mit, sonst bliebe er hinter dem Satz zur Ordnung stehen.
+	const kasten: Pick<Ergebniskarte, 'reglementskasten'> = karte.reglementskasten
+		? { reglementskasten: ordnung ? { gilt: MITEIGENTUM_ORDNUNGSVORBEHALT, tun: null, einzelheiten: null } : karte.reglementskasten }
+		: {};
+	// Ohne den gegliederten Kasten: Er trägt noch den Text vor dem Satz zur Ordnung (Codeprüfung Schritt 8, Block 2, M1).
+	const { freigabevermerk: _vermerk, reglementskasten: _alterKasten, ...gelesen } = ohne;
 	void _vermerk;
+	void _alterKasten;
 	// Auch «einen Monat», «ein Monat» (Fachprüfung Runde 3, R3-Z-1).
-	const nenntFrist = /\b(?:eines|einen|ein) Monat|Monatsfrist/.test(
+	// Ab 2026-12-20 auch der Verweis, an dessen Stelle der Fristsatz ins Handbuch ging (Codeprüfung Schritt 8, M2).
+	const nenntFrist = /\b(?:eines|einen|ein) Monat|Monatsfrist|«Die Einführung einer Bestimmung anfechten»/.test(
 		JSON.stringify({ ...gelesen, hinweise, hinweiseUnterRegel, reglementsvorbehalt })
 	);
 	return {
 		...ohne,
 		reglementsvorbehalt,
+		...kasten,
 		hinweise: nenntFrist ? [...hinweise, MITEIGENTUM_FRIST_AN_DER_KARTE] : hinweise,
 		hinweiseUnterRegel
 	} as K;
@@ -3665,8 +4089,19 @@ export function ergebniskarte(
 				: wortlautErklaerungJeArtikel(rw, knoten)
 			: null,
 		// Bei Miteigentum der Satz zur Ordnung (Fachbericht, Frage 2), wo es einen Vorbehalt gibt.
-		reglementsvorbehalt:
-			knoten.miteigentum && reglementssatz(rw, knoten) ? MITEIGENTUM_ORDNUNGSVORBEHALT : reglementssatz(rw, knoten),
+		// Ab 2026-12-20 gegliedert (`reglementskasten`), `reglementsvorbehalt` dann dessen Text in einem Stück.
+		...(kastenGegliedertAb(rw.fassung)
+			? ((kasten: Reglementskasten) => ({ reglementskasten: kasten, reglementsvorbehalt: kastenText(kasten) }))(
+					knoten.miteigentum && reglementssatz(rw, knoten)
+						? { gilt: MITEIGENTUM_ORDNUNGSVORBEHALT, tun: null, einzelheiten: null }
+						: reglementskasten(rw, knoten)
+				)
+			: {
+					reglementsvorbehalt:
+						knoten.miteigentum && reglementssatz(rw, knoten)
+							? MITEIGENTUM_ORDNUNGSVORBEHALT
+							: reglementssatz(rw, knoten)
+				}),
 		// Ab 2026-11-11 ein eigener Abschnitt an den Karten mit vereinbarter Ordnung (Auftrag E2).
 		// Ab 2026-12-05 an Karten mit Zustimmung aller ein eigener Wortlaut (`EINWAND_IM_SAAL_NUR_MILDER`, N1).
 		...((lage) =>
@@ -3685,6 +4120,8 @@ export function ergebniskarte(
 				: {})(einwandStrengerAb(rw.fassung) ? einwandLageAm(knoten) : null),
 		...(knoten.reglementsrecht ? { reglementsrecht: knoten.reglementsrecht } : {}),
 		...(knoten.reglementskern ? { reglementskern: knoten.reglementskern } : {}),
+		...(knoten.reglementskurz ? { reglementskurz: knoten.reglementskurz } : {}),
+		...(knoten.hinweisabsaetze ? { hinweisabsaetze: knoten.hinweisabsaetze } : {}),
 		...(sperreNachLehre(knoten) ? { sperreNachLehre: true as const } : {}),
 		/*
 		 * **Nur wo ein Geschäft mehrere Zwecke haben KANN** (23.08.2026, Prüflauf

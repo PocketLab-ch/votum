@@ -95,8 +95,8 @@ const LAUF = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
 const NAME = `Prüflauf Lesart L8 Folgeantrag ${LAUF}`;
 const LEUTE = ['Amuster', 'Bmuster', 'Cmuster', 'Dmuster', 'Emuster'].map((n) => `${n} ${LAUF}`);
 const QUOTEN = ['250', '200', '200', '175', '175'];
-const [AMSLER, BRUNNER, CAFLISCH, DAELLENBACH, EGGER] = LEUTE;
-const SELBST_DA = [AMSLER, BRUNNER, CAFLISCH];
+const [AMUSTER, BMUSTER, CMUSTER, DMUSTER, EMUSTER] = LEUTE;
+const SELBST_DA = [AMUSTER, BMUSTER, CMUSTER];
 /** Erfunden; dieselbe Schreibweise in beiden Versammlungen. */
 const VERWALTUNG = 'Prüfverwaltung Muster AG';
 
@@ -512,7 +512,7 @@ async function abendBeginnt(versammlung) {
 	await seite.locator('details.dritte summary').click();
 	const form = seite.locator('details.dritte form');
 	await form.locator('input[name="bevollmaechtigtName"]').fill(VERWALTUNG);
-	for (const wer of [DAELLENBACH, EGGER]) {
+	for (const wer of [DMUSTER, EMUSTER]) {
 		const box = form.locator('label', { hasText: wer }).locator('input[name="vertritt"]').first();
 		behaupte(await box.count(), `${wer} steht im Einlass nicht zur Wahl`);
 		await box.check();
@@ -521,15 +521,15 @@ async function abendBeginnt(versammlung) {
 	await abschicken(form.locator('button[type="submit"]').first());
 	const quittung = await seitentext();
 	behaupte(
-		new RegExp(`${esc(VERWALTUNG)} vertritt [^—]*${esc(DAELLENBACH)}`).test(quittung) &&
-			new RegExp(`${esc(VERWALTUNG)} vertritt [^—]*${esc(EGGER)}`).test(quittung),
+		new RegExp(`${esc(VERWALTUNG)} vertritt [^—]*${esc(DMUSTER)}`).test(quittung) &&
+			new RegExp(`${esc(VERWALTUNG)} vertritt [^—]*${esc(EMUSTER)}`).test(quittung),
 		`Keine Quittung des Einlasses: ${quittung.slice(0, 500)}`
 	);
 
 	// Die Vollmachten stehen unter «Wirksam» (Zustand `bestaetigt`) und tragen
 	// die Kennzeichnung «· Verwaltung» (vollmachten/+page.svelte).
 	await gehe(`/versammlungen/${versammlung}/vollmachten`);
-	for (const wer of [DAELLENBACH, EGGER]) {
+	for (const wer of [DMUSTER, EMUSTER]) {
 		const karte = seite.locator('article.vollmacht.wirksam', { hasText: wer }).first();
 		behaupte(await karte.count(), `Die Vollmacht für ${wer} ist nicht wirksam (bestätigt)`);
 		const k = sauber(await karte.innerText());
@@ -661,18 +661,18 @@ try {
 
 		await oeffne();
 		const form = await erfassungszeilen();
-		for (const wer of [DAELLENBACH, EGGER]) {
+		for (const wer of [DMUSTER, EMUSTER]) {
 			behaupte(await form.locator('tr', { hasText: wer }).count(), `${wer} fehlt in der Erfassung; die Vollmacht ruht an der Wahl`);
 		}
 		const offen = await seitentext();
-		behaupte(!offen.includes(ruhtSatz(DAELLENBACH)), 'An der Wahl steht der Satz zur ruhenden Vertretung');
+		behaupte(!offen.includes(ruhtSatz(DMUSTER)), 'An der Wahl steht der Satz zur ruhenden Vertretung');
 
 		await erfasse([
-			[AMSLER, 'yes'],
-			[BRUNNER, 'no'],
-			[CAFLISCH, 'no'],
-			[DAELLENBACH, 'yes'],
-			[EGGER, 'yes']
+			[AMUSTER, 'yes'],
+			[BMUSTER, 'no'],
+			[CMUSTER, 'no'],
+			[DMUSTER, 'yes'],
+			[EMUSTER, 'yes']
 		]);
 		await schliesse(v1);
 		const karte = await ergebniskarte(WAHL);
@@ -725,11 +725,11 @@ try {
 
 		await oeffne();
 		const form = await erfassungszeilen();
-		for (const wer of [DAELLENBACH, EGGER]) {
+		for (const wer of [DMUSTER, EMUSTER]) {
 			behaupte(!(await form.locator('tr', { hasText: wer }).count()), `${wer} steht in der Erfassung, obwohl die Vollmacht ruht`);
 		}
 		const offen = await seitentext();
-		for (const wer of [DAELLENBACH, EGGER]) {
+		for (const wer of [DMUSTER, EMUSTER]) {
 			behaupte(offen.includes(ruhtSatz(wer)), `Der Satz zur ruhenden Vertretung von ${wer} fehlt: ${offen.slice(0, 1500)}`);
 		}
 
@@ -753,7 +753,7 @@ try {
 		behaupte(!/Gegenantrag/.test(entwurf), `Das Protokoll sagt «Gegenantrag»: ${entwurf.match(/.{0,200}Gegenantrag.{0,200}/)?.[0]}`);
 		behaupte(entwurf.includes(WAHL_PROTOKOLL), `Die Zeile zur Wahl trotz Häkchen fehlt: ${entwurf.slice(0, 2500)}`);
 		const ruhen = new RegExp(
-			`${esc(RUHEN_PROTOKOLL_ANFANG)}(${esc(DAELLENBACH)}, ${esc(EGGER)}|${esc(EGGER)}, ${esc(DAELLENBACH)})${esc(RUHEN_PROTOKOLL_ENDE)}`
+			`${esc(RUHEN_PROTOKOLL_ANFANG)}(${esc(DMUSTER)}, ${esc(EMUSTER)}|${esc(EMUSTER)}, ${esc(DMUSTER)})${esc(RUHEN_PROTOKOLL_ENDE)}`
 		);
 		behaupte(ruhen.test(entwurf), `Die Tatsache zum Ruhen fehlt: ${entwurf.slice(0, 2500)}`);
 		// Je am richtigen Beschluss: die Zeile zur Wahl vor der Entlastung, das Ruhen danach.
@@ -813,15 +813,15 @@ try {
 
 		await oeffne();
 		const form = await erfassungszeilen();
-		for (const wer of [DAELLENBACH, EGGER]) {
+		for (const wer of [DMUSTER, EMUSTER]) {
 			behaupte(await form.locator('tr', { hasText: wer }).count(), `${wer} fehlt in der Erfassung; ohne erklärten Ausstand ruht nichts`);
 		}
 		await erfasse([
-			[AMSLER, 'yes'],
-			[BRUNNER, 'yes'],
-			[CAFLISCH, 'yes'],
-			[DAELLENBACH, 'no'],
-			[EGGER, 'no']
+			[AMUSTER, 'yes'],
+			[BMUSTER, 'yes'],
+			[CMUSTER, 'yes'],
+			[DMUSTER, 'no'],
+			[EMUSTER, 'no']
 		]);
 		await schliesse(v2);
 		const karte = await ergebniskarte(ABBERUFUNG);

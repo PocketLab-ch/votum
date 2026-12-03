@@ -46,7 +46,7 @@ function ohneL4Ersatz(k: Regelwerk['knoten'][number]): Regelwerk['knoten'][numbe
 
 describe('Fassung 2026-11-29', () => {
 	it('ist seit der Fassung 2026-11-30 nicht mehr die aktuelle und besteht die Prüfungen', () => {
-		expect(AKTUELLE_FASSUNG).toBe('2026-12-18');
+		expect(AKTUELLE_FASSUNG).toBe('2026-12-20');
 		expect(pruefeRegelwerk(NEU)).toStrictEqual([]);
 		expect(pruefeLesartenImRegelwerk(NEU, AKTUELLE_FASSUNG)).toStrictEqual([]);
 	});
