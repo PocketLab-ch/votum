@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { beschriftet, setzeSicherheitskopfzeilen } from '$lib/server/sicherheitskopfzeilen';
+import { beschriftet, setzeSicherheitskopfzeilen } from '#lib/server/sicherheitskopfzeilen.js';
 
 /**
  * Wächter: Jede Antwort aus dem Haken trägt eine Cache-Anweisung (GP-4/B2,
@@ -94,6 +94,6 @@ describe('Verdrahtung im Haken', () => {
 	 */
 	it('bezieht `beschriftet` aus dem geprüften Modul', () => {
 		const haken = readFileSync(join(WURZEL, 'src/hooks.server.ts'), 'utf8');
-		expect(haken).toContain("import { beschriftet } from '$lib/server/sicherheitskopfzeilen'");
+		expect(haken).toContain("import { beschriftet } from '#lib/server/sicherheitskopfzeilen.js'");
 	});
 });

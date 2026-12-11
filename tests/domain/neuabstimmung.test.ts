@@ -12,14 +12,14 @@ import {
 	direktNachQuorumSatz,
 	istNeuabstimmungsart,
 	pruefeNeuabstimmung
-} from '$lib/domain/neuabstimmung';
-import { nachQuorumSatz } from '$lib/domain/protokoll';
+} from '#lib/domain/neuabstimmung.js';
+import { nachQuorumSatz } from '#lib/domain/protokoll.js';
 import {
 	ohneAnnahmeNachQuorum,
 	ohneAnnahmeNachQuorumNach,
 	rueckkommensauskunft,
 	type Ersetzungsart
-} from '$lib/domain/rueckkommen';
+} from '#lib/domain/rueckkommen.js';
 
 describe('Die Einstellung', () => {
 	it('kennt zwei Werte und die Vorgabe «direkt»', () => {

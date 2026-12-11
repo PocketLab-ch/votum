@@ -23,25 +23,25 @@ import {
 	UEBER_HOEHE as UEBER_HOEHE_2026_11_18,
 	UEBER_MINDEST as UEBER_MINDEST_2026_11_18,
 	UEBER_REGLEMENT_ID as FONDS_UEBER_2026_11_18
-} from '$lib/rules/quorum-2026-11-18';
-import { HINWEIS_GEWOEHNLICH as HINWEIS_GEWOEHNLICH_2026_10_24 } from '$lib/rules/quorum-2026-10-24';
-import { nachDieserFassung as nachDerFassung_2026_11_19 } from '$lib/rules/quorum-2026-11-19';
+} from '#lib/rules/quorum-2026-11-18.js';
+import { HINWEIS_GEWOEHNLICH as HINWEIS_GEWOEHNLICH_2026_10_24 } from '#lib/rules/quorum-2026-10-24.js';
+import { nachDieserFassung as nachDerFassung_2026_11_19 } from '#lib/rules/quorum-2026-11-19.js';
 import {
 	LUXURIOES_NICHT_AUS_DEM_FONDS as LUXURIOES_2026_11_21,
 	RUECKNAHME_VOR_DER_WAHL as RUECKNAHME_2026_11_21,
 	nachDieserFassung as nachDerFassung_2026_11_21
-} from '$lib/rules/quorum-2026-11-21';
+} from '#lib/rules/quorum-2026-11-21.js';
 import {
 	RUECKNAHME_VOR_DER_WAHL as RUECKNAHME_2026_11_22,
 	nachDieserFassung as nachDerFassung_2026_11_22
-} from '$lib/rules/quorum-2026-11-22';
+} from '#lib/rules/quorum-2026-11-22.js';
 import {
 	ERSATZWEG_JE_KARTE as ERSATZWEG_JE_KARTE_2026_11_25,
 	ERSATZWEG_VORHER as ERSATZWEG_VORHER_2026_11_25,
 	QUALIFIZIERT_ERKLAERT as QUALIFIZIERT_2026_11_25,
 	nachDieserFassung as nachDerFassung_2026_11_25
-} from '$lib/rules/quorum-2026-11-25';
-import { nachDieserFassung as nachDerFassung_2026_11_26 } from '$lib/rules/quorum-2026-11-26';
+} from '#lib/rules/quorum-2026-11-25.js';
+import { nachDieserFassung as nachDerFassung_2026_11_26 } from '#lib/rules/quorum-2026-11-26.js';
 import {
 	ENTNAHME as ENTNAHME_2026_11_20,
 	ENTNAHME_ID as ENTNAHME_ID_2026_11_20,
@@ -49,19 +49,19 @@ import {
 	VEREINBART_ID as VEREINBART_ID_2026_11_20,
 	ZWECK as ZWECK_2026_11_20,
 	ZWEI_BESCHLUESSE as ZWEI_BESCHLUESSE_2026_11_20
-} from '$lib/rules/quorum-2026-11-20';
+} from '#lib/rules/quorum-2026-11-20.js';
 import {
 	DELEGATION_GESPERRT as DELEGATION_GESPERRT_2026_10_27,
 	HINWEIS_ALLTAG as HINWEIS_ALLTAG_2026_10_27,
 	HINWEIS_ORGAN as HINWEIS_ORGAN_2026_10_27,
 	HINWEIS_STATT as HINWEIS_STATT_2026_10_27,
 	UEBERTRAGUNG_BESCHLUSS as UEBERTRAGUNG_BESCHLUSS_2026_10_27
-} from '$lib/rules/quorum-2026-10-27';
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+} from '#lib/rules/quorum-2026-10-27.js';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, alleFassungen, holeRegelwerk, holeRegelwerkFuerAnzeige } from '$lib/rules';
-import { kenntnisnahme } from '$lib/rules/quorum-2026-10-09';
-import { kenntnisnahmeUniversal } from '$lib/rules/quorum-2026-10-10';
+import { AKTUELLE_FASSUNG, alleFassungen, holeRegelwerk, holeRegelwerkFuerAnzeige } from '#lib/rules/index.js';
+import { kenntnisnahme } from '#lib/rules/quorum-2026-10-09.js';
+import { kenntnisnahmeUniversal } from '#lib/rules/quorum-2026-10-10.js';
 import {
 	ausschlussklage as ausschlussklage1011,
 	GEMEINSAME_WOHNUNG,
@@ -70,68 +70,68 @@ import {
 	KENNTNISNAHME_NEU,
 	kenntnisnahme as kenntnisnahme1011,
 	KLEINE_GEMEINSCHAFTEN
-} from '$lib/rules/quorum-2026-10-11';
+} from '#lib/rules/quorum-2026-10-11.js';
 import {
 	ANGEHOERIGE_ANWENDUNG,
 	ANGEHOERIGE_WEBSITE,
 	ausschlussklage as ausschlussklage1012,
 	KENNTNISNAHME_1012,
 	kenntnisnahme as kenntnisnahme1012
-} from '$lib/rules/quorum-2026-10-12';
+} from '#lib/rules/quorum-2026-10-12.js';
 import {
 	NUTZLICH_BETROFFEN_ANWENDUNG,
 	NUTZLICH_BETROFFEN_WEBSITE,
 	NUTZLICH_KOSTEN_ANWENDUNG,
 	NUTZLICH_KOSTEN_WEBSITE
-} from '$lib/rules/quorum-2026-10-13';
-import { REGLEMENT_MILDERUNG, reglementMilderung } from '$lib/rules/quorum-2026-10-14';
-import { fassung20261015, REGLEMENTSRECHT } from '$lib/rules/quorum-2026-10-15';
-import { fassung20261016, REGLEMENTSRECHT_NEU } from '$lib/rules/quorum-2026-10-16';
-import { AUSWEG_HINWEISE, fassung20261017 } from '$lib/rules/quorum-2026-10-17';
-import { fassung20261018, GEGENMEINUNG, RANG } from '$lib/rules/quorum-2026-10-18';
-import { EINSPRACHE } from '$lib/rules/quorum-2026-10-20';
-import { GEGEN_EIGENTUEMER as GEGEN_EIGENTUEMER_2026_11_10 } from '$lib/rules/quorum-2026-11-10';
-import { ERSETZUNGEN as ERSETZUNGEN_2026_12_01, nachDieserFassung } from '$lib/rules/quorum-2026-12-01';
-import { nachDieserFassung as nachDieserFassung_2026_12_06 } from '$lib/rules/quorum-2026-12-06';
-import { nachDieserFassung as nachDieserFassung_2026_12_09 } from '$lib/rules/quorum-2026-12-09';
-import { nachDieserFassung as nachDieserFassung_2026_12_12 } from '$lib/rules/quorum-2026-12-12';
-import { nachDieserFassung as nachDieserFassung_2026_12_13 } from '$lib/rules/quorum-2026-12-13';
-import { nachDieserFassung as nachDieserFassung_2026_12_14 } from '$lib/rules/quorum-2026-12-14';
-import { nachDieserFassung as nachDieserFassung_2026_12_15 } from '$lib/rules/quorum-2026-12-15';
-import { nachDieserFassung as nachDieserFassung_2026_12_16 } from '$lib/rules/quorum-2026-12-16';
-import { nachDieserFassung as nachDieserFassung_2026_12_19 } from '$lib/rules/quorum-2026-12-19';
+} from '#lib/rules/quorum-2026-10-13.js';
+import { REGLEMENT_MILDERUNG, reglementMilderung } from '#lib/rules/quorum-2026-10-14.js';
+import { fassung20261015, REGLEMENTSRECHT } from '#lib/rules/quorum-2026-10-15.js';
+import { fassung20261016, REGLEMENTSRECHT_NEU } from '#lib/rules/quorum-2026-10-16.js';
+import { AUSWEG_HINWEISE, fassung20261017 } from '#lib/rules/quorum-2026-10-17.js';
+import { fassung20261018, GEGENMEINUNG, RANG } from '#lib/rules/quorum-2026-10-18.js';
+import { EINSPRACHE } from '#lib/rules/quorum-2026-10-20.js';
+import { GEGEN_EIGENTUEMER as GEGEN_EIGENTUEMER_2026_11_10 } from '#lib/rules/quorum-2026-11-10.js';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_12_01, nachDieserFassung } from '#lib/rules/quorum-2026-12-01.js';
+import { nachDieserFassung as nachDieserFassung_2026_12_06 } from '#lib/rules/quorum-2026-12-06.js';
+import { nachDieserFassung as nachDieserFassung_2026_12_09 } from '#lib/rules/quorum-2026-12-09.js';
+import { nachDieserFassung as nachDieserFassung_2026_12_12 } from '#lib/rules/quorum-2026-12-12.js';
+import { nachDieserFassung as nachDieserFassung_2026_12_13 } from '#lib/rules/quorum-2026-12-13.js';
+import { nachDieserFassung as nachDieserFassung_2026_12_14 } from '#lib/rules/quorum-2026-12-14.js';
+import { nachDieserFassung as nachDieserFassung_2026_12_15 } from '#lib/rules/quorum-2026-12-15.js';
+import { nachDieserFassung as nachDieserFassung_2026_12_16 } from '#lib/rules/quorum-2026-12-16.js';
+import { nachDieserFassung as nachDieserFassung_2026_12_19 } from '#lib/rules/quorum-2026-12-19.js';
 import {
 	ERSETZUNGEN as ERSETZUNGEN_2026_12_02,
 	nachDieserFassung as nachDieserFassung_2026_12_02
-} from '$lib/rules/quorum-2026-12-02';
-import { AUSSTEHENDE_BEITRAEGE as AUSSTEHENDE_BEITRAEGE_2026_11_27 } from '$lib/rules/quorum-2026-11-27';
+} from '#lib/rules/quorum-2026-12-02.js';
+import { AUSSTEHENDE_BEITRAEGE as AUSSTEHENDE_BEITRAEGE_2026_11_27 } from '#lib/rules/quorum-2026-11-27.js';
 import {
 	EINSPRACHE_WIRKUNG as EINSPRACHE_WIRKUNG_2026_11_28,
 	ORGAN_AUFGABEN as ORGAN_AUFGABEN_2026_11_28,
 	ERSETZUNGEN as ERSETZUNGEN_2026_11_28,
 	ZUSTAENDIGKEIT_DRINGLICH as ZUSTAENDIGKEIT_DRINGLICH_2026_11_28
-} from '$lib/rules/quorum-2026-11-28';
-import { ERSETZUNGEN as ERSETZUNGEN_2026_11_29 } from '$lib/rules/quorum-2026-11-29';
-import { ERSETZUNGEN as ERSETZUNGEN_2026_11_30 } from '$lib/rules/quorum-2026-11-30';
-import { nachDieserFassung as nachDieserFassung_2026_11_15 } from '$lib/rules/quorum-2026-11-15';
-import { ABGRENZUNG as ABGRENZUNG_2026_11_03, GRENZE_NUTZNIESSUNG as GRENZE_2026_11_03, KLAEGER as KLAEGER_2026_11_03, KLAGE_UND_KOSTEN as KOSTEN_2026_11_03 } from '$lib/rules/quorum-2026-11-03';
+} from '#lib/rules/quorum-2026-11-28.js';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_11_29 } from '#lib/rules/quorum-2026-11-29.js';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_11_30 } from '#lib/rules/quorum-2026-11-30.js';
+import { nachDieserFassung as nachDieserFassung_2026_11_15 } from '#lib/rules/quorum-2026-11-15.js';
+import { ABGRENZUNG as ABGRENZUNG_2026_11_03, GRENZE_NUTZNIESSUNG as GRENZE_2026_11_03, KLAEGER as KLAEGER_2026_11_03, KLAGE_UND_KOSTEN as KOSTEN_2026_11_03 } from '#lib/rules/quorum-2026-11-03.js';
 import {
 	DELEGATION_RZ_115 as DELEGATION_RZ_115_2026_11_04,
 	EINSPRACHE_BETROFFENE_ANWENDUNG as EINSPRACHE_BETROFFENE_2026_11_04,
 	ERMAECHTIGUNG_VORHER as ERMAECHTIGUNG_VORHER_2026_11_04,
 	KLAEGER as KLAEGER_2026_11_04
-} from '$lib/rules/quorum-2026-11-04';
-import { pruefeRegelwerk, regelNurFallgenau, typdefinition } from '$lib/domain/regelwerk';
-import { teileHilfe } from '$lib/domain/hilfetext';
-import { karteMitReglement, regelGiltFuer, regelReichweite, wendeReglementAn } from '$lib/domain/reglement';
-import { erfordernisAusKnoten, ergebniskarte } from '$lib/domain/entscheidbaum';
-import type { Kopfbasis, Regelwerk } from '$lib/domain/regelwerk';
+} from '#lib/rules/quorum-2026-11-04.js';
+import { pruefeRegelwerk, regelNurFallgenau, typdefinition } from '#lib/domain/regelwerk.js';
+import { teileHilfe } from '#lib/domain/hilfetext.js';
+import { karteMitReglement, regelGiltFuer, regelReichweite, wendeReglementAn } from '#lib/domain/reglement.js';
+import { erfordernisAusKnoten, ergebniskarte } from '#lib/domain/entscheidbaum.js';
+import type { Kopfbasis, Regelwerk } from '#lib/domain/regelwerk.js';
 import {
 	KLAUSEL_BEI_AUSSCHLUSSKLAGE,
 	QUOTE_BEKLAGTER,
 	VERSCHAERFUNG_ALT_ANFANG
-} from '$lib/rules/quorum-2026-10-07';
-import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '$lib/rules/quorum-2026-12-20';
+} from '#lib/rules/quorum-2026-10-07.js';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '#lib/rules/quorum-2026-12-20.js';
 
 // Seit Schritt 8 (Fassung 2026-12-20, S8L-3) nennt der Hinweis zur Partnerin zweimal «an den Stimmen der Partnerin»;
 // das Handbuch folgt der aktuellen Karte.

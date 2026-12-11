@@ -9,22 +9,22 @@
  * Beides war am Code gelesen, aber in keinem Paket nachgemessen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	schliesseVersammlung
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
-import { speichereLesarten } from '$lib/server/lesarten';
-import { holePaket, versiegle } from '$lib/server/siegel';
-import { uebersteuere, waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { holeRegelwerk } from '$lib/rules';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
+import { speichereLesarten } from '#lib/server/lesarten.js';
+import { holePaket, versiegle } from '#lib/server/siegel.js';
+import { uebersteuere, waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import { entpacke } from './zip';
 import { pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 

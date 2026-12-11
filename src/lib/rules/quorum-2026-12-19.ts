@@ -32,7 +32,7 @@
  *
  * **Weitergereicht** werden die Bausteine, die 2026-12-18 weiterreicht; was sich hier ändert, steht neu.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import {
 	REGELWERK_2026_12_18,
 	JE_EINHEIT_OHNE_WEG as JE_EINHEIT_OHNE_WEG_VORHER,

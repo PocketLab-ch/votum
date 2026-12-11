@@ -11,17 +11,17 @@
  * zu spät.
  */
 import { createHash, randomBytes } from 'node:crypto';
-import { env } from '$env/dynamic/private';
+import { AUTHENTIK_CLIENT_ID, AUTHENTIK_CLIENT_SECRET, AUTHENTIK_ISSUER } from '$app/env/private';
 import { alsBetreiber, sql } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { ERREICHBARKEIT_ZEITLIMIT_MS, type Erreichbarkeit } from '$lib/domain/anmeldewege';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { ERREICHBARKEIT_ZEITLIMIT_MS, type Erreichbarkeit } from '#lib/domain/anmeldewege.js';
 import {
 	darfErstverknuepfen,
 	nachgezogeneAngaben,
 	normalisiereEmail
-} from '$lib/domain/kontoverknuepfung';
-import type { Rolle } from '$lib/domain/rollen';
+} from '#lib/domain/kontoverknuepfung.js';
+import type { Rolle } from '#lib/domain/rollen.js';
 import type { AngemeldeterBenutzer } from './auth';
 
 /**
@@ -45,15 +45,32 @@ export interface AuthentikEinstellungen {
 }
 
 export function einstellungen(): AuthentikEinstellungen | null {
-	const aussteller = env.AUTHENTIK_ISSUER?.replace(/\/+$/, '');
-	const clientId = env.AUTHENTIK_CLIENT_ID;
-	const clientSecret = env.AUTHENTIK_CLIENT_SECRET;
+	const aussteller = AUTHENTIK_ISSUER?.replace(/\/+$/, '');
+	const clientId = AUTHENTIK_CLIENT_ID;
+	const clientSecret = AUTHENTIK_CLIENT_SECRET;
 	if (!aussteller || !clientId || !clientSecret) return null;
 	return { aussteller, clientId, clientSecret };
 }
 
 export function istEingerichtet(): boolean {
 	return einstellungen() !== null;
+}
+
+/**
+ * Wohin die Anmeldung umleiten darf: nur zum Ursprung des eingerichteten
+ * Anbieters.
+ *
+ * **Warum es das gibt** (Umstieg auf SvelteKit 3, Ausrollen 11.12.2026). Kit 3
+ * lehnt `redirect()` auf eine fremde Adresse ab (`redirect_external_not_allowed`),
+ * solange der Aufruf sie nicht ausdrücklich erlaubt. Die Anmeldung über
+ * Authentik endete auf dem Betrieb deshalb mit 500, und kein Durchstich sah
+ * es, weil sie sich lokal anmelden. Erlaubt ist genau der Ursprung aus
+ * `AUTHENTIK_ISSUER`; zeigt die Anmeldeadresse aus der Discovery woandershin,
+ * scheitert die Umleitung, statt dorthin zu führen.
+ */
+export function anbieterUrsprung(): string[] {
+	const e = einstellungen();
+	return e ? [new URL(e.aussteller).origin] : [];
 }
 
 /**
@@ -143,6 +160,12 @@ export async function beginneAnmeldung(
 	if (!e) throw new Error('Authentik ist nicht eingerichtet.');
 
 	const k = await konfiguration(e);
+	// Die Umleitung erlaubt nur den Ursprung aus `AUTHENTIK_ISSUER`
+	// (`anbieterUrsprung`). Zeigt die Discovery woandershin, hier abbrechen:
+	// Dann greift der Rückfall der Route (lokale Anmeldung, AD-9) statt 500.
+	if (!anbieterUrsprung().includes(new URL(k.authorization_endpoint, e.aussteller).origin)) {
+		throw new Error('Die Anmeldeadresse liegt nicht beim eingerichteten Anbieter.');
+	}
 	const zustand = randomBytes(24).toString('base64url');
 	const pruefer = randomBytes(32).toString('base64url');
 	const abgeleitet = createHash('sha256').update(pruefer).digest('base64url');

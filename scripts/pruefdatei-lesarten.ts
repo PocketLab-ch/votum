@@ -17,10 +17,10 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { holeRegelwerk } from '$lib/rules';
-import { KOMPETENZFRAGE_ID, WAEHLEN_ERWEITERT_ID, WAEHLEN_ID } from '$lib/rules/quorum-2026-10-24';
-import { erfordernisAusKnoten, ergebniskarte, type Ergebniskarte } from '$lib/domain/entscheidbaum';
-import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '$lib/domain/reglement';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { KOMPETENZFRAGE_ID, WAEHLEN_ERWEITERT_ID, WAEHLEN_ID } from '#lib/rules/quorum-2026-10-24.js';
+import { erfordernisAusKnoten, ergebniskarte, type Ergebniskarte } from '#lib/domain/entscheidbaum.js';
+import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '#lib/domain/reglement.js';
 import {
 	LESARTEN,
 	LESARTEN_VORGABE,
@@ -28,15 +28,15 @@ import {
 	erfordernisNachAndererLesart,
 	wendeLesartAn,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 import {
 	andereLesartInWorten,
 	erfordernisInWorten,
 	lesartKartensatz,
 	lesartProtokollsatz,
 	type ErgebnisNachAndererLesart
-} from '$lib/domain/auszaehlung';
-import { beschriftung, EREIGNISARTEN } from '$lib/domain/verlauf';
+} from '#lib/domain/auszaehlung.js';
+import { beschriftung, EREIGNISARTEN } from '#lib/domain/verlauf.js';
 
 const RW = holeRegelwerk('2026-10-24');
 const zeilen: string[] = [];

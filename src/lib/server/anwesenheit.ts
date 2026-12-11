@@ -24,7 +24,7 @@ import {
 	SELBST_ERSCHIENEN,
 	verlangeEinGrundEinePartei,
 	type Vertretungsgrund
-} from '$lib/domain/vollmacht';
+} from '#lib/domain/vollmacht.js';
 import { pruefwert } from './zugaenge';
 import { holeMomentaufnahme } from './freigabe';
 import {
@@ -38,12 +38,12 @@ import {
 	type Anwesenheitsereignis,
 	type Anwesenheitsuebersicht,
 	type Erfassungsweg
-} from '$lib/domain/anwesenheit';
-import { gibtZutritt, normalisiere, zutrittsgrund } from '$lib/domain/zugang';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Id, Zeitpunkt } from '$lib/domain/types';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
+} from '#lib/domain/anwesenheit.js';
+import { gibtZutritt, normalisiere, zutrittsgrund } from '#lib/domain/zugang.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Id, Zeitpunkt } from '#lib/domain/types.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
 
 export { leseEreignisse } from './anwesenheitsereignisse';
 

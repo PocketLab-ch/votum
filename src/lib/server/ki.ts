@@ -28,16 +28,16 @@
 import { alsBetreiber } from './db';
 import { entschluessele } from './tresor';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Entscheid, KiFunktion } from '$lib/domain/ki';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import type { Id } from '$lib/domain/types';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Entscheid, KiFunktion } from '#lib/domain/ki.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import type { Id } from '#lib/domain/types.js';
 
 /**
  * Wie lange eine Stufe höchstens braucht, bevor die nächste dran ist.
  * Die Zahl steht im Kern — dieselbe braucht das Formular und die Aktion.
  */
-import { GEDULD_VORGABE_MS as GEDULD_MS } from '$lib/domain/dienste';
+import { GEDULD_VORGABE_MS as GEDULD_MS } from '#lib/domain/dienste.js';
 
 /** Woher eine Stufe stammt. Steht in der Anzeige — sonst sucht jemand am falschen Ort. */
 export type Kiquelle = 'anwendung' | 'umgebung';

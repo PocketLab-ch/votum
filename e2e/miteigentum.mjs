@@ -32,6 +32,7 @@ import { mkdir } from 'node:fs/promises';
 import { rueckfragenBestaetigen } from './rueckfrage.mjs';
 import { warteNachNavigation } from './bereit.mjs';
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 
 const PLAYWRIGHT_PFAD = playwrightPfad();
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
@@ -117,7 +118,7 @@ async function trageEin(id) {
 	await seite.fill('input[name="mindestens"]', '1');
 	await seite.fill('input[name="fundstelle"]', 'Art. 18 lit. d');
 	await abschicken(seite.locator('form[action="?/hinterlegen"] button[type="submit"]'));
-	return (await seite.locator('main').innerText()).replace(/\s+/g, ' ');
+	return (await haupttext(seite)).replace(/\s+/g, ' ');
 }
 
 /**
@@ -183,7 +184,7 @@ try {
 		// Ohne erfasste Eigentümer nennt der Rechner nur das; Grundlage und
 		// Beschriftung zeigen trotzdem, nach welcher Regel er rechnet.
 		await gehe(`/gemeinschaften/${halle}/beschlussfaehigkeit?art=erste`);
-		const text = (await seite.locator('main').innerText()).replace(/\s+/g, ' ');
+		const text = (await haupttext(seite)).replace(/\s+/g, ' ');
 		behaupte(/Miteigentümer anwesend oder vertreten/.test(text), `Beschriftung fehlt: «${text.slice(0, 300)}»`);
 		const grund = (await seite.locator('article.feststellung').innerText()).replace(/\s+/g, ' ');
 		behaupte(!/712p/.test(grund), `Art. 712p genannt: «${grund}»`);
@@ -197,7 +198,7 @@ try {
 		behaupte((await seite.locator('input[name="kopfZaehler"]').count()) === 0, 'Die Zahlenfelder stehen noch da');
 		await seite.fill('input[name="fundstelle"]', 'Art. 18 lit. d');
 		await abschicken(seite.locator('form[action="?/hinterlegen"] button[type="submit"]'));
-		const text = (await seite.locator('main').innerText()).replace(/\s+/g, ' ');
+		const text = (await haupttext(seite)).replace(/\s+/g, ' ');
 		behaupte(
 			/In jedem Fall beschlussfähig, gleich wie viele Miteigentümer anwesend oder vertreten sind\. Fundstelle: Art\. 18 lit\. d/.test(text),
 			`Die Regel steht nicht da: «${text.slice(0, 400)}»`

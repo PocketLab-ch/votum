@@ -1,7 +1,7 @@
 /**
  * Vertretung und Vollmacht — Zugriff auf die Datenbank (FR-23 bis FR-25).
  *
- * Der Kern in `$lib/domain/vollmacht` entscheidet, was zulässig ist; hier steht
+ * Der Kern in `#lib/domain/vollmacht.js` entscheidet, was zulässig ist; hier steht
  * nur, wie es gespeichert und gelesen wird (AD-1).
  *
  * **Nicht zu verwechseln mit `vertretung.ts`.** Jenes führt die Vertretung einer
@@ -13,12 +13,12 @@ import postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { legeAb, liesHochgeladene } from './dateien';
 import { leseEreignisseJeMomentpartei, schreibeEreignis } from './anwesenheitsereignisse';
-import { standVon } from '$lib/domain/anwesenheit';
+import { standVon } from '#lib/domain/anwesenheit.js';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { abgeschlossen, type Versammlungszustand } from '$lib/domain/versammlung';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { VERWALTUNG_KENNZEICHNUNG_GESPERRT } from '$lib/domain/mehrhinweise';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+import { abgeschlossen, type Versammlungszustand } from '#lib/domain/versammlung.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { VERWALTUNG_KENNZEICHNUNG_GESPERRT } from '#lib/domain/mehrhinweise.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { holeLesartenIn } from './lesarten';
 import {
 	bestimmeVertretungsgrund,
@@ -40,8 +40,8 @@ import {
 	type Vollmachtseingabe,
 	type Vollmachtsherkunft,
 	type Vollmachtszustand
-} from '$lib/domain/vollmacht';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/vollmacht.js';
+import type { Id } from '#lib/domain/types.js';
 
 interface Zeile {
 	id: string;

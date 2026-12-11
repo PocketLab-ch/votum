@@ -15,16 +15,16 @@
 	 * für sie mit, die Wahl bleibt also, wie sie ist.
 	 */
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import { angekreuzt } from '$lib/felder';
-	import { zeitpunktLang } from '$lib/domain/datum';
-	import { rolleInWorten, type Rolle } from '$lib/domain/rollen';
+	import { absenden } from '#lib/absenden.js';
+	import { angekreuzt } from '#lib/felder.js';
+	import { zeitpunktLang } from '#lib/domain/datum.js';
+	import { rolleInWorten, type Rolle } from '#lib/domain/rollen.js';
 	import {
 		LESARTEN_FEST_IM_MITEIGENTUM,
 		lesartenImMiteigentum,
 		type Lesart,
 		type Lesartenwahl
-	} from '$lib/domain/lesarten';
+	} from '#lib/domain/lesarten.js';
 
 	let {
 		lesarten,

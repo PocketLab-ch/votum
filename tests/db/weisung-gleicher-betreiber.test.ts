@@ -14,9 +14,9 @@
  * Schlüssel eine Zeile von B annehmen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleTraktandum } from '$lib/server/traktanden';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleTraktandum } from '#lib/server/traktanden.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 type Seite = { betreiber: string; versammlung: string; traktandum: string; runde: string };

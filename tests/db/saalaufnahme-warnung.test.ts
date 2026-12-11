@@ -15,23 +15,23 @@
  * bleiben grün.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import { speichereAusnahmen } from '$lib/server/ausnahmen';
-import { holeBetroffene, trageBetroffeneEin } from '$lib/server/betroffene';
-import { waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { holeRegelwerk } from '$lib/rules';
-import { holeTraktanden } from '$lib/server/traktanden';
-import { nimmImSaalAuf } from '$lib/server/saalaufnahme';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import { speichereAusnahmen } from '#lib/server/ausnahmen.js';
+import { holeBetroffene, trageBetroffeneEin } from '#lib/server/betroffene.js';
+import { waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
+import { nimmImSaalAuf } from '#lib/server/saalaufnahme.js';
 import { pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

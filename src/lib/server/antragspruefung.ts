@@ -11,14 +11,14 @@ import { frage, alsJson, haltNutzungFest, vermerkeEntscheid } from './ki';
 import type { Entscheidbindung } from './ki';
 import { namenDerGemeinschaft } from './kinamen';
 import type { Handelnder } from './audit';
-import { enthuelle, maskiereFelder } from '$lib/domain/namensschutz';
+import { enthuelle, maskiereFelder } from '#lib/domain/namensschutz.js';
 import {
 	beurteilungsauftrag,
 	lesbareBeurteilung,
 	type Beurteilung
-} from '$lib/domain/antragspruefung';
-import type { Entscheid } from '$lib/domain/ki';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/antragspruefung.js';
+import type { Entscheid } from '#lib/domain/ki.js';
+import type { Id } from '#lib/domain/types.js';
 
 export interface Antragsergebnis {
 	beurteilung: Beurteilung | null;

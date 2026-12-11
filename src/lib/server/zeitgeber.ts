@@ -18,8 +18,8 @@
  *
  * **Abschaltbar** über `VERSAMMLUNG_ERINNERUNG=aus`, ohne Neubau.
  */
-import { building } from '$app/environment';
-import { env } from '$env/dynamic/private';
+import { building } from '$app/env';
+import { VERSAMMLUNG_ERINNERUNG } from '$app/env/private';
 import { erinnerungslauf } from './einladungserinnerung';
 
 /** Wie oft nachgesehen wird. Stündlich: Die Erinnerung ist auf den Tag genau, nicht auf die Minute. */
@@ -40,7 +40,7 @@ const global = globalThis as unknown as Record<symbol, boolean | undefined>;
 export function starteZeitgeber(): void {
 	// Beim Bauen wird `hooks.server.ts` ausgewertet, ohne dass ein Dienst läuft.
 	if (building) return;
-	if (env.VERSAMMLUNG_ERINNERUNG?.trim() === 'aus') return;
+	if (VERSAMMLUNG_ERINNERUNG?.trim() === 'aus') return;
 	if (global[MARKE]) return;
 	global[MARKE] = true;
 

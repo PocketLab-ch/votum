@@ -1,16 +1,16 @@
 import { error, fail } from '@sveltejs/kit';
 import type { Actions } from '@sveltejs/kit';
-import { codeAusScan } from '$lib/domain/zugang';
-import type { Vertretungsgrund } from '$lib/domain/vollmacht';
-import { jaNein, text } from '$lib/server/formular';
+import { codeAusScan } from '#lib/domain/zugang.js';
+import type { Vertretungsgrund } from '#lib/domain/vollmacht.js';
+import { jaNein, text } from '#lib/server/formular.js';
 import {
 	bestaetigeAnwesenheit,
 	holeUebersicht,
 	lasseEinMitVertretungen,
 	lehneAnmeldungAb,
 	loeseZugangAuf
-} from '$lib/server/anwesenheit';
-import { lehneSaalmeldungAb, ordneSaalmeldungZu } from '$lib/server/saaleinstieg';
+} from '#lib/server/anwesenheit.js';
+import { lehneSaalmeldungAb, ordneSaalmeldungZu } from '#lib/server/saaleinstieg.js';
 import {
 	fragtNachPapierabgabe,
 	hebePapierabgabeAuf,
@@ -18,9 +18,9 @@ import {
 	vermerkeFrageBeantwortet,
 	vermerkePapierabgabe,
 	type Fragweg
-} from '$lib/server/papierabgabe';
-import { verkuendeStand } from '$lib/server/versammlungsstand';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/server/papierabgabe.js';
+import { verkuendeStand } from '#lib/server/versammlungsstand.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 
 /**
  * Die Handlungen am Eingang — an **einer** Stelle, für **zwei** Seiten.

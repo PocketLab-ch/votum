@@ -34,7 +34,7 @@
  * `…-runde2.md` und `…-runde3.md` (gebaut ist der Wortlaut der Runde 3), Berichte
  * `quellen/pruefung/berichte/2026-11-24-votum-f1-{laien,fach}{,-runde2,-runde3}.md`.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import {
 	REGELWERK_2026_12_01,
 	PARTNER_ANWENDUNG as PARTNER_ANWENDUNG_VORHER,

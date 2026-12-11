@@ -14,16 +14,16 @@ import {
 	erzeugeVorschauAus,
 	type Bestand,
 	type Uebernahmevorschau
-} from '$lib/domain/uebernahme';
-import type { CsvErgebnis } from '$lib/domain/csv';
-import { fremdeGemeinschaft } from '$lib/domain/fehler';
-import { pruefeEigentuemer } from '$lib/domain/eigentuemer';
-import { pruefeEinheit } from '$lib/domain/einheiten';
-import { pruefeNutzniessung } from '$lib/domain/nutzniessung';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { planeZuordnung } from '$lib/domain/historie';
-import { kalendertag } from '$lib/domain/datum';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/uebernahme.js';
+import type { CsvErgebnis } from '#lib/domain/csv.js';
+import { fremdeGemeinschaft } from '#lib/domain/fehler.js';
+import { pruefeEigentuemer } from '#lib/domain/eigentuemer.js';
+import { pruefeEinheit } from '#lib/domain/einheiten.js';
+import { pruefeNutzniessung } from '#lib/domain/nutzniessung.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { planeZuordnung } from '#lib/domain/historie.js';
+import { kalendertag } from '#lib/domain/datum.js';
+import type { Id } from '#lib/domain/types.js';
 
 /**
  * Fremdkennung aus der Datei.

@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import { uhrzeit } from '$lib/domain/datum';
-	import { zustandsname } from '$lib/domain/versammlung';
-	import { ohneKontrollkarte } from '$lib/domain/anwesenheit';
-	import Einlass from '$lib/components/Einlass.svelte';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import Kartenscanner from '$lib/components/Kartenscanner.svelte';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Papierentscheid from '$lib/components/Papierentscheid.svelte';
+	import { absenden } from '#lib/absenden.js';
+	import { uhrzeit } from '#lib/domain/datum.js';
+	import { zustandsname } from '#lib/domain/versammlung.js';
+	import { ohneKontrollkarte } from '#lib/domain/anwesenheit.js';
+	import Einlass from '#lib/components/Einlass.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import Kartenscanner from '#lib/components/Kartenscanner.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Papierentscheid from '#lib/components/Papierentscheid.svelte';
 
 	/**
 	 * Die Einlass-Seite fürs Telefon: scannen, sehen, entscheiden.

@@ -16,18 +16,18 @@
  *      das Ende der Versammlung.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	erstelleVersammlung,
 	eroeffneVersammlung,
 	loeseAnzeigecodeAuf
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erzeugeZugaenge } from '$lib/server/zugaenge';
-import { loeseCodeEin } from '$lib/server/zugangssitzung';
-import { haltCodeversuchFest, holeCodeversuche } from '$lib/server/codeversuche';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erzeugeZugaenge } from '#lib/server/zugaenge.js';
+import { loeseCodeEin } from '#lib/server/zugangssitzung.js';
+import { haltCodeversuchFest, holeCodeversuche } from '#lib/server/codeversuche.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

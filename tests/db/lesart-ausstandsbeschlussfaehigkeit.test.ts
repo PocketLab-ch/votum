@@ -14,15 +14,15 @@
  * abgebende Sitzung fährt ihn mit dem Prüflauf.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei, holeMomentaufnahme } from '$lib/server/freigabe';
-import { erstelleTraktandum, setzeGewaehltesErfordernis } from '$lib/server/traktanden';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erklaereAusstand } from '$lib/server/ausstand';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, holeMomentaufnahme } from '#lib/server/freigabe.js';
+import { erstelleTraktandum, setzeGewaehltesErfordernis } from '#lib/server/traktanden.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erklaereAusstand } from '#lib/server/ausstand.js';
 import {
 	gibStimmenAb,
 	haltBeschlussVonHandFest,
@@ -30,9 +30,9 @@ import {
 	holeErgebnis,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
-import { holeLesarten, holeLesarteneinstellung, speichereLesarten } from '$lib/server/lesarten';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
+} from '#lib/server/abstimmung.js';
+import { holeLesarten, holeLesarteneinstellung, speichereLesarten } from '#lib/server/lesarten.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

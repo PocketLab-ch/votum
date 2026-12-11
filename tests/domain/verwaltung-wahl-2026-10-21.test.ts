@@ -8,18 +8,18 @@
  * steht bei den Hinweisen nur die Erweiterung, und der Abschnitt zum Gesetz
  * trägt die Gegenmeinung ohne die Zusage, wie dieses Werkzeug rechnet.
  */
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import {
 	ERWEITERUNG,
 	HINWEIS,
 	WAHL_MIT_GEGENMEINUNG,
 	WAHL_ZUM_GESETZ
-} from '$lib/rules/quorum-2026-10-21';
-import { erfordernisAus, ergebniskarte, laufe } from '$lib/domain/entscheidbaum';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
-import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '$lib/domain/reglement';
+} from '#lib/rules/quorum-2026-10-21.js';
+import { erfordernisAus, ergebniskarte, laufe } from '#lib/domain/entscheidbaum.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
+import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '#lib/domain/reglement.js';
 
 const VOR = holeRegelwerk('2026-10-20');
 const NEU = holeRegelwerk('2026-10-21');

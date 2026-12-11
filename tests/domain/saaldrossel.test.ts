@@ -6,7 +6,7 @@ import {
 	SAALFENSTER_MS,
 	SAALMELDUNGEN_JE_ABSENDER,
 	saalmeldungFrei
-} from '$lib/domain/saaldrossel';
+} from '#lib/domain/saaldrossel.js';
 
 /** Die Bremse je Absender (V2, Produktentscheid 01.12.2026: etwa 60 in zehn Minuten). */
 describe('Saalmeldungen je Absender', () => {

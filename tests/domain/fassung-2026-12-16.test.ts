@@ -3,8 +3,8 @@
  * Häkchen (Entscheide 0084 und 0087). Auftrag `.auftraege/2026-11-27-votum-k6-zaehlpunkte-bau.md`, Block B.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
 import {
 	L11_JE_EINHEIT,
 	L11_JE_EINHEIT_ALLGEMEIN,
@@ -12,7 +12,7 @@ import {
 	jeEinheitAmSicherenWeg,
 	lesartVon,
 	pruefeLesartenImRegelwerk
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 import {
 	QUALIFIZIERT_JE_EINHEIT_AB,
 	kennzahlenNachZaehlweise,
@@ -20,7 +20,7 @@ import {
 	qualifiziertJeEigentuemer,
 	zaehlweiseFuer,
 	type Erfordernis
-} from '$lib/domain/entscheidbaum';
+} from '#lib/domain/entscheidbaum.js';
 import {
 	QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL,
 	kopfstimmenAn,
@@ -28,7 +28,7 @@ import {
 	qualifiziertProtokollsatz,
 	zaehleAus,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
+} from '#lib/domain/auszaehlung.js';
 import {
 	aendereGemeinschaft,
 	legeGemeinschaftAn,
@@ -38,8 +38,8 @@ import {
 	qualifiziertInWorten,
 	zaehlweiseImKopf,
 	type GemeinschaftEingabe
-} from '$lib/domain/gemeinschaft';
-import { JE_EINHEIT } from '$lib/rules/quorum-2026-12-13';
+} from '#lib/domain/gemeinschaft.js';
+import { JE_EINHEIT } from '#lib/rules/quorum-2026-12-13.js';
 import {
 	ERSETZUNGEN,
 	JE_EINHEIT_ALLGEMEIN,
@@ -47,10 +47,10 @@ import {
 	JE_EINHEIT_QUALIFIZIERT,
 	JE_EINHEIT_QUALIFIZIERT_WEBSITE,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-12-16';
+} from '#lib/rules/quorum-2026-12-16.js';
 import { readFileSync } from 'node:fs';
-import { MAPPE_QUALIFIZIERT_JE_EIGENTUEMER, baueAuszaehlmappe, mappenpostenAus } from '$lib/domain/auszaehlmappe';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+import { MAPPE_QUALIFIZIERT_JE_EIGENTUEMER, baueAuszaehlmappe, mappenpostenAus } from '#lib/domain/auszaehlmappe.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const NEU = holeRegelwerk('2026-12-16');
 const VOR = holeRegelwerk('2026-12-15');

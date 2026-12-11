@@ -1,11 +1,11 @@
 import { error, fail } from '@sveltejs/kit';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeZugangsuebersicht } from '$lib/server/zugaenge';
-import { verschickeEinladungen } from '$lib/server/einladungsversand';
-import { istEingerichtet as mailEingerichtet, MailFehler } from '$lib/server/mail';
-import { herkunft } from '$lib/server/herkunft';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeZugangsuebersicht } from '#lib/server/zugaenge.js';
+import { verschickeEinladungen } from '#lib/server/einladungsversand.js';
+import { istEingerichtet as mailEingerichtet, MailFehler } from '#lib/server/mail.js';
+import { herkunft } from '#lib/server/herkunft.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

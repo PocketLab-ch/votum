@@ -15,10 +15,10 @@ import {
 	normalisiere,
 	pruefeCode,
 	type Zugangszustand
-} from '$lib/domain/zugang';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/zugang.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Id } from '#lib/domain/types.js';
 
 /** SHA-256 des normalisierten Codes, hexadezimal. */
 export function pruefwert(code: string): string {

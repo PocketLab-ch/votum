@@ -11,11 +11,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 // Beide Module lesen beim Laden die Umgebung; gebraucht wird nur ihre Zahl.
-vi.mock('$env/dynamic/private', () => ({ env: {} }));
+vi.mock('$app/env/private', () => ({ VERSAMMLUNG_DATEIEN: undefined, DATABASE_URL: undefined }));
 
-import { HOECHSTGROESSE as ABLAGE_HOECHSTGROESSE } from '$lib/server/dateien';
-import { PAKET_HOECHSTGROESSE } from '$lib/server/paketpruefung';
-import { grenzverstoss, HOECHSTZAHL_JE_ABSENDEN, ZU_VIELE } from '$lib/nachweisgrenze';
+import { HOECHSTGROESSE as ABLAGE_HOECHSTGROESSE } from '#lib/server/dateien.js';
+import { PAKET_HOECHSTGROESSE } from '#lib/server/paketpruefung.js';
+import { grenzverstoss, HOECHSTZAHL_JE_ABSENDEN, ZU_VIELE } from '#lib/nachweisgrenze.js';
 
 /** Wie adapter-node die Angabe liest: Zahl mit K, M oder G, Faktor 1024. */
 function alsBytes(angabe: string): number {

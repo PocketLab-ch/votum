@@ -40,7 +40,7 @@
  * Fachprüfung falsch ist: verkündete Ergebnisse sind seit dem 25.09.2026
  * festgeschrieben und ändern sich nicht, und Votum ist nicht in Produktion.
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_09_27 } from './quorum-2026-09-27';
 
 const KNOTEN_NEU: Record<string, Partial<Ergebnisknoten>> = {
@@ -84,4 +84,4 @@ export const REGELWERK_2026_09_28 = {
 		const neu = KNOTEN_NEU[k.id];
 		return neu ? { ...k, ...neu } : k;
 	})
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

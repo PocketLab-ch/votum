@@ -1,17 +1,17 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { zeitstempelInWorten } from '$lib/domain/siegel';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeVersammlung } from '$lib/server/versammlungen';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { zeitstempelInWorten } from '#lib/domain/siegel.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
 import {
 	erhebeSiegellage,
 	hatVerlaufspdf,
 	listeStimmnachweise,
 	versiegle
-} from '$lib/server/siegel';
-import { dienst, ersatzdienst, holeZeitstempel } from '$lib/server/zeitstempel';
-import { holeOhneErgebnisUndVermerk } from '$lib/server/protokoll';
-import { hinweisVorDemVersiegeln } from '$lib/domain/protokoll';
+} from '#lib/server/siegel.js';
+import { dienst, ersatzdienst, holeZeitstempel } from '#lib/server/zeitstempel.js';
+import { holeOhneErgebnisUndVermerk } from '#lib/server/protokoll.js';
+import { hinweisVorDemVersiegeln } from '#lib/domain/protokoll.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

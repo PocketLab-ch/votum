@@ -12,7 +12,7 @@ import {
 	vorauswahl,
 	type AbgleichPartei,
 	type AbgleichPerson
-} from '$lib/domain/personenabgleich';
+} from '#lib/domain/personenabgleich.js';
 
 const PERSONEN: AbgleichPerson[] = [
 	{ id: 'p1', name: 'Markus Probère', gemeinschaften: ['Nirgendweg 5/5a'] },

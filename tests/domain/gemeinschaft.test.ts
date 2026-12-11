@@ -13,7 +13,7 @@ import {
 	stichentscheidInWorten,
 	zaehlweiseInWorten,
 	type GemeinschaftEingabe
-} from '$lib/domain/gemeinschaft';
+} from '#lib/domain/gemeinschaft.js';
 
 const GRUNDFALL: GemeinschaftEingabe = {
 	name: 'Musterweg 3–7',

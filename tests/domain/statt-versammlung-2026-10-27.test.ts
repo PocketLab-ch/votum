@@ -11,7 +11,7 @@
  * Knoten der Vorfassung etwas ändern, unter keiner Lesart und keiner Regel.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, alleFassungen, holeRegelwerk } from '$lib/rules';
+import { AKTUELLE_FASSUNG, alleFassungen, holeRegelwerk } from '#lib/rules/index.js';
 import {
 	erfordernisAus,
 	ergebniskarte,
@@ -20,12 +20,12 @@ import {
 	waehleErfordernis,
 	waehlbareErfordernisse,
 	type Kennzahlen
-} from '$lib/domain/entscheidbaum';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '$lib/domain/reglement';
-import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk, wendeLesartAn, type Lesartenwahl } from '$lib/domain/lesarten';
-import { zaehleAus } from '$lib/domain/auszaehlung';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/entscheidbaum.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '#lib/domain/reglement.js';
+import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk, wendeLesartAn, type Lesartenwahl } from '#lib/domain/lesarten.js';
+import { zaehleAus } from '#lib/domain/auszaehlung.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 import {
 	BEISPIELE_ERWEITERT,
 	BEISPIEL_VORHER,
@@ -44,8 +44,8 @@ import {
 	UEBERTRAGUNG_FRAGE_ID,
 	UEBERTRAGUNG_STATT_ID,
 	ZUSTAENDIGKEIT_ID
-} from '$lib/rules/quorum-2026-10-27';
-import { KOMPETENZFRAGE_ID } from '$lib/rules/quorum-2026-10-24';
+} from '#lib/rules/quorum-2026-10-27.js';
+import { KOMPETENZFRAGE_ID } from '#lib/rules/quorum-2026-10-24.js';
 
 const VOR = holeRegelwerk('2026-10-26');
 const NEU = holeRegelwerk('2026-10-27');

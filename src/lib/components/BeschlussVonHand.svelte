@@ -19,8 +19,8 @@
 	 * vier Formulare daneben. Ohne Abend bleibt sie unter «Jetzt möglich».
 	 */
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import { gefuehrteWahl } from '$lib/felder';
+	import { absenden } from '#lib/absenden.js';
+	import { gefuehrteWahl } from '#lib/felder.js';
 	import Rueckfrage from './Rueckfrage.svelte';
 	import {
 		VON_HAND_ABGELEHNT,
@@ -70,8 +70,8 @@
 		VON_HAND_TITEL,
 		VON_HAND_VERLAUF_HINWEIS,
 		VON_HAND_WAEHLEN
-	} from '$lib/domain/vonhand';
-	import { einstimmigkeitImSaalSatz, type EinstimmigkeitImSaal } from '$lib/domain/entscheidbaum';
+	} from '#lib/domain/vonhand.js';
+	import { einstimmigkeitImSaalSatz, type EinstimmigkeitImSaal } from '#lib/domain/entscheidbaum.js';
 
 	interface Partei {
 		id: string;

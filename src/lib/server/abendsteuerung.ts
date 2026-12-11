@@ -25,8 +25,8 @@
  * Widerstand abzubrechen. Wer im Saal steht, braucht die Punkte, die gehen,
  * und den Satz zu denen, die nicht gehen.
  */
-import type { Hausbefund, Hausversiegelung, Versammlungsstufe } from '$lib/domain/beschlussfaehigkeit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import type { Hausbefund, Hausversiegelung, Versammlungsstufe } from '#lib/domain/beschlussfaehigkeit.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	angehaengteAntraege,
 	aufrufreihenfolge,
@@ -34,7 +34,7 @@ import {
 	gemeinsameListe,
 	type Abendantrag,
 	type Listenzeile
-} from '$lib/domain/gemeinsameliste';
+} from '#lib/domain/gemeinsameliste.js';
 import { holeGemeinsameListe } from './geschaeft';
 import { holeTraktanden } from './traktanden';
 import { halteBeschlussfaehigkeitFest } from './beschlussfaehigkeit';
@@ -44,11 +44,11 @@ import { holeZeitstempel } from './zeitstempel';
 import { brecheAbstimmungAb, holeOffenen, oeffneAbstimmung, schliesseAbstimmung } from './abstimmung';
 import { holeVersammlung, stelleAufTraktandum, vertageVersammlung } from './versammlungen';
 import { erstelleVersammlungstag, holeVersammlungstag, nimmInTagAuf } from './versammlungstag';
-import { folgestufenSatz, geltendeZweitfrist, tageSpaeter } from '$lib/domain/versammlung';
+import { folgestufenSatz, geltendeZweitfrist, tageSpaeter } from '#lib/domain/versammlung.js';
 import { laengsteZweitfrist } from './reglement';
 import { verkuendeStand } from './versammlungsstand';
 import type { Handelnder } from './audit';
-import type { Id } from '$lib/domain/types';
+import type { Id } from '#lib/domain/types.js';
 
 /** Was eine Handlung über alle Häuser eines Punktes bewirkt hat. */
 export interface Sammelergebnis {

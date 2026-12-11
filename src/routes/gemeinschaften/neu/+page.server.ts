@@ -1,12 +1,12 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { erstelleGemeinschaft, listeGemeinschaften } from '$lib/server/gemeinschaften';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { ausFormular, formularwerte, text } from '$lib/server/formular';
+import { erstelleGemeinschaft, listeGemeinschaften } from '#lib/server/gemeinschaften.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { ausFormular, formularwerte, text } from '#lib/server/formular.js';
 import {
 	aufnahmesatz,
 	mitgliederAusFormular,
 	nimmGemeinschaftenAlsMitgliederAuf
-} from '$lib/server/mitgliedsgemeinschaften';
+} from '#lib/server/mitgliedsgemeinschaften.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {

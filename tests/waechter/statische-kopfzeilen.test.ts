@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
  *
  * **Der Anlass** (GP-V-3, Pentest nach dem Go-Public, 12.11.2026):
  * `/handbuch` und `/robots.txt` trugen keinen der Köpfe. adapter-node liefert
- * statische Dateien mit sirv aus, **bevor** SvelteKits `handle`-Haken läuft;
+ * statische Dateien selbst aus (bis Fassung 5 mit sirv), **bevor** SvelteKits `handle`-Haken läuft;
  * `src/hooks.server.ts` sieht sie also nie. Seit dem 12.11.2026 setzt
  * `scripts/server-einstieg.mjs` sie am HTTP-Server, vor dem Adapter.
  *
@@ -72,7 +72,7 @@ describe('Sicherheitsköpfe auf statischen Antworten', () => {
 
 	/**
 	 * Der Einstieg selbst, vor einem Adapter aus der Probe, der jede Methode mit
-	 * 200 beantwortet wie sirv (V1, 01.12.2026).
+	 * 200 beantwortet wie sirv in adapter-node 5 (V1, 01.12.2026).
 	 */
 	it('setzt die Köpfe vor dem Adapter und weist an Dateien alles ausser GET und HEAD ab', () => {
 		const baum = wegwerfbaum({
@@ -84,7 +84,8 @@ describe('Sicherheitsköpfe auf statischen Antworten', () => {
 				"h.on('request', (req, res) => res.end('inhalt'));\n" +
 				"h.on('request', () => { zweiter += 1; });\n" +
 				'h.listen(0);\n' +
-				'export const server = { server: h };\n' +
+				// Form von adapter-node 6: `server` ist der `http.Server` selbst.
+				'export const server = h;\n' +
 				'export const gesehen = () => zweiter;\n',
 			'build/index.js': lies('scripts/server-einstieg.mjs'),
 			'build/client/robots.txt': 'x',
@@ -96,7 +97,7 @@ describe('Sicherheitsköpfe auf statischen Antworten', () => {
 			'probe.mjs':
 				"import http from 'node:http';\n" +
 				"import { server, gesehen } from './build/index.js';\n" +
-				'const { port } = server.server.address();\n' +
+				'const { port } = server.address();\n' +
 				'const frage = (method, path) => new Promise((gut, schlecht) => http.request({ port, method, path }, (r) => { r.resume(); r.on("end", () => gut([r.statusCode, r.headers.allow ?? "", r.headers["x-frame-options"] ?? ""])); }).on("error", schlecht).end());\n' +
 				'const aus = {};\n' +
 				"for (const m of ['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'TRACE']) for (const p of ['/robots.txt', '/handbuch', '/handbuch/', '/robots.txt?x=1', '/mit%20leer.txt', '/vorab', '/blatt', 'http://probe.test/robots.txt', '/seite', '/e/abc', 'http://probe.test/seite']) aus[`${m} ${p}`] = await frage(m, p);\n" +

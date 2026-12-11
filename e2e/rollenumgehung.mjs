@@ -40,6 +40,7 @@ import { playwrightPfad } from './playwright-pfad.mjs';
 import { createRequire } from 'node:module';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const PLAYWRIGHT_PFAD = playwrightPfad();
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
 const BENUTZER = process.env.BENUTZER ?? 'pruefer';
@@ -280,7 +281,7 @@ try {
 		behaupte(kennung, 'Keine Gemeinschaft in der Liste, dieser Schritt misst dann nichts');
 		await chair.goto(`${ZIEL}/gemeinschaften/${kennung}/lesarten`, { waitUntil: 'domcontentloaded' });
 		behaupte(
-			/Wer umstellen darf:\s*Nur die Verwaltung/.test(await chair.locator('main').innerText()),
+			/Wer umstellen darf:\s*Nur die Verwaltung/.test(await haupttext(chair)),
 			'Die Gemeinschaft erlaubt der Sitzungsleitung das Umstellen schon; dieser Schritt misst ' +
 				'dann nicht die Absage und würde Dev-Daten ändern'
 		);

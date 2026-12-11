@@ -15,15 +15,15 @@
  * Zeile, leitet `erfasseInTx` den Grund `mitberechtigt` her.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erfasseVollmacht, holeParteien, holeVollmachten } from '$lib/server/vollmacht';
-import { nimmMitberechtigtenAuf } from '$lib/server/mitberechtigte';
-import { holeLesarten, speichereLesarten } from '$lib/server/lesarten';
-import type { Stimmfuehrungswahl } from '$lib/domain/lesarten';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erfasseVollmacht, holeParteien, holeVollmachten } from '#lib/server/vollmacht.js';
+import { nimmMitberechtigtenAuf } from '#lib/server/mitberechtigte.js';
+import { holeLesarten, speichereLesarten } from '#lib/server/lesarten.js';
+import type { Stimmfuehrungswahl } from '#lib/domain/lesarten.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

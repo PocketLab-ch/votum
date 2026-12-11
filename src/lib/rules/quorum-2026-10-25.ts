@@ -24,7 +24,7 @@
  * **Alte Traktanden** rechnen weiter nach ihrer Fassung, also ohne die
  * Angehörigen im Ausstand.
  */
-import type { Ergebnisknoten, HinweisUnterRegel, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, HinweisUnterRegel, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_24 } from './quorum-2026-10-24';
 
 export const AUSSCHLUSS_ID = 'k-ausschlussklage';

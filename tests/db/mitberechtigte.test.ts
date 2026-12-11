@@ -6,7 +6,7 @@
  * keine Prüfung im Formular — von Hand schreiben lässt sich trotzdem.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
 import {
 	bearbeiteEigentuemer,
 	entferneEigentuemer,
@@ -15,8 +15,8 @@ import {
 	ordneEigentumZu,
 	stimmkraftAnsicht,
 	trageMiteigentumEin
-} from '$lib/server/eigentuemer';
-import { erstelleEinheit } from '$lib/server/einheiten';
+} from '#lib/server/eigentuemer.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
 import {
 	entferneMitberechtigten,
 	holeHuellenDerPerson,
@@ -26,11 +26,11 @@ import {
 	nimmMitberechtigtenAuf,
 	setzeVertretung,
 	setzeZustelladresse
-} from '$lib/server/mitberechtigte';
-import { archiviere } from '$lib/server/archivieren';
-import { fuehreUebernahmeAus, vorschau } from '$lib/server/uebernahme';
-import { holeEigentuemer } from '$lib/server/eigentuemer';
-import { eigentuemerzeileAusPerson, erstellePerson, verknuepfePartei } from '$lib/server/personen';
+} from '#lib/server/mitberechtigte.js';
+import { archiviere } from '#lib/server/archivieren.js';
+import { fuehreUebernahmeAus, vorschau } from '#lib/server/uebernahme.js';
+import { holeEigentuemer } from '#lib/server/eigentuemer.js';
+import { eigentuemerzeileAusPerson, erstellePerson, verknuepfePartei } from '#lib/server/personen.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

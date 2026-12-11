@@ -18,8 +18,8 @@
 	 * das, worüber abgestimmt wird. Wer den eigenen Text loswerden will, löscht
 	 * ihn — dann ist der Knopf wieder da.
 	 */
-	import { antragsmuster } from '$lib/domain/antragsmuster';
-	import type { Geschaeftsart } from '$lib/domain/regelwerk';
+	import { antragsmuster } from '#lib/domain/antragsmuster.js';
+	import type { Geschaeftsart } from '#lib/domain/regelwerk.js';
 
 	let {
 		art = null as Geschaeftsart | null,

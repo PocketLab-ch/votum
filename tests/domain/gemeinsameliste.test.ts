@@ -24,7 +24,7 @@ import {
 	type Abendantrag,
 	type Geschaeftszeile,
 	type LosesTraktandum
-} from '$lib/domain/gemeinsameliste';
+} from '#lib/domain/gemeinsameliste.js';
 
 const HAUS = (n: number, ueber: Record<string, unknown> = {}) => ({
 	traktandumId: `t${n}`,

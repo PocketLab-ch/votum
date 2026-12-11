@@ -14,7 +14,7 @@ import {
 	haeuserZumThema,
 	themaAusPfad,
 	type Abendhaus
-} from '$lib/domain/register';
+} from '#lib/domain/register.js';
 
 const HAUS = (nr: string, erledigt: boolean): Abendhaus => ({
 	stwegId: `stweg-${nr}`,

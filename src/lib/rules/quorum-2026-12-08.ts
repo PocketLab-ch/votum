@@ -22,7 +22,7 @@
  * Fachfragen vor dem Bau: `quellen/pruefung/zu-pruefen-2026-11-25-votum-c3a-fachfragen.md`, Bericht
  * `quellen/pruefung/berichte/2026-11-25-votum-c3a-fachfrage-fach.md`.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_12_07, nachDieserFassung as nachDerVorfassung } from './quorum-2026-12-07';
 import { WARTEN_DANACH as WARTEN_DANACH_VORHER, WARTEN_DANACH_WAHL as WARTEN_DANACH_WAHL_VORHER } from './quorum-2026-12-04';
 import { VERTRAG_UNTERZEICHNEN as VERTRAG_UNTERZEICHNEN_VORHER } from './quorum-2026-11-29';

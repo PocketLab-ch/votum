@@ -7,7 +7,7 @@
  * Entscheidung im Kern und ist ohne laufendes System prüfbar.
  */
 import { describe, expect, it } from 'vitest';
-import { empfaengerkreis, zustellkreis } from '$lib/domain/mitberechtigte';
+import { empfaengerkreis, zustellkreis } from '#lib/domain/mitberechtigte.js';
 
 const anna = {
 	partyId: 'a',

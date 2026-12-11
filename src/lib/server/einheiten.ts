@@ -15,10 +15,10 @@ import {
 	type EinheitEingabe,
 	type QuotenartEingabe,
 	type SaldoErgebnis
-} from '$lib/domain/einheiten';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import type { Id, UnitKind } from '$lib/domain/types';
+} from '#lib/domain/einheiten.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import type { Id, UnitKind } from '#lib/domain/types.js';
 
 export interface Quotenart extends QuotenartEingabe {
 	id: Id;

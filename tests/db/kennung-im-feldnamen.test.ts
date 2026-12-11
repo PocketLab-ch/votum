@@ -24,8 +24,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-// Wie in `absagen-statt-500.test.ts`: Die Routen ziehen `$app/environment`.
-vi.mock('$app/environment', () => ({
+// Wie in `absagen-statt-500.test.ts`: Die Routen ziehen `$app/env`.
+vi.mock('$app/env', () => ({
 	building: false,
 	browser: false,
 	dev: true,
@@ -37,11 +37,11 @@ vi.mock('$app/environment', () => ({
  * KI-Stufen des Betreibers, sonst die der Umgebung. Hier steht an der Stelle
  * des Modells ein Ersatz, der jeden Auftrag mitschreibt und scheitert; so
  * zeigt die Gegenhälfte, dass der Auftrag bis zum Modell kommt, ohne es zu
- * fragen. Alles andere an `$lib/server/ki` bleibt echt.
+ * fragen. Alles andere an `#lib/server/ki.js` bleibt echt.
  */
 const modellAuftraege = vi.hoisted(() => [] as string[]);
-vi.mock('$lib/server/ki', async (original) => ({
-	...(await original<typeof import('$lib/server/ki')>()),
+vi.mock('#lib/server/ki.js', async (original) => ({
+	...(await original<typeof import('#lib/server/ki.js')>()),
 	kiEingerichtet: async () => true,
 	frage: async (_betreiber: string, _system: string, auftrag: string) => {
 		modellAuftraege.push(auftrag);
@@ -50,17 +50,17 @@ vi.mock('$lib/server/ki', async (original) => ({
 }));
 
 import { isRedirect } from '@sveltejs/kit';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung, stelleAufTraktandum } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import { oeffneAbstimmung } from '$lib/server/abstimmung';
-import { haltNutzungFest } from '$lib/server/ki';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung, stelleAufTraktandum } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import { oeffneAbstimmung } from '#lib/server/abstimmung.js';
+import { haltNutzungFest } from '#lib/server/ki.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { actions as einheitenAktionen } from '../../src/routes/gemeinschaften/[id=kennung]/einheiten/+page.server';
 import { actions as eigentuemerAktionen } from '../../src/routes/gemeinschaften/[id=kennung]/eigentuemer/+page.server';
 import { actions as neuAktionen } from '../../src/routes/gemeinschaften/neu/+page.server';

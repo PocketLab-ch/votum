@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GRAU, SCHWARZ } from '$lib/server/pdf/basis';
+import { GRAU, SCHWARZ } from '#lib/server/pdf/basis.js';
 
 /**
  * Wie gut sich eine Farbe auf weissem Papier liest.

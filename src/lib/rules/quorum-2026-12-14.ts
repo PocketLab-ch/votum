@@ -28,7 +28,7 @@
  * Fachfragen vor dem Bau: `quellen/pruefung/zu-pruefen-2026-11-27-votum-c3e-fachfragen.md`, Bericht
  * `quellen/pruefung/berichte/2026-11-27-votum-c3e-fachfrage-fach.md`.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import {
 	REGELWERK_2026_12_13,
 	MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER,

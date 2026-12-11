@@ -72,7 +72,7 @@
  * Die Fassung wirft beim Laden, wenn ein Knoten mit Erfordernis keinen Rang
  * bekommt oder ein genannter Knoten fehlt.
  */
-import type { Ergebnisknoten, Rang, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Rang, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_17 } from './quorum-2026-10-17';
 
 /** Der Rang je Knoten mit Erfordernis. */

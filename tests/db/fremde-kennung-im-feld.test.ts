@@ -26,19 +26,19 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { isRedirect } from '@sveltejs/kit';
 
-// Wie in `absagen-statt-500.test.ts`: Die Routen ziehen `$app/environment`.
-vi.mock('$app/environment', () => ({
+// Wie in `absagen-statt-500.test.ts`: Die Routen ziehen `$app/env`.
+vi.mock('$app/env', () => ({
 	building: false,
 	browser: false,
 	dev: true,
 	version: 'test'
 }));
 
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { pruefePaket } from '$lib/server/paketpruefung';
-import { dosZeitstempel, packe } from '$lib/domain/archiv';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { pruefePaket } from '#lib/server/paketpruefung.js';
+import { dosZeitstempel, packe } from '#lib/domain/archiv.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { actions as neuAktionen } from '../../src/routes/versammlungen/neu/+page.server';
 import { actions as quorumAktionen } from '../../src/routes/quorum/+page.server';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';

@@ -5,7 +5,7 @@
 	 * **Wozu.** Wer eine Seite offen liegen lässt, während jemand anders am selben
 	 * Feld einträgt, setzt beim Speichern dessen Eintrag zurück, ohne dass es
 	 * einer der beiden merkt. Der Schreibweg vergleicht deshalb mit dem Stand von
-	 * hier (`veralteteFelder` in `$lib/domain/schreibstand`) und lehnt ab, statt
+	 * hier (`veralteteFelder` in `#lib/domain/schreibstand.js`) und lehnt ab, statt
 	 * still zu überschreiben.
 	 *
 	 * **Warum als Baustein und nicht je Formular getippt** (26.08.2026, aus dem

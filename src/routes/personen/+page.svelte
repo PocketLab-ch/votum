@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import Sortierkopf from '$lib/components/Sortierkopf.svelte';
-	import { begrenzt, brauchtSuchfeld, filtereNach } from '$lib/domain/listensuche';
-	import { naechsteSortierung, sortiere, type Sortierung } from '$lib/domain/tabellensortierung';
-	import { anfangswert } from '$lib/felder';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Archivschalter from '$lib/components/Archivschalter.svelte';
-	import Sammelarchivierung from '$lib/components/Sammelarchivierung.svelte';
-	import Sammelbericht from '$lib/components/Sammelbericht.svelte';
+	import Sortierkopf from '#lib/components/Sortierkopf.svelte';
+	import { begrenzt, brauchtSuchfeld, filtereNach } from '#lib/domain/listensuche.js';
+	import { naechsteSortierung, sortiere, type Sortierung } from '#lib/domain/tabellensortierung.js';
+	import { anfangswert } from '#lib/felder.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Archivschalter from '#lib/components/Archivschalter.svelte';
+	import Sammelarchivierung from '#lib/components/Sammelarchivierung.svelte';
+	import Sammelbericht from '#lib/components/Sammelbericht.svelte';
 
 	let { data, form } = $props();
 

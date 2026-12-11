@@ -16,23 +16,23 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { isRedirect } from '@sveltejs/kit';
 
 /*
- * `$app/environment` gibt es ausserhalb von SvelteKit nicht; dieselbe
+ * `$app/env` gibt es ausserhalb von SvelteKit nicht; dieselbe
  * Begründung wie in `absagen-statt-500.test.ts`.
  */
-vi.mock('$app/environment', () => ({
+vi.mock('$app/env', () => ({
 	building: false,
 	browser: false,
 	dev: true,
 	version: 'test'
 }));
 
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erzeugeZugaenge } from '$lib/server/zugaenge';
-import { holeUebersicht } from '$lib/server/anwesenheit';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erzeugeZugaenge } from '#lib/server/zugaenge.js';
+import { holeUebersicht } from '#lib/server/anwesenheit.js';
 import {
 	KARTENSCANKEKS,
 	KARTENSCANKEKS_PFAD,
@@ -41,8 +41,8 @@ import {
 	gibCodeAus,
 	loeseCodeEin,
 	loeseSitzungAuf
-} from '$lib/server/zugangssitzung';
-import { normalisiere } from '$lib/domain/zugang';
+} from '#lib/server/zugangssitzung.js';
+import { normalisiere } from '#lib/domain/zugang.js';
 import { load as kartenLoad } from '../../src/routes/z/[code]/+page.server';
 import { actions as zAktionen, load as zLoad } from '../../src/routes/z/+page.server';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';

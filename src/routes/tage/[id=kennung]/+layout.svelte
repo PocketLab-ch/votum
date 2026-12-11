@@ -9,10 +9,10 @@
 	 * das Layout soll sich nicht unterscheiden.»
 	 */
 	import { page } from '$app/state';
-	import Seitenleiste from '$lib/components/Seitenleiste.svelte';
-	import Weiterweg from '$lib/components/Weiterweg.svelte';
-	import { alsPunkt } from '$lib/components/ablaufleiste';
-	import { gemeinsameGruppen } from '$lib/domain/gemeinsamerablauf';
+	import Seitenleiste from '#lib/components/Seitenleiste.svelte';
+	import Weiterweg from '#lib/components/Weiterweg.svelte';
+	import { alsPunkt } from '#lib/components/ablaufleiste.js';
+	import { gemeinsameGruppen } from '#lib/domain/gemeinsamerablauf.js';
 
 	let { children, data } = $props();
 

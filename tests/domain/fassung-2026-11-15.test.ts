@@ -6,10 +6,10 @@
  * Satzes zu den Enthaltungen im Kern.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { ENTHALTUNG_IM_WORTLAUT_AB_2026_11_15, ENTHALTUNG_IM_WORTLAUT_ALLE } from '$lib/domain/reglement';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { ENTHALTUNG_IM_WORTLAUT_AB_2026_11_15, ENTHALTUNG_IM_WORTLAUT_ALLE } from '#lib/domain/reglement.js';
 import {
 	ENTHALTUNG_SATZ,
 	ENTHALTUNG_SATZ_647D,
@@ -17,8 +17,8 @@ import {
 	ERSETZUNGEN,
 	nachDieserFassung,
 	wortlautAnwesendeWebsite
-} from '$lib/rules/quorum-2026-11-15';
-import { ENTHALTUNG_SATZ as ENTHALTUNG_SATZ_2026_11_14 } from '$lib/rules/quorum-2026-11-14';
+} from '#lib/rules/quorum-2026-11-15.js';
+import { ENTHALTUNG_SATZ as ENTHALTUNG_SATZ_2026_11_14 } from '#lib/rules/quorum-2026-11-14.js';
 
 const NEU = holeRegelwerk('2026-11-15');
 const VOR = holeRegelwerk('2026-11-14');

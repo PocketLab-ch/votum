@@ -1,7 +1,7 @@
 /**
  * Rügen lesen und schreiben (Ä-06, Migration 160).
  *
- * Die Regeln stehen im Kern (`$lib/domain/ruege`), das Modell und warum es
+ * Die Regeln stehen im Kern (`#lib/domain/ruege.js`), das Modell und warum es
  * nichts sperrt in Migration 160. Jede Abfrage läuft in `alsBetreiber` und
  * damit unter der Mandantengrenze.
  *
@@ -17,10 +17,10 @@
  */
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler, fremdesTraktandum } from '$lib/domain/fehler';
-import { pruefeRuege, type Ruege, type Ruegeangabe, type Ruegeeingabe } from '$lib/domain/ruege';
-import type { Id } from '$lib/domain/types';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler, fremdesTraktandum } from '#lib/domain/fehler.js';
+import { pruefeRuege, type Ruege, type Ruegeangabe, type Ruegeeingabe } from '#lib/domain/ruege.js';
+import type { Id } from '#lib/domain/types.js';
 
 interface Zeile {
 	id: string;

@@ -1,5 +1,5 @@
 import { error, isHttpError } from '@sveltejs/kit';
-import { EINGABE_MIT_NUL, enthaeltNul } from '$lib/domain/steuerzeichen';
+import { EINGABE_MIT_NUL, enthaeltNul } from '#lib/domain/steuerzeichen.js';
 
 /**
  * Lässt `formData()` und `json()` dieser Anfrage mit 400 absagen, sobald ein

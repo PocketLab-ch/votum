@@ -24,16 +24,16 @@ import { schreibeVerlauf, type Handelnder } from './audit';
 import { holeLesartenIn } from './lesarten';
 import { leseTeilentschiedenIn } from './abstimmung';
 import { VERWALTUNGSKNOTEN } from './erfordernisse';
-import { verlangeZustand } from '$lib/domain/versammlung';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { fremdesTraktandum } from '$lib/domain/fehler';
+import { verlangeZustand } from '#lib/domain/versammlung.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { fremdesTraktandum } from '#lib/domain/fehler.js';
 import {
 	verlangeVerwaltungsangabe,
 	verlangeVerwaltungsangabeZuruecknehmbar,
 	type Verwaltungsangabe,
 	type Verwaltungsangabelage
-} from '$lib/domain/verwaltungsangabe';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/verwaltungsangabe.js';
+import type { Id } from '#lib/domain/types.js';
 
 type Tx = postgres.TransactionSql;
 

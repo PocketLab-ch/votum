@@ -12,13 +12,13 @@
  * sie zeigt.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer } from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleTraktandum } from '$lib/server/traktanden';
-import { erstelleVersammlungstag } from '$lib/server/versammlungstag';
-import { holeZuletztBearbeitet } from '$lib/server/zuletzt';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleTraktandum } from '#lib/server/traktanden.js';
+import { erstelleVersammlungstag } from '#lib/server/versammlungstag.js';
+import { holeZuletztBearbeitet } from '#lib/server/zuletzt.js';
 import { pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

@@ -19,8 +19,8 @@
  * Fassung holte ihn über `holeZeitstempel()`, das dafür jedes Manifest neu
  * liest; der Wert lag die ganze Zeit schon daneben.
  */
-import type { Siegel, Siegelbefund } from '$lib/server/siegel';
-import type { Zeitpunkt } from '$lib/domain/types';
+import type { Siegel, Siegelbefund } from '#lib/server/siegel.js';
+import type { Zeitpunkt } from '#lib/domain/types.js';
 
 export interface Siegelangaben {
 	siegelkopf: string | null;

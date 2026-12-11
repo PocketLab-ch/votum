@@ -4,9 +4,9 @@
  * Der Zustand wird hier nie gesetzt, sondern nur geschrieben, was ein Übergang
  * des Kerns zurückgegeben hat (AD-10).
  */
-import { VERTAGUNGSGRUND_GESETZ, vertagungsgrundMiteigentum } from '$lib/domain/miteigentum';
-import { eingetragen } from '$lib/domain/beschlussfaehigkeit';
-import { mitQuelle } from '$lib/domain/gemeinschaft';
+import { VERTAGUNGSGRUND_GESETZ, vertagungsgrundMiteigentum } from '#lib/domain/miteigentum.js';
+import { eingetragen } from '#lib/domain/beschlussfaehigkeit.js';
+import { mitQuelle } from '#lib/domain/gemeinschaft.js';
 import { createHash, randomBytes } from 'node:crypto';
 import type postgres from 'postgres';
 import { alsBetreiber, sql } from './db';
@@ -20,8 +20,8 @@ import {
 	anzeigecodeAus,
 	normalisiere,
 	pruefeAnzeigecode
-} from '$lib/domain/zugang';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+} from '#lib/domain/zugang.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import {
 	aendereVersammlung,
 	eroeffne,
@@ -45,30 +45,30 @@ import {
 	setzeWandbild as setzeWandbildImKern,
 	LEITUNGSFELDER,
 	pruefeLeitungsnamen
-} from '$lib/domain/versammlung';
+} from '#lib/domain/versammlung.js';
 import {
 	folgestufeNachVertagung,
 	warBeschlussfaehigBeimVertagen,
 	stelleBeschlussfaehigkeitFest,
 	zweiteNachLesart,
 	type Versammlungsstufe
-} from '$lib/domain/beschlussfaehigkeit';
+} from '#lib/domain/beschlussfaehigkeit.js';
 import { holeUebersicht } from './anwesenheit';
 import { holeAnwesenheitsregeln, leseAnwesenheitsregeln } from './reglement';
-import { pruefeLoeschung } from '$lib/domain/loeschung';
-import { datumLang, kalendertag, zeitpunktKurz } from '$lib/domain/datum';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { fremdeGemeinschaft, fremdesTraktandum } from '$lib/domain/fehler';
-import type { Id } from '$lib/domain/types';
-import type { Sicht } from '$lib/domain/archivieren';
+import { pruefeLoeschung } from '#lib/domain/loeschung.js';
+import { datumLang, kalendertag, zeitpunktKurz } from '#lib/domain/datum.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { fremdeGemeinschaft, fremdesTraktandum } from '#lib/domain/fehler.js';
+import type { Id } from '#lib/domain/types.js';
+import type { Sicht } from '#lib/domain/archivieren.js';
 import { haltCodeversuchFest } from './codeversuche';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
 import {
 	Schreibkonflikt,
 	konfliktsatz,
 	veralteteFelder,
 	type Schreibstand
-} from '$lib/domain/schreibstand';
+} from '#lib/domain/schreibstand.js';
 import { regleEinladungsmehrBeimEroeffnen } from './einladungsmehr';
 
 interface MeetingZeile {
@@ -809,7 +809,7 @@ export async function setzeVersammlungsleitung(
 	 * das später abgeschickte Formular das andere still zurück.
 	 *
 	 * Ohne Angabe wird nicht geprüft; die Regel steht in
-	 * `$lib/domain/schreibstand`.
+	 * `#lib/domain/schreibstand.js`.
 	 */
 	bekannt?: Schreibstand
 ): Promise<void> {

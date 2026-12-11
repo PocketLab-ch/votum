@@ -1,13 +1,13 @@
 import { error } from '@sveltejs/kit';
-import { erfordernisInWorten, koepfeAufPapier } from '$lib/domain/auszaehlung';
-import { kopfgewicht } from '$lib/domain/eigentuemer';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeMomentaufnahme } from '$lib/server/freigabe';
-import { holeTraktanden } from '$lib/server/traktanden';
-import { erzeugeStimmzettel, zettelzuteilung } from '$lib/server/pdf/stimmzettel';
-import { vermerkeAusfallunterlage, zaehlweisen } from '$lib/server/ausfallsicherung';
+import { erfordernisInWorten, koepfeAufPapier } from '#lib/domain/auszaehlung.js';
+import { kopfgewicht } from '#lib/domain/eigentuemer.js';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeMomentaufnahme } from '#lib/server/freigabe.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
+import { erzeugeStimmzettel, zettelzuteilung } from '#lib/server/pdf/stimmzettel.js';
+import { vermerkeAusfallunterlage, zaehlweisen } from '#lib/server/ausfallsicherung.js';
 import type { RequestHandler } from './$types';
 
 /**

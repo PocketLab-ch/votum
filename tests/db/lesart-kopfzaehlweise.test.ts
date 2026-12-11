@@ -7,19 +7,19 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // Die Fassung der Herleitung ist die aktuelle, nicht eine feste Kennung («Texte nach 0047»: rot bei jeder neuen Fassung).
-import { AKTUELLE_FASSUNG } from '$lib/rules';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei, holeMomentaufnahme } from '$lib/server/freigabe';
-import { erstelleTraktandum, holeTraktanden, setzeGewaehltesErfordernis } from '$lib/server/traktanden';
-import { erfordernisseNachziehen, veralteteErfordernisse } from '$lib/server/reglement';
-import { holeLesarteneinstellung, speichereLesarten } from '$lib/server/lesarten';
-import { erfordernisNachAndererLesart } from '$lib/domain/lesarten';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { gibStimmenAb, holeErgebnis, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
+import { AKTUELLE_FASSUNG } from '#lib/rules/index.js';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, holeMomentaufnahme } from '#lib/server/freigabe.js';
+import { erstelleTraktandum, holeTraktanden, setzeGewaehltesErfordernis } from '#lib/server/traktanden.js';
+import { erfordernisseNachziehen, veralteteErfordernisse } from '#lib/server/reglement.js';
+import { holeLesarteneinstellung, speichereLesarten } from '#lib/server/lesarten.js';
+import { erfordernisNachAndererLesart } from '#lib/domain/lesarten.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { gibStimmenAb, holeErgebnis, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

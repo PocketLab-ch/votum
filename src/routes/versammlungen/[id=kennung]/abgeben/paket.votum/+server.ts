@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { holeOffeneAbgabe } from '$lib/server/abgabe';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { lies } from '$lib/server/dateien';
+import { holeOffeneAbgabe } from '#lib/server/abgabe.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { lies } from '#lib/server/dateien.js';
 import type { RequestHandler } from './$types';
 
 /**

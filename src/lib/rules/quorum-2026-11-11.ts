@@ -32,7 +32,7 @@
  * eine eingewendete Bestimmung den Antrag scheitern lässt, hält die Leitung
  * fest, nicht die Auszählung (`tests/domain/fassung-2026-11-11.test.ts`).
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_10 } from './quorum-2026-11-10';
 
 export const REGELWERK_2026_11_11 = {

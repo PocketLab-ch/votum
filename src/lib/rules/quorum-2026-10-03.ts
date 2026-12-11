@@ -27,7 +27,7 @@
  * Geprüft in Laien- und Fachprüfung
  * (`quellen/pruefung/berichte/2026-09-27-vertretung-und-dachflaeche.md`).
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_02 } from './quorum-2026-10-02';
 
 const ANGEHOERIGE =
@@ -70,4 +70,4 @@ export const REGELWERK_2026_10_03 = {
 		REGELWERK_2026_10_02.freigabevermerk +
 		' Am 03.10.2026 nennt die Karte zur Ausschlussklage auch Ehegatte und Verwandte in gerader ' +
 		'Linie des Beklagten, die nicht mitstimmen. Am Erfordernis ändert sich nichts.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

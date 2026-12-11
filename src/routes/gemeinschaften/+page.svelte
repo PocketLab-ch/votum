@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { brauchtReglementsbeleg } from '$lib/domain/gemeinschaft';
-	import { begrenzt, brauchtSuchfeld, filtereMitVorfahren, filtereNach } from '$lib/domain/listensuche';
-	import { anfangswert } from '$lib/felder';
-	import Archivschalter from '$lib/components/Archivschalter.svelte';
-	import Sammelarchivierung from '$lib/components/Sammelarchivierung.svelte';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Sammelbericht from '$lib/components/Sammelbericht.svelte';
+	import { brauchtReglementsbeleg } from '#lib/domain/gemeinschaft.js';
+	import { begrenzt, brauchtSuchfeld, filtereMitVorfahren, filtereNach } from '#lib/domain/listensuche.js';
+	import { anfangswert } from '#lib/felder.js';
+	import Archivschalter from '#lib/components/Archivschalter.svelte';
+	import Sammelarchivierung from '#lib/components/Sammelarchivierung.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Sammelbericht from '#lib/components/Sammelbericht.svelte';
 
 	let { data, form } = $props();
 
@@ -267,7 +267,7 @@
 					<!--
 						`data-gefuehrt`: Diesen Haken führt der Browser, nicht der Server
 						(die Markierung verlangt `scripts/eslint/felder.mjs`). Ein
-						`angekreuzt(…)` aus `$lib/felder` setzte hier `defaultChecked` —
+						`angekreuzt(…)` aus `#lib/felder.js` setzte hier `defaultChecked` —
 						richtig für einen Anfangswert, falsch für eine Auswahl, die sich
 						ändert: «Auswahl aufheben» räumt die Menge, und die Haken blieben
 						stehen. Der Wert **muss** dem Zustand folgen.

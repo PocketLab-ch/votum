@@ -8,9 +8,9 @@
  * `scripts/check-abzug.mjs`).
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import {
 	AN_JEDEM_ERGEBNIS,
@@ -25,7 +25,7 @@ import {
 	PROBE_SCHLUSS,
 	TRAKTANDUM_ANWENDUNG,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-12-02';
+} from '#lib/rules/quorum-2026-12-02.js';
 import {
 	PARTNER_ANWENDUNG as PARTNER_ANWENDUNG_VORHER,
 	PARTNER_SAETZE,
@@ -33,8 +33,8 @@ import {
 	PFANDRECHT,
 	TRAKTANDUM,
 	nachDieserFassung as nachDerVorfassung
-} from '$lib/rules/quorum-2026-12-01';
-import { IM_VORAUS_NUR_ANWENDUNG } from '$lib/rules/quorum-2026-11-24';
+} from '#lib/rules/quorum-2026-12-01.js';
+import { IM_VORAUS_NUR_ANWENDUNG } from '#lib/rules/quorum-2026-11-24.js';
 
 const NEU = holeRegelwerk('2026-12-02');
 const VOR = holeRegelwerk('2026-12-01');

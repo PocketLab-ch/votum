@@ -13,10 +13,10 @@ import {
 	zaehleAus,
 	zaehleSummenAus,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const FUENF: Snapshot = {
 	meetingId: 'v-1',

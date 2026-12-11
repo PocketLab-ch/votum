@@ -1,10 +1,10 @@
 import { error } from '@sveltejs/kit';
-import { holeSiegel, holeStimmnachweis } from '$lib/server/siegel';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { schreibeVerlauf } from '$lib/server/audit';
-import { alsBetreiber } from '$lib/server/db';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/fehler';
+import { holeSiegel, holeStimmnachweis } from '#lib/server/siegel.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { schreibeVerlauf } from '#lib/server/audit.js';
+import { alsBetreiber } from '#lib/server/db.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 import type { RequestHandler } from './$types';
 
 /**

@@ -4,10 +4,10 @@
  * anders sind und dass jeder Befund an seiner Stelle behoben ist, in der Anwendung und im Website-Teil.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
 import {
 	ABREDE,
 	ABREDE_VORHER,
@@ -30,10 +30,10 @@ import {
 	WIDERRUF_WEBSITE,
 	mitErstreckung,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-11-26';
-import { VOR_K as VOR_K_VORHER, NACH_K as NACH_K_VORHER } from '$lib/rules/quorum-2026-11-25';
-import { WIDERRUF_IN_VOTUM, WIDERRUF_WEBSITE as WIDERRUF_WEBSITE_VORHER } from '$lib/rules/quorum-2026-11-22';
-import { WAEHLEN_ERWEITERT_ID } from '$lib/rules/quorum-2026-11-21';
+} from '#lib/rules/quorum-2026-11-26.js';
+import { VOR_K as VOR_K_VORHER, NACH_K as NACH_K_VORHER } from '#lib/rules/quorum-2026-11-25.js';
+import { WIDERRUF_IN_VOTUM, WIDERRUF_WEBSITE as WIDERRUF_WEBSITE_VORHER } from '#lib/rules/quorum-2026-11-22.js';
+import { WAEHLEN_ERWEITERT_ID } from '#lib/rules/quorum-2026-11-21.js';
 
 const NEU = holeRegelwerk('2026-11-26');
 const VOR = holeRegelwerk('2026-11-25');

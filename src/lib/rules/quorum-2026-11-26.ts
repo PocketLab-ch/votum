@@ -35,7 +35,7 @@
  *    keine Pflicht, zuerst zu verlängern, die Praxis ist geteilt, und der Halbsatz machte aus einer
  *    Möglichkeit eine Bedingung (Prüfung 18.11., Fach Frage 7 und F-3).
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_25, VOR_K as VOR_K_VORHER, NACH_K as NACH_K_VORHER, nachDieserFassung as nachDerVorfassung } from './quorum-2026-11-25';
 import type { Absatz } from './quorum-2026-11-23';
 import { WIDERRUF_WEBSITE as WIDERRUF_WEBSITE_VORHER } from './quorum-2026-11-22';

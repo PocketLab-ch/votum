@@ -26,11 +26,11 @@ import {
 	type Beteiligung,
 	type Feststellung,
 	type Feststellungsgrundlage
-} from '$lib/domain/beschlussfaehigkeit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { fremdesTraktandum } from '$lib/domain/fehler';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/beschlussfaehigkeit.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { fremdesTraktandum } from '#lib/domain/fehler.js';
+import type { Id } from '#lib/domain/types.js';
 
 interface Zeile {
 	id: string;

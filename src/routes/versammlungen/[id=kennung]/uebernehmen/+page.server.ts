@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeUebernahmeangebote, uebernimmTraktanden } from '$lib/server/vorlagen';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeUebernahmeangebote, uebernimmTraktanden } from '#lib/server/vorlagen.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params }) => {

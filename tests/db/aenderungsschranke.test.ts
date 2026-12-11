@@ -11,10 +11,10 @@ import {
 	bearbeiteGemeinschaft,
 	erstelleGemeinschaft,
 	holeGemeinschaft
-} from '$lib/server/gemeinschaften';
-import { speichereAenderungsschranke } from '$lib/server/reglement';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
+} from '#lib/server/gemeinschaften.js';
+import { speichereAenderungsschranke } from '#lib/server/reglement.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

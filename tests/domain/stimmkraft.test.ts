@@ -4,8 +4,8 @@ import {
 	kopfstimmenErklaerung,
 	stimmkraftliste,
 	stimmkraftVon
-} from '$lib/domain/stimmkraft';
-import type { Snapshot, SnapshotParty } from '$lib/domain/types';
+} from '#lib/domain/stimmkraft.js';
+import type { Snapshot, SnapshotParty } from '#lib/domain/types.js';
 
 /**
  * Eine Momentaufnahme, wie sie ab Epic 3 bei der Freigabe entsteht. Bis dahin

@@ -1,5 +1,5 @@
-import { nurNachWertquoten } from '$lib/domain/mehrheit';
-import { KONSULTATIV_OFFEN, KONSULTATIV_OFFEN_NEU } from '$lib/domain/konsultativ';
+import { nurNachWertquoten } from '#lib/domain/mehrheit.js';
+import { KONSULTATIV_OFFEN, KONSULTATIV_OFFEN_NEU } from '#lib/domain/konsultativ.js';
 /**
  * Der Stand einer Versammlung, wie ihn der Ereignisstrom trägt (AD-11).
  *
@@ -8,16 +8,16 @@ import { KONSULTATIV_OFFEN, KONSULTATIV_OFFEN_NEU } from '$lib/domain/konsultati
  * Telefon des Eigentümers lesen dasselbe. Stellte jede Sicht ihren Stand selbst
  * zusammen, zeigte der Beamer eine andere Zahl als das Rednerpult.
  */
-import { stelleBeschlussfaehigkeitFest } from '$lib/domain/beschlussfaehigkeit';
-import { ergebnisInWorten, ergebnislage } from '$lib/domain/auszaehlung';
+import { stelleBeschlussfaehigkeitFest } from '#lib/domain/beschlussfaehigkeit.js';
+import { ergebnisInWorten, ergebnislage } from '#lib/domain/auszaehlung.js';
 import {
 	grundOhneBeschluss,
 	ohneAnnahmeNachQuorum,
 	ohneAnnahmeNachQuorumNach,
 	ohneBeschlussNachRueckkommen,
 	rueckkommenOhneBeschlussNach
-} from '$lib/domain/rueckkommen';
-import { keinBeschlussKurz } from '$lib/domain/ausnahmen';
+} from '#lib/domain/rueckkommen.js';
+import { keinBeschlussKurz } from '#lib/domain/ausnahmen.js';
 import { holeFeststellungen } from './beschlussfaehigkeit';
 import { holeUebersicht } from './anwesenheit';
 import { holeOffeneSaalmeldungen } from './saaleinstieg';
@@ -29,11 +29,11 @@ import { holeDurchgaenge, holeErgebnis, holeFortschritt, zaehleStimmzeilen,
 } from './abstimmung';
 import { holeTraktanden } from './traktanden';
 import { ersetzungslage } from './auswertung';
-import { massgebenderDerSache } from '$lib/domain/abstimmung';
-import { ersetzungInKuerze } from '$lib/domain/folgeantragsersetzung';
+import { massgebenderDerSache } from '#lib/domain/abstimmung.js';
+import { ersetzungInKuerze } from '#lib/domain/folgeantragsersetzung.js';
 import { sende, type Abstimmungsstand, type Stromnachricht } from './ereignisstrom';
-import type { Versammlung } from '$lib/domain/versammlung';
-import type { Id } from '$lib/domain/types';
+import type { Versammlung } from '#lib/domain/versammlung.js';
+import type { Id } from '#lib/domain/types.js';
 
 /**
  * Der Abstimmungsstand für den Strom.

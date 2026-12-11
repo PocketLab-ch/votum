@@ -26,6 +26,7 @@ import { mkdir } from 'node:fs/promises';
 import { warteNachNavigation } from './bereit.mjs';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const PLAYWRIGHT_PFAD = playwrightPfad();
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
 const BENUTZER = process.env.BENUTZER ?? 'pruefer';
@@ -82,12 +83,7 @@ async function gehe(pfad) {
 	await seite.waitForTimeout(250);
 }
 
-// Ab der Fassung 2026-12-20 steht ein Teil des Kastens «Reglementsvorbehalt» unter den zugeklappten «Einzelheiten»,
-// und `innerText` liest Zugeklapptes nicht (Schritt 8, Durchstich vor Ausrollen B); deshalb vorher aufklappen.
-const seitentext = async () => {
-	await seite.locator('main details.einzelheiten:not([open])').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
-	return (await seite.locator('main').innerText()).replace(/\s+/g, ' ');
-};
+const seitentext = async () => (await haupttext(seite)).replace(/\s+/g, ' ');
 
 try {
 	let gemeinschaft;

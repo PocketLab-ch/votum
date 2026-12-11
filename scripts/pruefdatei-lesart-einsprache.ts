@@ -9,15 +9,15 @@
  *
  *   ./node_modules/.bin/vite-node scripts/pruefdatei-lesart-einsprache.ts > <ziel>.md
  */
-import { holeRegelwerk } from '$lib/rules';
-import { EINSPRACHE_KNOTEN, ergebniskarte, waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { EINSPRACHE_KNOTEN, ergebniskarte, waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
 import {
 	EINSPRACHE_ZAEHLHILFE_VORSATZ,
 	einsprachelesartKartensatz,
 	einspracheHandzaehlungTexte,
 	lesartVon,
 	type Einsprachewahl
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 import {
 	andereLesartenVon,
 	andereLesartInWorten,
@@ -28,9 +28,9 @@ import {
 	type Auszaehlung,
 	type Auszaehlungslage,
 	type Handzaehlung
-} from '$lib/domain/auszaehlung';
-import { baueAuszaehlmappe, einspracheMappensatz } from '$lib/domain/auszaehlmappe';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import { baueAuszaehlmappe, einspracheMappensatz } from '#lib/domain/auszaehlmappe.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const zeilen: string[] = [];
 const aus = (...z: string[]) => zeilen.push(...z);

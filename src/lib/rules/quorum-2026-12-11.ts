@@ -20,7 +20,7 @@
  * Fachfragen vor dem Bau: `quellen/pruefung/zu-pruefen-2026-11-26-votum-c3b3-fachfragen.md`, Bericht
  * `quellen/pruefung/berichte/2026-11-26-votum-c3b3-fachfrage-fach.md`.
  */
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_12_10, nachDieserFassung as nachDerVorfassung } from './quorum-2026-12-10';
 import { BLATT as BLATT_VORHER } from './quorum-2026-12-09';
 

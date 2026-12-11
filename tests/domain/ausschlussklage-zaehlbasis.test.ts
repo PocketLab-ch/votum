@@ -16,10 +16,10 @@ import {
 	zaehleAus,
 	zaehleSummenAus,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import { gesetzesmassVon, waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
-import { holeRegelwerk } from '$lib/rules';
+} from '#lib/domain/auszaehlung.js';
+import { gesetzesmassVon, waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
 
 function snapshot(anzahl: number): Snapshot {
 	return {

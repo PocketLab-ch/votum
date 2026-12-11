@@ -28,6 +28,7 @@ export default ts.config(
 		ignores: [
 			'node_modules/**',
 			'build/**',
+			'build-baustart/**',
 			'.svelte-kit/**',
 			'static/**',
 			'entpackt/**',

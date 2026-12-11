@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { passtZurAuswahlsuche, type Auswahleintrag } from '$lib/auswahl';
+import { passtZurAuswahlsuche, type Auswahleintrag } from '#lib/auswahl.js';
 
 const eintrag: Auswahleintrag = {
 	wert: '1',

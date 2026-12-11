@@ -43,7 +43,7 @@
  * Die Wortlaute stammen aus den Fachfragen vor dem Bau,
  * `quellen/pruefung/berichte/2026-11-23-votum-k5-g6-fachfrage-{a,b}-fach.md`.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_30, nachDieserFassung as nachDerVorfassung } from './quorum-2026-11-30';
 import { VOR_K as VOR_K_VORHER, PROZESS_ID } from './quorum-2026-11-26';
 import { WARTEN_DANACH as WARTEN_VORHER, WARTEN_DANACH_WAHL as WARTEN_WAHL_VORHER } from './quorum-2026-11-17';

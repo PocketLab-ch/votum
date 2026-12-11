@@ -9,15 +9,15 @@
  * Ergebnis und Protokollzeile.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { erfordernisAus, ergebniskarte, laufe } from '$lib/domain/entscheidbaum';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { erfordernisAus, ergebniskarte, laufe } from '#lib/domain/entscheidbaum.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
 import {
 	andereLesartInWorten,
 	lesartKartensatz,
 	lesartProtokollsatz,
 	zaehleAus
-} from '$lib/domain/auszaehlung';
+} from '#lib/domain/auszaehlung.js';
 import {
 	knotenNachLesart,
 	LESARTEN,
@@ -26,15 +26,15 @@ import {
 	pruefeLesartenImRegelwerk,
 	wendeLesartAn,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/lesarten.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 import {
 	BEGRUENDUNG,
 	HINWEIS_LESART,
 	HINWEIS_VORHER,
 	ZUM_GESETZ_LESART,
 	ZUSTAENDIGKEIT_ID
-} from '$lib/rules/quorum-2026-10-26';
+} from '#lib/rules/quorum-2026-10-26.js';
 
 const VOR = holeRegelwerk('2026-10-25');
 const NEU = holeRegelwerk('2026-10-26');

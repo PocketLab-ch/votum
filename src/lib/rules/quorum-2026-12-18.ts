@@ -27,7 +27,7 @@
  *
  * **Weitergereicht** werden die Bausteine, die 2026-12-17 weiterreicht.
  */
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_12_17, nachDieserFassung as nachDerVorfassung } from './quorum-2026-12-17';
 
 export {

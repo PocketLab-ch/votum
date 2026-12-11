@@ -3,8 +3,9 @@
  *
  * **Warum diese Datei existiert** (GP-V-3, Pentest nach dem Go-Public,
  * 12.11.2026). adapter-node liefert die statischen Dateien aus `build/client`
- * mit sirv aus, **bevor** SvelteKits `handle`-Haken läuft. Die drei
- * Sicherheitsköpfe aus `src/lib/server/sicherheitskopfzeilen.ts` fehlen deshalb auf `/robots.txt`,
+ * selbst aus (bis Fassung 5 mit sirv, seit 6 mit eigenem `static.js`),
+ * **bevor** SvelteKits `handle`-Haken läuft. Die drei Sicherheitsköpfe aus
+ * `src/lib/server/sicherheitskopfzeilen.ts` fehlen deshalb auf `/robots.txt`,
  * `/handbuch/…` und `/_app/immutable/…`. Ein Proxy davor setzt sie nicht zwingend, und der
  * Betrieb auf dem Notebook im Versammlungsraum hat gar keinen Proxy (AD-9,
  * AD-18). Dort wäre sonst nichts davon da.
@@ -27,7 +28,9 @@
  *
  * **Und die Methoden** (V1 des Pentests vor E5; gemessen 01.12.2026: statische
  * Dateien beantworteten auch POST, PUT, DELETE, OPTIONS und TRACE mit 200 und
- * dem Inhalt, weil sirv die Methode nicht ansieht). Eine Datei lässt sich nur
+ * dem Inhalt, weil sirv in adapter-node 5 die Methode nicht ansah; adapter-node
+ * 6 antwortet selbst mit 405, die Prüfung hier bleibt als zweite Sicherung).
+ * Eine Datei lässt sich nur
  * lesen; alles ausser GET und HEAD bekommt 405 mit `allow`. Gemeint sind nur
  * Pfade, hinter denen eine Datei liegt: Die Routen der Anwendung entscheiden
  * selbst (400 oder 405), und ein POST an eine Seite bleibt, was er ist.
@@ -56,12 +59,14 @@ function dateien(ordner, vor = '') {
 	);
 }
 
-// Beim Start gelesen, wie sirv es am gebauten Stand auch tut.
+// Beim Start gelesen (adapter-node 6 legt seine Tabelle schon beim Bau an).
 const STATISCH = new Set([...dateien(join(ORT, 'client')), ...dateien(join(ORT, 'prerendered'))]);
 
 /**
- * Ob hinter diesem Pfad eine Datei liegt, gesucht wie in sirv. Nur die absolute
- * Form ist mit Absicht strenger: sirv findet unter ihr nichts.
+ * Ob hinter diesem Pfad eine Datei liegt, gesucht in der Reihenfolge von sirv.
+ * Das ist eine Obermenge dessen, was adapter-node 6 kennt (nur `.html` und
+ * `index.html`), also strenger, nie lockerer. Auch die absolute Form ist mit
+ * Absicht strenger: der Adapter findet unter ihr nichts.
  */
 function istStatisch(url) {
 	let pfad = (url ?? '/').split(/[?#]/)[0];
@@ -71,7 +76,7 @@ function istStatisch(url) {
 		try {
 			pfad = decodeURI(pfad);
 		} catch {
-			// Unlesbar kodiert: sirv nimmt den Pfad dann, wie er ist.
+			// Unlesbar kodiert: der Adapter nimmt den Pfad dann, wie er ist.
 		}
 	}
 	const kurz = pfad.endsWith('/') ? pfad.slice(0, -1) : pfad;
@@ -80,7 +85,10 @@ function istStatisch(url) {
 	);
 }
 
-const http = server.server;
+// Seit adapter-node 6 ist `server` der `http.Server` selbst; bis Fassung 5 war
+// es ein Polka-Objekt mit `server.server`. Den Anfrage-Handler hängt
+// adapter-node beim Import an, `listeners('request')` findet ihn also.
+const http = server;
 const zuhoerer = http.listeners('request');
 http.removeAllListeners('request');
 http.on('request', (req, res) => {

@@ -15,17 +15,17 @@
  *   Übernahme brach ab und rollte zurück.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit, holeEinheiten } from '$lib/server/einheiten';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit, holeEinheiten } from '#lib/server/einheiten.js';
 import {
 	erstelleEigentuemer,
 	holeEigentuemer,
 	holeEigentumsverlauf,
 	ordneEigentumZu
-} from '$lib/server/eigentuemer';
-import { fuehreUebernahmeAus, vorschau, vorschauAusTabelle } from '$lib/server/uebernahme';
-import { erzeugeVorschau, kennungenAusVorschau } from '$lib/domain/uebernahme';
-import { zerlege } from '$lib/domain/csv';
+} from '#lib/server/eigentuemer.js';
+import { fuehreUebernahmeAus, vorschau, vorschauAusTabelle } from '#lib/server/uebernahme.js';
+import { erzeugeVorschau, kennungenAusVorschau } from '#lib/domain/uebernahme.js';
+import { zerlege } from '#lib/domain/csv.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

@@ -19,8 +19,8 @@
  * gar nicht gibt. Deshalb wird jeder Untergegenstand auf sein Gefäss abgebildet.
  */
 import { alsBetreiber } from './db';
-import { beschriftung } from '$lib/domain/verlauf';
-import type { Id } from '$lib/domain/types';
+import { beschriftung } from '#lib/domain/verlauf.js';
+import type { Id } from '#lib/domain/types.js';
 
 export interface Zuletztzeile {
 	/** Wonach die Zeile aussieht: Versammlung, gemeinsamer Abend, Gemeinschaft. */

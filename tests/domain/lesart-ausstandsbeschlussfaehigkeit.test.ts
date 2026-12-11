@@ -10,26 +10,26 @@
  * die Beschlussfähigkeit an ihm.
  */
 import { describe, expect, it } from 'vitest';
-import { LESARTEN_VORGABE, lesartVon, pruefeLesartenwahl, wahlInWorten } from '$lib/domain/lesarten';
-import { ausstandsbefund, beteiligungDerAnwesenden, beteiligungOhneAusstand } from '$lib/domain/anwesenheit';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
-import { stelleBeschlussfaehigkeitFest } from '$lib/domain/beschlussfaehigkeit';
+import { LESARTEN_VORGABE, lesartVon, pruefeLesartenwahl, wahlInWorten } from '#lib/domain/lesarten.js';
+import { ausstandsbefund, beteiligungDerAnwesenden, beteiligungOhneAusstand } from '#lib/domain/anwesenheit.js';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { stelleBeschlussfaehigkeitFest } from '#lib/domain/beschlussfaehigkeit.js';
 import {
 	ausstandssaetzeVorDemEroeffnen,
 	AUSSTAND_NICHT_BESCHLUSSFAEHIG,
 	AUSSTAND_ZAEHLT_LEITUNG,
 	AUSSTAND_BESCHLUSSFAEHIGKEIT_OFFEN,
 	AUSSTAND_ZAEHLT_PROTOKOLL
-} from '$lib/domain/mehrhinweise';
-import { ausstandFehlteAmBeschluss, ausstandFehlteSatz } from '$lib/domain/protokoll';
+} from '#lib/domain/mehrhinweise.js';
+import { ausstandFehlteAmBeschluss, ausstandFehlteSatz } from '#lib/domain/protokoll.js';
 import {
 	quittungVonHand,
 	VON_HAND_AUSSTAND_RISIKO,
 	VON_HAND_FESTGEHALTEN,
 	VON_HAND_FESTGEHALTEN_AUSSTAND
-} from '$lib/domain/vonhand';
-import type { Vertretung } from '$lib/domain/auszaehlung';
-import type { Snapshot, SnapshotParty } from '$lib/domain/types';
+} from '#lib/domain/vonhand.js';
+import type { Vertretung } from '#lib/domain/auszaehlung.js';
+import type { Snapshot, SnapshotParty } from '#lib/domain/types.js';
 
 const SNAPSHOT: Snapshot = {
 	meetingId: 'v-1',

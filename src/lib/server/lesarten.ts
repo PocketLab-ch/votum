@@ -28,15 +28,15 @@ import {
 	type Lesartenlage,
 	type Lesartenrecht,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import type { Rolle } from '$lib/domain/rollen';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/lesarten.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import type { Rolle } from '#lib/domain/rollen.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Id } from '#lib/domain/types.js';
 
 /** Die Absage bei Miteigentum an L9 und L13 (Entscheid 0067); Wortlaut in `domain/miteigentum.ts`. */
-export { MITEIGENTUM_ZAEHLT_FEST } from '$lib/domain/miteigentum';
-import { MITEIGENTUM_ZAEHLT_FEST } from '$lib/domain/miteigentum';
+export { MITEIGENTUM_ZAEHLT_FEST } from '#lib/domain/miteigentum.js';
+import { MITEIGENTUM_ZAEHLT_FEST } from '#lib/domain/miteigentum.js';
 
 /** Die Absage, wenn die Sitzungsleitung umstellen will und es nicht darf. */
 export const LESARTEN_DER_VERWALTUNG_VORBEHALTEN =

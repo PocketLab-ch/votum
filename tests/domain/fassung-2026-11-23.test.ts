@@ -6,13 +6,13 @@
  * dass die Befunde L2-1, L2-2, F2-1 und F2-2 an ihrer Stelle behoben sind.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { NACH_K, PROZESS_ID, VOR_K, nachDieserFassung } from '$lib/rules/quorum-2026-11-23';
-import { NACH_K as NACH_K_VORHER, nachDieserFassung as nachDerVorfassung } from '$lib/rules/quorum-2026-11-22';
-import { WAEHLEN_ERWEITERT_ID, WARTEZEIT_K } from '$lib/rules/quorum-2026-11-21';
-import { ENTNAHME_ID } from '$lib/rules/quorum-2026-11-20';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { NACH_K, PROZESS_ID, VOR_K, nachDieserFassung } from '#lib/rules/quorum-2026-11-23.js';
+import { NACH_K as NACH_K_VORHER, nachDieserFassung as nachDerVorfassung } from '#lib/rules/quorum-2026-11-22.js';
+import { WAEHLEN_ERWEITERT_ID, WARTEZEIT_K } from '#lib/rules/quorum-2026-11-21.js';
+import { ENTNAHME_ID } from '#lib/rules/quorum-2026-11-20.js';
 
 const NEU = holeRegelwerk('2026-11-23');
 const VOR = holeRegelwerk('2026-11-22');

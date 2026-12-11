@@ -3,9 +3,9 @@
  * und Auszählmappe, Kerntext ohne neue Fassung. Fachfragen `quellen/pruefung/berichte/2026-11-27-votum-c3d-fachfrage-fach.md`.
  */
 import { describe, expect, it } from 'vitest';
-import { L11_JE_EINHEIT, lesartVon } from '$lib/domain/lesarten';
-import { zaehlweiseInWorten } from '$lib/domain/gemeinschaft';
-import { ZETTEL_GEHEIM } from '$lib/server/pdf/stimmzettel';
+import { L11_JE_EINHEIT, lesartVon } from '#lib/domain/lesarten.js';
+import { zaehlweiseInWorten } from '#lib/domain/gemeinschaft.js';
+import { ZETTEL_GEHEIM } from '#lib/server/pdf/stimmzettel.js';
 import {
 	AUSWEG_ANDERE_LESART,
 	GEHEIM_HINWEIS_LEITUNG,
@@ -16,7 +16,7 @@ import {
 	andereLesartInWorten,
 	widerspruchVorlesen,
 	type ErgebnisNachAndererLesart
-} from '$lib/domain/auszaehlung';
+} from '#lib/domain/auszaehlung.js';
 import { readFileSync } from 'node:fs';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 

@@ -7,10 +7,10 @@
  * misst `tests/db/lesart-verwaltungsvollmacht.test.ts`.
  */
 import { describe, expect, it } from 'vitest';
-import { pruefeDurchgangsfreigabe, teilentschiedenSatz, type Freigabelage } from '$lib/domain/abstimmung';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import { folgeantraegeAngenommenSatz, ohneErgebnis, teileEntschiedenSatz } from '$lib/domain/protokoll';
+import { pruefeDurchgangsfreigabe, teilentschiedenSatz, type Freigabelage } from '#lib/domain/abstimmung.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { folgeantraegeAngenommenSatz, ohneErgebnis, teileEntschiedenSatz } from '#lib/domain/protokoll.js';
 
 const ERFORDERNIS: Erfordernis = {
 	fassung: '2026-07-30',

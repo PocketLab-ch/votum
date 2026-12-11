@@ -8,7 +8,7 @@
  * 2026-11-03.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
 import {
 	AUSSCHLUSS_REGLEMENTSHINWEIS,
 	BETROFFEN_IST,
@@ -29,15 +29,15 @@ import {
 	WARUM_EINSTIMMIG,
 	WERKZEUG_PRUEFT_EINFUEHRUNG_NICHT,
 	WERTQUOTEN_ALLE
-} from '$lib/rules/quorum-2026-11-04';
-import { KLAEGER as KLAEGER_VORHER } from '$lib/rules/quorum-2026-11-03';
-import { WARUM_EINSTIMMIG as WARUM_EINSTIMMIG_VORHER } from '$lib/rules/quorum-2026-10-27';
-import { EINSPRACHE_BETROFFENE_ANWENDUNG as EINSPRACHE_VORHER } from '$lib/rules/quorum-2026-10-20';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
-import { erfordernisAusKnoten, ergebniskarte } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { karteMitReglement, wendeReglementAn } from '$lib/domain/reglement';
+} from '#lib/rules/quorum-2026-11-04.js';
+import { KLAEGER as KLAEGER_VORHER } from '#lib/rules/quorum-2026-11-03.js';
+import { WARUM_EINSTIMMIG as WARUM_EINSTIMMIG_VORHER } from '#lib/rules/quorum-2026-10-27.js';
+import { EINSPRACHE_BETROFFENE_ANWENDUNG as EINSPRACHE_VORHER } from '#lib/rules/quorum-2026-10-20.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
+import { erfordernisAusKnoten, ergebniskarte } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { karteMitReglement, wendeReglementAn } from '#lib/domain/reglement.js';
 
 const NEU = holeRegelwerk('2026-11-04');
 const VOR = holeRegelwerk('2026-11-03');

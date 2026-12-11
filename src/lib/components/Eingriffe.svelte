@@ -18,13 +18,13 @@
 	 * dieselben Eingriffe.
 	 */
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import TraktandumAufnehmen from '$lib/components/TraktandumAufnehmen.svelte';
-	import Wahlliste from '$lib/components/Wahlliste.svelte';
-	import { eingriffssatz, moeglicheEingriffe, type Traktandumslage, type Eingriffsart } from '$lib/domain/eingriffe';
-	import { rueckkommensvorbehalt } from '$lib/domain/rueckkommen';
-	import { ausstandMitAngehoerigenergebnis, ausstandUndBetroffenHinweis } from '$lib/domain/auszaehlung';
-	import type { Ergebnistyp } from '$lib/domain/regelwerk';
+	import { absenden } from '#lib/absenden.js';
+	import TraktandumAufnehmen from '#lib/components/TraktandumAufnehmen.svelte';
+	import Wahlliste from '#lib/components/Wahlliste.svelte';
+	import { eingriffssatz, moeglicheEingriffe, type Traktandumslage, type Eingriffsart } from '#lib/domain/eingriffe.js';
+	import { rueckkommensvorbehalt } from '#lib/domain/rueckkommen.js';
+	import { ausstandMitAngehoerigenergebnis, ausstandUndBetroffenHinweis } from '#lib/domain/auszaehlung.js';
+	import type { Ergebnistyp } from '#lib/domain/regelwerk.js';
 
 	interface Eigenschaften {
 		traktandumId: string;

@@ -25,20 +25,20 @@
  *   und in keiner Gemeinschaft etwas gesetzt ist.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '$lib/server/freigabe';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '#lib/server/freigabe.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	holeTraktanden,
 	nimmTraktandumAuf,
 	verschiebeTraktandum
-} from '$lib/server/traktanden';
-import { nimmImSaalAuf } from '$lib/server/saalaufnahme';
-import { schreibeErfordernisIn } from '$lib/server/erfordernisse';
+} from '#lib/server/traktanden.js';
+import { nimmImSaalAuf } from '#lib/server/saalaufnahme.js';
+import { schreibeErfordernisIn } from '#lib/server/erfordernisse.js';
 import {
 	holeEinladungsmehrInWorten,
 	holeEinladungsmehrJeTraktandum,
@@ -46,32 +46,32 @@ import {
 	holeNeuversandLage,
 	holeSaalhinweiseNachMilderung,
 	speichereMilderungNachFrist
-} from '$lib/server/einladungsmehr';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
+} from '#lib/server/einladungsmehr.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
 import {
 	holeVersandvermerk,
 	legeMarkeAb,
 	neueMarke,
 	schauMarkeAn,
 	vermerkeVersand
-} from '$lib/server/versandvermerk';
-import { erfordernisseNachziehen, speichereEinberufungsfrist, veralteteErfordernisse } from '$lib/server/reglement';
-import { alsBetreiber } from '$lib/server/db';
-import { holeVorbereitung } from '$lib/server/uebersicht';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { haltBeschlussVonHandFest, oeffneAbstimmung } from '$lib/server/abstimmung';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
+} from '#lib/server/versandvermerk.js';
+import { erfordernisseNachziehen, speichereEinberufungsfrist, veralteteErfordernisse } from '#lib/server/reglement.js';
+import { alsBetreiber } from '#lib/server/db.js';
+import { holeVorbereitung } from '#lib/server/uebersicht.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { haltBeschlussVonHandFest, oeffneAbstimmung } from '#lib/server/abstimmung.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
 import {
 	erstelleGeschaeft,
 	holeGemeinsameListe,
 	setzeErfordernisAmGeschaeft,
 	verschiebeInGeschaeft
-} from '$lib/server/geschaeft';
-import { tageSpaeter } from '$lib/domain/versammlung';
-import { EREIGNISARTEN, angabenInWorten } from '$lib/domain/verlauf';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Universalvariante } from '$lib/domain/ausnahmen';
-import { speichereAusnahmen } from '$lib/server/ausnahmen';
+} from '#lib/server/geschaeft.js';
+import { tageSpaeter } from '#lib/domain/versammlung.js';
+import { EREIGNISARTEN, angabenInWorten } from '#lib/domain/verlauf.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Universalvariante } from '#lib/domain/ausnahmen.js';
+import { speichereAusnahmen } from '#lib/server/ausnahmen.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

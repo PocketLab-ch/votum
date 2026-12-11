@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { text } from '$lib/server/formular';
-import { archiviere, holeAusArchiv } from '$lib/server/archivieren';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { text } from '#lib/server/formular.js';
+import { archiviere, holeAusArchiv } from '#lib/server/archivieren.js';
 import {
 	aenderePerson,
 	einheitenDerPerson,
@@ -10,9 +10,9 @@ import {
 	entfernePerson,
 	holePersonen,
 	ordneEinheitZuPerson
-} from '$lib/server/personen';
-import { holeHuellenDerPerson } from '$lib/server/mitberechtigte';
-import { mitAbsage } from '$lib/server/absage';
+} from '#lib/server/personen.js';
+import { holeHuellenDerPerson } from '#lib/server/mitberechtigte.js';
+import { mitAbsage } from '#lib/server/absage.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

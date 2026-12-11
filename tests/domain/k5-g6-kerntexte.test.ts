@@ -14,15 +14,15 @@ import {
 	zaehleAus,
 	type Auszaehlung,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import { EINWAND_MAPPENSATZ, stichentscheidMappensatz } from '$lib/domain/auszaehlmappe';
-import { einwandBedingungen } from '$lib/domain/entscheidbaum';
-import { FONDSREGEL_HAEKCHEN_ENTFERNT } from '$lib/domain/reglement';
-import { VON_HAND_EINWAND_HIER_NICHT } from '$lib/domain/vonhand';
-import { WARTEZEIT_KURZ, nachAblaufDerFrist } from '$lib/domain/wartezeit';
-import { erfordernisAusKnoten, waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { holeRegelwerk } from '$lib/rules';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import { EINWAND_MAPPENSATZ, stichentscheidMappensatz } from '#lib/domain/auszaehlmappe.js';
+import { einwandBedingungen } from '#lib/domain/entscheidbaum.js';
+import { FONDSREGEL_HAEKCHEN_ENTFERNT } from '#lib/domain/reglement.js';
+import { VON_HAND_EINWAND_HIER_NICHT } from '#lib/domain/vonhand.js';
+import { WARTEZEIT_KURZ, nachAblaufDerFrist } from '#lib/domain/wartezeit.js';
+import { erfordernisAusKnoten, waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const RW = holeRegelwerk();
 

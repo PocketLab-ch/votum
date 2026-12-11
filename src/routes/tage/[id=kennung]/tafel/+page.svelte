@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Beschlussfaehigkeitsanzeige from '$lib/components/Beschlussfaehigkeitsanzeige.svelte';
+	import Beschlussfaehigkeitsanzeige from '#lib/components/Beschlussfaehigkeitsanzeige.svelte';
 	import { page } from '$app/state';
 	/**
 	 * Der Stand im Saal — eine Karte je Gemeinschaft.
@@ -9,8 +9,8 @@
 	 * bricht nicht: Wer nicht freigegeben ist, hat keine Zahlen — dann steht das
 	 * da, statt dass die Spalten verrutschen.
 	 */
-	import Karte from '$lib/components/Karte.svelte';
-	import { zustandsname } from '$lib/domain/versammlung';
+	import Karte from '#lib/components/Karte.svelte';
+	import { zustandsname } from '#lib/domain/versammlung.js';
 
 	let { data } = $props();
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { VERTAGUNGSGRUND_GESETZ } from '$lib/domain/miteigentum';
-	import { VON_HAND_EINWAND_ZEIGER_TAG } from '$lib/domain/vonhand';
+	import { VERTAGUNGSGRUND_GESETZ } from '#lib/domain/miteigentum.js';
+	import { VON_HAND_EINWAND_ZEIGER_TAG } from '#lib/domain/vonhand.js';
 	/**
 	 * Die Sitzungsleitung des gemeinsamen Abends.
 	 *
@@ -20,33 +20,33 @@
 	 * alle Gemeinschaften, die den Punkt führen, und die Erfassung der Stimmen
 	 * steht in der Leitung des Hauses — dort sind die Stimmberechtigten.
 	 */
-	import { zuordnungssatz } from '$lib/domain/freigabezuordnung';
+	import { zuordnungssatz } from '#lib/domain/freigabezuordnung.js';
 	import {
 		GEHEIM_BESCHLUSS_HAKEN,
 		GEHEIM_HINWEIS_LEITUNG,
 		GEHEIM_REGLEMENT_HAKEN
-	} from '$lib/domain/auszaehlung';
+	} from '#lib/domain/auszaehlung.js';
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import { aufgeklappt } from '$lib/felder';
-	import Beamerfenster from '$lib/components/Beamerfenster.svelte';
-	import Beschlussfaehigkeitskachel from '$lib/components/Beschlussfaehigkeitskachel.svelte';
-	import Einlass from '$lib/components/Einlass.svelte';
-	import Papierentscheid from '$lib/components/Papierentscheid.svelte';
-	import Ergebnisnachgang from '$lib/components/Ergebnisnachgang.svelte';
-	import AbstimmungAbbrechen from '$lib/components/AbstimmungAbbrechen.svelte';
-	import Antragspruefung from '$lib/components/Antragspruefung.svelte';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import Pausenschalter from '$lib/components/Pausenschalter.svelte';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import { datumLang, uhrzeit } from '$lib/domain/datum';
-	import Wandbild from '$lib/components/Wandbild.svelte';
-	import Votum from '$lib/components/Votum.svelte';
-	import Stimmerfassung from '$lib/components/Stimmerfassung.svelte';
-	import Eingriffe from '$lib/components/Eingriffe.svelte';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import { stelltBeschlussfaehigkeitFest as gemeinsamerPunkt } from '$lib/domain/traktandenvorlage';
-	import { laeuftGemeinsam } from '$lib/domain/gemeinsameliste';
+	import { absenden } from '#lib/absenden.js';
+	import { aufgeklappt } from '#lib/felder.js';
+	import Beamerfenster from '#lib/components/Beamerfenster.svelte';
+	import Beschlussfaehigkeitskachel from '#lib/components/Beschlussfaehigkeitskachel.svelte';
+	import Einlass from '#lib/components/Einlass.svelte';
+	import Papierentscheid from '#lib/components/Papierentscheid.svelte';
+	import Ergebnisnachgang from '#lib/components/Ergebnisnachgang.svelte';
+	import AbstimmungAbbrechen from '#lib/components/AbstimmungAbbrechen.svelte';
+	import Antragspruefung from '#lib/components/Antragspruefung.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import Pausenschalter from '#lib/components/Pausenschalter.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import { datumLang, uhrzeit } from '#lib/domain/datum.js';
+	import Wandbild from '#lib/components/Wandbild.svelte';
+	import Votum from '#lib/components/Votum.svelte';
+	import Stimmerfassung from '#lib/components/Stimmerfassung.svelte';
+	import Eingriffe from '#lib/components/Eingriffe.svelte';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import { stelltBeschlussfaehigkeitFest as gemeinsamerPunkt } from '#lib/domain/traktandenvorlage.js';
+	import { laeuftGemeinsam } from '#lib/domain/gemeinsameliste.js';
 
 	let { data, form } = $props();
 

@@ -18,12 +18,12 @@ import {
 	pruefeFreigabe,
 	type Freigabebefund,
 	type Freigabelage
-} from '$lib/domain/freigabe';
-import { STAMMQUOTE } from '$lib/domain/einheiten';
-import { brauchtReglementsbeleg, FachlicherFehler } from '$lib/domain/gemeinschaft';
-import type { HeadCountMode, Id, Snapshot, SnapshotParty, Stichentscheid, UnitKind } from '$lib/domain/types';
-import type { Versammlung } from '$lib/domain/versammlung';
-import { AUSNAHMEN_VORGABE, type Universalvariante } from '$lib/domain/ausnahmen';
+} from '#lib/domain/freigabe.js';
+import { STAMMQUOTE } from '#lib/domain/einheiten.js';
+import { brauchtReglementsbeleg, FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import type { HeadCountMode, Id, Snapshot, SnapshotParty, Stichentscheid, UnitKind } from '#lib/domain/types.js';
+import type { Versammlung } from '#lib/domain/versammlung.js';
+import { AUSNAHMEN_VORGABE, type Universalvariante } from '#lib/domain/ausnahmen.js';
 import {
 	LESARTEN_VORGABE,
 	lesartenImMiteigentum,
@@ -31,10 +31,10 @@ import {
 	zaehlweiseVeraltet,
 	type Lesartenlage,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
-import { holeRegelwerk, knotenDerFassung } from '$lib/rules';
-import { l17Regelstaende, l17Regelstand, wendeReglementAn } from '$lib/domain/reglement';
-import { waehleErfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/domain/lesarten.js';
+import { holeRegelwerk, knotenDerFassung } from '#lib/rules/index.js';
+import { l17Regelstaende, l17Regelstand, wendeReglementAn } from '#lib/domain/reglement.js';
+import { waehleErfordernis } from '#lib/domain/entscheidbaum.js';
 import { holeEnthaltungseinstellungIn, holeReglementsregelnIn } from './erfordernisse';
 import { holeGemeinschaft } from './gemeinschaften';
 import { holeVersammlung } from './versammlungen';
@@ -53,7 +53,7 @@ import {
 	angehoerigeNachzuziehen,
 	AUSSCHLUSSKLAGE_KNOTEN,
 	EINSPRACHE_KNOTEN
-} from '$lib/domain/entscheidbaum';
+} from '#lib/domain/entscheidbaum.js';
 
 /**
  * Stellt zusammen, was der Freigabe entgegensteht.

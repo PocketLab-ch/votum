@@ -9,20 +9,20 @@
  * Prüfung im Serverteil nur seine Übersetzung.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	schliesseVersammlung
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erstelleTraktandum } from '$lib/server/traktanden';
-import { entferneRuege, erfasseRuege, holeRuegen } from '$lib/server/ruege';
-import { holePaket, versiegle } from '$lib/server/siegel';
-import { leseVerlauf } from '$lib/server/verlaufsabfrage';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erstelleTraktandum } from '#lib/server/traktanden.js';
+import { entferneRuege, erfasseRuege, holeRuegen } from '#lib/server/ruege.js';
+import { holePaket, versiegle } from '#lib/server/siegel.js';
+import { leseVerlauf } from '#lib/server/verlaufsabfrage.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

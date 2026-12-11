@@ -17,11 +17,11 @@ import {
 	WAEHLBARE_TYPEN,
 	zahlenbeispiel,
 	type Kennzahlen
-} from '$lib/domain/entscheidbaum';
-import { knotenVon, typdefinition, UMSTRITTEN_SATZ } from '$lib/domain/regelwerk';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { holeRegelwerk, knotenFuerUmstritten } from '$lib/rules';
-import { herleitung, mehrheitGesetzt } from '$lib/domain/auszaehlung';
+} from '#lib/domain/entscheidbaum.js';
+import { knotenVon, typdefinition, UMSTRITTEN_SATZ } from '#lib/domain/regelwerk.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { holeRegelwerk, knotenFuerUmstritten } from '#lib/rules/index.js';
+import { herleitung, mehrheitGesetzt } from '#lib/domain/auszaehlung.js';
 
 const RW = holeRegelwerk();
 

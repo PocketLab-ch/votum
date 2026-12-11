@@ -19,9 +19,9 @@
  * Empfängeradresse — nicht der Inhalt und nicht der Anhang.
  */
 import { createTransport, type Transporter } from 'nodemailer';
-import { env } from '$env/dynamic/private';
-import { ERREICHBARKEIT_ZEITLIMIT_MS, type Erreichbarkeit } from '$lib/domain/anmeldewege';
-import type { Nachricht, Versandergebnis } from '$lib/domain/mailversand';
+import { VERSAMMLUNG_SMTP_ABSENDER, VERSAMMLUNG_SMTP_ABSENDERNAME, VERSAMMLUNG_SMTP_BENUTZER, VERSAMMLUNG_SMTP_HOST, VERSAMMLUNG_SMTP_KENNWORT, VERSAMMLUNG_SMTP_PORT } from '$app/env/private';
+import { ERREICHBARKEIT_ZEITLIMIT_MS, type Erreichbarkeit } from '#lib/domain/anmeldewege.js';
+import type { Nachricht, Versandergebnis } from '#lib/domain/mailversand.js';
 
 export interface Mailausgang {
 	host: string;
@@ -35,20 +35,20 @@ export interface Mailausgang {
 }
 
 export function einstellungen(): Mailausgang | null {
-	const host = env.VERSAMMLUNG_SMTP_HOST?.trim();
+	const host = VERSAMMLUNG_SMTP_HOST?.trim();
 	if (!host) return null;
 
-	const port = Number(env.VERSAMMLUNG_SMTP_PORT ?? '587');
+	const port = Number(VERSAMMLUNG_SMTP_PORT ?? '587');
 	return {
 		host,
 		port: Number.isInteger(port) && port > 0 ? port : 587,
-		benutzer: env.VERSAMMLUNG_SMTP_BENUTZER?.trim() ?? '',
-		kennwort: env.VERSAMMLUNG_SMTP_KENNWORT ?? '',
+		benutzer: VERSAMMLUNG_SMTP_BENUTZER?.trim() ?? '',
+		kennwort: VERSAMMLUNG_SMTP_KENNWORT ?? '',
 		// Ohne eigene Absenderadresse nimmt der Server meist die des Benutzers;
 		// wir setzen sie trotzdem ausdrücklich, sonst entscheidet der Anbieter.
-		absender: env.VERSAMMLUNG_SMTP_ABSENDER?.trim() || env.VERSAMMLUNG_SMTP_BENUTZER?.trim() || '',
-		absenderName: env.VERSAMMLUNG_SMTP_ABSENDERNAME?.trim() ?? '',
-		direktVerschluesselt: (env.VERSAMMLUNG_SMTP_PORT ?? '587').trim() === '465'
+		absender: VERSAMMLUNG_SMTP_ABSENDER?.trim() || VERSAMMLUNG_SMTP_BENUTZER?.trim() || '',
+		absenderName: VERSAMMLUNG_SMTP_ABSENDERNAME?.trim() ?? '',
+		direktVerschluesselt: (VERSAMMLUNG_SMTP_PORT ?? '587').trim() === '465'
 	};
 }
 

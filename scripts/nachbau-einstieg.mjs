@@ -9,8 +9,11 @@
 import { copyFile, readFile, rename, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
-const EINSTIEG = 'build/index.js';
-const ADAPTER = 'build/adapter.js';
+// Derselbe Ordner wie in vite.config.ts (`VOTUM_BAUORDNER`, nur für
+// `check:baustart`).
+const ORDNER = process.env.VOTUM_BAUORDNER || 'build';
+const EINSTIEG = `${ORDNER}/index.js`;
+const ADAPTER = `${ORDNER}/adapter.js`;
 const VORLAGE = 'scripts/server-einstieg.mjs';
 
 if (!existsSync(EINSTIEG)) {

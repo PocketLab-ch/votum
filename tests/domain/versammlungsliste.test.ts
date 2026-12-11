@@ -16,8 +16,8 @@ import {
 	zaehleZustaende,
 	type Abendeintrag,
 	type Versammlungseintrag
-} from '$lib/domain/versammlungsliste';
-import type { Versammlungszustand } from '$lib/domain/versammlung';
+} from '#lib/domain/versammlungsliste.js';
+import type { Versammlungszustand } from '#lib/domain/versammlung.js';
 
 function v(
 	id: string,

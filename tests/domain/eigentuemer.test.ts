@@ -7,8 +7,8 @@ import {
 	stimmkraftAller,
 	type EigentuemerEingabe,
 	type StimmkraftEinheit
-} from '$lib/domain/eigentuemer';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/eigentuemer.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 
 const GRUNDFALL: EigentuemerEingabe = {
 	stwegId: 's1',

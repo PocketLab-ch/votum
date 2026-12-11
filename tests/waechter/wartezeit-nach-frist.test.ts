@@ -1,21 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { EINWAND_VOLLZUG, NACH_DER_ANFECHTUNGSFRIST } from '$lib/domain/entscheidbaum';
-import { lesartVon } from '$lib/domain/lesarten';
+import { EINWAND_VOLLZUG, NACH_DER_ANFECHTUNGSFRIST } from '#lib/domain/entscheidbaum.js';
+import { lesartVon } from '#lib/domain/lesarten.js';
 import {
 	VON_HAND_EINWAND_HIER_NICHT,
 	VON_HAND_EINWAND_NICHT_FEST,
 	VON_HAND_FESTGEHALTEN_AUSSTAND,
 	VON_HAND_FESTGEHALTEN_NEU_GESPERRT
-} from '$lib/domain/vonhand';
-import { nachAblaufDerFrist, nachAblaufFuerAlle, WARTEZEIT_KURZ, WARTEZEIT_KURZ_WAHL } from '$lib/domain/wartezeit';
-import * as entscheidbaum from '$lib/domain/entscheidbaum';
-import * as lesarten from '$lib/domain/lesarten';
-import { holeRegelwerk } from '$lib/rules';
-import { JE_EINHEIT_OHNE_WEG } from '$lib/rules/quorum-2026-12-18';
-import { JE_EINHEIT_OHNE_WEG_WEBSITE } from '$lib/rules/quorum-2026-12-19';
-import { VERTRAG, WARTEN_DANACH, WARTEN_DANACH_WAHL } from '$lib/rules/quorum-2026-12-10';
-import { VERTRAG_MIT_DER_NEUEN } from '$lib/domain/wartezeit';
+} from '#lib/domain/vonhand.js';
+import { nachAblaufDerFrist, nachAblaufFuerAlle, WARTEZEIT_KURZ, WARTEZEIT_KURZ_WAHL } from '#lib/domain/wartezeit.js';
+import * as entscheidbaum from '#lib/domain/entscheidbaum.js';
+import * as lesarten from '#lib/domain/lesarten.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { JE_EINHEIT_OHNE_WEG } from '#lib/rules/quorum-2026-12-18.js';
+import { JE_EINHEIT_OHNE_WEG_WEBSITE } from '#lib/rules/quorum-2026-12-19.js';
+import { VERTRAG, WARTEN_DANACH, WARTEN_DANACH_WAHL } from '#lib/rules/quorum-2026-12-10.js';
+import { VERTRAG_MIT_DER_NEUEN } from '#lib/domain/wartezeit.js';
 import { ungepruefteZweige } from './zweige';
 
 /**

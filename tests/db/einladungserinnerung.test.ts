@@ -13,22 +13,22 @@
  *   Erinnerung auch nach dem Nachtragen der Adresse nie mehr.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { speichereEinberufungsfrist } from '$lib/server/reglement';
-import { setzeErinnerungsadresse } from '$lib/server/betreiber';
-import { vermerkeEinladung, vermerkeTraktandenliste } from '$lib/server/unterlagenvermerk';
-import { erinnerungslauf } from '$lib/server/einladungserinnerung';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '$lib/server/freigabe';
-import { legeMarkeAb, neueMarke, vermerkeVersand } from '$lib/server/versandvermerk';
-import { holeVorbereitung } from '$lib/server/uebersicht';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import { datumLang } from '$lib/domain/datum';
-import { env } from '$env/dynamic/private';
-import { holeEinladungsmehrInWorten, holeNeuversandHinweis } from '$lib/server/einladungsmehr';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { speichereEinberufungsfrist } from '#lib/server/reglement.js';
+import { setzeErinnerungsadresse } from '#lib/server/betreiber.js';
+import { vermerkeEinladung, vermerkeTraktandenliste } from '#lib/server/unterlagenvermerk.js';
+import { erinnerungslauf } from '#lib/server/einladungserinnerung.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '#lib/server/freigabe.js';
+import { legeMarkeAb, neueMarke, vermerkeVersand } from '#lib/server/versandvermerk.js';
+import { holeVorbereitung } from '#lib/server/uebersicht.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { datumLang } from '#lib/domain/datum.js';
+import { ORIGIN, stelleUmgebung } from './env-ersatz';
+import { holeEinladungsmehrInWorten, holeNeuversandHinweis } from '#lib/server/einladungsmehr.js';
 import {
 	actions as markenAktionen,
 	load as markenSeite
@@ -36,12 +36,12 @@ import {
 import { load as uebersicht } from '../../src/routes/versammlungen/[id=kennung]/+page.server';
 import { load as traktandenliste } from '../../src/routes/versammlungen/[id=kennung]/traktanden/+page.server';
 import { actions as erfordernisAktionen } from '../../src/routes/versammlungen/[id=kennung]/traktanden/[traktandumId]/erfordernis/+page.server';
-import { eroeffneVersammlung } from '$lib/server/versammlungen';
-import { setzeErfordernis } from '$lib/domain/entscheidbaum';
-import { holeRegelwerk } from '$lib/rules';
-import { tageSpaeter } from '$lib/domain/versammlung';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/fehler';
+import { eroeffneVersammlung } from '#lib/server/versammlungen.js';
+import { setzeErfordernis } from '#lib/domain/entscheidbaum.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { tageSpaeter } from '#lib/domain/versammlung.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 import { app, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;
@@ -377,13 +377,13 @@ describe('Nach einer Milderung', () => {
 	 * der Seite Vorbereitung in der Mail stehen. Danach wieder wie vorher.
 	 */
 	async function laufMitAdresse(name: string) {
-		const vorher = env.ORIGIN;
-		env.ORIGIN = 'https://votum.example';
+		const vorher = ORIGIN;
+		stelleUmgebung({ ORIGIN: 'https://votum.example' });
 		try {
 			return await lauf(name);
 		} finally {
 			// Leer heisst für `festeHerkunft` dasselbe wie nicht gesetzt.
-			env.ORIGIN = vorher ?? '';
+			stelleUmgebung({ ORIGIN: vorher ?? '' });
 		}
 	}
 
@@ -733,8 +733,8 @@ describe('Nach einer Milderung', () => {
 		await setzeErinnerungsadresse(handelnder(betreiber), 'bewirtschaftung@example.ch');
 		const name = 'Erfundenhalde Zwischendrin';
 		const a = await freigegeben(name, 10, 10);
-		const vorher = env.ORIGIN;
-		env.ORIGIN = 'https://votum.example';
+		const vorher = ORIGIN;
+		stelleUmgebung({ ORIGIN: 'https://votum.example' });
 		const gesammelt: { betreff: string; text: string }[] = [];
 		try {
 			await erinnerungslauf({
@@ -746,7 +746,7 @@ describe('Nach einer Milderung', () => {
 				}
 			});
 		} finally {
-			env.ORIGIN = vorher ?? '';
+			stelleUmgebung({ ORIGIN: vorher ?? '' });
 		}
 		expect(gesammelt).toHaveLength(1);
 		expect(gesammelt[0].betreff).toMatch(/^Erinnerung:/);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { darfStammdatenAendern, rolleInWorten, verlangtVerwaltung } from '$lib/domain/rollen';
+import { darfStammdatenAendern, rolleInWorten, verlangtVerwaltung } from '#lib/domain/rollen.js';
 
 /**
  * Die Rollentabelle.

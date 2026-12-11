@@ -1,11 +1,11 @@
 import { error } from '@sveltejs/kit';
-import { holeBereiche, leseVerlauf } from '$lib/server/verlaufsabfrage';
-import { holeAlleVersammlungen } from '$lib/server/versammlungen';
-import { listeGemeinschaften } from '$lib/server/gemeinschaften';
-import { datumLang, istKalendertag } from '$lib/domain/datum';
-import { typnamenAus } from '$lib/domain/verlaufswerte';
-import { holeRegelwerk } from '$lib/rules';
-import type { Verlaufsfilter } from '$lib/domain/verlaufsfilter';
+import { holeBereiche, leseVerlauf } from '#lib/server/verlaufsabfrage.js';
+import { holeAlleVersammlungen } from '#lib/server/versammlungen.js';
+import { listeGemeinschaften } from '#lib/server/gemeinschaften.js';
+import { datumLang, istKalendertag } from '#lib/domain/datum.js';
+import { typnamenAus } from '#lib/domain/verlaufswerte.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import type { Verlaufsfilter } from '#lib/domain/verlaufsfilter.js';
 import type { PageServerLoad } from './$types';
 
 /** Ein leerer Parameter ist kein Filter, sondern ein abgeschicktes leeres Feld. */

@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { holeEingespielte1, holePaketdatei } from '$lib/server/einspielen';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { holeEingespielte1, holePaketdatei } from '#lib/server/einspielen.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import type { RequestHandler } from './$types';
 
 /**

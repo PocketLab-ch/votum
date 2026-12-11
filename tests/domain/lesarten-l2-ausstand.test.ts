@@ -9,11 +9,11 @@
  * dass das eine das andere nicht verdrängt.
  */
 import { describe, expect, it } from 'vitest';
-import { erfordernisAus, laufe } from '$lib/domain/entscheidbaum';
-import { zaehleAus } from '$lib/domain/auszaehlung';
-import { LESARTEN_VORGABE, wendeLesartAn, type Lesartenwahl } from '$lib/domain/lesarten';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
-import { holeRegelwerk } from '$lib/rules';
+import { erfordernisAus, laufe } from '#lib/domain/entscheidbaum.js';
+import { zaehleAus } from '#lib/domain/auszaehlung.js';
+import { LESARTEN_VORGABE, wendeLesartAn, type Lesartenwahl } from '#lib/domain/lesarten.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
 
 const RW = holeRegelwerk('2026-10-26');
 

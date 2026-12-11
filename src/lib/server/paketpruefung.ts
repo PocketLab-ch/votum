@@ -29,10 +29,10 @@ import {
 	ersatzdienst,
 	type Zeitstempelbeurteilung
 } from './zeitstempel';
-import { pruefe, type Manifest, type Pruefbefund } from '$lib/domain/siegel';
-import { istNachtragsmanifest, type Nachtragsmanifest } from '$lib/domain/nachtragssiegel';
+import { pruefe, type Manifest, type Pruefbefund } from '#lib/domain/siegel.js';
+import { istNachtragsmanifest, type Nachtragsmanifest } from '#lib/domain/nachtragssiegel.js';
 import { pruefeKetteDerVersammlung } from './nachtragssiegel';
-import type { Id } from '$lib/domain/types';
+import type { Id } from '#lib/domain/types.js';
 
 function u16(b: Uint8Array, i: number): number {
 	return b[i] | (b[i + 1] << 8);

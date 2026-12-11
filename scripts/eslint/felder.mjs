@@ -159,7 +159,7 @@ const anfangswert = {
 		type: 'problem',
 		docs: {
 			description:
-				'Anfangswerte von Eingabefeldern über $lib/felder setzen, nicht über value/checked'
+				'Anfangswerte von Eingabefeldern über #lib/felder.js setzen, nicht über value/checked'
 		},
 		schema: []
 	},
@@ -214,7 +214,7 @@ const anfangswert = {
 						melde(
 							c,
 							`checked={…} an <input type="${art}"> wird bei jedem Neuzeichnen zurückgesetzt. ` +
-								'Richtig ist angekreuzt(…) aus $lib/felder.'
+								'Richtig ist angekreuzt(…) aus #lib/felder.js.'
 						);
 					}
 					const dc = attribut(el, 'defaultChecked');
@@ -222,7 +222,7 @@ const anfangswert = {
 						melde(
 							dc,
 							'defaultChecked erscheint nicht im ausgelieferten HTML — ohne JavaScript ist ' +
-								'nichts gewählt. Richtig ist angekreuzt(…) aus $lib/felder.'
+								'nichts gewählt. Richtig ist angekreuzt(…) aus #lib/felder.js.'
 						);
 					}
 					return;
@@ -234,7 +234,7 @@ const anfangswert = {
 						v,
 						`value={…} an <${tag}${art === 'text' ? '' : ` type="${art}"`}> wird bei jedem ` +
 							'Neuzeichnen zurückgesetzt — was der Benutzer getippt hat, ist weg. ' +
-							'Richtig ist anfangswert(…) aus $lib/felder.'
+							'Richtig ist anfangswert(…) aus #lib/felder.js.'
 					);
 				}
 				const dv = attribut(el, 'defaultValue');
@@ -242,7 +242,7 @@ const anfangswert = {
 					melde(
 						dv,
 						'defaultValue erscheint nicht im ausgelieferten HTML. Richtig ist ' +
-							'anfangswert(…) aus $lib/felder.'
+							'anfangswert(…) aus #lib/felder.js.'
 					);
 				}
 			}
@@ -274,7 +274,7 @@ const keineBrowserabfrage = {
 					message:
 						'confirm(…) als Rückfrage: SvelteKit prüft `defaultPrevented` bei use:enhance ' +
 						'nicht — «Abbrechen» bricht dann nicht ab. Richtig ist <Rueckfrage …/> aus ' +
-						'$lib/components.'
+						'#lib/components/Rueckfrage.svelte.'
 				});
 			}
 		};
@@ -339,7 +339,7 @@ const meldungAlsBaustein = {
 					message:
 						'Eine Meldung aus `form` als roher <p class="meldung …">: Sie bleibt stehen, ' +
 						'bis die Seite neu geladen wird — und während einer Versammlung lädt niemand ' +
-						'neu. Richtig ist <Meldung ton="…" marke={form}> aus $lib/components.'
+						'neu. Richtig ist <Meldung ton="…" marke={form}> aus #lib/components/Meldung.svelte.'
 				});
 			}
 		};
@@ -429,7 +429,7 @@ const durchsuchbareAuswahl = {
 						message:
 							'Ein <select>, dessen Einträge aus einem Schnipsel kommen ({@render …}): Ob ' +
 							'sie aus dem Bestand stammen, ist an dieser Stelle nicht zu sehen. Richtig ' +
-							'ist <Suchauswahl …/> aus $lib/components.'
+							'ist <Suchauswahl …/> aus #lib/components/Suchauswahl.svelte.'
 					});
 					return;
 				}
@@ -440,7 +440,7 @@ const durchsuchbareAuswahl = {
 						message:
 							'Ein <select>, dessen Einträge aus dem Bestand kommen ({#each …}), zwingt zum ' +
 							'Rollen, sobald der Bestand wächst — und man kann nicht tippen. Richtig ist ' +
-							'<Suchauswahl …/> aus $lib/components; sie blendet das Suchfeld ab ' +
+							'<Suchauswahl …/> aus #lib/components/Suchauswahl.svelte; sie blendet das Suchfeld ab ' +
 							`${SUCHSCHWELLE + 1} Einträgen von selbst ein.`
 					});
 					return;
@@ -451,7 +451,7 @@ const durchsuchbareAuswahl = {
 						node: el.startTag,
 						message:
 							`Ein <select> mit ${feste} fest aufgezählten Einträgen liegt über der Schwelle ` +
-							`von ${SUCHSCHWELLE}. Richtig ist <Suchauswahl …/> aus $lib/components.`
+							`von ${SUCHSCHWELLE}. Richtig ist <Suchauswahl …/> aus #lib/components/Suchauswahl.svelte.`
 					});
 				}
 			}
@@ -486,7 +486,7 @@ const gefuehrteAuswahl = {
 		const satz =
 			'überschreibt beim Aufbau, was vor der Hydration gewählt wurde — im Saal, auf einem ' +
 			'fremden Telefon, ist genau das der Normalfall. Richtig ist selected={…} an der Option ' +
-			'und use:gefuehrteWahl aus $lib/felder (oder <Suchauswahl …/>, wenn die Einträge aus ' +
+			'und use:gefuehrteWahl aus #lib/felder.js (oder <Suchauswahl …/>, wenn die Einträge aus ' +
 			'dem Bestand kommen).';
 
 		return {
@@ -536,7 +536,7 @@ const gefuehrteAuswahl = {
 						message:
 							'Ein <select> mit onchange, aber ohne use:gefuehrteWahl: Der change vor der ' +
 							'Hydration erreicht keinen Zuhörer — das Feld zeigt die Wahl, das Programm ' +
-							'kennt sie nicht. use:gefuehrteWahl aus $lib/felder meldet beim Aufbau auch ' +
+							'kennt sie nicht. use:gefuehrteWahl aus #lib/felder.js meldet beim Aufbau auch ' +
 							'die frühe Wahl.'
 					});
 				}
@@ -579,7 +579,7 @@ const gefuehrterAusklapper = {
 		const satz =
 			'wird bei der Hydration zurückgeschrieben — wer das <summary> anklickt, bevor das ' +
 			'Skript geladen ist, sieht den Kasten wieder zugehen. Im Saal, auf einem fremden ' +
-			'Telefon, ist genau das der Normalfall. Richtig ist {...aufgeklappt(…)} aus $lib/felder.';
+			'Telefon, ist genau das der Normalfall. Richtig ist {...aufgeklappt(…)} aus #lib/felder.js.';
 
 		return {
 			/** @param {any} el */

@@ -15,18 +15,18 @@
  * 1000 Wertquoten da: Die Beschlussfähigkeit einer ersten fehlt.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung, eroeffneVersammlung, vertageVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit, erfasseVerlassenDerVersammlung } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import { oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
-import { holeLesarten, speichereLesarten } from '$lib/server/lesarten';
-import { fruehesterZweitTermin } from '$lib/domain/versammlung';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Vertagungswahl } from '$lib/domain/lesarten';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung, eroeffneVersammlung, vertageVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit, erfasseVerlassenDerVersammlung } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import { oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
+import { holeLesarten, speichereLesarten } from '#lib/server/lesarten.js';
+import { fruehesterZweitTermin } from '#lib/domain/versammlung.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Vertagungswahl } from '#lib/domain/lesarten.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

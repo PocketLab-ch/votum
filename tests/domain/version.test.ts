@@ -10,7 +10,7 @@ import {
 	anwendungInWorten,
 	versionAusUmgebung,
 	versionInWorten
-} from '$lib/domain/version';
+} from '#lib/domain/version.js';
 
 describe('Die Version aus der Umgebung', () => {
 	it('nimmt den Abbild-Tag, wie abbild-bauen.sh ihn bildet', () => {

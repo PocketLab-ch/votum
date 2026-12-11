@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from 'pdf-lib';
-import { umbrich, type Messer } from '$lib/domain/textsatz';
+import { umbrich, type Messer } from '#lib/domain/textsatz.js';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 

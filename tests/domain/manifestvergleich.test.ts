@@ -9,7 +9,7 @@
  * Zeichenketten gleich sind, nicht ob ein Hash stimmt.
  */
 import { describe, expect, it } from 'vitest';
-import { vergleicheManifeste, type Manifesteintrag } from '$lib/domain/manifestvergleich';
+import { vergleicheManifeste, type Manifesteintrag } from '#lib/domain/manifestvergleich.js';
 
 const eins: Manifesteintrag = { pfad: 'daten/meeting.json', pruefsumme: 'a'.repeat(64) };
 const zwei: Manifesteintrag = { pfad: 'daten/agenda_item.json', pruefsumme: 'b'.repeat(64) };

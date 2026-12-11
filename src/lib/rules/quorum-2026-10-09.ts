@@ -28,7 +28,7 @@
  * (`quellen/pruefung/berichte/2026-09-29-kenntnisnahme-karte.md`).
  */
 
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_08 } from './quorum-2026-10-08';
 
 /**
@@ -155,4 +155,4 @@ export const REGELWERK_2026_10_09 = {
 		'Sie sagt, was dort als Widerspruch gilt, dass ein Beschluss, für den keine Ausnahme greift, ' +
 		'anfechtbar ist, und dass Anträge zum Ablauf nicht gemeint sind. Am Mehrheitserfordernis ' +
 		'ändert sich nichts.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

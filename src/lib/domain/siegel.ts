@@ -21,7 +21,7 @@
  * Anwalt oder Richterin, nicht Entwickler.
  */
 
-// Relativ, nicht über `$lib`: `check:schichten` löst den Alias nicht auf und
+// Relativ, nicht über `#lib`: `check:schichten` löst den Alias nicht auf und
 // hielte den Nachbarn im selben Kern für Aussenwelt (AD-1, gemessen 22.09.2026).
 import { zeichenzahl } from './zeichenzahl';
 import { anwendungInWorten } from './version';

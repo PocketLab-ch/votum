@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
-import { normalisiere } from '$lib/domain/zugang';
-import { loeseAnzeigecodeAuf } from '$lib/server/versammlungen';
-import { setzeAnzeigeKeks } from '$lib/server/anzeigesitzung';
-import { keksSicher } from '$lib/server/keks';
+import { normalisiere } from '#lib/domain/zugang.js';
+import { loeseAnzeigecodeAuf } from '#lib/server/versammlungen.js';
+import { setzeAnzeigeKeks } from '#lib/server/anzeigesitzung.js';
+import { keksSicher } from '#lib/server/keks.js';
 import type { PageServerLoad } from './$types';
 
 /**

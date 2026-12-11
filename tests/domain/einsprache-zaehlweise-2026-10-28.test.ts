@@ -26,7 +26,7 @@ import {
 	zaehleSummenAus,
 	type Auszaehlungslage,
 	type Handzaehlung
-} from '$lib/domain/auszaehlung';
+} from '#lib/domain/auszaehlung.js';
 import {
 	EINSPRACHE_KNOTEN,
 	einspracheZaehlweiseHinweis,
@@ -35,7 +35,7 @@ import {
 	zaehlweiseBeiEinsprache,
 	zaehlweiseFuer,
 	type Erfordernis
-} from '$lib/domain/entscheidbaum';
+} from '#lib/domain/entscheidbaum.js';
 import {
 	darfLesartenUmstellen,
 	einsprachelesartKartensatz,
@@ -44,14 +44,14 @@ import {
 	lesartVon,
 	wahlInWorten,
 	type Einsprachewahl
-} from '$lib/domain/lesarten';
-import { REGELWERK_2026_10_27 } from '$lib/rules/quorum-2026-10-27';
-import { REGELWERK_2026_10_28 } from '$lib/rules/quorum-2026-10-28';
-import { zahlenbeispielNachZaehlweise, type Reglementsregel } from '$lib/domain/reglement';
-import { auszaehlungVonHand, type VonHandEingabe } from '$lib/domain/vonhand';
-import { kopfgewicht } from '$lib/domain/eigentuemer';
-import { baueAuszaehlmappe, type Mappenposten } from '$lib/domain/auszaehlmappe';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/lesarten.js';
+import { REGELWERK_2026_10_27 } from '#lib/rules/quorum-2026-10-27.js';
+import { REGELWERK_2026_10_28 } from '#lib/rules/quorum-2026-10-28.js';
+import { zahlenbeispielNachZaehlweise, type Reglementsregel } from '#lib/domain/reglement.js';
+import { auszaehlungVonHand, type VonHandEingabe } from '#lib/domain/vonhand.js';
+import { kopfgewicht } from '#lib/domain/eigentuemer.js';
+import { baueAuszaehlmappe, type Mappenposten } from '#lib/domain/auszaehlmappe.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 /** Eine Gemeinschaft je Einheit: p1 hat 1, p2 hat 1, p3 hat 3 kopfstimmentragende Einheiten. */
 function snapshotJeEinheit(): Snapshot {

@@ -1,13 +1,13 @@
 <script lang="ts">
-	import Hilfetext from '$lib/components/Hilfetext.svelte';
-	import HinterlegtAnDerFrage from '$lib/components/HinterlegtAnDerFrage.svelte';
-	import { PASST_ZUR_BESTIMMUNG, passtZurBestimmung } from '$lib/domain/fondsgrenze';
+	import Hilfetext from '#lib/components/Hilfetext.svelte';
+	import HinterlegtAnDerFrage from '#lib/components/HinterlegtAnDerFrage.svelte';
+	import { PASST_ZUR_BESTIMMUNG, passtZurBestimmung } from '#lib/domain/fondsgrenze.js';
 	import { untrack } from 'svelte';
-	import { aufgeklappt } from '$lib/felder';
-	import Ergebniskarte from '$lib/components/Ergebniskarte.svelte';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
-	import { mehrheitMitBasis } from '$lib/domain/entscheidbaum';
+	import { aufgeklappt } from '#lib/felder.js';
+	import Ergebniskarte from '#lib/components/Ergebniskarte.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
+	import { mehrheitMitBasis } from '#lib/domain/entscheidbaum.js';
 
 	let { data, form } = $props();
 

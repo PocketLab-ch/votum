@@ -10,8 +10,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '$lib/domain/regelwerk';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '#lib/domain/regelwerk.js';
 import {
 	GETEILT_IM_KASTEN,
 	IM_HANDBUCH,
@@ -28,10 +28,10 @@ import {
 	kastenText,
 	kastensaetze,
 	type Ergebniskarte
-} from '$lib/domain/entscheidbaum';
-import { inAbsaetzen } from '$lib/domain/hinweisabsaetze';
-import { OHNE_KOEPFE_HINWEIS, karteMitReglement, wendeReglementAn } from '$lib/domain/reglement';
-import { ERSETZUNGEN, KURZ, PARTNER_ABSAETZE, nachDieserFassung } from '$lib/rules/quorum-2026-12-20';
+} from '#lib/domain/entscheidbaum.js';
+import { inAbsaetzen } from '#lib/domain/hinweisabsaetze.js';
+import { OHNE_KOEPFE_HINWEIS, karteMitReglement, wendeReglementAn } from '#lib/domain/reglement.js';
+import { ERSETZUNGEN, KURZ, PARTNER_ABSAETZE, nachDieserFassung } from '#lib/rules/quorum-2026-12-20.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import { WAHLEN, kartenUnterWahl } from './kasten-eingefroren.rechnen';
 

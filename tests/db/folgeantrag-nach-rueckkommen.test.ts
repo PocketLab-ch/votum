@@ -14,17 +14,17 @@
  * (Ist 4).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	stelleAufTraktandum,
 	vertageVersammlung
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
@@ -33,7 +33,7 @@ import {
 	nimmTraktandumAuf,
 	stelleRueckkommensantrag,
 	ziehAntragZurueck
-} from '$lib/server/traktanden';
+} from '#lib/server/traktanden.js';
 import {
 	erfasseSummen,
 	gibStimmenAb,
@@ -44,11 +44,11 @@ import {
 	oeffneAbstimmung,
 	schliesseAbstimmung,
 	setzeNeuabstimmungAn
-} from '$lib/server/abstimmung';
-import { holeAuswertung } from '$lib/server/auswertung';
-import { erzeugeProtokollentwurf } from '$lib/server/protokoll';
+} from '#lib/server/abstimmung.js';
+import { holeAuswertung } from '#lib/server/auswertung.js';
+import { erzeugeProtokollentwurf } from '#lib/server/protokoll.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 
 let betreiber: string;
 let benutzer: string;

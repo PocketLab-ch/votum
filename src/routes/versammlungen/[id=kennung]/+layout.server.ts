@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeVorbereitung } from '$lib/server/uebersicht';
-import { holeWeisungspflichtige } from '$lib/server/weisung';
-import { keksSicher } from '$lib/server/keks';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeVorbereitung } from '#lib/server/uebersicht.js';
+import { holeWeisungspflichtige } from '#lib/server/weisung.js';
+import { keksSicher } from '#lib/server/keks.js';
 import type { LayoutServerLoad } from './$types';
 
 /**

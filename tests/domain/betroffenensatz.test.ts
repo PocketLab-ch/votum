@@ -13,7 +13,7 @@ import {
 	NICHT_IM_STAND,
 	zustimmungImSaalOderVorabInWorten,
 	type Betroffenenbefund
-} from '$lib/domain/auszaehlung';
+} from '#lib/domain/auszaehlung.js';
 
 function befund(u: Partial<Betroffenenbefund> = {}): Betroffenenbefund {
 	return {

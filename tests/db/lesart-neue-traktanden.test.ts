@@ -13,30 +13,30 @@
  * weil je Versammlung nur einer offen sein darf.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung, eroeffneVersammlung, vertageVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung, eroeffneVersammlung, vertageVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
 import {
 	gibStimmenAb,
 	haltBeschlussVonHandFest,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
-import { holeLesarten, speichereLesarten } from '$lib/server/lesarten';
-import { holeNeutraktandenfussnote } from '$lib/server/neutraktanden';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { neuAnZweiterAnfechtungssatz } from '$lib/domain/protokoll';
-import { ermittleStand } from '$lib/server/versammlungsstand';
-import { KONSULTATIV_OFFEN_NEU } from '$lib/domain/konsultativ';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
-import { neuAnZweiterProtokoll } from '$lib/domain/mehrhinweise';
-import { NEUTRAKTANDUM_ZEICHEN } from '$lib/domain/einladung';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Neutraktandenwahl } from '$lib/domain/lesarten';
+} from '#lib/server/abstimmung.js';
+import { holeLesarten, speichereLesarten } from '#lib/server/lesarten.js';
+import { holeNeutraktandenfussnote } from '#lib/server/neutraktanden.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { neuAnZweiterAnfechtungssatz } from '#lib/domain/protokoll.js';
+import { ermittleStand } from '#lib/server/versammlungsstand.js';
+import { KONSULTATIV_OFFEN_NEU } from '#lib/domain/konsultativ.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
+import { neuAnZweiterProtokoll } from '#lib/domain/mehrhinweise.js';
+import { NEUTRAKTANDUM_ZEICHEN } from '#lib/domain/einladung.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Neutraktandenwahl } from '#lib/domain/lesarten.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

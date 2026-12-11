@@ -10,19 +10,19 @@
  * Versammlung löste, hatte danach eine Versammlung, die er nicht loswurde.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
 import {
 	erstelleVersammlung,
 	holeVersammlung,
 	loescheVersammlung
-} from '$lib/server/versammlungen';
+} from '#lib/server/versammlungen.js';
 import {
 	erstelleVersammlungstag,
 	holeMittagende,
 	nimmInTagAuf
-} from '$lib/server/versammlungstag';
+} from '#lib/server/versammlungstag.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { VersammlungEingabe } from '$lib/domain/versammlung';
+import type { VersammlungEingabe } from '#lib/domain/versammlung.js';
 
 let betreiber: string;
 let stweg: string;

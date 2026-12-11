@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
-import { dosZeitstempel } from '$lib/domain/archiv';
-import { alsWorddokument } from '$lib/domain/docx';
-import { abendfusszeile } from '$lib/domain/protokoll';
-import { stelleAbendzusammenstellungZusammen } from '$lib/server/gemeinsamesprotokoll';
-import { holeVersammlungstag } from '$lib/server/versammlungstag';
+import { dosZeitstempel } from '#lib/domain/archiv.js';
+import { alsWorddokument } from '#lib/domain/docx.js';
+import { abendfusszeile } from '#lib/domain/protokoll.js';
+import { stelleAbendzusammenstellungZusammen } from '#lib/server/gemeinsamesprotokoll.js';
+import { holeVersammlungstag } from '#lib/server/versammlungstag.js';
 import type { RequestHandler } from './$types';
 
 /**

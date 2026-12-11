@@ -2,10 +2,10 @@
  * Story 1.7 — Nutzniessung und Nachweis.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleNutzniessung, holeNutzniessungen } from '$lib/server/nutzniessung';
-import { holeAnhangsangaben } from '$lib/server/anhaenge';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleNutzniessung, holeNutzniessungen } from '#lib/server/nutzniessung.js';
+import { holeAnhangsangaben } from '#lib/server/anhaenge.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

@@ -5,8 +5,8 @@
  *
  *   ./node_modules/.bin/vite-node scripts/pruefdatei-l5-andere.ts > <ziel>.md
  */
-import { lesartVon } from '$lib/domain/lesarten';
-import { neuAnZweiterHinweis } from '$lib/domain/mehrhinweise';
+import { lesartVon } from '#lib/domain/lesarten.js';
+import { neuAnZweiterHinweis } from '#lib/domain/mehrhinweise.js';
 
 const l5 = lesartVon('L5')!;
 const z: string[] = [];

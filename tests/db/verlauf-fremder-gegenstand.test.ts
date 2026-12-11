@@ -15,13 +15,13 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, nimmAusTag } from '$lib/server/versammlungstag';
-import { verschiebeGeschaeft } from '$lib/server/geschaeft';
-import { setzePruefungZurueck, vermerkePruefung } from '$lib/server/reglement';
-import { speichereTraktandenordnung } from '$lib/server/traktandenordnung';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, nimmAusTag } from '#lib/server/versammlungstag.js';
+import { verschiebeGeschaeft } from '#lib/server/geschaeft.js';
+import { setzePruefungZurueck, vermerkePruefung } from '#lib/server/reglement.js';
+import { speichereTraktandenordnung } from '#lib/server/traktandenordnung.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiberA: string;

@@ -63,6 +63,7 @@ import { umgebungsbefund } from './umgebung.mjs';
 
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(playwrightPfad());
 
@@ -333,13 +334,13 @@ try {
 		 */
 		const zustaendigkeit = 'Die Zuständigkeit kann je Gemeinschaft verschieden sein';
 		behaupte(
-			(await seite.locator('main').innerText()).includes(zustaendigkeit),
+			(await haupttext(seite)).includes(zustaendigkeit),
 			'Der Satz zur Einberufungszuständigkeit fehlt vor der Sammelfreigabe'
 		);
 		await abschicken(alle);
 		await gehe(`/tage/${tag}/freigeben`);
 		behaupte(
-			!(await seite.locator('main').innerText()).includes(zustaendigkeit),
+			!(await haupttext(seite)).includes(zustaendigkeit),
 			'Der Satz zur Einberufungszuständigkeit steht nach der Freigabe noch da'
 		);
 		await gehe(`/tage/${tag}/einlass`);

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { zustandsname } from '$lib/domain/versammlung';
-	import { EINBERUFUNGSZUSTAENDIGKEIT, HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER } from '$lib/domain/freigabe';
-	import Meldung from '$lib/components/Meldung.svelte';
+	import { zustandsname } from '#lib/domain/versammlung.js';
+	import { EINBERUFUNGSZUSTAENDIGKEIT, HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER } from '#lib/domain/freigabe.js';
+	import Meldung from '#lib/components/Meldung.svelte';
 
 	let { data, form } = $props();
 

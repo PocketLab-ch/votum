@@ -39,7 +39,7 @@
  * Die Fassung prüft beim Laden, dass jede Ersetzung genau einmal greift, und
  * wirft sonst (dieselbe Falle wie 2026-10-14 und 2026-10-15).
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_15, REGLEMENTSRECHT as RECHT_15 } from './quorum-2026-10-15';
 
 const FRIST_ALT = 'für Abwesende in der Regel seit Erhalt des Protokolls';
@@ -142,4 +142,4 @@ export const REGELWERK_2026_10_16 = {
 		'Massnahme und beim Verkauf die Kommentarstellen im Wortlaut; an der wichtigeren ' +
 		'Verwaltungshandlung der Verweis auf die eigene Karte der notwendigen Massnahme; und beim ' +
 		'Fristbeginn «ohne Vertretung». Am Verhalten ändert sich nichts.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

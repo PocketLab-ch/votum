@@ -8,7 +8,7 @@
  * verschwindet auch der Eintrag; gelingt sie, ist er zwingend vorhanden.
  */
 import type postgres from 'postgres';
-import type { Ereignis, Uebergang } from '$lib/domain/verlauf';
+import type { Ereignis, Uebergang } from '#lib/domain/verlauf.js';
 
 export interface Handelnder {
 	operatorId: string | null;

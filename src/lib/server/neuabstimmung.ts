@@ -9,10 +9,10 @@
  */
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { pruefeNeuabstimmung, type Neuabstimmungsart } from '$lib/domain/neuabstimmung';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Id } from '$lib/domain/types';
+import { pruefeNeuabstimmung, type Neuabstimmungsart } from '#lib/domain/neuabstimmung.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Id } from '#lib/domain/types.js';
 
 export async function speichereNeuabstimmung(
 	handelnder: Handelnder,

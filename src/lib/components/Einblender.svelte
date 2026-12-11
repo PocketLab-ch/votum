@@ -3,7 +3,7 @@
 	 * Die Ecke unten rechts, in der die Quittungen erscheinen.
 	 *
 	 * Steht einmal im Gerüst (`+layout.svelte`) und zeigt, was
-	 * `$lib/einblender.svelte.ts` sammelt. Die Meldungen selbst stehen weiterhin
+	 * `#lib/einblender.svelte.js` sammelt. Die Meldungen selbst stehen weiterhin
 	 * dort, wo sie entstehen — `Meldung.svelte` gibt sie im Browser hierher
 	 * weiter und rendert an ihrem Platz nichts mehr.
 	 *
@@ -12,7 +12,7 @@
 	 * Ende gehört hat — und der Text steht ohnehin nur da, weil etwas geklappt
 	 * hat.
 	 */
-	import { einblendungen, schliessen } from '$lib/einblender.svelte';
+	import { einblendungen, schliessen } from '#lib/einblender.svelte.js';
 </script>
 
 {#if einblendungen.length > 0}

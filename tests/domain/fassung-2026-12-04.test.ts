@@ -5,18 +5,18 @@
  * behalten (AD-4), die Website-Absätze die Ersetzungen tragen und kein neuer Satz länger als 180 Zeichen ist.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { lesartVon, pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { ergebniskarte, vollzugKlarAb } from '$lib/domain/entscheidbaum';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { lesartVon, pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { ergebniskarte, vollzugKlarAb } from '#lib/domain/entscheidbaum.js';
 import {
 	EINFUEHRUNG_NOCH_ANFECHTBAR,
 	EINFUEHRUNG_NOCH_ANFECHTBAR_ZUSTELLEN,
 	karteMitReglement,
 	type Reglementsregel
-} from '$lib/domain/reglement';
-import { nachAblaufDerFrist, WARTEZEIT_KURZ, WARTEZEIT_KURZ_WAHL } from '$lib/domain/wartezeit';
-import { nachDieserFassung } from '$lib/rules/quorum-2026-12-10';
+} from '#lib/domain/reglement.js';
+import { nachAblaufDerFrist, WARTEZEIT_KURZ, WARTEZEIT_KURZ_WAHL } from '#lib/domain/wartezeit.js';
+import { nachDieserFassung } from '#lib/rules/quorum-2026-12-10.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import {
 	DRINGLICH,
@@ -30,9 +30,9 @@ import {
 	WARTEN_DANACH,
 	WARTEN_DANACH_WAHL,
 	WECHSEL_WAHL
-} from '$lib/rules/quorum-2026-12-04';
-import { VOR_K as VOR_K_VORHER } from '$lib/rules/quorum-2026-12-03';
-import { NACH_K as NACH_K_VORHER } from '$lib/rules/quorum-2026-11-26';
+} from '#lib/rules/quorum-2026-12-04.js';
+import { VOR_K as VOR_K_VORHER } from '#lib/rules/quorum-2026-12-03.js';
+import { NACH_K as NACH_K_VORHER } from '#lib/rules/quorum-2026-11-26.js';
 
 const NEU = holeRegelwerk('2026-12-04');
 const VOR = holeRegelwerk('2026-12-03');

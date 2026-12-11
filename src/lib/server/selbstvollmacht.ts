@@ -29,14 +29,14 @@
 import postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import {
 	istEmpfehlungswahl,
 	type Empfehlungswahl,
 	type Weisungsposten
-} from '$lib/domain/empfehlung';
-import { verlangeGrund, type Vollmacht } from '$lib/domain/vollmacht';
+} from '#lib/domain/empfehlung.js';
+import { verlangeGrund, type Vollmacht } from '#lib/domain/vollmacht.js';
 import {
 	erfasseInTx,
 	holeParteien,
@@ -47,7 +47,7 @@ import {
 	type Wahlpartei
 } from './vollmacht';
 import { holeTraktanden } from './traktanden';
-import type { Id } from '$lib/domain/types';
+import type { Id } from '#lib/domain/types.js';
 
 /**
  * Die Zeile der Momentaufnahme zu einer Partei.

@@ -19,7 +19,7 @@
 	 * desselben Feldes liefen auseinander; gemeldet wurde es als «Auch kann ich
 	 * keine Voten hinschreiben».
 	 */
-	import SicherndesFeld from '$lib/components/SicherndesFeld.svelte';
+	import SicherndesFeld from '#lib/components/SicherndesFeld.svelte';
 
 	interface Eigenschaften {
 		/** Die Versammlung, in deren Protokoll das Votum landet. */

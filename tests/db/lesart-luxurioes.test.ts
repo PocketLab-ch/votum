@@ -12,26 +12,26 @@
  * er abgelehnt.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei, holeMomentaufnahme } from '$lib/server/freigabe';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, holeMomentaufnahme } from '#lib/server/freigabe.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	holeTraktanden,
 	setzeGewaehltesErfordernis,
 	stelleRueckkommensantrag
-} from '$lib/server/traktanden';
-import { erfordernisseNachziehen } from '$lib/server/reglement';
-import { erfordernisAus, laufe } from '$lib/domain/entscheidbaum';
-import { holeRegelwerk } from '$lib/rules';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { gibStimmenAb, holeErgebnis, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
-import { holeLesarten, holeLesarteneinstellung, speichereLesarten } from '$lib/server/lesarten';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
+} from '#lib/server/traktanden.js';
+import { erfordernisseNachziehen } from '#lib/server/reglement.js';
+import { erfordernisAus, laufe } from '#lib/domain/entscheidbaum.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { gibStimmenAb, holeErgebnis, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
+import { holeLesarten, holeLesarteneinstellung, speichereLesarten } from '#lib/server/lesarten.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

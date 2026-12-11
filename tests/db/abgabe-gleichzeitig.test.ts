@@ -11,15 +11,15 @@
  */
 import { readdir, rm } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { gibAb, holeOffeneAbgabe } from '$lib/server/abgabe';
-import { registriereGeraet } from '$lib/server/geraete';
-import { alsGeraetecode, erzeugeGeraeteschluessel } from '$lib/server/saalgeraet';
-import { FachlicherFehler } from '$lib/domain/fehler';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { gibAb, holeOffeneAbgabe } from '#lib/server/abgabe.js';
+import { registriereGeraet } from '#lib/server/geraete.js';
+import { alsGeraetecode, erzeugeGeraeteschluessel } from '#lib/server/saalgeraet.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 import { pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 import { halteSperre, warteAufWartende } from './rennen';
 

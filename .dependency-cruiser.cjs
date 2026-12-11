@@ -14,7 +14,7 @@
  *
  *   - **Den Kettenweg.** `domain/a` bindet `domain/b` ein, und `domain/b` bindet
  *     `server/db` ein — das Skript prüfte je Datei und fand die Kette nie.
- *   - **Auflösung über `tsconfig`.** `$lib/...` wurde von Hand übersetzt; ein
+ *   - **Auflösung über `tsconfig`.** Das Kürzel `$lib` wurde damals von Hand übersetzt; ein
  *     neuer Pfadalias wäre lautlos durchgerutscht.
  *   - **Kommentare und Zeichenketten.** Ein `import` in einem Beispielblock
  *     zählte mit.
@@ -33,7 +33,7 @@ module.exports = {
 			from: { path: '^src/lib/domain' },
 			to: {
 				pathNot: '^src/lib/domain',
-				// Typen aus `$lib/domain/types` und dergleichen sind derselbe Kern;
+				// Typen aus `#lib/domain/types.ts` und dergleichen sind derselbe Kern;
 				// alles andere ist Aussenwelt.
 				dependencyTypesNot: ['type-only']
 			}

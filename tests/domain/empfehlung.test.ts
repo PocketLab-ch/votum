@@ -12,7 +12,7 @@ import {
 	offeneWeisungen,
 	weisungsstand,
 	type Weisungsposten
-} from '$lib/domain/empfehlung';
+} from '#lib/domain/empfehlung.js';
 
 const WORTLAUT = 'Die Fassade wird für 240 000 Franken saniert.';
 

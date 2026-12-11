@@ -24,7 +24,7 @@
  * Fachfragen vor dem Bau: `quellen/pruefung/zu-pruefen-2026-11-26-votum-c3b-fachfragen.md`, Bericht
  * `quellen/pruefung/berichte/2026-11-26-votum-c3b-fachfrage-fach.md`.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_12_08, nachDieserFassung as nachDerVorfassung } from './quorum-2026-12-08';
 import { VOLLMACHT_AN_IHN as VOLLMACHT_AN_IHN_VORHER } from './quorum-2026-11-15';
 import {

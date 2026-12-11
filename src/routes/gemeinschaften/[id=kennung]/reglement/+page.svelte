@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
+	import { absenden } from '#lib/absenden.js';
 	import { tick, untrack } from 'svelte';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import { weisungsregelInWorten } from '$lib/domain/weisungsregel';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import { weisungsregelInWorten } from '#lib/domain/weisungsregel.js';
 	import {
 		FONDSREGEL_HAEKCHEN_BESCHRIFTUNG,
 		FONDSREGEL_HAEKCHEN_HILFE,
@@ -12,13 +12,13 @@
 		KOPFBASIS_HINWEIS,
 		OHNE_KOEPFE_HINWEIS,
 		OHNE_KOEPFE_RECHT
-	} from '$lib/domain/reglement';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import Lesartenwahl from '$lib/components/Lesartenwahl.svelte';
-	import { zeitpunktLang } from '$lib/domain/datum';
-	import ErfordernisseNachziehen from '$lib/components/ErfordernisseNachziehen.svelte';
+	} from '#lib/domain/reglement.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import Lesartenwahl from '#lib/components/Lesartenwahl.svelte';
+	import { zeitpunktLang } from '#lib/domain/datum.js';
+	import ErfordernisseNachziehen from '#lib/components/ErfordernisseNachziehen.svelte';
 	let { data, form } = $props();
 
 	let mitQuoten = $state(false);

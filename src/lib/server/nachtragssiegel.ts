@@ -2,7 +2,7 @@
  * Nachtragssiegel je Protokollfassung (Ä-39, Migration 161) — Schale.
  *
  * Die Form und die Prüfung der Kette stehen im Kern
- * (`$lib/domain/nachtragssiegel`). Hier wird gerechnet, gelesen und gepackt.
+ * (`#lib/domain/nachtragssiegel.js`). Hier wird gerechnet, gelesen und gepackt.
  * Geschrieben wird das Siegel nicht hier, sondern in derselben Anweisung wie
  * die Fassung (`halteFassungFest`), damit es weder fehlen noch nachkommen kann;
  * hier steht nur, was dafür unter derselben Sperre zu lesen und zu bauen ist.
@@ -11,8 +11,8 @@ import postgres from 'postgres';
 import { createHash } from 'node:crypto';
 import { alsBetreiber } from './db';
 import { zeitquelle } from './audit';
-import { dosZeitstempel, packe } from '$lib/domain/archiv';
-import type { Manifest } from '$lib/domain/siegel';
+import { dosZeitstempel, packe } from '#lib/domain/archiv.js';
+import type { Manifest } from '#lib/domain/siegel.js';
 import {
 	fassungsdatei,
 	istNachtragsmanifest,
@@ -21,8 +21,8 @@ import {
 	pruefeKette,
 	type Kettenbefund,
 	type Nachtragsmanifest
-} from '$lib/domain/nachtragssiegel';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/nachtragssiegel.js';
+import type { Id } from '#lib/domain/types.js';
 
 function sha256(inhalt: string | Uint8Array): string {
 	return createHash('sha256').update(inhalt).digest('hex');

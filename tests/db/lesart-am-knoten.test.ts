@@ -17,8 +17,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$lib/domain/lesarten', async (original) => {
-	const echt = await original<typeof import('$lib/domain/lesarten')>();
+vi.mock('#lib/domain/lesarten.js', async (original) => {
+	const echt = await original<typeof import('#lib/domain/lesarten.js')>();
 	return {
 		...echt,
 		// Beide Träger der Vorgabe umgestellt (Codeprüfung Block A, Befund 4): Ein
@@ -31,17 +31,17 @@ vi.mock('$lib/domain/lesarten', async (original) => {
 	};
 });
 
-import { lesartVon } from '$lib/domain/lesarten';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest, holeTraktanden } from '$lib/server/traktanden';
-import { veralteteErfordernisse } from '$lib/server/reglement';
-import { erfordernisAus, laufe } from '$lib/domain/entscheidbaum';
-import { holeRegelwerk } from '$lib/rules';
-import { speichereLesarten } from '$lib/server/lesarten';
+import { lesartVon } from '#lib/domain/lesarten.js';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest, holeTraktanden } from '#lib/server/traktanden.js';
+import { veralteteErfordernisse } from '#lib/server/reglement.js';
+import { erfordernisAus, laufe } from '#lib/domain/entscheidbaum.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { speichereLesarten } from '#lib/server/lesarten.js';
 import { pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

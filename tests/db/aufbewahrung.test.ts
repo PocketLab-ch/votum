@@ -8,28 +8,28 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type postgres from 'postgres';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	schliesseVersammlung
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erzeugeZugaenge } from '$lib/server/zugaenge';
-import { versiegle } from '$lib/server/siegel';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erzeugeZugaenge } from '#lib/server/zugaenge.js';
+import { versiegle } from '#lib/server/siegel.js';
 import {
 	erhebeLage,
 	loescheBetriebsdaten,
 	erhebeLoeschlage,
 	loescheNachFrist,
 	pruefeLoeschungVorab
-} from '$lib/server/aufbewahrung';
-import { erfassePendenz } from '$lib/server/pendenz';
-import { erstelleTraktandum, loescheTraktandum } from '$lib/server/traktanden';
-import { legeInternAb, lies } from '$lib/server/dateien';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/server/aufbewahrung.js';
+import { erfassePendenz } from '#lib/server/pendenz.js';
+import { erstelleTraktandum, loescheTraktandum } from '#lib/server/traktanden.js';
+import { legeInternAb, lies } from '#lib/server/dateien.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 

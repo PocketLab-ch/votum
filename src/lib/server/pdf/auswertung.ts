@@ -14,15 +14,15 @@
  * Art. 712g Abs. 4) — dort **ist** der Name der Nachweis, und ohne ihn liesse
  * sich der Beschluss nicht belegen.
  */
-import type { Anfechtungssonderfall } from '$lib/domain/protokoll';
+import type { Anfechtungssonderfall } from '#lib/domain/protokoll.js';
 import {
 	andereLesartenVon,
 	andereLesartInWorten,
 	zustimmungBetroffenerGefragt,
 	zweitesErgebnisImProtokoll
-} from '$lib/domain/auszaehlung';
-import { KEIN_STICHENTSCHEID_FOLGE } from '$lib/domain/auszaehlung';
-import { A4, mm } from '$lib/domain/textsatz';
+} from '#lib/domain/auszaehlung.js';
+import { KEIN_STICHENTSCHEID_FOLGE } from '#lib/domain/auszaehlung.js';
+import { A4, mm } from '#lib/domain/textsatz.js';
 import { GRAU, LINIE, neuesBlatt, zeichneText } from './basis';
 import { datumLang } from './traktandenliste';
 import {
@@ -34,17 +34,17 @@ import {
 	type Auszaehlung,
 	type Stimmenspiegel,
 	type VorabAngabe
-} from '$lib/domain/auszaehlung';
-import type { Versammlung } from '$lib/domain/versammlung';
-import type { Leitungsvertretung } from '$lib/domain/ausnahmen';
-import { ersetzungInKuerze, type Ersetzungslage } from '$lib/domain/folgeantragsersetzung';
+} from '#lib/domain/auszaehlung.js';
+import type { Versammlung } from '#lib/domain/versammlung.js';
+import type { Leitungsvertretung } from '#lib/domain/ausnahmen.js';
+import { ersetzungInKuerze, type Ersetzungslage } from '#lib/domain/folgeantragsersetzung.js';
 import {
 	AUSWERTUNG_VON_HAND_ABGESTIMMT,
 	einwandInDerAuswertung,
 	ergebnissatzDerAuswertung,
 	konsultativFruehererSatz,
 	rueckzugInDerAuswertung
-} from '$lib/domain/protokoll';
+} from '#lib/domain/protokoll.js';
 
 export interface Auswertungszeile {
 	nummer: string;

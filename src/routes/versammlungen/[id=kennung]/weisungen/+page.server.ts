@@ -1,10 +1,10 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { text } from '$lib/server/formular';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeTraktanden } from '$lib/server/traktanden';
-import { holeDurchgaenge } from '$lib/server/abstimmung';
-import { durchAnderesTraktandumErsetzt } from '$lib/domain/abstimmung';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { text } from '#lib/server/formular.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
+import { holeDurchgaenge } from '#lib/server/abstimmung.js';
+import { durchAnderesTraktandumErsetzt } from '#lib/domain/abstimmung.js';
 import {
 	halteWeisungFest,
 	holeWeisungspflichtige,
@@ -15,14 +15,14 @@ import {
 	stimmeNachWeisungenAb,
 	trageOhneBeschlussEin,
 	type Sammelbefund
-} from '$lib/server/weisung';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
+} from '#lib/server/weisung.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
 import {
 	holeMitgliedsgemeinschaft,
 	type Weisungsquelle
-} from '$lib/server/weisungsquellen';
+} from '#lib/server/weisungsquellen.js';
 import type { Actions, PageServerLoad } from './$types';
-import type { Haltung, Weisungsherkunft } from '$lib/domain/weisung';
+import type { Haltung, Weisungsherkunft } from '#lib/domain/weisung.js';
 
 /**
  * Die Weisungen der Mitgliedsgemeinschaften (Stories 7.3 und 7.4).

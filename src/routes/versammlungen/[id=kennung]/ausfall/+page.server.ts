@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { brauchtAuszaehlmappe } from '$lib/server/ausfallsicherung';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { brauchtAuszaehlmappe } from '#lib/server/ausfallsicherung.js';
 import type { PageServerLoad } from './$types';
 
 /**

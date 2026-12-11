@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { abstand, schlageVor, vereinheitliche } from '$lib/domain/namensvorschlag';
+import { abstand, schlageVor, vereinheitliche } from '#lib/domain/namensvorschlag.js';
 
 const PARTEIEN = [
 	{ parteiId: 'p1', name: 'Hans Meier' },

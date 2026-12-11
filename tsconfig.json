@@ -1,5 +1,10 @@
 {
-	"extends": "./.svelte-kit/tsconfig.json",
+	"extends": "$app/tsconfig",
+	// Seit SvelteKit 3 erzeugt Kit die Liste der geprüften Dateien nicht mehr;
+	// sie steht hier. Die Typen von `$app/*`, auch die der Umgebung aus
+	// `src/env.ts`, kommen über `types`.
+	"include": ["src", "test", "tests", "*"],
+	"exclude": ["src/service-worker"],
 	"compilerOptions": {
 		"rewriteRelativeImportExtensions": true,
 		"allowJs": true,
@@ -13,8 +18,7 @@
 		"moduleResolution": "bundler",
 		// Migrationen und Verlauf laufen serverseitig und brauchen die Node-Typen.
 		// Der Kern nutzt sie nicht — dafür sorgt der Schichtenwächter.
-		"types": ["node"]
+		"types": ["node", "$app/types"]
 	}
-	// Path aliases are handled by https://svelte.dev/docs/kit/configuration#alias
-	// except $lib which is handled by https://svelte.dev/docs/kit/configuration#files
+	// `#lib` kommt aus `imports` in package.json (Unterpfad-Importe, mit Dateiendung).
 }

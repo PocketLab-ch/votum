@@ -1,12 +1,12 @@
 import { error } from '@sveltejs/kit';
-import { kopfstimmenVorbehalt, stimmkraftliste } from '$lib/domain/stimmkraft';
-import { standVon } from '$lib/domain/anwesenheit';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeMomentaufnahme } from '$lib/server/freigabe';
-import { holeAnwesenheitsereignisse } from '$lib/server/anwesenheit';
-import { erzeugeUnterschriftenliste } from '$lib/server/pdf/unterschriftenliste';
-import { vermerkeAusfallunterlage } from '$lib/server/ausfallsicherung';
+import { kopfstimmenVorbehalt, stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { standVon } from '#lib/domain/anwesenheit.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeMomentaufnahme } from '#lib/server/freigabe.js';
+import { holeAnwesenheitsereignisse } from '#lib/server/anwesenheit.js';
+import { erzeugeUnterschriftenliste } from '#lib/server/pdf/unterschriftenliste.js';
+import { vermerkeAusfallunterlage } from '#lib/server/ausfallsicherung.js';
 import type { RequestHandler } from './$types';
 
 /**

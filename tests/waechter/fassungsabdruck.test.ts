@@ -23,7 +23,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { FASSUNGEN } from '$lib/rules';
+import { FASSUNGEN } from '#lib/rules/index.js';
 
 const ABDRUCK: Record<string, string> = {
 	'2026-07-30': '09aa6dd07fcac116ab8b9bb7acfd7f094b6c29fa504ab602e80537142269a72a',

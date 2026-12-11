@@ -19,9 +19,9 @@
  * ein fremdes Traktandum abgewiesen wird.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleTraktandum, holeTraktanden } from '$lib/server/traktanden';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleTraktandum, holeTraktanden } from '#lib/server/traktanden.js';
 import { actions } from '../../src/routes/versammlungen/[id=kennung]/traktanden/[traktandumId]/erfordernis/+page.server';
 import { pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 

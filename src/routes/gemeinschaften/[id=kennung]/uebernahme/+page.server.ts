@@ -1,31 +1,31 @@
 import { error, fail } from '@sveltejs/kit';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
 import {
 	fuehreUebernahmeAus,
 	quotenschluessel,
 	vorschauAusTabelle
-} from '$lib/server/uebernahme';
-import { ausFeldern, zerlege, type CsvErgebnis } from '$lib/domain/csv';
+} from '#lib/server/uebernahme.js';
+import { ausFeldern, zerlege, type CsvErgebnis } from '#lib/domain/csv.js';
 import {
 	erkenneArt,
 	kennungenAusVorschau,
 	type Uebernahmevorschau
-} from '$lib/domain/uebernahme';
-import { zeilenAusMappe, MappenFehler } from '$lib/domain/xlsxlesen';
-import { entpacke } from '$lib/server/paketpruefung';
+} from '#lib/domain/uebernahme.js';
+import { zeilenAusMappe, MappenFehler } from '#lib/domain/xlsxlesen.js';
+import { entpacke } from '#lib/server/paketpruefung.js';
 import {
 	holeLiegenschaften,
 	holeStammdaten,
 	ImmotoolFehler,
 	istEingerichtet
-} from '$lib/server/immotool';
-import { alsUebernahmedateien } from '$lib/domain/immotool';
-import { DateiFehler, HOECHSTGROESSE } from '$lib/server/dateien';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { fremdeGemeinschaft } from '$lib/domain/fehler';
-import { jaNein, text } from '$lib/server/formular';
+} from '#lib/server/immotool.js';
+import { alsUebernahmedateien } from '#lib/domain/immotool.js';
+import { DateiFehler, HOECHSTGROESSE } from '#lib/server/dateien.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { fremdeGemeinschaft } from '#lib/domain/fehler.js';
+import { jaNein, text } from '#lib/server/formular.js';
 import type { Actions, PageServerLoad } from './$types';
-import { istKalendertag } from '$lib/domain/datum';
+import { istKalendertag } from '#lib/domain/datum.js';
 
 function heute(): string {
 	return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });

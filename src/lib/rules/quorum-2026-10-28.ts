@@ -21,7 +21,7 @@
  * Neuherleitung über die Knotenkennung findet unter dieser Fassung dasselbe und
  * meldet eine Einsprache nicht als älteres Erfordernis.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_27 } from './quorum-2026-10-27';
 
 export const REGELWERK_2026_10_28 = {

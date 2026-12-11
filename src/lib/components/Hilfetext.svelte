@@ -9,7 +9,7 @@
 	 * JavaScript, und niemand hält den Zustand fest, der beim Neuladen verloren
 	 * ginge (Wächter `gefuehrter-ausklapper`).
 	 */
-	import type { GeteilteHilfe } from '$lib/domain/hilfetext';
+	import type { GeteilteHilfe } from '#lib/domain/hilfetext.js';
 
 	let { teile }: { teile: GeteilteHilfe } = $props();
 </script>

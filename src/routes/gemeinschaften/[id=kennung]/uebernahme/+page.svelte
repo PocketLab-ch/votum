@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { anfangswert } from '$lib/felder';
-	import { datumLang } from '$lib/domain/datum';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
+	import { anfangswert } from '#lib/felder.js';
+	import { datumLang } from '#lib/domain/datum.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
 	let { data, form } = $props();
 
 	const plaene = $derived(form?.plaene ?? []);

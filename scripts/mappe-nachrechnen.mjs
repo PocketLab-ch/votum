@@ -678,7 +678,7 @@ console.log('Lagen: ' + soll.length);
  * schreiben `from './xlsx'`, Node verlangt `./xlsx.ts`. Der Hook unten ergänzt
  * die Endung, wenn und nur wenn die gewöhnliche Auflösung scheitert — fünfzehn
  * Zeilen statt einer neuen Abhängigkeit für ein Werkzeug, das von Hand
- * aufgerufen wird. Das Regelwerk bindet `$lib/…` nur als Typ ein; das fällt
+ * aufgerufen wird. Das Regelwerk bindet `#lib/…` nur als Typ ein; das fällt
  * beim Übersetzen weg.
  */
 const aufloeser = `

@@ -39,7 +39,7 @@
  * zum Verkauf gemeinschaftlicher Teile still ein Mehr, das sich nicht
  * erleichtern lässt.
  */
-import type { Antwort, Ergebnisknoten, Frage, Regelwerk } from '$lib/domain/regelwerk';
+import type { Antwort, Ergebnisknoten, Frage, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_19 } from './quorum-2026-10-19';
 
 export const EINSPRACHE_KNOTEN_ID = 'k-einsprache';

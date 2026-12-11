@@ -4,22 +4,22 @@
  * Traktandum mit dem Häkchen L8 die Warnung, solange der Gleichstand offen ist.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung, stelleAufTraktandum } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung, stelleAufTraktandum } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	gibStimmenAb,
 	haltStichentscheidFest,
 	holeErgebnis,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Stichentscheid } from '$lib/domain/types';
+} from '#lib/server/abstimmung.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Stichentscheid } from '#lib/domain/types.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

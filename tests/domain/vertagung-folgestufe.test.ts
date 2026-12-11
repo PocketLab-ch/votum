@@ -5,7 +5,7 @@
  * `folgestufenSatz`, `vertagtMeldung` und `vertagenNeueErsteSatz`.
  */
 import { describe, expect, it } from 'vitest';
-import { folgestufeNachVertagung, warBeschlussfaehigBeimVertagen, warZeitweiseBeschlussfaehig } from '$lib/domain/beschlussfaehigkeit';
+import { folgestufeNachVertagung, warBeschlussfaehigBeimVertagen, warZeitweiseBeschlussfaehig } from '#lib/domain/beschlussfaehigkeit.js';
 import {
 	folgestufenSatz,
 	folgeversammlung,
@@ -13,7 +13,7 @@ import {
 	vertagenNieBeschlussfaehigSatz,
 	vertagenUeberschrift,
 	vertagtMeldung
-} from '$lib/domain/versammlung';
+} from '#lib/domain/versammlung.js';
 
 const leer = { feststellungen: [], durchgaenge: [] };
 

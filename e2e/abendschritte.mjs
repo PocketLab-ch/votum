@@ -47,6 +47,7 @@ import { mkdir } from 'node:fs/promises';
 import { warteNachNavigation } from './bereit.mjs';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(playwrightPfad());
 
@@ -404,7 +405,7 @@ try {
 		const a = zeilen.filter({ hasText: 'Schritthaus A' });
 		await abschicken(a.locator('form[action="?/aufrufen"] button'));
 		const m = await meldungstext();
-		const jetzt = sauber(await seite.locator('main').innerText());
+		const jetzt = sauber(await haupttext(seite));
 		behaupte(jetzt.includes(WAHL), `Nach dem Aufruf steht die Wahl nicht auf der Seite (Meldung «${m}»)`);
 		return m || 'aufgerufen';
 	});
@@ -663,7 +664,7 @@ try {
 	await schritt('Der Abend bietet den zweiten Durchgang an, und er lässt sich eröffnen', async () => {
 		await gehe(`/tage/${tag}/leitung`);
 		// Satz und Knopf stehen in der Spalte «Aktuelles Geschäft», nicht im Ablauf.
-		const text = sauber(await seite.locator('main').innerText());
+		const text = sauber(await haupttext(seite));
 		behaupte(
 			/Die Versammlung ist zurückgekommen/.test(text),
 			'Der Satz zum zweiten Durchgang fehlt'

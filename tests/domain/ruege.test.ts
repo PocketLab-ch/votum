@@ -3,7 +3,7 @@
  * hier vorher, damit im Saal ein Satz erscheint und keine Datenbankmeldung.
  */
 import { describe, expect, it } from 'vitest';
-import { pruefeRuege, ruegeSatz, RUEGE_HOECHSTENS } from '$lib/domain/ruege';
+import { pruefeRuege, ruegeSatz, RUEGE_HOECHSTENS } from '#lib/domain/ruege.js';
 
 const GUT = { wortlaut: 'Einladung zu spät', wer: 'Erika Beispiel', uhrzeit: '19:45' };
 

@@ -20,7 +20,7 @@
  * Prüfung: `quellen/pruefung/zu-pruefen-2026-11-28-votum-k6c{,-runde2,-runde3}.md`, Berichte unter
  * `quellen/pruefung/berichte/2026-11-28-votum-k6c-*`.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import {
 	REGELWERK_2026_12_16,
 	begruendungAufDerWebsite as begruendungAufDerWebsiteVorher,

@@ -13,14 +13,14 @@ import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { verlangeStichtag } from './stichtag';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { schreibeEigentumszuordnung, pruefeZeileTilgbar } from './eigentuemer';
-import { giltAm, planeZuordnung, type Zuordnung } from '$lib/domain/historie';
-import { kalendertag, istKalendertag } from '$lib/domain/datum';
-import type { Id } from '$lib/domain/types';
-import type { Sicht } from '$lib/domain/archivieren';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
+import { giltAm, planeZuordnung, type Zuordnung } from '#lib/domain/historie.js';
+import { kalendertag, istKalendertag } from '#lib/domain/datum.js';
+import type { Id } from '#lib/domain/types.js';
+import type { Sicht } from '#lib/domain/archivieren.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
 
 export interface Person {
 	id: Id;

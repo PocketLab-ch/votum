@@ -7,12 +7,12 @@
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { leseAnwesenheitsregeln } from './reglement';
-import { pruefeErschwerung } from '$lib/domain/beschlussfaehigkeit';
+import { pruefeErschwerung } from '#lib/domain/beschlussfaehigkeit.js';
 import { schreibeUebergang, schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { LESARTEN_VORGABE, lesartVon, wahlInWorten } from '$lib/domain/lesarten';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { LESARTEN_VORGABE, lesartVon, wahlInWorten } from '#lib/domain/lesarten.js';
 import { MITEIGENTUM_ZAEHLT_FEST } from './lesarten';
-import { fremdeGemeinschaft } from '$lib/domain/fehler';
+import { fremdeGemeinschaft } from '#lib/domain/fehler.js';
 import {
 	aendereGemeinschaft,
 	FachlicherFehler,
@@ -21,17 +21,17 @@ import {
 	type GemeinschaftEingabe,
 	type Gemeinschaftsart,
 	type Traegerschaft
-} from '$lib/domain/gemeinschaft';
-import type { HeadCountMode, Id, Stichentscheid } from '$lib/domain/types';
-import type { Universalvariante } from '$lib/domain/ausnahmen';
-import type { Neuabstimmungsart } from '$lib/domain/neuabstimmung';
-import type { Fondsgrenzenart } from '$lib/domain/fondsgrenze';
-import type { Sicht } from '$lib/domain/archivieren';
+} from '#lib/domain/gemeinschaft.js';
+import type { HeadCountMode, Id, Stichentscheid } from '#lib/domain/types.js';
+import type { Universalvariante } from '#lib/domain/ausnahmen.js';
+import type { Neuabstimmungsart } from '#lib/domain/neuabstimmung.js';
+import type { Fondsgrenzenart } from '#lib/domain/fondsgrenze.js';
+import type { Sicht } from '#lib/domain/archivieren.js';
 import {
 	entfernungshindernis,
 	type Anhaengendes,
 	type Hindernis
-} from '$lib/domain/entfernbarkeit';
+} from '#lib/domain/entfernbarkeit.js';
 
 export interface GemeinschaftZeile extends AngelegteGemeinschaft {
 	untergemeinschaften: number;

@@ -256,7 +256,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 		);
 		for (const b of ergebnis.befunde) console.error(`  ${b.ort}  ${b.text}`);
 		console.error(
-			`\n  Weg heraus: zeichenzahl(...) aus $lib/domain/zeichenzahl.\n` +
+			`\n  Weg heraus: zeichenzahl(...) aus #lib/domain/zeichenzahl.js.\n` +
 				`  Zählt die Stelle bewusst Einheiten (Zerschneiden, Zufallscode, KI-Antwort),\n` +
 				`  dann ein «${VERMERK} <Grund>» in die Zeile oder die Zeile darüber.`
 		);

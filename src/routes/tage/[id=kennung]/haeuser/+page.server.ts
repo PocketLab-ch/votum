@@ -1,8 +1,8 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { text } from '$lib/server/formular';
-import { holeAlleVersammlungen } from '$lib/server/versammlungen';
-import { hausDesAbends, nimmAusTag, nimmInTagAuf } from '$lib/server/versammlungstag';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { text } from '#lib/server/formular.js';
+import { holeAlleVersammlungen } from '#lib/server/versammlungen.js';
+import { hausDesAbends, nimmAusTag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

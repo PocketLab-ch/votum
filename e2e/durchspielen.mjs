@@ -50,6 +50,7 @@ import { umgebungsbefund } from './umgebung.mjs';
 import { messeKontrast } from './kontrast.mjs';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const PLAYWRIGHT_PFAD = playwrightPfad();
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
 
@@ -556,6 +557,8 @@ async function main() {
 	const konsolenfehler = [];
 	const rueckfragen = [];
 	const fehlantworten = [];
+	/** Offene Prüfungen eines Antwortkörpers; vor der Auswertung abgewartet. */
+	const offeneKoerper = [];
 	/**
 	 * Während ein Schritt einen Schreibkonflikt **absichtlich** auslöst.
 	 *
@@ -606,7 +609,7 @@ async function main() {
 		 * `nachziehen()` fängt die Ablehnung deshalb ab. Was bleibt, ist die Spur
 		 * des Browsers in der Konsole. Sie hier als Befund zu werten hiesse, Läufe
 		 * scheitern zu lassen, in denen alle 69 Schritte grün waren; und die
-		 * Sperren in `$lib/nachziehen` machen den Fall seltener, aber ein Rennen
+		 * Sperren in `#lib/nachziehen.js` machen den Fall seltener, aber ein Rennen
 		 * lässt sich von der Seite aus nicht ausschliessen.
 		 *
 		 * **Eng gefasst**: nur dieser Wortlaut, nur aus `_invalidate`. Jeder
@@ -616,7 +619,7 @@ async function main() {
 		 * **Im gebauten Stand heissen die Funktionen anders** (15.10.2026, F2).
 		 * Gegen den Betrieb sind `_invalidate` und `load_data` zu Kürzeln
 		 * verdichtet; erhalten bleibt nur der Eigenschaftsname, über den der
-		 * Nachzug angestossen wird: `at async Object.jetzt` aus `$lib/nachziehen`.
+		 * Nachzug angestossen wird: `at async Object.jetzt` aus `#lib/nachziehen.js`.
 		 * Drei Läufe am Betrieb meldeten genau diesen Abriss nach den Schritten
 		 * 106 bis 108, alle Schritte grün.
 		 */
@@ -640,6 +643,8 @@ async function main() {
 		 * `net::ERR_NETWORK_CHANGED` ab und bleibt ein Befund.
 		 */
 		const mitKopfzeilen = new WeakSet();
+		/** Zeitpunkt des letzten abgebrochenen `__data.json`, siehe «abgebrochenes Vorladen». */
+		let vorladeabbruchUm = -Infinity;
 		let datenabbruchUm = -Infinity;
 		seite.on('response', (r) => {
 			if (r.url().includes('/__data.json')) mitKopfzeilen.add(r.request());
@@ -657,9 +662,51 @@ async function main() {
 				mitKopfzeilen.has(r)
 			)
 				datenabbruchUm = Date.now();
+			if (r.url().includes('/__data.json') && r.failure()?.errorText === 'net::ERR_ABORTED')
+				vorladeabbruchUm = Date.now();
 		});
 		const abgerissenerDatenkoerper = (text) =>
 			text === 'TypeError: network error' && Date.now() - datenabbruchUm < 1000;
+		/*
+		 * **Ein abgebrochenes Vorladen** (Umstieg auf SvelteKit 3, 11.12.2026).
+		 * Liegt der Zeiger auf einem Verweis, lädt Kit dessen Daten vor. Ersetzt
+		 * ein Klick oder eine Absendung die Seite, bricht der Browser diesen
+		 * Abruf ab (`net::ERR_ABORTED`), und Kit 3 gibt den Abbruch über den
+		 * Standard-`handleError` als «TypeError: Failed to fetch» aus, mit einem
+		 * Stapel aus dem Vorladen statt aus `_invalidate`. Kit 2 tat das an
+		 * denselben Schritten nicht. Folgenlos: Die Seite, für die vorgeladen
+		 * wurde, kommt ohnehin nicht. **So eng, wie es geht, und nicht enger**:
+		 * nur dieser Wortlaut, und nur wenn auf derselben Seite in der letzten
+		 * Sekunde ein `__data.json` mit `net::ERR_ABORTED` abbrach (gemessen:
+		 * der Abbruch steht vor der Meldung). Vorladen und Nachladen lassen sich
+		 * im gebauten Stand nicht unterscheiden (gleiche Adresse, gleiche
+		 * Parameter, verdichtete Funktionsnamen); in dieser Sekunde ist deshalb
+		 * jeder «Failed to fetch» der Seite geduldet. Ausserhalb bleibt er ein
+		 * Befund (Codeprüfung 11.12.2026).
+		 */
+		const abgebrochenesVorladen = (text) =>
+			text.startsWith('TypeError: Failed to fetch') && Date.now() - vorladeabbruchUm < 1000;
+		/*
+		 * **Eine Absage aus einer Formularaktion** (Umstieg auf SvelteKit 3,
+		 * 11.12.2026). Bis Kit 2 kam `fail(400, …)` als HTTP 200 mit
+		 * `type: "failure"` im Körper und erschien weder hier noch in der Konsole.
+		 * Kit 3 sendet den Status der Absage als HTTP-Status, der Browser meldet
+		 * ihn als «Failed to load resource». Eine solche Absage ist die Antwort
+		 * der Anwendung, deren Folgen die Schritte prüfen, kein Befund. **Eng
+		 * gefasst**: nur Antworten auf eine Aktion (`x-sveltekit-action`), nur
+		 * mit `type: "failure"` im Körper; ein `type: "error"` bleibt ein Befund.
+		 * Nur 4xx: `fail(502)` und `fail(504)` der Übernahme (Nachbardienst weg)
+		 * kommen seit Kit 3 als HTTP 502/504 und bleiben ein Befund, wie jede
+		 * Antwort ab 500 in diesem Lauf.
+		 * Die Konsolenmeldung nennt nur den Status, deshalb gilt sie als Absage,
+		 * wenn auf derselben Seite in der letzten Sekunde eine Aktionsantwort mit
+		 * genau diesem Status kam.
+		 */
+		const aktionsabsageUm = new Map();
+		const aktionsabsage = (text) => {
+			const status = /Failed to load resource: the server responded with a status of (\d{3})/.exec(text)?.[1];
+			return status !== undefined && Date.now() - (aktionsabsageUm.get(Number(status)) ?? -Infinity) < 1000;
+		};
 
 		seite.on('pageerror', (e) => {
 			if (abgerissenerNachzug(`${e.message}\n${e.stack ?? ''}`)) return;
@@ -671,6 +718,8 @@ async function main() {
 				m.text().includes('401') ||
 				abgerissenerNachzug(m.text()) ||
 				abgerissenerDatenkoerper(m.text()) ||
+				abgebrochenesVorladen(m.text()) ||
+				aktionsabsage(m.text()) ||
 				// Die Konsolenmeldung des Browsers nennt den Status, nicht die
 				// Adresse («Failed to load resource … status of 409»). Die Marke
 				// steht nur während des einen Schritts, das genügt als Eingrenzung.
@@ -716,7 +765,38 @@ async function main() {
 				(gewollteAbsage &&
 					r.status() === 400 &&
 					(r.url().includes('/erfordernis?/setzen') || r.url().endsWith('/gemeinschaften/neu')));
-			if (r.status() >= 400 && !gewollt) {
+			const ausAktion = r.request().headers()['x-sveltekit-action'] === 'true';
+			if (ausAktion && r.status() >= 400 && r.status() < 500 && !gewollt) {
+				// Erst den Status festhalten, die Konsolenmeldung kommt gleich;
+				// der Körper entscheidet danach, ob es eine Absage war.
+				// **Ein `type: "error"` macht den Lauf rot** (Codeprüfung
+				// 11.12.2026): Die Konsolenmeldung ist dann schon geduldet, also
+				// muss der Befund selbst in `konsolenfehler`, sonst bliebe ein
+				// `error(403)` aus einer Aktion grün. Unter Kit 2 war er rot.
+				aktionsabsageUm.set(r.status(), Date.now());
+				const schritt = schrittzahl;
+				offeneKoerper.push(
+					r
+						.text()
+						.then((koerper) => {
+							if (/^\{"type":"failure"/.test(koerper)) return;
+							fehlantworten.push(`${wer}: ${r.status()} ${r.url()} (Aktion ohne type failure)`);
+							konsolenfehler.push(
+								`${wer} (nach Schritt ${schritt}): ${r.status()} aus einer Aktion ohne type failure`
+							);
+						})
+						// Ohne Körper lässt sich eine Absage nicht von einem `error()`
+						// unterscheiden, und die Konsolenmeldung ist schon geduldet:
+						// also ein Befund (Codeprüfung 11.12.2026). In den Läufen vom
+						// 11.12.2026 kam der Fall nicht vor.
+						.catch(() => {
+							fehlantworten.push(`${wer}: ${r.status()} ${r.url()} (Körper nicht lesbar)`);
+							konsolenfehler.push(
+								`${wer} (nach Schritt ${schritt}): ${r.status()} aus einer Aktion, Körper nicht lesbar`
+							);
+						})
+				);
+			} else if (r.status() >= 400 && !gewollt) {
 				fehlantworten.push(`${wer}: ${r.status()} ${r.url()}`);
 			}
 		});
@@ -999,7 +1079,7 @@ async function main() {
 				);
 			}
 			await leitung.getByText('Arbeit aus dem Erneuerungsfonds bezahlen').first().waitFor({ state: 'visible', timeout: 30000 });
-			const text = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+			const text = (await haupttext(leitung)).replace(/\s+/g, ' ');
 			behaupte(/qualifizierte/i.test(text), `Die Karte nennt das qualifizierte Mehr nicht: ${text.slice(0, 200)}`);
 			behaupte(/einfache Mehr nach Köpfen/.test(text), 'Die Karte nennt den Streit um das Mehr nicht');
 			return 'Frage nach dem Beschluss, Karte mit qualifiziertem Mehr und dem Streit dazu';
@@ -1144,7 +1224,7 @@ async function main() {
 			await leitung.locator('.archivhinweis button').first().click();
 			await leitung.waitForTimeout(400);
 			behaupte(
-				(await leitung.locator('main').innerText()).includes(`E2E Archiv ${LAUF}`),
+				(await haupttext(leitung)).includes(`E2E Archiv ${LAUF}`),
 				'Der Schalter zeigt die archivierte Gemeinschaft nicht'
 			);
 
@@ -1233,7 +1313,7 @@ async function main() {
 			 * (25.08.2026 genau so gemessen).
 			 */
 			behaupte(
-				(await leitung.locator('main').innerText()).includes('wurde gelöscht'),
+				(await haupttext(leitung)).includes('wurde gelöscht'),
 				'Die Liste sagt nicht, dass gelöscht wurde — die Meldung geht still verloren'
 			);
 			/*
@@ -1591,7 +1671,7 @@ async function main() {
 				`Das Feld nimmt «${nimmt}» — Excel fehlt`
 			);
 
-			const text = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+			const text = (await haupttext(leitung)).replace(/\s+/g, ' ');
 			behaupte(
 				/Excel/.test(text),
 				'Die Seite sagt nicht, dass Excel-Dateien gehen'
@@ -1648,7 +1728,7 @@ async function main() {
 					buffer: Buffer.from(inhalt, 'utf8')
 				});
 				await abschicken(leitung, leitung.locator('form[action="?/pruefen"] button[type="submit"]'));
-				const gezeigt = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+				const gezeigt = (await haupttext(leitung)).replace(/\s+/g, ' ');
 				if (ab) await fuelle(leitung, 'form[action="?/uebernehmen"] input[name="stichtag"]', ab);
 				await abschicken(
 					leitung,
@@ -3446,7 +3526,7 @@ async function main() {
 			await leitung.goto(`${ZIEL}/versammlungen/${versammlungId}/traktanden`, {
 				waitUntil: 'domcontentloaded'
 			});
-			const text = await leitung.locator('main').innerText();
+			const text = await haupttext(leitung);
 			behaupte(
 				/auch der abwesenden/.test(text),
 				`Die gewählte Bezugsgrösse steht nicht am Traktandum: ${text.slice(0, 500)}`
@@ -3496,7 +3576,7 @@ async function main() {
 			await leitung.goto(`${ZIEL}/verlauf?gegenstand=${traktandumId}`, {
 				waitUntil: 'domcontentloaded'
 			});
-			const verlauf = await leitung.locator('main').innerText();
+			const verlauf = await haupttext(leitung);
 			const zeile = verlauf.split('\n').find((z) => z.includes('Mehrheitserfordernis übersteuert'));
 			behaupte(zeile, 'Die Übersteuerung steht nicht im Verlauf des Traktandums');
 			behaupte(zeile.includes(merkmal), `Der Verlaufseintrag trägt die Begründung nicht: ${zeile}`);
@@ -3857,7 +3937,7 @@ async function main() {
 			await leitung.waitForURL(/ast=a-reglement/, { timeout: 30000 });
 			await leitung.waitForLoadState('domcontentloaded');
 
-			const text = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+			const text = (await haupttext(leitung)).replace(/\s+/g, ' ');
 			behaupte(
 				/Diese Gemeinschaft hat hinterlegt/.test(text),
 				`Der hinterlegte Hinweis fehlt an der Frage: ${text.slice(0, 300)}`
@@ -3916,7 +3996,7 @@ async function main() {
 				.first()
 				.waitFor({ state: 'visible', timeout: 30000 });
 
-			const text = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+			const text = (await haupttext(leitung)).replace(/\s+/g, ' ');
 			behaupte(
 				/Ihre Gemeinschaft hat aus dem Reglement hinterlegt/.test(text) && /Reglement Ziff\. 9\.2 \(Prüflauf\)/.test(text),
 				`Die hinterlegte Bestimmung fehlt an der Frage: ${text.slice(0, 300)}`
@@ -3936,7 +4016,7 @@ async function main() {
 				.getByText('Was sagt Ihr Reglement zur Höhe der Einlage?')
 				.first()
 				.waitFor({ state: 'visible', timeout: 30000 });
-			const findertext = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+			const findertext = (await haupttext(leitung)).replace(/\s+/g, ' ');
 			behaupte(
 				/Ihre Gemeinschaft hat aus dem Reglement hinterlegt/.test(findertext) && /Reglement Ziff\. 9\.2 \(Prüflauf\)/.test(findertext),
 				`Die hinterlegte Bestimmung fehlt an der Frage im Finder: ${findertext.slice(0, 300)}`
@@ -4260,7 +4340,7 @@ async function main() {
 			await leitung.goto(`${ZIEL}/versammlungen/${versammlungId}/ausfall`, {
 				waitUntil: 'domcontentloaded'
 			});
-			const text = await leitung.locator('main').innerText();
+			const text = await haupttext(leitung);
 			behaupte(text.includes('Je Traktandum ein Zettel'), 'Die Ausfallseite beschreibt den Stimmzettel nicht');
 			behaupte(!text.includes('Je Partei ein Blatt'), 'Die Ausfallseite beschreibt noch das alte Blatt');
 			return `${seiten} Seiten, Ausfallseite nachgezogen`;
@@ -5212,7 +5292,7 @@ async function main() {
 			 */
 			await leitung.goto(`${ZIEL}/verlauf`, { waitUntil: 'domcontentloaded' });
 			await bereit(leitung);
-			const verlauf = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+			const verlauf = (await haupttext(leitung)).replace(/\s+/g, ' ');
 			behaupte(
 				/Stimmabgabe auf Papier vermerkt/.test(verlauf),
 				`Der Verlauf kennt das Vermerken nicht: ${verlauf.slice(0, 400)}`
@@ -5239,7 +5319,7 @@ async function main() {
 			await leitung.goto(`${ZIEL}/versammlungen/${versammlungId}/vollmachten`, {
 				waitUntil: 'domcontentloaded'
 			});
-			const text = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+			const text = (await haupttext(leitung)).replace(/\s+/g, ' ');
 			behaupte(
 				/beendet|widerrufen|zur[^ ]*ckgenommen/i.test(text),
 				`Die selbst erklärte Vollmacht steht nach dem Eintreffen noch offen: ${text.slice(0, 300)}`
@@ -7561,7 +7641,7 @@ async function main() {
 			 * 06.10.2026, «Eigenes Feld für Warnungen, das stehen bleibt»). Bis
 			 * dahin lief der Satz als `ton="gut"` in die Quittungsecke und
 			 * verschwand dort nach sechs Sekunden (`DAUER` in
-			 * `$lib/einblender.svelte.ts`; Codeprüfung M2). Jetzt kommt er als
+			 * `#lib/einblender.svelte.js`; Codeprüfung M2). Jetzt kommt er als
 			 * `warnung` und steht als Absatz `p.meldung.warnung` über dem Inhalt.
 			 *
 			 * Gelesen wird deshalb nur dieser Absatz, nicht `ERFOLGSMELDUNG`: Dessen
@@ -8811,7 +8891,7 @@ async function main() {
 			);
 
 			await behaupteText(leitung, 'zurückgezogen', 'Der Rückzug wird nicht ausgewiesen');
-			const text = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+			const text = (await haupttext(leitung)).replace(/\s+/g, ' ');
 			behaupte(
 				/Die Offerte liegt noch nicht vor/.test(text),
 				'Der Grund des Rückzugs steht nicht da'
@@ -9903,7 +9983,7 @@ async function main() {
 			await abschicken(leitung, knopf);
 			await behaupteText(leitung, 'Versiegelt', 'Die Versammlung wurde nicht versiegelt');
 
-			const text = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+			const text = (await haupttext(leitung)).replace(/\s+/g, ' ');
 			behaupte(
 				/[0-9a-f]{64}/.test(text),
 				`Kein Siegel auf der Seite: ${text.slice(0, 200)}`
@@ -10096,7 +10176,7 @@ async function main() {
 		 * eine Seite, die dazu schweigt.
 		 */
 		await schritt('Der Zeitstempel steht da — vorhanden oder nachholbar', async () => {
-			const text = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+			const text = (await haupttext(leitung)).replace(/\s+/g, ' ');
 			const vorhanden = /Zeitstempel vorhanden/i.test(text);
 			const offen = /Zeitstempel ausstehend|nicht eingeholt werden/i.test(text);
 			behaupte(vorhanden || offen, `Die Seite sagt nichts über den Zeitstempel: ${text.slice(0, 300)}`);
@@ -11195,7 +11275,7 @@ async function main() {
 				waitUntil: 'domcontentloaded'
 			});
 			await bereit(leitung);
-			const vorDemZweiten = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+			const vorDemZweiten = (await haupttext(leitung)).replace(/\s+/g, ' ');
 			behaupte(
 				/Die Versammlung ist jetzt beschlussfähig; Sie können die Abstimmung freigeben\./.test(
 					vorDemZweiten
@@ -11713,6 +11793,23 @@ async function main() {
 			return `${gemeldet}, Text liegt weiter auf dem Gerät`;
 		});
 	} finally {
+		// Was während des Wartens noch eintrifft, wird mit abgewartet; eine
+		// Frist verhindert, dass ein nie endender Körper den Lauf festhält.
+		const frist = Date.now() + 15000;
+		while (offeneKoerper.length > 0 && Date.now() < frist) {
+			let uhr;
+			const abgelaufen = await Promise.race([
+				Promise.allSettled(offeneKoerper.splice(0)).then(() => false),
+				new Promise((fertig) => {
+					uhr = setTimeout(() => fertig(true), Math.max(0, frist - Date.now()));
+				})
+			]);
+			clearTimeout(uhr);
+			if (abgelaufen) {
+				konsolenfehler.push('Körperprüfung: Frist von 15 s abgelaufen, Antworten blieben offen');
+				break;
+			}
+		}
 		if (rueckfragen.length > 0) {
 			console.log('\nRückfragen, die bestätigt wurden:');
 			for (const r of rueckfragen) console.log(`  · ${r}`);

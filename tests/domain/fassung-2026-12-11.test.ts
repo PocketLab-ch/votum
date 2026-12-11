@@ -5,9 +5,9 @@
  * `quellen/pruefung/berichte/2026-11-26-votum-c3b3-fachfrage-fach.md`.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { lesartVon, pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { lesartVon, pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
 import {
 	EINWAND_IM_SAAL_NUR_MILDER_C3B,
 	EINWAND_IM_SAAL_NUR_MILDER_C3B3,
@@ -16,12 +16,12 @@ import {
 	HERKUNFT_FINDEN_EINSICHT,
 	RESTE_C3B_AB,
 	resteC3bAb
-} from '$lib/domain/entscheidbaum';
-import { karteMitReglement } from '$lib/domain/reglement';
-import { VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '$lib/domain/vonhand';
+} from '#lib/domain/entscheidbaum.js';
+import { karteMitReglement } from '#lib/domain/reglement.js';
+import { VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '#lib/domain/vonhand.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
-import { BLATT, ERSETZUNGEN, GEFASST, GEFASST_VORHER, KUERZER, NOTARIAT } from '$lib/rules/quorum-2026-12-11';
-import { BLATT as BLATT_VORHER } from '$lib/rules/quorum-2026-12-09';
+import { BLATT, ERSETZUNGEN, GEFASST, GEFASST_VORHER, KUERZER, NOTARIAT } from '#lib/rules/quorum-2026-12-11.js';
+import { BLATT as BLATT_VORHER } from '#lib/rules/quorum-2026-12-09.js';
 
 const NEU = holeRegelwerk('2026-12-11');
 const VOR = holeRegelwerk('2026-12-10');

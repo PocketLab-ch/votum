@@ -1,14 +1,14 @@
-import { holeNeutraktandenfussnote } from '$lib/server/neutraktanden';
-import { holeLesarten } from '$lib/server/lesarten';
-import { holeParteinamen } from '$lib/server/eigentuemer';
+import { holeNeutraktandenfussnote } from '#lib/server/neutraktanden.js';
+import { holeLesarten } from '#lib/server/lesarten.js';
+import { holeParteinamen } from '#lib/server/eigentuemer.js';
 import { error } from '@sveltejs/kit';
-import { holeBetreiber, holeBriefkopf } from '$lib/server/betreiber';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeTraktanden } from '$lib/server/traktanden';
-import { erzeugeTraktandenliste, type Ausprägung } from '$lib/server/pdf/traktandenliste';
-import { vermerkeAusfallunterlage } from '$lib/server/ausfallsicherung';
-import { vermerkeTraktandenliste } from '$lib/server/unterlagenvermerk';
+import { holeBetreiber, holeBriefkopf } from '#lib/server/betreiber.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
+import { erzeugeTraktandenliste, type Ausprägung } from '#lib/server/pdf/traktandenliste.js';
+import { vermerkeAusfallunterlage } from '#lib/server/ausfallsicherung.js';
+import { vermerkeTraktandenliste } from '#lib/server/unterlagenvermerk.js';
 import type { RequestHandler } from './$types';
 
 /**

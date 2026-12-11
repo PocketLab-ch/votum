@@ -17,11 +17,11 @@
 import postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Id } from '$lib/domain/types';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
-import { istKalendertag } from '$lib/domain/datum';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Id } from '#lib/domain/types.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { istKalendertag } from '#lib/domain/datum.js';
 
 export interface Vertretung {
 	id: Id;

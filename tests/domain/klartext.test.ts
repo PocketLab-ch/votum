@@ -19,8 +19,8 @@ import {
 	versammlungsart,
 	versammlungsstufe,
 	type Klartextangabe
-} from '$lib/domain/klartext';
-import type { Beschlussfaehigkeitsregel } from '$lib/domain/beschlussfaehigkeit';
+} from '#lib/domain/klartext.js';
+import type { Beschlussfaehigkeitsregel } from '#lib/domain/beschlussfaehigkeit.js';
 
 /** Alle Einträge, damit die Regeln auf jeden einzelnen laufen. */
 const ALLE: { name: string; angabe: Klartextangabe }[] = [

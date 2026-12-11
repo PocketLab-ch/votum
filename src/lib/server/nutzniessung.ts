@@ -2,14 +2,14 @@
  * Datenzugriff auf Nutzniessungen und ihre Nachweise (Story 1.7).
  */
 import { alsBetreiber } from './db';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { schreibeUebergang, schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { legeAb, liesHochgeladene } from './dateien';
-import { legeNutzniessungAn, type Nutzniessung, type NutzniessungEingabe } from '$lib/domain/nutzniessung';
-import type { Id } from '$lib/domain/types';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
-import { datumLang, istKalendertag } from '$lib/domain/datum';
+import { legeNutzniessungAn, type Nutzniessung, type NutzniessungEingabe } from '#lib/domain/nutzniessung.js';
+import type { Id } from '#lib/domain/types.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { datumLang, istKalendertag } from '#lib/domain/datum.js';
 
 export interface NutzniessungMitEinheit extends Nutzniessung {
 	unitLabel: string;

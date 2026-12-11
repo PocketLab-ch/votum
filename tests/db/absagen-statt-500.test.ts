@@ -50,30 +50,30 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { isHttpError, isRedirect } from '@sveltejs/kit';
 
 /*
- * `$app/environment` gibt es ausserhalb von SvelteKit nicht. Die importierten
- * Routen ziehen über `$lib/server/keks` die Grösse `dev` herein; ohne diesen
+ * `$app/env` gibt es ausserhalb von SvelteKit nicht. Die importierten
+ * Routen ziehen über `#lib/server/keks.js` die Grösse `dev` herein; ohne diesen
  * Ersatz scheitert schon das Laden der Datei. Dasselbe Muster wie in
  * `tests/domain/zeitgeber.test.ts`.
  */
-vi.mock('$app/environment', () => ({
+vi.mock('$app/env', () => ({
 	building: false,
 	browser: false,
 	dev: true,
 	version: 'test'
 }));
 
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { actions as einheitenAktionen } from '../../src/routes/gemeinschaften/[id=kennung]/einheiten/+page.server';
 import { actions as tagGeschaefteAktionen } from '../../src/routes/tage/[id=kennung]/geschaefte/+page.server';
 import { actions as tagLeitungAktionen } from '../../src/routes/tage/[id=kennung]/leitung/+page.server';

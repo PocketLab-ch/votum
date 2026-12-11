@@ -7,20 +7,20 @@
  * **entsteht und nicht mehr verschwindet** (AD-5).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft, bearbeiteGemeinschaft, holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleNutzniessung } from '$lib/server/nutzniessung';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { haltNutzungFest, vermerkeEntscheid } from '$lib/server/ki';
-import { namenDerGemeinschaft } from '$lib/server/kinamen';
-import { maskiere } from '$lib/domain/namensschutz';
-import { verfuegbarkeit } from '$lib/domain/ki';
-import { pruefeTraktandum } from '$lib/server/traktandenpruefung';
-import { pruefeAntrag } from '$lib/server/antragspruefung';
-import { holeVorschlag } from '$lib/server/erfordernisvorschlag';
-import { holeRegelwerk } from '$lib/rules';
-import { erstelleTraktandum, holeTraktanden } from '$lib/server/traktanden';
+import { erstelleGemeinschaft, bearbeiteGemeinschaft, holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleNutzniessung } from '#lib/server/nutzniessung.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { haltNutzungFest, vermerkeEntscheid } from '#lib/server/ki.js';
+import { namenDerGemeinschaft } from '#lib/server/kinamen.js';
+import { maskiere } from '#lib/domain/namensschutz.js';
+import { verfuegbarkeit } from '#lib/domain/ki.js';
+import { pruefeTraktandum } from '#lib/server/traktandenpruefung.js';
+import { pruefeAntrag } from '#lib/server/antragspruefung.js';
+import { holeVorschlag } from '#lib/server/erfordernisvorschlag.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { erstelleTraktandum, holeTraktanden } from '#lib/server/traktanden.js';
 import { actions as erfordernisAktionen } from '../../src/routes/versammlungen/[id=kennung]/traktanden/[traktandumId]/erfordernis/+page.server';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
@@ -275,9 +275,9 @@ describe('Der Maschinenvermerk im Protokoll', () => {
 		 * Sitzungsleitung. Abschaltbar ist aber **nur die Zeile im Protokoll** —
 		 * sonst wäre es kein Schalter, sondern ein Radiergummi.
 		 */
-		const { holeBetreiber, setzeKiHinweise } = await import('$lib/server/betreiber');
-		const { haltNutzungFest, vermerkeEntscheid } = await import('$lib/server/ki');
-		const { maschinellVorbereitet } = await import('$lib/server/protokollentwurf');
+		const { holeBetreiber, setzeKiHinweise } = await import('#lib/server/betreiber.js');
+		const { haltNutzungFest, vermerkeEntscheid } = await import('#lib/server/ki.js');
+		const { maschinellVorbereitet } = await import('#lib/server/protokollentwurf.js');
 
 		const { g } = await gemeinschaftMitLeuten('Vermerk');
 		const v = await erstelleVersammlung(handelnder(betreiber), {

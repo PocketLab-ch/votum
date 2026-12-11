@@ -12,9 +12,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { holeRegelwerk } from '$lib/rules';
-import { waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { LESARTEN, ausstandFestSatz, ausstandslesartSatz, wendeLesartAn } from '$lib/domain/lesarten';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN, ausstandFestSatz, ausstandslesartSatz, wendeLesartAn } from '#lib/domain/lesarten.js';
 import {
 	andereLesartenVon,
 	andereLesartInWorten,
@@ -24,11 +24,11 @@ import {
 	mehrheitsvorschau,
 	zaehleAus,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import { baueAuszaehlmappe, type Mappenposten } from '$lib/domain/auszaehlmappe';
-import { lesartVeraltetInWorten } from '$lib/domain/freigabe';
-import { ANGEHOERIGE_ERSATZ, ANGEHOERIGE_HINWEIS } from '$lib/rules/quorum-2026-10-25';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import { baueAuszaehlmappe, type Mappenposten } from '#lib/domain/auszaehlmappe.js';
+import { lesartVeraltetInWorten } from '#lib/domain/freigabe.js';
+import { ANGEHOERIGE_ERSATZ, ANGEHOERIGE_HINWEIS } from '#lib/rules/quorum-2026-10-25.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const zeilen: string[] = [];
 const aus = (...z: string[]) => zeilen.push(...z);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fragtNachPapier } from '$lib/domain/versammlung';
+import { fragtNachPapier } from '#lib/domain/versammlung.js';
 
 /**
  * Die Regel, ob der Einlass nach der Stimmabgabe fragt.

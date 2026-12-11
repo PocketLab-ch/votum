@@ -4,8 +4,8 @@
  * das gezählte. Auftrag `.auftraege/2026-11-28-votum-k6-vor-prod.md`, Kriterien 1 bis 4 und 6.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten } from '$lib/domain/regelwerk';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import {
 	LESARTEN_VORGABE,
 	L11_JE_EINHEIT,
@@ -15,7 +15,7 @@ import {
 	pruefeLesartenImRegelwerk,
 	wendeLesartAn,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 import {
 	erfordernisAus,
 	ergebniskarte,
@@ -25,7 +25,7 @@ import {
 	waehleErfordernis,
 	zaehlweiseFuer,
 	type Erfordernis
-} from '$lib/domain/entscheidbaum';
+} from '#lib/domain/entscheidbaum.js';
 import {
 	VERGLEICH_ZAEHLT_PROTOKOLL,
 	vergleichZaehltImProtokoll,
@@ -35,7 +35,7 @@ import {
 	vergleichZaehlt,
 	vergleichZaehltLeitung,
 	zaehleAus
-} from '$lib/domain/auszaehlung';
+} from '#lib/domain/auszaehlung.js';
 import {
 	MAPPE_KOEPFE_GEZAEHLT,
 	MAPPE_QUALIFIZIERT_JE_EIGENTUEMER,
@@ -43,8 +43,8 @@ import {
 	einspracheMappensatz,
 	koepfeGezaehlt,
 	mappenpostenAus
-} from '$lib/domain/auszaehlmappe';
-import { JE_EINHEIT_QUALIFIZIERT } from '$lib/rules/quorum-2026-12-16';
+} from '#lib/domain/auszaehlmappe.js';
+import { JE_EINHEIT_QUALIFIZIERT } from '#lib/rules/quorum-2026-12-16.js';
 import {
 	EINSTELLUNG_647D_ALT,
 	EINSTELLUNG_647D_NEU,
@@ -54,9 +54,9 @@ import {
 	KARTEN_712G_ABS_3,
 	KARTE_L6,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-12-18';
+} from '#lib/rules/quorum-2026-12-18.js';
 import { readFileSync } from 'node:fs';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const NEU = holeRegelwerk('2026-12-18');
 const VOR = holeRegelwerk('2026-12-17');

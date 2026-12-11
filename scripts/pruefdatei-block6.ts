@@ -6,8 +6,8 @@
  *
  *   ./node_modules/.bin/vite-node scripts/pruefdatei-block6.ts > <ziel>.md
  */
-import { holeRegelwerk } from '$lib/rules';
-import { uebersteuere, waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { uebersteuere, waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
 import {
 	andereLesartInWorten,
 	angehoerigenhinweis,
@@ -16,9 +16,9 @@ import {
 	zaehleSummenAus,
 	type Auszaehlung,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import { kopfbasisStreit } from '$lib/domain/mehrhinweise';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import { kopfbasisStreit } from '#lib/domain/mehrhinweise.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const zeilen: string[] = [];
 const aus = (...z: string[]) => zeilen.push(...z);

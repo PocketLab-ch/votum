@@ -210,7 +210,7 @@ export function felderVon(wurzel, datei, weg) {
  * Die Felder eines Abschnitts, eine Stufe tief in die Helfer, die das Formular
  * bekommen; `quelle` ist die Datei, in der Helfer und Importe stehen. Der
  * Kreuzteil (`fremdbetreiber-kreuz.mjs`) schneidet den Abschnitt selbst, etwa
- * bei gespreizten Aktionen aus `$lib`.
+ * bei gespreizten Aktionen aus `#lib`.
  */
 export function felderAus(wurzel, quelle, teil) {
 	const gefunden = namen(teil);
@@ -218,7 +218,7 @@ export function felderAus(wurzel, quelle, teil) {
 		let koerper = rumpf(quelle, `function ${helfer}(`);
 		if (!koerper) {
 			const modul = quelle.match(
-				new RegExp(`import\\s*\\{[^}]*\\b${helfer}\\b[^}]*\\}\\s*from\\s*'\\$lib/([^']+)'`)
+				new RegExp(`import\\s*\\{[^}]*\\b${helfer}\\b[^}]*\\}\\s*from\\s*'#lib/([^']+?)(?:\\.js)?'`)
 			)?.[1];
 			if (modul) {
 				koerper = rumpf(readFileSync(join(wurzel, 'src/lib', `${modul}.ts`), 'utf8'), `export function ${helfer}(`);

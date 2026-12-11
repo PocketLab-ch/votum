@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { loeseAbendeinstiegAuf, saalmerkmalDesHauses } from '$lib/server/saaleinstieg';
+import { loeseAbendeinstiegAuf, saalmerkmalDesHauses } from '#lib/server/saaleinstieg.js';
 import type { PageServerLoad } from './$types';
 
 /**

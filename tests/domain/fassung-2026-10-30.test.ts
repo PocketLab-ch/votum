@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { ANFECHTUNG_ZUSTAENDIGKEIT, ANFECHTUNG_WAHL } from '$lib/rules/quorum-2026-10-30';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { ANFECHTUNG_ZUSTAENDIGKEIT, ANFECHTUNG_WAHL } from '#lib/rules/quorum-2026-10-30.js';
 import {
 	bezugsgroessensatz,
 	pruefeRegelwerk,
 	regelNurFallgenau
-} from '$lib/domain/regelwerk';
-import { erfordernisAusKnoten, ergebniskarte, sperreNachLehre, SPERRE_NACH_LEHRE } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { karteMitReglement, regelReichweite, wendeReglementAn } from '$lib/domain/reglement';
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+} from '#lib/domain/regelwerk.js';
+import { erfordernisAusKnoten, ergebniskarte, sperreNachLehre, SPERRE_NACH_LEHRE } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { karteMitReglement, regelReichweite, wendeReglementAn } from '#lib/domain/reglement.js';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 
 /** Die neue und die Vorfassung, mit allen Karten. */
 const NEU = holeRegelwerk('2026-10-30');

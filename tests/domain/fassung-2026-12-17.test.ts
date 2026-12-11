@@ -2,14 +2,14 @@
  * Fassung 2026-12-17: Der Satz zur Wahl an der Prozessführung ohne Bewirtschaftung wird vorsichtiger (Entscheid 0085;
  * `quellen` Frage 103). Auftrag `.auftraege/2026-11-27-votum-k6-zaehlpunkte-bau.md`, Block C.
  */
-import { nachDieserFassung as nachDieserFassung_2026_12_19 } from '$lib/rules/quorum-2026-12-19';
+import { nachDieserFassung as nachDieserFassung_2026_12_19 } from '#lib/rules/quorum-2026-12-19.js';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { OHNE_BEWIRTSCHAFTUNG } from '$lib/rules/quorum-2026-12-15';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { OHNE_BEWIRTSCHAFTUNG } from '#lib/rules/quorum-2026-12-15.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import {
 	ERSETZUNGEN,
@@ -17,7 +17,7 @@ import {
 	WAHL_NEU,
 	begruendungAufDerWebsite,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-12-17';
+} from '#lib/rules/quorum-2026-12-17.js';
 
 const NEU = holeRegelwerk('2026-12-17');
 const VOR = holeRegelwerk('2026-12-16');

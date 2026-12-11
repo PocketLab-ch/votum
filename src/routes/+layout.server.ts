@@ -1,8 +1,8 @@
-import { darfStammdatenAendern } from '$lib/domain/rollen';
-import { holeBetriebszustand } from '$lib/server/betriebszustand';
-import { holeLaufendeVersammlung } from '$lib/server/versammlungen';
-import { istOffenerPfad } from '$lib/domain/oeffentlich';
-import { anwendungsversion } from '$lib/server/version';
+import { darfStammdatenAendern } from '#lib/domain/rollen.js';
+import { holeBetriebszustand } from '#lib/server/betriebszustand.js';
+import { holeLaufendeVersammlung } from '#lib/server/versammlungen.js';
+import { istOffenerPfad } from '#lib/domain/oeffentlich.js';
+import { anwendungsversion } from '#lib/server/version.js';
 import type { LayoutServerLoad } from './$types';
 
 /**

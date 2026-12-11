@@ -6,9 +6,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import {
 	ERSETZUNGEN,
@@ -22,7 +22,7 @@ import {
 	VOR_K,
 	VOLLMACHT_AN_IHN,
 	VOLLMACHT_AN_IHN_WEBSITE
-} from '$lib/rules/quorum-2026-12-14';
+} from '#lib/rules/quorum-2026-12-14.js';
 import {
 	MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER,
 	MEHRERE_SAEUMIGE_VOTUM as MEHRERE_SAEUMIGE_VOTUM_VORHER,
@@ -31,10 +31,10 @@ import {
 	VERLAENGERN as VERLAENGERN_VORHER,
 	PARTNER_VOLLMACHT as PARTNER_VOLLMACHT_VORHER,
 	VOLLMACHT_AN_IHN as VOLLMACHT_AN_IHN_VORHER
-} from '$lib/rules/quorum-2026-12-13';
-import { lesartVon } from '$lib/domain/lesarten';
-import { RAT_BEI as RAT_BEI_2026_12_15, VERLAENGERN as VERLAENGERN_2026_12_15 } from '$lib/rules/quorum-2026-12-15';
-import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '$lib/rules/quorum-2026-12-20';
+} from '#lib/rules/quorum-2026-12-13.js';
+import { lesartVon } from '#lib/domain/lesarten.js';
+import { RAT_BEI as RAT_BEI_2026_12_15, VERLAENGERN as VERLAENGERN_2026_12_15 } from '#lib/rules/quorum-2026-12-15.js';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '#lib/rules/quorum-2026-12-20.js';
 
 // Seit Schritt 8 (Fassung 2026-12-20, S8L-3) nennt der Hinweis zur Partnerin zweimal «an den Stimmen der Partnerin»;
 // das Handbuch folgt der aktuellen Karte.

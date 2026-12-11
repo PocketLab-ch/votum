@@ -1,11 +1,11 @@
 import { error, fail } from '@sveltejs/kit';
-import { darfLesartenUmstellen, LESARTEN, LESARTENRECHT_IN_WORTEN } from '$lib/domain/lesarten';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { text } from '$lib/server/formular';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { erfordernisseNachziehen, veralteteErfordernisse } from '$lib/server/reglement';
-import { UNIVERSALVARIANTE_VORGABE } from '$lib/domain/ausnahmen';
-import { holeLesarteneinstellung, MITEIGENTUM_ZAEHLT_FEST, speichereLesarten } from '$lib/server/lesarten';
+import { darfLesartenUmstellen, LESARTEN, LESARTENRECHT_IN_WORTEN } from '#lib/domain/lesarten.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { text } from '#lib/server/formular.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erfordernisseNachziehen, veralteteErfordernisse } from '#lib/server/reglement.js';
+import { UNIVERSALVARIANTE_VORGABE } from '#lib/domain/ausnahmen.js';
+import { holeLesarteneinstellung, MITEIGENTUM_ZAEHLT_FEST, speichereLesarten } from '#lib/server/lesarten.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

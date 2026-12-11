@@ -8,9 +8,9 @@
  * am Hausweg vorbei puffert, hält `tests/waechter/hochladen.test.ts`.
  */
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { HOECHSTGROESSE } from '$lib/server/dateien';
-import { haengeAn } from '$lib/server/anhaenge';
-import { haengeNachweisAn } from '$lib/server/vollmacht';
+import { HOECHSTGROESSE } from '#lib/server/dateien.js';
+import { haengeAn } from '#lib/server/anhaenge.js';
+import { haengeNachweisAn } from '#lib/server/vollmacht.js';
 import { verbindungenSchliessen } from './helfer';
 
 const IRGENDEINE = '00000000-0000-7000-8000-000000000001';

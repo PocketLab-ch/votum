@@ -12,11 +12,11 @@
 	 * Rüge gehört gerade in den Augenblick vor und um die Abstimmung.
 	 */
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import { anfangswert } from '$lib/felder';
-	import { uhrzeit } from '$lib/domain/datum';
-	import { RUEGE_HOECHSTENS, RUEGENDE_HOECHSTENS, type Ruege } from '$lib/domain/ruege';
+	import { absenden } from '#lib/absenden.js';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import { anfangswert } from '#lib/felder.js';
+	import { uhrzeit } from '#lib/domain/datum.js';
+	import { RUEGE_HOECHSTENS, RUEGENDE_HOECHSTENS, type Ruege } from '#lib/domain/ruege.js';
 
 	interface Eigenschaften {
 		traktandumId: string;

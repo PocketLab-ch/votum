@@ -4,13 +4,13 @@
  * stimmt, `nachDieserFassung` abbildet, kein neuer Satz länger als 180 Zeichen ist und sonst nichts sich ändert.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk, lesartVon } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk, lesartVon } from '#lib/domain/lesarten.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
-import { ERSETZUNGEN, VERTRAG_UNTERZEICHNEN, nachDieserFassung } from '$lib/rules/quorum-2026-11-29';
-import { VERTRAG_UNTERZEICHNEN as VERTRAG_UNTERZEICHNEN_AKTUELL } from '$lib/rules/quorum-2026-12-08';
-import { nachDieserFassung as nachDerVorfassung } from '$lib/rules/quorum-2026-11-28';
+import { ERSETZUNGEN, VERTRAG_UNTERZEICHNEN, nachDieserFassung } from '#lib/rules/quorum-2026-11-29.js';
+import { VERTRAG_UNTERZEICHNEN as VERTRAG_UNTERZEICHNEN_AKTUELL } from '#lib/rules/quorum-2026-12-08.js';
+import { nachDieserFassung as nachDerVorfassung } from '#lib/rules/quorum-2026-11-28.js';
 
 const NEU = holeRegelwerk('2026-11-29');
 const VOR = holeRegelwerk('2026-11-28');

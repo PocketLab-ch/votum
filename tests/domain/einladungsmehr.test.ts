@@ -8,7 +8,7 @@
  * 07.10.2026, Migration 148). Dazu der Hinweis vor der Versammlung und die
  * Warnung im Saal, die nur noch aufmerksam machen.
  */
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { describe, expect, it } from 'vitest';
 import {
 	folgeFuerEinladung,

@@ -16,19 +16,19 @@
 	 * ohne Zustand und ohne Fortschrittsband — ein Häkchen an «Einheiten» hiesse,
 	 * die Gemeinschaft sei irgendwann fertig.
 	 */
-	import Abendregister from '$lib/components/Abendregister.svelte';
-	import Seitenleiste from '$lib/components/Seitenleiste.svelte';
-	import Weiterweg from '$lib/components/Weiterweg.svelte';
-	import { abendregister } from '$lib/domain/register';
+	import Abendregister from '#lib/components/Abendregister.svelte';
+	import Seitenleiste from '#lib/components/Seitenleiste.svelte';
+	import Weiterweg from '#lib/components/Weiterweg.svelte';
+	import { abendregister } from '#lib/domain/register.js';
 	import { page } from '$app/state';
 	import {
 		ablaufgruppen,
 		gemeinschaftsgruppen,
 		mitHerkunft,
 		ohneDoppelte
-	} from '$lib/components/ablaufleiste';
-	import { zustandsname } from '$lib/domain/versammlung';
-	import type { Leistengruppe } from '$lib/components/seitenleiste';
+	} from '#lib/components/ablaufleiste.js';
+	import { zustandsname } from '#lib/domain/versammlung.js';
+	import type { Leistengruppe } from '#lib/components/seitenleiste.js';
 
 	let { children, data } = $props();
 

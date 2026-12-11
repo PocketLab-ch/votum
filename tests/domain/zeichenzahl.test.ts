@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
-import { FachlicherFehler, pruefeGemeinschaft } from '$lib/domain/gemeinschaft';
-import { pruefeEigentuemer } from '$lib/domain/eigentuemer';
-import { pruefeTraktandum } from '$lib/domain/traktanden';
-import { pruefeLeitungsnamen } from '$lib/domain/versammlung';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { FachlicherFehler, pruefeGemeinschaft } from '#lib/domain/gemeinschaft.js';
+import { pruefeEigentuemer } from '#lib/domain/eigentuemer.js';
+import { pruefeTraktandum } from '#lib/domain/traktanden.js';
+import { pruefeLeitungsnamen } from '#lib/domain/versammlung.js';
 
 /**
  * Die Annahme, auf der der ganze Umbau steht — hier festgenagelt.

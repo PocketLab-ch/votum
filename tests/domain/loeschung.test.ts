@@ -8,7 +8,7 @@
  * könne.
  */
 import { describe, expect, it } from 'vitest';
-import { pruefeLoeschung, type Loeschlage } from '$lib/domain/loeschung';
+import { pruefeLoeschung, type Loeschlage } from '#lib/domain/loeschung.js';
 
 const LAGE = (ueber: Partial<Loeschlage> = {}): Loeschlage => ({
 	zustand: 'entwurf',

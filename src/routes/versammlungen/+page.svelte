@@ -7,16 +7,16 @@
 	 * Hänger an. Die Einteilung selbst kommt aus dem Kern (AD-1) — sie ist
 	 * geprüft, nicht durchgeklickt.
 	 */
-	import { zustandsname, type Versammlungszustand } from '$lib/domain/versammlung';
+	import { zustandsname, type Versammlungszustand } from '#lib/domain/versammlung.js';
 	import { page } from '$app/state';
-	import { datumLang } from '$lib/domain/datum';
-	import { punktdatum } from '$lib/domain/listensuche';
-	import { baueUebersicht, zaehleZustaende } from '$lib/domain/versammlungsliste';
-	import { anfangswert } from '$lib/felder';
-	import Archivschalter from '$lib/components/Archivschalter.svelte';
-	import Sammelarchivierung from '$lib/components/Sammelarchivierung.svelte';
-	import Sammelbericht from '$lib/components/Sammelbericht.svelte';
-	import Meldung from '$lib/components/Meldung.svelte';
+	import { datumLang } from '#lib/domain/datum.js';
+	import { punktdatum } from '#lib/domain/listensuche.js';
+	import { baueUebersicht, zaehleZustaende } from '#lib/domain/versammlungsliste.js';
+	import { anfangswert } from '#lib/felder.js';
+	import Archivschalter from '#lib/components/Archivschalter.svelte';
+	import Sammelarchivierung from '#lib/components/Sammelarchivierung.svelte';
+	import Sammelbericht from '#lib/components/Sammelbericht.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
 
 	let { data, form } = $props();
 

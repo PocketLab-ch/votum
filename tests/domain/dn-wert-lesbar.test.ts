@@ -4,7 +4,7 @@
  * in der Bemerkung und in der Probe (Pendenz «Name der Stelle mit Escape-Zeichen»).
  */
 import { describe, expect, it } from 'vitest';
-import { dnWertLesbar } from '$lib/server/dn-wert';
+import { dnWertLesbar } from '#lib/server/dn-wert.js';
 
 describe('Wert aus dem Namen eines Zertifikats', () => {
 	it('löst ein maskiertes Komma auf', () => {

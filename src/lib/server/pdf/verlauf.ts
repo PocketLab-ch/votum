@@ -23,11 +23,11 @@
  * (`clock_source`); wo sie nicht die Systemuhr war, steht es auf dem Blatt.
  * Ein Zeitpunkt, dem niemand trauen kann, gehört markiert, nicht verschwiegen.
  */
-import { A4, mm, umbrich as umbrecheText } from '$lib/domain/textsatz';
+import { A4, mm, umbrich as umbrecheText } from '#lib/domain/textsatz.js';
 import { GRAU, LINIE, hoeheVon, messer, neuesBlatt, zeichneText, type Textstil } from './basis';
-import { datumKurz, datumLang, uhrzeitGenau } from '$lib/domain/datum';
+import { datumKurz, datumLang, uhrzeitGenau } from '#lib/domain/datum.js';
 import type { PDFPage } from 'pdf-lib';
-import type { Versammlung } from '$lib/domain/versammlung';
+import type { Versammlung } from '#lib/domain/versammlung.js';
 
 /** Ein Verlaufseintrag, wie er auf das Blatt kommt. */
 export interface VerlaufszeileImBlatt {

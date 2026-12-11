@@ -12,26 +12,26 @@
  * Handzählung, die dreimal Ja ergeben hat.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	erstelleVersammlung,
 	eroeffneVersammlung,
 	schliesseVersammlung
-} from '$lib/server/versammlungen';
-import { erzeugeProtokollentwurf } from '$lib/server/protokoll';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
+} from '#lib/server/versammlungen.js';
+import { erzeugeProtokollentwurf } from '#lib/server/protokoll.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
 import {
 	erfasseSummen,
 	gibStimmenAb,
 	holeErgebnis,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/abstimmung.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

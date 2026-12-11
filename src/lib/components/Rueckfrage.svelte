@@ -20,7 +20,7 @@
 	 * Auf einem Formular mit `use:enhance` ist das **wirkungslos**. SvelteKits
 	 * eigener Zuhörer prüft `event.defaultPrevented` nicht, sondern ruft selbst
 	 * `event.preventDefault()` und schickt anschliessend ab
-	 * (`@sveltejs/kit/src/runtime/app/forms.js`). `preventDefault()` hält andere
+	 * (`@sveltejs/kit/src/runtime/app/forms/client.js`). `preventDefault()` hält andere
 	 * Zuhörer am selben Element nicht auf — dafür wäre
 	 * `stopImmediatePropagation()` nötig, und das hinge dann an der Reihenfolge
 	 * zweier Registrierungen. Ein Abbruch, der von einer Registrierungsreihenfolge
@@ -67,7 +67,7 @@
 		gewicht?: 'leise' | 'haupt';
 		/**
 		 * Für die Fokusrückgabe nach dem Nachladen — der Wert landet als
-		 * `data-fokus` am Knopf, dort sucht ihn `absenden()` in `$lib/absenden`.
+		 * `data-fokus` am Knopf, dort sucht ihn `absenden()` in `#lib/absenden.js`.
 		 *
 		 * Bis zum 28.08.2026 hiess das Attribut hier `data-marke` und
 		 * anderswo `data-fokus`, je nachdem welche Seite ihre Fabrik zuerst

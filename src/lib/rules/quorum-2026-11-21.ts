@@ -36,7 +36,7 @@
  * einen Befund mittel (L5-1, gleich F5-4: «die Übertragung» statt «sie»); eingearbeitet
  * am 17.11.2026 im Wortlaut des Vorschlags beider Prüfungen, nicht neu geprüft.
  */
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_20 } from './quorum-2026-11-20';
 import { WIDERRUF as WIDERRUF_VORHER, nachDieserFassung as nachDerVorfassung } from './quorum-2026-11-19';
 

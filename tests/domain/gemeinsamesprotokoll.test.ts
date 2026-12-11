@@ -8,13 +8,13 @@
  * unschön: Wer einen Entwurf qualifiziert signiert, hat einen Beschluss belegt,
  * den es so nie gab. Deshalb steht der Entwurfsfall in diesem Test ganz vorn.
  */
-import { ANFECHTUNG_IM_PROTOKOLL, l8Protokollzeilen } from '$lib/domain/protokoll';
-import { zweitesErgebnisImProtokoll, type ErgebnisNachAndererLesart } from '$lib/domain/auszaehlung';
+import { ANFECHTUNG_IM_PROTOKOLL, l8Protokollzeilen } from '#lib/domain/protokoll.js';
+import { zweitesErgebnisImProtokoll, type ErgebnisNachAndererLesart } from '#lib/domain/auszaehlung.js';
 import {
 	VERWALTUNG_ABBERUFUNG_AUSSTAND_PROTOKOLL,
 	VERWALTUNG_ANGABE_KUENDIGUNG_PROTOKOLL,
 	VERWALTUNG_WAHL_TROTZ_HAKEN_PROTOKOLL
-} from '$lib/domain/mehrhinweise';
+} from '#lib/domain/mehrhinweise.js';
 import { describe, expect, it } from 'vitest';
 import {
 	ENTWURFSHINWEIS,
@@ -24,7 +24,7 @@ import {
 	type Abendergebnis,
 	type Abendfolgeantrag,
 	type GemeinsamesProtokoll
-} from '$lib/domain/gemeinsamesprotokoll';
+} from '#lib/domain/gemeinsamesprotokoll.js';
 
 const ABEND = (ueber: Partial<GemeinsamesProtokoll> = {}): GemeinsamesProtokoll => ({
 	bezeichnung: 'MEG- und STWEG-Versammlung Nirgendwerk',

@@ -16,11 +16,11 @@ import {
 	lesartProtokollsatz,
 	zaehleAus,
 	zaehleSummenAus
-} from '$lib/domain/auszaehlung';
-import { erfordernisAus, erfordernisAusKnoten, laufe } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, lesartVon, wendeLesartAn, type Lesartenwahl } from '$lib/domain/lesarten';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
-import { holeRegelwerk } from '$lib/rules';
+} from '#lib/domain/auszaehlung.js';
+import { erfordernisAus, erfordernisAusKnoten, laufe } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, lesartVon, wendeLesartAn, type Lesartenwahl } from '#lib/domain/lesarten.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
 
 const RW = holeRegelwerk('2026-10-24');
 

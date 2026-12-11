@@ -21,36 +21,36 @@
  * `abend-teilentschieden.test.ts`).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	schliesseVersammlung
-} from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, holeTafel, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { erstelleGeschaeft } from '$lib/server/geschaeft';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
+} from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, holeTafel, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { erstelleGeschaeft } from '#lib/server/geschaeft.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
 import {
 	bearbeiteTraktandum,
 	holeTraktanden,
 	nimmTraktandumAuf,
 	setzeGewaehltesErfordernis,
 	ziehAntragZurueck
-} from '$lib/server/traktanden';
+} from '#lib/server/traktanden.js';
 import {
 	holeOhneErgebnisUndVermerk,
 	setzeBeschlussvermerk,
 	setzeProtokollnotiz,
 	stelleEntwurfZusammen
-} from '$lib/server/protokoll';
-import { bestaetigeAnwesenheit, lasseDurchDritteEin } from '$lib/server/anwesenheit';
-import { erfasseVollmachten, holeParteien } from '$lib/server/vollmacht';
-import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
-import { stelleAbendzusammenstellungZusammen } from '$lib/server/gemeinsamesprotokoll';
-import { ENTWURFSHINWEIS, protokollluecke } from '$lib/domain/gemeinsamesprotokoll';
-import { folgeantraegeAngenommenSatz, teileEntschiedenSatz } from '$lib/domain/protokoll';
+} from '#lib/server/protokoll.js';
+import { bestaetigeAnwesenheit, lasseDurchDritteEin } from '#lib/server/anwesenheit.js';
+import { erfasseVollmachten, holeParteien } from '#lib/server/vollmacht.js';
+import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
+import { stelleAbendzusammenstellungZusammen } from '#lib/server/gemeinsamesprotokoll.js';
+import { ENTWURFSHINWEIS, protokollluecke } from '#lib/domain/gemeinsamesprotokoll.js';
+import { folgeantraegeAngenommenSatz, teileEntschiedenSatz } from '#lib/domain/protokoll.js';
 import { pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

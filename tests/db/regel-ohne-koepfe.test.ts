@@ -6,20 +6,20 @@
  * Gemeinschaften und Fundstellen sind erfunden.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { aendereReglementsregelAn, erstelleReglementsregel, holeReglementsregeln, mehrheitInWorten } from '$lib/server/reglement';
-import { holeReglementsregelnIn } from '$lib/server/erfordernisse';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { aendereReglementsregelAn, erstelleReglementsregel, holeReglementsregeln, mehrheitInWorten } from '#lib/server/reglement.js';
+import { holeReglementsregelnIn } from '#lib/server/erfordernisse.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung, stelleAufTraktandum } from '$lib/server/versammlungen';
-import { erstelleTraktandum, setzeGewaehltesErfordernis, ziehAntragZurueck } from '$lib/server/traktanden';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { gibStimmenAb, haltStichentscheidFest, holeErgebnis, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
-import type { ReglementsregelEingabe } from '$lib/domain/reglement';
-import { ermittleStand } from '$lib/server/versammlungsstand';
-import { gleichstandInZahlen } from '$lib/domain/auszaehlung';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung, stelleAufTraktandum } from '#lib/server/versammlungen.js';
+import { erstelleTraktandum, setzeGewaehltesErfordernis, ziehAntragZurueck } from '#lib/server/traktanden.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { gibStimmenAb, haltStichentscheidFest, holeErgebnis, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
+import type { ReglementsregelEingabe } from '#lib/domain/reglement.js';
+import { ermittleStand } from '#lib/server/versammlungsstand.js';
+import { gleichstandInZahlen } from '#lib/domain/auszaehlung.js';
 
 let betreiber: string;
 let benutzer: string | null = null;

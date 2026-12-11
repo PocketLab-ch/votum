@@ -167,7 +167,7 @@ export function textFuerEinladung(t: Einladungstexte, name: string): string {
  * **Was er auch nicht tut: die Folge der Uneinigkeit nennen.** Kommen zwei und
  * sind sie sich uneinig, ist die Stimme ungültig (Wermelinger, Rz. 26 bis 29a
  * ad Art. 712o). Das steht in der Einladung (`gemeinschaftssatz` in
- * `$lib/domain/einladung`), nicht in der Begleitmail zur Karte.
+ * `#lib/domain/einladung.js`), nicht in der Begleitmail zur Karte.
  */
 export function textFuerGemeinschaft(t: Einladungstexte, name: string): string {
 	return [

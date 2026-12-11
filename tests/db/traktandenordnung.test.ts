@@ -7,16 +7,16 @@
  * `agenda_item`.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { holeTraktanden } from '$lib/server/traktanden';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
 import {
 	holeTraktandenordnung,
 	setzeTraktandenordnungZurueck,
 	speichereTraktandenordnung
-} from '$lib/server/traktandenordnung';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { FESTE_TRAKTANDEN, JAHRESGESCHAEFTE } from '$lib/domain/traktandenvorlage';
+} from '#lib/server/traktandenordnung.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { FESTE_TRAKTANDEN, JAHRESGESCHAEFTE } from '#lib/domain/traktandenvorlage.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

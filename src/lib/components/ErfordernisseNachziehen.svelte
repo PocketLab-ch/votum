@@ -10,9 +10,9 @@
 	 * ist. Jede Seite hat ihre eigene Aktion `nachziehen`; beide rufen
 	 * `erfordernisseNachziehen`.
 	 */
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
 	// Die Felder von `VeraltetesErfordernis` (server/reglement.ts); hier
-	// ausgeschrieben, weil Komponenten nichts aus `$lib/server` einbinden.
+	// ausgeschrieben, weil Komponenten nichts aus `#lib/server` einbinden.
 	let {
 		veraltet
 	}: {

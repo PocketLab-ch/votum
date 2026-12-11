@@ -43,14 +43,14 @@ import {
 	postlage,
 	type Erinnerungsart,
 	type Erinnerungsfall
-} from '$lib/domain/einberufungsfrist';
-import { neuversandVermerkt } from '$lib/domain/einladungsmehr';
-import { betreffFuerErinnerung, textFuerErinnerung } from '$lib/domain/mailversand';
-import { datumLang } from '$lib/domain/datum';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+} from '#lib/domain/einberufungsfrist.js';
+import { neuversandVermerkt } from '#lib/domain/einladungsmehr.js';
+import { betreffFuerErinnerung, textFuerErinnerung } from '#lib/domain/mailversand.js';
+import { datumLang } from '#lib/domain/datum.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { legeMarkeAb, neueMarke } from './versandvermerk';
 import { festeHerkunft } from './herkunft';
-import { VERMERKPFAD } from '$lib/domain/oeffentlich';
+import { VERMERKPFAD } from '#lib/domain/oeffentlich.js';
 
 /** Wer den Lauf im Verlauf unterschreibt. Keine Person — der Dienst selbst. */
 const ZEITGEBER = 'Zeitgeber';

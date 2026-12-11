@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kurznamen } from '$lib/domain/kurzname';
+import { kurznamen } from '#lib/domain/kurzname.js';
 
 describe('kurznamen', () => {
 	it('streicht Klammerzusätze', () => {

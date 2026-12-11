@@ -30,6 +30,7 @@ import { ergebnisart, nachAbsendung, nachladeWarter } from './absendung.mjs';
 import { warteNachNavigation } from './bereit.mjs';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const PLAYWRIGHT_PFAD = playwrightPfad();
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
 const BENUTZER = process.env.BENUTZER ?? 'pruefer';
@@ -284,7 +285,7 @@ try {
 		behaupte(untergeordnet && untergeordnet !== klammer, `Nicht angelegt: ${seite.url()}`);
 
 		// Die Gemeinschaftsseite sagt es, und das Formular hält die Wahl fest.
-		const text = await seite.locator('main').innerText();
+		const text = await haupttext(seite);
 		behaupte(text.includes('Untergemeinschaft'), 'Die Seite nennt die Einordnung nicht');
 		await gehe(`/gemeinschaften/${untergeordnet}/angaben`);
 		const gewaehlt = await seite.locator('select[name="parentStwegId"]').inputValue();
@@ -666,7 +667,7 @@ try {
 			'Der Filter lässt Zeilen stehen, die nicht passen'
 		);
 		behaupte(
-			(await seite.locator('main').innerText()).includes('Niemand passt zu'),
+			(await haupttext(seite)).includes('Niemand passt zu'),
 			'Kein Hinweis, dass nichts passt'
 		);
 
@@ -1510,7 +1511,7 @@ try {
 		 * und sich auf sie verlassen.
 		 */
 		await gehe(`/gemeinschaften/${gemeinschaft}/eigentuemer`);
-		const danach = await seite.locator('main').innerText();
+		const danach = await haupttext(seite);
 		behaupte(
 			!danach.includes(`Eine Prüflauf ${LAUF}`) ||
 				!new RegExp(`Eine Prüflauf ${LAUF}[^\n]*${einheitLabel}`).test(danach),
@@ -1554,7 +1555,7 @@ try {
 			await seite.locator('dialog.serverfrage button.ja').click();
 			await seite.waitForTimeout(600);
 		}
-		const fertig = await seite.locator('main').innerText();
+		const fertig = await haupttext(seite);
 		behaupte(
 			new RegExp(`Eine Prüflauf ${LAUF}[^\n]*${einheitLabel}`).test(fertig) ||
 				fertig.includes(einheitLabel),

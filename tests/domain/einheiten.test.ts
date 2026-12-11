@@ -15,8 +15,8 @@ import {
 	type EinheitEingabe,
 	type QuotenartEingabe,
 	leseEinheitenzeilen
-} from '$lib/domain/einheiten';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/einheiten.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 
 const STAMM: QuotenartEingabe = {
 	stwegId: 's1',

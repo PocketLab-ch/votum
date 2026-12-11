@@ -1,8 +1,8 @@
 import { fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { loeseSaaleinstiegAuf, meldeUeberSaal } from '$lib/server/saaleinstieg';
-import { verkuendeStand } from '$lib/server/versammlungsstand';
-import { text } from '$lib/server/formular';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { loeseSaaleinstiegAuf, meldeUeberSaal } from '#lib/server/saaleinstieg.js';
+import { verkuendeStand } from '#lib/server/versammlungsstand.js';
+import { text } from '#lib/server/formular.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

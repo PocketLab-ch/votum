@@ -1,8 +1,8 @@
 import { error, fail } from '@sveltejs/kit';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeVorbereitung } from '$lib/server/uebersicht';
-import { holeVersandvermerk, vermerkeVersand } from '$lib/server/versandvermerk';
-import { holeNeuversandHinweis } from '$lib/server/einladungsmehr';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeVorbereitung } from '#lib/server/uebersicht.js';
+import { holeVersandvermerk, vermerkeVersand } from '#lib/server/versandvermerk.js';
+import { holeNeuversandHinweis } from '#lib/server/einladungsmehr.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

@@ -23,7 +23,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
-import { holeRegelwerk } from '$lib/rules';
+import { holeRegelwerk } from '#lib/rules/index.js';
 
 const MINDESTENS = 30;
 const LUECKE = '\u0000';

@@ -1,7 +1,7 @@
-import { knotenNachLesart, LESARTEN_VORGABE, type Lesartenlage } from '$lib/domain/lesarten';
-import { holeLesarten } from '$lib/server/lesarten';
+import { knotenNachLesart, LESARTEN_VORGABE, type Lesartenlage } from '#lib/domain/lesarten.js';
+import { holeLesarten } from '#lib/server/lesarten.js';
 import { error, fail } from '@sveltejs/kit';
-import { holeRegelwerk } from '$lib/rules';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import {
 	erfordernisAus,
 	ergebniskarte,
@@ -16,20 +16,20 @@ import {
 	ANFECHTUNGSHINWEIS,
 	REGLEMENTSBRUCHHINWEIS,
 	type Kennzahlen
-} from '$lib/domain/entscheidbaum';
-import type { Ergebnistyp } from '$lib/domain/regelwerk';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { mitAbsage } from '$lib/server/absage';
-import { text } from '$lib/server/formular';
-import { holeGemeinschaft, listeGemeinschaften } from '$lib/server/gemeinschaften';
-import { hinterlegtAnDerFrage } from '$lib/domain/fondsgrenze';
-import { stimmkraftAnsicht } from '$lib/server/eigentuemer';
-import { haltErfordernisFest } from '$lib/server/erfordernis';
+} from '#lib/domain/entscheidbaum.js';
+import type { Ergebnistyp } from '#lib/domain/regelwerk.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { mitAbsage } from '#lib/server/absage.js';
+import { text } from '#lib/server/formular.js';
+import { holeGemeinschaft, listeGemeinschaften } from '#lib/server/gemeinschaften.js';
+import { hinterlegtAnDerFrage } from '#lib/domain/fondsgrenze.js';
+import { stimmkraftAnsicht } from '#lib/server/eigentuemer.js';
+import { haltErfordernisFest } from '#lib/server/erfordernis.js';
 import {
 	holeEnthaltungseinstellung,
 	holePruefstand,
 	holeReglementsregeln
-} from '$lib/server/reglement';
+} from '#lib/server/reglement.js';
 import {
 	enthaltungNachWahl,
 	enthaltungseinstellungVon,
@@ -43,7 +43,7 @@ import {
 	type Enthaltungseinstellung,
 	type Reglementsregel,
 	type Reglementspruefstand
-} from '$lib/domain/reglement';
+} from '#lib/domain/reglement.js';
 import type { Actions, PageServerLoad } from './$types';
 
 function heute(): string {

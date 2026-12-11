@@ -15,8 +15,8 @@ import {
 	type Beteiligung,
 	type Feststellung,
 	type Versammlungsstufe
-} from '$lib/domain/beschlussfaehigkeit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/beschlussfaehigkeit.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 
 /**
  * Zwanzig Eigentümer, tausend Wertquoten — der Fall aus der Story.

@@ -46,7 +46,7 @@
  * Geprüft in fünf Runden Laien- und Fachprüfung
  * (`quellen/pruefung/berichte/2026-09-27-laufende-kosten-luxurioes.md`).
  */
-import type { Ergebnisknoten, Frage } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Frage } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_01 } from './quorum-2026-10-01';
 
 const ERSTE_BEDINGUNG_QUELLE = '(Wermelinger, SVIT-Kommentar 2023, Art. 712a Rz. 135)';
@@ -199,4 +199,4 @@ export const REGELWERK_2026_10_02 = {
 		'Nichtzustimmender benutzen darf, geht das Werkzeug von Einstimmigkeit aus, ausser bei ' +
 		'einem Sondernutzungsrecht; die Frage davor führt dann zur Karte mit Einstimmigkeit. Am ' +
 		'Erfordernis der Karten ändert sich nichts.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

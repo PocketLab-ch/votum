@@ -18,17 +18,17 @@
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	ARCHIVARTEN,
 	pruefeArchivieren,
 	pruefeEigentuemerArchivierbar,
 	pruefeHervorholen,
 	type Archivart
-} from '$lib/domain/archivieren';
-import type { Versammlungszustand } from '$lib/domain/versammlung';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/archivieren.js';
+import type { Versammlungszustand } from '#lib/domain/versammlung.js';
+import type { Id } from '#lib/domain/types.js';
 
 /** Wo der Gegenstand steht, woraus sein Name kommt und wie er im Verlauf heisst. */
 const TABELLE: Record<

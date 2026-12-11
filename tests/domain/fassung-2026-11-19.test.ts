@@ -6,10 +6,10 @@
  * mehr als ausstehend nennt.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '$lib/domain/regelwerk';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk, wendeLesartAn, type Lesartenwahl } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk, wendeLesartAn, type Lesartenwahl } from '#lib/domain/lesarten.js';
 import {
 	ERWEITERUNG,
 	FOLGESATZ,
@@ -19,8 +19,8 @@ import {
 	VORSCHLAG,
 	WIDERRUF,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-11-19';
-import { ERWEITERUNG as ERWEITERUNG_VORHER } from '$lib/rules/quorum-2026-10-23';
+} from '#lib/rules/quorum-2026-11-19.js';
+import { ERWEITERUNG as ERWEITERUNG_VORHER } from '#lib/rules/quorum-2026-10-23.js';
 
 const NEU = holeRegelwerk('2026-11-19');
 const VOR = holeRegelwerk('2026-11-18');

@@ -6,9 +6,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { antragsmuster, FAELLE_MIT_MUSTER, hatMuster } from '$lib/domain/antragsmuster';
-import { holeRegelwerk } from '$lib/rules';
-import { AUSSERHALB_ID, ENTNAHME_ID, VEREINBART_ID } from '$lib/rules/quorum-2026-11-20';
+import { antragsmuster, FAELLE_MIT_MUSTER, hatMuster } from '#lib/domain/antragsmuster.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { AUSSERHALB_ID, ENTNAHME_ID, VEREINBART_ID } from '#lib/rules/quorum-2026-11-20.js';
 
 describe('antragsmuster', () => {
 	it('schreibt einen führenden Artikel klein', () => {

@@ -8,23 +8,23 @@
  * wird.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { nimmMitberechtigtenAuf } from '$lib/server/mitberechtigte';
-import { erstelleVersammlung, holeVersammlung, zaehleParteien } from '$lib/server/versammlungen';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { nimmMitberechtigtenAuf } from '#lib/server/mitberechtigte.js';
+import { erstelleVersammlung, holeVersammlung, zaehleParteien } from '#lib/server/versammlungen.js';
 import {
 	erstelleTraktandum,
 	holeTraktanden,
 	verschiebeTraktandum
-} from '$lib/server/traktanden';
-import { holeAusArchiv } from '$lib/server/archivieren';
+} from '#lib/server/traktanden.js';
+import { holeAusArchiv } from '#lib/server/archivieren.js';
 import {
 	erhebeFreigabelage,
 	gibVersammlungFrei,
 	holeMomentaufnahme,
 	nimmVersammlungsfreigabeZurueck
-} from '$lib/server/freigabe';
+} from '#lib/server/freigabe.js';
 import {
 	bestaetigeVollmacht,
 	erfasseVollmacht,
@@ -33,10 +33,10 @@ import {
 	weiseVollmachtZurueck,
 	widerrufeVollmacht,
 	zaehleVollmachten
-} from '$lib/server/vollmacht';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
-import type { HeadCountMode } from '$lib/domain/types';
+} from '#lib/server/vollmacht.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import type { HeadCountMode } from '#lib/domain/types.js';
 import { imKontext, ohneKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

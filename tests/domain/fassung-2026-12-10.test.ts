@@ -4,18 +4,18 @@
  * wo die Fachfrage es trägt. Fachfragen `quellen/pruefung/berichte/2026-11-26-votum-c3b2-fachfrage-fach.md`.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { lesartVon, pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { EINWAND_VOLLZUG, WARTEZEIT_NACH_DER_FRIST } from '$lib/domain/entscheidbaum';
-import { VON_HAND_FESTGEHALTEN_AUSSTAND, VON_HAND_FESTGEHALTEN_NEU_GESPERRT, VON_HAND_WAS_EILT } from '$lib/domain/vonhand';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { lesartVon, pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { EINWAND_VOLLZUG, WARTEZEIT_NACH_DER_FRIST } from '#lib/domain/entscheidbaum.js';
+import { VON_HAND_FESTGEHALTEN_AUSSTAND, VON_HAND_FESTGEHALTEN_NEU_GESPERRT, VON_HAND_WAS_EILT } from '#lib/domain/vonhand.js';
 import {
 	ABBERUFUNG_WIRKT,
 	KLAGE_NACH_DER_ANFECHTUNG,
 	VERTRAG_MIT_DER_NEUEN,
 	WARTEZEIT_KURZ,
 	WARTEZEIT_KURZ_WAHL
-} from '$lib/domain/wartezeit';
+} from '#lib/domain/wartezeit.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import {
 	ABGELTUNG,
@@ -35,9 +35,9 @@ import {
 	WARTEN_DANACH_WAHL,
 	WARTEZEIT_K,
 	WARTEZEIT_KK
-} from '$lib/rules/quorum-2026-12-10';
-import { MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER } from '$lib/rules/quorum-2026-12-09';
-import { WARTEZEIT_K as WARTEZEIT_K_VORHER, WARTEZEIT_KK as WARTEZEIT_KK_VORHER } from '$lib/rules/quorum-2026-12-05';
+} from '#lib/rules/quorum-2026-12-10.js';
+import { MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER } from '#lib/rules/quorum-2026-12-09.js';
+import { WARTEZEIT_K as WARTEZEIT_K_VORHER, WARTEZEIT_KK as WARTEZEIT_KK_VORHER } from '#lib/rules/quorum-2026-12-05.js';
 
 const NEU = holeRegelwerk('2026-12-10');
 const VOR = holeRegelwerk('2026-12-09');

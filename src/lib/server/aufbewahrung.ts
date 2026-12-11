@@ -6,7 +6,7 @@
  * unterzeichnetes Protokoll bei der Verwaltung im Archiv, sonst beim
  * Stockwerkeigentümer, der den Vorsitz geführt hat, und Votum darf die
  * Versammlung löschen (`loescheNachFrist`, Produktentscheid 17.09.2026; die Regel
- * steht in `$lib/domain/loeschfrist`).
+ * steht in `#lib/domain/loeschfrist.js`).
  *
  * Was den Beschluss nicht trägt, hat nach der Versammlung nichts mehr verloren
  * zu suchen: Zugangscodes, Gerätesitzungen, Wartelisten sind Betriebsdaten mit
@@ -23,17 +23,17 @@ import postgres from 'postgres';
 import { alsBetreiber, sql } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { entferneDatei } from './dateien';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { tagVon } from '$lib/domain/datum';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { tagVon } from '#lib/domain/datum.js';
 import {
 	loeschbarAb,
 	pruefeLoeschung,
 	type Genehmigungsstand,
 	type Loeschangaben,
 	type Loeschlage
-} from '$lib/domain/loeschfrist';
-import type { Id, Zeitpunkt } from '$lib/domain/types';
+} from '#lib/domain/loeschfrist.js';
+import type { Id, Zeitpunkt } from '#lib/domain/types.js';
 
 export interface Betriebsdatenposten {
 	versammlungId: Id;

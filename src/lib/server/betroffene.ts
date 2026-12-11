@@ -40,15 +40,15 @@
 import postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { verlangeZustand } from '$lib/domain/versammlung';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { fremdesTraktandum } from '$lib/domain/fehler';
-import { betroffenenlage } from '$lib/domain/entscheidbaum';
-import type { Betroffenenzustimmung, Kopfbasis } from '$lib/domain/regelwerk';
-import type { Id } from '$lib/domain/types';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
-import { abbrechenStattSchliessen } from '$lib/domain/abstimmung';
+import { verlangeZustand } from '#lib/domain/versammlung.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { fremdesTraktandum } from '#lib/domain/fehler.js';
+import { betroffenenlage } from '#lib/domain/entscheidbaum.js';
+import type { Betroffenenzustimmung, Kopfbasis } from '#lib/domain/regelwerk.js';
+import type { Id } from '#lib/domain/types.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { abbrechenStattSchliessen } from '#lib/domain/abstimmung.js';
 
 type Tx = postgres.TransactionSql;
 

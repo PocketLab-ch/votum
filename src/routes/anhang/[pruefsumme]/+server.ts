@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { lies, DateiFehler } from '$lib/server/dateien';
-import { holeAnhangsangaben } from '$lib/server/anhaenge';
+import { lies, DateiFehler } from '#lib/server/dateien.js';
+import { holeAnhangsangaben } from '#lib/server/anhaenge.js';
 import type { RequestHandler } from './$types';
 
 /**

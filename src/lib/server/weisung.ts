@@ -1,15 +1,15 @@
 /**
  * Weisungen lesen und erfassen (Stories 7.3 und 7.4).
  *
- * Der Kern (`$lib/domain/weisung`) entscheidet, was vollständig heisst; hier
+ * Der Kern (`#lib/domain/weisung.js`) entscheidet, was vollständig heisst; hier
  * steht, woher die Zahlen kommen und welche Schranken die Datenbank durchsetzt.
  */
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { fremdesTraktandum } from '$lib/domain/fehler';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { fremdesTraktandum } from '#lib/domain/fehler.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import {
 	haltungAusBeschluss,
 	pruefeWeisungen,
@@ -18,13 +18,13 @@ import {
 	type Weisungsbefund,
 	type Weisungsherkunft,
 	type Weisungspflichtige
-} from '$lib/domain/weisung';
+} from '#lib/domain/weisung.js';
 import { gibStimmenAb, holeErgebnis, holeOffenen } from './abstimmung';
 import { holeGeschaeftslage, holeHausbeschluesseZumGeschaeft } from './weisungsquellen';
 import { holeWeisungsregel } from './reglement';
-import { haltungOhneBeschluss } from '$lib/domain/weisungsregel';
-import type { Id } from '$lib/domain/types';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
+import { haltungOhneBeschluss } from '#lib/domain/weisungsregel.js';
+import type { Id } from '#lib/domain/types.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
 
 interface Zeile {
 	id: string;

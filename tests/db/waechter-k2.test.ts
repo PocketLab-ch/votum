@@ -16,12 +16,12 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { alsBetreiber } from '$lib/server/db';
-import { schreibeVerlauf } from '$lib/server/audit';
-import { fuehreUebernahmeAus } from '$lib/server/uebernahme';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/fehler';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { alsBetreiber } from '#lib/server/db.js';
+import { schreibeVerlauf } from '#lib/server/audit.js';
+import { fuehreUebernahmeAus } from '#lib/server/uebernahme.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 import { admin, imKontext, ohneKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiberA: string;

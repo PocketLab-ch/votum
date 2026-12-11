@@ -1,14 +1,14 @@
 import { error } from '@sveltejs/kit';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeEinheiten, pruefeGemeinschaftSalden } from '$lib/server/einheiten';
-import { stimmkraftAnsicht } from '$lib/server/eigentuemer';
-import { einheitenluecke, ohneEigeneQuote, zuordnungsluecke } from '$lib/domain/einheiten';
-import { holeVersammlung, holeVersammlungen } from '$lib/server/versammlungen';
-import { holeAbendhaeuser, holeVorbereitung } from '$lib/server/uebersicht';
-import { holeTagDerVersammlung } from '$lib/server/versammlungstag';
-import { holeWeisungspflichtige } from '$lib/server/weisung';
-import { alsKennung } from '$lib/server/kennungen';
-import { datumLang } from '$lib/domain/datum';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeEinheiten, pruefeGemeinschaftSalden } from '#lib/server/einheiten.js';
+import { stimmkraftAnsicht } from '#lib/server/eigentuemer.js';
+import { einheitenluecke, ohneEigeneQuote, zuordnungsluecke } from '#lib/domain/einheiten.js';
+import { holeVersammlung, holeVersammlungen } from '#lib/server/versammlungen.js';
+import { holeAbendhaeuser, holeVorbereitung } from '#lib/server/uebersicht.js';
+import { holeTagDerVersammlung } from '#lib/server/versammlungstag.js';
+import { holeWeisungspflichtige } from '#lib/server/weisung.js';
+import { alsKennung } from '#lib/server/kennungen.js';
+import { datumLang } from '#lib/domain/datum.js';
 import type { LayoutServerLoad } from './$types';
 
 /**

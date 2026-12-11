@@ -12,8 +12,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { LESARTEN, LESARTEN_VORGABE } from '$lib/domain/lesarten';
-import { stelleFuer } from '$lib/handbuch';
+import { LESARTEN, LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
+import { stelleFuer } from '#lib/handbuch.js';
 
 const wurzel = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const handbuch = readFileSync(join(wurzel, 'docs/versammlung-fuehren.md'), 'utf-8');

@@ -13,10 +13,10 @@ import {
 	massgebender,
 	massgebenderDerSache,
 	type Durchgang
-} from '$lib/domain/abstimmung';
-import { lageZumGrundantrag } from '$lib/domain/folgeantrag';
-import { moeglicheEingriffe, type Traktandumslage } from '$lib/domain/eingriffe';
-import { rueckkommensauskunft } from '$lib/domain/rueckkommen';
+} from '#lib/domain/abstimmung.js';
+import { lageZumGrundantrag } from '#lib/domain/folgeantrag.js';
+import { moeglicheEingriffe, type Traktandumslage } from '#lib/domain/eingriffe.js';
+import { rueckkommensauskunft } from '#lib/domain/rueckkommen.js';
 
 function d(
 	id: string,

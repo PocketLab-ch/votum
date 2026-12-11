@@ -13,9 +13,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { inflateRawSync } from 'node:zlib';
-import { alsArbeitsmappe } from '$lib/domain/xlsx';
-import { dosZeitstempel, packe } from '$lib/domain/archiv';
-import { MappenFehler, spaltenNummer, zeilenAusMappe } from '$lib/domain/xlsxlesen';
+import { alsArbeitsmappe } from '#lib/domain/xlsx.js';
+import { dosZeitstempel, packe } from '#lib/domain/archiv.js';
+import { MappenFehler, spaltenNummer, zeilenAusMappe } from '#lib/domain/xlsxlesen.js';
 
 const STEMPEL = dosZeitstempel('2026-08-25T12:00:00.000Z');
 

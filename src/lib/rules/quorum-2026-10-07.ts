@@ -37,7 +37,7 @@
  * (`quellen/pruefung/berichte/2026-09-29-ausschlussklage-klausel-*.md`).
  */
 
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_06 } from './quorum-2026-10-06';
 
 const ERMAECHTIGUNG =
@@ -135,4 +135,4 @@ export const REGELWERK_2026_10_07 = {
 		'Hinsicht strenger oder milder ist als Art. 649b Abs. 2; «alle Eigentümer» liest sie als ' +
 		'alle ohne den Beklagten, und der Beklagte stimmt in keinem Fall mit. Sie erklärt, wann ' +
 		'seine Quote im Nenner bleibt.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

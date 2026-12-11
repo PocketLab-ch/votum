@@ -6,11 +6,11 @@
 	 * im Fuss. Was der Freigabe entgegensteht, steht in der Karte selbst und
 	 * nicht in einer Fussnote — es ist der Grund, warum der Knopf fehlt.
 	 */
-	import Karte from '$lib/components/Karte.svelte';
-	import { datumLang } from '$lib/domain/datum';
-	import { zustandsname } from '$lib/domain/versammlung';
-	import { EINBERUFUNGSZUSTAENDIGKEIT, HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER } from '$lib/domain/freigabe';
-	import Meldung from '$lib/components/Meldung.svelte';
+	import Karte from '#lib/components/Karte.svelte';
+	import { datumLang } from '#lib/domain/datum.js';
+	import { zustandsname } from '#lib/domain/versammlung.js';
+	import { EINBERUFUNGSZUSTAENDIGKEIT, HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER } from '#lib/domain/freigabe.js';
+	import Meldung from '#lib/components/Meldung.svelte';
 
 	let { data, form } = $props();
 

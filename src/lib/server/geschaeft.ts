@@ -19,8 +19,8 @@
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import {
 	fasseZusammen,
 	gemeinsameListe,
@@ -29,10 +29,10 @@ import {
 	nummernJeTraktandum,
 	type Geschaeftszeile,
 	type LosesTraktandum
-} from '$lib/domain/gemeinsameliste';
-import { holeRegelwerk } from '$lib/rules';
-import { waehleErfordernis } from '$lib/domain/entscheidbaum';
-import { wendeReglementAn, wendeReglementAnNachFreigabe } from '$lib/domain/reglement';
+} from '#lib/domain/gemeinsameliste.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { waehleErfordernis } from '#lib/domain/entscheidbaum.js';
+import { wendeReglementAn, wendeReglementAnNachFreigabe } from '#lib/domain/reglement.js';
 import {
 	gespeichertNachFreigabe,
 	holeEnthaltungseinstellungIn,
@@ -43,8 +43,8 @@ import { bezeichnung } from './einladungsmehr';
 import { loescheVorabvermerkeNachNeuemWortlaut } from './betroffene';
 import { raeumeTraktandenAb } from './traktandenreste';
 import { holeLesartenIn } from './lesarten';
-import type { Id } from '$lib/domain/types';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
+import type { Id } from '#lib/domain/types.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
 
 export interface Geschaeft {
 	id: Id;

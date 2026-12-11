@@ -10,8 +10,8 @@ import {
 	vorbereitungsfortschritt,
 	vorbereitungsschritte,
 	type Vorbereitungslage
-} from '$lib/domain/vorbereitung';
-import { alsPunkt } from '$lib/components/ablaufleiste';
+} from '#lib/domain/vorbereitung.js';
+import { alsPunkt } from '#lib/components/ablaufleiste.js';
 
 function lage(u: Partial<Vorbereitungslage> = {}): Vorbereitungslage {
 	return {

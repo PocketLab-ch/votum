@@ -27,9 +27,9 @@
  * Jeder Fall hält fest, ob er die Zählweise «je Eigentümer» oder «je Einheit»
  * prüft. Beide sind vertreten — das ist der Kern des Umbaus.
  */
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { describe, expect, it } from 'vitest';
-import { KLAGE_BESTAETIGT, KLAGE_NACH_DER_ANFECHTUNG } from '$lib/domain/wartezeit';
+import { KLAGE_BESTAETIGT, KLAGE_NACH_DER_ANFECHTUNG } from '#lib/domain/wartezeit.js';
 import {
 	ausstandshinweis,
 	angehoerigenhinweis,
@@ -72,7 +72,7 @@ import {
 	wendeReglementAn,
 	type Reglementsregel
 } from '../../src/lib/domain/reglement';
-import { holeRegelwerk } from '$lib/rules';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import { AUSSTAND_UNGEKLAERT_KURZ, AUSSTAND_UNGEKLAERT_PROTOKOLL } from '../../src/lib/domain/mehrhinweise';
 
 // ── Bauhilfen ───────────────────────────────────────────────────────────────

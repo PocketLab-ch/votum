@@ -11,14 +11,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	BETROFFENE_IM_FORMULAR_OHNE_MEHR,
 	betroffenenlage,
 	verlangeBetroffeneAmMehr,
 	waehleErfordernis
-} from '$lib/domain/entscheidbaum';
+} from '#lib/domain/entscheidbaum.js';
 
 const rw = holeRegelwerk();
 const mehr = (knotenId: string) => waehleErfordernis(rw, knotenId).ergebnis;

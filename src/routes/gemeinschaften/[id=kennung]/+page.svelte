@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { datumLang } from '$lib/domain/datum';
-	import { ohneEigeneQuote } from '$lib/domain/einheiten';
-	import { qualifiziertInWorten, stichentscheidInWorten, zaehlweiseInWorten } from '$lib/domain/gemeinschaft';
-	import { zustandsname } from '$lib/domain/versammlung';
+	import { datumLang } from '#lib/domain/datum.js';
+	import { ohneEigeneQuote } from '#lib/domain/einheiten.js';
+	import { qualifiziertInWorten, stichentscheidInWorten, zaehlweiseInWorten } from '#lib/domain/gemeinschaft.js';
+	import { zustandsname } from '#lib/domain/versammlung.js';
 
 	let { data } = $props();
 

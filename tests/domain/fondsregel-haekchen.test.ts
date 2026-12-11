@@ -13,10 +13,10 @@
  * erfunden.
  */
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
-import type { Regelwerk } from '$lib/domain/regelwerk';
-import { ergebniskarte, erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
-import { knotenNachLesart, LESARTEN_VORGABE, type Lesartenwahl } from '$lib/domain/lesarten';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
+import { ergebniskarte, erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
+import { knotenNachLesart, LESARTEN_VORGABE, type Lesartenwahl } from '#lib/domain/lesarten.js';
 import {
 	aendereReglementsregel,
 	FONDSENTNAHME_KNOTEN,
@@ -38,9 +38,9 @@ import {
 	pruefeReglementsregel,
 	wendeReglementAn,
 	type Reglementsregel
-} from '$lib/domain/reglement';
-import { VON_HAND_TITEL } from '$lib/domain/vonhand';
-import { ENTNAHME_ID, VEREINBART_ID } from '$lib/rules/quorum-2026-11-20';
+} from '#lib/domain/reglement.js';
+import { VON_HAND_TITEL } from '#lib/domain/vonhand.js';
+import { ENTNAHME_ID, VEREINBART_ID } from '#lib/rules/quorum-2026-11-20.js';
 
 const NEU = holeRegelwerk('2026-11-21');
 const ALT = holeRegelwerk('2026-11-20');

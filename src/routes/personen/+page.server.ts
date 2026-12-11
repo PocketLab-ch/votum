@@ -1,8 +1,8 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { text } from '$lib/server/formular';
-import { erstellePerson, holePersonen, holeUnverknuepfteParteien } from '$lib/server/personen';
-import { archiviereMehrere } from '$lib/server/archivieren';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { text } from '#lib/server/formular.js';
+import { erstellePerson, holePersonen, holeUnverknuepfteParteien } from '#lib/server/personen.js';
+import { archiviereMehrere } from '#lib/server/archivieren.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {

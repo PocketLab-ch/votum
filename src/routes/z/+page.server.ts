@@ -1,23 +1,23 @@
-import { KONSULTATIV_OFFEN, KONSULTATIV_OFFEN_NEU } from '$lib/domain/konsultativ';
-import { kopfstimmenAn } from '$lib/domain/auszaehlung';
-import { zaehlweiseFuer } from '$lib/domain/entscheidbaum';
+import { KONSULTATIV_OFFEN, KONSULTATIV_OFFEN_NEU } from '#lib/domain/konsultativ.js';
+import { kopfstimmenAn } from '#lib/domain/auszaehlung.js';
+import { zaehlweiseFuer } from '#lib/domain/entscheidbaum.js';
 import { error, fail, redirect } from '@sveltejs/kit';
-import { keksSicher } from '$lib/server/keks';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { standVon } from '$lib/domain/anwesenheit';
-import { BELEGT_MELDUNG } from '$lib/domain/geraetesitzung';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
-import { holeAnwesenheitsereignisse, meldeTeilnahmeAn } from '$lib/server/anwesenheit';
-import { istEingerichtet } from '$lib/server/authentik';
-import { holeMomentaufnahme } from '$lib/server/freigabe';
-import { holePapierabgaben } from '$lib/server/papierabgabe';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { NACHLAUF_MS } from '$lib/domain/versammlung';
-import { holeTraktanden } from '$lib/server/traktanden';
-import { naechsterPunkt } from '$lib/domain/traktandenbaum';
-import { massgebenderDerSache } from '$lib/domain/abstimmung';
-import { beschlossen, ergebnislage } from '$lib/domain/auszaehlung';
+import { keksSicher } from '#lib/server/keks.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { standVon } from '#lib/domain/anwesenheit.js';
+import { BELEGT_MELDUNG } from '#lib/domain/geraetesitzung.js';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { holeAnwesenheitsereignisse, meldeTeilnahmeAn } from '#lib/server/anwesenheit.js';
+import { istEingerichtet } from '#lib/server/authentik.js';
+import { holeMomentaufnahme } from '#lib/server/freigabe.js';
+import { holePapierabgaben } from '#lib/server/papierabgabe.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { NACHLAUF_MS } from '#lib/domain/versammlung.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
+import { naechsterPunkt } from '#lib/domain/traktandenbaum.js';
+import { massgebenderDerSache } from '#lib/domain/abstimmung.js';
+import { beschlossen, ergebnislage } from '#lib/domain/auszaehlung.js';
 import { holeMehrheitsvorschau, holeErgebnisse,
 	gibStimmenAb,
 	holeDurchgaenge,
@@ -25,18 +25,18 @@ import { holeMehrheitsvorschau, holeErgebnisse,
 	holeStimmsperren,
 	sperreInWorten,
 	type Stimmsperre
-} from '$lib/server/abstimmung';
-import { holeAusuebbare } from '$lib/server/vollmacht';
-import { holeVeto, erfasseVeto } from '$lib/server/veto';
+} from '#lib/server/abstimmung.js';
+import { holeAusuebbare } from '#lib/server/vollmacht.js';
+import { holeVeto, erfasseVeto } from '#lib/server/veto.js';
 import {
 	erhebeLage,
 	erklaere,
 	holeEmpfehlungen,
 	setzeWeisungen,
 	widerrufeEigene
-} from '$lib/server/selbstvollmacht';
-import { empfehlungsstand } from '$lib/domain/empfehlung';
-import { ermittleStand, verkuendeStand } from '$lib/server/versammlungsstand';
+} from '#lib/server/selbstvollmacht.js';
+import { empfehlungsstand } from '#lib/domain/empfehlung.js';
+import { ermittleStand, verkuendeStand } from '#lib/server/versammlungsstand.js';
 import {
 	beendeEigeneSitzung,
 	lageDesKartencodes,
@@ -48,10 +48,10 @@ import {
 	loeseSitzungAuf,
 	meldeNachEinloesungAn,
 	setzeKeks
-} from '$lib/server/zugangssitzung';
-import { pruefeIrgendeinenCode } from '$lib/domain/zugang';
-import { haltCodeversuchFest } from '$lib/server/codeversuche';
-import { text } from '$lib/server/formular';
+} from '#lib/server/zugangssitzung.js';
+import { pruefeIrgendeinenCode } from '#lib/domain/zugang.js';
+import { haltCodeversuchFest } from '#lib/server/codeversuche.js';
+import { text } from '#lib/server/formular.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

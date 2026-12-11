@@ -2,7 +2,7 @@
  * Der Stimmnachweis je Traktandum (S-1, Vorgabe des Auftraggebers 22.09.2026).
  *
  * Diese Datei liegt bei den Datenbanktests, obwohl sie keine Datenbank braucht:
- * Sie prüft Schalencode, und nur dieser Prüflauf löst `$lib/server` auf. Das
+ * Sie prüft Schalencode, und nur dieser Prüflauf löst `#lib/server` auf. Das
  * ist dieselbe Einordnung wie bei `pdf.test.ts`.
  *
  * **Gelesen wird der sichtbare Text**, nicht nur die Seitenzahl. Ein Blatt, das
@@ -12,15 +12,15 @@
  * werden deshalb am Text geprüft und nicht daran, dass eine Datei entsteht.
  */
 import { describe, expect, it } from 'vitest';
-import { erzeugeStimmnachweis } from '$lib/server/pdf/stimmnachweis';
+import { erzeugeStimmnachweis } from '#lib/server/pdf/stimmnachweis.js';
 import { PDFDocument } from 'pdf-lib';
 import { textVonSeite } from './pdftext';
-import type { Stimmnachweisangaben, Stimmzeile } from '$lib/server/pdf/stimmnachweis';
-import type { Auswertungszeile } from '$lib/server/pdf/auswertung';
-import type { Versammlung } from '$lib/domain/versammlung';
-import { einsprachelesartProtokollsatz, zaehleAus } from '$lib/domain/auszaehlung';
-import { EINSPRACHE_KNOTEN, type Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Snapshot } from '$lib/domain/types';
+import type { Stimmnachweisangaben, Stimmzeile } from '#lib/server/pdf/stimmnachweis.js';
+import type { Auswertungszeile } from '#lib/server/pdf/auswertung.js';
+import type { Versammlung } from '#lib/domain/versammlung.js';
+import { einsprachelesartProtokollsatz, zaehleAus } from '#lib/domain/auszaehlung.js';
+import { EINSPRACHE_KNOTEN, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Snapshot } from '#lib/domain/types.js';
 
 function versammlung(u: Partial<Versammlung> = {}): Versammlung {
 	return {

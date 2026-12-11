@@ -31,10 +31,10 @@ import { createHash } from 'node:crypto';
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { lies } from './dateien';
-import { dosZeitstempel, packe } from '$lib/domain/archiv';
+import { dosZeitstempel, packe } from '#lib/domain/archiv.js';
 import { verschluessleFuerGeraet } from './saalgeraet';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import type { Id } from '$lib/domain/types';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import type { Id } from '#lib/domain/types.js';
 
 /** Ein Bestandteil des Pakets, wie beim Abschlusspaket. */
 interface Bestandteil {

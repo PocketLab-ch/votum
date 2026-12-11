@@ -13,26 +13,26 @@
  * dazu «wirkt hier überhaupt» (Erfordernis und gemeinsames Eigentum).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
 import {
 	gibStimmenAb,
 	holeErgebnis,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
-import { holeBetroffene, setzeBeklagtenumfang } from '$lib/server/betroffene';
-import { waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { FASSUNGEN } from '$lib/rules';
+} from '#lib/server/abstimmung.js';
+import { holeBetroffene, setzeBeklagtenumfang } from '#lib/server/betroffene.js';
+import { waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { FASSUNGEN } from '#lib/rules/index.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

@@ -1,24 +1,24 @@
 import { error, fail } from '@sveltejs/kit';
 import QRCode from 'qrcode';
-import { herkunft } from '$lib/server/herkunft';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { begrenzeNachweise, DateiFehler } from '$lib/server/dateien';
+import { herkunft } from '#lib/server/herkunft.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { begrenzeNachweise, DateiFehler } from '#lib/server/dateien.js';
 import {
 	ZUSTANDSNAMEN,
 	nachweisInWorten,
 	uebersicht,
 	ueberschreitungen,
 	type Vertretungsgrund
-} from '$lib/domain/vollmacht';
-import { empfehlungInWorten } from '$lib/domain/empfehlung';
-import { standVon } from '$lib/domain/anwesenheit';
-import { text } from '$lib/server/formular';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeLesarten } from '$lib/server/lesarten';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { bestaetigeAnwesenheit, holeAnwesenheitsereignisse } from '$lib/server/anwesenheit';
-import { mitberechtigtenSaetze } from '$lib/server/einlassaktionen';
-import { verkuendeStand } from '$lib/server/versammlungsstand';
+} from '#lib/domain/vollmacht.js';
+import { empfehlungInWorten } from '#lib/domain/empfehlung.js';
+import { standVon } from '#lib/domain/anwesenheit.js';
+import { text } from '#lib/server/formular.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeLesarten } from '#lib/server/lesarten.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { bestaetigeAnwesenheit, holeAnwesenheitsereignisse } from '#lib/server/anwesenheit.js';
+import { mitberechtigtenSaetze } from '#lib/server/einlassaktionen.js';
+import { verkuendeStand } from '#lib/server/versammlungsstand.js';
 import {
 	bestaetigeVollmacht,
 	erfasseVollmachten,
@@ -30,9 +30,9 @@ import {
 	vermerkeVorlage,
 	weiseVollmachtZurueck,
 	widerrufeVollmacht
-} from '$lib/server/vollmacht';
-import { holeEmpfehlungen } from '$lib/server/selbstvollmacht';
-import { holeTraktanden } from '$lib/server/traktanden';
+} from '#lib/server/vollmacht.js';
+import { holeEmpfehlungen } from '#lib/server/selbstvollmacht.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

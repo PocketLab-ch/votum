@@ -17,9 +17,9 @@
 import { holeUebersicht } from './anwesenheit';
 import { holeMomentaufnahme } from './freigabe';
 import { holeOffenen, holeStimmen, holeStimmsperren, sperreInWorten } from './abstimmung';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
-import { kopfstimmenAn } from '$lib/domain/auszaehlung';
-import type { Id, VoteChoice } from '$lib/domain/types';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { kopfstimmenAn } from '#lib/domain/auszaehlung.js';
+import type { Id, VoteChoice } from '#lib/domain/types.js';
 
 export interface Erfassungszeile {
 	parteiId: string;

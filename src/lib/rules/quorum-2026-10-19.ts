@@ -48,7 +48,7 @@
  * Reglementsänderung kann nicht senken, was nur alle zusammen vereinbaren
  * können.
  */
-import type { Antwort, Ergebnisknoten, Frage, Regelwerk } from '$lib/domain/regelwerk';
+import type { Antwort, Ergebnisknoten, Frage, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_18 } from './quorum-2026-10-18';
 
 export const ANDERE_ORDNUNG_KNOTEN = 'k-reglement-andere-ordnung';

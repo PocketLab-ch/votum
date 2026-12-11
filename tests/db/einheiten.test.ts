@@ -3,8 +3,8 @@
  * Datenbank liegen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { leseEinheitenzeilen } from '$lib/domain/einheiten';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { leseEinheitenzeilen } from '#lib/domain/einheiten.js';
 import {
 	bearbeiteEinheit,
 	erstelleEinheit,
@@ -15,10 +15,10 @@ import {
 	loescheQuotenart,
 	pruefeGemeinschaftSalden,
 	entferneEinheit
-} from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei, holeMomentaufnahme } from '$lib/server/freigabe';
+} from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, holeMomentaufnahme } from '#lib/server/freigabe.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

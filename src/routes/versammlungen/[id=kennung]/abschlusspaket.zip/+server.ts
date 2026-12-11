@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { holePaket, holeSiegel } from '$lib/server/siegel';
-import { holeVersammlung } from '$lib/server/versammlungen';
+import { holePaket, holeSiegel } from '#lib/server/siegel.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
 import type { RequestHandler } from './$types';
 
 /**

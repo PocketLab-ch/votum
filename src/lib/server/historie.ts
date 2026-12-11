@@ -8,11 +8,11 @@ import {
 	vergleichsform,
 	type Fundstelle,
 	type Versammlungszeile
-} from '$lib/domain/historiesuche';
-import type { Versammlungsart, Versammlungszustand } from '$lib/domain/versammlung';
-import type { Versammlungsstufe } from '$lib/domain/beschlussfaehigkeit';
-import type { Id } from '$lib/domain/types';
-import { kalendertag } from '$lib/domain/datum';
+} from '#lib/domain/historiesuche.js';
+import type { Versammlungsart, Versammlungszustand } from '#lib/domain/versammlung.js';
+import type { Versammlungsstufe } from '#lib/domain/beschlussfaehigkeit.js';
+import type { Id } from '#lib/domain/types.js';
+import { kalendertag } from '#lib/domain/datum.js';
 
 /** Alle Versammlungen einer Gemeinschaft, chronologisch, mit Kennzahlen. */
 export async function holeHistorie(

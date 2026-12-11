@@ -7,19 +7,19 @@
  * Fünf Wohnungen mit je einer Stimme; W1 verkauft.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { bearbeiteGemeinschaft, erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { bearbeiteGemeinschaft, erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit, erfasseVerlassenDerVersammlung } from '$lib/server/anwesenheit';
-import { bestaetigeVollmacht, erfasseVollmacht, holeParteien, vermerkeVorlage } from '$lib/server/vollmacht';
-import { holeErfassungsstand } from '$lib/server/erfassungsliste';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit, erfasseVerlassenDerVersammlung } from '#lib/server/anwesenheit.js';
+import { bestaetigeVollmacht, erfasseVollmacht, holeParteien, vermerkeVorlage } from '#lib/server/vollmacht.js';
+import { holeErfassungsstand } from '#lib/server/erfassungsliste.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
 import {
 	gibStimmenAb,
 	holeErgebnis,
@@ -27,17 +27,17 @@ import {
 	holeStimmsperren,
 	schliesseAbstimmung,
 	sperreInWorten
-} from '$lib/server/abstimmung';
-import { trageBetroffeneAus } from '$lib/server/betroffene';
-import { waehleErfordernis, zaehlweiseBeiEinsprache, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
+} from '#lib/server/abstimmung.js';
+import { trageBetroffeneAus } from '#lib/server/betroffene.js';
+import { waehleErfordernis, zaehlweiseBeiEinsprache, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
 import { load as hausLoad } from '../../src/routes/versammlungen/[id=kennung]/leitung/+page.server';
 import type { PageData as Hausdaten } from '../../src/routes/versammlungen/[id=kennung]/leitung/$types';
 import { load as abendLoad } from '../../src/routes/tage/[id=kennung]/leitung/+page.server';
 import type { PageData as Abenddaten } from '../../src/routes/tage/[id=kennung]/leitung/$types';
 import { load as traktandenLoad } from '../../src/routes/versammlungen/[id=kennung]/traktanden/+page.server';
 import type { PageData as Traktandendaten } from '../../src/routes/versammlungen/[id=kennung]/traktanden/$types';
-import { FASSUNGEN } from '$lib/rules';
+import { FASSUNGEN } from '#lib/rules/index.js';
 import { pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

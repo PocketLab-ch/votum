@@ -11,13 +11,13 @@
 	 * Die Tabelle in der Liste zeigt seither nur noch den Bestand und führt mit
 	 * **einem** Weg hierher.
 	 */
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import { anfangswert, angekreuzt, aufgeklappt } from '$lib/felder';
-	import Personenzeile from '$lib/components/Personenzeile.svelte';
-	import AdresseFuerAlle from '$lib/components/AdresseFuerAlle.svelte';
-	import { alsWahl, leereZeile, type Beteiligter } from '$lib/domain/personenangaben';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import { anfangswert, angekreuzt, aufgeklappt } from '#lib/felder.js';
+	import Personenzeile from '#lib/components/Personenzeile.svelte';
+	import AdresseFuerAlle from '#lib/components/AdresseFuerAlle.svelte';
+	import { alsWahl, leereZeile, type Beteiligter } from '#lib/domain/personenangaben.js';
 
 	let { data, form } = $props();
 

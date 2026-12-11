@@ -23,7 +23,7 @@
  * den Namen ändert?» Die Antwort steht unten als Prüfung, nicht als Behauptung.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { findeBenutzer } from '$lib/server/authentik';
+import { findeBenutzer } from '#lib/server/authentik.js';
 import {
 	aendereRolle,
 	holeKonten,
@@ -33,9 +33,9 @@ import {
 	setzeVerknuepfungsfenster,
 	loeseVerknuepfung,
 	holeEigenesKonto
-} from '$lib/server/benutzer';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { fensterEnde } from '$lib/domain/kontoverknuepfung';
+} from '#lib/server/benutzer.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { fensterEnde } from '#lib/domain/kontoverknuepfung.js';
 import { admin, pruefbetreiber, pruefbenutzer, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

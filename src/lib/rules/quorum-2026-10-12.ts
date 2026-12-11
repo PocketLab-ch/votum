@@ -23,7 +23,7 @@
  * Nachtrag «offene Punkte».
  */
 
-import type { Ergebnisknoten, HinweisUnterRegel } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, HinweisUnterRegel } from '#lib/domain/regelwerk.js';
 import { KENNTNISNAHME_NEU as KENNTNISNAHME_1011, REGELWERK_2026_10_11 } from './quorum-2026-10-11';
 
 /** Befund 1: der Satz zur gemeinsamen Wohnung an der Universalversammlung. */
@@ -161,4 +161,4 @@ export const REGELWERK_2026_10_12 = {
 		' Am 12.10.2026 sagt die Karte zur Kenntnisnahme, dass eine Universalversammlung bei einer ' +
 		'Wohnung, die mehreren gehört, nur sicher ist, wenn alle ihre Eigentümer da sind; die Karte zur ' +
 		'Ausschlussklage misst ohne Angehörige mit eigener Wohnung.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

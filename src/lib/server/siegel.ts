@@ -1,7 +1,7 @@
 /**
  * Das Abschlusspaket erzeugen und versiegeln (Welle 2, FR-51 bis FR-55).
  *
- * Der Kern in `$lib/domain/siegel` bestimmt die Form des Manifests und wie
+ * Der Kern in `#lib/domain/siegel.js` bestimmt die Form des Manifests und wie
  * geprüft wird; hier wird zusammengetragen, gerechnet und geschrieben (AD-1).
  *
  * **Die Reihenfolge ist nicht beliebig:**
@@ -18,14 +18,14 @@
  * Auslöser weisen ab dem Zustandswechsel jede Änderung an Stimmen, Anwesenheit
  * und Vollmachten ab — auch die des Siegels selbst.
  */
-import { wahlInWorten, type Neutraktandenwahl } from '$lib/domain/lesarten';
-import { NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL } from '$lib/domain/mehrhinweise';
+import { wahlInWorten, type Neutraktandenwahl } from '#lib/domain/lesarten.js';
+import { NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL } from '#lib/domain/mehrhinweise.js';
 import postgres from 'postgres';
 import { createHash } from 'node:crypto';
 import { alsBetreiber } from './db';
 import { legeInternAb, lies } from './dateien';
 import { schreibeVerlauf, zeitquelle, type Handelnder } from './audit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	EREIGNISARTEN,
 	angabenInWorten,
@@ -33,24 +33,24 @@ import {
 	ereignis,
 	nichtZugeordnet,
 	type AngabenAufloeser
-} from '$lib/domain/verlauf';
-import { ERFORDERNISQUELLEN, typnamenAus, wertwoerter } from '$lib/domain/verlaufswerte';
-import { holeRegelwerk } from '$lib/rules';
-import { dosZeitstempel, packe } from '$lib/domain/archiv';
+} from '#lib/domain/verlauf.js';
+import { ERFORDERNISQUELLEN, typnamenAus, wertwoerter } from '#lib/domain/verlaufswerte.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { dosZeitstempel, packe } from '#lib/domain/archiv.js';
 import {
 	manifestAlsJson,
 	manifestInWorten,
 	type Manifest,
 	type Manifesteintrag
-} from '$lib/domain/siegel';
+} from '#lib/domain/siegel.js';
 import { bezeuge, dienst, ersatzdienst } from './zeitstempel';
 import { anwendungsversion } from './version';
 import { erzeugeAuswertung } from './pdf/auswertung';
 import { erzeugeStimmnachweis, type Stimmzeile } from './pdf/stimmnachweis';
 import { erzeugeVerlauf, type VerlaufszeileImBlatt } from './pdf/verlauf';
-import { zeitpunktKurz } from '$lib/domain/datum';
+import { zeitpunktKurz } from '#lib/domain/datum.js';
 import { holeAuswertung } from './auswertung';
-import { abgebrochen } from '$lib/domain/abstimmung';
+import { abgebrochen } from '#lib/domain/abstimmung.js';
 import { holeVersammlung } from './versammlungen';
 import { holeGemeinschaft } from './gemeinschaften';
 import { holeMomentaufnahme } from './freigabe';
@@ -67,12 +67,12 @@ import {
 	kopfzaehlweiseSiegelzeile,
 	lesartenZeileMitHerkunft,
 	letzteStimmen
-} from '$lib/domain/auszaehlung';
-import { angehoerigenlesartWirkt, erfordernisSteht, l3Wirkt } from '$lib/domain/entscheidbaum';
+} from '#lib/domain/auszaehlung.js';
+import { angehoerigenlesartWirkt, erfordernisSteht, l3Wirkt } from '#lib/domain/entscheidbaum.js';
 import { holeAnhaengeDerVersammlung } from './anhaenge';
 import { holeRuegenListe } from './ruege';
 import { leseVerlauf, type Verlaufszeile } from './verlaufsabfrage';
-import type { HeadCountMode, Id, Zeitpunkt } from '$lib/domain/types';
+import type { HeadCountMode, Id, Zeitpunkt } from '#lib/domain/types.js';
 
 function sha256(inhalt: Uint8Array | string): string {
 	return createHash('sha256').update(inhalt).digest('hex');

@@ -16,38 +16,38 @@
  * gefilterten Verlauf.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	erstelleVersammlung,
 	eroeffneVersammlung,
 	schliesseVersammlung,
 	holeVersammlung,
 	setzePapierfrage
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import { alsBetreiber } from '$lib/server/db';
-import { bestaetigeAnwesenheit, holeUebersicht } from '$lib/server/anwesenheit';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { alsBetreiber } from '#lib/server/db.js';
+import { bestaetigeAnwesenheit, holeUebersicht } from '#lib/server/anwesenheit.js';
 import {
 	hebePapierabgabeAuf,
 	holePapierabgaben,
 	vermerkePapierabgabe
-} from '$lib/server/papierabgabe';
+} from '#lib/server/papierabgabe.js';
 import {
 	gibStimmenAb,
 	holeFortschritt,
 	holeStimmsperren,
 	oeffneAbstimmung
-} from '$lib/server/abstimmung';
-import { holeErfassungsstand } from '$lib/server/erfassungsliste';
-import { erklaereAusstand } from '$lib/server/ausstand';
-import { leseVerlauf } from '$lib/server/verlaufsabfrage';
-import { papiervermerkAusFormular } from '$lib/server/einlassaktionen';
-import { holeBeantwortete, vermerkeFrageBeantwortet } from '$lib/server/papierabgabe';
-import { nichtGefragte } from '$lib/domain/stimmabgabe';
+} from '#lib/server/abstimmung.js';
+import { holeErfassungsstand } from '#lib/server/erfassungsliste.js';
+import { erklaereAusstand } from '#lib/server/ausstand.js';
+import { leseVerlauf } from '#lib/server/verlaufsabfrage.js';
+import { papiervermerkAusFormular } from '#lib/server/einlassaktionen.js';
+import { holeBeantwortete, vermerkeFrageBeantwortet } from '#lib/server/papierabgabe.js';
+import { nichtGefragte } from '#lib/domain/stimmabgabe.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

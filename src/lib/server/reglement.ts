@@ -5,9 +5,9 @@
  * schreibt sein Ergebnis samt Ereignissen in einer Transaktion (AD-1).
  */
 import postgres from 'postgres';
-import { FASSUNGEN, holeRegelwerk, knotenDerFassung } from '$lib/rules';
+import { FASSUNGEN, holeRegelwerk, knotenDerFassung } from '#lib/rules/index.js';
 import { alsBetreiber } from './db';
-import { fremdeGemeinschaft } from '$lib/domain/fehler';
+import { fremdeGemeinschaft } from '#lib/domain/fehler.js';
 import { schreibeUebergang, schreibeVerlauf, type Handelnder } from './audit';
 import {
 	aendereReglementsregel,
@@ -22,46 +22,46 @@ import {
 	haekchenZusatz,
 	l17Regelstaende,
 	wendeReglementAnNachFreigabe
-} from '$lib/domain/reglement';
+} from '#lib/domain/reglement.js';
 import {
 	angehoerigeNachzuziehen,
 	angehoerigenlesartWirkt,
 	waehleErfordernis,
 	type Erfordernisquelle
-} from '$lib/domain/entscheidbaum';
-import { knotenVon } from '$lib/domain/regelwerk';
+} from '#lib/domain/entscheidbaum.js';
+import { knotenVon } from '#lib/domain/regelwerk.js';
 import {
 	gespeichertNachFreigabe,
 	holeEnthaltungseinstellungIn,
 	holeReglementsregelnIn,
 	schreibeErfordernisIn
 } from './erfordernisse';
-import type { Geschaeftsart, Kopfbasis, Quotenbasis } from '$lib/domain/regelwerk';
-import { UNABHAENGIG_VON_KOEPFEN, type Schwellenart } from '$lib/domain/mehrheit';
+import type { Geschaeftsart, Kopfbasis, Quotenbasis } from '#lib/domain/regelwerk.js';
+import { UNABHAENGIG_VON_KOEPFEN, type Schwellenart } from '#lib/domain/mehrheit.js';
 import {
 	hebeWeisungsregelAuf,
 	legeWeisungsregelAn,
 	type OhneBeschluss,
 	type Weisungsregel,
 	type WeisungsregelEingabe
-} from '$lib/domain/weisungsregel';
+} from '#lib/domain/weisungsregel.js';
 import {
 	MITEIGENTUM_OHNE_ORDNUNG,
 	pruefeErschwerung,
 	type Beschlussfaehigkeitsregel,
 	type Versammlungsstufe
-} from '$lib/domain/beschlussfaehigkeit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { pruefeEinberufungsfrist, type Einberufungsfrist } from '$lib/domain/einberufungsfrist';
-import { pruefeFondsgrenze, type Fondsgrenze, type Fondsgrenzenart } from '$lib/domain/fondsgrenze';
+} from '#lib/domain/beschlussfaehigkeit.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { pruefeEinberufungsfrist, type Einberufungsfrist } from '#lib/domain/einberufungsfrist.js';
+import { pruefeFondsgrenze, type Fondsgrenze, type Fondsgrenzenart } from '#lib/domain/fondsgrenze.js';
 import {
 	pruefeZweitversammlungsfrist,
 	type Zweitversammlungsfrist
-} from '$lib/domain/versammlung';
-import { pruefeAenderungsschranke, type Aenderungsschranke } from '$lib/domain/reglement';
-import { FachlicherFehler } from '$lib/domain/fehler';
+} from '#lib/domain/versammlung.js';
+import { pruefeAenderungsschranke, type Aenderungsschranke } from '#lib/domain/reglement.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 import { pruefeReglementsregelGehoert } from './zugehoerigkeit';
-import type { Id } from '$lib/domain/types';
+import type { Id } from '#lib/domain/types.js';
 import {
 	kopfzaehlweiseDesMehrs,
 	kopfzaehlweiseWirkt,
@@ -71,7 +71,7 @@ import {
 	zaehlweiseVeraltet,
 	type Lesartenlage,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 import { holeLesartenIn } from './lesarten';
 
 type Tx = postgres.TransactionSql;

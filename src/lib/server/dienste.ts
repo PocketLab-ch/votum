@@ -16,7 +16,7 @@
  * `<input value="sk-…">` steht im ausgelieferten HTML. Was zurückkommt, ist
  * eine Andeutung.
  */
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	pruefeStufe,
 	pruefeZeitstempeleingabe,
@@ -24,8 +24,8 @@ import {
 	type Stufeneingabe,
 	type Zeitstempeleingabe,
 	type Zeitstempelprobe
-} from '$lib/domain/dienste';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+} from '#lib/domain/dienste.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import {
@@ -44,7 +44,7 @@ import {
 } from './zeitstempel';
 import { schluesselAndeutung, tresorBereit, verschluessele, TresorFehler } from './tresor';
 import { randomBytes } from 'node:crypto';
-import type { Id } from '$lib/domain/types';
+import type { Id } from '#lib/domain/types.js';
 
 function ersterFehler(fehler: Feldfehler[]): void {
 	if (fehler.length > 0) throw new FachlicherFehler('eingabe', fehler[0].nachricht, fehler[0].feld);

@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { holeTafel } from '$lib/server/versammlungstag';
+import { holeTafel } from '#lib/server/versammlungstag.js';
 import type { PageServerLoad } from './$types';
 
 /**

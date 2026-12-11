@@ -1,12 +1,12 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { fremdeGemeinschaft } from '$lib/domain/fehler';
-import { betriebsartVorschlag, type Versammlungsart } from '$lib/domain/versammlung';
-import { text } from '$lib/server/formular';
-import { listeGemeinschaften } from '$lib/server/gemeinschaften';
-import { ohneEigeneQuote } from '$lib/domain/einheiten';
-import { erstelleVersammlung, holeAlleVersammlungen, zaehleParteien } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { fremdeGemeinschaft } from '#lib/domain/fehler.js';
+import { betriebsartVorschlag, type Versammlungsart } from '#lib/domain/versammlung.js';
+import { text } from '#lib/server/formular.js';
+import { listeGemeinschaften } from '#lib/server/gemeinschaften.js';
+import { ohneEigeneQuote } from '#lib/domain/einheiten.js';
+import { erstelleVersammlung, holeAlleVersammlungen, zaehleParteien } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

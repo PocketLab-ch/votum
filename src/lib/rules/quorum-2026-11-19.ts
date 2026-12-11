@@ -30,7 +30,7 @@
  * `juristischGegengelesen` bleibt `false`, denn es beschreibt eine Tatsache;
  * es steuert seit dieser Fassung keine Anzeige mehr (Entscheid 0052).
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_18 } from './quorum-2026-11-18';
 import { nachDieserFassung as nachDerVorfassung } from './quorum-2026-11-17';
 import { ERWEITERUNG as ERWEITERUNG_VORHER } from './quorum-2026-10-23';

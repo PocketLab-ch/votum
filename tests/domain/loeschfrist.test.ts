@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FachlicherFehler } from '$lib/domain/fehler';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 import {
 	anfechtungsfristEnde,
 	loeschbarAb,
@@ -8,7 +8,7 @@ import {
 	RESERVE_TAGE,
 	type Loeschangaben,
 	type Loeschlage
-} from '$lib/domain/loeschfrist';
+} from '#lib/domain/loeschfrist.js';
 
 describe('monatSpaeter — OR Art. 77 Abs. 1 Ziff. 3', () => {
 	it('nimmt denselben Tag im Folgemonat', () => {

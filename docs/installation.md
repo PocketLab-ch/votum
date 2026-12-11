@@ -149,7 +149,9 @@ der Notfall.
 der baut, kommt das Abbild aus einer Registry: lokal bauen, mit dem Namen der
 Registry neu taggen und pushen, auf dem Betriebshost `VERSAMMLUNG_ABBILD` auf
 den Namen ohne Tag und `VERSAMMLUNG_TAG` auf den gepushten Tag setzen.
-`abbild-bauen.sh` setzt dort nichts.
+`abbild-bauen.sh` setzt dort nichts. Erreicht der Betriebshost die Registry nicht,
+schiebt der bauende Host das Abbild hinüber (`docker save | ssh <betriebshost> docker load`);
+die zwei Variablen gelten gleich.
 
 ### Was `compose.prod.yml` anders macht
 
@@ -187,7 +189,7 @@ nichts geht:
 
 | Variable | Zweck |
 |---|---|
-| `DATABASE_URL` | Verbindung der Anwendung, unter der **eingeschränkten** Rolle |
+| `DATABASE_URL` | Verbindung der Anwendung, unter der **eingeschränkten** Rolle; fehlt sie, bricht der Start mit `env_invalid` ab |
 | `DATABASE_MIGRATION_URL` | Verbindung der Migrationen, unter der privilegierten Rolle |
 | `APP_DB_PASSWORD` | Kennwort der Anwendungsrolle; der Migrationslauf setzt es |
 | `VERSAMMLUNG_DATEIEN` | Verzeichnis der Dateiablage |
@@ -595,9 +597,8 @@ DRILL_QUELLE=<verzeichnis-oder-rsync-ziel> scripts/rueckspieldrill.sh < privater
 ## Aktualisieren
 
 1. Sichern (Abschnitt «Sichern»; am Betrieb: `scripts/sicherung.sh` von Hand, mit
-   `SICHERUNG_EMPFAENGER` und `SICHERUNG_KOPIE` wie im
-   Zeitplan, damit auch diese Sicherung das Haus
-   verlässt).
+   `SICHERUNG_EMPFAENGER` und, falls der Zeitplan sie setzt, `SICHERUNG_KOPIE`
+   wie im Zeitplan, damit auch diese Sicherung dorthin geht, wo die anderen liegen).
 2. Neues Abbild bauen oder ziehen.
 3. Migrationen ausführen.
 4. Anwendung neu starten.

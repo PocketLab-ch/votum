@@ -10,11 +10,11 @@
 	 * führen», die anders aussieht.
 	 */
 	import { page } from '$app/state';
-	import Seitenleiste from '$lib/components/Seitenleiste.svelte';
-	import Weiterweg from '$lib/components/Weiterweg.svelte';
-	import { ablaufgruppen } from '$lib/components/ablaufleiste';
-	import { datumLang } from '$lib/domain/datum';
-	import { abgeschlossen, zustandsname } from '$lib/domain/versammlung';
+	import Seitenleiste from '#lib/components/Seitenleiste.svelte';
+	import Weiterweg from '#lib/components/Weiterweg.svelte';
+	import { ablaufgruppen } from '#lib/components/ablaufleiste.js';
+	import { datumLang } from '#lib/domain/datum.js';
+	import { abgeschlossen, zustandsname } from '#lib/domain/versammlung.js';
 
 	let { children, data } = $props();
 

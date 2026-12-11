@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Meldung from '$lib/components/Meldung.svelte';
-	import { manifestzeitpunkt } from '$lib/domain/datum';
-	import { anwendungInWorten } from '$lib/domain/version';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import { manifestzeitpunkt } from '#lib/domain/datum.js';
+	import { anwendungInWorten } from '#lib/domain/version.js';
 	let { data, form } = $props();
 
 	/*

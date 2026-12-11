@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { erzeugeProtokollPdf } from '$lib/server/pdf/protokoll';
-import { holeProtokoll, vermerkeAusgabe } from '$lib/server/protokoll';
-import { protokollfusszeile } from '$lib/domain/protokoll';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erzeugeProtokollPdf } from '#lib/server/pdf/protokoll.js';
+import { holeProtokoll, vermerkeAusgabe } from '#lib/server/protokoll.js';
+import { protokollfusszeile } from '#lib/domain/protokoll.js';
 import type { RequestHandler } from './$types';
 
 /**

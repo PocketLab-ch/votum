@@ -26,20 +26,20 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { holeGemeinsameListe, verschiebeGeschaeft } from '$lib/server/geschaeft';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { holeGemeinsameListe, verschiebeGeschaeft } from '#lib/server/geschaeft.js';
 import {
 	bearbeiteTraktandum,
 	erstelleTraktandum,
 	holeTraktanden,
 	verschiebeTraktandum
-} from '$lib/server/traktanden';
-import { nimmAusstandZurueck } from '$lib/server/ausstand';
-import { erstellePerson, verknuepfePartei } from '$lib/server/personen';
-import { erstelleEigentuemer } from '$lib/server/eigentuemer';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/server/traktanden.js';
+import { nimmAusstandZurueck } from '#lib/server/ausstand.js';
+import { erstellePerson, verknuepfePartei } from '#lib/server/personen.js';
+import { erstelleEigentuemer } from '#lib/server/eigentuemer.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiberA: string;

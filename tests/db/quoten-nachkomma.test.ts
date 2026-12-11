@@ -14,16 +14,16 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$app/environment', () => ({
+vi.mock('$app/env', () => ({
 	building: false,
 	browser: false,
 	dev: true,
 	version: 'test'
 }));
 
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeEinheiten } from '$lib/server/einheiten';
-import { fuehreUebernahmeAus, vorschau } from '$lib/server/uebernahme';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeEinheiten } from '#lib/server/einheiten.js';
+import { fuehreUebernahmeAus, vorschau } from '#lib/server/uebernahme.js';
 import { actions as einheitenAktionen } from '../../src/routes/gemeinschaften/[id=kennung]/einheiten/+page.server';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 

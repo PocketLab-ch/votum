@@ -1564,7 +1564,7 @@ dialog.rueckfrage:not(:modal) {
  * auseinander, statt sie zu überdecken, und bleibt stehen, bis die Eingabe
  * stimmt.
  *
- * Hier und nicht in einem Bauteil, weil sie von `$lib/pflichtfelder` erzeugt
+ * Hier und nicht in einem Bauteil, weil sie von `#lib/pflichtfelder.js` erzeugt
  * wird und damit ausserhalb jedes Svelte-Bereichs steht — eine Klasse in einer
  * `<style>`-Insel erreichte sie nicht.
  *

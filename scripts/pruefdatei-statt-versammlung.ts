@@ -10,7 +10,7 @@
  *
  *   ./node_modules/.bin/vite-node scripts/pruefdatei-statt-versammlung.ts > <ziel>.md
  */
-import { holeRegelwerk } from '$lib/rules';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import {
 	BEWIRTSCHAFTUNG_STATT_ID,
 	ERWEITERT_ID,
@@ -21,10 +21,10 @@ import {
 	UEBERTRAGUNG_FRAGE_ID,
 	UEBERTRAGUNG_STATT_ID,
 	WEBSITE_REGLEMENT_STATT
-} from '$lib/rules/quorum-2026-10-27';
-import { erfordernisAusKnoten, ergebniskarte, type Ergebniskarte } from '$lib/domain/entscheidbaum';
-import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '$lib/domain/reglement';
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+} from '#lib/rules/quorum-2026-10-27.js';
+import { erfordernisAusKnoten, ergebniskarte, type Ergebniskarte } from '#lib/domain/entscheidbaum.js';
+import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '#lib/domain/reglement.js';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 
 const RW = holeRegelwerk('2026-10-27');
 const zeilen: string[] = [];

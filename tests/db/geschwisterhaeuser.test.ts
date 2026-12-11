@@ -12,12 +12,12 @@
  * dürfen gleich heissen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstellePerson, verknuepfePartei } from '$lib/server/personen';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { geschwisterhaeuser } from '$lib/server/kartensatz';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstellePerson, verknuepfePartei } from '#lib/server/personen.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { geschwisterhaeuser } from '#lib/server/kartensatz.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

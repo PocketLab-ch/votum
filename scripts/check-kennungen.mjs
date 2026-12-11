@@ -18,7 +18,7 @@
  * **Was er verlangt.** Je Aktion und je Kennungsfeld eines von beidem:
  *
  *   - ein Aufruf `pruefe…Gehoert(…, params.id, …)` aus
- *     `$lib/server/zugehoerigkeit`, der das Feld nennt — entweder als
+ *     `#lib/server/zugehoerigkeit.js`, der das Feld nennt — entweder als
  *     Zeichenkette (`text(daten.get('unitId'))` direkt im Aufruf) oder über die
  *     Grösse, an die es gebunden wurde;
  *   - oder eine Zeile `kennung: <feld> — <Begründung>` im Kommentar der Aktion.
@@ -79,7 +79,7 @@ const WURZEL = process.argv[2] ? resolve(process.argv[2]) : process.cwd();
  * `versammlungen/`, `tage/` und `personen/`. Dort ist die Adresse aber keine
  * Gemeinschaft, sondern eine Versammlung, ein Versammlungstag oder eine Person
  * — und die Frage «gehört diese Kennung dazu» wird dort gegen andere Tabellen
- * gestellt. `$lib/server/zugehoerigkeit` beantwortet sie nur für die
+ * gestellt. `#lib/server/zugehoerigkeit.js` beantwortet sie nur für die
  * Gemeinschaft.
  *
  * **Dieselbe Klasse steht dort offen.** Über die anderen Bäume gezählt (Stand
@@ -228,7 +228,7 @@ for (const pfad of mindestens(serverdateien(ROUTEN), 11, 'Serverdateien unter sr
 			befunde.push(
 				`${ort} · ${aktion.name} — das Feld \`${feld}\` kommt von aussen und wird ` +
 					'nicht gegen die Gemeinschaft der Adresse geprüft. Entweder ' +
-					'`pruefe…Gehoert(…, params.id, …)` aus `$lib/server/zugehoerigkeit` ' +
+					'`pruefe…Gehoert(…, params.id, …)` aus `#lib/server/zugehoerigkeit.js` ' +
 					`aufrufen oder \`kennung: ${feld} — <Grund>\` in den Kommentar schreiben.`
 			);
 		}

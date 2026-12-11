@@ -16,11 +16,11 @@
  */
 import { afterAll, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { fuehreUebernahmeAus } from '$lib/server/uebernahme';
-import { alsBetreiber } from '$lib/server/db';
-import { schreibeVerlauf } from '$lib/server/audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { fuehreUebernahmeAus } from '#lib/server/uebernahme.js';
+import { alsBetreiber } from '#lib/server/db.js';
+import { schreibeVerlauf } from '#lib/server/audit.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { admin, pruefbetreiber, verbindungenSchliessen } from '../tests/db/helfer';
 
 const EINHEITEN = 300;

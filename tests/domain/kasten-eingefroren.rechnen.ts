@@ -10,10 +10,10 @@
  * eine mit Punkten in der Fundstelle. Alle Fundstellen sind erfunden.
  */
 import { createHash } from 'node:crypto';
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
-import { erfordernisAusKnoten, ergebniskarte, karteImMiteigentum, type Ergebniskarte } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, knotenNachLesart, type Lesartenlage } from '$lib/domain/lesarten';
-import { karteMitEnthaltung, karteMitReglement, wendeReglementAn } from '$lib/domain/reglement';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
+import { erfordernisAusKnoten, ergebniskarte, karteImMiteigentum, type Ergebniskarte } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, knotenNachLesart, type Lesartenlage } from '#lib/domain/lesarten.js';
+import { karteMitEnthaltung, karteMitReglement, wendeReglementAn } from '#lib/domain/reglement.js';
 
 type Regel = Parameters<typeof wendeReglementAn>[1][number];
 

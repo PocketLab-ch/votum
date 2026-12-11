@@ -7,10 +7,10 @@
  * die Fassung 2026-11-20 bleibt, wie sie war (AD-4).
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '$lib/domain/regelwerk';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk, wendeLesartAn, type Lesartenwahl } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk, wendeLesartAn, type Lesartenwahl } from '#lib/domain/lesarten.js';
 import {
 	LUXURIOES_NICHT_AUS_DEM_FONDS,
 	QUOREN_FRIST,
@@ -25,9 +25,9 @@ import {
 	WIDERRUF_IN_VOTUM,
 	WIDERRUF_WEBSITE,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-11-21';
-import { WIDERRUF as WIDERRUF_VORHER } from '$lib/rules/quorum-2026-11-19';
-import { HINWEIS_GEWOEHNLICH } from '$lib/rules/quorum-2026-10-24';
+} from '#lib/rules/quorum-2026-11-21.js';
+import { WIDERRUF as WIDERRUF_VORHER } from '#lib/rules/quorum-2026-11-19.js';
+import { HINWEIS_GEWOEHNLICH } from '#lib/rules/quorum-2026-10-24.js';
 
 const NEU = holeRegelwerk('2026-11-21');
 const VOR = holeRegelwerk('2026-11-20');

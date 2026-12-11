@@ -104,7 +104,7 @@
  * zusammen, und sie braucht einen Entwurf, den beide Zielgruppen anwenden
  * können. Geführt in `docs/befunde-quorumkarten-2026-09-22.md`.
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_09_25 } from './quorum-2026-09-25';
 
 const KNOTEN_NEU: Record<string, Partial<Ergebnisknoten>> = {
@@ -216,4 +216,4 @@ export const REGELWERK_2026_09_26 = {
 		const neu = KNOTEN_NEU[k.id];
 		return neu ? { ...k, ...neu } : k;
 	})
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

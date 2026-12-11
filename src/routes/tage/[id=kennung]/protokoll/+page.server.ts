@@ -1,10 +1,10 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { standAus, text } from '$lib/server/formular';
-import { Schreibkonflikt } from '$lib/domain/schreibstand';
-import { LEITUNGSFELDER } from '$lib/domain/versammlung';
-import { stelleAbendzusammenstellungZusammen } from '$lib/server/gemeinsamesprotokoll';
-import { holeVersammlungstag, setzeAbendleitung } from '$lib/server/versammlungstag';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { standAus, text } from '#lib/server/formular.js';
+import { Schreibkonflikt } from '#lib/domain/schreibstand.js';
+import { LEITUNGSFELDER } from '#lib/domain/versammlung.js';
+import { stelleAbendzusammenstellungZusammen } from '#lib/server/gemeinsamesprotokoll.js';
+import { holeVersammlungstag, setzeAbendleitung } from '#lib/server/versammlungstag.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Ein Zeitpunkt in hiesiger Zeit — der Kern liest keine Uhr (AD-1, AD-12). */

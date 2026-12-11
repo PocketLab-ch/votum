@@ -7,13 +7,13 @@
  * stimmberechtigt war (AD-3).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleNutzniessung } from '$lib/server/nutzniessung';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei, holeMomentaufnahme } from '$lib/server/freigabe';
-import { stimmrechtBeiNutzniessung } from '$lib/domain/nutzniessung';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleNutzniessung } from '#lib/server/nutzniessung.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, holeMomentaufnahme } from '#lib/server/freigabe.js';
+import { stimmrechtBeiNutzniessung } from '#lib/domain/nutzniessung.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

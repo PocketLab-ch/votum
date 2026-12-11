@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { datumLang } from '$lib/domain/datum';
+	import { datumLang } from '#lib/domain/datum.js';
 
 	/**
 	 * **Der Ausweichplan, an einer Stelle.**

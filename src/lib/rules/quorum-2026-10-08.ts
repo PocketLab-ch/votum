@@ -65,7 +65,7 @@
  * (`quellen/pruefung/berichte/2026-09-29-karte-unter-regel-*.md`).
  */
 
-import type { Ergebnisknoten, HinweisUnterRegel } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, HinweisUnterRegel } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_07 } from './quorum-2026-10-07';
 
 export const KLAUSEL_UNTER_REGEL =
@@ -233,4 +233,4 @@ export const REGELWERK_2026_10_08 = {
 		'Verwaltungshandlungen. An der Ausschlussklage nennt die Karte unter einer Regel die ' +
 		'Anfechtungsfrist, nach deren Ablauf eine Ermächtigung trägt, die nur die Mehrheit nach der ' +
 		'Regel erreicht. Am Erfordernis ändert sich nichts.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

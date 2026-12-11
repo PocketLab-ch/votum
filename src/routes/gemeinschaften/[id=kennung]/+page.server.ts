@@ -1,12 +1,12 @@
 import { error } from '@sveltejs/kit';
-import { listeGemeinschaften } from '$lib/server/gemeinschaften';
-import { holeEinheiten, pruefeGemeinschaftSalden } from '$lib/server/einheiten';
-import { STAMMQUOTE } from '$lib/domain/einheiten';
-import { stimmkraftAnsicht } from '$lib/server/eigentuemer';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeErfassteAnwesenheitsregeln, holeReglementsregeln } from '$lib/server/reglement';
-import { eingetragen } from '$lib/domain/beschlussfaehigkeit';
-import { holeVersammlungen } from '$lib/server/versammlungen';
+import { listeGemeinschaften } from '#lib/server/gemeinschaften.js';
+import { holeEinheiten, pruefeGemeinschaftSalden } from '#lib/server/einheiten.js';
+import { STAMMQUOTE } from '#lib/domain/einheiten.js';
+import { stimmkraftAnsicht } from '#lib/server/eigentuemer.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeErfassteAnwesenheitsregeln, holeReglementsregeln } from '#lib/server/reglement.js';
+import { eingetragen } from '#lib/domain/beschlussfaehigkeit.js';
+import { holeVersammlungen } from '#lib/server/versammlungen.js';
 import type { PageServerLoad } from './$types';
 
 /**

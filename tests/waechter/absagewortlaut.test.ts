@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { FREMDES_TRAKTANDUM, fremdesTraktandum } from '$lib/domain/fehler';
+import { FREMDES_TRAKTANDUM, fremdesTraktandum } from '#lib/domain/fehler.js';
 
 /**
  * Wächter: Ein Sachverhalt, ein Satz.

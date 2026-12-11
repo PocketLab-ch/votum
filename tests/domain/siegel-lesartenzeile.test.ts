@@ -6,8 +6,8 @@
  * `{wahl: 'einfach', vorgabe: true}` darf nicht «einfach (Vorgabe)» tragen.
  */
 import { describe, expect, it } from 'vitest';
-import { lesartenZeileMitHerkunft } from '$lib/domain/auszaehlung';
-import { lesartVon, type AngewandteLesart } from '$lib/domain/lesarten';
+import { lesartenZeileMitHerkunft } from '#lib/domain/auszaehlung.js';
+import { lesartVon, type AngewandteLesart } from '#lib/domain/lesarten.js';
 
 const L4 = lesartVon('L4')!;
 const bez = (w: string) => L4.wahlen.find((x) => x.wert === w)!.bezeichnung;

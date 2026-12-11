@@ -7,7 +7,7 @@
  * nicht mehr auf — und die Anzeige, die jeden Tag dasteht, liest niemand mehr.
  */
 import { describe, expect, it } from 'vitest';
-import { bewerteBetrieb, istAuffaellig, type Dienst } from '$lib/domain/betrieb';
+import { bewerteBetrieb, istAuffaellig, type Dienst } from '#lib/domain/betrieb.js';
 
 function dienst(u: Partial<Dienst> = {}): Dienst {
 	return {

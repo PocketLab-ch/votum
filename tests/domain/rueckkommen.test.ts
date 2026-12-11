@@ -9,10 +9,10 @@ import {
 	rueckkommenWirktNoch,
 	standDesRueckkommensantrags,
 	verlangeNeuenDurchgangZulaessig
-} from '$lib/domain/rueckkommen';
-import { erfordernisAusRegel } from '$lib/domain/reglement';
-import type { Reglementsregel } from '$lib/domain/reglement';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/domain/rueckkommen.js';
+import { erfordernisAusRegel } from '#lib/domain/reglement.js';
+import type { Reglementsregel } from '#lib/domain/reglement.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 
 /** Ein Erfordernis mit den Angaben, auf die es hier ankommt. */
 function e(teil: Partial<Erfordernis> = {}): Erfordernis {

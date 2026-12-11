@@ -66,7 +66,7 @@
  * betrifft und was nicht: das **abweichende** Quorum im Reglement, nicht die
  * Anwendung des gesetzlichen.
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_09_23 } from './quorum-2026-09-23';
 
 const KNOTEN_NEU: Record<string, Partial<Ergebnisknoten>> = {
@@ -145,4 +145,4 @@ export const REGELWERK_2026_09_24 = {
 		const neu = KNOTEN_NEU[k.id];
 		return neu ? { ...k, ...neu } : k;
 	})
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

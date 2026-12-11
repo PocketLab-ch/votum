@@ -7,8 +7,8 @@
 	 * liefen auseinander — und dann stünde auf dem Rechner etwas anderes als am
 	 * Traktandum, ohne dass jemand sagen könnte, welche gilt.
 	 */
-	import type { Ergebniskarte } from '$lib/domain/entscheidbaum';
-	import { inAbsaetzen } from '$lib/domain/hinweisabsaetze';
+	import type { Ergebniskarte } from '#lib/domain/entscheidbaum.js';
+	import { inAbsaetzen } from '#lib/domain/hinweisabsaetze.js';
 
 	let {
 		karte,

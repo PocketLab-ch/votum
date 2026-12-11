@@ -7,18 +7,18 @@
  * der zweite Satz und das Erfordernis bleiben; der neue Satz nennt die
  * Einstimmigkeit und die Abgrenzung zum blossen Vorschlagen.
  */
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
-import { ERWEITERUNG, HINWEIS } from '$lib/rules/quorum-2026-10-23';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { ERWEITERUNG, HINWEIS } from '#lib/rules/quorum-2026-10-23.js';
 import {
 	ERWEITERUNG as ERWEITERUNG_VORHER,
 	WAHL_MIT_GEGENMEINUNG,
 	WAHL_ZUM_GESETZ
-} from '$lib/rules/quorum-2026-10-21';
-import { erfordernisAus, ergebniskarte, laufe } from '$lib/domain/entscheidbaum';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
-import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '$lib/domain/reglement';
+} from '#lib/rules/quorum-2026-10-21.js';
+import { erfordernisAus, ergebniskarte, laufe } from '#lib/domain/entscheidbaum.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
+import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '#lib/domain/reglement.js';
 
 const VOR = holeRegelwerk('2026-10-22');
 const NEU = holeRegelwerk('2026-10-23');

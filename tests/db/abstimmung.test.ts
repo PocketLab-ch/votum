@@ -7,9 +7,9 @@
  * dass nichts geändert oder gelöscht werden kann, was als Beleg dasteht.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
@@ -18,9 +18,9 @@ import {
 	erneuereAnzeigecode,
 	setzeWandbild,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { ermittleStand } from '$lib/server/versammlungsstand';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
+} from '#lib/server/versammlungen.js';
+import { ermittleStand } from '#lib/server/versammlungsstand.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
@@ -29,11 +29,11 @@ import {
 	nimmRueckzugZurueck,
 	stelleRueckkommensantrag,
 	ziehAntragZurueck
-} from '$lib/server/traktanden';
-import { alsBetreiber } from '$lib/server/db';
-import { holeAuswertung } from '$lib/server/auswertung';
-import { erzeugeAuswertung } from '$lib/server/pdf/auswertung';
-import { bestaetigeAnwesenheit, erfasseVerlassenDerVersammlung } from '$lib/server/anwesenheit';
+} from '#lib/server/traktanden.js';
+import { alsBetreiber } from '#lib/server/db.js';
+import { holeAuswertung } from '#lib/server/auswertung.js';
+import { erzeugeAuswertung } from '#lib/server/pdf/auswertung.js';
+import { bestaetigeAnwesenheit, erfasseVerlassenDerVersammlung } from '#lib/server/anwesenheit.js';
 import {
 	erfasseSummen,
 	gibStimmenAb,
@@ -51,7 +51,7 @@ import {
 	setzeNeuabstimmungAn
 ,
 	zaehleStimmzeilen
-} from '$lib/server/abstimmung';
+} from '#lib/server/abstimmung.js';
 import {
 	imKontext,
 	ohneKontext,
@@ -59,25 +59,25 @@ import {
 	pruefbetreiber,
 	verbindungenSchliessen
 } from './helfer';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Stichentscheid } from '$lib/domain/types';
-import { speichereAusnahmen } from '$lib/server/ausnahmen';
-import { haltWiderspruchFest, setzeLeitungsvertreter } from '$lib/server/universal';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Stichentscheid } from '#lib/domain/types.js';
+import { speichereAusnahmen } from '#lib/server/ausnahmen.js';
+import { haltWiderspruchFest, setzeLeitungsvertreter } from '#lib/server/universal.js';
 import { halteSperre, warteAufWartende } from './rennen';
-import { vollmachtsschluessel } from '$lib/domain/vollmacht';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { UNIVERSAL_FRUEHERER_BESCHLUSS, UNIVERSAL_KENNTNIS } from '$lib/domain/ausnahmen';
+import { vollmachtsschluessel } from '#lib/domain/vollmacht.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { UNIVERSAL_FRUEHERER_BESCHLUSS, UNIVERSAL_KENNTNIS } from '#lib/domain/ausnahmen.js';
 import {
 	bestaetigeVollmacht,
 	erfasseVollmacht,
 	holeParteien,
 	vermerkeVorlage,
 	widerrufeVollmacht
-} from '$lib/server/vollmacht';
-import { ergebnislage } from '$lib/domain/auszaehlung';
-import { KONSULTATIV_WERTUNG } from '$lib/domain/konsultativ';
-import { erstelleVersammlungstag } from '$lib/server/versammlungstag';
-import { holePaket, versiegle } from '$lib/server/siegel';
+} from '#lib/server/vollmacht.js';
+import { ergebnislage } from '#lib/domain/auszaehlung.js';
+import { KONSULTATIV_WERTUNG } from '#lib/domain/konsultativ.js';
+import { erstelleVersammlungstag } from '#lib/server/versammlungstag.js';
+import { holePaket, versiegle } from '#lib/server/siegel.js';
 
 let betreiber: string;
 let betreiberB: string;

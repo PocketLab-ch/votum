@@ -7,10 +7,10 @@
  * Stelle behoben ist.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '$lib/domain/regelwerk';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk, wendeLesartAn, type Lesartenwahl } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk, wendeLesartAn, type Lesartenwahl } from '#lib/domain/lesarten.js';
 import {
 	BEZAHLUNG,
 	BEZAHLUNG_KARTEN,
@@ -30,14 +30,14 @@ import {
 	WIDERRUF_IN_VOTUM,
 	WIDERRUF_WEBSITE,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-11-22';
+} from '#lib/rules/quorum-2026-11-22.js';
 import {
 	RUECKNAHME_VOR_DER_WAHL as RUECKNAHME_VORHER,
 	WAEHLEN_ERWEITERT_ID,
 	WARTEZEIT_K,
 	WIDERRUF as WIDERRUF_VORHER
-} from '$lib/rules/quorum-2026-11-21';
-import { HINWEIS_GEWOEHNLICH } from '$lib/rules/quorum-2026-10-24';
+} from '#lib/rules/quorum-2026-11-21.js';
+import { HINWEIS_GEWOEHNLICH } from '#lib/rules/quorum-2026-10-24.js';
 
 const NEU = holeRegelwerk('2026-11-22');
 const VOR = holeRegelwerk('2026-11-21');

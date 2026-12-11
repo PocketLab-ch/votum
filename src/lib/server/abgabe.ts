@@ -1,7 +1,7 @@
 /**
  * Abgeben und zurücknehmen: der Weg zum Gerät im Saal und zurück.
  *
- * Die Regeln stehen im Kern (`$lib/domain/abgabe`), die Sperre in der Datenbank
+ * Die Regeln stehen im Kern (`#lib/domain/abgabe.js`), die Sperre in der Datenbank
  * (Migration 117), das Paket in `vorbereitungspaket.ts`. Hier steht, was
  * zusammengehört: Paket erzeugen, ablegen, Leihschein schreiben, Verlauf
  * führen.
@@ -22,17 +22,17 @@ import { entferneDatei, legeInternAb } from './dateien';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { erzeugeVorbereitungspaket } from './vorbereitungspaket';
 import { holeGeraet, vermerkeVerwendung } from './geraete';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { vergleicheManifeste } from '$lib/domain/manifestvergleich';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { vergleicheManifeste } from '#lib/domain/manifestvergleich.js';
 import {
 	erhebeAbgabelage,
 	verlangeAbgebbar,
 	verlangeRuecknahmegrund,
 	type Abgabe,
 	type Abgabelage
-} from '$lib/domain/abgabe';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/abgabe.js';
+import type { Id } from '#lib/domain/types.js';
 
 interface AbgabeZeile {
 	id: string;
@@ -134,7 +134,7 @@ export interface Abgabebericht {
  *     schreibt, kommt durch und landet nicht mehr im Paket. Jetzt wird das
  *     Fenster erkannt: Das erste Paket entsteht vor dem Leihschein, das zweite
  *     danach, und die zwei Manifeste werden verglichen
- *     (`$lib/domain/manifestvergleich`). Unterscheiden sie sich, wird das
+ *     (`#lib/domain/manifestvergleich.js`). Unterscheiden sie sich, wird das
  *     **zweite** Paket abgelegt, der Leihschein darauf gesetzt und der Vorgang
  *     im Verlauf vermerkt. Der zweite Lauf ist damit nicht nur die Probe,
  *     sondern zugleich die Reparatur.

@@ -14,11 +14,11 @@
  */
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { fremdeGemeinschaft } from '$lib/domain/fehler';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { vorlagenFuer } from '$lib/domain/traktandenvorlage';
-import type { Id } from '$lib/domain/types';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { fremdeGemeinschaft } from '#lib/domain/fehler.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { vorlagenFuer } from '#lib/domain/traktandenvorlage.js';
+import type { Id } from '#lib/domain/types.js';
 
 /** Die gespeicherte Ordnung als Schlüsselliste, aufsteigend nach Position. `null`: keine gespeichert. */
 export async function holeTraktandenordnung(

@@ -43,7 +43,7 @@
  * dem berichtigten Beleg. Die Probe in `tests/domain/regelwerksfassungen.test.ts`
  * hält fest, dass sie nicht verloren gehen.
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_09_29 } from './quorum-2026-09-29';
 
 const ERSTE_BEDINGUNG_QUELLE = '(Wermelinger, SVIT-Kommentar 2023, Art. 712a Rz. 135)';
@@ -154,4 +154,4 @@ export const REGELWERK_2026_09_30 = {
 		const neu = KNOTEN_NEU[k.id];
 		return neu ? { ...k, ...neu } : k;
 	})
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

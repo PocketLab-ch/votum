@@ -38,6 +38,7 @@ import { nachAbsendung, nachladeWarter } from './absendung.mjs';
 import { warteNachNavigation } from './bereit.mjs';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const PLAYWRIGHT_PFAD = playwrightPfad();
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
 const BENUTZER = process.env.BENUTZER ?? 'pruefer';
@@ -134,7 +135,7 @@ async function abschicken(seite, knopf) {
 	 *
 	 * `count()` wartet nicht — anders als ein Klick, der von selbst auf sein
 	 * Ziel wartet. Solange die Sitzungsleitung bei jeder Absendung neu lud,
-	 * stand die Seite danach fertig da. Seit sie über `$lib/absenden.ts`
+	 * stand die Seite danach fertig da. Seit sie über `#lib/absenden.js`
 	 * schickt und die Bausteine des aufgerufenen Geschäfts in einem `{#key}`
 	 * hängen, wird beim Wechsel zerstört und neu gebaut: Für wenige
 	 * Millisekunden ist der Knopf weg. Ein Mensch trifft dieses Fenster nicht,
@@ -153,7 +154,7 @@ async function abschicken(seite, knopf) {
 	 * **Und auf das Nachladen warten, nicht auf `domcontentloaded`**
 	 * (28.08.2026). Hier stand `waitForLoadState('domcontentloaded')` plus
 	 * 350 ms. Solange die Sitzungsleitung bei jeder Absendung neu lud, war das
-	 * richtig. Seit sie über `$lib/absenden.ts` schickt, kehrt der Zustand
+	 * richtig. Seit sie über `#lib/absenden.js` schickt, kehrt der Zustand
 	 * sofort zurück — er ist ja längst erreicht —, während `update()` sein
 	 * `invalidateAll()` noch gegen den Server fährt. Auf dieser Seite dauert
 	 * das länger als 350 ms, und der Durchlauf las den Stand von vorher.
@@ -194,7 +195,7 @@ async function abschicken(seite, knopf) {
  * navigation to /z». Das ist kein Befund an der Anwendung — beide Navigationen
  * führen zum selben Ziel.
  *
- * Seit die Sitzungsleitung über `$lib/absenden.ts` schickt, verschiebt sich das
+ * Seit die Sitzungsleitung über `#lib/absenden.js` schickt, verschiebt sich das
  * Zusammentreffen: Die Verkündung kommt früher, weil kein Seitenaufbau mehr
  * dazwischenliegt. Deshalb ein zweiter Versuch statt einer längeren Frist —
  * eine Frist wäre auf einem langsameren Rechner wieder zu kurz.
@@ -1359,7 +1360,7 @@ try {
 				block.locator('form[action="?/erfassen"] button[type="submit"]')
 			);
 
-			const seitentext = (await leitung.locator('main').innerText()).replace(/\s+/g, ' ');
+			const seitentext = (await haupttext(leitung)).replace(/\s+/g, ' ');
 			behaupte(
 				/Alle \d+ haben abgestimmt/.test(seitentext),
 				`Nicht alle gezählt — die Prüfung liefe ins Leere: ${seitentext.slice(0, 200)}`
@@ -2179,7 +2180,7 @@ try {
 	/**
 	 * **Eine abgewiesene Summenerfassung behält die gezählten Zahlen.**
 	 *
-	 * Regel 1 in `$lib/absenden.ts`: «eine Absage behält das Getippte».
+	 * Regel 1 in `#lib/absenden.js`: «eine Absage behält das Getippte».
 	 * `?/summen` läuft mit `reset: false` und leert die drei Felder selbst,
 	 * wenn eine Handzählung **zurückgenommen** wurde. Die erste Fassung dieses
 	 * Griffs fragte nur `if (!handzaehlung)` — und das ist auch wahr, solange

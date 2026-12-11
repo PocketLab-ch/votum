@@ -11,7 +11,7 @@ import {
 	vertretungssatz,
 	beschlussfaehigkeitssatz,
 	zweitversammlungssatz
-} from '$lib/domain/einladung';
+} from '#lib/domain/einladung.js';
 
 const ABEND = {
 	gemeinschaftName: 'STWEG Sonnenhof',

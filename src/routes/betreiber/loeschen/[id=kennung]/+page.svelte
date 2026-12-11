@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Rueckfragefenster from '$lib/components/Rueckfragefenster.svelte';
-	import { datumLang, istKalendertag } from '$lib/domain/datum';
-	import { anfechtungsfristEnde, loeschbarAb, RESERVE_TAGE } from '$lib/domain/loeschfrist';
+	import { absenden } from '#lib/absenden.js';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Rueckfragefenster from '#lib/components/Rueckfragefenster.svelte';
+	import { datumLang, istKalendertag } from '#lib/domain/datum.js';
+	import { anfechtungsfristEnde, loeschbarAb, RESERVE_TAGE } from '#lib/domain/loeschfrist.js';
 
 	/**
 	 * Eine Versammlung nach Ablauf der Anfechtungsfrist löschen (17.09.2026).
 	 *
-	 * **Die Rechnung steht im Kern** (`$lib/domain/loeschfrist`) und läuft hier
+	 * **Die Rechnung steht im Kern** (`#lib/domain/loeschfrist.js`) und läuft hier
 	 * mit, während man das Datum eintippt: Wer den Tag der Zustellung ändert,
 	 * sieht sofort, ab wann gelöscht werden darf. Entschieden wird trotzdem auf
 	 * dem Server und in der Datenbank.

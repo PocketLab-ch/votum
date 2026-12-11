@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import type { HeadCountMode, Stichentscheid } from '$lib/domain/types';
+	import type { HeadCountMode, Stichentscheid } from '#lib/domain/types.js';
 	import {
 		GEMEINSCHAFTSARTEN,
 		gemeinschaftsfelder,
@@ -9,13 +9,13 @@
 		STICHENTSCHEID_EINFUEHRUNG,
 		TRAEGERSCHAFT_IN_WORTEN,
 		TRAEGERSCHAFTEN
-	} from '$lib/domain/gemeinschaft';
-	import { KI_FUNKTIONEN, KI_FUNKTIONSNAMEN } from '$lib/domain/ki';
-	import { STICHENTSCHEID_VERWALTER_UMSTRITTEN_EINSTELLUNG } from '$lib/domain/auszaehlung';
-	import { KLAUSEL_MIT_WENIGER_OFFEN, KLAUSEL_SICHER } from '$lib/domain/reglement';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import Wahlliste from '$lib/components/Wahlliste.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
+	} from '#lib/domain/gemeinschaft.js';
+	import { KI_FUNKTIONEN, KI_FUNKTIONSNAMEN } from '#lib/domain/ki.js';
+	import { STICHENTSCHEID_VERWALTER_UMSTRITTEN_EINSTELLUNG } from '#lib/domain/auszaehlung.js';
+	import { KLAUSEL_MIT_WENIGER_OFFEN, KLAUSEL_SICHER } from '#lib/domain/reglement.js';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import Wahlliste from '#lib/components/Wahlliste.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
 
 	const kifunktionen = KI_FUNKTIONEN.map((k) => ({ kennung: k, name: KI_FUNKTIONSNAMEN[k] }));
 
@@ -366,7 +366,7 @@
 				ohne Suchfeld.
 				
 				Seit dem 26.08.2026 macht das `Suchauswahl.svelte` für alle Auswahlfelder
-				aus dem Bestand; die Schwelle steht in `$lib/domain/listensuche` und ist dieselbe
+				aus dem Bestand; die Schwelle steht in `#lib/domain/listensuche.js` und ist dieselbe
 				wie hier von Hand. Die Vorgabe steht oben und ist der Normalfall —
 				nicht die Ausnahme.
 			-->
@@ -459,7 +459,7 @@
 			Entwicklungsservers gehalten.
 
 			Dieselbe Regel wie überall im Projekt: der Anfangswert über
-			`anfangswert()` aus `$lib/felder` — im Browser unkontrolliert, auf dem
+			`anfangswert()` aus `#lib/felder.js` — im Browser unkontrolliert, auf dem
 			Server als Attribut im HTML.
 		-->
 		<input

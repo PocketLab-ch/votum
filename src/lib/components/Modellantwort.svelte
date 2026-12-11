@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { HERKUNFTSHINWEIS, modellherkunft } from '$lib/domain/ki';
+	import { HERKUNFTSHINWEIS, modellherkunft } from '#lib/domain/ki.js';
 
 	/**
 	 * Eine Umrandung um alles, was ein Sprachmodell formuliert hat (Audit B-09).

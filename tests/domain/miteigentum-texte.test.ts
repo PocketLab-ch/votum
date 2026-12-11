@@ -24,10 +24,10 @@ import {
 	type Beschlussfaehigkeitsregel,
 	type Feststellung,
 	type Versammlungsstufe
-} from '$lib/domain/beschlussfaehigkeit';
-import { beschlussfaehigkeitssatz, MEHRHEIT_ALLER_EINLADUNG, zweitversammlungssatz } from '$lib/domain/einladung';
-import { versammlungsstufe } from '$lib/domain/klartext';
-import { neuAnZweiterProtokoll } from '$lib/domain/mehrhinweise';
+} from '#lib/domain/beschlussfaehigkeit.js';
+import { beschlussfaehigkeitssatz, MEHRHEIT_ALLER_EINLADUNG, zweitversammlungssatz } from '#lib/domain/einladung.js';
+import { versammlungsstufe } from '#lib/domain/klartext.js';
+import { neuAnZweiterProtokoll } from '#lib/domain/mehrhinweise.js';
 
 /** Was in keinem dieser Sätze stehen darf. */
 const VERBOTEN = /Reglement|1\/100|Hundertstel|712p|Stockwerkeigentümer\b/;

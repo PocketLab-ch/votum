@@ -8,18 +8,18 @@
  */
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { LEITUNGSFELDER, pruefeLeitungsnamen } from '$lib/domain/versammlung';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { stelleBeschlussfaehigkeitFest, type Feststellungsgrundlage } from '$lib/domain/beschlussfaehigkeit';
-import { beteiligungDerAnwesenden, standVon } from '$lib/domain/anwesenheit';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { LEITUNGSFELDER, pruefeLeitungsnamen } from '#lib/domain/versammlung.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { stelleBeschlussfaehigkeitFest, type Feststellungsgrundlage } from '#lib/domain/beschlussfaehigkeit.js';
+import { beteiligungDerAnwesenden, standVon } from '#lib/domain/anwesenheit.js';
 import { bestaetigeAnwesenheit, holeAnwesenheitsereignisse } from './anwesenheit';
 import { parteienAmTag } from './personen';
 import { holeMomentaufnahme } from './freigabe';
 import { holeAnwesenheitsregeln } from './reglement';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
-import { pruefeAufnahme, type Aufnahmelage } from '$lib/domain/zuordnung';
-import { planeUmlegung, type Mittagende, type Umlegeplan } from '$lib/domain/umlegen';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { pruefeAufnahme, type Aufnahmelage } from '#lib/domain/zuordnung.js';
+import { planeUmlegung, type Mittagende, type Umlegeplan } from '#lib/domain/umlegen.js';
 import {
 	bearbeiteVersammlung,
 	eroeffneVersammlung,
@@ -30,17 +30,17 @@ import { vereinheitlicheListe } from './geschaeft';
 import { holeAuswertung } from './auswertung';
 import { holeTraktanden } from './traktanden';
 import { durchFolgeantraegeEntschieden, holeFolgeantragslagen } from './protokoll';
-import type { Id } from '$lib/domain/types';
-import type { Betriebsart, Versammlungsart, Versammlungszustand } from '$lib/domain/versammlung';
-import type { Versammlungsstufe } from '$lib/domain/beschlussfaehigkeit';
+import type { Id } from '#lib/domain/types.js';
+import type { Betriebsart, Versammlungsart, Versammlungszustand } from '#lib/domain/versammlung.js';
+import type { Versammlungsstufe } from '#lib/domain/beschlussfaehigkeit.js';
 import {
 	Schreibkonflikt,
 	konfliktsatz,
 	veralteteFelder,
 	type Schreibstand
-} from '$lib/domain/schreibstand';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
-import { istKalendertag } from '$lib/domain/datum';
+} from '#lib/domain/schreibstand.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { istKalendertag } from '#lib/domain/datum.js';
 
 export interface Versammlungstag {
 	id: Id;
@@ -1049,7 +1049,7 @@ async function haeuserDesAbends(
  * Kennung eine Versammlung ansteuern, die heute gar nicht mittagt.
  *
  * **Kein Rechtegewinn, sondern eine fehlende Zusicherung** — dieselbe Lage wie
- * bei `$lib/server/zugehoerigkeit`: dass eine Handlung nur trifft, was auf der
+ * bei `#lib/server/zugehoerigkeit.js`: dass eine Handlung nur trifft, was auf der
  * Seite steht, von der sie ausgelöst wurde.
  *
  * **Warum sie hier steht und nicht dreimal daneben** (08.09.2026). Dieselbe

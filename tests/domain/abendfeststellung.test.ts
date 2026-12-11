@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { abendfeststellungssatz, type Hausbefund } from '$lib/domain/beschlussfaehigkeit';
+import { abendfeststellungssatz, type Hausbefund } from '#lib/domain/beschlussfaehigkeit.js';
 
 /**
  * Der Satz, den die Sitzungsleitung nach dem Feststellen liest.

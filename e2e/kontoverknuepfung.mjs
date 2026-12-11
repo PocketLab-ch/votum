@@ -20,6 +20,7 @@ import { playwrightPfad } from './playwright-pfad.mjs';
 import { createRequire } from 'node:module';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 /** Das Repo dieses Drehbuchs; dort liegt die Compose-Datei des Dev-Stapels. */
 const REPO = fileURLToPath(new URL('..', import.meta.url));
 
@@ -408,7 +409,7 @@ try {
 	await schritt('Auf «Mein Konto» steht der eigene Stand', async () => {
 		await admin.goto(`${ZIEL}/konto`, { waitUntil: 'domcontentloaded' });
 		await admin.waitForSelector('html[data-bereit="1"]', { timeout: 45000 }).catch(() => {});
-		const text = (await admin.locator('main').innerText()).replace(/\s+/g, ' ');
+		const text = (await haupttext(admin)).replace(/\s+/g, ' ');
 		behaupte(
 			/Anmeldung über Authentik/i.test(text),
 			'Der Abschnitt zur Verknüpfung fehlt auf der eigenen Kontoseite'

@@ -14,23 +14,23 @@
  * Freigabe ab und der Kasten «Erfordernisse nachziehen» zeigt den Weg.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { erhebeFreigabelage, gibVersammlungFrei, holeMomentaufnahme } from '$lib/server/freigabe';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erhebeFreigabelage, gibVersammlungFrei, holeMomentaufnahme } from '#lib/server/freigabe.js';
 import {
 	bearbeiteTraktandum,
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	holeTraktanden
-} from '$lib/server/traktanden';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { oeffneAbstimmung } from '$lib/server/abstimmung';
-import { holeLesarteneinstellung, speichereLesarten } from '$lib/server/lesarten';
-import { erfordernisseNachziehen, veralteteErfordernisse } from '$lib/server/reglement';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/traktanden.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { oeffneAbstimmung } from '#lib/server/abstimmung.js';
+import { holeLesarteneinstellung, speichereLesarten } from '#lib/server/lesarten.js';
+import { erfordernisseNachziehen, veralteteErfordernisse } from '#lib/server/reglement.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

@@ -9,8 +9,8 @@
  * 1000; da oder vertreten sind p1 bis p7, p7 ist im Ausstand.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
 import {
 	AUSSTAND_BEI_GEWAEHLTER_BASIS_AB,
 	ausstandBleibtBeiGewaehlterBasis,
@@ -19,14 +19,14 @@ import {
 	setzeErfordernis,
 	uebersteuere,
 	type Erfordernis
-} from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
-import { wendeReglementAn } from '$lib/domain/reglement';
-import { erfordernisFuerRueckkommen } from '$lib/domain/rueckkommen';
-import { zaehleAus, type Auszaehlungslage } from '$lib/domain/auszaehlung';
-import { mappenrechnungAus } from '$lib/domain/auszaehlmappe';
-import { FREIGABEVERMERK_ZUSATZ, ZAEHLUNG_ANWESENDE, ZAEHLUNG_ANWESENDE_VORHER } from '$lib/rules/quorum-2026-11-16';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
+import { wendeReglementAn } from '#lib/domain/reglement.js';
+import { erfordernisFuerRueckkommen } from '#lib/domain/rueckkommen.js';
+import { zaehleAus, type Auszaehlungslage } from '#lib/domain/auszaehlung.js';
+import { mappenrechnungAus } from '#lib/domain/auszaehlmappe.js';
+import { FREIGABEVERMERK_ZUSATZ, ZAEHLUNG_ANWESENDE, ZAEHLUNG_ANWESENDE_VORHER } from '#lib/rules/quorum-2026-11-16.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const NEU = holeRegelwerk('2026-11-16');
 const VOR = holeRegelwerk('2026-11-15');

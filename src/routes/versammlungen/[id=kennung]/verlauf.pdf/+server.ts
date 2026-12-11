@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { holeSiegel, holeVerlaufspdf } from '$lib/server/siegel';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { FachlicherFehler } from '$lib/domain/fehler';
+import { holeSiegel, holeVerlaufspdf } from '#lib/server/siegel.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 import type { RequestHandler } from './$types';
 
 /**

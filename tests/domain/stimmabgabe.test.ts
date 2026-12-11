@@ -4,7 +4,7 @@ import {
 	istMischform,
 	nichtGefragte,
 	stimmabgabeabschnitt
-} from '$lib/domain/stimmabgabe';
+} from '#lib/domain/stimmabgabe.js';
 
 /**
  * Was das Protokoll über die Mischform sagt.

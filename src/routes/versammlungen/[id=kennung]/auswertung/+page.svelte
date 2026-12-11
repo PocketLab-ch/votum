@@ -4,21 +4,21 @@
 		andereLesartInWorten,
 		zustimmungBetroffenerGefragt,
 		zweitesErgebnisImProtokoll
-	} from '$lib/domain/auszaehlung';
+	} from '#lib/domain/auszaehlung.js';
 	import {
 		ausstehendeNamen,
 		ergebnislage,
 		imAusstandInWorten,
 		stimmtNichtInWorten,
 		zustimmungImSaalOderVorabInWorten
-	} from '$lib/domain/auszaehlung';
-	import { ersetzungInKuerze } from '$lib/domain/folgeantragsersetzung';
+	} from '#lib/domain/auszaehlung.js';
+	import { ersetzungInKuerze } from '#lib/domain/folgeantragsersetzung.js';
 	import {
 		AUSWERTUNG_VON_HAND_ABGESTIMMT,
 		einwandInDerAuswertung,
 		ergebnissatzDerAuswertung,
 		rueckzugInDerAuswertung
-	} from '$lib/domain/protokoll';
+	} from '#lib/domain/protokoll.js';
 	let { data } = $props();
 
 	const v = $derived(data.versammlung);

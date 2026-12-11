@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { datumLang } from '$lib/domain/datum';
-	import Saalbild from '$lib/components/Saalbild.svelte';
-	import Vollbildecke from '$lib/components/Vollbildecke.svelte';
-	import Beschlussfaehigkeitsanzeige from '$lib/components/Beschlussfaehigkeitsanzeige.svelte';
-	import { nachzieher } from '$lib/components/neuladen';
-	import type { Stromnachricht } from '$lib/server/ereignisstrom';
+	import { datumLang } from '#lib/domain/datum.js';
+	import Saalbild from '#lib/components/Saalbild.svelte';
+	import Vollbildecke from '#lib/components/Vollbildecke.svelte';
+	import Beschlussfaehigkeitsanzeige from '#lib/components/Beschlussfaehigkeitsanzeige.svelte';
+	import { nachzieher } from '#lib/components/neuladen.js';
+	import type { Stromnachricht } from '#lib/server/ereignisstrom.js';
 
 	let { data } = $props();
 

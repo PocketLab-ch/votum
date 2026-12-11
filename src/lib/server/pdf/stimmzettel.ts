@@ -47,11 +47,11 @@
  * auf jedem Zettel, weil im Ausfall niemand ein Handbuch aufschlägt.
  */
 import { rgb, type PDFFont, type PDFPage } from 'pdf-lib';
-import { A4, mm, umbrich } from '$lib/domain/textsatz';
+import { A4, mm, umbrich } from '#lib/domain/textsatz.js';
 import { GRAU, LINIE, SCHWARZ, hoeheVon, messer, neuesBlatt, zeichneText } from './basis';
 import { datumLang } from './traktandenliste';
-import { ZETTEL_AUFBEWAHREN } from '$lib/domain/auszaehlmappe';
-import type { KoepfeAufPapier } from '$lib/domain/auszaehlung';
+import { ZETTEL_AUFBEWAHREN } from '#lib/domain/auszaehlmappe.js';
+import type { KoepfeAufPapier } from '#lib/domain/auszaehlung.js';
 
 /**
  * Der Absatz des Zählblatts zur geheimen Abstimmung (Block c1); auch im Handbuch, «Der Weg auf Papier». Block c3d

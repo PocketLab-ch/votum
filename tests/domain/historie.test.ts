@@ -6,8 +6,8 @@ import {
 	planeZuordnung,
 	ueberschneidet,
 	type Zuordnung
-} from '$lib/domain/historie';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/historie.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 
 function z(id: string, partyId: string, von: string, bis: string | null = null): Zuordnung {
 	return { id, partyId, validFrom: von, validTo: bis };

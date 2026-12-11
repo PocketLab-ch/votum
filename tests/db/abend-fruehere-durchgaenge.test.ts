@@ -13,25 +13,25 @@
  * Erfundene Gemeinschaften und Namen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung, schliesseVersammlung } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, holeTafel, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { erstelleGeschaeft } from '$lib/server/geschaeft';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung, schliesseVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, holeTafel, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { erstelleGeschaeft } from '#lib/server/geschaeft.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
 import {
 	holeTraktanden,
 	nimmTraktandumAuf,
 	setzeGewaehltesErfordernis,
 	stelleRueckkommensantrag,
 	ziehAntragZurueck
-} from '$lib/server/traktanden';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { setzeBeschlussvermerk, setzeProtokollnotiz } from '$lib/server/protokoll';
-import { gibStimmenAb, haltBeschlussVonHandFest, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
-import { ohneNamenBeimWeggang, stelleAbendzusammenstellungZusammen } from '$lib/server/gemeinsamesprotokoll';
-import { ermittleStand } from '$lib/server/versammlungsstand';
+} from '#lib/server/traktanden.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { setzeBeschlussvermerk, setzeProtokollnotiz } from '#lib/server/protokoll.js';
+import { gibStimmenAb, haltBeschlussVonHandFest, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
+import { ohneNamenBeimWeggang, stelleAbendzusammenstellungZusammen } from '#lib/server/gemeinsamesprotokoll.js';
+import { ermittleStand } from '#lib/server/versammlungsstand.js';
 import { pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

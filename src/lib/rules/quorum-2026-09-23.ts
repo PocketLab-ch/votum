@@ -198,7 +198,7 @@
  *      erster Halbsatz, Rz. 214 ad Art. 712a).
  *   3. Die Laienbefunde, siehe oben.
  */
-import type { Ergebnisknoten, Reglementsverhalten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Reglementsverhalten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_09_22 } from './quorum-2026-09-22';
 
 const KNOTEN_NEU: Record<string, Partial<Ergebnisknoten>> = {
@@ -517,4 +517,4 @@ export const REGELWERK_2026_09_23 = {
 			...(verhalten !== undefined ? { reglementsverhalten: verhalten } : {})
 		};
 	})
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

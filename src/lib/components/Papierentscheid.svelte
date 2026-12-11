@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
+	import { absenden } from '#lib/absenden.js';
 
 	/**
 	 * Der Kasten unmittelbar nach dem Einlass, mit einem Fenster von fünf

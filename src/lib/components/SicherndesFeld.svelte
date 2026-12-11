@@ -30,7 +30,7 @@
 	 * Versammlungsraum ist das keine Zierde.
 	 */
 	import { tick, untrack } from 'svelte';
-	import { LEERES_PROTOKOLL, darfLeerSein } from '$lib/domain/protokoll';
+	import { LEERES_PROTOKOLL, darfLeerSein } from '#lib/domain/protokoll.js';
 
 	let {
 		/** Wohin gesichert wird — der JSON-Endpunkt. */
@@ -194,7 +194,7 @@
 				headers: { 'content-type': 'application/json' },
 				// Beim Erzwingen **kein** `bisher` — ein fehlender Stand heisst «nicht
 				// prüfen». Ein leerer Stand hiesse «das Feld war leer», und das ist
-				// etwas anderes (siehe $lib/domain/schreibstand).
+				// etwas anderes (siehe #lib/domain/schreibstand).
 				body: JSON.stringify({ feld, traktandum, text, ...(erzwingen ? {} : { bisher: gesichert }) })
 			});
 			const daten = await antwort.json().catch(() => ({}));

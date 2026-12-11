@@ -29,7 +29,7 @@
  * der Annotation `: PageServerLoad` **aus `./$types`** an der Route) erhalten.
  */
 import { error } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 
 export function mitAbsage<L>(laden: L): L {
 	return (async (ereignis: never) => {

@@ -14,7 +14,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { isRedirect } from '@sveltejs/kit';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
 import { actions as eigentuemerAktionen } from '../../src/routes/gemeinschaften/[id=kennung]/eigentuemer/+page.server';
 import { actions as neuAktionen } from '../../src/routes/gemeinschaften/neu/+page.server';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';

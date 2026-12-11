@@ -14,10 +14,10 @@ import { frage, haltNutzungFest, vermerkeEntscheid } from './ki';
 import type { Entscheidbindung } from './ki';
 import { namenDerGemeinschaft } from './kinamen';
 import type { Handelnder } from './audit';
-import { enthuelle, maskiereFelder } from '$lib/domain/namensschutz';
-import { absatzauftrag, lesbarerAbsatz } from '$lib/domain/protokollentwurf';
-import type { Entscheid } from '$lib/domain/ki';
-import type { Id } from '$lib/domain/types';
+import { enthuelle, maskiereFelder } from '#lib/domain/namensschutz.js';
+import { absatzauftrag, lesbarerAbsatz } from '#lib/domain/protokollentwurf.js';
+import type { Entscheid } from '#lib/domain/ki.js';
+import type { Id } from '#lib/domain/types.js';
 
 export interface Absatzvorschlag {
 	traktandumId: Id;

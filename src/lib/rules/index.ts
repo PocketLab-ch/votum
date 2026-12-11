@@ -11,7 +11,7 @@
  * Der Wächter `tests/waechter/fassungsabdruck.test.ts` hält das fest: Je Fassung
  * ein Abdruck; eine neue Fassung trägt dort ihren Wert ein.
  */
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_07_30 } from './quorum-2026-07-30';
 import { REGELWERK_2026_08_05 } from './quorum-2026-08-05';
 import { REGELWERK_2026_08_15 } from './quorum-2026-08-15';

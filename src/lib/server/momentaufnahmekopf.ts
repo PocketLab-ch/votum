@@ -12,9 +12,9 @@
  * Gelesen wird `SELECT *`, damit eine neue Spalte nicht an einer zweiten
  * Spaltenliste hängen bleibt.
  */
-import type { Universalvariante } from '$lib/domain/ausnahmen';
-import type { Lesartenwahl } from '$lib/domain/lesarten';
-import type { HeadCountMode, Id, Snapshot, Stichentscheid } from '$lib/domain/types';
+import type { Universalvariante } from '#lib/domain/ausnahmen.js';
+import type { Lesartenwahl } from '#lib/domain/lesarten.js';
+import type { HeadCountMode, Id, Snapshot, Stichentscheid } from '#lib/domain/types.js';
 
 /** Die Spalten von `snapshot`, die der Kopf liest. */
 export interface Momentaufnahmezeile {

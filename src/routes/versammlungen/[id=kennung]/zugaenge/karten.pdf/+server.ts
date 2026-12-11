@@ -1,18 +1,18 @@
-import { holeNeutraktandenfussnote } from '$lib/server/neutraktanden';
-import { holeLesarten } from '$lib/server/lesarten';
-import { holeParteinamen } from '$lib/server/eigentuemer';
+import { holeNeutraktandenfussnote } from '#lib/server/neutraktanden.js';
+import { holeLesarten } from '#lib/server/lesarten.js';
+import { holeParteinamen } from '#lib/server/eigentuemer.js';
 import { error, redirect } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { holeBetreiber, holeBriefkopf } from '$lib/server/betreiber';
-import { holeTraktanden } from '$lib/server/traktanden';
-import { erzeugeKartensatz } from '$lib/server/kartensatz';
-import { fuegeZusammen, seitenEinzeln } from '$lib/server/pdf/basis';
-import { erzeugeTraktandenliste } from '$lib/server/pdf/traktandenliste';
-import { erzeugeZugangskarte, erzeugeZugangskarten } from '$lib/server/pdf/zugangskarte';
-import { erzeugeVollmachtsformular } from '$lib/server/pdf/vollmachtsformular';
-import { ausserAbsage } from '$lib/server/nulsperre';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { holeBetreiber, holeBriefkopf } from '#lib/server/betreiber.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
+import { erzeugeKartensatz } from '#lib/server/kartensatz.js';
+import { fuegeZusammen, seitenEinzeln } from '#lib/server/pdf/basis.js';
+import { erzeugeTraktandenliste } from '#lib/server/pdf/traktandenliste.js';
+import { erzeugeZugangskarte, erzeugeZugangskarten } from '#lib/server/pdf/zugangskarte.js';
+import { erzeugeVollmachtsformular } from '#lib/server/pdf/vollmachtsformular.js';
+import { ausserAbsage } from '#lib/server/nulsperre.js';
 import type { RequestHandler } from './$types';
-import { herkunft } from '$lib/server/herkunft';
+import { herkunft } from '#lib/server/herkunft.js';
 
 /**
  * Erzeugt Zugänge und liefert die Karten dazu — in einem Zug.

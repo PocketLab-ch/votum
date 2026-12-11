@@ -31,7 +31,7 @@
  *    Warten nicht vertragen (`NACH_K`; Fach F-1 bis F-3, Laien L-1 bis L-3). Der Kernsatz
  *    selbst bleibt zeichengleich; er ist auch in der FAQ der Website geprüft.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_21 } from './quorum-2026-11-21';
 import {
 	RUECKNAHME_VOR_DER_WAHL as RUECKNAHME_VORHER,

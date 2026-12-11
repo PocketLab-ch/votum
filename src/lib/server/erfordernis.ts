@@ -9,10 +9,10 @@
 import { alsBetreiber } from './db';
 import { schreibeUebergang, type Handelnder } from './audit';
 import { KENNUNGSFORM } from './zugehoerigkeit';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Uebergang } from '$lib/domain/verlauf';
-import type { Id } from '$lib/domain/types';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Uebergang } from '#lib/domain/verlauf.js';
+import type { Id } from '#lib/domain/types.js';
 
 /**
  * Schreibt den Übergang in den Verlauf und gibt sein Ergebnis zurück.

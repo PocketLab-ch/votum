@@ -1,9 +1,9 @@
 <script lang="ts">
-	import GemeinschaftFormular from '$lib/components/GemeinschaftFormular.svelte';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import { datumLang, tagVon } from '$lib/domain/datum';
-	import { anfangswert } from '$lib/felder';
+	import GemeinschaftFormular from '#lib/components/GemeinschaftFormular.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import { datumLang, tagVon } from '#lib/domain/datum.js';
+	import { anfangswert } from '#lib/felder.js';
 
 	let { data, form } = $props();
 

@@ -7,40 +7,40 @@
  * Weg bis in den Durchgang übersteht.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei, holeMomentaufnahme } from '$lib/server/freigabe';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, holeMomentaufnahme } from '#lib/server/freigabe.js';
 import {
 	bearbeiteTraktandum,
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	holeTraktanden,
 	setzeGewaehltesErfordernis
-} from '$lib/server/traktanden';
-import { erfordernisseNachziehen, veralteteErfordernisse } from '$lib/server/reglement';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+} from '#lib/server/traktanden.js';
+import { erfordernisseNachziehen, veralteteErfordernisse } from '#lib/server/reglement.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	gibStimmenAb,
 	holeErgebnis,
 	holeMomentaufnahmeIn,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
-import { speichereAusnahmen } from '$lib/server/ausnahmen';
+} from '#lib/server/abstimmung.js';
+import { speichereAusnahmen } from '#lib/server/ausnahmen.js';
 import {
 	holeLesarten,
 	holeLesarteneinstellung,
 	speichereLesarten,
 	speichereLesartenrecht
-} from '$lib/server/lesarten';
-import { alsBetreiber } from '$lib/server/db';
-import { lesartVon, wendeLesartAn } from '$lib/domain/lesarten';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/lesarten.js';
+import { alsBetreiber } from '#lib/server/db.js';
+import { lesartVon, wendeLesartAn } from '#lib/domain/lesarten.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

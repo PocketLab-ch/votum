@@ -27,7 +27,7 @@
  * **Nur in der Anwendung.** Der Website-Abzug nimmt den Hinweis heraus (`NUR_ANWENDUNG` in
  * `scripts/quorumsbaum-export.mjs`); dort stünde er neben dem Absatz, aus dem er stammt.
  */
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_26, VOR_K, PROZESS_ID } from './quorum-2026-11-26';
 
 const VOR = REGELWERK_2026_11_26;

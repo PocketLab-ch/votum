@@ -7,11 +7,11 @@
  * Export selbst (`REGLEMENT_WEBSITE`, Prüfsumme; im Prüflauf über `scripts/check-abzug.mjs`).
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { ergebniskarte, FOLGE_DER_WAHL_NUR_MILDER, kastenEinmalAb, vereinbartBedingung } from '$lib/domain/entscheidbaum';
-import { EINFUEHRUNG_NOCH_ANFECHTBAR, karteMitReglement, type Reglementsregel } from '$lib/domain/reglement';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { ergebniskarte, FOLGE_DER_WAHL_NUR_MILDER, kastenEinmalAb, vereinbartBedingung } from '#lib/domain/entscheidbaum.js';
+import { EINFUEHRUNG_NOCH_ANFECHTBAR, karteMitReglement, type Reglementsregel } from '#lib/domain/reglement.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import {
 	ANFECHTUNG_EINFUEHRUNG,
@@ -30,9 +30,9 @@ import {
 	VOLLZUG_ERWEITERT,
 	VOLLZUG_VORHER,
 	VOR_K
-} from '$lib/rules/quorum-2026-12-03';
-import { TRAKTANDUM_ANWENDUNG } from '$lib/rules/quorum-2026-12-02';
-import { TRAKTANDUM as TRAKTANDUM_VORHER, VOR_K as VOR_K_VORHER } from '$lib/rules/quorum-2026-12-01';
+} from '#lib/rules/quorum-2026-12-03.js';
+import { TRAKTANDUM_ANWENDUNG } from '#lib/rules/quorum-2026-12-02.js';
+import { TRAKTANDUM as TRAKTANDUM_VORHER, VOR_K as VOR_K_VORHER } from '#lib/rules/quorum-2026-12-01.js';
 
 const NEU = holeRegelwerk('2026-12-03');
 const VOR = holeRegelwerk('2026-12-02');

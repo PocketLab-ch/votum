@@ -27,7 +27,7 @@
  * **Geprüft** mit Laien- und Fachprüfung für die Sitzungsleitung (`quellen`
  * `pruefung/berichte/2026-10-20-votum-erweiterung-einstimmigkeit.md`).
  */
-import type { Ergebnisknoten, HinweisUnterRegel, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, HinweisUnterRegel, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_22 } from './quorum-2026-10-22';
 import {
 	HINWEIS as HINWEIS_VORHER,

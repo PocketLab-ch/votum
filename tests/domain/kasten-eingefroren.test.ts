@@ -9,8 +9,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { alleFassungen } from '$lib/rules';
-import { KASTEN_GEGLIEDERT_AB, ergebniskarte } from '$lib/domain/entscheidbaum';
+import { alleFassungen } from '#lib/rules/index.js';
+import { KASTEN_GEGLIEDERT_AB, ergebniskarte } from '#lib/domain/entscheidbaum.js';
 import { kastenpruefsummen } from './kasten-eingefroren.rechnen';
 
 const FEST: Record<string, string> = JSON.parse(

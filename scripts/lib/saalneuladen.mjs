@@ -21,9 +21,9 @@
  * denselben, der auch mit `invalidateAll()` erfüllt ist.
  *
  * Die Wege daneben:
- *   · `$lib/components/neuladen` — nachziehen, was der Strom nicht trägt, mit
+ *   · `#lib/components/neuladen.js` — nachziehen, was der Strom nicht trägt, mit
  *     Bremse gegen die Endlosschleife.
- *   · `$lib/nachziehen` — nachziehen im Takt, ohne in eine laufende Navigation
+ *   · `#lib/nachziehen.js` — nachziehen im Takt, ohne in eine laufende Navigation
  *     hinein.
  *
  * Wer das Neuladen wirklich braucht, ändert diese Regel und schreibt dazu,

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { nachziehen, type Nachzug } from '$lib/nachziehen';
-	import { datumLang } from '$lib/domain/datum';
-	import { angekreuzt } from '$lib/felder';
+	import { nachziehen, type Nachzug } from '#lib/nachziehen.js';
+	import { datumLang } from '#lib/domain/datum.js';
+	import { angekreuzt } from '#lib/felder.js';
 
 	let { data, form } = $props();
 
@@ -181,7 +181,7 @@
 			 * der Benutzer angefasst hat. Genau dafür ist `reset()` da: Es setzt
 			 * das Feld auf eben diesen Vorgabewert zurück.
 			 */
-			await update();
+			await update({ navigate: false });
 			if (result.type === 'failure') {
 				vermerkform?.reset();
 				nach?.jetzt();

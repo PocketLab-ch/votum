@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { erkenneTrennzeichen, schreibe, zerlege, zerlegePersonen } from '$lib/domain/csv';
+import { erkenneTrennzeichen, schreibe, zerlege, zerlegePersonen } from '#lib/domain/csv.js';
 
 describe('erkenneTrennzeichen', () => {
 	it('erkennt das Semikolon, das Excel in der Schweiz schreibt', () => {

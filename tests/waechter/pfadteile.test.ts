@@ -17,6 +17,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { params } from '../../src/params/index';
 
 const WURZEL = join(process.cwd(), 'src', 'routes');
 
@@ -57,6 +58,23 @@ describe('Pfadteile', () => {
 			ohne.map((t) => t.ort),
 			'Pfadteil ohne Matcher: `[name=kennung]` setzen oder in OHNE_MATCHER begründen'
 		).toEqual([]);
+	});
+
+	it('verwendet nur Matcher, die src/params/index.ts führt', () => {
+		const bekannt = new Set(Object.keys(params));
+		const fehlend = alle.filter((t) => t.matcher !== null && !bekannt.has(t.matcher));
+		expect(
+			fehlend.map((t) => `${t.ort} (${t.matcher})`),
+			'Matcher in defineParams eintragen; sonst bricht erst der Bau mit param_matcher_missing'
+		).toEqual([]);
+	});
+
+	it('lässt mit `kennung` nur eine Kennung durch', async () => {
+		const pruefe = (wert: string) => params.kennung['~standard'].validate(wert);
+		const gut = await pruefe('0b6f3c1e-2a4d-4e8f-9a1b-3c5d7e9f1a2b');
+		expect(gut).toEqual({ value: '0b6f3c1e-2a4d-4e8f-9a1b-3c5d7e9f1a2b' });
+		const schlecht = await pruefe('neu');
+		expect(schlecht).toHaveProperty('issues');
 	});
 
 	it('führt keine Begründung für einen Pfadteil, den es nicht mehr gibt', () => {

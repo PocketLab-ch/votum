@@ -7,13 +7,13 @@
  * Recht»; die zwei Karten, an denen der Satz trägt, behalten ihn.
  */
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import {
 	SONDERRECHT_RECHTSSATZ,
 	ZIRKULAR_RECHTSSATZ,
-} from '$lib/rules/quorum-2026-10-22';
-import { ergebniskarte } from '$lib/domain/entscheidbaum';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
+} from '#lib/rules/quorum-2026-10-22.js';
+import { ergebniskarte } from '#lib/domain/entscheidbaum.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
 
 const VOR = holeRegelwerk('2026-10-21');
 const NEU = holeRegelwerk('2026-10-22');

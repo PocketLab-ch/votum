@@ -14,30 +14,30 @@
  * ein erreichtes Quorum einer ersten Versammlung.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung, stelleAufTraktandum } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { erstelleGeschaeft } from '$lib/server/geschaeft';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { speichereLesarten } from '$lib/server/lesarten';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
-import { vertageAmAbend } from '$lib/server/abendsteuerung';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { stelleAbendzusammenstellungZusammen } from '$lib/server/gemeinsamesprotokoll';
-import { halteBeschlussfaehigkeitFest } from '$lib/server/beschlussfaehigkeit';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung, stelleAufTraktandum } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { erstelleGeschaeft } from '#lib/server/geschaeft.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { speichereLesarten } from '#lib/server/lesarten.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
+import { vertageAmAbend } from '#lib/server/abendsteuerung.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { stelleAbendzusammenstellungZusammen } from '#lib/server/gemeinsamesprotokoll.js';
+import { halteBeschlussfaehigkeitFest } from '#lib/server/beschlussfaehigkeit.js';
 import {
 	feststellungssatz,
 	EINZIGE_GEMEINSCHAFT,
 	EINZIGE_GEMEINSCHAFT_KURZ,
 	EINZIGER_EIGENTUEMER,
 	EINZIGER_EIGENTUEMER_KURZ
-} from '$lib/domain/beschlussfaehigkeit';
-import { NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL, neuAnZweiterHinweis } from '$lib/domain/mehrhinweise';
-import type { Neutraktandenwahl } from '$lib/domain/lesarten';
+} from '#lib/domain/beschlussfaehigkeit.js';
+import { NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL, neuAnZweiterHinweis } from '#lib/domain/mehrhinweise.js';
+import type { Neutraktandenwahl } from '#lib/domain/lesarten.js';
 
 /*
  * **Seit L5 (Migration 174) je Wahl.** Die Gemeinschaften hier stehen auf der
@@ -47,7 +47,7 @@ import type { Neutraktandenwahl } from '$lib/domain/lesarten';
 const SATZ_VORBEREITUNG = neuAnZweiterHinweis('erste', false);
 const SATZ_IM_SAAL = neuAnZweiterHinweis('erste', true);
 const SATZ_AM_ABEND = neuAnZweiterHinweis('erste', true, false);
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { load as hausLoad } from '../../src/routes/versammlungen/[id=kennung]/leitung/+page.server';
 import type { PageData as Hausdaten } from '../../src/routes/versammlungen/[id=kennung]/leitung/$types';
 import { load as abendLoad } from '../../src/routes/tage/[id=kennung]/leitung/+page.server';

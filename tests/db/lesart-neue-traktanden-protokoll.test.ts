@@ -12,24 +12,24 @@
  * Weg die beiden Lagen verbindet.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	schliesseVersammlung,
 	vertageVersammlung
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { speichereAusnahmen } from '$lib/server/ausnahmen';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import { setzeBeschlussvermerk, setzeProtokollnotiz, stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { speichereLesarten } from '$lib/server/lesarten';
-import { holePaket, versiegle } from '$lib/server/siegel';
-import { NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL } from '$lib/domain/mehrhinweise';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { speichereAusnahmen } from '#lib/server/ausnahmen.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import { setzeBeschlussvermerk, setzeProtokollnotiz, stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { speichereLesarten } from '#lib/server/lesarten.js';
+import { holePaket, versiegle } from '#lib/server/siegel.js';
+import { NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL } from '#lib/domain/mehrhinweise.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { entpacke } from './zip';
 import { pruefbetreiber, verbindungenSchliessen } from './helfer';
 

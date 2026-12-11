@@ -13,8 +13,8 @@
  *   ./node_modules/.bin/vite-node scripts/pruefdatei-texte-nach-0047.ts > <ziel>.md
  */
 import { readFileSync } from 'node:fs';
-import { holeRegelwerk } from '$lib/rules';
-import { erfordernisAusKnoten, ergebniskarte, ANGEHOERIGE_BEIM_SETZEN, type Erfordernis } from '$lib/domain/entscheidbaum';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { erfordernisAusKnoten, ergebniskarte, ANGEHOERIGE_BEIM_SETZEN, type Erfordernis } from '#lib/domain/entscheidbaum.js';
 import {
 	erfordernisNachAndererLesart,
 	LESARTEN_VORGABE,
@@ -23,7 +23,7 @@ import {
 	wahlInWorten,
 	wendeLesartAn,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 import {
 	andereLesartInWorten,
 	ANGEHOERIGENLESART_HINWEIS,
@@ -31,11 +31,11 @@ import {
 	lesartProtokollsatz,
 	zweitesErgebnisImProtokoll,
 	type ErgebnisNachAndererLesart
-} from '$lib/domain/auszaehlung';
-import { einwandInDerAuswertung } from '$lib/domain/protokoll';
-import { stimmrechtBeiNutzniessung } from '$lib/domain/nutzniessung';
-import { karteMitEnthaltung, KLAUSEL_MIT_WENIGER_OFFEN, KLAUSEL_SICHER, wendeReglementAn } from '$lib/domain/reglement';
-import { wortlautAnwesendeWebsite } from '$lib/rules/quorum-2026-11-15';
+} from '#lib/domain/auszaehlung.js';
+import { einwandInDerAuswertung } from '#lib/domain/protokoll.js';
+import { stimmrechtBeiNutzniessung } from '#lib/domain/nutzniessung.js';
+import { karteMitEnthaltung, KLAUSEL_MIT_WENIGER_OFFEN, KLAUSEL_SICHER, wendeReglementAn } from '#lib/domain/reglement.js';
+import { wortlautAnwesendeWebsite } from '#lib/rules/quorum-2026-11-15.js';
 
 const RW = holeRegelwerk('2026-11-15');
 const zeilen: string[] = [];

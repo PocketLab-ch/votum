@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeAuswertung } from '$lib/server/auswertung';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeAuswertung } from '#lib/server/auswertung.js';
 import type { PageServerLoad } from './$types';
 
 /**

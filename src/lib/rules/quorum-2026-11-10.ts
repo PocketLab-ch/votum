@@ -133,7 +133,7 @@
  * den Hinweis weiter gegen `ANGEHOERIGE_ANWESENDE`, unter einer Regel steht
  * W12 als Schlüssel und gezeigt wird sein `ersatz`.
  */
-import type { Ergebnisknoten, HinweisUnterRegel, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, HinweisUnterRegel, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_05 } from './quorum-2026-11-05';
 
 export const PROZESSFUEHRUNG_ID = 'k-prozessfuehrung';

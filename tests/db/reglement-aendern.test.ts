@@ -9,15 +9,15 @@
  * was er verweigert.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
 import {
 	aendereReglementsregelAn,
 	erstelleReglementsregel,
 	holeReglementsregeln
-} from '$lib/server/reglement';
+} from '#lib/server/reglement.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { ReglementsregelEingabe } from '$lib/domain/reglement';
-import { FachlicherFehler } from '$lib/domain/fehler';
+import type { ReglementsregelEingabe } from '#lib/domain/reglement.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 
 let betreiberA: string;
 let betreiberB: string;

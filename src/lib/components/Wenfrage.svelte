@@ -31,8 +31,8 @@
 	 * stand dieses Stück Maske als Ausschnitt in zwei Seiten, wortgleich, aber
 	 * mit den Begründungen nur an einer der beiden Stellen.
 	 */
-	import { gefuehrteWahl } from '$lib/felder';
-	import type { PersonenWahl } from '$lib/domain/personenangaben';
+	import { gefuehrteWahl } from '#lib/felder.js';
+	import type { PersonenWahl } from '#lib/domain/personenangaben.js';
 
 	interface Eigenschaften {
 		/** Name des Formularfelds. */

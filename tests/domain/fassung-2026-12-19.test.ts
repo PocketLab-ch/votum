@@ -4,9 +4,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { knotenVon, pruefeRegelwerk, type Ergebnisknoten } from '$lib/domain/regelwerk';
-import { L9_JE_EINHEIT, L9_WERTQUOTEN, lesartVon, pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { knotenVon, pruefeRegelwerk, type Ergebnisknoten } from '#lib/domain/regelwerk.js';
+import { L9_JE_EINHEIT, L9_WERTQUOTEN, lesartVon, pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
 import {
 	EINWAND_IM_SAAL_NUR_MILDER_C3B3,
 	FOLGE_DER_WAHL_NUR_MILDER,
@@ -16,17 +16,17 @@ import {
 	FOLGE_DER_WAHL_UNKLAR_NOTWENDIG_GESUCH_ALLEIN,
 	NEIN_IM_SAAL_UNTERSCHRIFT,
 	erfordernisAusKnoten
-} from '$lib/domain/entscheidbaum';
-import { ZAEHLBASIS_WEG } from '$lib/domain/auszaehlung';
-import { VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '$lib/domain/vonhand';
+} from '#lib/domain/entscheidbaum.js';
+import { ZAEHLBASIS_WEG } from '#lib/domain/auszaehlung.js';
+import { VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '#lib/domain/vonhand.js';
 import {
 	OHNE_KOEPFE_HINWEIS,
 	pruefeReglementsregel,
 	regelOhneKoepfeGiltFuer,
 	wendeReglementAn,
 	type Reglementsregel
-} from '$lib/domain/reglement';
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+} from '#lib/domain/reglement.js';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { saetze } from '../../scripts/lib/textform.mjs';
 import { satzlaengeInOrdnung } from './satzlaenge-schritt8';
 import {
@@ -34,7 +34,7 @@ import {
 	KARTE_L6,
 	JE_EINHEIT_OHNE_WEG as JE_EINHEIT_OHNE_WEG_1218,
 	JE_EINHEIT_OHNE_WEG_WEBSITE as JE_EINHEIT_OHNE_WEG_WEBSITE_1218
-} from '$lib/rules/quorum-2026-12-18';
+} from '#lib/rules/quorum-2026-12-18.js';
 import {
 	ABBRUCH,
 	ANDERE_PERSON,
@@ -66,8 +66,8 @@ import {
 	ZUSTAENDIGKEIT_WARTEN_ALT,
 	begruendungAufDerWebsite,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-12-19';
-import { MAPPE_QUALIFIZIERT_JE_EIGENTUEMER } from '$lib/domain/auszaehlmappe';
+} from '#lib/rules/quorum-2026-12-19.js';
+import { MAPPE_QUALIFIZIERT_JE_EIGENTUEMER } from '#lib/domain/auszaehlmappe.js';
 
 const NEU = holeRegelwerk('2026-12-19');
 const VOR = holeRegelwerk('2026-12-18');

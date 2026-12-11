@@ -14,7 +14,7 @@
  * (`JE_EINHEIT_QUALIFIZIERT`), und in der allgemeinen Erklärung des Wortlauts, die beide Mehre meint, dasselbe als
  * Zusatz (`JE_EINHEIT_ALLGEMEIN`). An Art. 647a Abs. 2 und 647c (einfaches Mehr) bleibt er.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { JE_EINHEIT } from './quorum-2026-12-13';
 import { REGELWERK_2026_12_15, nachDieserFassung as nachDerVorfassung } from './quorum-2026-12-15';
 

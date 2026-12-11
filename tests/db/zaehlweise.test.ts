@@ -15,32 +15,32 @@
  * der niemandem auffällt.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { bearbeiteGemeinschaft, erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { bearbeiteGemeinschaft, erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
 import {
 	gibStimmenAb,
 	holeErgebnis,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
-import { holeMomentaufnahme } from '$lib/server/freigabe';
+} from '#lib/server/abstimmung.js';
+import { holeMomentaufnahme } from '#lib/server/freigabe.js';
 // **Die Kopfstimmen stehen nicht in der Datenbank — sie werden gerechnet.**
 // Die Momentaufnahme hält die Tatsachen fest (Einheiten, Zählweise), und der
 // Kern leitet daraus die Stimmkraft ab (AD-1). Genau deshalb lässt sich sie mit
 // einer Wertetabelle belegen; hier wird geprüft, dass die Kette die richtigen
 // Tatsachen einfriert.
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
 import { pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 
 let betreiber: string;
 let benutzer: string;

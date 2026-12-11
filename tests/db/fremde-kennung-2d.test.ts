@@ -19,13 +19,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
-import { bearbeiteGemeinschaft, erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { bearbeiteVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { verschiebeInGeschaeft } from '$lib/server/geschaeft';
-import { erstelleEigentuemer } from '$lib/server/eigentuemer';
-import { alsBetreiber } from '$lib/server/db';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { bearbeiteGemeinschaft, erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { bearbeiteVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { verschiebeInGeschaeft } from '#lib/server/geschaeft.js';
+import { erstelleEigentuemer } from '#lib/server/eigentuemer.js';
+import { alsBetreiber } from '#lib/server/db.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiberA: string;

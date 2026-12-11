@@ -20,7 +20,7 @@
 	 * sucht anders, gibt auf, oder legt den Gegenstand ein zweites Mal an.
 	 * Deshalb rechnet die Leerstelle mit.
 	 */
-	import { archivhinweis, type Archivart } from '$lib/domain/archivieren';
+	import { archivhinweis, type Archivart } from '#lib/domain/archivieren.js';
 
 	interface Eigenschaften {
 		art: Archivart;

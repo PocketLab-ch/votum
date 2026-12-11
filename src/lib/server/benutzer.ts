@@ -32,18 +32,18 @@ import postgres from 'postgres';
 import { alsBetreiber, ohneBindung, sql } from './db';
 import { kennwortAbleiten, type AngemeldeterBenutzer } from './auth';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { pruefeKennwort, verlangeGleich } from '$lib/domain/kennwort';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { pruefeKennwort, verlangeGleich } from '#lib/domain/kennwort.js';
 import {
 	darfVerknuepfungLoesen,
 	fensterEnde,
 	istAdresse,
 	normalisiereEmail
-} from '$lib/domain/kontoverknuepfung';
-import { ROLLEN, type Rolle } from '$lib/domain/rollen';
-import type { Id } from '$lib/domain/types';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
+} from '#lib/domain/kontoverknuepfung.js';
+import { ROLLEN, type Rolle } from '#lib/domain/rollen.js';
+import type { Id } from '#lib/domain/types.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
 
 export interface Konto {
 	id: string;

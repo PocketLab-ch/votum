@@ -8,13 +8,13 @@
  * je 120 Wertquoten, die übrigen je 80.
  */
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
-import { erfordernisAusKnoten, uebersteuere, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, type Lesartenwahl } from '$lib/domain/lesarten';
-import { wendeReglementAn } from '$lib/domain/reglement';
-import { andereLesartInWorten, zaehleAus, ZAHLEN_AUCH_GLEICH_AB, type Auszaehlung } from '$lib/domain/auszaehlung';
-import { ausFestschreibung, festschreibung } from '$lib/domain/festschreibung';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { erfordernisAusKnoten, uebersteuere, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, type Lesartenwahl } from '#lib/domain/lesarten.js';
+import { wendeReglementAn } from '#lib/domain/reglement.js';
+import { andereLesartInWorten, zaehleAus, ZAHLEN_AUCH_GLEICH_AB, type Auszaehlung } from '#lib/domain/auszaehlung.js';
+import { ausFestschreibung, festschreibung } from '#lib/domain/festschreibung.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const ALLE: Lesartenwahl = { ...LESARTEN_VORGABE, L13: 'alle' };
 

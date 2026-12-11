@@ -23,11 +23,11 @@
 	 */
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import Fallauswahl from '$lib/components/Erfordernisauswahl.svelte';
-	import Antragsvorschlag from '$lib/components/Antragsvorschlag.svelte';
-	import { anfangswert, angekreuzt, gefuehrteWahl } from '$lib/felder';
-	import Meldung from '$lib/components/Meldung.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import Fallauswahl from '#lib/components/Erfordernisauswahl.svelte';
+	import Antragsvorschlag from '#lib/components/Antragsvorschlag.svelte';
+	import { anfangswert, angekreuzt, gefuehrteWahl } from '#lib/felder.js';
+	import Meldung from '#lib/components/Meldung.svelte';
 
 	let { data, form } = $props();
 
@@ -258,7 +258,7 @@
 	action="?/verschieben"
 	bind:this={formularOben}
 	class="versteckt"
-	use:enhance={() => async ({ update }) => update({ reset: false })}
+	use:enhance={() => async ({ update }) => update({ reset: false, navigate: false })}
 >
 	<input type="hidden" name="geschaeft" bind:this={feldGeschaeft} />
 	<input type="hidden" name="vor" bind:this={feldVor} />
@@ -268,7 +268,7 @@
 	action="?/umordnen"
 	bind:this={formularUnten}
 	class="versteckt"
-	use:enhance={() => async ({ update }) => update({ reset: false })}
+	use:enhance={() => async ({ update }) => update({ reset: false, navigate: false })}
 >
 	<input type="hidden" name="geschaeft" bind:this={feldInGeschaeft} />
 	<input type="hidden" name="traktandum" bind:this={feldTraktandum} />
@@ -697,7 +697,7 @@
 						entscheidet, ob der Antragswortlaut Pflicht ist und ob das Quorum
 						darunter steht — sie muss dem Programm also bekannt sein. `bind:value`
 						löschte dabei eine Wahl, die vor der Hydration getroffen wurde
-						(`$lib/felder`, `gefuehrteWahl`; gemessen in
+						(`#lib/felder.js`, `gefuehrteWahl`; gemessen in
 						`e2e/wahl-vor-hydration.mjs`).
 					-->
 					<select name="art" use:gefuehrteWahl={(w) => (wortlautNoetig.art = w)}>

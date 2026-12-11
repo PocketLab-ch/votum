@@ -17,13 +17,13 @@ import {
 	lesartProtokollsatz,
 	zaehleAus,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import { erfordernisAusKnoten, waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, wendeLesartAn } from '$lib/domain/lesarten';
-import { erfordernisFuerRueckkommen } from '$lib/domain/rueckkommen';
-import { EIGENE_SCHRANKE_ID } from '$lib/rules/quorum-2026-11-05';
-import { holeRegelwerk } from '$lib/rules';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import { erfordernisAusKnoten, waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, wendeLesartAn } from '#lib/domain/lesarten.js';
+import { erfordernisFuerRueckkommen } from '#lib/domain/rueckkommen.js';
+import { EIGENE_SCHRANKE_ID } from '#lib/rules/quorum-2026-11-05.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const RW = holeRegelwerk('2026-11-05');
 const KNOTEN = RW.knoten.find((k) => k.id === EIGENE_SCHRANKE_ID)!;

@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
-import { hatFreigegebeneVersammlung } from '$lib/server/versammlungen';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
+import { hatFreigegebeneVersammlung } from '#lib/server/versammlungen.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
 import {
 	bearbeiteEinheit,
 	erstelleEinheit,
@@ -11,17 +11,17 @@ import {
 	loescheQuotenart,
 	pruefeGemeinschaftSalden,
 	entferneEinheit
-} from '$lib/server/einheiten';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/server/einheiten.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	leseEinheitenzeilen,
 	pruefeEinheit,
 	quoteAusEingabe,
 	type Zeilenfehler
-} from '$lib/domain/einheiten';
-import { pruefeEinheitenGehoeren } from '$lib/server/zugehoerigkeit';
-import { ganzzahl, jaNein, text, zahlOderNichts } from '$lib/server/formular';
-import type { UnitKind } from '$lib/domain/types';
+} from '#lib/domain/einheiten.js';
+import { pruefeEinheitenGehoeren } from '#lib/server/zugehoerigkeit.js';
+import { ganzzahl, jaNein, text, zahlOderNichts } from '#lib/server/formular.js';
+import type { UnitKind } from '#lib/domain/types.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
@@ -320,7 +320,7 @@ export const actions: Actions = {
 			 * Handlung an einem Zustand hängt, den der Aufrufer noch nicht kannte.
 			 *
 			 * **Was daran mit `use:enhance` zusammenhängt.** Ein Erfolg zieht
-			 * `reset()` und `invalidateAll()` nach sich (`runtime/app/forms.js`,
+			 * `reset()` und `invalidateAll()` nach sich (`runtime/app/forms/client.js`,
 			 * nachgelesen), eine Absage nicht. Für eine Frage, auf die noch niemand
 			 * geantwortet hat, ist beides falsch: Sie ändert nichts und soll
 			 * nichts anrühren. Dass der Entfernen-Knopf einer Tabellenzeile

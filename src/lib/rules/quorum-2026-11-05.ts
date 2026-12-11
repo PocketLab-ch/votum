@@ -58,7 +58,7 @@
  * stellt sie auf «gesetz», sagt die Freigabe ab, bis nachgezogen ist
  * (`veralteteLesartenIn`, Review DeepSeek zu Lesarten Block 3, V1).
  */
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_04 } from './quorum-2026-11-04';
 
 export const EIGENE_SCHRANKE_ID = 'k-reglement-eigene-schranke';

@@ -25,19 +25,19 @@
  * genau deshalb fiel die Lücke nie auf.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit, holeEinheiten } from '$lib/server/einheiten';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit, holeEinheiten } from '#lib/server/einheiten.js';
 import {
 	erstelleEigentuemer,
 	erstelleGemeinschaftlicheZeile,
 	holeEigentuemer,
 	ordneEigentumZu
-} from '$lib/server/eigentuemer';
-import { erstellePerson, holePersonen, verknuepfePartei } from '$lib/server/personen';
-import { holeMitberechtigteJeHuelle } from '$lib/server/mitberechtigte';
-import { bezeichneVertreter, holeVertretungen } from '$lib/server/vertretung';
-import { erstelleNutzniessung, holeNutzniessungen } from '$lib/server/nutzniessung';
-import { erstelleReglementsregel, holeReglementsregeln } from '$lib/server/reglement';
+} from '#lib/server/eigentuemer.js';
+import { erstellePerson, holePersonen, verknuepfePartei } from '#lib/server/personen.js';
+import { holeMitberechtigteJeHuelle } from '#lib/server/mitberechtigte.js';
+import { bezeichneVertreter, holeVertretungen } from '#lib/server/vertretung.js';
+import { erstelleNutzniessung, holeNutzniessungen } from '#lib/server/nutzniessung.js';
+import { erstelleReglementsregel, holeReglementsregeln } from '#lib/server/reglement.js';
 import { actions as eigentuemerAktionen } from '../../src/routes/gemeinschaften/[id=kennung]/eigentuemer/+page.server';
 /*
  * **Die Wege an einer einzelnen Zeile stehen seit dem 27.08.2026 auf ihrer

@@ -1,7 +1,7 @@
 /**
  * Das Protokoll — Zugriff und Zusammentragen (FR-46, FR-48 bis FR-50).
  *
- * Der Kern in `$lib/domain/protokoll` setzt den Text; hier steht, woher die
+ * Der Kern in `#lib/domain/protokoll.js` setzt den Text; hier steht, woher die
  * Angaben kommen und wie sie gespeichert werden (AD-1).
  *
  * **Das Protokoll ist nicht Teil des Siegels** (PRD §4.11). Es entsteht nach
@@ -9,16 +9,16 @@
  * Deshalb ist die Arbeitsfassung frei änderbar — festgehalten wird, was
  * versandt oder genehmigt wurde, und das bleibt dann unverändert.
  */
-import { NOTWENDIGE_MASSNAHME_KNOTEN } from '$lib/domain/entscheidbaum';
+import { NOTWENDIGE_MASSNAHME_KNOTEN } from '#lib/domain/entscheidbaum.js';
 import { createHash } from 'node:crypto';
 import postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { fremdesTraktandum } from '$lib/domain/fehler';
-import { mitQuelle } from '$lib/domain/gemeinschaft';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { Schreibkonflikt, veralteteFelder } from '$lib/domain/schreibstand';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { fremdesTraktandum } from '#lib/domain/fehler.js';
+import { mitQuelle } from '#lib/domain/gemeinschaft.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { Schreibkonflikt, veralteteFelder } from '#lib/domain/schreibstand.js';
 import {
 	feststellungssatz,
 	imMiteigentum,
@@ -27,18 +27,18 @@ import {
 	stelleBeschlussfaehigkeitFest,
 	type Beschlussfaehigkeitsregel,
 	type Versammlungsstufe
-} from '$lib/domain/beschlussfaehigkeit';
-import { beteiligungDerAnwesenden } from '$lib/domain/anwesenheit';
+} from '#lib/domain/beschlussfaehigkeit.js';
+import { beteiligungDerAnwesenden } from '#lib/domain/anwesenheit.js';
 import { holeFeststellungen } from './beschlussfaehigkeit';
 import {
 	uebersicht as vollmachtsuebersicht,
 	vertretungsgrundInWorten,
 	vertretungszeitraeume,
 	type Vertretungszeitraum
-} from '$lib/domain/vollmacht';
-import { rueckzugInWorten } from '$lib/domain/traktanden';
-import { uhrzeit, zeitpunktLang } from '$lib/domain/datum';
-import { vorgezogene } from '$lib/domain/traktandenbaum';
+} from '#lib/domain/vollmacht.js';
+import { rueckzugInWorten } from '#lib/domain/traktanden.js';
+import { uhrzeit, zeitpunktLang } from '#lib/domain/datum.js';
+import { vorgezogene } from '#lib/domain/traktandenbaum.js';
 import {
 	beschlussfaehigkeitFehlteAmBeschluss,
 	ausstandFehlteAmBeschluss,
@@ -50,22 +50,22 @@ import {
 	type Protokolleingabe,
 	type Protokollspiegel,
 	type Protokollzeile
-} from '$lib/domain/protokoll';
-import { abgeschlossen } from '$lib/domain/versammlung';
-import { VON_HAND_TITEL } from '$lib/domain/vonhand';
+} from '#lib/domain/protokoll.js';
+import { abgeschlossen } from '#lib/domain/versammlung.js';
+import { VON_HAND_TITEL } from '#lib/domain/vonhand.js';
 import {
 	vetoWegInWorten,
 	ergebnislage,
 	zustimmungBetroffenerGefragt,
 	type Stimmenspiegel
-} from '$lib/domain/auszaehlung';
+} from '#lib/domain/auszaehlung.js';
 import { holeAuswertung, holeBeschlussvermerke } from './auswertung';
 import type { Auswertungszeile } from './pdf/auswertung';
 import { holeSiegel } from './siegel';
 import { holeTeilentschieden, holeDurchgaenge, holeErgebnis, holeStellvertretendeStimmen, type Durchgangsstand } from './abstimmung';
 import { holeMomentaufnahme } from './freigabe';
-import { stimmkraftliste, type Stimmkraftliste } from '$lib/domain/stimmkraft';
-import { nutzniessungenDerBetroffenen } from '$lib/domain/nutzniessung';
+import { stimmkraftliste, type Stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { nutzniessungenDerBetroffenen } from '#lib/domain/nutzniessung.js';
 import { holePapierabgaben } from './papierabgabe';
 import { holeNeueTraktandenDerZweiten, holeTraktanden } from './traktanden';
 import { holeUebersicht } from './anwesenheit';
@@ -74,19 +74,19 @@ import { holeVersammlung } from './versammlungen';
 import { holeAnwesenheitsregeln } from './reglement';
 import { holeParteien, holeVollmachten } from './vollmacht';
 import { ABBERUFUNGSKNOTEN, VERWALTUNGSKNOTEN, VERWALTUNGSWAHLKNOTEN } from './erfordernisse';
-import { vertreterkennung } from '$lib/domain/vollmacht';
-import type { Verwaltungsangabe } from '$lib/domain/verwaltungsangabe';
+import { vertreterkennung } from '#lib/domain/vollmacht.js';
+import type { Verwaltungsangabe } from '#lib/domain/verwaltungsangabe.js';
 import { leseEinstellungIn } from './universal';
-import type { Id, Zeitpunkt } from '$lib/domain/types';
+import type { Id, Zeitpunkt } from '#lib/domain/types.js';
 import { maschinellVorbereitet } from './protokollentwurf';
-import { maschinenvermerk } from '$lib/domain/ki';
+import { maschinenvermerk } from '#lib/domain/ki.js';
 import { holeBetreiber } from './betreiber';
-import { namenSatz } from '$lib/domain/folgeantrag';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
+import { namenSatz } from '#lib/domain/folgeantrag.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
 import { holePendenzen } from './pendenz';
 import { holeRuegen, ruegeangaben } from './ruege';
 import { baueNachtragssiegel } from './nachtragssiegel';
-import type { Pendenz, Pendenzangabe } from '$lib/domain/pendenz';
+import type { Pendenz, Pendenzangabe } from '#lib/domain/pendenz.js';
 
 /**
  * Aus der Pendenz nur das, was ins Protokoll gehört.

@@ -12,17 +12,17 @@
  * echter Zeit, deshalb wartet `liesBisEnde` mit einer echten Frist.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	erneuereAnzeigecode,
 	erstelleVersammlung,
 	loeseAnzeigecodeAuf
-} from '$lib/server/versammlungen';
-import { holeCodeversuche } from '$lib/server/codeversuche';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { ANZEIGE_COOKIE } from '$lib/server/anzeigesitzung';
+} from '#lib/server/versammlungen.js';
+import { holeCodeversuche } from '#lib/server/codeversuche.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { ANZEIGE_COOKIE } from '#lib/server/anzeigesitzung.js';
 import { GET } from '../../src/routes/p/strom/+server';
 import { pruefbetreiber, verbindungenSchliessen } from './helfer';
 

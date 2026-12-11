@@ -10,10 +10,10 @@
  * schickt einen zurück zur Anmeldung (gefunden beim ersten Aufsetzen des
  * Betriebsstapels auf dem Dev-Host, 15.08.2026). Hinter https bleibt Secure gesetzt.
  */
-import { dev } from '$app/environment';
-import { env } from '$env/dynamic/private';
+import { dev } from '$app/env';
+import { ORIGIN } from '$app/env/private';
 
 export function keksSicher(): boolean {
 	if (dev) return false;
-	return (env.ORIGIN ?? '').startsWith('https://');
+	return (ORIGIN ?? '').startsWith('https://');
 }

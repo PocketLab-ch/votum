@@ -14,20 +14,20 @@
  * nehmen beide Funktionen die Gemeinschaft und nicht die gemeinsame Versammlung.
  */
 import type postgres from 'postgres';
-import type { Erfordernis, Erfordernisquelle } from '$lib/domain/entscheidbaum';
-import type { Enthaltungseinstellung } from '$lib/domain/reglement';
+import type { Erfordernis, Erfordernisquelle } from '#lib/domain/entscheidbaum.js';
+import type { Enthaltungseinstellung } from '#lib/domain/reglement.js';
 import type { holeReglementsregeln } from './reglement';
-import type { Id } from '$lib/domain/types';
+import type { Id } from '#lib/domain/types.js';
 import type { Handelnder } from './audit';
 import { achteEinladungsmehr } from './einladungsmehr';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { istImEntwurf } from '$lib/domain/versammlung';
-import type { Traktandum } from '$lib/domain/traktanden';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { istImEntwurf } from '#lib/domain/versammlung.js';
+import type { Traktandum } from '#lib/domain/traktanden.js';
 import {
 	VERWALTUNG_HAKEN_ABSAGE_ABBERUFUNG,
 	VERWALTUNG_HAKEN_ABSAGE_FREIGEGEBEN,
 	VERWALTUNG_HAKEN_ABSAGE_WAHL
-} from '$lib/domain/mehrhinweise';
+} from '#lib/domain/mehrhinweise.js';
 
 export type Reglementsregeln = Awaited<ReturnType<typeof holeReglementsregeln>>;
 

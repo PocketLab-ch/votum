@@ -1,14 +1,14 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { darfStammdatenAendern, VERWALTUNG_VORBEHALTEN } from '$lib/domain/rollen';
-import { datumLang } from '$lib/domain/datum';
-import type { Loeschangaben } from '$lib/domain/loeschfrist';
-import { jaNein, text } from '$lib/server/formular';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { darfStammdatenAendern, VERWALTUNG_VORBEHALTEN } from '#lib/domain/rollen.js';
+import { datumLang } from '#lib/domain/datum.js';
+import type { Loeschangaben } from '#lib/domain/loeschfrist.js';
+import { jaNein, text } from '#lib/server/formular.js';
 import {
 	erhebeLoeschlage,
 	loescheNachFrist,
 	pruefeLoeschungVorab
-} from '$lib/server/aufbewahrung';
+} from '#lib/server/aufbewahrung.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

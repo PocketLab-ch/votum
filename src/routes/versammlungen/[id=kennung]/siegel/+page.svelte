@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { zeitpunktKurz } from '$lib/domain/datum';
+	import { zeitpunktKurz } from '#lib/domain/datum.js';
 	/**
 	 * Das Abschlusspaket und sein Siegel.
 	 *
@@ -8,8 +8,8 @@
 	 * danach lassen sich Stimmen, Anwesenheit und Vollmachten nicht mehr ändern.
 	 * Eine Seite, die das erst hinterher erklärt, wäre zu spät.
 	 */
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import Meldung from '$lib/components/Meldung.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
 
 	let { data, form } = $props();
 

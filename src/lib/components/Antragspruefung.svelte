@@ -20,9 +20,9 @@
 	import { enhance } from '$app/forms';
 	import Meldung from './Meldung.svelte';
 	import Modellantwort from './Modellantwort.svelte';
-	import { EINSCHAETZUNGSNAMEN, abweichungNachKlick, empfehlung } from '$lib/domain/antragspruefung';
+	import { EINSCHAETZUNGSNAMEN, abweichungNachKlick, empfehlung } from '#lib/domain/antragspruefung.js';
 
-	import type { Beurteilung } from '$lib/domain/antragspruefung';
+	import type { Beurteilung } from '#lib/domain/antragspruefung.js';
 
 	interface Pruefung {
 		traktandumId: string;
@@ -85,8 +85,8 @@
 		const geklickt = traktandumId;
 		const klick = submitter instanceof HTMLButtonElement ? submitter.value : '';
 		const satz = b ? abweichungNachKlick(b, klick) : null;
-		return async ({ result, update }: { result: { type: string }; update: () => Promise<void> }) => {
-			await update();
+		return async ({ result, update }: { result: { type: string }; update: (o: { navigate: boolean }) => Promise<void> }) => {
+			await update({ navigate: false });
 			abweichung =
 				result.type === 'success' && satz && geklickt === traktandumId
 					? { traktandumId: geklickt, satz }
@@ -104,6 +104,7 @@
 {#if moeglich}
 	<form method="POST" action="?/kiantrag" use:enhance={() => {
 		abweichung = null;
+		return async ({ update }) => update({ navigate: false });
 	}}>
 		<input type="hidden" name="traktandumId" value={traktandumId} />
 		{@render mitVersammlung()}

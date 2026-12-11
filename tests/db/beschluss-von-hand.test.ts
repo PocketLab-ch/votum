@@ -14,24 +14,24 @@
  * dem Rückkommen, das der Plan am Code geklärt haben will.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	schliesseVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei, holeMomentaufnahme } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, holeMomentaufnahme } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	nimmTraktandumAuf,
 	stelleRueckkommensantrag,
 	ziehAntragZurueck
-} from '$lib/server/traktanden';
+} from '#lib/server/traktanden.js';
 import {
 	erfasseSummen,
 	gibStimmenAb,
@@ -44,26 +44,26 @@ import {
 	oeffneAbstimmung,
 	schliesseAbstimmung,
 	setzeNeuabstimmungAn
-} from '$lib/server/abstimmung';
-import { abschlussbild, holeAuswertung } from '$lib/server/auswertung';
-import { holePaket, versiegle } from '$lib/server/siegel';
-import { erzeugeAuswertung } from '$lib/server/pdf/auswertung';
-import { AUSWERTUNG_VON_HAND_ABGESTIMMT } from '$lib/domain/protokoll';
-import { ermittleStand } from '$lib/server/versammlungsstand';
+} from '#lib/server/abstimmung.js';
+import { abschlussbild, holeAuswertung } from '#lib/server/auswertung.js';
+import { holePaket, versiegle } from '#lib/server/siegel.js';
+import { erzeugeAuswertung } from '#lib/server/pdf/auswertung.js';
+import { AUSWERTUNG_VON_HAND_ABGESTIMMT } from '#lib/domain/protokoll.js';
+import { ermittleStand } from '#lib/server/versammlungsstand.js';
 import {
 	holeOhneErgebnisUndVermerk,
 	setzeBeschlussvermerk,
 	setzeProtokollnotiz,
 	stelleEntwurfZusammen
-} from '$lib/server/protokoll';
-import { erstelleAnwesenheitsregel } from '$lib/server/reglement';
-import { speichereNeuabstimmung } from '$lib/server/neuabstimmung';
-import { leseVerlauf } from '$lib/server/verlaufsabfrage';
-import { ABWEICHUNGSARTEN, beschriftung } from '$lib/domain/verlauf';
-import { eingabeAusFormular, vonHandStandSatz, type VonHandEingabe } from '$lib/domain/vonhand';
-import { beteiligungDerAnwesenden } from '$lib/domain/anwesenheit';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/protokoll.js';
+import { erstelleAnwesenheitsregel } from '#lib/server/reglement.js';
+import { speichereNeuabstimmung } from '#lib/server/neuabstimmung.js';
+import { leseVerlauf } from '#lib/server/verlaufsabfrage.js';
+import { ABWEICHUNGSARTEN, beschriftung } from '#lib/domain/verlauf.js';
+import { eingabeAusFormular, vonHandStandSatz, type VonHandEingabe } from '#lib/domain/vonhand.js';
+import { beteiligungDerAnwesenden } from '#lib/domain/anwesenheit.js';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

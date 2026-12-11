@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
-import { keksSicher } from '$lib/server/keks';
-import { merkmalStimmt, sicheresZiel } from '$lib/domain/anmeldewege';
-import { legeSitzungAn, SITZUNGS_COOKIE } from '$lib/server/auth';
-import { SITZUNGSDAUER_SEKUNDEN } from '$lib/domain/anmeldeschutz';
+import { keksSicher } from '#lib/server/keks.js';
+import { merkmalStimmt, sicheresZiel } from '#lib/domain/anmeldewege.js';
+import { legeSitzungAn, SITZUNGS_COOKIE } from '#lib/server/auth.js';
+import { SITZUNGSDAUER_SEKUNDEN } from '#lib/domain/anmeldeschutz.js';
 import {
 	findeBenutzer,
 	holePerson,
@@ -10,9 +10,9 @@ import {
 	PRUEFER_COOKIE,
 	ZIEL_COOKIE,
 	ZUSTAND_COOKIE
-} from '$lib/server/authentik';
+} from '#lib/server/authentik.js';
 import type { RequestHandler } from './$types';
-import { herkunft } from '$lib/server/herkunft';
+import { herkunft } from '#lib/server/herkunft.js';
 
 /**
  * Der Rückweg von Authentik.

@@ -14,8 +14,8 @@
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { alsKennung } from './kennungen';
-import type { Verlaufsfilter } from '$lib/domain/verlaufsfilter';
-import { EREIGNISARTEN, PROTOKOLLVORGANGSARTEN } from '$lib/domain/verlauf';
+import type { Verlaufsfilter } from '#lib/domain/verlaufsfilter.js';
+import { EREIGNISARTEN, PROTOKOLLVORGANGSARTEN } from '#lib/domain/verlauf.js';
 
 export interface Verlaufszeile {
 	id: string;

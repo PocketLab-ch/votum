@@ -14,8 +14,8 @@
  */
 import QRCode from 'qrcode';
 import { rgb } from 'pdf-lib';
-import { A4, mm } from '$lib/domain/textsatz';
-import { gruppiere } from '$lib/domain/zugang';
+import { A4, mm } from '#lib/domain/textsatz.js';
+import { gruppiere } from '#lib/domain/zugang.js';
 import { GRAU, LINIE, hoeheVon, neuesBlatt, zeichneText } from './basis';
 import { datumLang } from './traktandenliste';
 
@@ -266,7 +266,7 @@ async function zeichneKarte(
 	 * steht da eine Stimme, wenn wir zwei sind? **Was nicht auf den Zettel
 	 * gehört**, ist die Folge der Uneinigkeit (ungültig, wirkt wie ein Nein). Die
 	 * steht in der Einladung — `vertretungssatz` und `gemeinschaftssatz` in
-	 * `$lib/domain/einladung`.
+	 * `#lib/domain/einladung.js`.
 	 */
 	if (inhalt.istGemeinschaftlich) {
 		y = zeichneText(

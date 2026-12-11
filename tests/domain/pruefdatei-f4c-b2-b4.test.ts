@@ -7,7 +7,7 @@
  * «Abnahme»).
  */
 import { describe, expect, it, vi } from 'vitest';
-import { AUSSTAND_ZAEHLT_PROTOKOLL } from '$lib/domain/mehrhinweise';
+import { AUSSTAND_ZAEHLT_PROTOKOLL } from '#lib/domain/mehrhinweise.js';
 
 describe('Prüfdatei zu L7 und L8', () => {
 	it('läuft und hat je Wahl und jede Lage einen Abschnitt', async () => {

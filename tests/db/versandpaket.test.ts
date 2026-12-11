@@ -7,19 +7,19 @@
  * zuordnet — und dass die Codes darin nur ein einziges Mal entstanden sind.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
 import {
 	erstelleEigentuemer,
 	erstelleGemeinschaftlicheZeile,
 	ordneEigentumZu
-} from '$lib/server/eigentuemer';
-import { setzeZustelladresse } from '$lib/server/mitberechtigte';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erstelleTraktandum } from '$lib/server/traktanden';
-import { erzeugeVersandpaket } from '$lib/server/versandpaket';
-import { zerlege } from '$lib/domain/csv';
+} from '#lib/server/eigentuemer.js';
+import { setzeZustelladresse } from '#lib/server/mitberechtigte.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erstelleTraktandum } from '#lib/server/traktanden.js';
+import { erzeugeVersandpaket } from '#lib/server/versandpaket.js';
+import { zerlege } from '#lib/domain/csv.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

@@ -20,9 +20,9 @@
  * nicht hier, sondern mit der Kernfunktion des Hausprotokolls
  * (`beschlussfaehigkeitFehlteAmBeschluss`).
  */
-import { NOTWENDIGE_MASSNAHME_KNOTEN } from '$lib/domain/entscheidbaum';
-import { andereLesartenVon, andereLesartInWorten, ergebnislage, zweitesErgebnisImProtokoll } from '$lib/domain/auszaehlung';
-import { gemeinsameListe, nummernJeTraktandum } from '$lib/domain/gemeinsameliste';
+import { NOTWENDIGE_MASSNAHME_KNOTEN } from '#lib/domain/entscheidbaum.js';
+import { andereLesartenVon, andereLesartInWorten, ergebnislage, zweitesErgebnisImProtokoll } from '#lib/domain/auszaehlung.js';
+import { gemeinsameListe, nummernJeTraktandum } from '#lib/domain/gemeinsameliste.js';
 import {
 	gemeinsamerProtokollentwurf,
 	protokollluecke,
@@ -30,18 +30,18 @@ import {
 	type Abendpunkt,
 	type Abendteilnahme,
 	type GemeinsamesProtokoll
-} from '$lib/domain/gemeinsamesprotokoll';
-import { zustandsname } from '$lib/domain/versammlung';
+} from '#lib/domain/gemeinsamesprotokoll.js';
+import { zustandsname } from '#lib/domain/versammlung.js';
 import { holeVersammlung } from './versammlungen';
 import {
 	imMiteigentum,
 	miteigentumssatz,
 	satzZumEinzigen,
 	type Feststellungsgrundlage
-} from '$lib/domain/beschlussfaehigkeit';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/beschlussfaehigkeit.js';
+import type { Id } from '#lib/domain/types.js';
 import { holeAuswertung } from './auswertung';
-import { ersetzungInKuerze, type Ersetzungslage } from '$lib/domain/folgeantragsersetzung';
+import { ersetzungInKuerze, type Ersetzungslage } from '#lib/domain/folgeantragsersetzung.js';
 import { holeGemeinsameListe } from './geschaeft';
 import {
 	halteFassungFest,
@@ -68,16 +68,16 @@ import {
 	stufeImProtokoll,
 	type Fassungsart,
 	type Protokollzeile
-} from '$lib/domain/protokoll';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/protokoll.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import type { Handelnder } from './audit';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
-import { nutzniessungenDerBetroffenen } from '$lib/domain/nutzniessung';
-import type { SnapshotParty } from '$lib/domain/types';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { nutzniessungenDerBetroffenen } from '#lib/domain/nutzniessung.js';
+import type { SnapshotParty } from '#lib/domain/types.js';
 import { holeDurchgaenge } from './abstimmung';
 import { holeMomentaufnahme } from './freigabe';
 import { holeAnwesenheitsregeln } from './reglement';
-import { gleichstandInZahlen, zustimmungBetroffenerGefragt, type Auszaehlung } from '$lib/domain/auszaehlung';
+import { gleichstandInZahlen, zustimmungBetroffenerGefragt, type Auszaehlung } from '#lib/domain/auszaehlung.js';
 
 import { holePapierabgaben } from './papierabgabe';
 import { holeUebersicht } from './anwesenheit';

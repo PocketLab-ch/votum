@@ -24,8 +24,8 @@
  */
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, zeitquelle, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis, type Ereignisart } from '$lib/domain/verlauf';
-import type { Id } from '$lib/domain/types';
+import { EREIGNISARTEN, ereignis, type Ereignisart } from '#lib/domain/verlauf.js';
+import type { Id } from '#lib/domain/types.js';
 
 async function vermerkeEinmalig(
 	handelnder: Handelnder & { operatorId: Id },

@@ -6,7 +6,7 @@
  * durch?** und **liest sich das Ergebnis wie ein Protokoll?**
  */
 import { describe, expect, it } from 'vitest';
-import { enthuelle, maskiereFelder, schild, type Namenstraeger } from '$lib/domain/namensschutz';
+import { enthuelle, maskiereFelder, schild, type Namenstraeger } from '#lib/domain/namensschutz.js';
 
 const GEMEINSCHAFT: Namenstraeger[] = [
 	{ id: 'p1', name: 'Anna Meier' },

@@ -59,7 +59,7 @@
  * (Codeprüfung, Fachprüfung Runde 3). S8 steht unter einer angewandten Regel
  * im Abschnitt «Zum gesetzlichen Erfordernis».
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_03, KLAEGER as KLAEGER_VORHER } from './quorum-2026-11-03';
 import { EINSPRACHE_BETROFFENE_ANWENDUNG as EINSPRACHE_BETROFFENE_VORHER, EINSPRACHE_KNOTEN_ID } from './quorum-2026-10-20';
 import {
@@ -443,4 +443,4 @@ export const REGELWERK_2026_11_04 = {
 		' In der Fassung 2026-11-04 nennen die Karten Fundstellen statt «offen», wo Gesetz, Bundesgericht oder ' +
 		'Lehre die Frage entscheiden, und den sicheren Weg, wo die Quellen uneins sind. Am Erfordernis ändert ' +
 		'sich nichts.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

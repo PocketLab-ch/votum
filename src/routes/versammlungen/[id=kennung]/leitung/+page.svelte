@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { VERTAGUNGSGRUND_GESETZ } from '$lib/domain/miteigentum';
-	import { andereLesartenVon, andereLesartInWorten } from '$lib/domain/auszaehlung';
-	import { VON_HAND_EINWAND_ZEIGER_ABEND, VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '$lib/domain/vonhand';
+	import { VERTAGUNGSGRUND_GESETZ } from '#lib/domain/miteigentum.js';
+	import { andereLesartenVon, andereLesartInWorten } from '#lib/domain/auszaehlung.js';
+	import { VON_HAND_EINWAND_ZEIGER_ABEND, VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '#lib/domain/vonhand.js';
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import { nachziehen } from '$lib/nachziehen';
-	import { anfangswert, gefuehrteWahl } from '$lib/felder';
+	import { absenden } from '#lib/absenden.js';
+	import { nachziehen } from '#lib/nachziehen.js';
+	import { anfangswert, gefuehrteWahl } from '#lib/felder.js';
 	import {
 		ergebnislage,
 		GEHEIM_BESCHLUSS_HAKEN,
@@ -13,19 +13,19 @@
 		GEHEIM_REGLEMENT_HAKEN,
 		stimmtNichtInWorten,
 		imAusstandInWorten
-	} from '$lib/domain/auszaehlung';
+	} from '#lib/domain/auszaehlung.js';
 	import { untrack } from 'svelte';
-	import { rolleInsBild } from '$lib/sichtfeld';
-	import Beamerfenster from '$lib/components/Beamerfenster.svelte';
-	import BeschlussVonHand from '$lib/components/BeschlussVonHand.svelte';
-	import Beschlussfaehigkeitsanzeige from '$lib/components/Beschlussfaehigkeitsanzeige.svelte';
-	import Einlass from '$lib/components/Einlass.svelte';
-	import Papierentscheid from '$lib/components/Papierentscheid.svelte';
-	import Wandbild from '$lib/components/Wandbild.svelte';
-	import Pausenschalter from '$lib/components/Pausenschalter.svelte';
-	import SicherndesFeld from '$lib/components/SicherndesFeld.svelte';
-	import Modellantwort from '$lib/components/Modellantwort.svelte';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
+	import { rolleInsBild } from '#lib/sichtfeld.js';
+	import Beamerfenster from '#lib/components/Beamerfenster.svelte';
+	import BeschlussVonHand from '#lib/components/BeschlussVonHand.svelte';
+	import Beschlussfaehigkeitsanzeige from '#lib/components/Beschlussfaehigkeitsanzeige.svelte';
+	import Einlass from '#lib/components/Einlass.svelte';
+	import Papierentscheid from '#lib/components/Papierentscheid.svelte';
+	import Wandbild from '#lib/components/Wandbild.svelte';
+	import Pausenschalter from '#lib/components/Pausenschalter.svelte';
+	import SicherndesFeld from '#lib/components/SicherndesFeld.svelte';
+	import Modellantwort from '#lib/components/Modellantwort.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
 	import {
 		UNIVERSAL_KENNTNIS,
 		keinBeschlussNamenszeilen,
@@ -35,41 +35,41 @@
 		WIDERSPRUCH_FOLGE,
 		WIDERSPRUCH_VOR_EROEFFNEN,
 		WIDERSPRUCH_VOR_EROEFFNEN_FOLGE
-	} from '$lib/domain/ausnahmen';
-	import Wahlliste from '$lib/components/Wahlliste.svelte';
-	import { datumLang, uhrzeit } from '$lib/domain/datum';
-	import { fruehesterZweitTermin, vertagenNeueErsteSatz, vertagenNieBeschlussfaehigSatz, vertagenUeberschrift, vertagenZweiteNachLesartSatz } from '$lib/domain/versammlung';
-	import { rueckkommensvorbehalt } from '$lib/domain/rueckkommen';
-	import { angekreuzt } from '$lib/felder';
-	import { stelltBeschlussfaehigkeitFest } from '$lib/domain/traktandenvorlage';
-	import { zuordnungssatz } from '$lib/domain/freigabezuordnung';
-	import TraktandumAufnehmen from '$lib/components/TraktandumAufnehmen.svelte';
-	import Votum from '$lib/components/Votum.svelte';
+	} from '#lib/domain/ausnahmen.js';
+	import Wahlliste from '#lib/components/Wahlliste.svelte';
+	import { datumLang, uhrzeit } from '#lib/domain/datum.js';
+	import { fruehesterZweitTermin, vertagenNeueErsteSatz, vertagenNieBeschlussfaehigSatz, vertagenUeberschrift, vertagenZweiteNachLesartSatz } from '#lib/domain/versammlung.js';
+	import { rueckkommensvorbehalt } from '#lib/domain/rueckkommen.js';
+	import { angekreuzt } from '#lib/felder.js';
+	import { stelltBeschlussfaehigkeitFest } from '#lib/domain/traktandenvorlage.js';
+	import { zuordnungssatz } from '#lib/domain/freigabezuordnung.js';
+	import TraktandumAufnehmen from '#lib/components/TraktandumAufnehmen.svelte';
+	import Votum from '#lib/components/Votum.svelte';
 	import {
 		KONSULTATIV_HAKEN,
 		entscheidetDasGeschaeft,
 		nurKonsultativSatz
-	} from '$lib/domain/konsultativ';
-	import Stimmerfassung from '$lib/components/Stimmerfassung.svelte';
-	import Eingriffe from '$lib/components/Eingriffe.svelte';
-	import Ergebnisnachgang from '$lib/components/Ergebnisnachgang.svelte';
-	import AbstimmungAbbrechen from '$lib/components/AbstimmungAbbrechen.svelte';
-	import Pendenzen from '$lib/components/Pendenzen.svelte';
-	import Ruegen from '$lib/components/Ruegen.svelte';
-	import Antragspruefung from '$lib/components/Antragspruefung.svelte';
+	} from '#lib/domain/konsultativ.js';
+	import Stimmerfassung from '#lib/components/Stimmerfassung.svelte';
+	import Eingriffe from '#lib/components/Eingriffe.svelte';
+	import Ergebnisnachgang from '#lib/components/Ergebnisnachgang.svelte';
+	import AbstimmungAbbrechen from '#lib/components/AbstimmungAbbrechen.svelte';
+	import Pendenzen from '#lib/components/Pendenzen.svelte';
+	import Ruegen from '#lib/components/Ruegen.svelte';
+	import Antragspruefung from '#lib/components/Antragspruefung.svelte';
 	import {
 		NACH_KONSULTATIV,
 		eingriffssatz,
 		type Eingriffsart
-	} from '$lib/domain/eingriffe';
+	} from '#lib/domain/eingriffe.js';
 	import {
 		hindernisFuerRueckzug,
 		offeneFolgeantraege,
 		reihenfolgehinweis,
 		taugtAlsGrundantrag
-	} from '$lib/domain/folgeantrag';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
+	} from '#lib/domain/folgeantrag.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
 
 	let { data, form } = $props();
 
@@ -444,7 +444,7 @@
 	$effect(() => {
 		if (v.zustand !== 'laufend') return;
 		// Nachziehen, aber nicht mitten in einem Seitenwechsel — die Begründung
-		// steht im Kopf von `$lib/nachziehen`.
+		// steht im Kopf von `#lib/nachziehen.js`.
 		const nach = nachziehen();
 		const quelle = new EventSource(`/versammlungen/${v.id}/strom`);
 		quelle.onmessage = (e) => {

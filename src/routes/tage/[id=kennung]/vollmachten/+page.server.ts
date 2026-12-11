@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { text } from '$lib/server/formular';
-import { hausDesAbends, holeTafel } from '$lib/server/versammlungstag';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { text } from '#lib/server/formular.js';
+import { hausDesAbends, holeTafel } from '#lib/server/versammlungstag.js';
 import {
 	bestaetigeVollmacht,
 	holeVollmachten,
@@ -9,9 +9,9 @@ import {
 	vermerkeVorlage,
 	weiseVollmachtZurueck,
 	widerrufeVollmacht
-} from '$lib/server/vollmacht';
-import { verkuendeStand } from '$lib/server/versammlungsstand';
-import type { Vollmacht } from '$lib/domain/vollmacht';
+} from '#lib/server/vollmacht.js';
+import { verkuendeStand } from '#lib/server/versammlungsstand.js';
+import type { Vollmacht } from '#lib/domain/vollmacht.js';
 import type { Actions, PageServerLoad } from './$types';
 
 function handelnder(locals: App.Locals) {

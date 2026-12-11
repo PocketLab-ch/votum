@@ -17,9 +17,9 @@
  * **Zeitlimit an jedem Aufruf** (AD-9). Ohne eines hinge die Übernahmeseite,
  * bis das Betriebssystem aufgibt.
  */
-import { env } from '$env/dynamic/private';
-import { ERREICHBARKEIT_ZEITLIMIT_MS, type Erreichbarkeit } from '$lib/domain/anmeldewege';
-import type { ImmotoolStammdaten } from '$lib/domain/immotool';
+import { VERSAMMLUNG_IMMOTOOL_TOKEN, VERSAMMLUNG_IMMOTOOL_URL } from '$app/env/private';
+import { ERREICHBARKEIT_ZEITLIMIT_MS, type Erreichbarkeit } from '#lib/domain/anmeldewege.js';
+import type { ImmotoolStammdaten } from '#lib/domain/immotool.js';
 
 export interface ImmotoolEinstellungen {
 	/** Basisadresse ohne Pfad, etwa `https://immotool.example.ch`. */
@@ -28,8 +28,8 @@ export interface ImmotoolEinstellungen {
 }
 
 export function einstellungen(): ImmotoolEinstellungen | null {
-	const basis = env.VERSAMMLUNG_IMMOTOOL_URL?.replace(/\/+$/, '');
-	const token = env.VERSAMMLUNG_IMMOTOOL_TOKEN;
+	const basis = VERSAMMLUNG_IMMOTOOL_URL?.replace(/\/+$/, '');
+	const token = VERSAMMLUNG_IMMOTOOL_TOKEN;
 	if (!basis || !token) return null;
 	return { basis, token };
 }

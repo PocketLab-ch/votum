@@ -15,8 +15,8 @@ import {
 	pruefeWeisungsregel,
 	weisungsregelInWorten,
 	type WeisungsregelEingabe
-} from '$lib/domain/weisungsregel';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/weisungsregel.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 
 const EINFACH: WeisungsregelEingabe = {
 	stwegId: 'g-1',

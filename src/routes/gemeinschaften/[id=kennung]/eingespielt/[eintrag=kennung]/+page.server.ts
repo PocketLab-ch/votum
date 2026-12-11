@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeBeschluesse } from '$lib/server/einspielen';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeBeschluesse } from '#lib/server/einspielen.js';
 import type { PageServerLoad } from './$types';
 
 /**

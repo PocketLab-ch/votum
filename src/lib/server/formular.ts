@@ -5,11 +5,11 @@
  * genau eine Stelle: Läge sie in jeder Route, käme irgendwo `parseInt` statt
  * `Number` zum Zug, und aus «1000abc» würde stillschweigend 1000.
  */
-import type { GemeinschaftEingabe, Gemeinschaftsart, Traegerschaft } from '$lib/domain/gemeinschaft';
-import type { Betriebsart, VersammlungEingabe, Versammlungsart } from '$lib/domain/versammlung';
-import type { Versammlungsstufe } from '$lib/domain/beschlussfaehigkeit';
-import type { HeadCountMode, Id, Stichentscheid } from '$lib/domain/types';
-import type { Schreibstand } from '$lib/domain/schreibstand';
+import type { GemeinschaftEingabe, Gemeinschaftsart, Traegerschaft } from '#lib/domain/gemeinschaft.js';
+import type { Betriebsart, VersammlungEingabe, Versammlungsart } from '#lib/domain/versammlung.js';
+import type { Versammlungsstufe } from '#lib/domain/beschlussfaehigkeit.js';
+import type { HeadCountMode, Id, Stichentscheid } from '#lib/domain/types.js';
+import type { Schreibstand } from '#lib/domain/schreibstand.js';
 
 /**
  * Ganzzahl aus einem Formularfeld.
@@ -52,7 +52,7 @@ export function zahlOderNichts(wert: FormDataEntryValue | null): number | null {
  * **Warum als eigene Felder und nicht als eine Marke über der ganzen Zeile.**
  * Ein Zeitstempel der Zeile meldete auch dann einen Konflikt, wenn jemand ein
  * **anderes** Feld geändert hat. Die Regel dahinter steht in
- * `$lib/domain/schreibstand`.
+ * `#lib/domain/schreibstand.js`.
  *
  * **Ein fehlendes Feld heisst «nicht geprüft», ein leeres «war leer».** Deshalb
  * hier `has()` und nicht `get() ?? ''`: Sonst wäre das Formular ohne verstecktes

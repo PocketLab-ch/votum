@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { neuversandHinweis } from '$lib/domain/einladungsmehr';
-import { VERANTWORTUNG } from '$lib/domain/einberufungsfrist';
-import { BERICHTIGTE_FOLGE, WARNUNG_SOLANGE } from '$lib/domain/mailversand';
+import { neuversandHinweis } from '#lib/domain/einladungsmehr.js';
+import { VERANTWORTUNG } from '#lib/domain/einberufungsfrist.js';
+import { BERICHTIGTE_FOLGE, WARNUNG_SOLANGE } from '#lib/domain/mailversand.js';
 
 /**
  * Der Haken auf der Seite Vorbereitung, Beschriftung und Hilfetext

@@ -1,28 +1,28 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import Wahlliste from '$lib/components/Wahlliste.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
-	import Archivschalter from '$lib/components/Archivschalter.svelte';
-	import Sortierkopf from '$lib/components/Sortierkopf.svelte';
-	import { datumLang } from '$lib/domain/datum';
-	import { brauchtSuchfeld, filtereNach } from '$lib/domain/listensuche';
-	import { naechsteSortierung, sortiere, type Sortierung } from '$lib/domain/tabellensortierung';
-	import { eigentuemerfelder } from '$lib/domain/eigentuemer';
-	import { verknuepfungsvorschlaege, vorauswahl } from '$lib/domain/personenabgleich';
-	import { anfangswert, angekreuzt, gefuehrteWahl } from '$lib/felder';
-	import Personenzeile from '$lib/components/Personenzeile.svelte';
-	import Wenfrage from '$lib/components/Wenfrage.svelte';
-	import AdresseFuerAlle from '$lib/components/AdresseFuerAlle.svelte';
+	import { absenden } from '#lib/absenden.js';
+	import Wahlliste from '#lib/components/Wahlliste.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
+	import Archivschalter from '#lib/components/Archivschalter.svelte';
+	import Sortierkopf from '#lib/components/Sortierkopf.svelte';
+	import { datumLang } from '#lib/domain/datum.js';
+	import { brauchtSuchfeld, filtereNach } from '#lib/domain/listensuche.js';
+	import { naechsteSortierung, sortiere, type Sortierung } from '#lib/domain/tabellensortierung.js';
+	import { eigentuemerfelder } from '#lib/domain/eigentuemer.js';
+	import { verknuepfungsvorschlaege, vorauswahl } from '#lib/domain/personenabgleich.js';
+	import { anfangswert, angekreuzt, gefuehrteWahl } from '#lib/felder.js';
+	import Personenzeile from '#lib/components/Personenzeile.svelte';
+	import Wenfrage from '#lib/components/Wenfrage.svelte';
+	import AdresseFuerAlle from '#lib/components/AdresseFuerAlle.svelte';
 	import {
 		alsWahl,
 		leereZeile,
 		type Beteiligter,
 		type PersonenWahl
-	} from '$lib/domain/personenangaben';
-	import type { PartyKind } from '$lib/domain/types';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Rueckfragefenster from '$lib/components/Rueckfragefenster.svelte';
+	} from '#lib/domain/personenangaben.js';
+	import type { PartyKind } from '#lib/domain/types.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Rueckfragefenster from '#lib/components/Rueckfragefenster.svelte';
 
 	let { data, form } = $props();
 
@@ -1385,7 +1385,7 @@
 						die Felder darunter, sie muss dem Programm also bekannt sein — aber
 						`bind:value` schriebe beim Aufbau den gebundenen Wert zurück und
 						löschte eine Wahl, die vor der Hydration getroffen wurde. Die
-						Begründung steht bei `gefuehrteWahl` in `$lib/felder`, gemessen wird
+						Begründung steht bei `gefuehrteWahl` in `#lib/felder.js`, gemessen wird
 						sie in `e2e/wahl-vor-hydration.mjs`.
 					-->
 					<select name="kind" use:gefuehrteWahl={(w) => (personenart = w)}>

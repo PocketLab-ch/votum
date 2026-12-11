@@ -10,15 +10,15 @@ import { isIP } from 'node:net';
 import argon2 from 'argon2';
 import { sql } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Rolle } from '$lib/domain/rollen';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Rolle } from '#lib/domain/rollen.js';
 import {
 	pruefeHerkunftssperre,
 	pruefeSperre,
 	SITZUNGSDAUER_SEKUNDEN,
 	type Fehlversuch,
 	type Namensversuch
-} from '$lib/domain/anmeldeschutz';
+} from '#lib/domain/anmeldeschutz.js';
 
 export const SITZUNGS_COOKIE = 'versammlung_sitzung';
 

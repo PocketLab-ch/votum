@@ -12,12 +12,12 @@ import { alsBetreiber, sql } from './db';
 import { istKennung } from './kennungen';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { bestaetigeAnwesenheit } from './anwesenheit';
-import { imSaalfenster, saalabsender, saalmeldungFrei } from '$lib/domain/saaldrossel';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Id, Zeitpunkt } from '$lib/domain/types';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
-import { kalendertag } from '$lib/domain/datum';
+import { imSaalfenster, saalabsender, saalmeldungFrei } from '#lib/domain/saaldrossel.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Id, Zeitpunkt } from '#lib/domain/types.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { kalendertag } from '#lib/domain/datum.js';
 
 /** Merkmal in einer Länge, die als QR-Code auf zehn Meter noch lesbar bleibt. */
 function neuesMerkmal(): string {

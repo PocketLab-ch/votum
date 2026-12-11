@@ -10,7 +10,7 @@
  * nicht wortlos: Vorher wurde die Versammlung dort still herausgerissen.
  */
 import { describe, expect, it } from 'vitest';
-import { pruefeAufnahme, type Aufnahmelage } from '$lib/domain/zuordnung';
+import { pruefeAufnahme, type Aufnahmelage } from '#lib/domain/zuordnung.js';
 
 const LAGE = (ueber: Partial<Aufnahmelage> = {}): Aufnahmelage => ({
 	versammlung: {

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
-	import { anfangswert } from '$lib/felder';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import type { Zeitstempelprobe } from '$lib/domain/dienste';
-	import Meldung from '$lib/components/Meldung.svelte';
+	import { anfangswert } from '#lib/felder.js';
+	import type { SubmitFunction } from '$app/forms';
+	import type { Zeitstempelprobe } from '#lib/domain/dienste.js';
+	import Meldung from '#lib/components/Meldung.svelte';
 
 	let { data, form } = $props();
 
@@ -168,7 +168,7 @@
 			return async ({ update, result }) => {
 				/*
 				 * **`update()` ohne `reset: false`.** SvelteKit leert das Formular nur
-				 * bei `result.type === 'success'` (`runtime/app/forms.js`,
+				 * bei `result.type === 'success'` (`runtime/app/forms/client.js`,
 				 * nachgelesen) — bei einer Absage bleibt das Getippte also ohnehin
 				 * stehen, und das ist der Fall, auf den es ankommt.
 				 *
@@ -178,7 +178,7 @@
 				 * und ein Formular, das ihn nach dem Speichern behält, unterläuft
 				 * genau das.
 				 */
-				await update();
+				await update({ navigate: false });
 				if (art.laufend) laeuft = null;
 				if (result.type === 'success') art.beiErfolg?.();
 				await tick();

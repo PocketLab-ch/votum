@@ -20,7 +20,7 @@
  * **Geprüft** in vier Runden Laien- und Fachprüfung, ab Runde 3 am ganzen Kasten mit dem Rahmen aus `reglementssatz` (`quellen`
  * `pruefung/berichte/2026-10-20-votum-rechtssatz-zirkular-sonderrecht.md`).
  */
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_21 } from './quorum-2026-10-21';
 
 export const ZIRKULAR_RECHTSSATZ =

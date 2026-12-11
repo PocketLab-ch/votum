@@ -11,13 +11,13 @@
  * steht anschliessend in jeder Gemeinschaft.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
 import {
 	erstelleVersammlungstag,
 	nimmAusTag,
 	nimmInTagAuf
-} from '$lib/server/versammlungstag';
+} from '#lib/server/versammlungstag.js';
 import {
 	bearbeiteGeschaeft,
 	erstelleGeschaeft,
@@ -29,11 +29,11 @@ import {
 	vereinheitlicheListe,
 	verschiebeGeschaeft,
 	verschiebeInGeschaeft
-} from '$lib/server/geschaeft';
-import { fehlendeMuster, uebernimmMuster } from '$lib/server/vorlagen';
-import { holeTraktanden } from '$lib/server/traktanden';
-import { gemeinsameListe } from '$lib/domain/gemeinsameliste';
-import { FESTE_TRAKTANDEN, JAHRESGESCHAEFTE } from '$lib/domain/traktandenvorlage';
+} from '#lib/server/geschaeft.js';
+import { fehlendeMuster, uebernimmMuster } from '#lib/server/vorlagen.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
+import { gemeinsameListe } from '#lib/domain/gemeinsameliste.js';
+import { FESTE_TRAKTANDEN, JAHRESGESCHAEFTE } from '#lib/domain/traktandenvorlage.js';
 
 /**
  * Der Titel des LETZTEN Standardtraktandums, aus der Vorlage geholt.

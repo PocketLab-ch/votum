@@ -14,8 +14,8 @@
  * Kennung sind derselbe wie in der ältesten der vier Stellen, damit die
  * Absage überall gleich lautet.
  */
-import { istKalendertag } from '$lib/domain/datum';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { istKalendertag } from '#lib/domain/datum.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 
 export function verlangeStichtag(stichtag: string): string {
 	if (!istKalendertag(stichtag)) {

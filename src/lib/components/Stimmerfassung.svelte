@@ -26,11 +26,11 @@
 	 */
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import Wahlliste from '$lib/components/Wahlliste.svelte';
-	import { einspracheHaendeVorsatz } from '$lib/domain/lesarten';
-	import { anfangswert, angekreuzt, aufgeklappt } from '$lib/felder';
-	import { SUMMENVERMERK_MINDESTLAENGE } from '$lib/domain/auszaehlung';
+	import { absenden } from '#lib/absenden.js';
+	import Wahlliste from '#lib/components/Wahlliste.svelte';
+	import { einspracheHaendeVorsatz } from '#lib/domain/lesarten.js';
+	import { anfangswert, angekreuzt, aufgeklappt } from '#lib/felder.js';
+	import { SUMMENVERMERK_MINDESTLAENGE } from '#lib/domain/auszaehlung.js';
 
 	interface Erfassungszeile {
 		parteiId: string;
@@ -469,7 +469,7 @@
 	ist, sieht den Kasten bei der Hydration wieder zugehen (gemessen in
 	`e2e/ausklapper-vor-hydration.mjs`).
 
-	`aufgeklappt()` aus `$lib/felder` tut, was gemeint war: `open` auf dem
+	`aufgeklappt()` aus `#lib/felder.js` tut, was gemeint war: `open` auf dem
 	Server, und im Browser greift das Programm nur ein, wo es mehr weiss als der
 	Server — die Tabelle dazu steht dort.
 -->

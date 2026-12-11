@@ -21,14 +21,14 @@
  * dritten Haus hinterliesse eine Gemeinschaft mit drei Mitgliedern, die ab da
  * falsch rechnet.
  */
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { erstelleEinheitIn, holeQuotenarten } from './einheiten';
 import { erstelleEigentuemerIn, schreibeEigentumszuordnung } from './eigentuemer';
 import { alsBetreiber } from './db';
 import { listeGemeinschaften } from './gemeinschaften';
 import type { Handelnder } from './audit';
-import type { Id } from '$lib/domain/types';
-import { istKalendertag } from '$lib/domain/datum';
+import type { Id } from '#lib/domain/types.js';
+import { istKalendertag } from '#lib/domain/datum.js';
 
 export interface Mitgliedseingabe {
 	/** Die Gemeinschaft, die Mitglied wird. */

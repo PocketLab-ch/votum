@@ -7,7 +7,7 @@ import {
 	pruefeSperre,
 	sitzungAbgelaufen,
 	type Fehlversuch
-} from '$lib/domain/anmeldeschutz';
+} from '#lib/domain/anmeldeschutz.js';
 
 /** Fester Bezugszeitpunkt statt echter Uhr — der Kern liest nie selbst die Zeit. */
 const JETZT = 1_800_000_000_000;

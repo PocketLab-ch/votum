@@ -13,15 +13,15 @@
  * nicht unser Code ist.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { verschickeEinladungen } from '$lib/server/einladungsversand';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { verschickeEinladungen } from '#lib/server/einladungsversand.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import { env } from './env-ersatz';
+import { stelleUmgebung } from './env-ersatz';
 
 let betreiber: string;
 let benutzer: string;
@@ -32,18 +32,22 @@ function handelnder(operatorId: string) {
 
 /** Ein Mailausgang, an dem nichts lauscht — der Versand scheitert am Netz. */
 function totenMailausgang() {
-	env.VERSAMMLUNG_SMTP_HOST = '127.0.0.1';
-	// Port 1: Die Verbindung wird sofort abgelehnt, der Test wartet nicht.
-	env.VERSAMMLUNG_SMTP_PORT = '1';
-	env.VERSAMMLUNG_SMTP_ABSENDER = 'versammlung@example.ch';
-	env.VERSAMMLUNG_SMTP_ABSENDERNAME = 'Prüflauf';
+	stelleUmgebung({
+		VERSAMMLUNG_SMTP_HOST: '127.0.0.1',
+		// Port 1: Die Verbindung wird sofort abgelehnt, der Test wartet nicht.
+		VERSAMMLUNG_SMTP_PORT: '1',
+		VERSAMMLUNG_SMTP_ABSENDER: 'versammlung@example.ch',
+		VERSAMMLUNG_SMTP_ABSENDERNAME: 'Prüflauf'
+	});
 }
 
 function ohneMailausgang() {
-	delete env.VERSAMMLUNG_SMTP_HOST;
-	delete env.VERSAMMLUNG_SMTP_PORT;
-	delete env.VERSAMMLUNG_SMTP_ABSENDER;
-	delete env.VERSAMMLUNG_SMTP_ABSENDERNAME;
+	stelleUmgebung({
+		VERSAMMLUNG_SMTP_HOST: undefined,
+		VERSAMMLUNG_SMTP_PORT: undefined,
+		VERSAMMLUNG_SMTP_ABSENDER: undefined,
+		VERSAMMLUNG_SMTP_ABSENDERNAME: undefined
+	});
 }
 
 /** Eine freigegebene Versammlung mit drei Parteien, zwei davon mit Adresse. */

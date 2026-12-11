@@ -76,6 +76,13 @@ AUTHENTIK_CLIENT_SECRET=…
 
 Bleibt eines der drei Felder leer, erscheint der Knopf gar nicht.
 
+**`AUTHENTIK_ISSUER` ist die Adresse, unter der auch der Browser Authentik
+erreicht**, mit demselben Host und Port wie die Anmeldeadresse, die Authentik
+in seiner Konfiguration nennt. Votum leitet nur zu diesem Ursprung weiter;
+weicht die Anmeldeadresse ab (etwa ein interner Name wie
+`http://authentik-server:9000/…`), bietet die Anmeldeseite stattdessen die
+lokale Anmeldung an.
+
 **Im Container kommt nur an, was Compose durchreicht.** Fehlen die drei Zeilen
 in der Compose-Datei, mit der der Stapel läuft, erscheint der Knopf nie, auch
 wenn sie in der `.env` stehen; der Fehler liegt dann nicht bei Authentik.

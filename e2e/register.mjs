@@ -1,5 +1,5 @@
 /**
- * Die Reiterleiste über die Häuser eines Abends (`$lib/domain/register`).
+ * Die Reiterleiste über die Häuser eines Abends (`#lib/domain/register.js`).
  *
  * **Was hier eigentlich geprüft wird, ist die Herkunft.** Am gemeinsamen Abend
  * hat jedes Haus seine **eigene** Versammlung. Ein Reiter, der ins richtige Haus

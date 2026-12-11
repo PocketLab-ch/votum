@@ -11,7 +11,7 @@
  * nicht auf, fällt es gar nicht auf.
  */
 import { rgb } from 'pdf-lib';
-import { A4, mm } from '$lib/domain/textsatz';
+import { A4, mm } from '#lib/domain/textsatz.js';
 import { GRAU, LINIE, hoeheVon, neuesBlatt, zeichneText } from './basis';
 import { datumLang } from './traktandenliste';
 

@@ -28,7 +28,7 @@
  * Geprüft in Laien- und Fachprüfung
  * (`quellen/pruefung/berichte/2026-09-27-vertretung-und-dachflaeche.md`).
  */
-import type { Ergebnisknoten, Frage } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Frage } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_04 } from './quorum-2026-10-04';
 
 /**
@@ -149,4 +149,4 @@ export const REGELWERK_2026_10_05 = {
 		' Am 05.10.2026 gilt die Ausnahme für Dach und Fassade auch über einem Balkon oder einer ' +
 		'Loggia im Sonderrecht und für eine Markise an der Unterseite des Balkons darüber oder an ' +
 		'der Decke der Loggia. Am Erfordernis ändert sich nichts.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

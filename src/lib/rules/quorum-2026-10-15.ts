@@ -43,7 +43,7 @@
  * `k-baulich-luxurioes-ausweg` am Wortanfang und wirft beim Laden, wenn er
  * nicht genau einmal vorkommt (dieselbe Falle wie 2026-10-14).
  */
-import type { Ergebnisknoten, Reglementsverhalten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Reglementsverhalten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_14 } from './quorum-2026-10-14';
 
 /**
@@ -201,4 +201,4 @@ export const REGELWERK_2026_10_15 = {
 		'Beim Ausweg der luxuriösen Massnahme wendet es nur eine mildere Regel an. Luxuriöse Massnahme ' +
 		'und Verkauf bleiben gesperrt, Abberufung und Wertquotenänderung ebenso, je mit dem Rechtssatz ' +
 		'der Fachprüfung vom 07.10.2026.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

@@ -18,8 +18,8 @@ import {
 	schauMarkeAn,
 	schauNeuversandAn,
 	type NeuversandDerMarke
-} from '$lib/server/versandvermerk';
-import { datumLang } from '$lib/domain/datum';
+} from '#lib/server/versandvermerk.js';
+import { datumLang } from '#lib/domain/datum.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

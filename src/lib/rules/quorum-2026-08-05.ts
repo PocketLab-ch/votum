@@ -31,7 +31,7 @@
  * deshalb im Regelwerk und nicht im Auftrag an das Modell. Es gibt eine Quelle
  * für die Rechtslage, und das ist diese Datei.
  */
-import type { Frage, Regelwerk } from '$lib/domain/regelwerk';
+import type { Frage, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_07_30 } from './quorum-2026-07-30';
 
 /**

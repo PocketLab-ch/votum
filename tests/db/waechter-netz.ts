@@ -20,7 +20,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect } from 'vitest';
 
 /*
  * **Erst im `beforeAll` einbinden, nicht oben** (gemessen 28.10.2026 an
- * `abgabe-gleichzeitig.test.ts`). `env-ersatz.ts` kopiert `process.env` beim
+ * `abgabe-gleichzeitig.test.ts`). `env-ersatz.ts` liest `process.env` beim
  * ersten Laden. Ein Einbinden hier oben lud `db.ts` und damit die Umgebung,
  * bevor eine Testdatei sie mit `vi.hoisted` setzt (`VERSAMMLUNG_DATEIEN`), und
  * die Ablage landete am falschen Ort.
@@ -42,7 +42,7 @@ let inTests = 0;
 
 // Die Haken dieser Datei laufen vor denen der Testdatei an und nach ihnen ab.
 beforeAll(async () => {
-	({ abgewieseneFremdeKennungen } = await import('$lib/server/db'));
+	({ abgewieseneFremdeKennungen } = await import('#lib/server/db.js'));
 	beimLaden = abgewieseneFremdeKennungen();
 	inTests = 0;
 });

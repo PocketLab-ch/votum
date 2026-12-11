@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import { inflateSync } from 'node:zlib';
 import { PDFDocument } from 'pdf-lib';
-import { erzeugeStimmzettel, stimmzettelplan, zettelzuteilung, type Zettelangaben } from '$lib/server/pdf/stimmzettel';
+import { erzeugeStimmzettel, stimmzettelplan, zettelzuteilung, type Zettelangaben } from '#lib/server/pdf/stimmzettel.js';
 
 async function seitenzahl(a: Zettelangaben): Promise<number> {
 	const bytes = await erzeugeStimmzettel(a);

@@ -24,7 +24,7 @@
  * Fachfragen vor dem Bau: `quellen/pruefung/zu-pruefen-2026-11-25-votum-b2b-fachfragen.md`, Bericht
  * `quellen/pruefung/berichte/2026-11-25-votum-b2b-fachfrage-fach.md`.
  */
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_12_04, nachDieserFassung as nachDerVorfassung } from './quorum-2026-12-04';
 import { ERWEITERT_ID, STREIT_647B, ZWECK_ID } from './quorum-2026-12-03';
 import { WARTEZEIT_K as WARTEZEIT_K_VORHER, WARTEZEIT_KK as WARTEZEIT_KK_VORHER } from './quorum-2026-11-21';

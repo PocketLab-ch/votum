@@ -6,10 +6,10 @@
  * Sie bekommt ihren eigenen Grund; die Regel mit Köpfen behält die Beispiele.
  */
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
-import { AUSSCHLUSSKLAGE_KNOTEN, ergebniskarte, erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
-import { knotenNachLesart, LESARTEN_VORGABE } from '$lib/domain/lesarten';
-import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '$lib/domain/reglement';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { AUSSCHLUSSKLAGE_KNOTEN, ergebniskarte, erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
+import { knotenNachLesart, LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
+import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '#lib/domain/reglement.js';
 
 const RW = holeRegelwerk();
 const KNOTEN = RW.knoten.find((k) => k.id === AUSSCHLUSSKLAGE_KNOTEN)!;

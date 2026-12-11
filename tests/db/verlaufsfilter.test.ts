@@ -7,7 +7,7 @@
  * — er prüfte die Nachbildung, nicht die Abfrage.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { holeBereiche, leseVerlauf } from '$lib/server/verlaufsabfrage';
+import { holeBereiche, leseVerlauf } from '#lib/server/verlaufsabfrage.js';
 import { admin, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

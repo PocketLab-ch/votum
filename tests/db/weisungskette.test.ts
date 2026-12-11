@@ -12,25 +12,25 @@
  * dass am Ende Stimmzeilen stehen, die zu den Weisungen passen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung, eroeffneVersammlung } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { erstelleGeschaeft } from '$lib/server/geschaeft';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { haltErfordernisAmTraktandumFest, holeTraktanden } from '$lib/server/traktanden';
-import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung, eroeffneVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { erstelleGeschaeft } from '#lib/server/geschaeft.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { haltErfordernisAmTraktandumFest, holeTraktanden } from '#lib/server/traktanden.js';
+import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
 import {
 	holeWeisungsstand,
 	leiteWeisungenAbSammel,
 	setzeWeisungsbindung,
 	stimmeNachWeisungenAb,
 	trageOhneBeschlussEin
-} from '$lib/server/weisung';
-import { speichereWeisungsregel } from '$lib/server/reglement';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/weisung.js';
+import { speichereWeisungsregel } from '#lib/server/reglement.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

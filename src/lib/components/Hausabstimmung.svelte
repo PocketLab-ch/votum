@@ -25,7 +25,7 @@
 	 * viele es könnten. Nie, wie sie gestimmt haben. Wer den Zwischenstand kennt,
 	 * kann den Zeitpunkt des Schliessens danach wählen.
 	 */
-	import type { Abstimmungsstand } from '$lib/server/ereignisstrom';
+	import type { Abstimmungsstand } from '#lib/server/ereignisstrom.js';
 
 	interface Eigenschaften {
 		/** Kurzname der Gemeinschaft — der Name, nicht die Kennung. */

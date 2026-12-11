@@ -6,10 +6,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
-import { erzeugeAuswertung, type Auswertungsangaben } from '$lib/server/pdf/auswertung';
-import { zaehleAus } from '$lib/domain/auszaehlung';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Snapshot } from '$lib/domain/types';
+import { erzeugeAuswertung, type Auswertungsangaben } from '#lib/server/pdf/auswertung.js';
+import { zaehleAus } from '#lib/domain/auszaehlung.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Snapshot } from '#lib/domain/types.js';
 import { textVonSeite } from '../db/pdftext';
 
 const EINFACH: Erfordernis = {

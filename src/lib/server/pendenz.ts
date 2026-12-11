@@ -1,7 +1,7 @@
 /**
  * Pendenzen lesen und schreiben.
  *
- * Die Regeln stehen im Kern (`$lib/domain/pendenz`), das Modell in Migration
+ * Die Regeln stehen im Kern (`#lib/domain/pendenz.js`), das Modell in Migration
  * 106; hier steht der Weg zur Datenbank. Jede Abfrage läuft in `alsBetreiber`
  * und damit unter der Mandantengrenze.
  *
@@ -29,9 +29,9 @@
  */
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler, fremdesTraktandum } from '$lib/domain/fehler';
-import { kalendertag } from '$lib/domain/datum';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler, fremdesTraktandum } from '#lib/domain/fehler.js';
+import { kalendertag } from '#lib/domain/datum.js';
 import {
 	pruefePendenz,
 	pruefeZustand,
@@ -39,8 +39,8 @@ import {
 	type Pendenzeingabe,
 	type Fristart,
 	type Pendenzzustand
-} from '$lib/domain/pendenz';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/pendenz.js';
+import type { Id } from '#lib/domain/types.js';
 
 interface Zeile {
 	id: string;

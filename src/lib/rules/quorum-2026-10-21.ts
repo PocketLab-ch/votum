@@ -19,7 +19,7 @@
  * das erste Beispiel («Aufträge bis zu einem Betrag») fiel unter die
  * gesetzliche Zuständigkeit (Rz. 77 ad Art. 712s).
  */
-import type { Ergebnisknoten, HinweisUnterRegel, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, HinweisUnterRegel, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_20 } from './quorum-2026-10-20';
 
 const KNOTEN_ID = 'k-bewirtschaftung-waehlen';

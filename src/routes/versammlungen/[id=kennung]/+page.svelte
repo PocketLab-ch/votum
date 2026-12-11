@@ -1,24 +1,24 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { aufgeklappt } from '$lib/felder';
-	import Anhaenge from '$lib/components/Anhaenge.svelte';
-	import Karte from '$lib/components/Karte.svelte';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import Ungespeichert from '$lib/components/Ungespeichert.svelte';
-	import VersammlungFormular from '$lib/components/VersammlungFormular.svelte';
-	import { datumLang, tagVon, zeitpunktKurz } from '$lib/domain/datum';
+	import { aufgeklappt } from '#lib/felder.js';
+	import Anhaenge from '#lib/components/Anhaenge.svelte';
+	import Karte from '#lib/components/Karte.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import Ungespeichert from '#lib/components/Ungespeichert.svelte';
+	import VersammlungFormular from '#lib/components/VersammlungFormular.svelte';
+	import { datumLang, tagVon, zeitpunktKurz } from '#lib/domain/datum.js';
 	import {
 		abendabweichung,
 		abendzugehoerigkeit,
 		abstimmungsweise,
 		versammlungsart,
 		versammlungsstufe
-	} from '$lib/domain/klartext';
-	import { zustandsname } from '$lib/domain/versammlung';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import { abgabehinweis } from '$lib/domain/abgabe';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
-	import { anfangswert } from '$lib/felder';
+	} from '#lib/domain/klartext.js';
+	import { zustandsname } from '#lib/domain/versammlung.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import { abgabehinweis } from '#lib/domain/abgabe.js';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
+	import { anfangswert } from '#lib/felder.js';
 
 	let { data, form } = $props();
 
@@ -618,7 +618,7 @@
 	die zweite Versammlung nach fehlender Beschlussfähigkeit gibt es einen
 	eigenen Weg an der Anwesenheitsseite; wer ihn hier suchte, bekäme sonst eine
 	Erstversammlung mit einem Quorum, das für sie nicht mehr gilt
-	(`vertageVersammlung` in `$lib/server/versammlungen`).
+	(`vertageVersammlung` in `#lib/server/versammlungen.js`).
 -->
 {#if !v.archiviertAm && !v.gemeinschaftArchiviertSeit && (v.zustand === 'versiegelt' || v.zustand === 'geschlossen')}
 	<section class="weiter">

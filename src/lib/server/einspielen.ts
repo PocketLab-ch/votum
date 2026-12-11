@@ -20,11 +20,11 @@ import {
 	pruefeEinspielbar,
 	type EingespielterBeschluss,
 	type Einspielbefund
-} from '$lib/domain/einspielen';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import type { Manifest } from '$lib/domain/siegel';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/einspielen.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import type { Manifest } from '#lib/domain/siegel.js';
+import type { Id } from '#lib/domain/types.js';
 
 export interface Einspielvorschau {
 	befund: Paketbefund;

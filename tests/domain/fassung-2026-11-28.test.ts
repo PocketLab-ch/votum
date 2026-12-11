@@ -5,10 +5,10 @@
  * und dass die Rücknahme dieselben Ziele erreicht wie die geprüften Sätze der Fassung 2026-11-26.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { teileHilfe } from '$lib/domain/hilfetext';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { teileHilfe } from '#lib/domain/hilfetext.js';
 import {
 	ANTWORT_HILFEN,
 	FRAGE_RUECKNAHME,
@@ -17,7 +17,7 @@ import {
 	RUECKNAHME_IN_VOTUM,
 	RUECKNAHME_IN_VOTUM_VORHER,
 	ERSETZUNGEN
-} from '$lib/rules/quorum-2026-11-28';
+} from '#lib/rules/quorum-2026-11-28.js';
 
 const NEU = holeRegelwerk('2026-11-28');
 const VOR = holeRegelwerk('2026-11-27');

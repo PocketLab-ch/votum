@@ -7,10 +7,10 @@
  * Fundstelle auch dann, wenn jemand am Kern vorbei schreibt?
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { bearbeiteGemeinschaft, erstelleGemeinschaft, holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { speichereFondsgrenze } from '$lib/server/reglement';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
+import { bearbeiteGemeinschaft, erstelleGemeinschaft, holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { speichereFondsgrenze } from '#lib/server/reglement.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

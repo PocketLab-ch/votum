@@ -8,9 +8,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { lesartVon, pruefeLesartenImRegelwerk, SCHRIFTLICH_AUSGESCHLOSSEN } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { lesartVon, pruefeLesartenImRegelwerk, SCHRIFTLICH_AUSGESCHLOSSEN } from '#lib/domain/lesarten.js';
 import {
 	EINWAND_IM_SAAL_NUR_MILDER,
 	EINWAND_IM_SAAL_NUR_MILDER_RUECKLAUF,
@@ -19,14 +19,14 @@ import {
 	FOLGE_DER_WAHL_UNKLAR_NOTWENDIG,
 	FOLGE_DER_WAHL_UNKLAR_NOTWENDIG_GESUCH,
 	handUndAusstandAb
-} from '$lib/domain/entscheidbaum';
-import { karteMitReglement, type Reglementsregel } from '$lib/domain/reglement';
-import { verlangeEinwandOhneOffenenDurchgang, VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '$lib/domain/vonhand';
+} from '#lib/domain/entscheidbaum.js';
+import { karteMitReglement, type Reglementsregel } from '#lib/domain/reglement.js';
+import { verlangeEinwandOhneOffenenDurchgang, VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '#lib/domain/vonhand.js';
 import { saetze } from '../../scripts/lib/textform.mjs';
 import { satzlaengeInOrdnung } from './satzlaenge-schritt8';
-import { ERSETZUNGEN, MEHRERE_SAEUMIGE, MEHRERE_SAEUMIGE_VOTUM, VOR_K } from '$lib/rules/quorum-2026-12-07';
-import { MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER } from '$lib/rules/quorum-2026-12-03';
-import { VOR_K as VOR_K_VORHER } from '$lib/rules/quorum-2026-12-04';
+import { ERSETZUNGEN, MEHRERE_SAEUMIGE, MEHRERE_SAEUMIGE_VOTUM, VOR_K } from '#lib/rules/quorum-2026-12-07.js';
+import { MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER } from '#lib/rules/quorum-2026-12-03.js';
+import { VOR_K as VOR_K_VORHER } from '#lib/rules/quorum-2026-12-04.js';
 
 const NEU = holeRegelwerk('2026-12-07');
 const VOR = holeRegelwerk('2026-12-06');

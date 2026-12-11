@@ -1,17 +1,17 @@
 <script lang="ts">
-	import Kartenscanner from '$lib/components/Kartenscanner.svelte';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Codefenster from '$lib/components/Codefenster.svelte';
-	import Saaleinstieg from '$lib/components/Saaleinstieg.svelte';
-	import Beschlussfaehigkeitskachel from '$lib/components/Beschlussfaehigkeitskachel.svelte';
-	import Einlass from '$lib/components/Einlass.svelte';
-	import Papierentscheid from '$lib/components/Papierentscheid.svelte';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import Wahlliste from '$lib/components/Wahlliste.svelte';
-	import Beamerfenster from '$lib/components/Beamerfenster.svelte';
-	import Wandbild from '$lib/components/Wandbild.svelte';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import { filtereNach } from '$lib/domain/listensuche';
+	import Kartenscanner from '#lib/components/Kartenscanner.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Codefenster from '#lib/components/Codefenster.svelte';
+	import Saaleinstieg from '#lib/components/Saaleinstieg.svelte';
+	import Beschlussfaehigkeitskachel from '#lib/components/Beschlussfaehigkeitskachel.svelte';
+	import Einlass from '#lib/components/Einlass.svelte';
+	import Papierentscheid from '#lib/components/Papierentscheid.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import Wahlliste from '#lib/components/Wahlliste.svelte';
+	import Beamerfenster from '#lib/components/Beamerfenster.svelte';
+	import Wandbild from '#lib/components/Wandbild.svelte';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import { filtereNach } from '#lib/domain/listensuche.js';
 	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
 	/*
@@ -27,7 +27,7 @@
 	 * Marke steht nur noch am Knopf, und ein Doppelklick auf dieselbe Zeile
 	 * wird abgewiesen, statt zweimal zu schreiben.
 	 */
-	import { absenden } from '$lib/absenden';
+	import { absenden } from '#lib/absenden.js';
 	/** Wer kommt herein — einmal am Eingang, für alle Versammlungen des Tages. */
 	let { data, form } = $props();
 

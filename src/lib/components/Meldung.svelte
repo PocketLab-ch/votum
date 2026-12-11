@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
-	import { einblenden } from '$lib/einblender.svelte';
-	import { geradeAbgesendet } from '$lib/absenden';
-	import { rolleInsBild } from '$lib/sichtfeld';
+	import { einblenden } from '#lib/einblender.svelte.js';
+	import { geradeAbgesendet } from '#lib/absenden.js';
+	import { rolleInsBild } from '#lib/sichtfeld.js';
 
 	/**
 	 * Eine Meldung über dem Inhalt — mit einem Knopf, der sie wegnimmt.
@@ -134,7 +134,7 @@
 	 * Einfügen eines Knotens («scroll anchoring») und verschiebt ihn um die Höhe
 	 * der eingefügten Meldung, **nach** dem Effekt.
 	 *
-	 * **Wie weit gerollt wird, rechnet `$lib/sichtfeld`** — dort steht auch,
+	 * **Wie weit gerollt wird, rechnet `#lib/sichtfeld.js`** — dort steht auch,
 	 * warum nicht `scrollIntoView` und warum die Unterkante der Kopfleiste
 	 * gemessen statt geschätzt wird. Dieselbe Rechnung braucht die
 	 * Sitzungsleitungssicht für die eben aufgenommene Zeile.

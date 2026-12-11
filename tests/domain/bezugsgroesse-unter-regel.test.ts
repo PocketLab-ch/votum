@@ -8,17 +8,17 @@
  * darunter sagte weiter «fünf Ja-Stimmen». Unter einer Regel entfällt das
  * feste Beispiel; ohne Regel bleibt es.
  */
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
-import { erfordernisAus, ergebniskarte, laufe } from '$lib/domain/entscheidbaum';
-import { bezugsgroessenHinweis } from '$lib/domain/regelwerk';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { erfordernisAus, ergebniskarte, laufe } from '#lib/domain/entscheidbaum.js';
+import { bezugsgroessenHinweis } from '#lib/domain/regelwerk.js';
 import {
 	karteMitReglement,
 	wendeReglementAn,
 	zahlenbeispielFuerRegel,
 	type Reglementsregel
-} from '$lib/domain/reglement';
+} from '#lib/domain/reglement.js';
 
 const RW = holeRegelwerk('2026-10-20');
 const AUSSCHLUSS = RW.knoten.find((k) => k.id === 'k-ausschlussklage')!;

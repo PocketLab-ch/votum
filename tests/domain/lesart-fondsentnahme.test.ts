@@ -12,9 +12,9 @@
  * erfunden.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten } from '$lib/domain/regelwerk';
-import { ergebniskarte, erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten } from '#lib/domain/regelwerk.js';
+import { ergebniskarte, erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
 import {
 	fondsentnahmewahl,
 	knotenNachLesart,
@@ -26,7 +26,7 @@ import {
 	wahlDesKnotens,
 	wahlInWorten,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 import {
 	FONDSENTNAHME_KNOTEN,
 	FONDSENTNAHME_MILDER,
@@ -42,8 +42,8 @@ import {
 	regelReichweite,
 	wendeReglementAn,
 	type Reglementsregel
-} from '$lib/domain/reglement';
-import { AUSSERHALB_ID, ENTNAHME_ID, KARTEN_MIT_L17, VEREINBART_ID, VEREINBART_SVIT_WEG } from '$lib/rules/quorum-2026-11-20';
+} from '#lib/domain/reglement.js';
+import { AUSSERHALB_ID, ENTNAHME_ID, KARTEN_MIT_L17, VEREINBART_ID, VEREINBART_SVIT_WEG } from '#lib/rules/quorum-2026-11-20.js';
 
 const NEU = holeRegelwerk('2026-11-20');
 const STRENG: Lesartenwahl = { ...LESARTEN_VORGABE, L17: 'streng' };

@@ -6,9 +6,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk, lesartVon } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk, lesartVon } from '#lib/domain/lesarten.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import {
 	EINTRAGUNG_OHNE,
@@ -21,15 +21,15 @@ import {
 	VOR_K,
 	begruendungAufDerWebsite,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-12-15';
+} from '#lib/rules/quorum-2026-12-15.js';
 import {
 	MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER,
 	RAT_BEI as RAT_BEI_VORHER,
 	VERLAENGERN as VERLAENGERN_VORHER,
 	PARTNER_WEBSITE as PARTNER_WEBSITE_VORHER
-} from '$lib/rules/quorum-2026-12-14';
-import { nachDieserFassung as nachDieserFassung_2026_12_19 } from '$lib/rules/quorum-2026-12-19';
-import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '$lib/rules/quorum-2026-12-20';
+} from '#lib/rules/quorum-2026-12-14.js';
+import { nachDieserFassung as nachDieserFassung_2026_12_19 } from '#lib/rules/quorum-2026-12-19.js';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '#lib/rules/quorum-2026-12-20.js';
 
 // Seit Schritt 8 (Fassung 2026-12-20, S8L-3) nennt der Hinweis zur Partnerin zweimal «an den Stimmen der Partnerin»;
 // das Handbuch folgt der aktuellen Karte.

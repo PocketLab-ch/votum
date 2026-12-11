@@ -24,8 +24,8 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Wie in `fremde-kennung-im-feld.test.ts`: Die Route zieht `$app/environment`.
-vi.mock('$app/environment', () => ({
+// Wie in `fremde-kennung-im-feld.test.ts`: Die Route zieht `$app/env`.
+vi.mock('$app/env', () => ({
 	building: false,
 	browser: false,
 	dev: true,
@@ -34,8 +34,8 @@ vi.mock('$app/environment', () => ({
 
 // Nur `holeStammdaten` ersetzt; `ImmotoolFehler` und `istEingerichtet` kommen
 // aus demselben Modul und bleiben echt. Im Prüflauf gibt es kein immotool.
-vi.mock('$lib/server/immotool', async (importOriginal) => {
-	const echt = await importOriginal<typeof import('$lib/server/immotool')>();
+vi.mock('#lib/server/immotool.js', async (importOriginal) => {
+	const echt = await importOriginal<typeof import('#lib/server/immotool.js')>();
 	return {
 		...echt,
 		holeStammdaten: vi.fn(async () => {
@@ -45,8 +45,8 @@ vi.mock('$lib/server/immotool', async (importOriginal) => {
 });
 
 // Echt, aber gezählt: Lesen die Aktionen den Bestand, bevor sie absagen?
-vi.mock('$lib/server/uebernahme', async (importOriginal) => {
-	const echt = await importOriginal<typeof import('$lib/server/uebernahme')>();
+vi.mock('#lib/server/uebernahme.js', async (importOriginal) => {
+	const echt = await importOriginal<typeof import('#lib/server/uebernahme.js')>();
 	return {
 		...echt,
 		vorschauAusTabelle: vi.fn(echt.vorschauAusTabelle),
@@ -54,10 +54,10 @@ vi.mock('$lib/server/uebernahme', async (importOriginal) => {
 	};
 });
 
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeStammdaten } from '$lib/server/immotool';
-import { quotenschluessel, vorschauAusTabelle } from '$lib/server/uebernahme';
-import { fremdeGemeinschaft } from '$lib/domain/fehler';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeStammdaten } from '#lib/server/immotool.js';
+import { quotenschluessel, vorschauAusTabelle } from '#lib/server/uebernahme.js';
+import { fremdeGemeinschaft } from '#lib/domain/fehler.js';
 import { actions } from '../../src/routes/gemeinschaften/[id=kennung]/uebernahme/+page.server';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 

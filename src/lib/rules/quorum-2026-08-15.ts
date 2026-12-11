@@ -39,7 +39,7 @@ import type {
 	Frage,
 	Regelwerk,
 	Reglementsverhalten
-} from '$lib/domain/regelwerk';
+} from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_08_05 } from './quorum-2026-08-05';
 
 /**

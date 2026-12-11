@@ -1,11 +1,11 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { abendsiegelsatz } from '$lib/domain/beschlussfaehigkeit';
-import { versiegleAmAbend } from '$lib/server/abendsteuerung';
-import { holeSiegel, erhebeSiegellage } from '$lib/server/siegel';
-import { holeOhneErgebnisUndVermerk } from '$lib/server/protokoll';
-import { hinweisVorDemVersiegeln } from '$lib/domain/protokoll';
-import { holeTafel, holeVersammlungstag } from '$lib/server/versammlungstag';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { abendsiegelsatz } from '#lib/domain/beschlussfaehigkeit.js';
+import { versiegleAmAbend } from '#lib/server/abendsteuerung.js';
+import { holeSiegel, erhebeSiegellage } from '#lib/server/siegel.js';
+import { holeOhneErgebnisUndVermerk } from '#lib/server/protokoll.js';
+import { hinweisVorDemVersiegeln } from '#lib/domain/protokoll.js';
+import { holeTafel, holeVersammlungstag } from '#lib/server/versammlungstag.js';
 import { siegelangaben } from './siegelangaben';
 import type { Actions, PageServerLoad } from './$types';
 

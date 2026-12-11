@@ -9,22 +9,22 @@
  *
  *   ./node_modules/.bin/vite-node scripts/pruefdatei-block7.ts > <ziel>.md
  */
-import { lesartVon } from '$lib/domain/lesarten';
+import { lesartVon } from '#lib/domain/lesarten.js';
 import {
 	neuAnZweiterGesperrt,
 	neuAnZweiterHinweis,
 	neuAnZweiterProtokoll
-} from '$lib/domain/mehrhinweise';
-import { beschlussfaehigkeitssatz, neutraktandenFussnote, NEUTRAKTANDUM_VERWEIS } from '$lib/domain/einladung';
-import { stelleBeschlussfaehigkeitFest } from '$lib/domain/beschlussfaehigkeit';
-import { quittungVonHand, VON_HAND_NEU_GESPERRT_RISIKO } from '$lib/domain/vonhand';
+} from '#lib/domain/mehrhinweise.js';
+import { beschlussfaehigkeitssatz, neutraktandenFussnote, NEUTRAKTANDUM_VERWEIS } from '#lib/domain/einladung.js';
+import { stelleBeschlussfaehigkeitFest } from '#lib/domain/beschlussfaehigkeit.js';
+import { quittungVonHand, VON_HAND_NEU_GESPERRT_RISIKO } from '#lib/domain/vonhand.js';
 import {
 	KONSULTATIV_OFFEN_NEU,
 	KONSULTATIV_SATZ_NEU,
 	KONSULTATIV_WERTUNG_NEU,
 	KONSULTATIV_WEG_NEU
-} from '$lib/domain/konsultativ';
-import { konsultativFruehererSatz, neuAnZweiterAnfechtungssatz } from '$lib/domain/protokoll';
+} from '#lib/domain/konsultativ.js';
+import { konsultativFruehererSatz, neuAnZweiterAnfechtungssatz } from '#lib/domain/protokoll.js';
 import { readFileSync } from 'node:fs';
 
 const RUNDE = Number(process.env.RUNDE ?? '1');

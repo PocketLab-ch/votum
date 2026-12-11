@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Meldung from '$lib/components/Meldung.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
 	let { data, form } = $props();
 </script>
 

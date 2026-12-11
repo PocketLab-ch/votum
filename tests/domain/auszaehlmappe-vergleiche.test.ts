@@ -20,13 +20,13 @@ import {
 	stichentscheidMappensatz,
 	type Mappenangaben,
 	type Mappenposten
-} from '$lib/domain/auszaehlmappe';
-import { andereLesartenVon, vergleicheZu, zaehleAus } from '$lib/domain/auszaehlung';
-import { erfordernisNachAndererLesart, LESARTEN_VORGABE, wendeLesartAn } from '$lib/domain/lesarten';
-import { waehleErfordernis } from '$lib/domain/entscheidbaum';
-import type { Snapshot, Stichentscheid, Vote } from '$lib/domain/types';
-import type { Zelle } from '$lib/domain/xlsx';
-import { holeRegelwerk } from '$lib/rules';
+} from '#lib/domain/auszaehlmappe.js';
+import { andereLesartenVon, vergleicheZu, zaehleAus } from '#lib/domain/auszaehlung.js';
+import { erfordernisNachAndererLesart, LESARTEN_VORGABE, wendeLesartAn } from '#lib/domain/lesarten.js';
+import { waehleErfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Snapshot, Stichentscheid, Vote } from '#lib/domain/types.js';
+import type { Zelle } from '#lib/domain/xlsx.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
 
 const RW = holeRegelwerk('2026-10-29');
 const L4 = waehleErfordernis(RW, RW.knoten.find((k) => k.lesart?.kennung === 'L4')!.id).ergebnis!;

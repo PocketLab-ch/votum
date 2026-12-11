@@ -12,11 +12,11 @@
  * weiter abgewiesen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, nimmAusTag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, nimmAusTag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiberA: string;

@@ -15,11 +15,11 @@
  * - dass die Erinnerungsmail den **Link mitträgt** und die Marke dazu passt.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { speichereEinberufungsfrist } from '$lib/server/reglement';
-import { setzeErinnerungsadresse } from '$lib/server/betreiber';
-import { erinnerungslauf } from '$lib/server/einladungserinnerung';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { speichereEinberufungsfrist } from '#lib/server/reglement.js';
+import { setzeErinnerungsadresse } from '#lib/server/betreiber.js';
+import { erinnerungslauf } from '#lib/server/einladungserinnerung.js';
 import {
 	holeVersandvermerk,
 	legeMarkeAb,
@@ -29,10 +29,10 @@ import {
 	schauMarkeAn,
 	vermerkeVersand,
 	WEG_UEBER_LINK
-} from '$lib/server/versandvermerk';
-import { tageSpaeter } from '$lib/domain/versammlung';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
-import { festeHerkunft } from '$lib/server/herkunft';
+} from '#lib/server/versandvermerk.js';
+import { tageSpaeter } from '#lib/domain/versammlung.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
+import { festeHerkunft } from '#lib/server/herkunft.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;
@@ -414,10 +414,11 @@ describe('Der Erinnerungslauf mit Vermerk', () => {
 	 * Leere führt.
 	 *
 	 * **Geprüft wird gegen `festeHerkunft()`, nicht gegen eine gesetzte
-	 * Umgebungsvariable** (02.09.2026): `$env/dynamic/private` liest die Umgebung
-	 * beim Laden des Moduls, nicht bei jedem Zugriff. Ein Test, der `process.env`
-	 * mitten im Lauf umstellt, misst deshalb etwas anderes als der Betrieb — er
-	 * war grün, während die Anwendung eine andere Adresse benutzte. Der Fall
+	 * Umgebungsvariable** (02.09.2026): `$app/env/private` (bis Kit 2
+	 * `$env/dynamic/private`) liest die Umgebung beim Laden des Moduls, nicht
+	 * bei jedem Zugriff. Ein Test, der `process.env` mitten im Lauf umstellt,
+	 * misst deshalb etwas anderes als der Betrieb — er war grün, während die
+	 * Anwendung eine andere Adresse benutzte. Der Fall
 	 * «keine Adresse gesetzt» steht als Kerntest in `tests/domain/mailversand`.
 	 */
 	it('trägt einen Link, dessen Marke zur abgelegten passt', async () => {

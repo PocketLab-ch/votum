@@ -15,20 +15,20 @@
  * Wertquoten zeigen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu, stimmkraftAnsicht } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu, stimmkraftAnsicht } from '#lib/server/eigentuemer.js';
 import {
 	beendeVertretung,
 	bezeichneVertreter,
 	holeVertreterAm,
 	holeVertretungen
-} from '$lib/server/vertretung';
+} from '#lib/server/vertretung.js';
 import {
 	erstelleVersammlung,
 	eroeffneVersammlung,
 	holeVersammlung
-} from '$lib/server/versammlungen';
+} from '#lib/server/versammlungen.js';
 import {
 	eroeffneAmAbend,
 	erstelleVersammlungstag,
@@ -40,7 +40,7 @@ import {
 	nimmInTagAuf,
 	holeVersammlungstag,
 	setzeAbendleitung
-} from '$lib/server/versammlungstag';
+} from '#lib/server/versammlungstag.js';
 import {
 	einheitenDerPerson,
 	einheitenMitEigentuemerAm,
@@ -48,28 +48,28 @@ import {
 	holePersonen,
 	ordneEinheitZuPerson,
 	verknuepfePartei
-} from '$lib/server/personen';
+} from '#lib/server/personen.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	holeTraktanden
-} from '$lib/server/traktanden';
-import { erstelleGeschaeft } from '$lib/server/geschaeft';
-import { oeffneAmAbend } from '$lib/server/abendsteuerung';
-import { Schreibkonflikt } from '$lib/domain/schreibstand';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
+} from '#lib/server/traktanden.js';
+import { erstelleGeschaeft } from '#lib/server/geschaeft.js';
+import { oeffneAmAbend } from '#lib/server/abendsteuerung.js';
+import { Schreibkonflikt } from '#lib/domain/schreibstand.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
 import { halteSperre, warteAufWartende } from './rennen';
-import { erzeugeZugaenge } from '$lib/server/zugaenge';
-import { gibAb } from '$lib/server/abgabe';
-import { registriereGeraet } from '$lib/server/geraete';
-import { alsGeraetecode, erzeugeGeraeteschluessel } from '$lib/server/saalgeraet';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+import { erzeugeZugaenge } from '#lib/server/zugaenge.js';
+import { gibAb } from '#lib/server/abgabe.js';
+import { registriereGeraet } from '#lib/server/geraete.js';
+import { alsGeraetecode, erzeugeGeraeteschluessel } from '#lib/server/saalgeraet.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	gibStimmenAb,
 	holeOffenen as holeOffenenDurchgang,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
+} from '#lib/server/abstimmung.js';
 import {
 	halteWeisungFest,
 	holeWeisungen,
@@ -79,15 +79,15 @@ import {
 	leiteWeisungenAbSammel,
 	setzeWeisungsbindung,
 	trageOhneBeschlussEin
-} from '$lib/server/weisung';
+} from '#lib/server/weisung.js';
 import {
 	holeOderErzeugeAbendmerkmal,
 	loeseAbendeinstiegAuf,
 	loeseSaaleinstiegAuf,
 	saalmerkmalDesHauses
-} from '$lib/server/saaleinstieg';
+} from '#lib/server/saaleinstieg.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 
 let betreiber: string;
 

@@ -1,8 +1,8 @@
-import { holeBetriebszustand, holeDatenbanklage } from '$lib/server/betriebszustand';
-import { holeUebersicht } from '$lib/server/uebersicht';
-import { holeCodeversuche } from '$lib/server/codeversuche';
-import { holeZuletztBearbeitet } from '$lib/server/zuletzt';
-import { darfStammdatenAendern } from '$lib/domain/rollen';
+import { holeBetriebszustand, holeDatenbanklage } from '#lib/server/betriebszustand.js';
+import { holeUebersicht } from '#lib/server/uebersicht.js';
+import { holeCodeversuche } from '#lib/server/codeversuche.js';
+import { holeZuletztBearbeitet } from '#lib/server/zuletzt.js';
+import { darfStammdatenAendern } from '#lib/domain/rollen.js';
 import type { PageServerLoad } from './$types';
 
 /**

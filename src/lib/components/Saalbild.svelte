@@ -23,8 +23,8 @@
 	 * zwei Zahlen und sonst nichts (FR-37, AD-11).
 	 */
 	import type { Snippet } from 'svelte';
-	import type { Abstimmungsstand } from '$lib/server/ereignisstrom';
-	import type { Wandbildart } from '$lib/domain/versammlung';
+	import type { Abstimmungsstand } from '#lib/server/ereignisstrom.js';
+	import type { Wandbildart } from '#lib/domain/versammlung.js';
 
 	interface Traktandum {
 		id: string;

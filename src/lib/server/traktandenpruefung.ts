@@ -14,15 +14,15 @@ import { frage, alsJson, haltNutzungFest, vermerkeEntscheid } from './ki';
 import type { Entscheidbindung } from './ki';
 import { namenDerGemeinschaft } from './kinamen';
 import type { Handelnder } from './audit';
-import { enthuelle, maskiereFelder } from '$lib/domain/namensschutz';
-import type { Befund, Entscheid } from '$lib/domain/ki';
+import { enthuelle, maskiereFelder } from '#lib/domain/namensschutz.js';
+import type { Befund, Entscheid } from '#lib/domain/ki.js';
 import {
 	auftragstext,
 	deuteAntwort,
 	pruefauftrag,
 	type Pruefergebnis
-} from '$lib/domain/traktandenpruefung';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/traktandenpruefung.js';
+import type { Id } from '#lib/domain/types.js';
 
 interface Zeile {
 	id: string;

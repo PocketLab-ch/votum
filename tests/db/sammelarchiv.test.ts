@@ -22,15 +22,15 @@
  * Ohne echte Zeilen prüfte man die eigene Annahme über den Baum, nicht den Baum.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft, listeGemeinschaften } from '$lib/server/gemeinschaften';
+import { erstelleGemeinschaft, listeGemeinschaften } from '#lib/server/gemeinschaften.js';
 import {
 	archiviere,
 	archiviereMehrere,
 	holeAusArchiv,
 	SAMMELGRENZE
-} from '$lib/server/archivieren';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
+} from '#lib/server/archivieren.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

@@ -12,7 +12,7 @@
  * die eine Mikrosekunde auseinanderliegen.
  */
 import { describe, expect, it } from 'vitest';
-import { gemeinsamePause } from '$lib/domain/pausenstand';
+import { gemeinsamePause } from '#lib/domain/pausenstand.js';
 
 const laeuft = (pause: { seit: string; text?: string | null } | null = null) => ({
 	zustand: 'laufend',

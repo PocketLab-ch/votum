@@ -25,7 +25,7 @@
  * **Alte Traktanden** mit `k-bewirtschaftung-waehlen` aus früheren Fassungen
  * rechnen weiter nach ihrer Fassung, ohne Lesart.
  */
-import type { Antwort, Ergebnisknoten, Frage, HinweisUnterRegel, Regelwerk } from '$lib/domain/regelwerk';
+import type { Antwort, Ergebnisknoten, Frage, HinweisUnterRegel, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_23, ERWEITERUNG, HINWEIS as HINWEIS_VORHER } from './quorum-2026-10-23';
 
 export const WAEHLEN_ID = 'k-bewirtschaftung-waehlen';

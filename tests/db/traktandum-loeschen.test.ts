@@ -20,16 +20,16 @@
  * anfügbar, AD-5) und der KI-Nachweis (FR-63).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEigentuemer } from '$lib/server/eigentuemer';
-import { erstelleVersammlung, loescheVersammlung } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { erstelleGeschaeft, loescheGeschaeft, setzeBeteiligte } from '$lib/server/geschaeft';
-import { erstelleTraktandum, loescheTraktandum } from '$lib/server/traktanden';
-import { erklaereAusstand } from '$lib/server/ausstand';
-import { haengeAn } from '$lib/server/anhaenge';
-import { vollmachtsschluessel } from '$lib/domain/vollmacht';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEigentuemer } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung, loescheVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { erstelleGeschaeft, loescheGeschaeft, setzeBeteiligte } from '#lib/server/geschaeft.js';
+import { erstelleTraktandum, loescheTraktandum } from '#lib/server/traktanden.js';
+import { erklaereAusstand } from '#lib/server/ausstand.js';
+import { haengeAn } from '#lib/server/anhaenge.js';
+import { vollmachtsschluessel } from '#lib/domain/vollmacht.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

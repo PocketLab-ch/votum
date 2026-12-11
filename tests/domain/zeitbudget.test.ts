@@ -8,7 +8,7 @@
  * echte Fehler lag daneben — die Frist hielt nicht, was ihr Name sagt.
  */
 import { describe, expect, it } from 'vitest';
-import { reichtDieZeit } from '$lib/domain/ki';
+import { reichtDieZeit } from '#lib/domain/ki.js';
 
 const BUDGET = 100_000;
 /** Was ein Aufruf in der Kette vom 02.09.2026 im schlechtesten Fall braucht. */

@@ -24,9 +24,9 @@
  * Sitzungsleitung am Einlass (`domain/vollmacht.ts`); das Blatt ist der
  * Nachweis, den sie dafür in die Hand bekommt.
  */
-import { A4, mm } from '$lib/domain/textsatz';
-import { datumLang } from '$lib/domain/datum';
-import { vertretungssatz } from '$lib/domain/einladung';
+import { A4, mm } from '#lib/domain/textsatz.js';
+import { datumLang } from '#lib/domain/datum.js';
+import { vertretungssatz } from '#lib/domain/einladung.js';
 import { GRAU, LINIE, neuesBlatt, zeichneText } from './basis';
 
 export interface Vollmachtsrahmen {

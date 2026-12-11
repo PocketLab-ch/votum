@@ -28,7 +28,7 @@
  * `pruefung/berichte/2026-10-22-nachtraegliche-zustimmung-einstimmigkeit.md`,
  * Runden in `pruefung/berichte/2026-10-22-nachtraegliche-zustimmung-*.md`.
  */
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_28 } from './quorum-2026-10-28';
 
 /** Der Satz des Typs: gilt an jeder Karte mit Einstimmigkeit. */

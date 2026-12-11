@@ -9,7 +9,7 @@
  * Fehler, die sich erst im Betrieb zeigt.
  *
  * Hier steht **nur** der Zugriff. Was ein Ereignis bedeutet, entscheidet der
- * Kern (`$lib/domain/anwesenheit`); wann eines entsteht, die aufrufende
+ * Kern (`#lib/domain/anwesenheit.js`); wann eines entsteht, die aufrufende
  * Schicht.
  */
 import type postgres from 'postgres';
@@ -18,8 +18,8 @@ import type {
 	Anwesenheitsart,
 	Anwesenheitsereignis,
 	Erfassungsweg
-} from '$lib/domain/anwesenheit';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/anwesenheit.js';
+import type { Id } from '#lib/domain/types.js';
 
 interface EreignisZeile {
 	id: string;

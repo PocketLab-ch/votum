@@ -6,7 +6,7 @@
  * Schale am falschen Ort, und die Schichtregel `kern-bleibt-rein` verbietet dem
  * Kern, sie sich hier zu holen. Wer sie braucht, nimmt sie von dort.
  */
-import { vergleichsform } from '$lib/domain/historiesuche';
+import { vergleichsform } from '#lib/domain/historiesuche.js';
 
 /** Ein Eintrag zur Wahl. `text` ist, was dasteht und wonach gesucht wird. */
 export interface Auswahleintrag {

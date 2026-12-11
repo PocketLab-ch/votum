@@ -47,7 +47,7 @@
  *     Rz. 206 hält die Verschärfung «u.E.» für unzulässig, die Lehre ist
  *     gespalten.
  */
-import type { Ergebnisknoten, Reglementsverhalten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Reglementsverhalten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_08_15 } from './quorum-2026-08-15';
 
 const KNOTEN_NEU: Record<string, Partial<Ergebnisknoten>> = {
@@ -217,4 +217,4 @@ export const REGELWERK_2026_08_16 = {
 			...(verhalten !== undefined ? { reglementsverhalten: verhalten } : {})
 		};
 	})
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

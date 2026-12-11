@@ -81,6 +81,7 @@ import { nachAbsendung, nachladeWarter } from './absendung.mjs';
 import { warteNachNavigation } from './bereit.mjs';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const PLAYWRIGHT_PFAD = playwrightPfad();
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
 const BENUTZER = process.env.BENUTZER ?? 'pruefer';
@@ -334,10 +335,7 @@ async function gehe(pfad) {
 }
 
 async function seitentext() {
-	// Ab der Fassung 2026-12-20 steht ein Teil des Kastens «Reglementsvorbehalt» unter den zugeklappten «Einzelheiten»,
-	// und `innerText` liest Zugeklapptes nicht (Schritt 8, Durchstich vor Ausrollen B); deshalb vorher aufklappen.
-	await seite.locator('main details.einzelheiten:not([open])').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
-	const haupt = await seite.locator('main').innerText();
+	const haupt = await haupttext(seite);
 	const quittungen = await seite
 		.locator('.einblender')
 		.innerText()
@@ -455,9 +453,7 @@ async function kartentext(versammlung, titel, weg) {
 	const id = await seite.locator('li[data-traktandum]', { hasText: titel }).first().getAttribute('data-traktandum');
 	behaupte(id, `Das Traktandum «${titel}» steht nicht in der Liste`);
 	await gehe(`/versammlungen/${versammlung}/traktanden/${id}/erfordernis?${weg}`);
-	// Die «Einzelheiten» des Kastens aufklappen, wie in `seitentext` (Schritt 8).
-	await seite.locator('main details.einzelheiten:not([open])').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
-	return sauber(await seite.locator('main').innerText());
+	return sauber(await haupttext(seite));
 }
 
 async function erfasseAnwesend(versammlung, wer) {

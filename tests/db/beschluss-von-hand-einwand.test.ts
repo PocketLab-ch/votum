@@ -9,31 +9,31 @@
  * nennt und der Grund bei offener Abstimmung abgewiesen wird.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	schliesseVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
 import {
 	gibStimmenAb,
 	haltBeschlussVonHandFest,
 	holeErgebnis,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
-import { holePaket, versiegle } from '$lib/server/siegel';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { leseVerlauf } from '$lib/server/verlaufsabfrage';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
-import type { VonHandEingabe } from '$lib/domain/vonhand';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/abstimmung.js';
+import { holePaket, versiegle } from '#lib/server/siegel.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { leseVerlauf } from '#lib/server/verlaufsabfrage.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
+import type { VonHandEingabe } from '#lib/domain/vonhand.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

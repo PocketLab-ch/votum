@@ -13,10 +13,10 @@
  * Einberufung galt. Ohne Eintrag liesse sich das später nicht mehr sagen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { bearbeiteGemeinschaft, erstelleGemeinschaft, holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { speichereEinberufungsfrist } from '$lib/server/reglement';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
+import { bearbeiteGemeinschaft, erstelleGemeinschaft, holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { speichereEinberufungsfrist } from '#lib/server/reglement.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

@@ -13,7 +13,7 @@ import {
 	vorbereitungsschritte,
 	type Schritt,
 	type Vorbereitungslage
-} from '$lib/domain/vorbereitung';
+} from '#lib/domain/vorbereitung.js';
 
 const LAGE: Vorbereitungslage = {
 	meetingId: 'm',

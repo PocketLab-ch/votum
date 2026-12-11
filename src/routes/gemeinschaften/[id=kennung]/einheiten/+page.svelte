@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
-	import Sortierkopf from '$lib/components/Sortierkopf.svelte';
-	import { saldoText } from '$lib/domain/einheiten';
-	import { filtereNach } from '$lib/domain/listensuche';
-	import { naechsteSortierung, sortiere, type Sortierung } from '$lib/domain/tabellensortierung';
-	import { absenden } from '$lib/absenden';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import { traegtKopfstimme } from '$lib/domain/eigentuemer';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Rueckfragefenster from '$lib/components/Rueckfragefenster.svelte';
+	import Sortierkopf from '#lib/components/Sortierkopf.svelte';
+	import { saldoText } from '#lib/domain/einheiten.js';
+	import { filtereNach } from '#lib/domain/listensuche.js';
+	import { naechsteSortierung, sortiere, type Sortierung } from '#lib/domain/tabellensortierung.js';
+	import { absenden } from '#lib/absenden.js';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import { traegtKopfstimme } from '#lib/domain/eigentuemer.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Rueckfragefenster from '#lib/components/Rueckfragefenster.svelte';
 
 	let { data, form } = $props();
 

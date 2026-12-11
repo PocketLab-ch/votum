@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import Anhaenge from '$lib/components/Anhaenge.svelte';
-	import TraktandumFormular from '$lib/components/TraktandumFormular.svelte';
-	import Modellantwort from '$lib/components/Modellantwort.svelte';
-	import { anfangswert } from '$lib/felder';
-	import { erfordernisInWorten } from '$lib/domain/auszaehlung';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Wahlliste from '$lib/components/Wahlliste.svelte';
+	import { absenden } from '#lib/absenden.js';
+	import Anhaenge from '#lib/components/Anhaenge.svelte';
+	import TraktandumFormular from '#lib/components/TraktandumFormular.svelte';
+	import Modellantwort from '#lib/components/Modellantwort.svelte';
+	import { anfangswert } from '#lib/felder.js';
+	import { erfordernisInWorten } from '#lib/domain/auszaehlung.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Wahlliste from '#lib/components/Wahlliste.svelte';
 
 	let { data, form } = $props();
 

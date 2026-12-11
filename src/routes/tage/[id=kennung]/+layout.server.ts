@@ -1,12 +1,12 @@
 import { error } from '@sveltejs/kit';
-import { holeTafel, holeVersammlungstag } from '$lib/server/versammlungstag';
-import { holeAbendhaeuser } from '$lib/server/uebersicht';
-import { holeGeschaefte } from '$lib/server/geschaeft';
-import { gemeinsameSchritte } from '$lib/domain/gemeinsamerablauf';
-import { protokollluecke } from '$lib/domain/gemeinsamesprotokoll';
-import { vorbereitungsfortschritt } from '$lib/domain/vorbereitung';
-import { datumLang } from '$lib/domain/datum';
-import type { Versammlungszustand } from '$lib/domain/versammlung';
+import { holeTafel, holeVersammlungstag } from '#lib/server/versammlungstag.js';
+import { holeAbendhaeuser } from '#lib/server/uebersicht.js';
+import { holeGeschaefte } from '#lib/server/geschaeft.js';
+import { gemeinsameSchritte } from '#lib/domain/gemeinsamerablauf.js';
+import { protokollluecke } from '#lib/domain/gemeinsamesprotokoll.js';
+import { vorbereitungsfortschritt } from '#lib/domain/vorbereitung.js';
+import { datumLang } from '#lib/domain/datum.js';
+import type { Versammlungszustand } from '#lib/domain/versammlung.js';
 import type { LayoutServerLoad } from './$types';
 
 /**

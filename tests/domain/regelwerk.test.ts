@@ -11,10 +11,10 @@ import {
 	strengeres,
 	typdefinition,
 	type Regelwerk
-} from '$lib/domain/regelwerk';
-import { mehrheitsschwelle } from '$lib/domain/mehrheit';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
-import { AKTUELLE_FASSUNG, alleFassungen, holeRegelwerk } from '$lib/rules';
+} from '#lib/domain/regelwerk.js';
+import { mehrheitsschwelle } from '#lib/domain/mehrheit.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
+import { AKTUELLE_FASSUNG, alleFassungen, holeRegelwerk } from '#lib/rules/index.js';
 
 const RW = holeRegelwerk();
 

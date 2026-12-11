@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
-import { abendfusszeile } from '$lib/domain/protokoll';
-import { erzeugeProtokollPdf } from '$lib/server/pdf/protokoll';
-import { stelleAbendzusammenstellungZusammen } from '$lib/server/gemeinsamesprotokoll';
-import { holeVersammlungstag } from '$lib/server/versammlungstag';
+import { abendfusszeile } from '#lib/domain/protokoll.js';
+import { erzeugeProtokollPdf } from '#lib/server/pdf/protokoll.js';
+import { stelleAbendzusammenstellungZusammen } from '#lib/server/gemeinsamesprotokoll.js';
+import { holeVersammlungstag } from '#lib/server/versammlungstag.js';
 import type { RequestHandler } from './$types';
 
 /**

@@ -7,12 +7,12 @@
  * nichtssagendes «Diverses», zweimal hintereinander prüfen.
  */
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleTraktandum } from '$lib/server/traktanden';
-import { pruefeTraktandum } from '$lib/server/traktandenpruefung';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleTraktandum } from '#lib/server/traktanden.js';
+import { pruefeTraktandum } from '#lib/server/traktandenpruefung.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from '../tests/db/helfer';
 
 let betreiber: string;
@@ -212,8 +212,8 @@ describe('Welchen Fall das Modell vorschlägt', () => {
 	];
 
 	it.each(faelle)('%s', async (titel, inhalt, wortlaut, erwartet) => {
-		const { holeVorschlag } = await import('$lib/server/erfordernisvorschlag');
-		const { holeRegelwerk } = await import('$lib/rules');
+		const { holeVorschlag } = await import('#lib/server/erfordernisvorschlag.js');
+		const { holeRegelwerk } = await import('#lib/rules/index.js');
 
 		const id = await traktandum({ titel, inhalt, antragswortlaut: wortlaut });
 		const rw = holeRegelwerk();
@@ -272,12 +272,12 @@ describe('Ob ein Antrag im angekündigten Geschäft bleibt', () => {
 	let grundId: string;
 
 	beforeAll(async () => {
-		const { gibVersammlungFrei } = await import('$lib/server/freigabe');
-		const { erzeugeZugaenge } = await import('$lib/server/zugaenge');
+		const { gibVersammlungFrei } = await import('#lib/server/freigabe.js');
+		const { erzeugeZugaenge } = await import('#lib/server/zugaenge.js');
 		const { eroeffneVersammlung, erstelleVersammlung: neu } = await import(
-			'$lib/server/versammlungen'
+			'#lib/server/versammlungen.js'
 		);
-		const { erstelleTraktandum: neuesTraktandum } = await import('$lib/server/traktanden');
+		const { erstelleTraktandum: neuesTraktandum } = await import('#lib/server/traktanden.js');
 
 		const v = await neu(handelnder(), {
 			stwegId,
@@ -306,8 +306,8 @@ describe('Ob ein Antrag im angekündigten Geschäft bleibt', () => {
 	});
 
 	it.each(antraege)('%s', async (name, titel, wortlaut, erwartet) => {
-		const { pruefeAntrag } = await import('$lib/server/antragspruefung');
-		const { nimmTraktandumAuf } = await import('$lib/server/traktanden');
+		const { pruefeAntrag } = await import('#lib/server/antragspruefung.js');
+		const { nimmTraktandumAuf } = await import('#lib/server/traktanden.js');
 		const folge = await nimmTraktandumAuf(
 			handelnder(),
 			{
@@ -351,7 +351,7 @@ describe('Ob ein Antrag im angekündigten Geschäft bleibt', () => {
 
 describe('Die Sitzungsleitung entscheidet, nicht das Werkzeug', () => {
 	it('gibt zu jeder Einschätzung eine Empfehlung ab', async () => {
-		const { empfehlung, EINSCHAETZUNGEN } = await import('$lib/domain/antragspruefung');
+		const { empfehlung, EINSCHAETZUNGEN } = await import('#lib/domain/antragspruefung.js');
 		for (const e of EINSCHAETZUNGEN) {
 			const emp = empfehlung({ einschaetzung: e, begruendung: 'x'.repeat(20), neuesThema: null });
 			expect(emp.satz.startsWith('Empfehlung')).toBe(true);
@@ -364,7 +364,7 @@ describe('Die Sitzungsleitung entscheidet, nicht das Werkzeug', () => {
 	});
 
 	it('hält den Entscheid fest — und lässt ihn ändern', async () => {
-		const { vermerkeEntscheid, haltNutzungFest } = await import('$lib/server/ki');
+		const { vermerkeEntscheid, haltNutzungFest } = await import('#lib/server/ki.js');
 		const id = await haltNutzungFest(handelnder(), {
 			stwegId,
 			// **Mit Versammlung**, wie im Betrieb: `erfordernisvorschlag` reicht
@@ -403,7 +403,7 @@ describe('Die Sitzungsleitung entscheidet, nicht das Werkzeug', () => {
 		 * **Der Zeilenschutz muss auch hier greifen.** Ein Entscheid ist eine
 		 * Schreiboperation auf eine fremde Zeile, wenn die Kennung geraten wird.
 		 */
-		const { vermerkeEntscheid, haltNutzungFest } = await import('$lib/server/ki');
+		const { vermerkeEntscheid, haltNutzungFest } = await import('#lib/server/ki.js');
 		const fremder = await pruefbetreiber('Fremder Betreiber');
 		const id = await haltNutzungFest(handelnder(), {
 			stwegId,
@@ -435,7 +435,7 @@ describe('Die Sitzungsleitung entscheidet, nicht das Werkzeug', () => {
 		 * ankommt, ist schlimmer als eine Absage: Die Sitzungsleitung haelt ihn
 		 * fuer festgehalten und findet ihn im Nachweis nicht wieder.
 		 */
-		const { vermerkeEntscheid } = await import('$lib/server/ki');
+		const { vermerkeEntscheid } = await import('#lib/server/ki.js');
 		await expect(
 			vermerkeEntscheid(handelnder(), '00000000-0000-7000-8000-000000000000', 'angenommen', {
 				art: 'versammlung',
@@ -452,7 +452,7 @@ describe('Was passiert, wenn die Angaben dünn sind', () => {
 		 * Abstimmungstraktandum ohne Antragswortlaut weist die Anwendung schon
 		 * beim Anlegen ab — die Prüfung muss diesen Fall also nie abfangen.
 		 */
-		const { pruefeTraktandum } = await import('$lib/server/traktandenpruefung');
+		const { pruefeTraktandum } = await import('#lib/server/traktandenpruefung.js');
 		const id = await traktandum({ titel: 'Verschiedenes', art: 'kenntnisnahme' });
 		const e = await pruefeTraktandum(handelnder(), id, versammlungId);
 		console.log(
@@ -474,7 +474,7 @@ describe('Was passiert, wenn die Angaben dünn sind', () => {
 		 * der Form nach ein neues Geschäft. Darüber entscheiden das Reglement
 		 * oder die Universalversammlung — und kein Modell.
 		 */
-		const { pruefeAntrag } = await import('$lib/server/antragspruefung');
+		const { pruefeAntrag } = await import('#lib/server/antragspruefung.js');
 		const allein = await traktandum({ titel: 'Freistehend', antragswortlaut: 'Etwas wird beschlossen.' });
 		const e = await pruefeAntrag(handelnder(), allein, versammlungId);
 		expect(e.beurteilung).toBeNull();
@@ -490,11 +490,11 @@ describe('Was passiert, wenn die Angaben dünn sind', () => {
 describe('Notizen ausformulieren', () => {
 	it('macht aus Stichworten Absätze — ohne neue Zahlen', async () => {
 		const { formuliereNotizen, maschinellVorbereitet } = await import(
-			'$lib/server/protokollentwurf'
+			'#lib/server/protokollentwurf.js'
 		);
-		const { setzeProtokollnotiz } = await import('$lib/server/protokoll');
-		const { erstelleVersammlung: neu } = await import('$lib/server/versammlungen');
-		const { erstelleTraktandum: neuesT } = await import('$lib/server/traktanden');
+		const { setzeProtokollnotiz } = await import('#lib/server/protokoll.js');
+		const { erstelleVersammlung: neu } = await import('#lib/server/versammlungen.js');
+		const { erstelleTraktandum: neuesT } = await import('#lib/server/traktanden.js');
 
 		const v = await neu(handelnder(), {
 			stwegId,
@@ -543,7 +543,7 @@ describe('Notizen ausformulieren', () => {
 
 		// **Und keine erfundene Zahl kommt durch.** Was durchkommt, enthält nur
 		// Zahlen, die schon in der Notiz standen.
-		const { erfundeneZahlen } = await import('$lib/domain/protokollentwurf');
+		const { erfundeneZahlen } = await import('#lib/domain/protokollentwurf.js');
 		for (const vs of e.vorschlaege) {
 			if (vs.absatz) expect(erfundeneZahlen(vs.notiz, vs.absatz)).toEqual([]);
 		}
@@ -552,7 +552,7 @@ describe('Notizen ausformulieren', () => {
 		// 05.08.2026): Wer nichts übernimmt, hat kein maschinell vorbereitetes
 		// Protokoll.
 		expect(await maschinellVorbereitet(betreiber, v.id)).toBeNull();
-		const { haltEntwurfsentscheidFest } = await import('$lib/server/protokollentwurf');
+		const { haltEntwurfsentscheidFest } = await import('#lib/server/protokollentwurf.js');
 		await haltEntwurfsentscheidFest(handelnder(), e.nutzungId!, {
 			art: 'versammlung',
 			versammlungId: v.id
@@ -565,9 +565,9 @@ describe('Notizen ausformulieren', () => {
 
 describe('Wo der Protokollentwurf brechen könnte', () => {
 	async function versammlungMitNotizen(notizen: string[]) {
-		const { erstelleVersammlung: neu } = await import('$lib/server/versammlungen');
-		const { erstelleTraktandum: neuesT } = await import('$lib/server/traktanden');
-		const { setzeProtokollnotiz } = await import('$lib/server/protokoll');
+		const { erstelleVersammlung: neu } = await import('#lib/server/versammlungen.js');
+		const { erstelleTraktandum: neuesT } = await import('#lib/server/traktanden.js');
+		const { setzeProtokollnotiz } = await import('#lib/server/protokoll.js');
 		const v = await neu(handelnder(), {
 			stwegId,
 			datum: '2027-10-01',
@@ -602,7 +602,7 @@ describe('Wo der Protokollentwurf brechen könnte', () => {
 		 * einziger maschinell entstandener Satz.
 		 */
 		const { formuliereNotizen, maschinellVorbereitet, haltEntwurfsentscheidFest } = await import(
-			'$lib/server/protokollentwurf'
+			'#lib/server/protokollentwurf.js'
 		);
 		const id = await versammlungMitNotizen(['Zaun ersetzen, Offerten einholen']);
 		const e = await formuliereNotizen(handelnder(), id);
@@ -619,7 +619,7 @@ describe('Wo der Protokollentwurf brechen könnte', () => {
 	it('lässt keinen erfundenen Platzhalter in die Notiz', async () => {
 		// Ein «[Person 9]», das nie vergeben wurde, bliebe beim Zurücksetzen
 		// stehen — und stünde dann wörtlich im Protokoll.
-		const { lesbarerAbsatz } = await import('$lib/domain/protokollentwurf');
+		const { lesbarerAbsatz } = await import('#lib/domain/protokollentwurf.js');
 		const l = lesbarerAbsatz(
 			'[Person 1] und [Person 9] sprachen sich dafür aus.',
 			'[Person 1] dafür.'
@@ -633,7 +633,7 @@ describe('Wo der Protokollentwurf brechen könnte', () => {
 		 * bei einem hängenden Anbieter je zwölf Sekunden Geduld. Wer dann auf den
 		 * Knopf drückt, wartet Minuten vor einem stehenden Bildschirm.
 		 */
-		const { formuliereNotizen } = await import('$lib/server/protokollentwurf');
+		const { formuliereNotizen } = await import('#lib/server/protokollentwurf.js');
 		const viele = Array.from({ length: 26 }, (_, i) => `Punkt ${i + 1} besprochen, nichts Besonderes`);
 		const id = await versammlungMitNotizen(viele);
 		const e = await formuliereNotizen(handelnder(), id);
@@ -642,7 +642,7 @@ describe('Wo der Protokollentwurf brechen könnte', () => {
 	});
 
 	it('schreibt keine Notiz in eine fremde Versammlung', async () => {
-		const { setzeProtokollnotiz } = await import('$lib/server/protokoll');
+		const { setzeProtokollnotiz } = await import('#lib/server/protokoll.js');
 		const fremder = await pruefbetreiber('Fremder fuers Protokoll');
 		const id = await versammlungMitNotizen(['Etwas']);
 		const [t] = await imKontext(betreiber, async (tx) =>

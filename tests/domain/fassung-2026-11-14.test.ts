@@ -5,12 +5,12 @@
  * Wortlaute «Wortlaut und Rechtsprechung» nach der Endfassung (Abschnitt 4).
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
-import { ergebniskarte } from '$lib/domain/entscheidbaum';
-import { knotenNachLesart, LESARTEN_VORGABE, pruefeLesartenImRegelwerk, type Lesartenwahl } from '$lib/domain/lesarten';
-import { ENTHALTUNG_SATZ, ERSETZUNGEN, REGLEMENT_SATZ } from '$lib/rules/quorum-2026-11-14';
-import { ENTHALTUNG_IM_WORTLAUT } from '$lib/domain/reglement';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
+import { ergebniskarte } from '#lib/domain/entscheidbaum.js';
+import { knotenNachLesart, LESARTEN_VORGABE, pruefeLesartenImRegelwerk, type Lesartenwahl } from '#lib/domain/lesarten.js';
+import { ENTHALTUNG_SATZ, ERSETZUNGEN, REGLEMENT_SATZ } from '#lib/rules/quorum-2026-11-14.js';
+import { ENTHALTUNG_IM_WORTLAUT } from '#lib/domain/reglement.js';
 
 const NEU = holeRegelwerk('2026-11-14');
 const VOR = holeRegelwerk('2026-11-13');

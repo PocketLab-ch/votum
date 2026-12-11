@@ -3,6 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "imports": {
+    "#lib": "./src/lib/index.ts",
+    "#lib/*": "./src/lib/*"
+  },
   "scripts": {
     "dev": "vite dev",
     "build": "npm run check:schichten && node scripts/handbuch-bauen.mjs && vite build && node scripts/nachbau-einstieg.mjs",
@@ -54,16 +58,17 @@
     "probe:ki": "vitest run --config probe/live.config.ts",
     "test:watch": "vitest",
     "check:reissleine": "node scripts/reissleine-an.mjs",
-    "pruefen": "npm run check:reissleine && npm run check:lesbar && npm run check:schichten && npm run check:code && npm run check:probe && npm run check:css && npm run check:stil && npm run check:themenfarben && npm run check:anzeigeart && npm run check:seitenaufbau && npm run check:stroeme && npm run check:stromnamen && npm run check:datum && npm run check:kibindung && npm run check:hausklassen && npm run check:meldungen && npm run check:personendaten && npm run check:internverweise && npm run check:absagen && npm run check:regellese && npm run check:abzug && npm run check:haken && npm run check:vorgabeknopf && npm run check:bindziel && npm run check:fokusmarke && npm run check:archivsicht && npm run check:kennungen && npm run check:abendbindung && npm run check:kernbindung && npm run check:zustand && npm run check:zeitzone && npm run check:suchpfad && npm run check:erfordernisweg && npm run check:kopfgewicht && npm run check:vertretungsgrund && npm run check:waechternamen && npm run check:ci && npm run check:texte && npm run check:umlaute && npm run check:anrede && npm run check:aufraeumen && npm run check:zeichenzahl && npm run check:handbuch && npm run check && npm run test && npm run test:db",
+    "pruefen": "npm run check:reissleine && npm run check:lesbar && npm run check:schichten && npm run check:code && npm run check:probe && npm run check:css && npm run check:stil && npm run check:themenfarben && npm run check:anzeigeart && npm run check:seitenaufbau && npm run check:stroeme && npm run check:stromnamen && npm run check:datum && npm run check:kibindung && npm run check:hausklassen && npm run check:meldungen && npm run check:personendaten && npm run check:internverweise && npm run check:absagen && npm run check:regellese && npm run check:abzug && npm run check:haken && npm run check:vorgabeknopf && npm run check:bindziel && npm run check:fokusmarke && npm run check:archivsicht && npm run check:kennungen && npm run check:abendbindung && npm run check:kernbindung && npm run check:zustand && npm run check:zeitzone && npm run check:suchpfad && npm run check:erfordernisweg && npm run check:kopfgewicht && npm run check:vertretungsgrund && npm run check:waechternamen && npm run check:ci && npm run check:texte && npm run check:umlaute && npm run check:anrede && npm run check:aufraeumen && npm run check:zeichenzahl && npm run check:handbuch && npm run check && npm run test && npm run test:db && npm run check:baustart",
     "migrate": "node --experimental-strip-types src/lib/server/migrate.ts",
     "check:vertretungsgrund": "node scripts/check-vertretungsgrund.mjs",
-    "check:ci": "node scripts/check-ci-skripte.mjs"
+    "check:ci": "node scripts/check-ci-skripte.mjs",
+    "check:baustart": "node scripts/baustart-pruefen.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@sveltejs/adapter-node": "^5.3.4",
-    "@sveltejs/kit": "^2.63.0",
-    "@sveltejs/vite-plugin-svelte": "^7.1.2",
+    "@sveltejs/adapter-node": "^6.0.7",
+    "@sveltejs/kit": "^3.5.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/node": "^26.1.2",
     "@types/qrcode": "^1.5.6",
     "dependency-cruiser": "^18.2.0",
@@ -72,7 +77,7 @@
     "globals": "^17.11.0",
     "postcss-html": "^2.0.0",
     "stylelint": "^17.14.1",
-    "svelte": "^5.56.1",
+    "svelte": "^5.60.2",
     "svelte-check": "^4.6.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.68.0",

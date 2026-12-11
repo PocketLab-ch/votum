@@ -32,7 +32,7 @@
  * nicht ersetzt**: Die Karte trägt seit 2026-10-03 sechs Hinweise.
  */
 
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_05 } from './quorum-2026-10-05';
 
 const GEHOER =
@@ -70,4 +70,4 @@ export const REGELWERK_2026_10_06 = {
 		'Mit dieser Fassung gilt auch: Einen Stichentscheid des Verwalters wendet das Werkzeug nicht ' +
 		'mehr an, ein Gleichstand ist dann eine Ablehnung; und bei Zweckänderung und Grundordnung ' +
 		'schlägt es ohne Absprache den Eigentümer statt des Nutzniessers als stimmberechtigt vor.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

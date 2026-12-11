@@ -41,6 +41,7 @@ import { warteNachNavigation } from './bereit.mjs';
 import { umgebungsbefund } from './umgebung.mjs';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(playwrightPfad());
 
@@ -432,7 +433,7 @@ try {
 		 * geht auf», und genau der wird jetzt verlangt.
 		 */
 		const soll = EINHEITEN.reduce((summe, e) => summe + e.quote, 0);
-		const t = await seite.locator('main').innerText();
+		const t = await haupttext(seite);
 		behaupte(
 			t.includes(`${soll} von ${soll}`) && t.includes('geht auf'),
 			`Die Stammquote geht nicht auf ${soll} auf: ${t.slice(0, 300)}`
@@ -497,7 +498,7 @@ try {
 		// Steht etwas entgegen, nennt die Seite es. Das gehört in die Meldung,
 		// nicht in einen Zeitüberschritt drei Zeilen weiter unten.
 		if (!(await frei.isVisible().catch(() => false))) {
-			throw new Error(`Freigabe nicht möglich: ${(await seite.locator('main').innerText()).slice(0, 400)}`);
+			throw new Error(`Freigabe nicht möglich: ${(await haupttext(seite)).slice(0, 400)}`);
 		}
 		await abschicken(frei);
 
@@ -527,7 +528,7 @@ try {
 		await abschicken(eroeffnen);
 
 		await gehe(`/versammlungen/${versammlungId}`);
-		behaupte(/laufend/i.test(await seite.locator('main').innerText()), 'Die Versammlung läuft nicht');
+		behaupte(/laufend/i.test(await haupttext(seite)), 'Die Versammlung läuft nicht');
 		return 'laufend, geführt';
 	});
 

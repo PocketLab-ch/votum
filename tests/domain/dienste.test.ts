@@ -11,7 +11,7 @@ import {
 	normalisiereFingerabdruck,
 	pruefeStufe,
 	pruefeZeitstempeleingabe
-} from '$lib/domain/dienste';
+} from '#lib/domain/dienste.js';
 
 const gute = {
 	name: 'Infomaniak (CH)',

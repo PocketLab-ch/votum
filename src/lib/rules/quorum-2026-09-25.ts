@@ -67,7 +67,7 @@
  * abschreibt. Berichtigt im selben Arbeitsgang, in einem eigenen Commit
  * dort.
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_09_24 } from './quorum-2026-09-24';
 
 const KNOTEN_NEU: Record<string, Partial<Ergebnisknoten>> = {
@@ -112,4 +112,4 @@ export const REGELWERK_2026_09_25 = {
 		const neu = KNOTEN_NEU[k.id];
 		return neu ? { ...k, ...neu } : k;
 	})
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

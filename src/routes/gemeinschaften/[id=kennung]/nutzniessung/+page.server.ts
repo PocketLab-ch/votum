@@ -1,17 +1,17 @@
 import { error, fail } from '@sveltejs/kit';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeEinheiten } from '$lib/server/einheiten';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeEinheiten } from '#lib/server/einheiten.js';
 import { erstelleNutzniessung, holeNutzniessungen,
 	berichtigeNutzniesser,
 	beendeNutzniessung
-} from '$lib/server/nutzniessung';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { DateiFehler } from '$lib/server/dateien';
+} from '#lib/server/nutzniessung.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { DateiFehler } from '#lib/server/dateien.js';
 import {
 	pruefeEinheitGehoert,
 	pruefeNutzniessungGehoert
-} from '$lib/server/zugehoerigkeit';
-import { jaNein, text } from '$lib/server/formular';
+} from '#lib/server/zugehoerigkeit.js';
+import { jaNein, text } from '#lib/server/formular.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params }) => {

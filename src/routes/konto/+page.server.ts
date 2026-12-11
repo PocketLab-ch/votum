@@ -1,10 +1,10 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { rolleInWorten } from '$lib/domain/rollen';
-import { MINDESTLAENGE } from '$lib/domain/kennwort';
-import { merkmalPruefwert, SITZUNGS_COOKIE } from '$lib/server/auth';
-import { aendereEigenesKennwort, holeEigenesKonto, loeseVerknuepfung } from '$lib/server/benutzer';
-import { istEingerichtet } from '$lib/server/authentik';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { rolleInWorten } from '#lib/domain/rollen.js';
+import { MINDESTLAENGE } from '#lib/domain/kennwort.js';
+import { merkmalPruefwert, SITZUNGS_COOKIE } from '#lib/server/auth.js';
+import { aendereEigenesKennwort, holeEigenesKonto, loeseVerknuepfung } from '#lib/server/benutzer.js';
+import { istEingerichtet } from '#lib/server/authentik.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

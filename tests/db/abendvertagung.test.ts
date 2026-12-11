@@ -12,23 +12,23 @@
  * losen Versammlungen da und müsste den Saal von Hand nachbauen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung, eroeffneVersammlung } from '$lib/server/versammlungen';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import { vertageAmAbend } from '$lib/server/abendsteuerung';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung, eroeffneVersammlung } from '#lib/server/versammlungen.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import { vertageAmAbend } from '#lib/server/abendsteuerung.js';
 import {
 	gibStimmenAb,
 	holeEntschiedeneAmAbend,
 	oeffneAbstimmung,
 	schliesseAbstimmung,
 	setzeNeuabstimmungAn
-} from '$lib/server/abstimmung';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/abstimmung.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 const EINFACHES_MEHR: Erfordernis = {

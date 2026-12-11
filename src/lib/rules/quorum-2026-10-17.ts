@@ -27,7 +27,7 @@
  * Die Fassung prüft beim Laden Anzahl und Anfänge der acht Hinweise der
  * Vorfassung und den ersetzten Satz der Begründung, und wirft sonst.
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_16 } from './quorum-2026-10-16';
 
 const AUSWEG = 'k-baulich-luxurioes-ausweg';
@@ -177,4 +177,4 @@ export const REGELWERK_2026_10_17 = {
 		' In der Fassung 2026-10-17 sind die Hinweise zur luxuriösen Massnahme mit Kostenübernahme neu ' +
 		'gegliedert: die erste Bedingung mit ihrer Folge, die Sonderfälle je für sich, dazu, was tun ' +
 		'muss, wer dagegen ist.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { UNIVERSALVARIANTE_TEXT } from '$lib/domain/ausnahmen';
-	import Lesartenwahl from '$lib/components/Lesartenwahl.svelte';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import ErfordernisseNachziehen from '$lib/components/ErfordernisseNachziehen.svelte';
+	import { UNIVERSALVARIANTE_TEXT } from '#lib/domain/ausnahmen.js';
+	import Lesartenwahl from '#lib/components/Lesartenwahl.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import ErfordernisseNachziehen from '#lib/components/ErfordernisseNachziehen.svelte';
 	let { data, form } = $props();
 </script>
 

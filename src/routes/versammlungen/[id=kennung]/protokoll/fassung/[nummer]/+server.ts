@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { createHash } from 'node:crypto';
-import { holeFassungen } from '$lib/server/protokoll';
+import { holeFassungen } from '#lib/server/protokoll.js';
 import type { RequestHandler } from './$types';
 
 /**

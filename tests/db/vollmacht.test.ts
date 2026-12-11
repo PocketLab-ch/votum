@@ -12,26 +12,26 @@
  *     Zeile an (AD-5).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	schliesseVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibStimmenAb, oeffneAbstimmung } from '$lib/server/abstimmung';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
+} from '#lib/server/versammlungen.js';
+import { gibStimmenAb, oeffneAbstimmung } from '#lib/server/abstimmung.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
 import {
 	bestaetigeAnwesenheit,
 	erfasseVerlassenDerVersammlung,
 	holeUebersicht,
 	lasseDurchDritteEin,
 	lasseEinMitVertretungen
-} from '$lib/server/anwesenheit';
+} from '#lib/server/anwesenheit.js';
 import {
 	bestaetigeVollmacht,
 	erfasseVollmacht,
@@ -45,12 +45,12 @@ import {
 	vermerkeVorlageInTx,
 	weiseVollmachtZurueck,
 	widerrufeVollmacht
-} from '$lib/server/vollmacht';
-import { ueberschreitungen } from '$lib/domain/vollmacht';
-import { nimmMitberechtigtenAuf } from '$lib/server/mitberechtigte';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { HOECHSTGROESSE } from '$lib/nachweisgrenze';
+} from '#lib/server/vollmacht.js';
+import { ueberschreitungen } from '#lib/domain/vollmacht.js';
+import { nimmMitberechtigtenAuf } from '#lib/server/mitberechtigte.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { HOECHSTGROESSE } from '#lib/nachweisgrenze.js';
 import { admin, imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

@@ -14,23 +14,23 @@
  * unten den Verwalterfall über einzeln erfasste Stimmen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { ermittleStand } from '$lib/server/versammlungsstand';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { ermittleStand } from '#lib/server/versammlungsstand.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	stelleRueckkommensantrag
-} from '$lib/server/traktanden';
+} from '#lib/server/traktanden.js';
 import {
 	erfasseSummen,
 	gibStimmenAb,
@@ -40,9 +40,9 @@ import {
 	oeffneAbstimmung,
 	schliesseAbstimmung,
 	setzeNeuabstimmungAn
-} from '$lib/server/abstimmung';
+} from '#lib/server/abstimmung.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 
 let betreiber: string;
 let benutzer: string;

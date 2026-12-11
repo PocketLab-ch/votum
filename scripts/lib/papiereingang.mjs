@@ -3,7 +3,7 @@
  * Papiervermerk.
  *
  * **Der Anlass, am 09.09.2026.** Die Handlung `einlassen` gibt es zweimal: in
- * `$lib/server/einlassaktionen` für beide Eingänge, und noch einmal auf der
+ * `#lib/server/einlassaktionen.js` für beide Eingänge, und noch einmal auf der
  * Anwesenheitsseite, die sie überschreibt, um den Zugangscode gleich
  * mitauszugeben. Wer die Frage «digital oder von Hand» nur in eine der beiden
  * einbaut, bekommt einen Eingang, der fragt, und einen, der die Antwort

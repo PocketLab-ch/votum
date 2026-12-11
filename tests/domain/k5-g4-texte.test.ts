@@ -15,10 +15,10 @@ import {
 	ZAEHLBASIS_ALLE,
 	ZAEHLBASIS_ANWESENDE,
 	type ErgebnisNachAndererLesart
-} from '$lib/domain/auszaehlung';
-import { lesartVon, RAT_WEITERGEBEN, zweiteErmaechtigung, L9_JE_EINHEIT, L9_WERTQUOTEN } from '$lib/domain/lesarten';
-import { VERWALTUNG_ANGABE_ANDERE_LEITUNG } from '$lib/domain/mehrhinweise';
-import { beschriftung } from '$lib/domain/verlauf';
+} from '#lib/domain/auszaehlung.js';
+import { lesartVon, RAT_WEITERGEBEN, zweiteErmaechtigung, L9_JE_EINHEIT, L9_WERTQUOTEN } from '#lib/domain/lesarten.js';
+import { VERWALTUNG_ANGABE_ANDERE_LEITUNG } from '#lib/domain/mehrhinweise.js';
+import { beschriftung } from '#lib/domain/verlauf.js';
 
 const wurzel = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const datei = (pfad: string) => readFileSync(join(wurzel, pfad), 'utf8');

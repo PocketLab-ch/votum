@@ -7,7 +7,7 @@
  * ist das, was im Ernstfall zählt.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { anmelden, merkmalPruefwert } from '$lib/server/auth';
+import { anmelden, merkmalPruefwert } from '#lib/server/auth.js';
 import {
 	aendereEigenesKennwort,
 	aendereRolle,
@@ -15,8 +15,8 @@ import {
 	legeKontoAn,
 	setzeAusserDienst,
 	setzeKennwort
-} from '$lib/server/benutzer';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/server/benutzer.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { admin, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

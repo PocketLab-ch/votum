@@ -17,18 +17,18 @@ import {
 	zaehleAus,
 	zaehleSummenAus,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
-import { ausFestschreibung, festschreibung } from '$lib/domain/festschreibung';
-import { keinStichentscheidZeile } from '$lib/domain/protokoll';
+} from '#lib/domain/auszaehlung.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
+import { ausFestschreibung, festschreibung } from '#lib/domain/festschreibung.js';
+import { keinStichentscheidZeile } from '#lib/domain/protokoll.js';
 import {
 	KEIN_STICHENTSCHEID_RAT,
 	STICHENTSCHEID_VERWALTER_UMSTRITTEN,
 	STICHENTSCHEID_VERWALTER_UMSTRITTEN_EINSTELLUNG,
 	VERMERK_GESCHAEFT_DER_VERWALTUNG
-} from '$lib/domain/auszaehlung';
-import { stichentscheidMappensatz } from '$lib/domain/auszaehlmappe';
+} from '#lib/domain/auszaehlung.js';
+import { stichentscheidMappensatz } from '#lib/domain/auszaehlmappe.js';
 import {
 	EIGENE_SACHE_EINTRAG,
 	EIGENE_SACHE_IM_VORSITZ,
@@ -36,8 +36,8 @@ import {
 	VORLESEN_EIGENE_SACHE,
 	eigeneSacheKartensatz,
 	gleichstandInZahlen
-} from '$lib/domain/auszaehlung';
-import { stichentscheidInWorten } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/auszaehlung.js';
+import { stichentscheidInWorten } from '#lib/domain/gemeinschaft.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 
 const EINFACHES_MEHR: Erfordernis = {

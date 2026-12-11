@@ -10,13 +10,13 @@
  *
  *   ./node_modules/.bin/vite-node scripts/pruefdatei-nachtraegliche-zustimmung.ts > <ziel>.md
  */
-import { holeRegelwerk } from '$lib/rules';
-import { ergebniskarte, waehleErfordernis, type Kennzahlen } from '$lib/domain/entscheidbaum';
-import { erreichbarkeitshinweis, summenhindernis } from '$lib/domain/auszaehlung';
-import { kopfbasisStreit } from '$lib/domain/mehrhinweise';
-import { karteMitReglement } from '$lib/domain/reglement';
-import { bezugsgroessenHinweis } from '$lib/domain/regelwerk';
-import { EINSTIMMIGKEIT_TROTZ_BESCHLUSSFAEHIGKEIT } from '$lib/domain/beschlussfaehigkeit';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { ergebniskarte, waehleErfordernis, type Kennzahlen } from '#lib/domain/entscheidbaum.js';
+import { erreichbarkeitshinweis, summenhindernis } from '#lib/domain/auszaehlung.js';
+import { kopfbasisStreit } from '#lib/domain/mehrhinweise.js';
+import { karteMitReglement } from '#lib/domain/reglement.js';
+import { bezugsgroessenHinweis } from '#lib/domain/regelwerk.js';
+import { EINSTIMMIGKEIT_TROTZ_BESCHLUSSFAEHIGKEIT } from '#lib/domain/beschlussfaehigkeit.js';
 
 const RW = holeRegelwerk('2026-10-29');
 const ZAHLEN: Kennzahlen = { kopfstimmen: 10, gesamtquote: 1000, zaehlweise: 'per_owner', anwesend: 7 };

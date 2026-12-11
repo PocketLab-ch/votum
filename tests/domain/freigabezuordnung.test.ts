@@ -8,8 +8,8 @@ import {
 	zuordnungImVerlauf,
 	zuordnungsmarke,
 	zuordnungssatz
-} from '$lib/domain/freigabezuordnung';
-import { oeffneDurchgang } from '$lib/domain/abstimmung';
+} from '#lib/domain/freigabezuordnung.js';
+import { oeffneDurchgang } from '#lib/domain/abstimmung.js';
 
 const E = { fassung: '2026-09', knotenId: 'k-einfach', titel: 'Einfaches Mehr' };
 

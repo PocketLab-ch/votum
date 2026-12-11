@@ -25,7 +25,7 @@
  * die Typprüfung über den Inhalt laufen. Ein Knoten ohne Bezugsgrösse bricht
  * damit den Bau, statt im Saal aufzufallen.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 
 export const REGELWERK_2026_07_30 = {
 	fassung: '2026-07-30',

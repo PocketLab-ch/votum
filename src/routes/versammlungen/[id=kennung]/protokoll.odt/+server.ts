@@ -1,10 +1,10 @@
 import { error } from '@sveltejs/kit';
-import { alsOpenDocument, ODT_MEDIENTYP } from '$lib/domain/odt';
-import { dosZeitstempel } from '$lib/domain/archiv';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { protokollfusszeile } from '$lib/domain/protokoll';
-import { holeProtokoll, vermerkeAusgabe } from '$lib/server/protokoll';
+import { alsOpenDocument, ODT_MEDIENTYP } from '#lib/domain/odt.js';
+import { dosZeitstempel } from '#lib/domain/archiv.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { protokollfusszeile } from '#lib/domain/protokoll.js';
+import { holeProtokoll, vermerkeAusgabe } from '#lib/server/protokoll.js';
 import type { RequestHandler } from './$types';
 
 /**

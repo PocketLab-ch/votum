@@ -15,7 +15,7 @@
  * Richtige. Sollte je ein zweiter Prozess nötig werden, bricht AD-13, und das
  * ist dann bewusst zu entscheiden — nicht hier vorwegzunehmen.
  */
-import type { Id } from '$lib/domain/types';
+import type { Id } from '#lib/domain/types.js';
 
 /**
  * Was ein Beobachter erfährt.

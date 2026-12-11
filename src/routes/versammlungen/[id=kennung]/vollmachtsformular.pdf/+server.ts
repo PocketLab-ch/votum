@@ -1,10 +1,10 @@
 import { error } from '@sveltejs/kit';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeLesarten } from '$lib/server/lesarten';
-import { stimmkraftAnsicht } from '$lib/server/eigentuemer';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeMomentaufnahme } from '$lib/server/freigabe';
-import { erzeugeVollmachtsformular } from '$lib/server/pdf/vollmachtsformular';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeLesarten } from '#lib/server/lesarten.js';
+import { stimmkraftAnsicht } from '#lib/server/eigentuemer.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeMomentaufnahme } from '#lib/server/freigabe.js';
+import { erzeugeVollmachtsformular } from '#lib/server/pdf/vollmachtsformular.js';
 import type { RequestHandler } from './$types';
 
 /**

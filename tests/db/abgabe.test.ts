@@ -14,31 +14,31 @@
  *      ob er will oder nicht.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erzeugeZugaenge } from '$lib/server/zugaenge';
-import { gibAb, holeOffeneAbgabe, nimmAbgabeZurueck } from '$lib/server/abgabe';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erzeugeZugaenge } from '#lib/server/zugaenge.js';
+import { gibAb, holeOffeneAbgabe, nimmAbgabeZurueck } from '#lib/server/abgabe.js';
 import {
 	holeEigenesGeraet,
 	holeGeheimteile,
 	registriereGeraet,
 	richteEigenesGeraetEin,
 	widerrufeGeraet
-} from '$lib/server/geraete';
-import { lies } from '$lib/server/dateien';
+} from '#lib/server/geraete.js';
+import { lies } from '#lib/server/dateien.js';
 import {
 	alsGeraetecode,
 	erzeugeGeraeteschluessel,
 	oeffneAlsGeraet,
 	type Geraeteschluessel
-} from '$lib/server/saalgeraet';
-import { entpacke } from '$lib/server/paketpruefung';
-import { verschluessleFuerGeraet } from '$lib/server/saalgeraet';
+} from '#lib/server/saalgeraet.js';
+import { entpacke } from '#lib/server/paketpruefung.js';
+import { verschluessleFuerGeraet } from '#lib/server/saalgeraet.js';
 import { randomBytes } from 'node:crypto';
-import { FachlicherFehler } from '$lib/domain/fehler';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

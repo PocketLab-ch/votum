@@ -11,42 +11,42 @@
  * Hier steht beides: dass die Abweichung gefunden wird, und dass sie nur dort
  * gefunden wird, wo sie hingehört.
  */
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
+} from '#lib/server/versammlungen.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	stelleRueckkommensantrag
-} from '$lib/server/traktanden';
+} from '#lib/server/traktanden.js';
 import {
 	erstelleReglementsregel,
 	erfordernisseNachziehen,
 	holeReglementsregeln,
 	loescheReglementsregel,
 	veralteteErfordernisse
-} from '$lib/server/reglement';
-import { schreibeErfordernisIn } from '$lib/server/erfordernisse';
+} from '#lib/server/reglement.js';
+import { schreibeErfordernisIn } from '#lib/server/erfordernisse.js';
 import {
 	erfordernisAus,
 	laufe,
 	setzeErfordernis,
 	waehleErfordernis,
 	type Erfordernis
-} from '$lib/domain/entscheidbaum';
-import { wendeReglementAn } from '$lib/domain/reglement';
-import { holeRegelwerk } from '$lib/rules';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
-import { uebernimmTraktanden } from '$lib/server/vorlagen';
+} from '#lib/domain/entscheidbaum.js';
+import { wendeReglementAn } from '#lib/domain/reglement.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
+import { uebernimmTraktanden } from '#lib/server/vorlagen.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

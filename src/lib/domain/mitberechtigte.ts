@@ -134,7 +134,7 @@ export function pruefeMitberechtigte(namen: string[], vertreter: string | null):
  * Was der Empfängerkreis von einer mitberechtigten Person wissen muss.
  *
  * **Eine eigene Form, nicht die des Servers.** `Mitberechtigter` aus
- * `$lib/server/mitberechtigte` trägt mehr (Telefon, Archivdatum); der Kern darf
+ * `#lib/server/mitberechtigte.js` trägt mehr (Telefon, Archivdatum); der Kern darf
  * die Schale nicht einbinden (`check:schichten`). Was hier steht, ist die
  * Teilmenge, an der die Entscheidung hängt — und jede Zeile von dort passt
  * darauf.

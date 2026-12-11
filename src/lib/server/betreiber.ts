@@ -4,11 +4,11 @@
 import { alsBetreiber } from './db';
 import { legeAb, lies, liesHochgeladene } from './dateien';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { adresseBrauchbar } from '$lib/domain/mailversand';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Id } from '$lib/domain/types';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { adresseBrauchbar } from '#lib/domain/mailversand.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Id } from '#lib/domain/types.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
 
 export interface Betreiber {
 	id: Id;

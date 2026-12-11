@@ -15,8 +15,5 @@ export default defineConfig({
 		 */
 		include: ['tests/domain/**/*.test.ts', 'tests/waechter/**/*.test.ts'],
 		environment: 'node'
-	},
-	resolve: {
-		alias: { $lib: new URL('./src/lib', import.meta.url).pathname }
 	}
 });

@@ -16,7 +16,7 @@ import {
 	SUCHSCHWELLE,
 	suchwoerter,
 	trifft
-} from '$lib/domain/listensuche';
+} from '#lib/domain/listensuche.js';
 
 describe('Suchwörter', () => {
 	it('zerlegt an Leerraum und wirft Leeres weg', () => {

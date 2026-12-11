@@ -1,4 +1,4 @@
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { describe, expect, it } from 'vitest';
 import {
 	bestaetigeReglementspruefung,
@@ -15,7 +15,7 @@ import {
 	type ReglementsregelEingabe
 ,
 	regelReichweite
-} from '$lib/domain/reglement';
+} from '#lib/domain/reglement.js';
 import {
 	erfordernisAus,
 	erfordernisAusKnoten,
@@ -25,13 +25,13 @@ import {
 	urheberschaft,
 	REGLEMENTSBRUCHHINWEIS,
 	type Kennzahlen
-} from '$lib/domain/entscheidbaum';
-import { knotenVon } from '$lib/domain/regelwerk';
-import { schwelle } from '$lib/domain/mehrheit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { holeRegelwerk } from '$lib/rules';
-import { zaehleAus } from '$lib/domain/auszaehlung';
-import type { Snapshot, Vote } from '$lib/domain/types';
+} from '#lib/domain/entscheidbaum.js';
+import { knotenVon } from '#lib/domain/regelwerk.js';
+import { schwelle } from '#lib/domain/mehrheit.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { zaehleAus } from '#lib/domain/auszaehlung.js';
+import type { Snapshot, Vote } from '#lib/domain/types.js';
 
 const RW = holeRegelwerk();
 const ZAHLEN: Kennzahlen = { kopfstimmen: 20, gesamtquote: 1000, anwesend: 15, zaehlweise: 'per_owner' };

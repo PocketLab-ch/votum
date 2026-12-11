@@ -1,11 +1,11 @@
 import { error, fail } from '@sveltejs/kit';
-import { archiviereMehrere } from '$lib/server/archivieren';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { darfStammdatenAendern, VERWALTUNG_VORBEHALTEN } from '$lib/domain/rollen';
-import { holeAlleVersammlungen } from '$lib/server/versammlungen';
-import { holeVersammlungstage } from '$lib/server/versammlungstag';
-import { listeGemeinschaften } from '$lib/server/gemeinschaften';
-import type { Versammlungseintrag } from '$lib/domain/versammlungsliste';
+import { archiviereMehrere } from '#lib/server/archivieren.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { darfStammdatenAendern, VERWALTUNG_VORBEHALTEN } from '#lib/domain/rollen.js';
+import { holeAlleVersammlungen } from '#lib/server/versammlungen.js';
+import { holeVersammlungstage } from '#lib/server/versammlungstag.js';
+import { listeGemeinschaften } from '#lib/server/gemeinschaften.js';
+import type { Versammlungseintrag } from '#lib/domain/versammlungsliste.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

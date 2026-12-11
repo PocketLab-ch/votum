@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isHttpError } from '@sveltejs/kit';
-import { EINGABE_MIT_NUL, enthaeltNul } from '$lib/domain/steuerzeichen';
-import { ausserAbsage, sperreNulImRumpf } from '$lib/server/nulsperre';
+import { EINGABE_MIT_NUL, enthaeltNul } from '#lib/domain/steuerzeichen.js';
+import { ausserAbsage, sperreNulImRumpf } from '#lib/server/nulsperre.js';
 
 /**
  * NUL-Zeichen sagen am Eingang mit 400 ab statt als 500 an PostgreSQL

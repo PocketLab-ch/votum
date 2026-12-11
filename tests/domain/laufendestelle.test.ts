@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aufrufreihenfolge, laufendeStelle } from '$lib/domain/gemeinsameliste';
+import { aufrufreihenfolge, laufendeStelle } from '#lib/domain/gemeinsameliste.js';
 
 /**
  * Welcher Schritt am gemeinsamen Abend gerade läuft.

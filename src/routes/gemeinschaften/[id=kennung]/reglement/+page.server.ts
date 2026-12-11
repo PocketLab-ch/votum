@@ -1,14 +1,14 @@
-import { LESARTEN, LESARTENRECHT_IN_WORTEN, LESARTENRECHT_VORGABE } from '$lib/domain/lesarten';
+import { LESARTEN, LESARTENRECHT_IN_WORTEN, LESARTENRECHT_VORGABE } from '#lib/domain/lesarten.js';
 import {
 	holeLesarteneinstellung,
 	MITEIGENTUM_ZAEHLT_FEST,
 	speichereLesarten,
 	speichereLesartenrecht
-} from '$lib/server/lesarten';
+} from '#lib/server/lesarten.js';
 import { error, fail } from '@sveltejs/kit';
-import { regelKannGreifen, GESCHAEFTSARTEN } from '$lib/domain/regelwerk';
-import { holeRegelwerk } from '$lib/rules';
-import { typdefinition } from '$lib/domain/regelwerk';
+import { regelKannGreifen, GESCHAEFTSARTEN } from '#lib/domain/regelwerk.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { typdefinition } from '#lib/domain/regelwerk.js';
 import {
 	pruefungshinweis,
 	pruefungOffen,
@@ -17,13 +17,13 @@ import {
 	regelInWorten,
 	regelNurFallgenauNachLesart,
 	regelReichweite
-} from '$lib/domain/reglement';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import type { Schwellenart } from '$lib/domain/mehrheit';
-import type { Geschaeftsart, Kopfbasis, Quotenbasis } from '$lib/domain/regelwerk';
-import { ganzzahl, jaNein, text } from '$lib/server/formular';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { pruefeReglementsregelGehoert } from '$lib/server/zugehoerigkeit';
+} from '#lib/domain/reglement.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import type { Schwellenart } from '#lib/domain/mehrheit.js';
+import type { Geschaeftsart, Kopfbasis, Quotenbasis } from '#lib/domain/regelwerk.js';
+import { ganzzahl, jaNein, text } from '#lib/server/formular.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { pruefeReglementsregelGehoert } from '#lib/server/zugehoerigkeit.js';
 import {
 	aendereReglementsregelAn,
 	erstelleReglementsregel,
@@ -43,22 +43,22 @@ import {
 	speichereFondsgrenze,
 	speichereZweitversammlungsfrist,
 	speichereAenderungsschranke
-} from '$lib/server/reglement';
+} from '#lib/server/reglement.js';
 import {
 	holeTraktandenordnung,
 	setzeTraktandenordnungZurueck,
 	speichereTraktandenordnung
-} from '$lib/server/traktandenordnung';
-import { speichereAusnahmen } from '$lib/server/ausnahmen';
-import { speichereNeuabstimmung } from '$lib/server/neuabstimmung';
-import { speichereMilderungNachFrist } from '$lib/server/einladungsmehr';
-import { AUSNAHMEN_VORGABE } from '$lib/domain/ausnahmen';
-import { NEUABSTIMMUNG_VORGABE } from '$lib/domain/neuabstimmung';
-import { vorlagenFuer, ordneVorlagen } from '$lib/domain/traktandenvorlage';
-import { FRIST_HOECHSTENS_TAGE, versandfrist } from '$lib/domain/einberufungsfrist';
-import { FONDSGRENZE_ARTEN, FONDSGRENZE_ART_TEXT, FONDSGRENZE_FOLGE } from '$lib/domain/fondsgrenze';
-import { FRIST_TAGE, ZWEITFRIST_HOECHSTENS_TAGE, tageSpaeter } from '$lib/domain/versammlung';
-import { datumLang } from '$lib/domain/datum';
+} from '#lib/server/traktandenordnung.js';
+import { speichereAusnahmen } from '#lib/server/ausnahmen.js';
+import { speichereNeuabstimmung } from '#lib/server/neuabstimmung.js';
+import { speichereMilderungNachFrist } from '#lib/server/einladungsmehr.js';
+import { AUSNAHMEN_VORGABE } from '#lib/domain/ausnahmen.js';
+import { NEUABSTIMMUNG_VORGABE } from '#lib/domain/neuabstimmung.js';
+import { vorlagenFuer, ordneVorlagen } from '#lib/domain/traktandenvorlage.js';
+import { FRIST_HOECHSTENS_TAGE, versandfrist } from '#lib/domain/einberufungsfrist.js';
+import { FONDSGRENZE_ARTEN, FONDSGRENZE_ART_TEXT, FONDSGRENZE_FOLGE } from '#lib/domain/fondsgrenze.js';
+import { FRIST_TAGE, ZWEITFRIST_HOECHSTENS_TAGE, tageSpaeter } from '#lib/domain/versammlung.js';
+import { datumLang } from '#lib/domain/datum.js';
 import type { Actions, PageServerLoad } from './$types';
 
 function heute(): string {

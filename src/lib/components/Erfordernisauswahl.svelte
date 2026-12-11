@@ -19,8 +19,8 @@
 	 * Was fachlich zu einem Fall gehört, entscheidet das Regelwerk.
 	 */
 	import { tick, untrack } from 'svelte';
-	import { sucheErfordernisse, type Erfordernisauswahl } from '$lib/domain/entscheidbaum';
-	import { gefuehrteWahl } from '$lib/felder';
+	import { sucheErfordernisse, type Erfordernisauswahl } from '#lib/domain/entscheidbaum.js';
+	import { gefuehrteWahl } from '#lib/felder.js';
 
 	let {
 		erfordernisse = [] as Erfordernisauswahl[],
@@ -68,7 +68,7 @@
 	 * zurück; wer wählt, bevor das Skript geladen ist, verliert seine Wahl
 	 * wortlos. Im Saal wird die Anwendung auf fremden Telefonen benutzt — das ist
 	 * dort der Normalfall, nicht der Ausreisser. Die vollständige Begründung
-	 * steht bei `gefuehrteWahl` in `$lib/felder`, gemessen wird sie in
+	 * steht bei `gefuehrteWahl` in `#lib/felder.js`, gemessen wird sie in
 	 * `e2e/wahl-vor-hydration.mjs`.
 	 *
 	 * Hier steht der Wert deshalb im `selected` der Option; nach oben meldet

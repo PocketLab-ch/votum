@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pruefeRueckweg } from '$lib/domain/rueckweg';
+import { pruefeRueckweg } from '#lib/domain/rueckweg.js';
 
 /**
  * Der Rückweg einer Zwischenseite.

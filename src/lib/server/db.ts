@@ -7,11 +7,13 @@
  * Triggern. Eine Abstraktionsschicht darüber verdeckt beides.
  */
 import postgres from 'postgres';
-import { env } from '$env/dynamic/private';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { EINGABE_MIT_NUL } from '$lib/domain/steuerzeichen';
+import { DATABASE_URL } from '$app/env/private';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { EINGABE_MIT_NUL } from '#lib/domain/steuerzeichen.js';
 
-const verbindung = env.DATABASE_URL ?? 'postgres://versammlung@localhost:5432/versammlung';
+// `DATABASE_URL` ist Pflicht (`src/env.ts`): Ohne sie startet der Server nicht.
+// Die Vorgabe greift nur beim Bau, der die Module auswertet, ohne zu verbinden.
+const verbindung = DATABASE_URL ?? 'postgres://versammlung@localhost:5432/versammlung';
 
 export const sql = postgres(verbindung, {
 	// Ganzzahlen als Zahl, nicht als Zeichenkette. Wertquoten und Stimmen sind

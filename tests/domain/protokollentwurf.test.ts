@@ -13,8 +13,8 @@ import {
 	erfundeneZahlen,
 	lesbarerAbsatz,
 	zahlenIn
-} from '$lib/domain/protokollentwurf';
-import { enthuelle } from '$lib/domain/namensschutz';
+} from '#lib/domain/protokollentwurf.js';
+import { enthuelle } from '#lib/domain/namensschutz.js';
 
 describe('Zahlen erkennen', () => {
 	it('gleicht Tausendertrennung an', () => {

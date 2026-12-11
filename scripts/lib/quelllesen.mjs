@@ -35,7 +35,7 @@ export function dateien(ordner, endungen, raus = []) {
 		return raus;
 	}
 	for (const eintrag of eintraege) {
-		if (['node_modules', '.git', '.svelte-kit', 'build', 'dist'].includes(eintrag)) continue;
+		if (['node_modules', '.git', '.svelte-kit', 'build', 'build-baustart', 'dist'].includes(eintrag)) continue;
 		const pfad = join(ordner, eintrag);
 		let stand;
 		try {

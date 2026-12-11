@@ -18,8 +18,8 @@
  *
  *   ./node_modules/.bin/vite-node scripts/pruefdatei-f4c-l6.ts > <ziel>.md
  */
-import { holeRegelwerk, knotenDerFassung } from '$lib/rules';
-import { EIGENE_SCHRANKE_ID } from '$lib/rules/quorum-2026-11-05';
+import { holeRegelwerk, knotenDerFassung } from '#lib/rules/index.js';
+import { EIGENE_SCHRANKE_ID } from '#lib/rules/quorum-2026-11-05.js';
 import {
 	einspracheZaehlweiseHinweis,
 	erfordernisAusKnoten,
@@ -27,22 +27,22 @@ import {
 	umstrittenSatz,
 	type Erfordernis,
 	type Ergebniskarte
-} from '$lib/domain/entscheidbaum';
-import { einstimmigkeitAusReglement, zirkularbeschlusshinweis } from '$lib/domain/mehrhinweise';
+} from '#lib/domain/entscheidbaum.js';
+import { einstimmigkeitAusReglement, zirkularbeschlusshinweis } from '#lib/domain/mehrhinweise.js';
 import {
 	erfordernisFuerRueckkommen,
 	rueckkommensauskunft,
 	rueckkommenstitel,
 	rueckkommenswortlaut
-} from '$lib/domain/rueckkommen';
-import { protokollentwurf, type Protokollzeile } from '$lib/domain/protokoll';
+} from '#lib/domain/rueckkommen.js';
+import { protokollentwurf, type Protokollzeile } from '#lib/domain/protokoll.js';
 import {
 	LESARTEN_VORGABE,
 	knotenNachLesart,
 	lesartVon,
 	wendeLesartAn,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 import {
 	andereLesartInWorten,
 	andereLesartenVon,
@@ -57,8 +57,8 @@ import {
 	zaehleAus,
 	type Auszaehlung,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const RW = holeRegelwerk('2026-11-05');
 

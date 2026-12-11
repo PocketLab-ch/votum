@@ -45,8 +45,8 @@
  * Prüfsumme im Manifest steht. Gemerkt beim Bauen am 22.09.2026, der Entwurf
  * ist entsprechend zu lesen.
  */
-import { KEIN_STICHENTSCHEID_FOLGE } from '$lib/domain/auszaehlung';
-import { A4, mm } from '$lib/domain/textsatz';
+import { KEIN_STICHENTSCHEID_FOLGE } from '#lib/domain/auszaehlung.js';
+import { A4, mm } from '#lib/domain/textsatz.js';
 import { GRAU, LINIE, SCHWARZ, hoeheVon, neuesBlatt, zeichneText } from './basis';
 import { datumLang } from './traktandenliste';
 import type { Auswertungszeile } from './auswertung';
@@ -55,12 +55,12 @@ import {
 	andereLesartInWorten,
 	ausstandswahlDesErgebnisses,
 	zweitesErgebnisImProtokoll
-} from '$lib/domain/auszaehlung';
-import { ausstandslesartSatz } from '$lib/domain/lesarten';
-import { ersetzungInKuerze } from '$lib/domain/folgeantragsersetzung';
-import { ergebnissatzDerAuswertung } from '$lib/domain/protokoll';
+} from '#lib/domain/auszaehlung.js';
+import { ausstandslesartSatz } from '#lib/domain/lesarten.js';
+import { ersetzungInKuerze } from '#lib/domain/folgeantragsersetzung.js';
+import { ergebnissatzDerAuswertung } from '#lib/domain/protokoll.js';
 import type { PDFPage } from 'pdf-lib';
-import type { Versammlung } from '$lib/domain/versammlung';
+import type { Versammlung } from '#lib/domain/versammlung.js';
 
 /** Eine abgegebene Stimme, wie sie auf dem Blatt erscheint. */
 export interface Stimmzeile {
@@ -386,7 +386,7 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 	 * Code-Review meldete, `zeile.auszaehlung` liefere sie mit; nachgemessen am
 	 * 22.09.2026 trifft das nicht zu, `Auszaehlung` führt Köpfe, Quoten,
 	 * Betroffene und das Ergebnis, aber keine Beschlussfähigkeit. Sie liegt in
-	 * `$lib/domain/beschlussfaehigkeit` und müsste durch die Auswertung
+	 * `#lib/domain/beschlussfaehigkeit.js` und müsste durch die Auswertung
 	 * durchgereicht werden. Das ist ein eigener Eingriff in eine geteilte
 	 * Strecke und gehört nicht nebenbei in diesen Block; im Entwurf steht es
 	 * als offener Punkt.

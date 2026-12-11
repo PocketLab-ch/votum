@@ -13,13 +13,13 @@ import {
 	gemeinsamerProtokollentwurf,
 	type Abendergebnis,
 	type GemeinsamesProtokoll
-} from '$lib/domain/gemeinsamesprotokoll';
-import { regelfassungSatz, stichentscheidZeile, ersetztNachRueckkommenSatz } from '$lib/domain/protokoll';
-import { gleichstandInZahlen, type Auszaehlung } from '$lib/domain/auszaehlung';
-import { bezeichnungMitBasis, setzeErfordernis } from '$lib/domain/entscheidbaum';
-import { erfordernisAusRegel, type Reglementsregel } from '$lib/domain/reglement';
-import { herleitung } from '$lib/domain/auszaehlung';
-import { holeRegelwerk } from '$lib/rules';
+} from '#lib/domain/gemeinsamesprotokoll.js';
+import { regelfassungSatz, stichentscheidZeile, ersetztNachRueckkommenSatz } from '#lib/domain/protokoll.js';
+import { gleichstandInZahlen, type Auszaehlung } from '#lib/domain/auszaehlung.js';
+import { bezeichnungMitBasis, setzeErfordernis } from '#lib/domain/entscheidbaum.js';
+import { erfordernisAusRegel, type Reglementsregel } from '#lib/domain/reglement.js';
+import { herleitung } from '#lib/domain/auszaehlung.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
 
 const RW = holeRegelwerk();
 

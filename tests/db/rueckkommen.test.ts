@@ -7,18 +7,18 @@
  * deshalb sind es zwei getrennte Wege und nicht einer mit zwei Begründungen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleReglementsregel } from '$lib/server/reglement';
-import type { ReglementsregelEingabe } from '$lib/domain/reglement';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleReglementsregel } from '#lib/server/reglement.js';
+import type { ReglementsregelEingabe } from '#lib/domain/reglement.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
@@ -26,7 +26,7 @@ import {
 	nimmTraktandumAuf,
 	stelleRueckkommensantrag,
 	ziehAntragZurueck
-} from '$lib/server/traktanden';
+} from '#lib/server/traktanden.js';
 import {
 	brecheAbstimmungAb,
 	gibStimmenAb,
@@ -35,10 +35,10 @@ import {
 	oeffneAbstimmung,
 	schliesseAbstimmung,
 	setzeNeuabstimmungAn
-} from '$lib/server/abstimmung';
-import { erzeugeProtokollentwurf } from '$lib/server/protokoll';
+} from '#lib/server/abstimmung.js';
+import { erzeugeProtokollentwurf } from '#lib/server/protokoll.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 
 let betreiber: string;
 let benutzer: string;

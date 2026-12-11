@@ -16,32 +16,32 @@
  * Gegenprobe mit fest.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung, stelleAufTraktandum } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { erstelleGeschaeft } from '$lib/server/geschaeft';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung, stelleAufTraktandum } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { erstelleGeschaeft } from '#lib/server/geschaeft.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	haltErfordernisAmTraktandumFest,
 	holeTraktanden,
 	nimmTraktandumAuf,
 	stelleRueckkommensantrag
-} from '$lib/server/traktanden';
+} from '#lib/server/traktanden.js';
 import {
 	erfasseSummen,
 	gibStimmenAb,
 	oeffneAbstimmung,
 	schliesseAbstimmung,
 	setzeNeuabstimmungAn
-} from '$lib/server/abstimmung';
-import { holeAuswertung } from '$lib/server/auswertung';
-import { erzeugeProtokollentwurf } from '$lib/server/protokoll';
-import { ermittleStand } from '$lib/server/versammlungsstand';
-import { stelleAbendzusammenstellungZusammen } from '$lib/server/gemeinsamesprotokoll';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/abstimmung.js';
+import { holeAuswertung } from '#lib/server/auswertung.js';
+import { erzeugeProtokollentwurf } from '#lib/server/protokoll.js';
+import { ermittleStand } from '#lib/server/versammlungsstand.js';
+import { stelleAbendzusammenstellungZusammen } from '#lib/server/gemeinsamesprotokoll.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { load as leitungLoad } from '../../src/routes/versammlungen/[id=kennung]/leitung/+page.server';
 import type { PageData as LeitungData } from '../../src/routes/versammlungen/[id=kennung]/leitung/$types';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';

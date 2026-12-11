@@ -21,11 +21,11 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type postgres from 'postgres';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleTraktandum } from '$lib/server/traktanden';
-import { alsBetreiber } from '$lib/server/db';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleTraktandum } from '#lib/server/traktanden.js';
+import { alsBetreiber } from '#lib/server/db.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 type Seite = {

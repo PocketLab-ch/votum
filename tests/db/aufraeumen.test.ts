@@ -25,23 +25,23 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstellePerson } from '$lib/server/personen';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstellePerson } from '#lib/server/personen.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	erstelleVersammlung,
 	eroeffneVersammlung,
 	stelleAufTraktandum,
 	vertageVersammlung
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
-import { halteBeschlussfaehigkeitFest } from '$lib/server/beschlussfaehigkeit';
-import { speichereWeisungsregel } from '$lib/server/reglement';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
+import { halteBeschlussfaehigkeitFest } from '#lib/server/beschlussfaehigkeit.js';
+import { speichereWeisungsregel } from '#lib/server/reglement.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

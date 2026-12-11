@@ -14,9 +14,9 @@
  * steht in `tests/db/folgeantrag-nach-rueckkommen.test.ts`.
  */
 import { describe, expect, it } from 'vitest';
-import { folgeantraegeMitEigenemBeschluss, folgeantragBleibtHinweis } from '$lib/domain/rueckkommen';
-import type { Durchgang } from '$lib/domain/abstimmung';
-import { protokollentwurf, type Protokolleingabe, type Protokollzeile } from '$lib/domain/protokoll';
+import { folgeantraegeMitEigenemBeschluss, folgeantragBleibtHinweis } from '#lib/domain/rueckkommen.js';
+import type { Durchgang } from '#lib/domain/abstimmung.js';
+import { protokollentwurf, type Protokolleingabe, type Protokollzeile } from '#lib/domain/protokoll.js';
 
 type D = Durchgang & { rueckkommensantragId?: string | null };
 

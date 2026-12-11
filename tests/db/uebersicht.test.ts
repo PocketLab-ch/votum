@@ -8,14 +8,14 @@
  * wie ein Zufall aussieht.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleTraktandum } from '$lib/server/traktanden';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erzeugeZugaenge } from '$lib/server/zugaenge';
-import { holeUebersicht, holeVorbereitung } from '$lib/server/uebersicht';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleTraktandum } from '#lib/server/traktanden.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erzeugeZugaenge } from '#lib/server/zugaenge.js';
+import { holeUebersicht, holeVorbereitung } from '#lib/server/uebersicht.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

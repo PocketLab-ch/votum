@@ -8,11 +8,11 @@
 	 * oder untergeschobener Code auffällt, bevor die erste Versammlung darauf
 	 * geht.
 	 */
-	import { zeitpunktKurz } from '$lib/domain/datum';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import { fingerabdruckInGruppen } from '$lib/domain/abgabe';
-	import { begrenzt, brauchtSuchfeld, filtereNach } from '$lib/domain/listensuche';
-	import { anfangswert } from '$lib/felder';
+	import { zeitpunktKurz } from '#lib/domain/datum.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import { fingerabdruckInGruppen } from '#lib/domain/abgabe.js';
+	import { begrenzt, brauchtSuchfeld, filtereNach } from '#lib/domain/listensuche.js';
+	import { anfangswert } from '#lib/felder.js';
 
 	let { data, form } = $props();
 

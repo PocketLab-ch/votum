@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { alsOpenDocument, ODT_MEDIENTYP } from '$lib/domain/odt';
-import { alsWorddokument } from '$lib/domain/docx';
-import { dosZeitstempel } from '$lib/domain/archiv';
+import { alsOpenDocument, ODT_MEDIENTYP } from '#lib/domain/odt.js';
+import { alsWorddokument } from '#lib/domain/docx.js';
+import { dosZeitstempel } from '#lib/domain/archiv.js';
 
 /**
  * **Der OpenDocument-Erzeuger** (05.09.2026, Auftraggeber: «Mach noch eine Odt

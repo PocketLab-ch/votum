@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EREIGNISARTEN, beschriftung, ereignis, uebergang } from '$lib/domain/verlauf';
+import { EREIGNISARTEN, beschriftung, ereignis, uebergang } from '#lib/domain/verlauf.js';
 
 describe('Ereignisarten', () => {
 	it('sind untereinander eindeutig', () => {

@@ -1,15 +1,15 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { VERWALTUNG_VORBEHALTEN, darfStammdatenAendern } from '$lib/domain/rollen';
-import { GEHEIMNIS_ERZEUGEN, GEHEIMNIS_VARIABLE, TresorFehler, tresorBereit } from '$lib/server/tresor';
-import { GeraetecodeFehler } from '$lib/server/saalgeraet';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { VERWALTUNG_VORBEHALTEN, darfStammdatenAendern } from '#lib/domain/rollen.js';
+import { GEHEIMNIS_ERZEUGEN, GEHEIMNIS_VARIABLE, TresorFehler, tresorBereit } from '#lib/server/tresor.js';
+import { GeraetecodeFehler } from '#lib/server/saalgeraet.js';
 import {
 	holeEigenesGeraet,
 	holeGeraete,
 	registriereGeraet,
 	richteEigenesGeraetEin,
 	widerrufeGeraet
-} from '$lib/server/geraete';
+} from '#lib/server/geraete.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

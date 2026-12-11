@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import { gefuehrteWahl } from '$lib/felder';
+	import { absenden } from '#lib/absenden.js';
+	import { gefuehrteWahl } from '#lib/felder.js';
 	// S10, F4a (E5): dieselben Sätze wie im Hinweis zum Stichentscheid. Ab (c2) alle drei, beim Verwalter wie beim
 	// Vorsitz (Fachfrage K5 G6 B, Nebenbefund): Die Leitungsseite hatte sie, der Eintrag nicht.
 	import {
@@ -20,8 +20,8 @@
 		KEIN_STICHENTSCHEID_ERSATZPERSON,
 		WIDERSPRUCH_FRAGEN,
 		widerspruchVorlesen
-	} from '$lib/domain/auszaehlung';
-	import { STICHENTSCHEID_BEGRUENDUNG_AM_ABEND, STICHENTSCHEID_OHNE_HAEKCHEN } from '$lib/domain/gemeinsamesprotokoll';
+	} from '#lib/domain/auszaehlung.js';
+	import { STICHENTSCHEID_BEGRUENDUNG_AM_ABEND, STICHENTSCHEID_OHNE_HAEKCHEN } from '#lib/domain/gemeinsamesprotokoll.js';
 	/**
 	 * Was nach dem Schliessen einer Abstimmung noch geschehen kann — an **einer**
 	 * Stelle gebaut, in beiden Sitzungsleitungen gezeigt.

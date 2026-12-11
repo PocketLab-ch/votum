@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { aufgeklappt } from '$lib/felder';
+	import { aufgeklappt } from '#lib/felder.js';
 
 	/**
 	 * Was über das Unterschreiben eines Protokolls gilt — an **einer** Stelle.

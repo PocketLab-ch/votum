@@ -34,7 +34,7 @@
  * **Abgeleitet und eingeordnet, nicht aufgezählt**, wie im Feldteil: Die Wege
  * kommen aus `src/routes`, die Felder aus ihrer Quelle eine Stufe tief
  * (`felderAus`), dazu drei Formen, die der Feldteil nicht braucht: gespreizte
- * Aktionen aus `$lib` (`...einlassaktionen`), Aktionen aus einer Fabrik
+ * Aktionen aus `#lib` (`...einlassaktionen`), Aktionen aus einer Fabrik
  * (`vorlegen: handlung(…)`) und Felder mit der Kennung im Namen als Template
  * (`label.${id}`). Template-Felder liest die Ableitung nur im Aktionsrumpf,
  * nicht in den Helfern: `quote:${id}` in `mitgliederAusFormular` sieht sie
@@ -151,7 +151,7 @@ function aktionen(wurzel, datei, quelle) {
 	const liste = [];
 	const fremdModul = (objekt) => {
 		const modul = quelle.match(
-			new RegExp(`import\\s*\\{[^}]*\\b${objekt}\\b[^}]*\\}\\s*from\\s*'\\$lib/([^']+)'`)
+			new RegExp(`import\\s*\\{[^}]*\\b${objekt}\\b[^}]*\\}\\s*from\\s*'#lib/([^']+?)(?:\\.js)?'`)
 		)?.[1];
 		if (!modul) throw new Error(`${datei}: «${objekt}» nicht auflösbar (Import nicht gefunden)`);
 		const ziel = join(wurzel, 'src/lib', `${modul}.ts`);
@@ -769,7 +769,7 @@ const FUELLWERTE = {
 	ast: 'a-sonderfaelle'
 };
 
-/** Werte, die von der Aktion abhängen: Ein KI-Entscheid kennt nur `ENTSCHEIDE` aus `$lib/domain/ki`. */
+/** Werte, die von der Aktion abhängen: Ein KI-Entscheid kennt nur `ENTSCHEIDE` aus `#lib/domain/ki.js`. */
 const FUELLWERTE_JE_AKTION = [{ feld: 'entscheid', aktion: /^ki/, wert: 'angenommen' }];
 
 /**

@@ -1,7 +1,7 @@
-import { hinterlegtAnDerFrage } from '$lib/domain/fondsgrenze';
+import { hinterlegtAnDerFrage } from '#lib/domain/fondsgrenze.js';
 import { error, fail, redirect } from '@sveltejs/kit';
-import { FREMDES_TRAKTANDUM } from '$lib/domain/fehler';
-import { pruefeRueckweg } from '$lib/domain/rueckweg';
+import { FREMDES_TRAKTANDUM } from '#lib/domain/fehler.js';
+import { pruefeRueckweg } from '#lib/domain/rueckweg.js';
 
 /**
  * Wohin nach dem Festlegen der Mehrheit.
@@ -17,7 +17,7 @@ function zurueckweg(url: URL, versammlungId: string): string {
 		`/versammlungen/${versammlungId}/traktanden`
 	);
 }
-import { holeRegelwerk } from '$lib/rules';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import {
 	ANFECHTUNGSHINWEIS,
 	erfordernisAus,
@@ -35,40 +35,40 @@ import {
 	angehoerigeBeimSetzen,
 	beklagtenwohnungZaehltMit,
 	type Kennzahlen
-} from '$lib/domain/entscheidbaum';
+} from '#lib/domain/entscheidbaum.js';
 import {
 	enthaltungNachWahl,
 	karteMitEnthaltung,
 	zaehlweiseFuerKarte,
 	karteMitReglement,
 	zahlenbeispielNachZaehlweise
-} from '$lib/domain/reglement';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import type { Ergebnistyp } from '$lib/domain/regelwerk';
-import { text } from '$lib/server/formular';
-import { holeDurchgaenge, holeRueckkommenOffen } from '$lib/server/abstimmung';
-import { entscheidetDasGeschaeft } from '$lib/domain/konsultativ';
-import { durchAnderesTraktandumErsetzt } from '$lib/domain/abstimmung';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { stimmkraftAnsicht } from '$lib/server/eigentuemer';
-import { holeEnthaltungseinstellung } from '$lib/server/reglement';
-import { knotenNachLesart } from '$lib/domain/lesarten';
-import { holeLesarten } from '$lib/server/lesarten';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { kiEingerichtet } from '$lib/server/ki';
-import { holeVorschlag, vorschlagAmHaus } from '$lib/server/erfordernisvorschlag';
-import { holeBetroffene } from '$lib/server/betroffene';
-import { vermerkeEntscheid } from '$lib/server/ki';
-import { verfuegbarkeit, verlangeEntscheid } from '$lib/domain/ki';
+} from '#lib/domain/reglement.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import type { Ergebnistyp } from '#lib/domain/regelwerk.js';
+import { text } from '#lib/server/formular.js';
+import { holeDurchgaenge, holeRueckkommenOffen } from '#lib/server/abstimmung.js';
+import { entscheidetDasGeschaeft } from '#lib/domain/konsultativ.js';
+import { durchAnderesTraktandumErsetzt } from '#lib/domain/abstimmung.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { stimmkraftAnsicht } from '#lib/server/eigentuemer.js';
+import { holeEnthaltungseinstellung } from '#lib/server/reglement.js';
+import { knotenNachLesart } from '#lib/domain/lesarten.js';
+import { holeLesarten } from '#lib/server/lesarten.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { kiEingerichtet } from '#lib/server/ki.js';
+import { holeVorschlag, vorschlagAmHaus } from '#lib/server/erfordernisvorschlag.js';
+import { holeBetroffene } from '#lib/server/betroffene.js';
+import { vermerkeEntscheid } from '#lib/server/ki.js';
+import { verfuegbarkeit, verlangeEntscheid } from '#lib/domain/ki.js';
 import {
 	ERFORDERNIS_NACH_DER_ABSTIMMUNG,
 	haltErfordernisAmTraktandumFest,
 	holeTraktanden,
 	regelanwendungAmTraktandum
-} from '$lib/server/traktanden';
+} from '#lib/server/traktanden.js';
 import type { Actions, PageServerLoad } from './$types';
-import { holeBetreiber } from '$lib/server/betreiber';
-import { holeEinladungsmehrInWorten } from '$lib/server/einladungsmehr';
+import { holeBetreiber } from '#lib/server/betreiber.js';
+import { holeEinladungsmehrInWorten } from '#lib/server/einladungsmehr.js';
 
 /**
  * Das Erfordernis für ein bestimmtes Traktandum.

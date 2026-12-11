@@ -1,7 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { erhebeFreigabelage, gibVersammlungFrei, hinweisQualifiziert } from '$lib/server/freigabe';
-import { hausDesAbends, holeMittagende } from '$lib/server/versammlungstag';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { erhebeFreigabelage, gibVersammlungFrei, hinweisQualifiziert } from '#lib/server/freigabe.js';
+import { hausDesAbends, holeMittagende } from '#lib/server/versammlungstag.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

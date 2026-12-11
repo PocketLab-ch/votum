@@ -24,7 +24,7 @@
 	 * später im Protokoll, als hätte sie jemand getroffen. Ob ein Antrag über der
 	 * Grenze zur Einlage liegt, steht im Antrag, nicht in einem Feld.
 	 */
-	import type { HinterlegtAnDerFrage } from '$lib/domain/fondsgrenze';
+	import type { HinterlegtAnDerFrage } from '#lib/domain/fondsgrenze.js';
 
 	let {
 		hinterlegt,

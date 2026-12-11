@@ -1,9 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { anmelden, SITZUNGS_COOKIE } from '$lib/server/auth';
-import { SITZUNGSDAUER_SEKUNDEN } from '$lib/domain/anmeldeschutz';
-import { anmeldewege, sicheresZiel } from '$lib/domain/anmeldewege';
-import { istEingerichtet, pruefeErreichbarkeit, vermerkeRueckfall } from '$lib/server/authentik';
-import { keksSicher } from '$lib/server/keks';
+import { anmelden, SITZUNGS_COOKIE } from '#lib/server/auth.js';
+import { SITZUNGSDAUER_SEKUNDEN } from '#lib/domain/anmeldeschutz.js';
+import { anmeldewege, sicheresZiel } from '#lib/domain/anmeldewege.js';
+import { istEingerichtet, pruefeErreichbarkeit, vermerkeRueckfall } from '#lib/server/authentik.js';
+import { keksSicher } from '#lib/server/keks.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {

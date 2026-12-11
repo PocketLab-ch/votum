@@ -7,13 +7,13 @@
 	 * jede Gemeinschaft eine Karte mit ihrem Stand, und die Handlung sitzt in
 	 * deren Fuss — mit der Erklärung eine Zeile darunter.
 	 */
-	import Karte from '$lib/components/Karte.svelte';
-	import { datumLang } from '$lib/domain/datum';
-	import { versammlungsstufe, beschriftung } from '$lib/domain/klartext';
-	import { zustandsname } from '$lib/domain/versammlung';
-	import { anfangswert } from '$lib/felder';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
+	import Karte from '#lib/components/Karte.svelte';
+	import { datumLang } from '#lib/domain/datum.js';
+	import { versammlungsstufe, beschriftung } from '#lib/domain/klartext.js';
+	import { zustandsname } from '#lib/domain/versammlung.js';
+	import { anfangswert } from '#lib/felder.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
 
 	let { data, form } = $props();
 

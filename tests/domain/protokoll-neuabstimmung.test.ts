@@ -8,7 +8,7 @@
  * `tests/db/neuabstimmung-protokoll.test.ts`.
  */
 import { describe, expect, it } from 'vitest';
-import { protokollentwurf, type Protokolleingabe, type Protokollzeile } from '$lib/domain/protokoll';
+import { protokollentwurf, type Protokolleingabe, type Protokollzeile } from '#lib/domain/protokoll.js';
 
 function zeile(u: Partial<Protokollzeile> = {}): Protokollzeile {
 	return {

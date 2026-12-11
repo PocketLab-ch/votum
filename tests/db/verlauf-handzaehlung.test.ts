@@ -12,9 +12,9 @@
  * nicht eine Nachbildung prüft.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { schreibeVerlauf } from '$lib/server/audit';
-import { leseVerlauf } from '$lib/server/verlaufsabfrage';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { schreibeVerlauf } from '#lib/server/audit.js';
+import { leseVerlauf } from '#lib/server/verlaufsabfrage.js';
 import { admin, imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

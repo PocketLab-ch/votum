@@ -12,8 +12,8 @@
 	 * Wer mitten in der Erfassung steht, soll nicht gedrängt werden.
 	 */
 	import { page } from '$app/state';
-	import { naechsterSchritt } from '$lib/domain/weiterweg';
-	import type { Schritt } from '$lib/domain/vorbereitung';
+	import { naechsterSchritt } from '#lib/domain/weiterweg.js';
+	import type { Schritt } from '#lib/domain/vorbereitung.js';
 
 	interface Eigenschaften {
 		schritte: Schritt[];

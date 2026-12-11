@@ -1,14 +1,14 @@
-import { lesartKartensatz, stichentscheidGrenzeKartensatz, eigeneSacheKartensatz } from '$lib/domain/auszaehlung';
-import { fondsgrenzeKartensatz } from '$lib/domain/fondsgrenze';
-import type { EinstimmigkeitImSaal } from '$lib/domain/entscheidbaum';
+import { lesartKartensatz, stichentscheidGrenzeKartensatz, eigeneSacheKartensatz } from '#lib/domain/auszaehlung.js';
+import { fondsgrenzeKartensatz } from '#lib/domain/fondsgrenze.js';
+import type { EinstimmigkeitImSaal } from '#lib/domain/entscheidbaum.js';
 import { error, fail } from '@sveltejs/kit';
 import {
 	abschlussOhneBeschluss,
 	entscheidetDasGeschaeft,
 	KONSULTATIV_OFFEN,
 	KONSULTATIV_OFFEN_NEU
-} from '$lib/domain/konsultativ';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/konsultativ.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	angehoerigenhinweis,
 	angehoerigenlesartHinweis,
@@ -20,55 +20,55 @@ import {
 	ergebnislage,
 	summenhindernis,
 	summenvermerkNoetig
-} from '$lib/domain/auszaehlung';
+} from '#lib/domain/auszaehlung.js';
 import {
 	durchAnderesTraktandumErsetzt,
 	fortschrittInWorten,
 	massgebender,
 	massgebenderDerSache,
 	teilentschiedenSatz
-} from '$lib/domain/abstimmung';
-import { naechsterPunkt } from '$lib/domain/traktandenbaum';
+} from '#lib/domain/abstimmung.js';
+import { naechsterPunkt } from '#lib/domain/traktandenbaum.js';
 import {
 	feststellungssatz,
 	satzZumEinzigen,
 	imMiteigentum,
 	EINZIGER_MITEIGENTUEMER,
 	stelleBeschlussfaehigkeitFest
-} from '$lib/domain/beschlussfaehigkeit';
-import { halteBeschlussfaehigkeitFest, holeFeststellungen, quorumEinerErstenErreicht } from '$lib/server/beschlussfaehigkeit';
-import { holeErfassungsstand } from '$lib/server/erfassungsliste';
-import { text } from '$lib/server/formular';
+} from '#lib/domain/beschlussfaehigkeit.js';
+import { halteBeschlussfaehigkeitFest, holeFeststellungen, quorumEinerErstenErreicht } from '#lib/server/beschlussfaehigkeit.js';
+import { holeErfassungsstand } from '#lib/server/erfassungsliste.js';
+import { text } from '#lib/server/formular.js';
 import {
 	fragtNachPapier,
 	vertagtMeldung,
 	vertagtMeldungMiteigentum,
 	vertagungImMiteigentum
-} from '$lib/domain/versammlung';
-import { eingetragen, warBeschlussfaehigBeimVertagen } from '$lib/domain/beschlussfaehigkeit';
-import { l16SaalHinweis } from '$lib/domain/lesarten';
-import { mitQuelle } from '$lib/domain/gemeinschaft';
-import { einlassaktionen, mitberechtigtenSaetze, papiervermerkAusFormular } from '$lib/server/einlassaktionen';
-import { abendSperrt, holeTagDerVersammlung } from '$lib/server/versammlungstag';
-import { holeNotizen, setzeProtokollnotiz } from '$lib/server/protokoll';
+} from '#lib/domain/versammlung.js';
+import { eingetragen, warBeschlussfaehigBeimVertagen } from '#lib/domain/beschlussfaehigkeit.js';
+import { l16SaalHinweis } from '#lib/domain/lesarten.js';
+import { mitQuelle } from '#lib/domain/gemeinschaft.js';
+import { einlassaktionen, mitberechtigtenSaetze, papiervermerkAusFormular } from '#lib/server/einlassaktionen.js';
+import { abendSperrt, holeTagDerVersammlung } from '#lib/server/versammlungstag.js';
+import { holeNotizen, setzeProtokollnotiz } from '#lib/server/protokoll.js';
 import {
 	aenderePendenz,
 	entfernePendenz,
 	erfassePendenz,
 	holePendenzen,
 	setzePendenzzustand
-} from '$lib/server/pendenz';
-import { fristSatz, ZUSTANDSWORT } from '$lib/domain/pendenz';
-import { entferneRuege, erfasseRuege, holeRuegen } from '$lib/server/ruege';
-import { holeAnwesenheitsregeln, holeReglementsregeln } from '$lib/server/reglement';
-import { enthaltungseinstellungVon } from '$lib/domain/reglement';
-import { holeAbendgeschwister } from '$lib/server/uebersicht';
+} from '#lib/server/pendenz.js';
+import { fristSatz, ZUSTANDSWORT } from '#lib/domain/pendenz.js';
+import { entferneRuege, erfasseRuege, holeRuegen } from '#lib/server/ruege.js';
+import { holeAnwesenheitsregeln, holeReglementsregeln } from '#lib/server/reglement.js';
+import { enthaltungseinstellungVon } from '#lib/domain/reglement.js';
+import { holeAbendgeschwister } from '#lib/server/uebersicht.js';
 import {
 	erklaereAusstand,
 	holeAusstand,
 	holeVertreterOhnePartei,
 	nimmAusstandZurueck
-} from '$lib/server/ausstand';
+} from '#lib/server/ausstand.js';
 import {
 	holeBetroffene,
 	nimmVorabZustimmungZurueck,
@@ -77,9 +77,9 @@ import {
 	trageBetroffeneAus,
 	trageBetroffeneEin,
 	vermerkeVorabZustimmung
-} from '$lib/server/betroffene';
-import { erfasseVeto, holeVeto } from '$lib/server/veto';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
+} from '#lib/server/betroffene.js';
+import { erfasseVeto, holeVeto } from '#lib/server/veto.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
 import {
 	holeVersammlung,
 	schliesseVersammlung,
@@ -87,19 +87,19 @@ import {
 	setzeWandbild,
 	stelleAufTraktandum,
 	vertageVersammlung
-} from '$lib/server/versammlungen';
-import { datumLang } from '$lib/domain/datum';
-import { kiEingerichtet } from '$lib/server/ki';
-import { haltAntragsentscheidFest, pruefeAntrag } from '$lib/server/antragspruefung';
-import { verfuegbarkeit, verlangeEntscheid } from '$lib/domain/ki';
-import type { Wandbildart } from '$lib/domain/versammlung';
+} from '#lib/server/versammlungen.js';
+import { datumLang } from '#lib/domain/datum.js';
+import { kiEingerichtet } from '#lib/server/ki.js';
+import { haltAntragsentscheidFest, pruefeAntrag } from '#lib/server/antragspruefung.js';
+import { verfuegbarkeit, verlangeEntscheid } from '#lib/domain/ki.js';
+import type { Wandbildart } from '#lib/domain/versammlung.js';
 import {
 	betroffenenlage,
 	bezeichnungMitBasis,
 	einspracheZaehlweiseHinweis,
 	einwandNurMilderAm
-} from '$lib/domain/entscheidbaum';
-import { stimmrechtBeiNutzniessung } from '$lib/domain/nutzniessung';
+} from '#lib/domain/entscheidbaum.js';
+import { stimmrechtBeiNutzniessung } from '#lib/domain/nutzniessung.js';
 import {
 	juengsterRueckkommensantrag,
 	rueckkommensauskunft,
@@ -112,17 +112,17 @@ import {
 	ohneAnnahmeNachQuorum,
 	ohneAnnahmeNachQuorumNach,
 	grundOhneBeschluss
-} from '$lib/domain/rueckkommen';
+} from '#lib/domain/rueckkommen.js';
 import {
 	betroffenenabweichung,
 	fragtNachBetroffenenabweichung,
 	erfordernisabweichung,
 	lageZumGrundantrag,
 	reihenfolgehinweisNachEroeffnen
-} from '$lib/domain/folgeantrag';
-import { ersetzungInKuerze } from '$lib/domain/folgeantragsersetzung';
-import { ersetzungslage } from '$lib/server/auswertung';
-import { holeRegelwerkFuerAnzeige, knotenDerFassung } from '$lib/rules';
+} from '#lib/domain/folgeantrag.js';
+import { ersetzungInKuerze } from '#lib/domain/folgeantragsersetzung.js';
+import { ersetzungslage } from '#lib/server/auswertung.js';
+import { holeRegelwerkFuerAnzeige, knotenDerFassung } from '#lib/rules/index.js';
 import {
 	verwaltungssaetzeVorDemEroeffnen,
 	verwaltungsangabeAnzeige,
@@ -133,15 +133,15 @@ import {
 	einstimmigkeitAusReglement,
 	neuAnZweiterHinweis,
 	zirkularbeschlusshinweis
-} from '$lib/domain/mehrhinweise';
-import { nimmImSaalAuf } from '$lib/server/saalaufnahme';
+} from '#lib/domain/mehrhinweise.js';
+import { nimmImSaalAuf } from '#lib/server/saalaufnahme.js';
 import {
 	gibVerwaltungsangabe,
 	holeVerwaltungsangabelage,
 	nimmVerwaltungsangabeZurueck
-} from '$lib/server/verwaltungsangabe';
-import { verwaltungsangabeImSaal } from '$lib/domain/verwaltungsangabe';
-import { holeEinladungsmehrJeTraktandum, holeSaalhinweiseNachMilderung } from '$lib/server/einladungsmehr';
+} from '#lib/server/verwaltungsangabe.js';
+import { verwaltungsangabeImSaal } from '#lib/domain/verwaltungsangabe.js';
+import { holeEinladungsmehrJeTraktandum, holeSaalhinweiseNachMilderung } from '#lib/server/einladungsmehr.js';
 import {
 	holeNeueTraktandenDerZweiten,
 	holeTraktanden,
@@ -154,21 +154,21 @@ import {
 	nimmRueckzugZurueck,
 	ziehAntragZurueck,
 	holeOffeneFolgeantraege
-} from '$lib/server/traktanden';
-import { bestaetigeAnwesenheit, holeUebersicht, lehneAnmeldungAb } from '$lib/server/anwesenheit';
+} from '#lib/server/traktanden.js';
+import { bestaetigeAnwesenheit, holeUebersicht, lehneAnmeldungAb } from '#lib/server/anwesenheit.js';
 import {
 	holeOffeneSaalmeldungen,
 	lehneSaalmeldungAb,
 	ordneSaalmeldungZu
-} from '$lib/server/saaleinstieg';
-import { holeMomentaufnahme } from '$lib/server/freigabe';
-import { holeLesarten } from '$lib/server/lesarten';
+} from '#lib/server/saaleinstieg.js';
+import { holeMomentaufnahme } from '#lib/server/freigabe.js';
+import { holeLesarten } from '#lib/server/lesarten.js';
 import {
 	haltWiderspruchFest,
 	holeUniversalansicht,
 	holeWidersprueche,
 	setzeLeitungsvertreter
-} from '$lib/server/universal';
+} from '#lib/server/universal.js';
 import {
 	empfehlungUniversal,
 	reglementGestattet,
@@ -178,7 +178,7 @@ import {
 	durchgangWiederEroeffenbar,
 	universalbestaetigung,
 	universalgruende
-} from '$lib/domain/ausnahmen';
+} from '#lib/domain/ausnahmen.js';
 import {
 	einwandLageDesErfordernisses,
 	haltBeschlussVonHandFest,
@@ -207,17 +207,17 @@ import {
 	holeDirektNachQuorumLage,
 	holeEinspracheZaehlung,
 	warVersammlungZeitweiseBeschlussfaehig
-} from '$lib/server/abstimmung';
+} from '#lib/server/abstimmung.js';
 import {
 	eingabeAusFormular,
 	quittungVonHand,
 	ueberholtInWorten,
 	vonHandStandSatz
-} from '$lib/domain/vonhand';
-import { verkuendeStand } from '$lib/server/versammlungsstand';
+} from '#lib/domain/vonhand.js';
+import { verkuendeStand } from '#lib/server/versammlungsstand.js';
 import type { Actions, PageServerLoad } from './$types';
-import type { VoteChoice } from '$lib/domain/types';
-import { holeBetreiber } from '$lib/server/betreiber';
+import type { VoteChoice } from '#lib/domain/types.js';
+import { holeBetreiber } from '#lib/server/betreiber.js';
 
 /**
  * Die Steuerungssicht (Story 5.4, FR-34).

@@ -23,7 +23,7 @@
  * Fachfragen vor dem Bau: `quellen/pruefung/zu-pruefen-2026-11-25-votum-c1-fachfragen.md`, Bericht
  * `quellen/pruefung/berichte/2026-11-25-votum-c1-fachfrage-fach.md`.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_12_05, nachDieserFassung as nachDerVorfassung } from './quorum-2026-12-05';
 import {
 	AN_JEDEM_ERGEBNIS,

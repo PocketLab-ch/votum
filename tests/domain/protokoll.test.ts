@@ -19,18 +19,18 @@ import {
 	ausstandsquotenzeile,
 	type Protokolleingabe,
 	type Protokollzeile
-} from '$lib/domain/protokoll';
-import { FRISTFOLGE, fristvermerk } from '$lib/domain/versammlung';
-import { L16_PROTOKOLLSTUFE } from '$lib/domain/lesarten';
-import { ergebniswertung, zaehleAus } from '$lib/domain/auszaehlung';
+} from '#lib/domain/protokoll.js';
+import { FRISTFOLGE, fristvermerk } from '#lib/domain/versammlung.js';
+import { L16_PROTOKOLLSTUFE } from '#lib/domain/lesarten.js';
+import { ergebniswertung, zaehleAus } from '#lib/domain/auszaehlung.js';
 import {
 	AUSSTAND_UNGEKLAERT_PROTOKOLL,
 	NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL
-} from '$lib/domain/mehrhinweise';
-import type { Snapshot } from '$lib/domain/types';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import { alsWorddokument } from '$lib/domain/docx';
-import { dosZeitstempel } from '$lib/domain/archiv';
+} from '#lib/domain/mehrhinweise.js';
+import type { Snapshot } from '#lib/domain/types.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { alsWorddokument } from '#lib/domain/docx.js';
+import { dosZeitstempel } from '#lib/domain/archiv.js';
 
 /**
  * Der Protokollentwurf.

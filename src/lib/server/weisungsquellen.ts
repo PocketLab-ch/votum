@@ -7,7 +7,7 @@
  * etwas, das noch niemand beschlossen hat.
  */
 import { alsBetreiber } from './db';
-import type { Id } from '$lib/domain/types';
+import type { Id } from '#lib/domain/types.js';
 
 export interface Weisungsquelle {
 	versammlungId: Id;

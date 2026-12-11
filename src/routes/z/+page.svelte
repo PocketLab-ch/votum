@@ -1,21 +1,21 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
+	import { absenden, anOrt } from '#lib/absenden.js';
 	import { onMount, tick, untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { aufzaehlung } from '$lib/sprache';
+	import { aufzaehlung } from '#lib/sprache.js';
 	import {
 		einheitlicheWahl,
 		ersterOffenerBlock as ersteOffene,
 		stimmbare,
 		stimmstand
-	} from '$lib/domain/stimmblock';
-	import { nachzieher } from '$lib/components/neuladen';
-	import { nachziehen } from '$lib/nachziehen';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import { VERWALTUNG_HAKEN_HILFE_EIGENTUEMER } from '$lib/domain/mehrhinweise';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
+	} from '#lib/domain/stimmblock.js';
+	import { nachzieher } from '#lib/components/neuladen.js';
+	import { nachziehen } from '#lib/nachziehen.js';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import { VERWALTUNG_HAKEN_HILFE_EIGENTUEMER } from '#lib/domain/mehrhinweise.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
 
 	let { data, form } = $props();
 
@@ -223,7 +223,7 @@
 		 * **Eine Marke, und sie liegt im Nachzieher** (Code-Review 09.09.2026).
 		 *
 		 * Hier standen drei eigene Merker, und sie rückten **vor** dem Nachzug
-		 * vor — genau die Reihenfolge, die `$lib/components/neuladen` als Fehler
+		 * vor — genau die Reihenfolge, die `#lib/components/neuladen.js` als Fehler
 		 * beschreibt. Unter `location.reload()` war sie richtig: Wer neu lud, kam
 		 * mit dem neuen Stand zurück oder gar nicht. Ein Nachzug kann scheitern,
 		 * und dann galt der Durchgangswechsel als geholt, war es nicht, und kam
@@ -510,10 +510,10 @@
 				Ihre Karte ist bereit.
 			{/if}
 		</p>
-		<form method="POST" action="?/karte" use:enhance bind:this={anstossformular}>
+		<form method="POST" action="?/karte" use:enhance={anOrt} bind:this={anstossformular}>
 			<input type="hidden" name="auto" value="1" />
 		</form>
-		<form method="POST" action="?/karte" use:enhance>
+		<form method="POST" action="?/karte" use:enhance={anOrt}>
 			<button type="submit">Anmelden</button>
 		</form>
 	</section>

@@ -75,7 +75,7 @@ const MUSTER = {
 };
 
 const AUS = new Set(['.git', 'node_modules']);
-const AUS_AM_STAMM = new Set(['.svelte-kit', 'build', 'dist', 'certs', 'daten', 'zugang', 'secrets']);
+const AUS_AM_STAMM = new Set(['.svelte-kit', 'build', 'build-baustart', 'dist', 'certs', 'daten', 'zugang', 'secrets']);
 const BINAER = /\.(ttf|woff2?|otf|eot|png|jpe?g|gif|webp|bmp|ico|svgz|pdf|zip|jar|xlsx?|docx?|odt|ods|odp)$/i;
 const SELBST = new Set([
 	'scripts/check-internverweise.mjs',

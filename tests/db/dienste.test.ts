@@ -27,13 +27,13 @@ import {
 	setzeZeitstempeldienst,
 	uebernimmAusUmgebung,
 	verschiebeKistufe
-} from '$lib/server/dienste';
-import { anwendungsstufen, stufen } from '$lib/server/ki';
-import { dienst, ersatzdienst, findeUnterzeichner } from '$lib/server/zeitstempel';
-import { GEHEIMNIS_VARIABLE } from '$lib/server/tresor';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { normalisiereFingerabdruck } from '$lib/domain/dienste';
-import { leseAntwort } from '$lib/domain/rfc3161';
+} from '#lib/server/dienste.js';
+import { anwendungsstufen, stufen } from '#lib/server/ki.js';
+import { dienst, ersatzdienst, findeUnterzeichner } from '#lib/server/zeitstempel.js';
+import { GEHEIMNIS_VARIABLE } from '#lib/server/tresor.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { normalisiereFingerabdruck } from '#lib/domain/dienste.js';
+import { leseAntwort } from '#lib/domain/rfc3161.js';
 import { KETTEN_ANTWORT, KETTEN_PRUEFSUMME } from './zeitstempel-kette.fixture';
 
 /**

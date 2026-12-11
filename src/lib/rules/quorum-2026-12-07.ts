@@ -25,7 +25,7 @@
  * Fachfragen vor dem Bau: `quellen/pruefung/zu-pruefen-2026-11-25-votum-c2-fachfragen.md`, Bericht
  * `quellen/pruefung/berichte/2026-11-25-votum-c2-fachfrage-fach.md`.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_12_06, nachDieserFassung as nachDerVorfassung } from './quorum-2026-12-06';
 import { MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER } from './quorum-2026-12-03';
 import { VOR_K as VOR_K_VORHER } from './quorum-2026-12-04';

@@ -6,7 +6,7 @@
  * Übernahmeweg samt Verlust der hochgeladenen Tabelle.
  */
 import { describe, expect, it } from 'vitest';
-import { istKalendertag } from '$lib/domain/datum';
+import { istKalendertag } from '#lib/domain/datum.js';
 
 describe('istKalendertag', () => {
 	it('nimmt gewöhnliche Tage an', () => {

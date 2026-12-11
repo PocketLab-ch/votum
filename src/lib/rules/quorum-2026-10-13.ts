@@ -29,7 +29,7 @@
  * trägt allein BGer 5A_972/2020 E. 5.3, weil Rz. 129 dafür BGE 136 III 261
  * E. 3.3 zitiert, was E. 3.3 nicht sagt.
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_12 } from './quorum-2026-10-12';
 
 /**
@@ -147,4 +147,4 @@ export const REGELWERK_2026_10_13 = {
 		const neu = KNOTEN_NEU[k.id];
 		return neu ? { ...k, ...neu } : k;
 	})
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

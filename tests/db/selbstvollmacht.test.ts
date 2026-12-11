@@ -6,26 +6,26 @@
  * ist; und geändert wird nur, solange die Versammlung nicht läuft.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	schliesseVersammlung
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erstelleTraktandum } from '$lib/server/traktanden';
-import { holeVollmachten, bestaetigeVollmacht, holeParteien } from '$lib/server/vollmacht';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erstelleTraktandum } from '#lib/server/traktanden.js';
+import { holeVollmachten, bestaetigeVollmacht, holeParteien } from '#lib/server/vollmacht.js';
 import {
 	erhebeLage,
 	erklaere,
 	holeEmpfehlungen,
 	setzeWeisungen,
 	widerrufeEigene
-} from '$lib/server/selbstvollmacht';
-import { empfehlungsstand } from '$lib/domain/empfehlung';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/server/selbstvollmacht.js';
+import { empfehlungsstand } from '#lib/domain/empfehlung.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

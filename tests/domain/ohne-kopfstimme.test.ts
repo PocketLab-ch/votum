@@ -14,9 +14,9 @@ import {
 	zaehleAus,
 	zaehleSummenAus,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 /** Vier Wohnungen mit je einer Kopfstimme; Partei 5 gehört nur ein Parkplatz. */
 const HAUS: Snapshot = {

@@ -13,9 +13,9 @@
 	 * greift der Fokusgriff still nicht, und es gibt keine Stelle, an der das
 	 * auffiele. `absenden()` liest sie vom gedrückten Knopf.
 	 */
-	import { absenden } from '$lib/absenden';
-	import { schlageVor } from '$lib/domain/namensvorschlag';
-	import { uhrzeit } from '$lib/domain/datum';
+	import { absenden } from '#lib/absenden.js';
+	import { schlageVor } from '#lib/domain/namensvorschlag.js';
+	import { uhrzeit } from '#lib/domain/datum.js';
 	import Rueckfrage from './Rueckfrage.svelte';
 	import Zeichen from './Zeichen.svelte';
 	import Zeilenauswahl from './Zeilenauswahl.svelte';

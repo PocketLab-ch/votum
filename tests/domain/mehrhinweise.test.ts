@@ -1,4 +1,4 @@
-import { LESARTEN_VORGABE, wendeLesartAn } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE, wendeLesartAn } from '#lib/domain/lesarten.js';
 import { describe, expect, it } from 'vitest';
 import {
 	ausstandMitVollmachten,
@@ -12,13 +12,13 @@ import {
 	neueTraktandenDerZweiten,
 	neuAnZweiterHinweis,
 	type Traktandenherkunft
-} from '$lib/domain/mehrhinweise';
-import { erreichbarkeitshinweis, vertreterausstandsmeldung } from '$lib/domain/auszaehlung';
-import { uebersteuere, waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { erfordernisFuerRueckkommen } from '$lib/domain/rueckkommen';
-import { erfordernisAusRegel, wendeReglementAn, type Reglementsregel } from '$lib/domain/reglement';
-import type { Geschaeftsart } from '$lib/domain/regelwerk';
-import { holeRegelwerk, knotenDerFassung } from '$lib/rules';
+} from '#lib/domain/mehrhinweise.js';
+import { erreichbarkeitshinweis, vertreterausstandsmeldung } from '#lib/domain/auszaehlung.js';
+import { uebersteuere, waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { erfordernisFuerRueckkommen } from '#lib/domain/rueckkommen.js';
+import { erfordernisAusRegel, wendeReglementAn, type Reglementsregel } from '#lib/domain/reglement.js';
+import type { Geschaeftsart } from '#lib/domain/regelwerk.js';
+import { holeRegelwerk, knotenDerFassung } from '#lib/rules/index.js';
 
 /**
  * Warnungen am Mehrheitserfordernis (Block 3 der Freigabeliste, 17.10.2026).

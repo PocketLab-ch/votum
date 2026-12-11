@@ -12,22 +12,22 @@
  * Verbindung gesetzt, geprüft wird der Schreibweg.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { erstelleGeschaeft, setzeErfordernisAmGeschaeft } from '$lib/server/geschaeft';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { erstelleGeschaeft, setzeErfordernisAmGeschaeft } from '#lib/server/geschaeft.js';
 import {
 	bearbeiteTraktandum,
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest
-} from '$lib/server/traktanden';
-import { uebernimmTraktanden } from '$lib/server/vorlagen';
-import { speichereLesarten } from '$lib/server/lesarten';
-import { erfordernisseNachziehen, veralteteErfordernisse } from '$lib/server/reglement';
-import { gesetzesmassVon, uebersteuere, waehleErfordernis } from '$lib/domain/entscheidbaum';
-import { holeRegelwerk } from '$lib/rules';
+} from '#lib/server/traktanden.js';
+import { uebernimmTraktanden } from '#lib/server/vorlagen.js';
+import { speichereLesarten } from '#lib/server/lesarten.js';
+import { erfordernisseNachziehen, veralteteErfordernisse } from '#lib/server/reglement.js';
+import { gesetzesmassVon, uebersteuere, waehleErfordernis } from '#lib/domain/entscheidbaum.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

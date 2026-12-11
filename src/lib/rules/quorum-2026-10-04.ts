@@ -39,7 +39,7 @@
  * Geprüft in Laien- und Fachprüfung
  * (`quellen/pruefung/berichte/2026-09-27-vertretung-und-dachflaeche.md`).
  */
-import type { Ergebnisknoten, Frage } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Frage } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_03 } from './quorum-2026-10-03';
 
 /** Wonach an der Karte eingefügt wird; ändert sich der Wortlaut, bricht die Fassung laut. */
@@ -169,4 +169,4 @@ export const REGELWERK_2026_10_04 = {
 		' Am 04.10.2026 nimmt die erste Bedingung der luxuriösen Massnahme den Teil von Dach oder ' +
 		'Fassade direkt über dem eigenen Sondernutzungsbereich von der Flächenregel aus; das ' +
 		'Aussehen bleibt zu prüfen. Am Erfordernis ändert sich nichts.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

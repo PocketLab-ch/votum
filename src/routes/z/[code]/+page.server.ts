@@ -1,13 +1,13 @@
 import { redirect } from '@sveltejs/kit';
-import { keksSicher } from '$lib/server/keks';
-import { normalisiere } from '$lib/domain/zugang';
-import { loeseZugangAuf } from '$lib/server/anwesenheit';
-import { holeVersammlung } from '$lib/server/versammlungen';
+import { keksSicher } from '#lib/server/keks.js';
+import { normalisiere } from '#lib/domain/zugang.js';
+import { loeseZugangAuf } from '#lib/server/anwesenheit.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
 import {
 	KARTENKEKS,
 	KARTENKEKS_PFAD,
 	setzeKartenscan
-} from '$lib/server/zugangssitzung';
+} from '#lib/server/zugangssitzung.js';
 import type { PageServerLoad } from './$types';
 
 /**

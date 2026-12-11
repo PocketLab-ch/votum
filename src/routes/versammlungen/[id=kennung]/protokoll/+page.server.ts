@@ -1,14 +1,14 @@
 import { error, fail } from '@sveltejs/kit';
 import { createHash } from 'node:crypto';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { Schreibkonflikt } from '$lib/domain/schreibstand';
-import { LEITUNGSFELDER } from '$lib/domain/versammlung';
-import { FASSUNGSARTEN, type Fassungsart } from '$lib/domain/protokoll';
-import { standAus, text } from '$lib/server/formular';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeTraktanden } from '$lib/server/traktanden';
-import { holeVersammlung, setzeVersammlungsleitung } from '$lib/server/versammlungen';
-import { holeTagDerVersammlung } from '$lib/server/versammlungstag';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { Schreibkonflikt } from '#lib/domain/schreibstand.js';
+import { LEITUNGSFELDER } from '#lib/domain/versammlung.js';
+import { FASSUNGSARTEN, type Fassungsart } from '#lib/domain/protokoll.js';
+import { standAus, text } from '#lib/server/formular.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
+import { holeVersammlung, setzeVersammlungsleitung } from '#lib/server/versammlungen.js';
+import { holeTagDerVersammlung } from '#lib/server/versammlungstag.js';
 import {
 	erzeugeProtokollentwurf,
 	halteFassungFest,
@@ -20,17 +20,17 @@ import {
 	setzeBeschlussvermerk,
 	setzeProtokollnotiz,
 	speichereProtokoll
-} from '$lib/server/protokoll';
-import { halteFassungAmAbendFest } from '$lib/server/gemeinsamesprotokoll';
+} from '#lib/server/protokoll.js';
+import { halteFassungAmAbendFest } from '#lib/server/gemeinsamesprotokoll.js';
 import { kiEingerichtet,
 	holeKinachweis
-} from '$lib/server/ki';
-import { holeSiegel } from '$lib/server/siegel';
-import { pruefeKetteDerVersammlung } from '$lib/server/nachtragssiegel';
-import { formuliereNotizen, haltEntwurfsentscheidFest } from '$lib/server/protokollentwurf';
-import { verfuegbarkeit, verlangeEntscheid } from '$lib/domain/ki';
+} from '#lib/server/ki.js';
+import { holeSiegel } from '#lib/server/siegel.js';
+import { pruefeKetteDerVersammlung } from '#lib/server/nachtragssiegel.js';
+import { formuliereNotizen, haltEntwurfsentscheidFest } from '#lib/server/protokollentwurf.js';
+import { verfuegbarkeit, verlangeEntscheid } from '#lib/domain/ki.js';
 import type { Actions, PageServerLoad } from './$types';
-import { holeBetreiber } from '$lib/server/betreiber';
+import { holeBetreiber } from '#lib/server/betreiber.js';
 
 /**
  * Das Protokoll (FR-46, FR-48 bis FR-50).

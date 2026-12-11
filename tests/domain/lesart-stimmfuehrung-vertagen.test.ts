@@ -6,8 +6,8 @@
  * und `tests/db/lesart-vertagen`.
  */
 import { describe, expect, it } from 'vitest';
-import { folgestufeNachVertagung, zweiteNachLesart } from '$lib/domain/beschlussfaehigkeit';
-import { beschlussfaehigkeitssatz, vertretungssatz } from '$lib/domain/einladung';
+import { folgestufeNachVertagung, zweiteNachLesart } from '#lib/domain/beschlussfaehigkeit.js';
+import { beschlussfaehigkeitssatz, vertretungssatz } from '#lib/domain/einladung.js';
 import {
 	L16_EINLADUNG,
 	L16_FOLGE,
@@ -15,8 +15,8 @@ import {
 	LESARTEN_VORGABE,
 	lesartVon,
 	pruefeLesartenwahl
-} from '$lib/domain/lesarten';
-import { KOPFBASIS_HINWEIS } from '$lib/domain/reglement';
+} from '#lib/domain/lesarten.js';
+import { KOPFBASIS_HINWEIS } from '#lib/domain/reglement.js';
 import {
 	aendereVersammlung,
 	folgestufenSatz,
@@ -25,15 +25,15 @@ import {
 	vertagtMeldung,
 	type Versammlung,
 	type VersammlungEingabe
-} from '$lib/domain/versammlung';
+} from '#lib/domain/versammlung.js';
 import {
 	hoechstzahlMitberechtigte,
 	ueberschreitungen,
 	vollmachtsgrenzeSatz,
 	zaehltZurHoechstzahl,
 	type Vertretungsgrund
-} from '$lib/domain/vollmacht';
-import { angabenInWorten } from '$lib/domain/verlauf';
+} from '#lib/domain/vollmacht.js';
+import { angabenInWorten } from '#lib/domain/verlauf.js';
 
 describe('L15: Stimmführung in der Höchstzahl', () => {
 	it('steht im Katalog mit der Vorgabe «ausserhalb»', () => {

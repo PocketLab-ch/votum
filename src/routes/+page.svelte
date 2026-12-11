@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { tagVon, uhrzeit } from '$lib/domain/datum';
-	import { zustandsname } from '$lib/domain/versammlung';
+	import { tagVon, uhrzeit } from '#lib/domain/datum.js';
+	import { zustandsname } from '#lib/domain/versammlung.js';
 
-	import Marke from '$lib/components/Marke.svelte';
+	import Marke from '#lib/components/Marke.svelte';
 
-	import { begrenzt } from '$lib/domain/listensuche';
+	import { begrenzt } from '#lib/domain/listensuche.js';
 
 	let { data } = $props();
 

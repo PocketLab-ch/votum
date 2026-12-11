@@ -52,7 +52,7 @@ function baumMit(dateien: Record<string, string>): string {
 			'<p class="meldung {ton}" tabindex="-1"><slot /></p>\n',
 		'src/routes/gut/+page.svelte':
 			'<script>let { form } = $props();\n' +
-			"import Meldung from '$lib/components/Meldung.svelte';</script>\n" +
+			"import Meldung from '#lib/components/Meldung.svelte';</script>\n" +
 			'{#if form?.gespeichert}<Meldung ton="gut" marke={form}>Gespeichert.</Meldung>{/if}\n',
 		/*
 		 * **Ein Dauerhinweis mit FESTER Klasse gehört in jeden Baum.** Die
@@ -222,7 +222,7 @@ describe('Der Meldungswächter', () => {
 			baumMit({
 				'src/routes/zeichen/+page.svelte':
 					'<script>let { form } = $props();\n' +
-					"import Symbol from '$lib/components/Symbol.svelte';</script>\n" +
+					"import Symbol from '#lib/components/Symbol.svelte';</script>\n" +
 					'{#if form?.gespeichert}<p class="meldung gut"><Symbol />Gespeichert.</p>{/if}\n'
 			})
 		);

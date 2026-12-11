@@ -1,28 +1,28 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { anzeigeLink, gruppiere } from '$lib/domain/zugang';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { anzeigeLink, gruppiere } from '#lib/domain/zugang.js';
 import {
 	betriebsartVorschlag,
 	istImEntwurf,
 	pruefeZehntagesfrist,
 	type Betriebsart
-} from '$lib/domain/versammlung';
-import { text, versammlungAusFormular } from '$lib/server/formular';
-import { archiviere, holeAusArchiv } from '$lib/server/archivieren';
-import { darfStammdatenAendern, VERWALTUNG_VORBEHALTEN } from '$lib/domain/rollen';
-import { haengeAn, holeAnhaengeDerVersammlung, loeseAb } from '$lib/server/anhaenge';
-import { DateiFehler } from '$lib/server/dateien';
-import { holeOffeneAbgabe } from '$lib/server/abgabe';
-import { holeNeuversandLage } from '$lib/server/einladungsmehr';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeAnwesenheitsregeln } from '$lib/server/reglement';
-import { verkuendeStand } from '$lib/server/versammlungsstand';
+} from '#lib/domain/versammlung.js';
+import { text, versammlungAusFormular } from '#lib/server/formular.js';
+import { archiviere, holeAusArchiv } from '#lib/server/archivieren.js';
+import { darfStammdatenAendern, VERWALTUNG_VORBEHALTEN } from '#lib/domain/rollen.js';
+import { haengeAn, holeAnhaengeDerVersammlung, loeseAb } from '#lib/server/anhaenge.js';
+import { DateiFehler } from '#lib/server/dateien.js';
+import { holeOffeneAbgabe } from '#lib/server/abgabe.js';
+import { holeNeuversandLage } from '#lib/server/einladungsmehr.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeAnwesenheitsregeln } from '#lib/server/reglement.js';
+import { verkuendeStand } from '#lib/server/versammlungsstand.js';
 import {
 	holeTagDerVersammlung,
 	holeVersammlungstage,
 	nimmAusTag,
 	nimmInTagAuf
-} from '$lib/server/versammlungstag';
+} from '#lib/server/versammlungstag.js';
 import {
 	bearbeiteVersammlung,
 	eroeffneVersammlung,
@@ -34,10 +34,10 @@ import {
 	setzeBetriebsart,
 	setzePapierfrage,
 	zaehleParteien
-} from '$lib/server/versammlungen';
+} from '#lib/server/versammlungen.js';
 import type { Actions, PageServerLoad } from './$types';
-import { herkunft } from '$lib/server/herkunft';
-import { NACHLAUF_MS } from '$lib/domain/versammlung';
+import { herkunft } from '#lib/server/herkunft.js';
+import { NACHLAUF_MS } from '#lib/domain/versammlung.js';
 
 /**
  * Wie lange der Anzeigecode nach dem Schluss noch gilt, in Worten. Aus

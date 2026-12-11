@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Beschlussfaehigkeitsanzeige from '$lib/components/Beschlussfaehigkeitsanzeige.svelte';
+	import Beschlussfaehigkeitsanzeige from '#lib/components/Beschlussfaehigkeitsanzeige.svelte';
 	import { untrack } from 'svelte';
-	import Saalbild from '$lib/components/Saalbild.svelte';
-	import Vollbildecke from '$lib/components/Vollbildecke.svelte';
-	import { nachzieher } from '$lib/components/neuladen';
-	import { anfangswert } from '$lib/felder';
-	import Meldung from '$lib/components/Meldung.svelte';
+	import Saalbild from '#lib/components/Saalbild.svelte';
+	import Vollbildecke from '#lib/components/Vollbildecke.svelte';
+	import { nachzieher } from '#lib/components/neuladen.js';
+	import { anfangswert } from '#lib/felder.js';
+	import Meldung from '#lib/components/Meldung.svelte';
 
 	let { data, form } = $props();
 

@@ -12,9 +12,9 @@
 	 * weil die Frage naheliegt, und nicht in den Weg dessen, der nur
 	 * abschliessen will.
 	 */
-	import Meldung from '$lib/components/Meldung.svelte';
-	import { zeitpunktLang } from '$lib/domain/datum';
-	import { zustandsname } from '$lib/domain/versammlung';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import { zeitpunktLang } from '#lib/domain/datum.js';
+	import { zustandsname } from '#lib/domain/versammlung.js';
 
 	let { data, form } = $props();
 

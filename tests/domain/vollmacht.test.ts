@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	bestimmeVertretungsgrund,
 	brauchtNachweis,
@@ -22,7 +22,7 @@ import {
 	SELBST_ERSCHIENEN,
 	VERTRETUNGSGRUND_TEXT,
 	type Vollmacht
-} from '$lib/domain/vollmacht';
+} from '#lib/domain/vollmacht.js';
 
 function vollmacht(u: Partial<Vollmacht> = {}): Vollmacht {
 	return {

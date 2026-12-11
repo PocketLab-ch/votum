@@ -24,7 +24,7 @@ import {
 	ZAEHLBASIS_ALLE,
 	ZAEHLBASIS_ANWESENDE,
 	type ErgebnisNachAndererLesart
-} from '$lib/domain/auszaehlung';
+} from '#lib/domain/auszaehlung.js';
 import {
 	ausstandslesartKartensatz,
 	ausstandslesartSatz,
@@ -34,15 +34,15 @@ import {
 	LESARTEN_VORGABE,
 	lesartVon,
 	wendeLesartAn
-} from '$lib/domain/lesarten';
-import { zaehlweiseImKopf, zaehlweiseInWorten } from '$lib/domain/gemeinschaft';
-import { neuAnZweiterProtokoll } from '$lib/domain/mehrhinweise';
-import { einspracheMappensatz } from '$lib/domain/auszaehlmappe';
-import { holeRegelwerk } from '$lib/rules';
-import { erfordernisAus, laufe } from '$lib/domain/entscheidbaum';
-import type { Beschlussfaehigkeitsregel } from '$lib/domain/beschlussfaehigkeit';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/lesarten.js';
+import { zaehlweiseImKopf, zaehlweiseInWorten } from '#lib/domain/gemeinschaft.js';
+import { neuAnZweiterProtokoll } from '#lib/domain/mehrhinweise.js';
+import { einspracheMappensatz } from '#lib/domain/auszaehlmappe.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { erfordernisAus, laufe } from '#lib/domain/entscheidbaum.js';
+import type { Beschlussfaehigkeitsregel } from '#lib/domain/beschlussfaehigkeit.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const wurzel = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const text = (rel: string) => readFileSync(join(wurzel, rel), 'utf-8');

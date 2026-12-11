@@ -5,9 +5,9 @@
  * Website-Absatz in `VOR_K` mitzieht, kein neuer Satz länger als 180 Zeichen ist und sonst nichts sich ändert.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import {
 	ERSETZUNGEN,
@@ -31,15 +31,15 @@ import {
 	WARTEN_DANACH,
 	WARTEN_DANACH_WAHL,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-12-01';
+} from '#lib/rules/quorum-2026-12-01.js';
 import {
 	WARTEN_DANACH as WARTEN_VORHER,
 	WARTEN_DANACH_WAHL as WARTEN_WAHL_VORHER
-} from '$lib/rules/quorum-2026-11-17';
-import { WARTEZEIT_KURZ, WARTEZEIT_KURZ_WAHL } from '$lib/domain/wartezeit';
-import { nachDieserFassung as nachDerVorfassung } from '$lib/rules/quorum-2026-11-30';
-import { VOR_K as VOR_K_VORHER, PROZESS_ID } from '$lib/rules/quorum-2026-11-26';
-import { VOLLMACHT_AN_IHN } from '$lib/rules/quorum-2026-11-15';
+} from '#lib/rules/quorum-2026-11-17.js';
+import { WARTEZEIT_KURZ, WARTEZEIT_KURZ_WAHL } from '#lib/domain/wartezeit.js';
+import { nachDieserFassung as nachDerVorfassung } from '#lib/rules/quorum-2026-11-30.js';
+import { VOR_K as VOR_K_VORHER, PROZESS_ID } from '#lib/rules/quorum-2026-11-26.js';
+import { VOLLMACHT_AN_IHN } from '#lib/rules/quorum-2026-11-15.js';
 
 const NEU = holeRegelwerk('2026-12-01');
 const VOR = holeRegelwerk('2026-11-30');

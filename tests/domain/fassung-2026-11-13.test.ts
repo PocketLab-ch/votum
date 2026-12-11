@@ -15,10 +15,10 @@
  * diese Sätze.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '$lib/domain/regelwerk';
-import { erfordernisAus, erfordernisAusKnoten, laufe } from '$lib/domain/entscheidbaum';
-import { lesartKartensatz, lesartProtokollsatz } from '$lib/domain/auszaehlung';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { erfordernisAus, erfordernisAusKnoten, laufe } from '#lib/domain/entscheidbaum.js';
+import { lesartKartensatz, lesartProtokollsatz } from '#lib/domain/auszaehlung.js';
 import {
 	knotenNachLesart,
 	LESARTEN_VORGABE,
@@ -27,9 +27,9 @@ import {
 	wahlDesKnotens,
 	wendeLesartAn,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
-import { ERWEITERUNG } from '$lib/rules/quorum-2026-10-23';
-import { KLEINE_GEMEINSCHAFTEN as KLEINE_GEMEINSCHAFTEN_VORHER } from '$lib/rules/quorum-2026-10-11';
+} from '#lib/domain/lesarten.js';
+import { ERWEITERUNG } from '#lib/rules/quorum-2026-10-23.js';
+import { KLEINE_GEMEINSCHAFTEN as KLEINE_GEMEINSCHAFTEN_VORHER } from '#lib/rules/quorum-2026-10-11.js';
 import {
 	AUSSCHLUSSKLAGE_ID,
 	BEGRUENDUNG,
@@ -41,7 +41,7 @@ import {
 	REST,
 	REST_EINFACH,
 	WAEHLEN_ERWEITERT_ID
-} from '$lib/rules/quorum-2026-11-13';
+} from '#lib/rules/quorum-2026-11-13.js';
 
 const NEU = holeRegelwerk('2026-11-13');
 const VOR = holeRegelwerk('2026-11-11');

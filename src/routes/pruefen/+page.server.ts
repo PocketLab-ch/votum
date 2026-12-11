@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
-import { PAKET_HOECHSTGROESSE, PaketFehler, pruefePaket } from '$lib/server/paketpruefung';
-import { dienst, ersatzdienst } from '$lib/server/zeitstempel';
+import { PAKET_HOECHSTGROESSE, PaketFehler, pruefePaket } from '#lib/server/paketpruefung.js';
+import { dienst, ersatzdienst } from '#lib/server/zeitstempel.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

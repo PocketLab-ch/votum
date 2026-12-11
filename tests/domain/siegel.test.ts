@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { manifestAlsJson, manifestInWorten, pruefe, zeitstempelInWorten, type Manifest } from '$lib/domain/siegel';
-import { L16_SIEGELZEILE } from '$lib/domain/lesarten';
+import { manifestAlsJson, manifestInWorten, pruefe, zeitstempelInWorten, type Manifest } from '#lib/domain/siegel.js';
+import { L16_SIEGELZEILE } from '#lib/domain/lesarten.js';
 
 /**
  * Das Manifest und die Prüfung.

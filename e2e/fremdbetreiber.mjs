@@ -519,7 +519,7 @@ function aktionsnamen(quelle, datei) {
 	 */
 	for (const [, objekt] of block.matchAll(/(?:^\t|^\{\s*)\.\.\.([A-Za-z_][A-Za-z0-9_]*)/gm)) {
 		const modul = quelle.match(
-			new RegExp(`import\\s*\\{[^}]*\\b${objekt}\\b[^}]*\\}\\s*from\\s*'\\$lib/([^']+)'`)
+			new RegExp(`import\\s*\\{[^}]*\\b${objekt}\\b[^}]*\\}\\s*from\\s*'#lib/([^']+?)(?:\\.js)?'`)
 		)?.[1];
 		behaupte(modul, `${datei}: gespreizte Aktionen «...${objekt}» nicht auflösbar (Import nicht gefunden)`);
 		const ziel = join(WURZEL, 'src/lib', `${modul}.ts`);

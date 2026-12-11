@@ -51,6 +51,7 @@ import { nachAbsendung, nachladeWarter } from './absendung.mjs';
 import { warteNachNavigation } from './bereit.mjs';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const PLAYWRIGHT_PFAD = playwrightPfad();
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
 const BENUTZER = process.env.BENUTZER ?? 'pruefer';
@@ -175,7 +176,7 @@ async function gehe(pfad) {
  * der Vorgabefrist ab (Codeprüfung 16.11.2026: ein Lauf dauerte so 22 Minuten).
  */
 async function seitentext() {
-	const haupt = await seite.locator('main').innerText();
+	const haupt = await haupttext(seite);
 	const kasten = seite.locator('.einblender');
 	const quittungen = (await kasten.count()) ? await kasten.first().innerText().catch(() => '') : '';
 	return sauber(`${haupt} ${quittungen}`);
@@ -384,7 +385,7 @@ async function angabenVon(versammlung) {
 		? await form.locator('[name="vorgaengerId"]').first().inputValue()
 		: '';
 	const datum = await form.locator('input[name="datum"]').inputValue();
-	const kopf = sauber(await seite.locator('main').innerText()).slice(0, 300);
+	const kopf = sauber(await haupttext(seite)).slice(0, 300);
 	return { stufe, vorgaenger, datum, kopf };
 }
 

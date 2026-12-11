@@ -1,16 +1,16 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
-import { text } from '$lib/server/formular';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { text } from '#lib/server/formular.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
 import {
 	erhebeFreigabelage,
 	gibVersammlungFrei,
 	hinweisQualifiziert,
 	holeMomentaufnahme,
 	nimmVersammlungsfreigabeZurueck
-} from '$lib/server/freigabe';
-import { zaehleVollmachten } from '$lib/server/vollmacht';
+} from '#lib/server/freigabe.js';
+import { zaehleVollmachten } from '#lib/server/vollmacht.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params }) => {

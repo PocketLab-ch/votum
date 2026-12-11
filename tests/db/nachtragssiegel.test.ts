@@ -8,22 +8,22 @@
  * meldet, und dass zwei gleichzeitige Fassungen die Kette nicht gabeln.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	schliesseVersammlung
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erstelleTraktandum } from '$lib/server/traktanden';
-import { erzeugeProtokollentwurf, halteFassungFest, speichereProtokoll } from '$lib/server/protokoll';
-import { holePaket, holeSiegel, versiegle } from '$lib/server/siegel';
-import { holeNachtragspaket, pruefeKetteDerVersammlung } from '$lib/server/nachtragssiegel';
-import { entpacke, pruefePaket } from '$lib/server/paketpruefung';
-import { packe, dosZeitstempel } from '$lib/domain/archiv';
-import type { Nachtragsmanifest } from '$lib/domain/nachtragssiegel';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erstelleTraktandum } from '#lib/server/traktanden.js';
+import { erzeugeProtokollentwurf, halteFassungFest, speichereProtokoll } from '#lib/server/protokoll.js';
+import { holePaket, holeSiegel, versiegle } from '#lib/server/siegel.js';
+import { holeNachtragspaket, pruefeKetteDerVersammlung } from '#lib/server/nachtragssiegel.js';
+import { entpacke, pruefePaket } from '#lib/server/paketpruefung.js';
+import { packe, dosZeitstempel } from '#lib/domain/archiv.js';
+import type { Nachtragsmanifest } from '#lib/domain/nachtragssiegel.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 import { halteSperre, warteAufWartende } from './rennen';
 

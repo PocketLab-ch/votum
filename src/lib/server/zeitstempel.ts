@@ -1,7 +1,7 @@
 /**
  * Den Zeitstempel holen und prüfen (FR-53).
  *
- * Der Kern in `$lib/domain/rfc3161` baut die Anfrage und zerlegt die Antwort;
+ * Der Kern in `#lib/domain/rfc3161.js` baut die Anfrage und zerlegt die Antwort;
  * hier wird gesendet, geprüft, abgelegt und eingetragen (AD-1).
  *
  * **Was ein Zeitstempel leistet — und was nicht.** Er bezeugt, dass eine
@@ -25,16 +25,16 @@ import { createHash, createVerify, randomBytes, X509Certificate } from 'node:cry
 import { alsBetreiber } from './db';
 import { legeInternAb, lies } from './dateien';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import {
 	baueAnfrage,
 	lautetAuf,
 	leseAntwort,
 	zufallStimmt,
 	type Token
-} from '$lib/domain/rfc3161';
-import { DerFehler } from '$lib/domain/asn1';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/rfc3161.js';
+import { DerFehler } from '#lib/domain/asn1.js';
+import type { Id } from '#lib/domain/types.js';
 import { dnWertLesbar } from './dn-wert';
 
 /** Wie lange auf den Dienst gewartet wird, bevor **ein Versuch** aufgibt. */

@@ -4,7 +4,7 @@ import {
 	JAHRESGESCHAEFTE,
 	ordneVorlagen,
 	stelltBeschlussfaehigkeitFest
-} from '$lib/domain/traktandenvorlage';
+} from '#lib/domain/traktandenvorlage.js';
 
 describe('stelltBeschlussfaehigkeitFest', () => {
 	it('erkennt das Pflichttraktandum aus der Vorlage', () => {

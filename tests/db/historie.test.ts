@@ -2,10 +2,10 @@
  * Story 3.9 — Historie und Suche in der Datenbank.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleTraktandum } from '$lib/server/traktanden';
-import { holeHistorie, sucheInGeschaeften, sucheNachsichtig } from '$lib/server/historie';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleTraktandum } from '#lib/server/traktanden.js';
+import { holeHistorie, sucheInGeschaeften, sucheNachsichtig } from '#lib/server/historie.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

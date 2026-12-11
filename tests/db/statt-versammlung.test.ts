@@ -12,19 +12,19 @@
  * Die Einstimmigkeit bleibt auch unter einer Regel für Organe.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest, holeTraktanden, setzeGewaehltesErfordernis } from '$lib/server/traktanden';
-import { erfordernisseNachziehen, erstelleReglementsregel, veralteteErfordernisse } from '$lib/server/reglement';
-import { speichereLesarten } from '$lib/server/lesarten';
-import { erfordernisAus, laufe } from '$lib/domain/entscheidbaum';
-import { AKTUELLE_FASSUNG } from '$lib/rules';
-import { wendeReglementAn } from '$lib/domain/reglement';
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
-import { holeRegelwerk } from '$lib/rules';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest, holeTraktanden, setzeGewaehltesErfordernis } from '#lib/server/traktanden.js';
+import { erfordernisseNachziehen, erstelleReglementsregel, veralteteErfordernisse } from '#lib/server/reglement.js';
+import { speichereLesarten } from '#lib/server/lesarten.js';
+import { erfordernisAus, laufe } from '#lib/domain/entscheidbaum.js';
+import { AKTUELLE_FASSUNG } from '#lib/rules/index.js';
+import { wendeReglementAn } from '#lib/domain/reglement.js';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

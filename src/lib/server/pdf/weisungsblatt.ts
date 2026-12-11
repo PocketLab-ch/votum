@@ -15,9 +15,9 @@
  * Es ersetzt das Protokoll nicht. Massgebend bleibt der Beschluss des Hauses;
  * das Blatt verweist darauf.
  */
-import { A4, mm } from '$lib/domain/textsatz';
+import { A4, mm } from '#lib/domain/textsatz.js';
 import { GRAU, LINIE, neuesBlatt, zeichneText } from './basis';
-import { datumLang } from '$lib/domain/datum';
+import { datumLang } from '#lib/domain/datum.js';
 
 export interface Weisungszeile {
 	nummer: string;

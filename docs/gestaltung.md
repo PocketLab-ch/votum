@@ -342,8 +342,8 @@ ab neun mit.**
 Die acht ist nicht neu erfunden. Sie stand an zwei Stellen schon so da — die
 Gemeinschaftsliste (`bestand.length > 8`) und die übergeordnete Gemeinschaft im
 `GemeinschaftFormular` mit dem Satz «Bis acht liest man die Liste, ab neun sucht
-man». Sie steht jetzt einmal, in `$lib/domain/listensuche` (umgezogen am
-27.08.2026 aus `$lib/auswahl`, weil sie seither auch die Listenseiten regelt und
+man». Sie steht jetzt einmal, in `#lib/domain/listensuche.js` (umgezogen am
+27.08.2026 aus `#lib/auswahl.js`, weil sie seither auch die Listenseiten regelt und
 die Schichtregel `kern-bleibt-rein` dem Kern verbietet, sie sich aus der Schale
 zu holen).
 
@@ -355,7 +355,7 @@ ab neun Einträgen, Personen und Eigentümer schon ab einem. Drei gleichartige
 Übersichtslisten, zwei Regeln, kein Grund dafür.
 
 **Die Regel: `brauchtSuchfeld(durchsuchbar, archiviert)` aus
-`$lib/domain/listensuche`, nicht `bestand.length > 8` von Hand.** Sie ist wahr
+`#lib/domain/listensuche.js`, nicht `bestand.length > 8` von Hand.** Sie ist wahr
 ab neun Einträgen und ausserdem immer, solange etwas im Archiv liegt: Der
 Archivschalter steht in derselben Leiste und wäre sonst der Weg, der mit dem
 Suchfeld verschwindet.
@@ -425,7 +425,7 @@ Zufall, sondern Svelte: Für `selected` fasst es allein das **Attribut** an
 (`set_selected`), und ein angefasstes Auswahlfeld folgt dem Attribut nicht mehr.
 
 **Braucht auch das Programm den Wert** — weil er die Anzeige treibt —, meldet
-ihn `use:gefuehrteWahl` aus `$lib/felder` nach oben: beim Aufbau einmal (das ist
+ihn `use:gefuehrteWahl` aus `#lib/felder.js` nach oben: beim Aufbau einmal (das ist
 die frühe Wahl) und danach bei jeder Änderung. **Es gibt genau diesen einen
 Weg**, auch im Baustein: `Suchauswahl.svelte` holte die frühe Wahl bis zum
 26.08.2026 mit einer eigenen Zeile in `onMount` nach und geht seither über
@@ -521,7 +521,7 @@ ohne jede Prüfung. Eine Behebung, die genauso viel verliert.
 </details>
 ```
 
-`aufgeklappt()` aus `$lib/felder` teilt die Sache nach Seiten auf, wie
+`aufgeklappt()` aus `#lib/felder.js` teilt die Sache nach Seiten auf, wie
 `anfangswert()` es beim Textfeld tut:
 
 * **Auf dem Server** steht `open` im ausgelieferten HTML — der Kasten wirkt ohne
@@ -792,7 +792,7 @@ zählt in JavaScript UTF-16-Einheiten, `length()` in Postgres zählt Zeichen —
 Bildzeichen ist dort zwei, hier eins. Bei einer Untergrenze ist der Kern dadurch
 **lockerer** als die Schranke, und der Wert läuft an der Meldung vorbei in die
 500. Längen auf Zeichenketten deshalb mit `zeichenzahl()` aus
-`$lib/domain/zeichenzahl`; der Wächter `check-zeichenzahl` hält es fest.
+`#lib/domain/zeichenzahl.js`; der Wächter `check-zeichenzahl` hält es fest.
 
 Im Formular bleibt `minlength`/`maxlength` trotzdem stehen, obwohl HTML ebenfalls
 UTF-16-Einheiten zählt: Der Browser **kann** nicht Zeichen zählen. Die Angabe im
@@ -808,7 +808,7 @@ Sichtbar wird es erst Wochen später, wenn im Protokoll der falsche Name steht.
 
 Deshalb trägt ein solches Formular je Feld ein verstecktes `stand-<feld>` mit dem
 Wert, den es beim Anzeigen vorfand. Der Schreibweg vergleicht (`veralteteFelder`
-in `$lib/domain/schreibstand`) und lehnt ab, wenn dort inzwischen etwas anderes
+in `#lib/domain/schreibstand.js`) und lehnt ab, wenn dort inzwischen etwas anderes
 steht — **mit dem fremden Wert im Satz**, sonst muss man zum Nachsehen die Seite
 verlassen und verliert dabei das Getippte.
 
@@ -1738,7 +1738,7 @@ derer man die Seite überhaupt öffnet, machten 1789 px aus. Und beide Archive
 wachsen mit jeder Versammlung weiter: Was heute neun Bildschirme sind, sind in
 einem Jahr fünfzehn.
 
-Die Listen laufen seither durch `begrenzt()` aus `$lib/domain/listensuche` wie
+Die Listen laufen seither durch `begrenzt()` aus `#lib/domain/listensuche.js` wie
 die Start-, Personen- und Gemeinschaftsliste: 25 Zeilen, darunter «N weitere —
 suchen Sie oben, oder alle 125 anzeigen». Ergebnis **5258 px statt 10841, 52
 Prozent kürzer**, ohne dass etwas verschwindet.
@@ -1942,7 +1942,7 @@ dieselbe Funktion `handlung()`. Vier Regeln stecken darin, und drei davon sind
 erst durch das Review dazugekommen:
 
 1. **`update()` ohne `reset: false`.** SvelteKit leert das Formular nur bei
-   Erfolg (`runtime/app/forms.js`, nachgelesen) — eine Absage behält das
+   Erfolg (`runtime/app/forms/client.js`, nachgelesen) — eine Absage behält das
    Getippte also von selbst. Bei Erfolg **muss** geleert werden: Sonst bliebe der
    eben eingetippte Zugangsschlüssel im Feld stehen, und diese Anwendung zeigt
    einen Schlüssel nie, auch nicht als Punktereihe mit dem echten Wert dahinter.
@@ -1980,7 +1980,7 @@ zwei eingebaute in `tage/geschaefte`, zwei Attributnamen für dasselbe
 (`data-marke`, `data-fokus`) und drei Antworten auf die Frage, ob nach Erfolg
 geleert wird. Sie unterschieden sich vor allem darin, was sie **nicht** konnten.
 
-**Der gemeinsame Baustein steht in `$lib/absenden.ts`.** Abgelöst sind seit dem
+**Der gemeinsame Baustein steht in `#lib/absenden.js`.** Abgelöst sind seit dem
 28.08.2026 die Einheitenseite, `Einlass.svelte`, `tage/einlass`,
 `versammlungen/einlass`, `versammlungen/anwesenheit`, die **Traktandenseite**
 mit `TraktandumFormular` und `Anhaenge.svelte`, dazu vier Bausteine der
@@ -2508,7 +2508,7 @@ aus.** Beide sind hier aufgetreten, beide haben Daten still verfälscht:
   Stelle ab, die damit nichts zu tun hatte.
 
 **Richtig ist beides zusammen** — `anfangswert()` und `angekreuzt()` aus
-`$lib/felder`: auf dem Server als Attribut im HTML, im Browser unkontrolliert.
+`#lib/felder.js`: auf dem Server als Attribut im HTML, im Browser unkontrolliert.
 
 ```svelte
 <input name="ort" {...anfangswert(werte.ort)} required />

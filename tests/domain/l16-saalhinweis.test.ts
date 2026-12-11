@@ -9,8 +9,8 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { L16_SAAL, l16SaalHinweis } from '$lib/domain/lesarten';
-import { l5Vertreten, neuAnZweiterHinweis } from '$lib/domain/mehrhinweise';
+import { L16_SAAL, l16SaalHinweis } from '#lib/domain/lesarten.js';
+import { l5Vertreten, neuAnZweiterHinweis } from '#lib/domain/mehrhinweise.js';
 
 const WURZEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lies = (pfad: string) => readFileSync(join(WURZEL, pfad), 'utf8');

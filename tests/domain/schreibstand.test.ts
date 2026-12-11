@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { konfliktsatz, veralteteFelder } from '$lib/domain/schreibstand';
-import { standAus } from '$lib/server/formular';
+import { konfliktsatz, veralteteFelder } from '#lib/domain/schreibstand.js';
+import { standAus } from '#lib/server/formular.js';
 
 /**
  * Die Regel hinter «zwei Fenster, ein Feld».

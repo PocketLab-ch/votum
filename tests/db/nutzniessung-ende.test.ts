@@ -1,9 +1,9 @@
 /** Das Ende einer Nutzniessung vor oder an ihrem Beginn (S4-4): eine Absage in Worten statt der Schranke der Datenbank. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { beendeNutzniessung, erstelleNutzniessung } from '$lib/server/nutzniessung';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { beendeNutzniessung, erstelleNutzniessung } from '#lib/server/nutzniessung.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

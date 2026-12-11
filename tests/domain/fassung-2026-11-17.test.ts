@@ -5,16 +5,16 @@
  * die Sätze selbst.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '$lib/domain/regelwerk';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
 import {
 	knotenNachLesart,
 	LESARTEN_VORGABE,
 	pruefeLesartenImRegelwerk,
 	wendeLesartAn,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 import {
 	BEFUGNISSE_STREICHEN,
 	ERSETZUNGEN,
@@ -34,12 +34,12 @@ import {
 	WARTEN_DANACH_WAHL,
 	ANFECHTUNG_VERWEIS,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-11-17';
-import { ERWEITERUNG } from '$lib/rules/quorum-2026-10-23';
+} from '#lib/rules/quorum-2026-11-17.js';
+import { ERWEITERUNG } from '#lib/rules/quorum-2026-10-23.js';
 import {
 	HINWEIS as WAHL_HINWEIS_2026_11_13,
 	HINWEIS_EINFACH as WAHL_HINWEIS_EINFACH
-} from '$lib/rules/quorum-2026-11-13';
+} from '#lib/rules/quorum-2026-11-13.js';
 
 const NEU = holeRegelwerk('2026-11-17');
 const VOR = holeRegelwerk('2026-11-16');

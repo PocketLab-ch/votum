@@ -4,7 +4,7 @@
  * prüft `tests/db/lesart-neue-traktanden.test.ts` am echten Weg.
  */
 import { describe, expect, it } from 'vitest';
-import { L5_DRITTEL_KERN, L5_NICHTIG_UNTER_UMSTAENDEN, LESARTEN_VORGABE, lesartVon, pruefeLesartenwahl, wahlInWorten } from '$lib/domain/lesarten';
+import { L5_DRITTEL_KERN, L5_NICHTIG_UNTER_UMSTAENDEN, LESARTEN_VORGABE, lesartVon, pruefeLesartenwahl, wahlInWorten } from '#lib/domain/lesarten.js';
 import {
 	NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL,
 	neuAnZweiterGesperrt,
@@ -12,12 +12,12 @@ import {
 	neuAnZweiterProtokoll,
 	L5_OFFEN_ANDERE_LESART,
 	L5_OFFEN_DRITTEL
-} from '$lib/domain/mehrhinweise';
-import { neutraktandenFussnote, NEUTRAKTANDUM_ZEICHEN } from '$lib/domain/einladung';
-import { keinBeschlussSatz, wegNachKeinemBeschluss, type KeinBeschluss } from '$lib/domain/ausnahmen';
-import { verlangeRueckkommbar } from '$lib/domain/rueckkommen';
-import { neueTraktandenDerZweiten } from '$lib/domain/mehrhinweise';
-import { neuAnZweiterAnfechtungssatz } from '$lib/domain/protokoll';
+} from '#lib/domain/mehrhinweise.js';
+import { neutraktandenFussnote, NEUTRAKTANDUM_ZEICHEN } from '#lib/domain/einladung.js';
+import { keinBeschlussSatz, wegNachKeinemBeschluss, type KeinBeschluss } from '#lib/domain/ausnahmen.js';
+import { verlangeRueckkommbar } from '#lib/domain/rueckkommen.js';
+import { neueTraktandenDerZweiten } from '#lib/domain/mehrhinweise.js';
+import { neuAnZweiterAnfechtungssatz } from '#lib/domain/protokoll.js';
 import {
 	KONSULTATIV_OFFEN_NEU,
 	KONSULTATIV_SATZ,
@@ -25,13 +25,13 @@ import {
 	KONSULTATIV_WEG,
 	KONSULTATIV_WEG_NEU,
 	KONSULTATIV_WERTUNG_NEU
-} from '$lib/domain/konsultativ';
+} from '#lib/domain/konsultativ.js';
 import {
 	quittungVonHand,
 	VON_HAND_FESTGEHALTEN,
 	VON_HAND_FESTGEHALTEN_ANFECHTBAR,
 	VON_HAND_FESTGEHALTEN_NEU_GESPERRT
-} from '$lib/domain/vonhand';
+} from '#lib/domain/vonhand.js';
 
 describe('L5 im Katalog', () => {
 	it('führt L5 mit der Vorgabe «erste» und zwei Wahlen', () => {

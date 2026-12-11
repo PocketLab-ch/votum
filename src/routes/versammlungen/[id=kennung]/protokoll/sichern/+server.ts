@@ -1,8 +1,8 @@
 import { error, json } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { setzeProtokollnotiz, speichereProtokoll } from '$lib/server/protokoll';
-import { Schreibkonflikt } from '$lib/domain/schreibstand';
-import { ausserAbsage } from '$lib/server/nulsperre';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { setzeProtokollnotiz, speichereProtokoll } from '#lib/server/protokoll.js';
+import { Schreibkonflikt } from '#lib/domain/schreibstand.js';
+import { ausserAbsage } from '#lib/server/nulsperre.js';
 import type { RequestHandler } from './$types';
 
 /**

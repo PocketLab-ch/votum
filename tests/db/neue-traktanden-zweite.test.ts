@@ -8,25 +8,25 @@
  * (`uebertrageOffeneTraktanden`) und die Pflichttraktanden neu anlegt.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung, eroeffneVersammlung, vertageVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung, eroeffneVersammlung, vertageVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	bearbeiteTraktandum,
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	holeNeueTraktandenDerZweiten
-} from '$lib/server/traktanden';
-import { uebernimmTraktanden } from '$lib/server/vorlagen';
-import { erreichtQuorumEinerErsten, quorumEinerErstenErreicht } from '$lib/server/beschlussfaehigkeit';
-import { holeUebersicht } from '$lib/server/anwesenheit';
-import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL } from '$lib/domain/mehrhinweise';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/traktanden.js';
+import { uebernimmTraktanden } from '#lib/server/vorlagen.js';
+import { erreichtQuorumEinerErsten, quorumEinerErstenErreicht } from '#lib/server/beschlussfaehigkeit.js';
+import { holeUebersicht } from '#lib/server/anwesenheit.js';
+import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL } from '#lib/domain/mehrhinweise.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

@@ -40,7 +40,7 @@
  * vor der Hydration aufklappt, schreibt Svelte beim Aufbau zurück — siehe
  * `aufgeklappt` weiter unten.
  */
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { createAttachmentKey, type Attachment } from 'svelte/attachments';
 
 /**

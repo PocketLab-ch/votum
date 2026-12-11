@@ -11,18 +11,18 @@ import {
 	legeEigentuemerAn,
 	type Eigentuemer,
 	type EigentuemerEingabe
-} from '$lib/domain/eigentuemer';
-import { kopfstimmenErklaerung, stimmkraftliste } from '$lib/domain/stimmkraft';
-import { STAMMQUOTE } from '$lib/domain/einheiten';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { pruefeMitberechtigte, sammelname } from '$lib/domain/mitberechtigte';
+} from '#lib/domain/eigentuemer.js';
+import { kopfstimmenErklaerung, stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { STAMMQUOTE } from '#lib/domain/einheiten.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { pruefeMitberechtigte, sammelname } from '#lib/domain/mitberechtigte.js';
 import { parteiAusPerson, schreibeKlammer, schreibePerson } from './personen';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
-import { planeZuordnung, type Aenderungsplan, type Zuordnung } from '$lib/domain/historie';
-import { kalendertag, istKalendertag } from '$lib/domain/datum';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { HeadCountMode, Id, PartyKind, Snapshot, SnapshotParty, Stichentscheid, UnitKind } from '$lib/domain/types';
-import type { Sicht } from '$lib/domain/archivieren';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { planeZuordnung, type Aenderungsplan, type Zuordnung } from '#lib/domain/historie.js';
+import { kalendertag, istKalendertag } from '#lib/domain/datum.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { HeadCountMode, Id, PartyKind, Snapshot, SnapshotParty, Stichentscheid, UnitKind } from '#lib/domain/types.js';
+import type { Sicht } from '#lib/domain/archivieren.js';
 
 interface PartyZeile {
 	id: string;

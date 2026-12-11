@@ -29,7 +29,7 @@
  * einem anderen Gegenstand hängen.
  */
 import type postgres from 'postgres';
-import type { Id } from '$lib/domain/types';
+import type { Id } from '#lib/domain/types.js';
 
 type Tx = postgres.TransactionSql;
 

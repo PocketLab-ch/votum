@@ -8,18 +8,18 @@
 	 * sehen alle im Saal.
 	 */
 	import { untrack } from 'svelte';
-	import { nachzieher } from '$lib/components/neuladen';
-	import Beschlussfaehigkeitskachel from '$lib/components/Beschlussfaehigkeitskachel.svelte';
-	import Hausabstimmung from '$lib/components/Hausabstimmung.svelte';
-	import Traktandenwand from '$lib/components/Traktandenwand.svelte';
-	import Vollbildecke from '$lib/components/Vollbildecke.svelte';
+	import { nachzieher } from '#lib/components/neuladen.js';
+	import Beschlussfaehigkeitskachel from '#lib/components/Beschlussfaehigkeitskachel.svelte';
+	import Hausabstimmung from '#lib/components/Hausabstimmung.svelte';
+	import Traktandenwand from '#lib/components/Traktandenwand.svelte';
+	import Vollbildecke from '#lib/components/Vollbildecke.svelte';
 	// `uhrzeit` kommt aus dem Kern: Ohne Zeitzone hinge die Uhrzeit im Saal am
 	// Gerät, das die Leinwand treibt (04.09.2026).
-	import { datumLang, uhrzeit } from '$lib/domain/datum';
-	import { gemeinsamePause } from '$lib/domain/pausenstand';
+	import { datumLang, uhrzeit } from '#lib/domain/datum.js';
+	import { gemeinsamePause } from '#lib/domain/pausenstand.js';
 
 
-	import type { Stromnachricht } from '$lib/server/ereignisstrom';
+	import type { Stromnachricht } from '#lib/server/ereignisstrom.js';
 
 	let { data } = $props();
 
@@ -175,7 +175,7 @@
 	 * eigenen Browserkontext: Kippt das Netz während des Neuladens, bleibt die
 	 * Wand auf Chromiums Fehlerseite stehen und erholt sich nicht — im Saal eine
 	 * tote Leinwand, die nicht einmal «Verbindung unterbrochen» sagt, weil auch
-	 * diese Meldung zur Seite gehörte. Siehe `$lib/components/neuladen`.
+	 * diese Meldung zur Seite gehörte. Siehe `#lib/components/neuladen.js`.
 	 */
 
 	const nach = nachzieher(

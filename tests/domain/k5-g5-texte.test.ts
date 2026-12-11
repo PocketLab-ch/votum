@@ -23,9 +23,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
-import { erfordernisAus, erfordernisAusKnoten, EINSPRACHE_KNOTEN, laufe } from '$lib/domain/entscheidbaum';
-import { wendeReglementAn } from '$lib/domain/reglement';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { erfordernisAus, erfordernisAusKnoten, EINSPRACHE_KNOTEN, laufe } from '#lib/domain/entscheidbaum.js';
+import { wendeReglementAn } from '#lib/domain/reglement.js';
 import {
 	andereLesartInWorten,
 	lesartKartensatz,
@@ -34,7 +34,7 @@ import {
 	ZAEHLBASIS_ALLE,
 	ZAEHLBASIS_ANWESENDE,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
+} from '#lib/domain/auszaehlung.js';
 import {
 	einspracheHandzaehlungTexte,
 	einsprachelesartKartensatz,
@@ -42,13 +42,13 @@ import {
 	lesartVon,
 	wendeLesartAn,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
-import { einspracheMappensatz } from '$lib/domain/auszaehlmappe';
-import { MITBERECHTIGUNGSNACHWEIS_VORGELEGT, vorgelegterNachweisSchluessel } from '$lib/domain/vollmacht';
-import { wertwoerter } from '$lib/domain/verlaufswerte';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Snapshot } from '$lib/domain/types';
+} from '#lib/domain/lesarten.js';
+import { einspracheMappensatz } from '#lib/domain/auszaehlmappe.js';
+import { MITBERECHTIGUNGSNACHWEIS_VORGELEGT, vorgelegterNachweisSchluessel } from '#lib/domain/vollmacht.js';
+import { wertwoerter } from '#lib/domain/verlaufswerte.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Snapshot } from '#lib/domain/types.js';
 
 const NEU = holeRegelwerk('2026-10-26');
 const QUALIFIZIERT: Lesartenwahl = { ...LESARTEN_VORGABE, L2: 'qualifiziert' };

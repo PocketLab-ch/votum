@@ -17,8 +17,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
-import { erzeugeAuswertung, type Auswertungsangaben, type Auswertungszeile } from '$lib/server/pdf/auswertung';
-import { erzeugeStimmnachweis, type Stimmnachweisangaben } from '$lib/server/pdf/stimmnachweis';
+import { erzeugeAuswertung, type Auswertungsangaben, type Auswertungszeile } from '#lib/server/pdf/auswertung.js';
+import { erzeugeStimmnachweis, type Stimmnachweisangaben } from '#lib/server/pdf/stimmnachweis.js';
 import {
 	andereLesartenVon,
 	andereLesartInWorten,
@@ -26,12 +26,12 @@ import {
 	lesartProtokollsatz,
 	zaehleAus,
 	zweitesErgebnisImProtokoll
-} from '$lib/domain/auszaehlung';
-import { erfordernisAusKnoten, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, type Lesartenwahl } from '$lib/domain/lesarten';
-import { wendeReglementAn } from '$lib/domain/reglement';
-import { holeRegelwerk } from '$lib/rules';
-import type { Snapshot, Vote } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import { erfordernisAusKnoten, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, type Lesartenwahl } from '#lib/domain/lesarten.js';
+import { wendeReglementAn } from '#lib/domain/reglement.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import type { Snapshot, Vote } from '#lib/domain/types.js';
 import { textVonSeite } from '../db/pdftext';
 
 const RW = holeRegelwerk('2026-11-14');

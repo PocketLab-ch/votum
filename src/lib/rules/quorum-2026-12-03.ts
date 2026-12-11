@@ -34,7 +34,7 @@
  * Laien- und Fachprüfung je als eigener Agent: `quellen/pruefung/zu-pruefen-2026-11-24-votum-nr133*.md`,
  * Berichte `quellen/pruefung/berichte/2026-11-24-votum-nr133-{laien,fach}*.md`.
  */
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import {
 	REGELWERK_2026_12_02,
 	TRAKTANDUM_ANWENDUNG,

@@ -8,9 +8,9 @@
  * Werkzeug» sagt.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { erfordernisAus, ergebniskarte, laufe, waehlbareErfordernisse } from '$lib/domain/entscheidbaum';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { erfordernisAus, ergebniskarte, laufe, waehlbareErfordernisse } from '#lib/domain/entscheidbaum.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
 import {
 	knotenNachLesart,
 	LESARTEN,
@@ -18,15 +18,15 @@ import {
 	pruefeLesartenImRegelwerk,
 	wendeLesartAn,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
-import { ERWEITERUNG, HINWEIS as HINWEIS_VORHER } from '$lib/rules/quorum-2026-10-23';
+} from '#lib/domain/lesarten.js';
+import { ERWEITERUNG, HINWEIS as HINWEIS_VORHER } from '#lib/rules/quorum-2026-10-23.js';
 import {
 	HINWEIS_ERWEITERT,
 	HINWEIS_GEWOEHNLICH,
 	KOMPETENZFRAGE_ID,
 	WAEHLEN_ERWEITERT_ID,
 	WAEHLEN_ID
-} from '$lib/rules/quorum-2026-10-24';
+} from '#lib/rules/quorum-2026-10-24.js';
 
 const VOR = holeRegelwerk('2026-10-23');
 const NEU = holeRegelwerk('2026-10-24');

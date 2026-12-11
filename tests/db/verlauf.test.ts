@@ -6,23 +6,23 @@
  * unter der Anwendungsrolle, weil sie sonst nichts beweisen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { EREIGNISARTEN, ereignis, uebergang } from '$lib/domain/verlauf';
-import { schreibeUebergang, schreibeVerlauf, zeitquelle } from '$lib/server/audit';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
+import { EREIGNISARTEN, ereignis, uebergang } from '#lib/domain/verlauf.js';
+import { schreibeUebergang, schreibeVerlauf, zeitquelle } from '#lib/server/audit.js';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
 import {
 	erstelleGeschaeft,
 	holeGeschaefte,
 	loescheGeschaeft,
 	setzeBeteiligte
-} from '$lib/server/geschaeft';
+} from '#lib/server/geschaeft.js';
 import {
 	bearbeiteTraktandum,
 	erstelleTraktandum,
 	loescheTraktandum
-} from '$lib/server/traktanden';
-import { leseVerlauf } from '$lib/server/verlaufsabfrage';
+} from '#lib/server/traktanden.js';
+import { leseVerlauf } from '#lib/server/verlaufsabfrage.js';
 import { admin, app, imKontext, ohneKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiberA: string;

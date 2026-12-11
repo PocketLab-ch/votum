@@ -30,7 +30,7 @@
  * **Kein Ergebnis ändert sich**, kein Erfordernis, keine Frage
  * (`tests/domain/fassung-2026-11-15.test.ts`).
  */
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import {
 	ENTHALTUNG_SATZ as ENTHALTUNG_SATZ_VORHER,
 	REGELWERK_2026_11_14,

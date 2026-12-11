@@ -13,42 +13,42 @@
  * einfrieren»). Namen, Adressen und Fundstellen sind erfunden.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '$lib/server/freigabe';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '#lib/server/freigabe.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	holeTraktanden,
 	regelanwendungAmTraktandum,
 	setzeGewaehltesErfordernis
-} from '$lib/server/traktanden';
+} from '#lib/server/traktanden.js';
 import {
 	aendereReglementsregelAn,
 	erfordernisseNachziehen,
 	erstelleReglementsregel,
 	holeReglementsregeln,
 	veralteteErfordernisse
-} from '$lib/server/reglement';
+} from '#lib/server/reglement.js';
 import {
 	FONDSENTNAHME_MIT_HAEKCHEN,
 	FONDSENTNAHME_STRENGER_OHNE_HAEKCHEN,
 	haekchenZusatz,
 	karteMitReglement,
 	type ReglementsregelEingabe
-} from '$lib/domain/reglement';
-import { FONDSENTNAHME_HAEKCHEN_VERALTET, FONDSENTNAHME_VERALTET } from '$lib/domain/freigabe';
-import { ergebniskarte, waehleErfordernis } from '$lib/domain/entscheidbaum';
-import { knotenNachLesart, LESARTEN_VORGABE } from '$lib/domain/lesarten';
-import { holeRegelwerk } from '$lib/rules';
-import { speichereLesarten } from '$lib/server/lesarten';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { erstelleGeschaeft, setzeErfordernisAmGeschaeft } from '$lib/server/geschaeft';
-import { uebernimmTraktanden } from '$lib/server/vorlagen';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
-import { ENTNAHME_ID, VEREINBART_ID } from '$lib/rules/quorum-2026-11-20';
+} from '#lib/domain/reglement.js';
+import { FONDSENTNAHME_HAEKCHEN_VERALTET, FONDSENTNAHME_VERALTET } from '#lib/domain/freigabe.js';
+import { ergebniskarte, waehleErfordernis } from '#lib/domain/entscheidbaum.js';
+import { knotenNachLesart, LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { speichereLesarten } from '#lib/server/lesarten.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { erstelleGeschaeft, setzeErfordernisAmGeschaeft } from '#lib/server/geschaeft.js';
+import { uebernimmTraktanden } from '#lib/server/vorlagen.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
+import { ENTNAHME_ID, VEREINBART_ID } from '#lib/rules/quorum-2026-11-20.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 import { saetze } from '../../scripts/lib/textform.mjs';
 

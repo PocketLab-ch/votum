@@ -5,8 +5,8 @@ import {
 	nutzniessungsHinweis,
 	pruefeNutzniessung,
 	type NutzniessungEingabe
-} from '$lib/domain/nutzniessung';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/nutzniessung.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 
 const GRUNDFALL: NutzniessungEingabe = {
 	unitId: 'u1',

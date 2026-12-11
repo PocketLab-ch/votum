@@ -15,7 +15,7 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { alleFassungen } from '$lib/rules';
+import { alleFassungen } from '#lib/rules/index.js';
 
 const ORDNER = join(process.cwd(), 'migrations');
 

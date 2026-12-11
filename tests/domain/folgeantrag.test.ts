@@ -19,7 +19,7 @@ import {
 	taugtAlsGrundantrag,
 	type Antragsknoten,
 	type Grundantragslage
-} from '$lib/domain/folgeantrag';
+} from '#lib/domain/folgeantrag.js';
 
 describe('Die Abweichung vom Mehr des Grundantrags', () => {
 	it('schweigt, wenn beide gleich sind', () => {

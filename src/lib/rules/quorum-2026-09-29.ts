@@ -41,7 +41,7 @@
  * `juristischGegengelesen` bleibt, wie es die Vorfassung trägt: Die Prüfung
  * galt diesen zwei Texten, nicht dem ganzen Regelwerk.
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_09_28 } from './quorum-2026-09-28';
 
 const KNOTEN_NEU: Record<string, Partial<Ergebnisknoten>> = {
@@ -94,4 +94,4 @@ export const REGELWERK_2026_09_29 = {
 		const neu = KNOTEN_NEU[k.id];
 		return neu ? { ...k, ...neu } : k;
 	})
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

@@ -119,4 +119,4 @@ export const REGELWERK_2026_09_21 = {
 		'sind, nicht nach jenen, die abstimmen. Ihr Reglement darf eine andere Zählweise vorsehen, ' +
 		'dafür braucht es aber die Zustimmung aller Eigentümer (ZGB Art. 712g Abs. 2) und eine klare ' +
 		'Formulierung. Dieses Werkzeug folgt Kommentar und Rechtsprechung.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

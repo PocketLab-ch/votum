@@ -1,15 +1,15 @@
 <script lang="ts">
 	import '../app.css';
-	import Einblender from '$lib/components/Einblender.svelte';
-	import Marke from '$lib/components/Marke.svelte';
+	import Einblender from '#lib/components/Einblender.svelte';
+	import Marke from '#lib/components/Marke.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import ThemeSchalter from '$lib/components/ThemeSchalter.svelte';
-	import { istAuffaellig } from '$lib/domain/betrieb';
-	import { istOffenerPfad } from '$lib/domain/oeffentlich';
-	import { versionInWorten } from '$lib/domain/version';
-	import { handbuchZiel } from '$lib/handbuch';
-	import { deutschePflichtfelder } from '$lib/pflichtfelder';
+	import ThemeSchalter from '#lib/components/ThemeSchalter.svelte';
+	import { istAuffaellig } from '#lib/domain/betrieb.js';
+	import { istOffenerPfad } from '#lib/domain/oeffentlich.js';
+	import { versionInWorten } from '#lib/domain/version.js';
+	import { handbuchZiel } from '#lib/handbuch.js';
+	import { deutschePflichtfelder } from '#lib/pflichtfelder.js';
 
 	let { children, data } = $props();
 
@@ -34,7 +34,7 @@
 		 *
 		 * In der Wurzel und nicht je Formular: 41 Dateien tragen Pflichtfelder,
 		 * und die 42. käme ohne. Die Begründung im Einzelnen steht in
-		 * `$lib/pflichtfelder`.
+		 * `#lib/pflichtfelder.js`.
 		 */
 		return deutschePflichtfelder();
 	});

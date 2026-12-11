@@ -17,22 +17,22 @@
  * Der Weg ist also erst dann dicht, wenn er über die Datenbank geprüft wird:
  * schreiben, lesen, rechnen. Genau das steht hier.
  */
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleTraktandum, holeTraktanden } from '$lib/server/traktanden';
-import { schreibeErfordernisIn } from '$lib/server/erfordernisse';
-import { wendeReglementAn } from '$lib/domain/reglement';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleTraktandum, holeTraktanden } from '#lib/server/traktanden.js';
+import { schreibeErfordernisIn } from '#lib/server/erfordernisse.js';
+import { wendeReglementAn } from '#lib/domain/reglement.js';
 import {
 	erstelleReglementsregel,
 	erfordernisseNachziehen,
 	veralteteErfordernisse
-} from '$lib/server/reglement';
-import { waehleErfordernis } from '$lib/domain/entscheidbaum';
-import { holeRegelwerk } from '$lib/rules';
+} from '#lib/server/reglement.js';
+import { waehleErfordernis } from '#lib/domain/entscheidbaum.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { Reglementsregel } from '$lib/domain/reglement';
+import type { Reglementsregel } from '#lib/domain/reglement.js';
 
 let betreiber: string;
 let stweg: string;

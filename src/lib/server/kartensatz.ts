@@ -16,11 +16,11 @@ import { holeGemeinschaft } from './gemeinschaften';
 import { holeMomentaufnahme } from './freigabe';
 import { holeVersammlung } from './versammlungen';
 import { erzeugeZugaenge, type ErzeugterZugang } from './zugaenge';
-import { kopfstimmenVorbehalt, stimmkraftliste } from '$lib/domain/stimmkraft';
-import { zugangsLink } from '$lib/domain/zugang';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { kopfstimmenVorbehalt, stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { zugangsLink } from '#lib/domain/zugang.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import type { Karteninhalt, Kartenrahmen } from './pdf/zugangskarte';
-import type { Id } from '$lib/domain/types';
+import type { Id } from '#lib/domain/types.js';
 
 export interface Kartensatz {
 	rahmen: Kartenrahmen;
@@ -40,7 +40,7 @@ export interface Handelnder {
 /**
  * Erzeugt Zugänge und stellt alles zusammen, was auf die Karten gehört.
  *
- * `basis` kommt aus `herkunft()` (`$lib/server/herkunft`): die feste Angabe
+ * `basis` kommt aus `herkunft()` (`#lib/server/herkunft.js`): die feste Angabe
  * `ORIGIN`, wenn es eine gibt, sonst die aufrufende Adresse. Der Rückfall ist
  * für den lokalen Betrieb im Versammlungsraum da — dort ist die aufrufende
  * Adresse die des Notebooks im WLAN und nicht die des Servers, und eine fest

@@ -9,7 +9,7 @@ import {
 	pruefeKette,
 	type Kettenglied,
 	type Nachtragsmanifest
-} from '$lib/domain/nachtragssiegel';
+} from '#lib/domain/nachtragssiegel.js';
 
 const GRUND = 'a'.repeat(64);
 

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import { anfangswert, angekreuzt, gefuehrteWahl } from '$lib/felder';
-	import Meldung from '$lib/components/Meldung.svelte';
+	import { absenden } from '#lib/absenden.js';
+	import { anfangswert, angekreuzt, gefuehrteWahl } from '#lib/felder.js';
+	import Meldung from '#lib/components/Meldung.svelte';
 	let { data, form } = $props();
 
 	/*
@@ -217,7 +217,7 @@
 			`use:gefuehrteWahl` und `selected` statt `bind:value`: Letzteres
 			überschreibt beim Aufbau, was vor der Hydration gewählt wurde — im Saal
 			auf einem fremden Telefon der Normalfall. Die Begründung steht bei
-			`gefuehrteWahl` in `$lib/felder`, der Wächter dazu in `check:code`. Er
+			`gefuehrteWahl` in `#lib/felder.js`, der Wächter dazu in `check:code`. Er
 			hat diese Zeile im ersten Anlauf gefangen.
 		-->
 		<select name="art" required use:gefuehrteWahl={(w) => (stufe = w as 'erste' | 'zweite')}>

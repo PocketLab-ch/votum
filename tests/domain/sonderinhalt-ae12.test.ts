@@ -4,13 +4,13 @@
  * Schritt 3e des Ablaufs `.auftraege/2026-10-18-votum-ablauf-entscheide-nach-block3.md`
  * eine Probe; die Nummern stehen am Test.
  */
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { describe, expect, it } from 'vitest';
-import { alleFassungen, holeRegelwerk } from '$lib/rules';
-import { ANDERE_ORDNUNG_KNOTEN, SONDERINHALT_KNOTEN } from '$lib/rules/quorum-2026-10-19';
-import { erfordernisAus, ergebniskarte, laufe, SPERRE_NACH_LEHRE, umstrittenSatz } from '$lib/domain/entscheidbaum';
-import { pruefeRegelwerk, UMSTRITTEN_SATZ } from '$lib/domain/regelwerk';
-import { GEGENMEINUNG } from '$lib/rules/quorum-2026-10-18';
+import { alleFassungen, holeRegelwerk } from '#lib/rules/index.js';
+import { ANDERE_ORDNUNG_KNOTEN, SONDERINHALT_KNOTEN } from '#lib/rules/quorum-2026-10-19.js';
+import { erfordernisAus, ergebniskarte, laufe, SPERRE_NACH_LEHRE, umstrittenSatz } from '#lib/domain/entscheidbaum.js';
+import { pruefeRegelwerk, UMSTRITTEN_SATZ } from '#lib/domain/regelwerk.js';
+import { GEGENMEINUNG } from '#lib/rules/quorum-2026-10-18.js';
 import {
 	karteMitReglement,
 	KLAUSEL_GEGENMEINUNG,
@@ -18,8 +18,8 @@ import {
 	umstrittenBeiStrengererKlausel,
 	wendeReglementAn,
 	type Reglementsregel
-} from '$lib/domain/reglement';
-import { auffangregelStimmrecht, gegenstandAus } from '$lib/domain/nutzniessung';
+} from '#lib/domain/reglement.js';
+import { auffangregelStimmrecht, gegenstandAus } from '#lib/domain/nutzniessung.js';
 
 const NEU = holeRegelwerk('2026-10-19');
 const VOR = holeRegelwerk('2026-10-18');

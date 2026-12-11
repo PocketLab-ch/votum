@@ -61,7 +61,7 @@
  * **Nicht in diesem Lauf:** die Klage gegen Nutzniesser selbst (Ä-23), der
  * Website-Abzug.
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_30 } from './quorum-2026-10-30';
 
 // ── Punkt 1 und 2: Wer klagt, und wo Votum noch nicht hilft ─────────────────
@@ -183,4 +183,4 @@ export const REGELWERK_2026_11_03 = {
 		' In der Fassung 2026-11-03 sagt die Karte zur Ausschlussklage in jedem Fall, wer klagen kann, was der ' +
 		'Antrag am sichersten nennt, wer die Kosten trägt und dass Votum eine Klage gegen Nutzniesser noch nicht ' +
 		'führen kann; die Karte zur Prozessführung grenzt sich davon ab. Am Erfordernis ändert sich nichts.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

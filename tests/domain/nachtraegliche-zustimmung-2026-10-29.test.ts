@@ -10,23 +10,23 @@
  * nicht, misst er nichts, und ein grüner Lauf unter 2026-10-29 sagte nichts.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
 import {
 	EINSTIMMIGKEIT_WIRKUNG,
 	SCHRANKE_NEU,
 	SICHERER_WEG,
 	WEG_ZIRKULAR,
 	wegFuer
-} from '$lib/rules/quorum-2026-10-29';
+} from '#lib/rules/quorum-2026-10-29.js';
 import {
 	bezugsgroessenHinweis,
 	pruefeRegelwerk,
 	type Regelwerk
-} from '$lib/domain/regelwerk';
-import { ergebniskarte, waehleErfordernis, zahlenbeispiel, type Kennzahlen } from '$lib/domain/entscheidbaum';
-import { karteMitReglement, type Reglementsregel } from '$lib/domain/reglement';
-import { erreichbarkeitshinweis, summenhindernis } from '$lib/domain/auszaehlung';
-import { EINSTIMMIGKEIT_TROTZ_BESCHLUSSFAEHIGKEIT } from '$lib/domain/beschlussfaehigkeit';
+} from '#lib/domain/regelwerk.js';
+import { ergebniskarte, waehleErfordernis, zahlenbeispiel, type Kennzahlen } from '#lib/domain/entscheidbaum.js';
+import { karteMitReglement, type Reglementsregel } from '#lib/domain/reglement.js';
+import { erreichbarkeitshinweis, summenhindernis } from '#lib/domain/auszaehlung.js';
+import { EINSTIMMIGKEIT_TROTZ_BESCHLUSSFAEHIGKEIT } from '#lib/domain/beschlussfaehigkeit.js';
 
 const NEU = holeRegelwerk('2026-10-29');
 const ALT = holeRegelwerk('2026-10-28');

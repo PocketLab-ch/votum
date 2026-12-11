@@ -39,20 +39,20 @@
 import postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { verlangeZustand } from '$lib/domain/versammlung';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { VERWALTUNG_AUSSTAND_NICHT_ZURUECK } from '$lib/domain/mehrhinweise';
-import { fremdesTraktandum } from '$lib/domain/fehler';
-import type { Id } from '$lib/domain/types';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
-import { abbrechenStattSchliessen } from '$lib/domain/abstimmung';
+import { verlangeZustand } from '#lib/domain/versammlung.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { VERWALTUNG_AUSSTAND_NICHT_ZURUECK } from '#lib/domain/mehrhinweise.js';
+import { fremdesTraktandum } from '#lib/domain/fehler.js';
+import type { Id } from '#lib/domain/types.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { abbrechenStattSchliessen } from '#lib/domain/abstimmung.js';
 import {
 	istVertreterkennung,
 	VERTRETERKENNUNG_VORSATZ,
 	vertreterkennung,
 	vollmachtsschluessel
-} from '$lib/domain/vollmacht';
+} from '#lib/domain/vollmacht.js';
 
 type Tx = postgres.TransactionSql;
 

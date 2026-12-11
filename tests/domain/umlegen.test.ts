@@ -12,7 +12,7 @@ import {
 	umlegungsmeldung,
 	type Mittagende,
 	type Umlegeziel
-} from '$lib/domain/umlegen';
+} from '#lib/domain/umlegen.js';
 
 const ZIEL: Umlegeziel = {
 	datum: '2026-09-04',

@@ -5,37 +5,37 @@ import {
 	vertagtMeldung,
 	vertagtMeldungMiteigentum,
 	vertagungImMiteigentum
-} from '$lib/domain/versammlung';
-import { eingetragen, warBeschlussfaehigBeimVertagen } from '$lib/domain/beschlussfaehigkeit';
-import { mitQuelle } from '$lib/domain/gemeinschaft';
-import { holeLesarten } from '$lib/server/lesarten';
-import { holeBeantwortete, holePapierabgaben } from '$lib/server/papierabgabe';
-import { nichtGefragte } from '$lib/domain/stimmabgabe';
-import { holeTagDerVersammlung } from '$lib/server/versammlungstag';
+} from '#lib/domain/versammlung.js';
+import { eingetragen, warBeschlussfaehigBeimVertagen } from '#lib/domain/beschlussfaehigkeit.js';
+import { mitQuelle } from '#lib/domain/gemeinschaft.js';
+import { holeLesarten } from '#lib/server/lesarten.js';
+import { holeBeantwortete, holePapierabgaben } from '#lib/server/papierabgabe.js';
+import { nichtGefragte } from '#lib/domain/stimmabgabe.js';
+import { holeTagDerVersammlung } from '#lib/server/versammlungstag.js';
 import QRCode from 'qrcode';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	WEGNAMEN,
 	ZUSTANDSNAMEN,
 	stimmtUeberSitzungsleitung
-} from '$lib/domain/anwesenheit';
+} from '#lib/domain/anwesenheit.js';
 import {
 	stelleBeschlussfaehigkeitFest,
-} from '$lib/domain/beschlussfaehigkeit';
-import { codeAusScan } from '$lib/domain/zugang';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
-import { jaNein, text } from '$lib/server/formular';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeAnwesenheitsregeln } from '$lib/server/reglement';
-import { warVersammlungZeitweiseBeschlussfaehig } from '$lib/server/abstimmung';
+} from '#lib/domain/beschlussfaehigkeit.js';
+import { codeAusScan } from '#lib/domain/zugang.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { jaNein, text } from '#lib/server/formular.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeAnwesenheitsregeln } from '#lib/server/reglement.js';
+import { warVersammlungZeitweiseBeschlussfaehig } from '#lib/server/abstimmung.js';
 import {
 	eroeffneVersammlung,
 	holeVersammlung,
 	setzeWandbild,
 	vertageVersammlung
-} from '$lib/server/versammlungen';
-import { datumLang } from '$lib/domain/datum';
-import type { Wandbildart } from '$lib/domain/versammlung';
+} from '#lib/server/versammlungen.js';
+import { datumLang } from '#lib/domain/datum.js';
+import type { Wandbildart } from '#lib/domain/versammlung.js';
 import {
 	bestaetigeAnwesenheit,
 	erfasseListe,
@@ -45,29 +45,29 @@ import {
 	holeUebersicht,
 	lehneAnmeldungAb,
 	loeseZugangAuf
-} from '$lib/server/anwesenheit';
-import { verkuendeStand } from '$lib/server/versammlungsstand';
-import { keksSicher } from '$lib/server/keks';
+} from '#lib/server/anwesenheit.js';
+import { verkuendeStand } from '#lib/server/versammlungsstand.js';
+import { keksSicher } from '#lib/server/keks.js';
 import {
 	holeGeraete,
 	KARTENKEKS,
 	KARTENKEKS_PFAD,
 	widerrufeSitzungen
-} from '$lib/server/zugangssitzung';
-import { gibCodeMitBildAus } from '$lib/server/codeausgabe';
-import { holeOderErzeugeSaalmerkmal } from '$lib/server/saaleinstieg';
-import { holeParteien, holeVollmachten } from '$lib/server/vollmacht';
+} from '#lib/server/zugangssitzung.js';
+import { gibCodeMitBildAus } from '#lib/server/codeausgabe.js';
+import { holeOderErzeugeSaalmerkmal } from '#lib/server/saaleinstieg.js';
+import { holeParteien, holeVollmachten } from '#lib/server/vollmacht.js';
 import {
 	uebersicht as vollmachtsuebersicht,
 	VERTRETUNGSGRUND_TEXT,
 	verwaltungshakenAmEinlass,
 	type Vertretungsgrund
-} from '$lib/domain/vollmacht';
+} from '#lib/domain/vollmacht.js';
 import {
 	holeOffeneSaalmeldungen,
 	lehneSaalmeldungAb,
 	ordneSaalmeldungZu
-} from '$lib/server/saaleinstieg';
+} from '#lib/server/saaleinstieg.js';
 import {
 	einlassaktionen,
 	papiervermerkAusFormular,
@@ -76,9 +76,9 @@ import {
 	mitVertretung,
 	zurKontrolle,
 	type Kontrollkarte
-} from '$lib/server/einlassaktionen';
+} from '#lib/server/einlassaktionen.js';
 import type { Actions, PageServerLoad } from './$types';
-import { herkunft } from '$lib/server/herkunft';
+import { herkunft } from '#lib/server/herkunft.js';
 
 
 export const load: PageServerLoad = async ({ cookies, locals, params, url }) => {
@@ -399,7 +399,7 @@ export const load: PageServerLoad = async ({ cookies, locals, params, url }) => 
 
 
 export const actions: Actions = {
-	// Die neun Handlungen des Einlasses stehen in `$lib/server/einlassaktionen`,
+	// Die neun Handlungen des Einlasses stehen in `#lib/server/einlassaktionen.js`,
 	// weil die schmale Einlass-Seite fürs Telefon dieselben braucht.
 	...einlassaktionen,
 

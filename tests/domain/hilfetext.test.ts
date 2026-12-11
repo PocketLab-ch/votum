@@ -3,9 +3,9 @@ import {
 	HILFE_ANFANG_MINDESTENS,
 	HILFE_GANZ_BIS,
 	teileHilfe
-} from '$lib/domain/hilfetext';
-import { holeRegelwerk } from '$lib/rules';
-import { laufe } from '$lib/domain/entscheidbaum';
+} from '#lib/domain/hilfetext.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { laufe } from '#lib/domain/entscheidbaum.js';
 
 const satz = (n: number) => `Satz ${n} erklärt etwas, das man vor der Wahl wissen sollte, in ruhigen Worten.`;
 const lang = (anzahl: number) => Array.from({ length: anzahl }, (_, i) => satz(i + 1)).join(' ');

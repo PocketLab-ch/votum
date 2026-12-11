@@ -5,7 +5,7 @@
  * 21.10.2026), nur für die Leitung, nie im Protokoll (Entscheid 0023).
  */
 import { describe, expect, it } from 'vitest';
-import { erfordernisFuerRueckkommen } from '$lib/domain/rueckkommen';
+import { erfordernisFuerRueckkommen } from '#lib/domain/rueckkommen.js';
 import {
 	andereLesartInWorten,
 	andereLesartenVon,
@@ -16,11 +16,11 @@ import {
 	zaehleAus,
 	zaehleSummenAus,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import { gesetzesmassVon, uebersteuere, waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
-import { holeRegelwerk } from '$lib/rules';
-import { nachAblaufFuerAlle, WARTEZEIT_KURZ, WARTEZEIT_KURZ_WAHL } from '$lib/domain/wartezeit';
+} from '#lib/domain/auszaehlung.js';
+import { gesetzesmassVon, uebersteuere, waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { nachAblaufFuerAlle, WARTEZEIT_KURZ, WARTEZEIT_KURZ_WAHL } from '#lib/domain/wartezeit.js';
 
 const RW = holeRegelwerk('2026-10-28');
 

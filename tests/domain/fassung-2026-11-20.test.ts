@@ -10,12 +10,12 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, alleFassungen, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '$lib/domain/regelwerk';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, knotenNachLesart, pruefeLesartenImRegelwerk, type Lesartenwahl } from '$lib/domain/lesarten';
-import { wendeReglementAn, type Reglementsregel } from '$lib/domain/reglement';
-import { ENTNAHME as ENTNAHME_VORHER, VERWENDUNG_HILFE as VERWENDUNG_HILFE_VORHER } from '$lib/rules/quorum-2026-11-18';
+import { AKTUELLE_FASSUNG, alleFassungen, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, knotenNachLesart, pruefeLesartenImRegelwerk, type Lesartenwahl } from '#lib/domain/lesarten.js';
+import { wendeReglementAn, type Reglementsregel } from '#lib/domain/reglement.js';
+import { ENTNAHME as ENTNAHME_VORHER, VERWENDUNG_HILFE as VERWENDUNG_HILFE_VORHER } from '#lib/rules/quorum-2026-11-18.js';
 import {
 	ANTWORT_ARBEIT_TEXT,
 	ANTWORT_BEZAHLUNG_TEXT,
@@ -33,7 +33,7 @@ import {
 	VERWENDUNG_HILFE,
 	VERWENDUNG_TEXT,
 	ZWECK
-} from '$lib/rules/quorum-2026-11-20';
+} from '#lib/rules/quorum-2026-11-20.js';
 
 const NEU = holeRegelwerk('2026-11-20');
 const VOR = holeRegelwerk('2026-11-19');

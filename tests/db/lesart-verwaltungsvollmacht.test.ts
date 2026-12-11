@@ -20,11 +20,11 @@
  * abgebende Sitzung fährt ihn mit dem Prüflauf.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung, schliesseVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei, holeMomentaufnahme } from '$lib/server/freigabe';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung, schliesseVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, holeMomentaufnahme } from '#lib/server/freigabe.js';
 import {
 	bearbeiteTraktandum,
 	erstelleTraktandum,
@@ -32,10 +32,10 @@ import {
 	nimmTraktandumAuf,
 	setzeGewaehltesErfordernis,
 	stelleRueckkommensantrag
-} from '$lib/server/traktanden';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { bestaetigeAnwesenheit, lasseDurchDritteEin } from '$lib/server/anwesenheit';
-import { erklaereAusstand, nimmAusstandZurueck } from '$lib/server/ausstand';
+} from '#lib/server/traktanden.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { bestaetigeAnwesenheit, lasseDurchDritteEin } from '#lib/server/anwesenheit.js';
+import { erklaereAusstand, nimmAusstandZurueck } from '#lib/server/ausstand.js';
 import {
 	bestaetigeVollmacht,
 	erfasseVollmachten,
@@ -43,10 +43,10 @@ import {
 	holeVollmachten,
 	kennzeichneVerwaltung,
 	vermerkeVorlage
-} from '$lib/server/vollmacht';
-import { erklaere } from '$lib/server/selbstvollmacht';
-import { vertreterkennung } from '$lib/domain/vollmacht';
-import { VERWALTUNG_RUHEN_OFFEN } from '$lib/domain/auszaehlung';
+} from '#lib/server/vollmacht.js';
+import { erklaere } from '#lib/server/selbstvollmacht.js';
+import { vertreterkennung } from '#lib/domain/vollmacht.js';
+import { VERWALTUNG_RUHEN_OFFEN } from '#lib/domain/auszaehlung.js';
 import {
 	brecheAbstimmungAb,
 	erfasseSummen,
@@ -62,9 +62,9 @@ import {
 	holeZuordnung,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
-import { holeLesarten, holeLesarteneinstellung, speichereLesarten } from '$lib/server/lesarten';
-import { uebernimmTraktanden, uebertrageOffeneTraktanden } from '$lib/server/vorlagen';
+} from '#lib/server/abstimmung.js';
+import { holeLesarten, holeLesarteneinstellung, speichereLesarten } from '#lib/server/lesarten.js';
+import { uebernimmTraktanden, uebertrageOffeneTraktanden } from '#lib/server/vorlagen.js';
 import {
 	VERWALTUNG_ABBERUFUNG_AUSSTAND_PROTOKOLL,
 	VERWALTUNG_ABBERUFUNG_TROTZ_HAKEN_PROTOKOLL,
@@ -76,13 +76,13 @@ import {
 	VERWALTUNG_HAKEN_ABSAGE_FREIGEGEBEN,
 	VERWALTUNG_HAKEN_ABSAGE_WAHL,
 	VERWALTUNG_KENNZEICHNUNG_GESPERRT
-} from '$lib/domain/mehrhinweise';
-import { schreibeErfordernisIn, verwaltungsabsageAmWahlknoten } from '$lib/server/erfordernisse';
+} from '#lib/domain/mehrhinweise.js';
+import { schreibeErfordernisIn, verwaltungsabsageAmWahlknoten } from '#lib/server/erfordernisse.js';
 import {
 	gibVerwaltungsangabe,
 	holeVerwaltungsangabelage,
 	nimmVerwaltungsangabeZurueck
-} from '$lib/server/verwaltungsangabe';
+} from '#lib/server/verwaltungsangabe.js';
 import {
 	VERWALTUNGSANGABE_ABGESTIMMT,
 	VERWALTUNGSANGABE_AM_VERWALTUNGSKNOTEN,
@@ -92,10 +92,10 @@ import {
 	VERWALTUNGSANGABE_OHNE_ABBERUFUNG,
 	VERWALTUNGSANGABE_OHNE_WAHL,
 	verwaltungsangabeImSaal
-} from '$lib/domain/verwaltungsangabe';
-import { waehleErfordernis } from '$lib/domain/entscheidbaum';
-import { holeRegelwerk } from '$lib/rules';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
+} from '#lib/domain/verwaltungsangabe.js';
+import { waehleErfordernis } from '#lib/domain/entscheidbaum.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

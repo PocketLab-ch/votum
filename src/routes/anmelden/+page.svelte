@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { anfangswert } from '$lib/felder';
+	import { anfangswert } from '#lib/felder.js';
 	let { data, form } = $props();
 	let laeuft = $state(false);
 </script>

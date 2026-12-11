@@ -12,7 +12,7 @@ import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { leseEreignisse } from './anwesenheit';
-import { standVon } from '$lib/domain/anwesenheit';
+import { standVon } from '#lib/domain/anwesenheit.js';
 import {
 	pruefeUniversalversammlung,
 	universalparteien,
@@ -21,16 +21,16 @@ import {
 	type Universalbefund,
 	type Universalpartei,
 	type Universalvariante
-} from '$lib/domain/ausnahmen';
-import { vollmachtsschluessel, type Vertretungsgrund } from '$lib/domain/vollmacht';
-import { FachlicherFehler } from '$lib/domain/fehler';
+} from '#lib/domain/ausnahmen.js';
+import { vollmachtsschluessel, type Vertretungsgrund } from '#lib/domain/vollmacht.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 /*
  * Gegenseitig mit `abstimmung.ts`, das von hier liest. Beide Seiten brauchen
  * die andere nur in Funktionen, nicht beim Laden des Moduls.
  */
 import { beschlussGiltIn, rueckkommenZuEroeffnen, sperreOffenenDurchgang } from './abstimmung';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Id, Zeitpunkt } from '$lib/domain/types';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Id, Zeitpunkt } from '#lib/domain/types.js';
 
 type Tx = postgres.TransactionSql;
 

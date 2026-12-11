@@ -5,7 +5,7 @@
  * 1000, und niemand merkt es, bis eine Auszählung nicht aufgeht.
  */
 import { describe, expect, it } from 'vitest';
-import { ausFormular, ganzzahl, jaNein, text } from '$lib/server/formular';
+import { ausFormular, ganzzahl, jaNein, text } from '#lib/server/formular.js';
 
 function formular(paare: Record<string, string>): FormData {
 	const f = new FormData();

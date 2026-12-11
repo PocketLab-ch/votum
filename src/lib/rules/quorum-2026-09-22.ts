@@ -187,7 +187,7 @@
  * Geführt werden sie in `docs/befunde-quorumsbaum-2026-09-21.md`; ein
  * Kommentar in einer Regelwerksdatei ist keine Pendenzliste.
  */
-import type { Ergebnisknoten, Reglementsverhalten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Reglementsverhalten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_09_21 } from './quorum-2026-09-21';
 
 /**
@@ -373,4 +373,4 @@ export const REGELWERK_2026_09_22 = {
 			...(verhalten !== undefined ? { reglementsverhalten: verhalten } : {})
 		};
 	})
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

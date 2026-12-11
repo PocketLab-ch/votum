@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mehrheitsschwelle, quotenschwelle } from '$lib/domain/mehrheit';
+import { mehrheitsschwelle, quotenschwelle } from '#lib/domain/mehrheit.js';
 
 describe('mehrheitsschwelle', () => {
 	// Das Zahlenbeispiel aus dem Ratgeber und dem Quorum-Finder, damit Website

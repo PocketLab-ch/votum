@@ -1,9 +1,9 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { nimmAuf, vorschau } from '$lib/server/einspielen';
-import { PAKET_HOECHSTGROESSE, PaketFehler } from '$lib/server/paketpruefung';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { text } from '$lib/server/formular';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { nimmAuf, vorschau } from '#lib/server/einspielen.js';
+import { PAKET_HOECHSTGROESSE, PaketFehler } from '#lib/server/paketpruefung.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { text } from '#lib/server/formular.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

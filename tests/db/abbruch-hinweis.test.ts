@@ -12,23 +12,23 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-// Wie in `absagen-statt-500.test.ts`: Die Route zieht `$app/environment` herein.
-vi.mock('$app/environment', () => ({
+// Wie in `absagen-statt-500.test.ts`: Die Route zieht `$app/env` herein.
+vi.mock('$app/env', () => ({
 	building: false,
 	browser: false,
 	dev: true,
 	version: 'test'
 }));
 
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import { oeffneAbstimmung } from '$lib/server/abstimmung';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import { oeffneAbstimmung } from '#lib/server/abstimmung.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { actions as leitungAktionen } from '../../src/routes/versammlungen/[id=kennung]/leitung/+page.server';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 

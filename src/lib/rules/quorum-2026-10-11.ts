@@ -42,7 +42,7 @@
  * Auftrag `.auftraege/2026-09-30-kartenbefunde-kenntnisnahme-ausschlussklage.md`.
  */
 
-import type { Ergebnisknoten, HinweisUnterRegel } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, HinweisUnterRegel } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_10 } from './quorum-2026-10-10';
 
 /** Befund 1: der Satz zur gemeinsamen Wohnung an der Universalversammlung. */
@@ -209,4 +209,4 @@ export const REGELWERK_2026_10_11 = {
 		'nennt das direkte Klagerecht bei zwei Eigentümern und die Kommentarmeinung bei drei, und die ' +
 		'Karte zur Kenntnisnahme sagt, wann eine Universalversammlung mit einer gemeinsamen Wohnung ' +
 		'sicher ist.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

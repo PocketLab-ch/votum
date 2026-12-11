@@ -1,4 +1,4 @@
-import type { AngemeldeterBenutzer } from '$lib/server/auth';
+import type { AngemeldeterBenutzer } from '#lib/server/auth.js';
 
 declare global {
 	namespace App {

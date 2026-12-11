@@ -3,7 +3,7 @@ import {
 	folgeversammlung,
 	MINDESTABSTAND_TAGE,
 	pruefeZehntagesfrist
-} from '$lib/domain/versammlung';
+} from '#lib/domain/versammlung.js';
 
 /**
  * Die zweite Versammlung, wenn die erste vertagt wird (ZGB Art. 712p Abs. 2).

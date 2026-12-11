@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
-import { abonniere, merke, stromantwort } from '$lib/server/ereignisstrom';
-import { ermittleStand } from '$lib/server/versammlungsstand';
-import { loeseAnzeigecodeAuf } from '$lib/server/versammlungen';
-import { leseAnzeigeKeks } from '$lib/server/anzeigesitzung';
+import { abonniere, merke, stromantwort } from '#lib/server/ereignisstrom.js';
+import { ermittleStand } from '#lib/server/versammlungsstand.js';
+import { loeseAnzeigecodeAuf } from '#lib/server/versammlungen.js';
+import { leseAnzeigeKeks } from '#lib/server/anzeigesitzung.js';
 import type { RequestHandler } from './$types';
 
 /**

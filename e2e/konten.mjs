@@ -21,6 +21,7 @@ import { mkdir } from 'node:fs/promises';
 import { warteNachNavigation } from './bereit.mjs';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const PLAYWRIGHT_PFAD = playwrightPfad();
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
 const BENUTZER = process.env.BENUTZER ?? 'pruefer';
@@ -73,7 +74,7 @@ async function gehe(pfad) {
 	await seite.waitForTimeout(200);
 }
 
-const seitentext = async () => (await seite.locator('main').innerText()).replace(/\s+/g, ' ');
+const seitentext = async () => (await haupttext(seite)).replace(/\s+/g, ' ');
 
 /**
  * Meldet sich als der genannte Benutzer an; gibt zurück, ob es ging.

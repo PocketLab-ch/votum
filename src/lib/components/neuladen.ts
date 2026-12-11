@@ -3,7 +3,7 @@ import {
 	type Nachzug,
 	type Nachzugsregeln,
 	type Zugausgang
-} from '$lib/nachziehen';
+} from '#lib/nachziehen.js';
 
 /**
  * Nachziehen, was der Strom nicht trägt — aber nie zweimal für dasselbe.
@@ -75,7 +75,7 @@ import {
  *
  * ## Warum das Nachziehen selbst nicht hier steht
  *
- * `invalidateAll()` gehört ausschliesslich in `$lib/nachziehen` — der
+ * `invalidateAll()` gehört ausschliesslich in `#lib/nachziehen.js` — der
  * Stromwächter (`scripts/check-stroeme.mjs`) verlangt das, und aus gutem
  * Grund: Dort sitzt der Schutz davor, in einen laufenden Seitenwechsel hinein
  * abzurufen. Dieser Baustein löst eine andere Frage, nämlich **wann** und
@@ -105,7 +105,7 @@ const WIEDERANLAUF_MS = 3000;
  *
  * **Der Vorflug deckt nur seine eigene Hälfte** (Code-Review 10.09.2026). Er
  * hat eine Frist; `invalidateAll()` danach hat keine. Stirbt das Netz zwischen
- * beiden — genau das Restfenster, das `$lib/nachziehen` benennt —, hängt der
+ * beiden — genau das Restfenster, das `#lib/nachziehen.js` benennt —, hängt der
  * Abruf bis zum Socket-Zeitlimit des Betriebssystems, also Minuten. Solange
  * bliebe `laeuft` stehen, der Wiederanlauf würde nie gestellt, und die Wand
  * zöge für den Rest des Abends nichts mehr nach. Derselbe leise Dauerschaden,
@@ -128,12 +128,12 @@ const WIEDERANLAUF_MS = 3000;
  * gescheiterter Zug» aussah.
  *
  * **Und das lässt sich hier nicht abfangen.** Es ist keine Ausnahme, sondern
- * eine Zuweisung an `location`; kein `try/catch` in `$lib/nachziehen` sieht
+ * eine Zuweisung an `location`; kein `try/catch` in `#lib/nachziehen.js` sieht
  * sie. Wer diese Frist liest, darf sie also nicht als «nach fünfzehn Sekunden
  * kann nichts Schlimmes mehr passieren» verstehen. Sie sorgt allein dafür, dass
  * der Wiederanlauf überhaupt zum Zug kommt.
  *
- * Es ist dasselbe Restfenster, das `$lib/nachziehen` beim Vorflug benennt, nur
+ * Es ist dasselbe Restfenster, das `#lib/nachziehen.js` beim Vorflug benennt, nur
  * an einer zweiten Stelle wirksam. Der Ausweg wäre auch derselbe und ebenso
  * wenig ein Fall für diesen Baustein: die Daten selbst holen, statt dem Router
  * die Führung zu geben.

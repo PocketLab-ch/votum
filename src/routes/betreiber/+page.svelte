@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Sortierkopf from '$lib/components/Sortierkopf.svelte';
-	import { begrenzt, filtereNach, punktdatum } from '$lib/domain/listensuche';
-	import { datumKurz, datumLang, tagVon } from '$lib/domain/datum';
-	import { naechsteSortierung, sortiere, type Sortierung } from '$lib/domain/tabellensortierung';
+	import { absenden, anOrt } from '#lib/absenden.js';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Sortierkopf from '#lib/components/Sortierkopf.svelte';
+	import { begrenzt, filtereNach, punktdatum } from '#lib/domain/listensuche.js';
+	import { datumKurz, datumLang, tagVon } from '#lib/domain/datum.js';
+	import { naechsteSortierung, sortiere, type Sortierung } from '#lib/domain/tabellensortierung.js';
 	/**
 	 * Die Seite der Bewirtschaftung.
 	 *
@@ -783,7 +783,7 @@
 									{#if form?.quelle === 'betriebsdaten' && form?.versammlung === o.versammlungId && form?.fehler}
 										<Meldung ton="fehler" marke={form}>{form.fehler.nachricht}</Meldung>
 									{/if}
-									<form method="POST" action="?/betriebsdaten" use:enhance>
+									<form method="POST" action="?/betriebsdaten" use:enhance={anOrt}>
 										<input type="hidden" name="versammlung" value={o.versammlungId} />
 										<button type="submit" class="leise">Löschen</button>
 									</form>

@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { abonniere, merke, stromantwort } from '$lib/server/ereignisstrom';
-import { ermittleStand } from '$lib/server/versammlungsstand';
-import { holeVersammlung } from '$lib/server/versammlungen';
+import { abonniere, merke, stromantwort } from '#lib/server/ereignisstrom.js';
+import { ermittleStand } from '#lib/server/versammlungsstand.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
 import type { RequestHandler } from './$types';
 
 /**

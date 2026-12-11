@@ -4,7 +4,7 @@ import {
 	ersterOffenerBlock,
 	stimmbare,
 	stimmstand
-} from '$lib/domain/stimmblock';
+} from '#lib/domain/stimmblock.js';
 
 /**
  * Die beiden Fälle, die auf der Telefonsicht falsch beantwortet waren

@@ -12,8 +12,8 @@ import {
 	gemeinsamerProtokollentwurf,
 	type Abendergebnis,
 	type GemeinsamesProtokoll
-} from '$lib/domain/gemeinsamesprotokoll';
-import { fruehereDurchgaengeZeilen, stufeImProtokoll, type FruehereDurchgaengeLage } from '$lib/domain/protokoll';
+} from '#lib/domain/gemeinsamesprotokoll.js';
+import { fruehereDurchgaengeZeilen, stufeImProtokoll, type FruehereDurchgaengeLage } from '#lib/domain/protokoll.js';
 
 const HAUS = 'Prüflauf Hangweg';
 

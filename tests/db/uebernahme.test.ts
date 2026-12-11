@@ -2,18 +2,18 @@
  * Story 1.9 — Übernahme aus einer CSV, gegen den echten Bestand.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleQuotenart, holeEinheiten } from '$lib/server/einheiten';
-import { holeEigentuemer, stimmkraftAnsicht } from '$lib/server/eigentuemer';
-import { holeMitberechtigte, holeNurMitberechtigte } from '$lib/server/mitberechtigte';
-import { fuehreUebernahmeAus, vorschau, vorschauAusTabelle } from '$lib/server/uebernahme';
-import { archiviere, holeAusArchiv } from '$lib/server/archivieren';
-import { alsArbeitsmappe } from '$lib/domain/xlsx';
-import { dosZeitstempel } from '$lib/domain/archiv';
-import { zeilenAusMappe } from '$lib/domain/xlsxlesen';
-import { ausFeldern } from '$lib/domain/csv';
-import { entpacke } from '$lib/server/paketpruefung';
-import { holeNutzniessungen } from '$lib/server/nutzniessung';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleQuotenart, holeEinheiten } from '#lib/server/einheiten.js';
+import { holeEigentuemer, stimmkraftAnsicht } from '#lib/server/eigentuemer.js';
+import { holeMitberechtigte, holeNurMitberechtigte } from '#lib/server/mitberechtigte.js';
+import { fuehreUebernahmeAus, vorschau, vorschauAusTabelle } from '#lib/server/uebernahme.js';
+import { archiviere, holeAusArchiv } from '#lib/server/archivieren.js';
+import { alsArbeitsmappe } from '#lib/domain/xlsx.js';
+import { dosZeitstempel } from '#lib/domain/archiv.js';
+import { zeilenAusMappe } from '#lib/domain/xlsxlesen.js';
+import { ausFeldern } from '#lib/domain/csv.js';
+import { entpacke } from '#lib/server/paketpruefung.js';
+import { holeNutzniessungen } from '#lib/server/nutzniessung.js';
 import { pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

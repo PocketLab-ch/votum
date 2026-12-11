@@ -422,7 +422,7 @@ try {
 
 	// ── Das Sprungziel: der Browser weiss mehr als der Server ────────────────
 	/*
-	 * **Die dritte Zeile der Tabelle in `$lib/felder`** — und der Befund, der
+	 * **Die dritte Zeile der Tabelle in `#lib/felder.js`** — und der Befund, der
 	 * dieses Stück hier ausgelöst hat (26.08.2026, aus dem Code-Review).
 	 *
 	 * Der Kasten «Code für die Leinwand» klappt auf, wenn man von der

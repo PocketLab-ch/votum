@@ -1,12 +1,12 @@
 import { error, fail } from '@sveltejs/kit';
-import { hatFreigegebeneVersammlung } from '$lib/server/versammlungen';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeEinheiten } from '$lib/server/einheiten';
+import { hatFreigegebeneVersammlung } from '#lib/server/versammlungen.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeEinheiten } from '#lib/server/einheiten.js';
 import {
 	aufnahmesatz,
 	mitgliederAusFormular,
 	nimmGemeinschaftenAlsMitgliederAuf
-} from '$lib/server/mitgliedsgemeinschaften';
+} from '#lib/server/mitgliedsgemeinschaften.js';
 import {
 	erstelleEigentuemer,
 	erstelleGemeinschaftlicheZeile,
@@ -15,31 +15,31 @@ import {
 	planeEigentumszuordnung,
 	stimmkraftAnsicht,
 	holeEigentumsverlauf
-} from '$lib/server/eigentuemer';
-import { alsGespeichert, personenliste } from '$lib/domain/personenangaben';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { mitAbsage } from '$lib/server/absage';
+} from '#lib/server/eigentuemer.js';
+import { alsGespeichert, personenliste } from '#lib/domain/personenangaben.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { mitAbsage } from '#lib/server/absage.js';
 import {
 	holeHuellenVonMitglied,
 	holeMitberechtigteJeHuelle,
 	holeNurMitberechtigte
-} from '$lib/server/mitberechtigte';
-import { listeGemeinschaften } from '$lib/server/gemeinschaften';
-import { beendeVertretung, bezeichneVertreter, holeVertretungen } from '$lib/server/vertretung';
+} from '#lib/server/mitberechtigte.js';
+import { listeGemeinschaften } from '#lib/server/gemeinschaften.js';
+import { beendeVertretung, bezeichneVertreter, holeVertretungen } from '#lib/server/vertretung.js';
 import {
 	eigentuemerzeileAusPerson,
 	erstellePerson,
 	holePersonen,
 	verknuepfePartei
-} from '$lib/server/personen';
+} from '#lib/server/personen.js';
 import {
 	pruefeEinheitGehoert,
 	pruefeParteiGehoert,
 	pruefeVertretungGehoert
-} from '$lib/server/zugehoerigkeit';
-import { eigentuemerfelder } from '$lib/domain/eigentuemer';
-import { jaNein, text } from '$lib/server/formular';
-import type { PartyKind } from '$lib/domain/types';
+} from '#lib/server/zugehoerigkeit.js';
+import { eigentuemerfelder } from '#lib/domain/eigentuemer.js';
+import { jaNein, text } from '#lib/server/formular.js';
+import type { PartyKind } from '#lib/domain/types.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Heute in Schweizer Zeit, als Datum ohne Uhrzeit. */

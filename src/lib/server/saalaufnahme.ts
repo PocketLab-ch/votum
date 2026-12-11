@@ -28,11 +28,11 @@ import { holeVersammlung } from './versammlungen';
 import { trageBetroffeneEin } from './betroffene';
 import { holeEinladungsmehrInWorten } from './einladungsmehr';
 import { alsBetreiber } from './db';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { erfordernisabweichung } from '$lib/domain/folgeantrag';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { erfordernisabweichung } from '#lib/domain/folgeantrag.js';
 import { text } from './formular';
 import type { Handelnder } from './audit';
-import type { Id } from '$lib/domain/types';
+import type { Id } from '#lib/domain/types.js';
 
 /**
  * Was eine Aufnahme im Saal hinterlässt: den Satz für die Sitzungsleitung und

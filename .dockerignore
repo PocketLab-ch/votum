@@ -14,6 +14,7 @@
 # ein Vielfaches des Quelltextes; die Baustufe legt `node_modules` mit
 # `npm ci` ohnehin neu an, und `git` läuft auf dem Wirt, nicht im Container.
 zugang/
+build-baustart/
 .env
 .env.*
 !.env.example

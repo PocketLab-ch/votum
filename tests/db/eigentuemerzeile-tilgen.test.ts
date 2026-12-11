@@ -11,15 +11,15 @@
  * ist.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
 import {
 	entferneEigentuemer,
 	erstelleEigentuemer,
 	ordneEigentumZu
-} from '$lib/server/eigentuemer';
-import { erstellePerson, ordneEinheitZuPerson, verknuepfePartei } from '$lib/server/personen';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/server/eigentuemer.js';
+import { erstellePerson, ordneEinheitZuPerson, verknuepfePartei } from '#lib/server/personen.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { admin, imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

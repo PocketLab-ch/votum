@@ -62,7 +62,7 @@
  * dass eine Stelle es als Erweiterung nennt. Die Wahl eines Organs nennt den
  * Delegierten im Titel (Laienprüfung L4-8).
  */
-import type { Antwort, Ergebnisknoten, Frage, Regelwerk } from '$lib/domain/regelwerk';
+import type { Antwort, Ergebnisknoten, Frage, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_26 } from './quorum-2026-10-26';
 import { KOMPETENZFRAGE_ID } from './quorum-2026-10-24';
 

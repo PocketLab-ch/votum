@@ -3,25 +3,25 @@
  * Je Akzeptanzkriterium aus `.auftraege/2026-10-19-votum-einsprachebeschluss-712c.md`
  * mindestens eine Probe mit Gegenrichtung; die Nummern stehen am Test.
  */
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { alleFassungen, holeRegelwerk } from '$lib/rules';
+import { alleFassungen, holeRegelwerk } from '#lib/rules/index.js';
 import {
 	EINSPRACHE,
 	EINSPRACHE_BETROFFENE_ANWENDUNG,
 	EINSPRACHE_BETROFFENE_WEBSITE,
 	EINSPRACHE_KNOTEN_ID,
 	SONDERFAELLE_BESCHREIBUNG
-} from '$lib/rules/quorum-2026-10-20';
-import { erfordernisluecke } from '$lib/domain/abstimmung';
-import { mehrhinweise } from '$lib/domain/mehrhinweise';
-import { hinweiseZu } from '$lib/domain/traktanden';
-import { pruefeFreigabe, type Freigabelage } from '$lib/domain/freigabe';
-import { vergleicheMitEinladung } from '$lib/domain/einladungsmehr';
+} from '#lib/rules/quorum-2026-10-20.js';
+import { erfordernisluecke } from '#lib/domain/abstimmung.js';
+import { mehrhinweise } from '#lib/domain/mehrhinweise.js';
+import { hinweiseZu } from '#lib/domain/traktanden.js';
+import { pruefeFreigabe, type Freigabelage } from '#lib/domain/freigabe.js';
+import { vergleicheMitEinladung } from '#lib/domain/einladungsmehr.js';
 import {
 	betroffenenlage,
 	betroffeneStimmenNichtMit,
@@ -34,8 +34,8 @@ import {
 	zahlenbeispiel,
 	zaehlweiseBeiEinsprache,
 	type Erfordernis
-} from '$lib/domain/entscheidbaum';
-import { bezugsgroessenHinweis, bezugsgroessensatz, pruefeRegelwerk, regelKannGreifen, regelNurFallgenau } from '$lib/domain/regelwerk';
+} from '#lib/domain/entscheidbaum.js';
+import { bezugsgroessenHinweis, bezugsgroessensatz, pruefeRegelwerk, regelKannGreifen, regelNurFallgenau } from '#lib/domain/regelwerk.js';
 import {
 	einordnungGegenGesetz,
 	karteMitEnthaltung,
@@ -44,16 +44,16 @@ import {
 	wendeReglementAn,
 	zahlenbeispielFuerRegel,
 	type Reglementsregel
-} from '$lib/domain/reglement';
+} from '#lib/domain/reglement.js';
 import {
 	erfordernisInWorten,
 	vomStimmrechtAusgeschlossen,
 	zaehleAus,
 	zaehleSummenAus,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import { auffangregelStimmrecht, gegenstandAus } from '$lib/domain/nutzniessung';
-import type { Snapshot, Vote } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import { auffangregelStimmrecht, gegenstandAus } from '#lib/domain/nutzniessung.js';
+import type { Snapshot, Vote } from '#lib/domain/types.js';
 
 const NEU = holeRegelwerk('2026-10-20');
 const VOR = holeRegelwerk('2026-10-19');

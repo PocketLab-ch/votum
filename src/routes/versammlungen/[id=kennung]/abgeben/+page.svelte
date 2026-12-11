@@ -8,11 +8,11 @@
 	 * verschlüsselt jede Abgabe für genau dieses Gerät. Zu sehen ist deshalb nur
 	 * das Paket und der Name, für den es gilt.
 	 */
-	import { zeitpunktKurz } from '$lib/domain/datum';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
-	import { abgabehinweis } from '$lib/domain/abgabe';
+	import { zeitpunktKurz } from '#lib/domain/datum.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
+	import { abgabehinweis } from '#lib/domain/abgabe.js';
 
 	let { data, form } = $props();
 

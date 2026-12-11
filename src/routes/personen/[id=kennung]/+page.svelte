@@ -6,12 +6,12 @@
 	 * selbst. Sie bleibt nötig — sie trägt die Stimmkraft dort, und die Zählweise
 	 * ist von Gemeinschaft zu Gemeinschaft verschieden.
 	 */
-	import { datumLang, tagVon } from '$lib/domain/datum';
-	import { anfangswert, aufgeklappt } from '$lib/felder';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import Rueckfragefenster from '$lib/components/Rueckfragefenster.svelte';
+	import { datumLang, tagVon } from '#lib/domain/datum.js';
+	import { anfangswert, aufgeklappt } from '#lib/felder.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import Rueckfragefenster from '#lib/components/Rueckfragefenster.svelte';
 
 	let { data, form } = $props();
 	const p = $derived(data.person);

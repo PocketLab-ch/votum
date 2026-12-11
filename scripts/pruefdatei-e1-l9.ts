@@ -15,23 +15,23 @@
  *
  *   ./node_modules/.bin/vite-node scripts/pruefdatei-e1-l9.ts > <ziel>.md
  */
-import { holeRegelwerk } from '$lib/rules';
-import { AUSSCHLUSSKLAGE_ID } from '$lib/rules/quorum-2026-11-10';
-import { erfordernisAusKnoten, ergebniskarte, type Ergebniskarte } from '$lib/domain/entscheidbaum';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { AUSSCHLUSSKLAGE_ID } from '#lib/rules/quorum-2026-11-10.js';
+import { erfordernisAusKnoten, ergebniskarte, type Ergebniskarte } from '#lib/domain/entscheidbaum.js';
 import {
 	LESARTEN_VORGABE,
 	knotenNachLesart,
 	lesartVon,
 	wendeLesartAn,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 import {
 	andereLesartInWorten,
 	lesartKartensatz,
 	lesartProtokollsatz,
 	zaehleAus
-} from '$lib/domain/auszaehlung';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const RW = holeRegelwerk('2026-11-10');
 const zeilen: string[] = [];

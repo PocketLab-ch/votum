@@ -1,16 +1,17 @@
 <script lang="ts">
-	import Hilfetext from '$lib/components/Hilfetext.svelte';
-	import HinterlegtAnDerFrage from '$lib/components/HinterlegtAnDerFrage.svelte';
-	import { PASST_ZUR_BESTIMMUNG, passtZurBestimmung } from '$lib/domain/fondsgrenze';
+	import Hilfetext from '#lib/components/Hilfetext.svelte';
+	import HinterlegtAnDerFrage from '#lib/components/HinterlegtAnDerFrage.svelte';
+	import { PASST_ZUR_BESTIMMUNG, passtZurBestimmung } from '#lib/domain/fondsgrenze.js';
 	import { untrack } from 'svelte';
-	import { aufgeklappt } from '$lib/felder';
+	import { aufgeklappt } from '#lib/felder.js';
 	import { enhance } from '$app/forms';
-	import { nachziehen, type Nachzug } from '$lib/nachziehen';
-	import Ergebniskarte from '$lib/components/Ergebniskarte.svelte';
-	import Modellantwort from '$lib/components/Modellantwort.svelte';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
+	import { anOrt } from '#lib/absenden.js';
+	import { nachziehen, type Nachzug } from '#lib/nachziehen.js';
+	import Ergebniskarte from '#lib/components/Ergebniskarte.svelte';
+	import Modellantwort from '#lib/components/Modellantwort.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
 	import {
 		aktualisiereVergleich,
 		gehoertZuTraktandum,
@@ -19,7 +20,7 @@
 		merkeVorschlag,
 		vorschlagMerker,
 		type VorschlagAnzeige
-	} from '$lib/vorschlagmerker';
+	} from '#lib/vorschlagmerker.js';
 
 	let { data, form } = $props();
 
@@ -336,7 +337,7 @@
 			Gebrauchsfähigkeit» für einen Lift, den es vorher gar nicht gab. Wer den Weg Zeile für
 			Zeile liest, findet so etwas in Sekunden; wer nur das Ergebnis liest, übernimmt es.
 		</p>
-		<form method="POST" action="?/kivorschlag" use:enhance>
+		<form method="POST" action="?/kivorschlag" use:enhance={anOrt}>
 			<button type="submit" class="leise">Fall vorschlagen lassen</button>
 		</form>
 	{:else}
@@ -431,14 +432,15 @@
 						 * samt veraltetem Vergleich stehen, `istErledigt` griff nicht,
 						 * und erst ein Neuladen zeigte den neuen Stand.
 						 *
-						 * **Warum nicht `update({ invalidateAll: true })`:** SvelteKit
-						 * führt das Nachladen nur im Erfolgszweig aus (`forms.js`,
-						 * `fallback_callback`); bei einer Absage bewirkt die Option
-						 * nichts. Deshalb `update()` für den Formularstand und danach
+						 * **Warum nicht `update({ refreshAll: true })`:** Bis SvelteKit 2
+						 * lud `update()` nur im Erfolgszweig nach, die Option bewirkte
+						 * bei einer Absage nichts. Seit Kit 3 lädt sie auch dann nach
+						 * (`runtime/app/forms/client.js`, `fallback_callback`). Es
+						 * bleibt bei `update()` für den Formularstand und danach
 						 * `nachziehen()` — der Hausweg, den auch `check:stroeme`
 						 * verlangt.
 						 */
-						await update();
+						await update({ navigate: false });
 						if (result.type === 'failure') await nach?.jetzt();
 					}}
 				>
@@ -454,7 +456,7 @@
 						bestaetigen="Erfordernis setzen"
 					/>
 				</form>
-				<form method="POST" action="?/kientscheid" class="entscheid" use:enhance>
+				<form method="POST" action="?/kientscheid" class="entscheid" use:enhance={anOrt}>
 					<input type="hidden" name="nutzungId" value={v.nutzungId} />
 					<!--
 						**Enter rät hier nichts.** Beide Knöpfe sind gleichwertige
@@ -648,7 +650,7 @@
 							`bind:wert` am Baustein: Die Bezugsgrössen darunter hängen am
 							gewählten Typ, also muss er reaktiv sein — dasselbe wie im Formular
 							ohne Baum. Am `<select>` selbst stünde dafür **kein** `bind:value`;
-							der Baustein löst die Falle (`$lib/felder`, `gefuehrteWahl`).
+							der Baustein löst die Falle (`#lib/felder.js`, `gefuehrteWahl`).
 						-->
 						<Suchauswahl
 							name="typ"

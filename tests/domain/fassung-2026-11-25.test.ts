@@ -5,11 +5,11 @@
  * dass jeder Befund an seiner Stelle behoben ist.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
-import { teileHilfe } from '$lib/domain/hilfetext';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
+import { teileHilfe } from '#lib/domain/hilfetext.js';
 import {
 	ERSATZWEG_ALLE,
 	ERSATZWEG_ENTNAHME,
@@ -24,9 +24,9 @@ import {
 	WAEHLEN_ID,
 	WIEDERWAHL,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-11-25';
-import { VOR_K as VOR_K_VORHER } from '$lib/rules/quorum-2026-11-23';
-import { WAEHLEN_ERWEITERT_ID } from '$lib/rules/quorum-2026-11-21';
+} from '#lib/rules/quorum-2026-11-25.js';
+import { VOR_K as VOR_K_VORHER } from '#lib/rules/quorum-2026-11-23.js';
+import { WAEHLEN_ERWEITERT_ID } from '#lib/rules/quorum-2026-11-21.js';
 
 const NEU = holeRegelwerk('2026-11-25');
 const VOR = holeRegelwerk('2026-11-24');

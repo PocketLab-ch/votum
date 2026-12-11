@@ -1,13 +1,13 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { VERWALTUNG_VORBEHALTEN, darfStammdatenAendern } from '$lib/domain/rollen';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { VERWALTUNG_VORBEHALTEN, darfStammdatenAendern } from '#lib/domain/rollen.js';
 import {
 	GEDULD_HOECHSTWERT_MS,
 	GEDULD_KLEINSTWERT_MS,
 	GEDULD_VORGABE_MS,
 	pruefeStufe
-} from '$lib/domain/dienste';
-import { ganzzahl, text } from '$lib/server/formular';
+} from '#lib/domain/dienste.js';
+import { ganzzahl, text } from '#lib/server/formular.js';
 import {
 	aendereKistufe,
 	entferneErsatzdienst,
@@ -22,8 +22,8 @@ import {
 	setzeZeitstempeldienst,
 	uebernimmAusUmgebung,
 	verschiebeKistufe
-} from '$lib/server/dienste';
-import { GEHEIMNIS_ERZEUGEN, GEHEIMNIS_VARIABLE } from '$lib/server/tresor';
+} from '#lib/server/dienste.js';
+import { GEHEIMNIS_ERZEUGEN, GEHEIMNIS_VARIABLE } from '#lib/server/tresor.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

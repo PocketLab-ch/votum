@@ -12,8 +12,8 @@ import {
 	pruefeEigentuemerArchivierbar,
 	pruefeHervorholen,
 	versammlungArchivierbar
-} from '$lib/domain/archivieren';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/archivieren.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 
 describe('Archivieren', () => {
 	it('lässt nur die versiegelte Versammlung zu', () => {

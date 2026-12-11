@@ -11,10 +11,10 @@
  * stehen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
-import { setzeErfordernis } from '$lib/domain/entscheidbaum';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { haltErfordernisFest } from '$lib/server/erfordernis';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { setzeErfordernis } from '#lib/domain/entscheidbaum.js';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { haltErfordernisFest } from '#lib/server/erfordernis.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

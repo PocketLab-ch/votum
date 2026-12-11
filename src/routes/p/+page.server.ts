@@ -1,24 +1,24 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { keksSicher } from '$lib/server/keks';
-import { text } from '$lib/server/formular';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeVersammlung, loeseAnzeigecodeAuf } from '$lib/server/versammlungen';
-import { holeTraktanden } from '$lib/server/traktanden';
-import { abschlussbild, holeAuswertung } from '$lib/server/auswertung';
-import { abgeschlossen } from '$lib/domain/versammlung';
+import { keksSicher } from '#lib/server/keks.js';
+import { text } from '#lib/server/formular.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeVersammlung, loeseAnzeigecodeAuf } from '#lib/server/versammlungen.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
+import { abschlussbild, holeAuswertung } from '#lib/server/auswertung.js';
+import { abgeschlossen } from '#lib/domain/versammlung.js';
 import {
 	leseAnzeigeKeks,
 	loescheAnzeigeKeks,
 	setzeAnzeigeKeks
-} from '$lib/server/anzeigesitzung';
-import { holeMehrheitsvorschau, holeDurchgaenge } from '$lib/server/abstimmung';
-import { bezeichnungMitBasis } from '$lib/domain/entscheidbaum';
-import { mehrheitGesetzt } from '$lib/domain/auszaehlung';
-import { holeRegelwerkFuerAnzeige } from '$lib/rules';
-import { ermittleStand } from '$lib/server/versammlungsstand';
-import { ersetzungslage } from '$lib/server/auswertung';
-import { ersetzungInKuerze } from '$lib/domain/folgeantragsersetzung';
-import { stelltBeschlussfaehigkeitFest } from '$lib/domain/traktandenvorlage';
+} from '#lib/server/anzeigesitzung.js';
+import { holeMehrheitsvorschau, holeDurchgaenge } from '#lib/server/abstimmung.js';
+import { bezeichnungMitBasis } from '#lib/domain/entscheidbaum.js';
+import { mehrheitGesetzt } from '#lib/domain/auszaehlung.js';
+import { holeRegelwerkFuerAnzeige } from '#lib/rules/index.js';
+import { ermittleStand } from '#lib/server/versammlungsstand.js';
+import { ersetzungslage } from '#lib/server/auswertung.js';
+import { ersetzungInKuerze } from '#lib/domain/folgeantragsersetzung.js';
+import { stelltBeschlussfaehigkeitFest } from '#lib/domain/traktandenvorlage.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { Anhang } from '$lib/server/anhaenge';
-	import { absenden } from '$lib/absenden';
+	import type { Anhang } from '#lib/server/anhaenge.js';
+	import { absenden } from '#lib/absenden.js';
 
 	let {
 		anhaenge = [] as Anhang[],

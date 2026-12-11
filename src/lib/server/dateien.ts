@@ -17,12 +17,12 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, open, readFile, rename, unlink } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { env } from '$env/dynamic/private';
-import { beschreibeAbgelehntes, erkenneArt, ZUGELASSENE_ARTEN } from '$lib/domain/dateiart';
-import { HOECHSTGROESSE, HOECHSTZAHL_JE_ABSENDEN, ZU_VIELE } from '$lib/nachweisgrenze';
-import { FachlicherFehler } from '$lib/domain/fehler';
+import { VERSAMMLUNG_DATEIEN } from '$app/env/private';
+import { beschreibeAbgelehntes, erkenneArt, ZUGELASSENE_ARTEN } from '#lib/domain/dateiart.js';
+import { HOECHSTGROESSE, HOECHSTZAHL_JE_ABSENDEN, ZU_VIELE } from '#lib/nachweisgrenze.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 
-const WURZEL = env.VERSAMMLUNG_DATEIEN ?? './daten/dateien';
+const WURZEL = VERSAMMLUNG_DATEIEN ?? './daten/dateien';
 
 // Die Höchstgrösse steht neben der Höchstzahl, weil der Browser beide braucht.
 export { HOECHSTGROESSE };
@@ -72,7 +72,7 @@ export async function liesHochgeladene(datei: File): Promise<Uint8Array> {
 
 /**
  * Die Nachweise eines Absendens, höchstens `HOECHSTZAHL_JE_ABSENDEN`
- * (Produktentscheid 16.10.2026, Begründung in `$lib/nachweisgrenze`).
+ * (Produktentscheid 16.10.2026, Begründung in `#lib/nachweisgrenze.js`).
  *
  * **Als fachliche Absage**, nicht als `DateiFehler`: Die Einlasswege
  * übersetzen nur `FachlicherFehler` in einen Satz, alles andere wird dort zur

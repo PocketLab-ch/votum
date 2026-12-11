@@ -16,7 +16,7 @@
  * Dokument, unabhängig davon, welcher Inhalt sie auslöst.
  */
 import { describe, expect, it } from 'vitest';
-import { erzeugeUnterschriftenliste, type Listenangaben } from '$lib/server/pdf/unterschriftenliste';
+import { erzeugeUnterschriftenliste, type Listenangaben } from '#lib/server/pdf/unterschriftenliste.js';
 import { linienVonSeite, platzierungenVonSeite, type Platzierung } from './pdftext';
 
 function angaben(zeilen: Listenangaben['zeilen']): Listenangaben {

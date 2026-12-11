@@ -6,7 +6,7 @@
  * bloss, dass etwas unvollständig ist.
  */
 import { describe, expect, it } from 'vitest';
-import { offenePunkte, type Uebersichtslage } from '$lib/domain/uebersicht';
+import { offenePunkte, type Uebersichtslage } from '#lib/domain/uebersicht.js';
 
 function lage(u: Partial<Uebersichtslage> = {}): Uebersichtslage {
 	return {

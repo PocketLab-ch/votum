@@ -9,23 +9,23 @@
  * Adressen sind erfunden.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei, holeMomentaufnahme } from '$lib/server/freigabe';
-import { erstelleTraktandum, holeTraktanden, setzeGewaehltesErfordernis } from '$lib/server/traktanden';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, holeMomentaufnahme } from '#lib/server/freigabe.js';
+import { erstelleTraktandum, holeTraktanden, setzeGewaehltesErfordernis } from '#lib/server/traktanden.js';
 import {
 	aendereReglementsregelAn,
 	erfordernisseNachziehen,
 	erstelleReglementsregel,
 	veralteteErfordernisse
-} from '$lib/server/reglement';
-import { FONDSENTNAHME_VERALTET } from '$lib/domain/freigabe';
-import { holeLesarten, holeLesarteneinstellung, speichereLesarten } from '$lib/server/lesarten';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
-import { L17_FRAGE } from '$lib/domain/lesarten';
-import { ENTNAHME_ID, VEREINBART_ID } from '$lib/rules/quorum-2026-11-20';
+} from '#lib/server/reglement.js';
+import { FONDSENTNAHME_VERALTET } from '#lib/domain/freigabe.js';
+import { holeLesarten, holeLesarteneinstellung, speichereLesarten } from '#lib/server/lesarten.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
+import { L17_FRAGE } from '#lib/domain/lesarten.js';
+import { ENTNAHME_ID, VEREINBART_ID } from '#lib/rules/quorum-2026-11-20.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

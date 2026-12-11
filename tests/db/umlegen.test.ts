@@ -11,15 +11,15 @@
  * änderten.»
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung, holeVersammlung } from '$lib/server/versammlungen';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung, holeVersammlung } from '#lib/server/versammlungen.js';
 import {
 	aendereVersammlungstag,
 	erstelleVersammlungstag,
 	holeMittagende,
 	legeAngabenUm,
 	nimmInTagAuf
-} from '$lib/server/versammlungstag';
+} from '#lib/server/versammlungstag.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

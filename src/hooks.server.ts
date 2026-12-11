@@ -1,21 +1,20 @@
-import { randomUUID } from 'node:crypto';
-import type { Handle, HandleServerError } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
-import { SITZUNGS_COOKIE, sitzungAufloesen } from '$lib/server/auth';
-import { VERWALTUNG_VORBEHALTEN, darfStammdatenAendern, verlangtVerwaltung } from '$lib/domain/rollen';
-import { istOffenerPfad } from '$lib/domain/oeffentlich';
-import { adresseAusKopfzeile } from '$lib/domain/anmeldeschutz';
-import { EINGABE_MIT_NUL, enthaeltNul } from '$lib/domain/steuerzeichen';
-import { absageantwort, anmeldeantwort, antwortform } from '$lib/server/absageantwort';
-import { sperreNulImRumpf } from '$lib/server/nulsperre';
-import { beschriftet } from '$lib/server/sicherheitskopfzeilen';
-import { starteZeitgeber } from '$lib/server/zeitgeber';
+import type { Handle } from '@sveltejs/kit/hooks';
+import { VERSAMMLUNG_ADRESSKOPFZEILE } from '$app/env/private';
+import { SITZUNGS_COOKIE, sitzungAufloesen } from '#lib/server/auth.js';
+import { VERWALTUNG_VORBEHALTEN, darfStammdatenAendern, verlangtVerwaltung } from '#lib/domain/rollen.js';
+import { istOffenerPfad } from '#lib/domain/oeffentlich.js';
+import { adresseAusKopfzeile } from '#lib/domain/anmeldeschutz.js';
+import { EINGABE_MIT_NUL, enthaeltNul } from '#lib/domain/steuerzeichen.js';
+import { absageantwort, anmeldeantwort, antwortform } from '#lib/server/absageantwort.js';
+import { sperreNulImRumpf } from '#lib/server/nulsperre.js';
+import { beschriftet } from '#lib/server/sicherheitskopfzeilen.js';
+import { starteZeitgeber } from '#lib/server/zeitgeber.js';
 
 /*
  * **Der einzige Vorgang ohne Anfrage** (01.09.2026). `hooks.server.ts` wird beim
  * Hochfahren des Dienstes einmal ausgewertet — das ist die Stelle, an der ein
  * Zeitgeber anfängt. Was er tut und warum er kein Aufräumjob ist, steht in
- * `$lib/server/zeitgeber`.
+ * `#lib/server/zeitgeber.js`.
  */
 starteZeitgeber();
 
@@ -63,7 +62,7 @@ starteZeitgeber();
  * Hinter einem Proxy gehört die Zeile deshalb gesetzt.
  */
 function herkunft(event: Parameters<Handle>[0]['event']): string | null {
-	const kopfzeile = env.VERSAMMLUNG_ADRESSKOPFZEILE?.trim();
+	const kopfzeile = VERSAMMLUNG_ADRESSKOPFZEILE?.trim();
 	if (kopfzeile) {
 		// Vorne steht, was der Aufrufer selbst mitschickte; zählen darf nur, was
 		// der Proxy hinten angehängt hat (A4, siehe `adresseAusKopfzeile`).
@@ -79,91 +78,8 @@ function herkunft(event: Parameters<Handle>[0]['event']): string | null {
 	}
 }
 
-/**
- * Jeder unerwartete Serverfehler hinterlässt genau eine Zeile, und zwar ohne
- * Geheimnis darin.
- *
- * **Der Anlass** (09.09.2026). Ein Durchstich blieb auf der nackten
- * Ausweichseite stehen. Die Ursache liess sich nur deshalb klären, weil das
- * Drehbuch nebenbei die Browserkonsole mitschrieb: Es war gar kein
- * Serverfehler, sondern ein Netzunterbruch beim Nachladen des Layouts
- * (`net::ERR_NETWORK_CHANGED`).
- *
- * **Was hier zuerst stand, war falsch** (aus dem Code-Review, berichtigt am
- * selben Tag): «Im Serverprotokoll stand dazu nichts.» Kit hat sehr wohl einen
- * eingebauten `handleError`, der `[status] METHODE pathname` plus Stapel
- * ausgibt (`runtime/server/utils.js`, `format_server_error`). Im Vorfall stand
- * nichts da, weil es keinen Serverfehler gab — das ist die richtige Auskunft
- * und nicht das Fehlen eines Hakens.
- *
- * **Der eigentliche Grund ist ein Leck, kein Komfort.** Der eingebaute Logger
- * schreibt `event.url.pathname`. Ein unerwarteter Wurf in `/z/[code]` oder
- * `/p/[code]` schrieb damit den Zugangscode eines Eigentümers oder den
- * Anzeigecode der Leinwand ins Containerprotokoll. `event.route.id` ist das
- * Muster (`/z/[code]`) und trägt nie einen Wert — dieselbe Überlegung wie bei
- * `referrer-policy: same-origin` in `src/lib/server/sicherheitskopfzeilen.ts`.
- *
- * **Zwei Belege, die hier zuerst standen, tragen nicht** (aus dem Review der
- * berichtigten Fassung). Beim 404 war es NICHT dasselbe: `/z/[code]` matcht
- * jede Eingabe und endet immer in einer Umleitung, dort entsteht gar kein 404;
- * und `/b/[marke]` erzeugt seinen 404 über `error(404, …)`, also einen
- * `HttpError`, den auch der eingebaute Logger nie zu sehen bekam.
- *
- * **Die Kennung verbindet Seite und Protokoll.** Sie steht in der Meldung im
- * Browser und in der Zeile im Protokoll. Wer eine weisse Seite meldet, kann acht
- * Zeichen vorlesen; ohne sie ist «bei mir kam ein Fehler» nicht auffindbar.
- *
- * **Was NICHT hier ankommt** (nachgesehen, nicht vermutet): alles aus
- * `error(...)`. Ein `HttpError` kehrt in `handle_error_and_jsonify` zurück,
- * bevor dieser Haken gerufen wird. Die beiden Wächter unten werfen ohnehin
- * nicht, sie antworten. 401 und 403 sind hier also nie zu sehen, und ein
- * Kommentar, der sie als «bewusst stumm» führte, beschrieb einen Fall, den es
- * nicht gibt.
- *
- * Übrig bleiben `SvelteKitError` und echte Ausnahmen. Sie bekommen deshalb alle
- * eine Zeile: 405 ohne Formularaktion, 415 mit falscher Inhaltsart, 413 bei zu
- * grossem Anhang. Ohne sie hinterliesse ausgerechnet ein abgewiesener Upload
- * weder auf der Seite noch im Protokoll eine Spur.
- */
-export const handleError: HandleServerError = ({ error, event, status, message }) => {
-	const wann = new Date().toISOString();
-	const wo = event.route.id ?? '(ohne Route)';
-
-	/*
-	 * **Stumm bleibt nur der 404 OHNE Route**, und das ist keine Bequemlichkeit:
-	 * Wenn gar keine Route passte, wäre der Pfad das Einzige, was die Zeile
-	 * brauchbar machen würde, und genau der darf hier nicht hin. Eine Zeile «404
-	 * (ohne Route)» je Scanner-Anfrage ist Rauschen ohne Auskunft.
-	 *
-	 * **Hier stand zuerst `status === 404`, und das war zu grob** (aus dem
-	 * Review der berichtigten Fassung, danach am laufenden Dev nachgemessen).
-	 * Es gibt 404 MIT Route: `call_action` wirft «No action with name … found»
-	 * als `SvelteKitError`, wenn ein POST auf `?/<aktion>` einen Namen nennt,
-	 * den es nicht mehr gibt — ein umbenanntes Formular, ein alter offener
-	 * Reiter. Genau dort ist die Zeile wertvoll und leckfrei, denn sie trägt
-	 * Route und Methode und keinen Pfad. Gemessen: Ein POST auf
-	 * `/anmelden?/gibtesnicht` hinterliess mit der groben Fassung nichts.
-	 */
-	if (status === 404 && event.route.id === null) return { message };
-
-	if (status !== 500) {
-		// Kurzzeile ohne Stapel: Diese Fälle sind Absagen an eine Anfrage und
-		// keine Störung im Haus. Sichtbar müssen sie trotzdem sein.
-		console.error(`[${status}] ${wann} ${event.request.method} ${wo}`);
-		return { message };
-	}
-
-	const kennung = randomUUID().slice(0, 8);
-	console.error(`[500 ${kennung}] ${wann} ${event.request.method} ${wo}`);
-	// Der Stapel und nicht nur die Meldung: Ohne ihn steht da, DASS etwas
-	// scheiterte, und nicht, wo. Er trägt kein Geheimnis: postgres.js hängt
-	// Abfrage und Werte als nicht aufzählbare Felder an, nicht an `stack`.
-	console.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
-
-	// Nach aussen nur die Kennung. Was schiefging, steht im Protokoll und nicht
-	// auf einer Seite, die im Saal an der Wand hängen kann.
-	return { message: `Unerwarteter Fehler (${kennung})` };
-};
+// Der Fehlerhaken samt Begründung: `src/lib/server/fehlerhaken.ts`.
+export { handleError } from '#lib/server/fehlerhaken.js';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	// Ein NUL-Zeichen sagt am Eingang ab, vor jeder Abfrage
@@ -214,7 +130,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	/*
 	 * Zweiter Wächter: angemeldet heisst nicht befugt. Die Rollen standen bis
 	 * zum 04.08.2026 unbenutzt in der Datenbank — wer ein Konto hatte, konnte
-	 * Wertquoten ändern. Siehe `$lib/domain/rollen`.
+	 * Wertquoten ändern. Siehe `#lib/domain/rollen.js`.
 	 *
 	 * **Geprüft werden die aufgelöste Route UND der rohe Pfad** (Sicherheits-
 	 * durchgang 15.09.2026, am laufenden Stand nachgemessen).

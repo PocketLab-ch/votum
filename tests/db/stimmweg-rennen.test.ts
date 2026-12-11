@@ -12,21 +12,21 @@
  * dieselbe in jedem Lauf, im alten Code wie im neuen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	gibStimmenAb,
 	oeffneAbstimmung,
 	schliesseAbstimmung,
 	zaehleStimmzeilen
-} from '$lib/server/abstimmung';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/abstimmung.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 import { halteSperre, warteAufWartende } from './rennen';
 

@@ -4,17 +4,17 @@ import {
 	GESETZLICH,
 	stelleBeschlussfaehigkeitFest,
 	type Versammlungsstufe
-} from '$lib/domain/beschlussfaehigkeit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { fristKurz } from '$lib/domain/versammlung';
-import { ganzzahl, jaNein, text } from '$lib/server/formular';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { stimmkraftAnsicht } from '$lib/server/eigentuemer';
+} from '#lib/domain/beschlussfaehigkeit.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { fristKurz } from '#lib/domain/versammlung.js';
+import { ganzzahl, jaNein, text } from '#lib/server/formular.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { stimmkraftAnsicht } from '#lib/server/eigentuemer.js';
 import {
 	erstelleAnwesenheitsregel,
 	holeErfassteAnwesenheitsregeln,
 	loescheAnwesenheitsregel
-} from '$lib/server/reglement';
+} from '#lib/server/reglement.js';
 import type { Actions, PageServerLoad } from './$types';
 
 function heute(): string {

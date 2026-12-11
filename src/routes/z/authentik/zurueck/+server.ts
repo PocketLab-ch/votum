@@ -1,9 +1,9 @@
 import { redirect } from '@sveltejs/kit';
-import { keksSicher } from '$lib/server/keks';
-import { merkmalStimmt } from '$lib/domain/anmeldewege';
-import { holePerson, PRUEFER_COOKIE, ZUSTAND_COOKIE } from '$lib/server/authentik';
-import { loeseAuthentikEin, setzeKeks } from '$lib/server/zugangssitzung';
-import { herkunft } from '$lib/server/herkunft';
+import { keksSicher } from '#lib/server/keks.js';
+import { merkmalStimmt } from '#lib/domain/anmeldewege.js';
+import { holePerson, PRUEFER_COOKIE, ZUSTAND_COOKIE } from '#lib/server/authentik.js';
+import { loeseAuthentikEin, setzeKeks } from '#lib/server/zugangssitzung.js';
+import { herkunft } from '#lib/server/herkunft.js';
 import type { RequestHandler } from './$types';
 
 /**

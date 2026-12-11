@@ -6,12 +6,12 @@
  * Begründung des Werts steht in der Migration.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { holeOderErzeugeSaalmerkmal, meldeUeberSaal } from '$lib/server/saaleinstieg';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { holeOderErzeugeSaalmerkmal, meldeUeberSaal } from '#lib/server/saaleinstieg.js';
 import { actions } from '../../src/routes/e/[merkmal]/+page.server';
 import { imKontext, ohneKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 

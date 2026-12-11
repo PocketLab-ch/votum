@@ -20,8 +20,8 @@ import {
 	unterschreibe,
 	unterschriftStimmt,
 	verschluessleFuerGeraet
-} from '$lib/server/saalgeraet';
-import { fingerabdruckInGruppen } from '$lib/domain/abgabe';
+} from '#lib/server/saalgeraet.js';
+import { fingerabdruckInGruppen } from '#lib/domain/abgabe.js';
 
 const inhalt = new TextEncoder().encode('Die Traktandenliste der Versammlung vom 18.09.2026.');
 

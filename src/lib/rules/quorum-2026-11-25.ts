@@ -23,7 +23,7 @@
  *  - Für den Website-Abzug: der Fallteil an der Wahl mit erweiterten Kompetenzen nennt die
  *    Wiederwahl (L2-3, `VOR_K`).
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_24, nachDieserFassung as nachDerVorfassung } from './quorum-2026-11-24';
 import { VOR_K as VOR_K_VORHER, NACH_K as NACH_K_VORHER, type Absatz } from './quorum-2026-11-23';
 import { WAEHLEN_ERWEITERT_ID } from './quorum-2026-11-21';

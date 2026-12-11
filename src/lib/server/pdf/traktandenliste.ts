@@ -20,11 +20,11 @@
  * auseinander, und die Abweichung fiele im Saal auf — vor allen Eigentümern.
  */
 import { rgb } from 'pdf-lib';
-import { erfordernisInWorten, herleitung, klammer, mehrheitGesetzt } from '$lib/domain/auszaehlung';
-import { typdefinition } from '$lib/domain/regelwerk';
-import { holeRegelwerkFuerAnzeige } from '$lib/rules';
-import { EINSPRACHE_KNOTEN } from '$lib/domain/entscheidbaum';
-import { datumLang } from '$lib/domain/datum';
+import { erfordernisInWorten, herleitung, klammer, mehrheitGesetzt } from '#lib/domain/auszaehlung.js';
+import { typdefinition } from '#lib/domain/regelwerk.js';
+import { holeRegelwerkFuerAnzeige } from '#lib/rules/index.js';
+import { EINSPRACHE_KNOTEN } from '#lib/domain/entscheidbaum.js';
+import { datumLang } from '#lib/domain/datum.js';
 import {
 	einberufungssatz,
 	gemeinschaftssatz,
@@ -32,15 +32,15 @@ import {
 	beschlussfaehigkeitssatz,
 	NEUTRAKTANDUM_VERWEIS,
 	NEUTRAKTANDUM_ZEICHEN
-} from '$lib/domain/einladung';
+} from '#lib/domain/einladung.js';
 import type { Neutraktandenfussnote } from '../neutraktanden';
-import type { Beschlussfaehigkeitsregel } from '$lib/domain/beschlussfaehigkeit';
-import { A4, A4_QUER, mm } from '$lib/domain/textsatz';
-import { antragstellerInWorten, type Traktandum } from '$lib/domain/traktanden';
-import { verwaltungssatzEinladung } from '$lib/domain/mehrhinweise';
-import type { Verwaltungsvollmachtwahl } from '$lib/domain/lesarten';
-import type { NummerierterKnoten } from '$lib/domain/traktandenbaum';
-import type { Versammlung } from '$lib/domain/versammlung';
+import type { Beschlussfaehigkeitsregel } from '#lib/domain/beschlussfaehigkeit.js';
+import { A4, A4_QUER, mm } from '#lib/domain/textsatz.js';
+import { antragstellerInWorten, type Traktandum } from '#lib/domain/traktanden.js';
+import { verwaltungssatzEinladung } from '#lib/domain/mehrhinweise.js';
+import type { Verwaltungsvollmachtwahl } from '#lib/domain/lesarten.js';
+import type { NummerierterKnoten } from '#lib/domain/traktandenbaum.js';
+import type { Versammlung } from '#lib/domain/versammlung.js';
 import {
 	briefkopfBrauchbar,
 	GRAU,
@@ -378,7 +378,7 @@ export async function erzeugeTraktandenliste(
 		});
 		y -= mm(4);
 
-		// Die Sätze stehen in `$lib/domain/einladung` — dort sind sie prüfbar,
+		// Die Sätze stehen in `#lib/domain/einladung.js` — dort sind sie prüfbar,
 		// hier stünden sie zwischen Koordinaten.
 		const einberufung = einberufungssatz({
 			gemeinschaftName: angaben.gemeinschaftName,
@@ -779,7 +779,7 @@ function einladungshinweisZu(
 	return einladungEinsprache(namen);
 }
 
-// Die Datumsform steht im Kern (`$lib/domain/datum`) und wird hier nur
+// Die Datumsform steht im Kern (`#lib/domain/datum.js`) und wird hier nur
 // weitergereicht, damit die vorhandenen Einbindungen der PDF-Erzeugung
 // unverändert bleiben. Papier und Bildschirm schreiben dasselbe Datum gleich.
-export { datumLang } from '$lib/domain/datum';
+export { datumLang } from '#lib/domain/datum.js';

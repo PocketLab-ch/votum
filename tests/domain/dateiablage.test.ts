@@ -12,12 +12,12 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
-import { legeAb, legeInternAb, lies } from '$lib/server/dateien';
+import { legeAb, legeInternAb, lies } from '#lib/server/dateien.js';
 
 /*
  * Eine eigene, leere Ablage für diese Datei. `dateien.ts` liest die Wurzel
  * beim Laden; `vi.hoisted` läuft vor den Importen. Der Ersatz für
- * `$env/dynamic/private` reicht `process.env` durch, damit der hier gesetzte
+ * `$app/env/private` reicht `process.env` durch, damit der hier gesetzte
  * Pfad ankommt.
  */
 const ablage = await vi.hoisted(async () => {
@@ -29,7 +29,7 @@ const ablage = await vi.hoisted(async () => {
 	return ordner;
 });
 
-vi.mock('$env/dynamic/private', () => ({ env: process.env }));
+vi.mock('$app/env/private', () => ({ VERSAMMLUNG_DATEIEN: process.env.VERSAMMLUNG_DATEIEN }));
 
 const text = (s: string) => new TextEncoder().encode(s);
 /** Ein Inhalt, den `erkenneArt` als PDF durchlässt. */

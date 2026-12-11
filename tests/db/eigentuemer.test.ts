@@ -6,8 +6,8 @@
  * eine Auswertung zur Februar-Versammlung muss im April dieselben Zahlen zeigen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
 import {
 	bearbeiteEigentuemer,
 	erstelleEigentuemer,
@@ -16,9 +16,9 @@ import {
 	planeEigentumszuordnung,
 	stimmkraftAnsicht,
 	entferneZuordnung
-} from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
+} from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
 import { admin, imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

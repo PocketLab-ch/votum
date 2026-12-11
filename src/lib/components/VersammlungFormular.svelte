@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import type { Betriebsart, Versammlungsart } from '$lib/domain/versammlung';
-	import { fristvermerk, pruefeZehntagesfrist } from '$lib/domain/versammlung';
-	import type { Versammlungsstufe } from '$lib/domain/beschlussfaehigkeit';
+	import type { Betriebsart, Versammlungsart } from '#lib/domain/versammlung.js';
+	import { fristvermerk, pruefeZehntagesfrist } from '#lib/domain/versammlung.js';
+	import type { Versammlungsstufe } from '#lib/domain/beschlussfaehigkeit.js';
 	import {
 		abstimmungsweise,
 		beschriftung,
 		versammlungsart,
 		versammlungsstufe
-	} from '$lib/domain/klartext';
-	import type { Beschlussfaehigkeitsregel } from '$lib/domain/beschlussfaehigkeit';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import { datumLang, istKalendertag } from '$lib/domain/datum';
+	} from '#lib/domain/klartext.js';
+	import type { Beschlussfaehigkeitsregel } from '#lib/domain/beschlussfaehigkeit.js';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import { datumLang, istKalendertag } from '#lib/domain/datum.js';
 	import Suchauswahl from './Suchauswahl.svelte';
 
 	interface Vorgaengerin {
@@ -361,7 +361,7 @@
 
 		<!--
 			**Der Anfangswert über `angekreuzt()`** — hier ist der Fehler aufgefallen,
-			der zu `$lib/felder` geführt hat.
+			der zu `#lib/felder.js` geführt hat.
 
 			`defaultChecked` erscheint beim serverseitigen Rendern **nicht** im HTML:
 			Nachgemessen am 11.08.2026 kamen diese beiden Radios ohne `checked`

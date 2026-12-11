@@ -12,12 +12,12 @@ import {
 	erstelleGemeinschaft,
 	holeGemeinschaft,
 	listeGemeinschaften
-} from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
+} from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
 import { imKontext as inKontext } from './helfer';
 import { imKontext, ohneKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { GemeinschaftEingabe } from '$lib/domain/gemeinschaft';
+import type { GemeinschaftEingabe } from '#lib/domain/gemeinschaft.js';
 
 let betreiberA: string;
 let betreiberB: string;

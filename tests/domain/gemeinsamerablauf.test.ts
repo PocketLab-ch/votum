@@ -12,7 +12,7 @@ import {
 	gemeinsameGruppen,
 	gemeinsameSchritte,
 	type GemeinsameLage
-} from '$lib/domain/gemeinsamerablauf';
+} from '#lib/domain/gemeinsamerablauf.js';
 
 const LAGE = (ueber: Partial<GemeinsameLage> = {}): GemeinsameLage => ({
 	tagId: 't1',

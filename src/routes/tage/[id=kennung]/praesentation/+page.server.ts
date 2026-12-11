@@ -1,21 +1,21 @@
 import { error } from '@sveltejs/kit';
 import QRCode from 'qrcode';
-import { abendschritte, gemeinsameListe } from '$lib/domain/gemeinsameliste';
-import { holeVersammlungstag } from '$lib/server/versammlungstag';
-import { holeGemeinsameListe } from '$lib/server/geschaeft';
-import { holeAbendhaeuser } from '$lib/server/uebersicht';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeTraktanden } from '$lib/server/traktanden';
+import { abendschritte, gemeinsameListe } from '#lib/domain/gemeinsameliste.js';
+import { holeVersammlungstag } from '#lib/server/versammlungstag.js';
+import { holeGemeinsameListe } from '#lib/server/geschaeft.js';
+import { holeAbendhaeuser } from '#lib/server/uebersicht.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
 import {
 	holeOderErzeugeAbendmerkmal,
 	holeOderErzeugeSaalmerkmal
-} from '$lib/server/saaleinstieg';
-import { abendfeststellungssatz } from '$lib/domain/beschlussfaehigkeit';
-import { holeFeststellungen } from '$lib/server/beschlussfaehigkeit';
-import { kurznamen } from '$lib/domain/kurzname';
-import { gemeinsamePause } from '$lib/domain/pausenstand';
-import { stelltBeschlussfaehigkeitFest } from '$lib/domain/traktandenvorlage';
-import { herkunft } from '$lib/server/herkunft';
+} from '#lib/server/saaleinstieg.js';
+import { abendfeststellungssatz } from '#lib/domain/beschlussfaehigkeit.js';
+import { holeFeststellungen } from '#lib/server/beschlussfaehigkeit.js';
+import { kurznamen } from '#lib/domain/kurzname.js';
+import { gemeinsamePause } from '#lib/domain/pausenstand.js';
+import { stelltBeschlussfaehigkeitFest } from '#lib/domain/traktandenvorlage.js';
+import { herkunft } from '#lib/server/herkunft.js';
 import type { PageServerLoad } from './$types';
 
 /**

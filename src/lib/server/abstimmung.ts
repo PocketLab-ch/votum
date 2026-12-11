@@ -16,8 +16,8 @@
  * (Produktentscheid 25.09.2026: «nach jeder Abstimmung [soll] das bereits
  * abgestimmte nicht mehr verändert werden können»).
  */
-import { ZUORDNUNG_GEAENDERT, zuordnungsmarke, type Zuordnung } from '$lib/domain/freigabezuordnung';
-import type { Geschaeftsart } from '$lib/domain/regelwerk';
+import { ZUORDNUNG_GEAENDERT, zuordnungsmarke, type Zuordnung } from '#lib/domain/freigabezuordnung.js';
+import type { Geschaeftsart } from '#lib/domain/regelwerk.js';
 import postgres from 'postgres';
 import { alsBetreiber, istDoppelterSchluessel, nochmalsBeiVerklemmung } from './db';
 import { schreibeUebergang, schreibeVerlauf, zeitquelle, type Handelnder } from './audit';
@@ -50,8 +50,8 @@ import {
 	mitAllenJa,
 	type Auszaehlungslage,
 	type Mehrheitsvorschau
-} from '$lib/domain/auszaehlung';
-import { nummeriere } from '$lib/domain/traktandenbaum';
+} from '#lib/domain/auszaehlung.js';
+import { nummeriere } from '#lib/domain/traktandenbaum.js';
 import {
 	fortschritt,
 	oeffneDurchgang,
@@ -67,47 +67,47 @@ import {
 	type Durchgangszustand,
 	type Fortschritt,
 	type Freigabelage
-} from '$lib/domain/abstimmung';
+} from '#lib/domain/abstimmung.js';
 import {
 	ausstandsbefund,
 	beteiligungDerAnwesenden,
 	standVon,
 	type Erfassungsweg
-} from '$lib/domain/anwesenheit';
-import type { Betriebsart } from '$lib/domain/versammlung';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/anwesenheit.js';
+import type { Betriebsart } from '#lib/domain/versammlung.js';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	stelleBeschlussfaehigkeitFest,
 	verlangeBeschlussfaehigkeit,
 	warZeitweiseBeschlussfaehig,
 	type Beteiligung,
 	type Versammlungsstufe
-} from '$lib/domain/beschlussfaehigkeit';
-import { KONFLIKTSATZ, Schreibkonflikt, veralteteFelder } from '$lib/domain/schreibstand';
-import { fremdesTraktandum } from '$lib/domain/fehler';
+} from '#lib/domain/beschlussfaehigkeit.js';
+import { KONFLIKTSATZ, Schreibkonflikt, veralteteFelder } from '#lib/domain/schreibstand.js';
+import { fremdesTraktandum } from '#lib/domain/fehler.js';
 import {
 	folgeantraegeMitEigenemBeschluss,
 	verlangeNeuenDurchgangZulaessig,
 	type Ersetzungsart
-} from '$lib/domain/rueckkommen';
-import { verlangeFolgeantragNachRueckkommen } from '$lib/domain/folgeantrag';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { betroffeneStimmenNichtMit, einwandLageAm, einwandNurMilderAm, EINSPRACHE_KNOTEN, l3Wirkt, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { knotenDerFassung } from '$lib/rules';
+} from '#lib/domain/rueckkommen.js';
+import { verlangeFolgeantragNachRueckkommen } from '#lib/domain/folgeantrag.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { betroffeneStimmenNichtMit, einwandLageAm, einwandNurMilderAm, EINSPRACHE_KNOTEN, l3Wirkt, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { knotenDerFassung } from '#lib/rules/index.js';
 import { pruefstufeFuerTraktandumIn } from './neutraktanden';
 import { holeLesartenIn } from './lesarten';
 import { ABBERUFUNGSKNOTEN, VERWALTUNGSKNOTEN, VERWALTUNGSWAHLKNOTEN } from './erfordernisse';
-import type { Teilentscheid } from '$lib/domain/abstimmung';
-import { AUSSTAND_NICHT_BESCHLUSSFAEHIG, neuAnZweiterGesperrt } from '$lib/domain/mehrhinweise';
+import type { Teilentscheid } from '#lib/domain/abstimmung.js';
+import { AUSSTAND_NICHT_BESCHLUSSFAEHIG, neuAnZweiterGesperrt } from '#lib/domain/mehrhinweise.js';
 import {
 	EINSPRACHE_ZAEHLHILFE_VORSATZ,
 	einspracheHandzaehlungTexte,
 	einsprachelesartVon,
 	type Ausstandsbeschlussfaehigkeit,
 	type Verwaltungsvollmachtwahl
-} from '$lib/domain/lesarten';
-import type { Spontanart } from '$lib/domain/traktanden';
+} from '#lib/domain/lesarten.js';
+import type { Spontanart } from '#lib/domain/traktanden.js';
 import {
 	UNIVERSAL_NACH_WIDERSPRUCH,
 	nachWiderspruchSchluss,
@@ -117,8 +117,8 @@ import {
 	gemeinsamImStand,
 	type KeinBeschluss,
 	type Universalstand
-} from '$lib/domain/ausnahmen';
-import { KONSULTATIV_UEBERHOLT, verlangeKonsultativZulaessig, KONSULTATIV_UEBERHOLT_NEU, type Konsultativgrund } from '$lib/domain/konsultativ';
+} from '#lib/domain/ausnahmen.js';
+import { KONSULTATIV_UEBERHOLT, verlangeKonsultativZulaessig, KONSULTATIV_UEBERHOLT_NEU, type Konsultativgrund } from '#lib/domain/konsultativ.js';
 import {
 	leseGegangenSeit,
 	leseGueltigAbgestimmt,
@@ -133,11 +133,11 @@ import {
 	VERTRETERKENNUNG_VORSATZ,
 	vertreterkennung,
 	vollmachtsschluessel
-} from '$lib/domain/vollmacht';
-import type { Id, Snapshot, Stichentscheid, Vote, VoteChoice, Zeitpunkt } from '$lib/domain/types';
-import type { Verwaltungsangabe } from '$lib/domain/verwaltungsangabe';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
-import { ausFestschreibung, festschreibung } from '$lib/domain/festschreibung';
+} from '#lib/domain/vollmacht.js';
+import type { Id, Snapshot, Stichentscheid, Vote, VoteChoice, Zeitpunkt } from '#lib/domain/types.js';
+import type { Verwaltungsangabe } from '#lib/domain/verwaltungsangabe.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { ausFestschreibung, festschreibung } from '#lib/domain/festschreibung.js';
 import { leseBetroffeneIn, type BetroffeneImDurchgang } from './betroffene';
 import {
 	ERFORDERNIS_VON_HAND,
@@ -149,7 +149,7 @@ import {
 	type Uebergangen,
 	type Ueberholt,
 	type VonHandEingabe
-} from '$lib/domain/vonhand';
+} from '#lib/domain/vonhand.js';
 import { verlangeEinladungsmehrBeimAbstimmen } from './einladungsmehr';
 
 type Tx = postgres.TransactionSql;

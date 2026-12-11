@@ -72,7 +72,7 @@ if (!username || !displayName) {
 
 // `[...kennwort].length` und nicht `.length`: Dieselbe Zählung wie in
 // `src/lib/domain/kennwort.ts` (dort als `zeichenzahl()`), die von hier aus
-// nicht einbindbar ist — ein reines Node-Skript kennt `$lib` nicht.
+// nicht einbindbar ist: Ein reines Node-Skript lädt kein TypeScript.
 if (!kennwort || [...kennwort].length < 12) {
 	console.error(
 		'Kennwort fehlt oder ist kürzer als 12 Zeichen.\n' +

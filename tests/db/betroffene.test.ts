@@ -12,47 +12,47 @@
  * Tabelle bis Migration 124 stand.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	bearbeiteTraktandum,
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	holeTraktanden
-} from '$lib/server/traktanden';
+} from '#lib/server/traktanden.js';
 import {
 	erfasseSummen,
 	gibStimmenAb,
 	holeErgebnis,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
+} from '#lib/server/abstimmung.js';
 import {
 	holeBetroffene,
 	nimmVorabZustimmungZurueck,
 	trageBetroffeneAus,
 	trageBetroffeneEin,
 	vermerkeVorabZustimmung
-} from '$lib/server/betroffene';
-import { waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { holeRegelwerk } from '$lib/rules';
-import { schreibeErfordernisIn } from '$lib/server/erfordernisse';
-import { erklaereAusstand } from '$lib/server/ausstand';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { erstelleNutzniessung } from '$lib/server/nutzniessung';
-import { nimmImSaalAuf } from '$lib/server/saalaufnahme';
-import { betroffenenabweichung } from '$lib/domain/folgeantrag';
-import { holeAuswertung } from '$lib/server/auswertung';
-import { erzeugeAuswertung } from '$lib/server/pdf/auswertung';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
+} from '#lib/server/betroffene.js';
+import { waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { schreibeErfordernisIn } from '#lib/server/erfordernisse.js';
+import { erklaereAusstand } from '#lib/server/ausstand.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { erstelleNutzniessung } from '#lib/server/nutzniessung.js';
+import { nimmImSaalAuf } from '#lib/server/saalaufnahme.js';
+import { betroffenenabweichung } from '#lib/domain/folgeantrag.js';
+import { holeAuswertung } from '#lib/server/auswertung.js';
+import { erzeugeAuswertung } from '#lib/server/pdf/auswertung.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
 import { actions as leitungVersammlung } from '../../src/routes/versammlungen/[id=kennung]/leitung/+page.server';
 import { actions as leitungAbend } from '../../src/routes/tage/[id=kennung]/leitung/+page.server';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';

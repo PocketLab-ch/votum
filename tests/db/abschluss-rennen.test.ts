@@ -12,23 +12,23 @@
  * Zeile, an der die Läufe anhalten, bis nachweislich alle warten.
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	holeVersammlung,
 	schliesseVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '$lib/server/freigabe';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '#lib/server/freigabe.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	stelleRueckkommensantrag
-} from '$lib/server/traktanden';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+} from '#lib/server/traktanden.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	brecheAbstimmungAb,
 	erfasseSummen,
@@ -38,11 +38,11 @@ import {
 	haltStichentscheidFest,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
-import { erhebeSiegellage, holePaket, holeSiegel, versiegle } from '$lib/server/siegel';
-import { wiederholteVerklemmungen } from '$lib/server/db';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Stichentscheid } from '$lib/domain/types';
+} from '#lib/server/abstimmung.js';
+import { erhebeSiegellage, holePaket, holeSiegel, versiegle } from '#lib/server/siegel.js';
+import { wiederholteVerklemmungen } from '#lib/server/db.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Stichentscheid } from '#lib/domain/types.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 import { halteSperre, warteAufWartende } from './rennen';
 import { entpacke } from './zip';

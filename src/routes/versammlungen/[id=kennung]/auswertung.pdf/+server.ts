@@ -1,10 +1,10 @@
 import { error } from '@sveltejs/kit';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeAuswertung } from '$lib/server/auswertung';
-import { erzeugeAuswertung } from '$lib/server/pdf/auswertung';
-import { schreibeVerlauf, zeitquelle } from '$lib/server/audit';
-import { alsBetreiber } from '$lib/server/db';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeAuswertung } from '#lib/server/auswertung.js';
+import { erzeugeAuswertung } from '#lib/server/pdf/auswertung.js';
+import { schreibeVerlauf, zeitquelle } from '#lib/server/audit.js';
+import { alsBetreiber } from '#lib/server/db.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import type { RequestHandler } from './$types';
 
 /**

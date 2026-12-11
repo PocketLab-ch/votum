@@ -6,9 +6,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import {
 	ABLEHNUNG,
@@ -20,12 +20,12 @@ import {
 	PARTNER_ANWENDUNG,
 	PARTNER_WEBSITE,
 	WEITERES_ANDERS
-} from '$lib/rules/quorum-2026-12-06';
-import { OHNE_ZAHLEN as OHNE_ZAHLEN_VORHER, PARTNER_ANWENDUNG as PARTNER_ANWENDUNG_VORHER } from '$lib/rules/quorum-2026-12-02';
-import { nachDieserFassung as nachDieserFassung_2026_12_16 } from '$lib/rules/quorum-2026-12-16';
-import { PARTNER_WEBSITE as PARTNER_WEBSITE_VORHER } from '$lib/rules/quorum-2026-12-01';
-import { ZETTEL_GEHEIM } from '$lib/server/pdf/stimmzettel';
-import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '$lib/rules/quorum-2026-12-20';
+} from '#lib/rules/quorum-2026-12-06.js';
+import { OHNE_ZAHLEN as OHNE_ZAHLEN_VORHER, PARTNER_ANWENDUNG as PARTNER_ANWENDUNG_VORHER } from '#lib/rules/quorum-2026-12-02.js';
+import { nachDieserFassung as nachDieserFassung_2026_12_16 } from '#lib/rules/quorum-2026-12-16.js';
+import { PARTNER_WEBSITE as PARTNER_WEBSITE_VORHER } from '#lib/rules/quorum-2026-12-01.js';
+import { ZETTEL_GEHEIM } from '#lib/server/pdf/stimmzettel.js';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '#lib/rules/quorum-2026-12-20.js';
 
 // Seit Schritt 8 (Fassung 2026-12-20, S8L-3) nennt der Hinweis zur Partnerin zweimal «an den Stimmen der Partnerin»;
 // das Handbuch folgt der aktuellen Karte.

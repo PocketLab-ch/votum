@@ -30,14 +30,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
-import { PARTNER_VOLLMACHT } from '$lib/rules/quorum-2026-12-14';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { PARTNER_VOLLMACHT } from '#lib/rules/quorum-2026-12-14.js';
 // Der Block zur Partnerin der aktuellen Fassung (2026-12-06, Block c1); das Handbuch folgt der aktuellen Karte.
-import { PARTNER_ANWENDUNG as PARTNER_ANWENDUNG_2026_12_06 } from '$lib/rules/quorum-2026-12-06';
-import { nachDieserFassung as nachDieserFassung_2026_12_16 } from '$lib/rules/quorum-2026-12-16';
+import { PARTNER_ANWENDUNG as PARTNER_ANWENDUNG_2026_12_06 } from '#lib/rules/quorum-2026-12-06.js';
+import { nachDieserFassung as nachDieserFassung_2026_12_16 } from '#lib/rules/quorum-2026-12-16.js';
 /** Die Sätze zur eingetragenen Partnerin, wie sie seit der Fassung 2026-12-16 (Block B K6) auf der Karte und im Handbuch stehen. */
 const PARTNER_ANWENDUNG = nachDieserFassung_2026_12_16(PARTNER_ANWENDUNG_2026_12_06);
-import { LESARTEN_VORGABE, lesartVon, mitKopfzaehlweise, wendeLesartAn } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE, lesartVon, mitKopfzaehlweise, wendeLesartAn } from '#lib/domain/lesarten.js';
 import {
 	AUSLEGUNG_EBENFALLS_VERTRETEN,
 	andereLesartInWorten,
@@ -46,26 +46,26 @@ import {
 	ZAEHLBASIS_OFFEN,
 	ZAEHLBASIS_VERKUENDET,
 	type ErgebnisNachAndererLesart
-} from '$lib/domain/auszaehlung';
+} from '#lib/domain/auszaehlung.js';
 import {
 	ANGEHOERIGE_BEIM_SETZEN,
 	angehoerigeBeimSetzen,
 	erfordernisAusKnoten
-} from '$lib/domain/entscheidbaum';
+} from '#lib/domain/entscheidbaum.js';
 import {
 	EINWAND_AUSWERTUNG_FRIST,
 	EINWAND_AUSWERTUNG_VERWEIS,
 	EINWAND_GESETZ_UND_BESTIMMUNG,
 	einwandInDerAuswertung
-} from '$lib/domain/protokoll';
-import { stimmrechtBeiNutzniessung } from '$lib/domain/nutzniessung';
+} from '#lib/domain/protokoll.js';
+import { stimmrechtBeiNutzniessung } from '#lib/domain/nutzniessung.js';
 import {
 	ENTHALTUNG_IM_WORTLAUT_AB_2026_11_15,
 	KLAUSEL_MIT_WENIGER_OFFEN,
 	KLAUSEL_MIT_WENIGER_STIMMEN_OFFEN,
 	KLAUSEL_SICHER,
 	wendeReglementAn
-} from '$lib/domain/reglement';
+} from '#lib/domain/reglement.js';
 import {
 	ANGEHOERIGE_BERATUNG,
 	KLAUSEL_AUSSCHLUSS,
@@ -76,9 +76,9 @@ import {
 	ENTHALTUNG_SATZ_647D,
 	GEGENMEINUNG_647D,
 	REGLEMENT_SATZ
-} from '$lib/rules/quorum-2026-11-15';
-import { VOLLMACHT_AN_IHN as VOLLMACHT_AN_IHN_AKTUELL } from '$lib/rules/quorum-2026-12-14';
-import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '$lib/rules/quorum-2026-12-20';
+} from '#lib/rules/quorum-2026-11-15.js';
+import { VOLLMACHT_AN_IHN as VOLLMACHT_AN_IHN_AKTUELL } from '#lib/rules/quorum-2026-12-14.js';
+import { ERSETZUNGEN as ERSETZUNGEN_2026_12_20 } from '#lib/rules/quorum-2026-12-20.js';
 
 // Seit Schritt 8 (Fassung 2026-12-20, S8L-3) nennt der Hinweis zur Partnerin zweimal «an den Stimmen der Partnerin»;
 // das Handbuch folgt der aktuellen Karte.

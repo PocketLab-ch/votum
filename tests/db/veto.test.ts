@@ -14,28 +14,28 @@
  * bestätigter Vollmacht. Eine neue Schreibstelle erbt die Schranken nicht.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit, erfasseVerlassenDerVersammlung } from '$lib/server/anwesenheit';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit, erfasseVerlassenDerVersammlung } from '#lib/server/anwesenheit.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
 import {
 	gibStimmenAb,
 	holeErgebnis,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
-import { trageBetroffeneEin, vermerkeVorabZustimmung } from '$lib/server/betroffene';
-import { erklaereAusstand } from '$lib/server/ausstand';
-import { erfasseVeto, holeVeto } from '$lib/server/veto';
-import { waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { holeRegelwerk } from '$lib/rules';
+} from '#lib/server/abstimmung.js';
+import { trageBetroffeneEin, vermerkeVorabZustimmung } from '#lib/server/betroffene.js';
+import { erklaereAusstand } from '#lib/server/ausstand.js';
+import { erfasseVeto, holeVeto } from '#lib/server/veto.js';
+import { waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 import { halteSperre, warteAufWartende } from './rennen';
 

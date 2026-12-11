@@ -4,9 +4,9 @@
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeUebergang, schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis, type Ereignis } from '$lib/domain/verlauf';
-import { offeneFolgeantraege, type Antragsknoten } from '$lib/domain/folgeantrag';
-import { entscheidetDasGeschaeft } from '$lib/domain/konsultativ';
+import { EREIGNISARTEN, ereignis, type Ereignis } from '#lib/domain/verlauf.js';
+import { offeneFolgeantraege, type Antragsknoten } from '#lib/domain/folgeantrag.js';
+import { entscheidetDasGeschaeft } from '#lib/domain/konsultativ.js';
 import {
 	aendereTraktandum,
 	entferneTraktandum,
@@ -17,7 +17,7 @@ import {
 	type Traktandum,
 	type TraktandumEingabe,
 	type Traktandumart
-} from '$lib/domain/traktanden';
+} from '#lib/domain/traktanden.js';
 import {
 	GROESSTE_TIEFE,
 	nummeriere,
@@ -26,23 +26,23 @@ import {
 	verlangeVorwaertsgerichtet,
 	type NummerierterKnoten,
 	type Verschiebung
-} from '$lib/domain/traktandenbaum';
-import { istImEntwurf, verlangeZustand } from '$lib/domain/versammlung';
+} from '#lib/domain/traktandenbaum.js';
+import { istImEntwurf, verlangeZustand } from '#lib/domain/versammlung.js';
 import {
 	verlangeRuecknehmbar,
 	verlangeRueckzugsgrund,
 	verlangeZurueckziehbar
-} from '$lib/domain/traktanden';
+} from '#lib/domain/traktanden.js';
 import {
 	erfordernisFuerRueckkommen,
 	rueckkommenstitel,
 	rueckkommenswortlaut,
 	verlangeRueckkommbar
-} from '$lib/domain/rueckkommen';
-import { entfernungshinweis, FESTE_TRAKTANDEN, JAHRESGESCHAEFTE } from '$lib/domain/traktandenvorlage';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { fremdesTraktandum } from '$lib/domain/fehler';
-import { hindernisAlsGrundantrag, hindernisRueckkommenAufFolgeantrag } from '$lib/domain/folgeantrag';
+} from '#lib/domain/rueckkommen.js';
+import { entfernungshinweis, FESTE_TRAKTANDEN, JAHRESGESCHAEFTE } from '#lib/domain/traktandenvorlage.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { fremdesTraktandum } from '#lib/domain/fehler.js';
+import { hindernisAlsGrundantrag, hindernisRueckkommenAufFolgeantrag } from '#lib/domain/folgeantrag.js';
 import {
 	NICHT_ANGEKUENDIGT_AM_ABEND,
 	NICHT_ANGEKUENDIGT_GRUNDSATZ,
@@ -50,7 +50,7 @@ import {
 	NICHT_ANGEKUENDIGT_WEGE,
 	universalgruende,
 	type Ausnahmegrund
-} from '$lib/domain/ausnahmen';
+} from '#lib/domain/ausnahmen.js';
 import { leseUniversallage } from './universal';
 import {
 	verlangeBetroffeneAmMehr,
@@ -58,13 +58,13 @@ import {
 	waehleErfordernis,
 	type Erfordernis,
 	type Erfordernisauswahl
-} from '$lib/domain/entscheidbaum';
+} from '#lib/domain/entscheidbaum.js';
 import {
 	erfordernisAusRegel,
 	wendeReglementAn,
 	wendeReglementAnNachFreigabe,
 	type Regelanwendung
-} from '$lib/domain/reglement';
+} from '#lib/domain/reglement.js';
 import {
 	durchgangAngenommenInTx,
 	durchgangMitAllenJaInTx,
@@ -75,7 +75,7 @@ import { loescheVorabvermerkeNachNeuemWortlaut } from './betroffene';
 import { raeumeTraktandenAb } from './traktandenreste';
 import { achteEinladungsmehr, schreibeEinladungsmehr } from './einladungsmehr';
 import { erfordernisAusZeile, type ErfordernisSpalten } from './erfordernisspalten';
-import { holeRegelwerk } from '$lib/rules';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import {
 	holeEnthaltungseinstellung,
 	holeReglementsregeln,
@@ -89,9 +89,9 @@ import {
 } from './erfordernisse';
 import { holeLesarten, holeLesartenIn } from './lesarten';
 import { leseNeueTraktandenDerZweitenIn } from './neutraktanden';
-import type { Id } from '$lib/domain/types';
-import type { Verwaltungsangabe } from '$lib/domain/verwaltungsangabe';
-import { kalendertag } from '$lib/domain/datum';
+import type { Id } from '#lib/domain/types.js';
+import type { Verwaltungsangabe } from '#lib/domain/verwaltungsangabe.js';
+import { kalendertag } from '#lib/domain/datum.js';
 
 interface AgendaZeile extends ErfordernisSpalten {
 	id: string;

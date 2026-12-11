@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
-import { suchhinweis } from '$lib/domain/historiesuche';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeHistorie, sucheNachsichtig } from '$lib/server/historie';
-import { holeEingespielte } from '$lib/server/einspielen';
+import { suchhinweis } from '#lib/domain/historiesuche.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeHistorie, sucheNachsichtig } from '#lib/server/historie.js';
+import { holeEingespielte } from '#lib/server/einspielen.js';
 import type { PageServerLoad } from './$types';
 
 /**

@@ -1,7 +1,7 @@
 /**
  * Die Pendenz — wer erledigt was bis wann.
  *
- * Hier stehen die Regeln, in `$lib/server/pendenz` der Weg zur Datenbank
+ * Hier stehen die Regeln, in `#lib/server/pendenz.js` der Weg zur Datenbank
  * (AD-1). Die Begründung des Modells steht in Migration 106; hier steht nur,
  * was daraus für Eingabe und Anzeige folgt.
  *

@@ -9,17 +9,18 @@
 	 * gibt.
 	 */
 	import { enhance } from '$app/forms';
-	import { nachziehen, type Nachzug } from '$lib/nachziehen';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import { zeitpunktKurz, datumLang } from '$lib/domain/datum';
-	import Modellantwort from '$lib/components/Modellantwort.svelte';
-	import SicherndesFeld from '$lib/components/SicherndesFeld.svelte';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Signaturwege from '$lib/components/Signaturwege.svelte';
-	import Standfelder from '$lib/components/Standfelder.svelte';
-	import { abgeschlossen, LEITUNGSFELDER } from '$lib/domain/versammlung';
-	import { BESCHLUSSVERMERK_TEXT } from '$lib/domain/protokoll';
+	import { anOrt } from '#lib/absenden.js';
+	import { nachziehen, type Nachzug } from '#lib/nachziehen.js';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import { zeitpunktKurz, datumLang } from '#lib/domain/datum.js';
+	import Modellantwort from '#lib/components/Modellantwort.svelte';
+	import SicherndesFeld from '#lib/components/SicherndesFeld.svelte';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Signaturwege from '#lib/components/Signaturwege.svelte';
+	import Standfelder from '#lib/components/Standfelder.svelte';
+	import { abgeschlossen, LEITUNGSFELDER } from '#lib/domain/versammlung.js';
+	import { BESCHLUSSVERMERK_TEXT } from '#lib/domain/protokoll.js';
 
 	let { data, form } = $props();
 
@@ -108,7 +109,7 @@
 </p>
 
 {#each data.traktanden as t (t.id)}
-	<form method="POST" action="?/notiz" class="notiz" style="--tiefe: {t.tiefe}" use:enhance>
+	<form method="POST" action="?/notiz" class="notiz" style="--tiefe: {t.tiefe}" use:enhance={anOrt}>
 		<input type="hidden" name="traktandum" value={t.id} />
 		<label for="notiz-{t.id}">
 			<span class="nummer">{t.nummer}</span>
@@ -158,7 +159,7 @@
 			data-vermerk={t.id}
 			use:enhance={({ formElement }) =>
 				async ({ result, update }) => {
-					await update();
+					await update({ navigate: false });
 					/*
 					 * **Nach einer Absage zurück auf den Stand des Servers**
 					 * (Abnahme 02.10.2026, im Browser gemessen). Das Kästchen blieb
@@ -211,7 +212,7 @@
 			erfassten Daten. Ein Absatz, der eine Zahl enthält, die im Votum nicht steht, wird
 			verworfen statt angezeigt.
 		</p>
-		<form method="POST" action="?/kientwurf" use:enhance>
+		<form method="POST" action="?/kientwurf" use:enhance={anOrt}>
 			<button type="submit" class="leise">Voten ausformulieren lassen</button>
 		</form>
 	{:else}
@@ -271,7 +272,7 @@
 						{#each v.hinweise as h (h)}
 							<p class="hinweis">{h}</p>
 						{/each}
-						<form method="POST" action="?/kiuebernehmen" use:enhance>
+						<form method="POST" action="?/kiuebernehmen" use:enhance={anOrt}>
 							<input type="hidden" name="traktandumId" value={v.traktandumId} />
 							<input type="hidden" name="absatz" value={v.absatz} />
 							<input type="hidden" name="nutzungId" value={e.nutzungId ?? ''} />
@@ -319,7 +320,7 @@
 			</details>
 
 			{#if e.nutzungId}
-				<form method="POST" action="?/kientwurfsentscheid" class="entscheid" use:enhance>
+				<form method="POST" action="?/kientwurfsentscheid" class="entscheid" use:enhance={anOrt}>
 					<input type="hidden" name="nutzungId" value={e.nutzungId} />
 					<span>Ihr Entscheid:</span>
 					<button type="submit" name="entscheid" value="angenommen" class="leise" data-vorgabe="angenommen">
@@ -371,7 +372,7 @@
 	`minlength` spiegelt die Schranke des Servers, damit der Knopf nicht in die
 	Absage führt.
 -->
-<form method="POST" action="?/leitung" class="felder" use:enhance>
+<form method="POST" action="?/leitung" class="felder" use:enhance={anOrt}>
 	<Standfelder
 		felder={Object.keys(LEITUNGSFELDER)}
 		bestand={{ sitzungsleitung: v.sitzungsleitung, protokollfuehrung: v.protokollfuehrung }}
@@ -451,7 +452,7 @@
 			<a href="/versammlungen/{v.id}/siegel">Zum Siegel</a>
 		</p>
 	{/if}
-	<form method="POST" action="?/entwurf" use:enhance>
+	<form method="POST" action="?/entwurf" use:enhance={anOrt}>
 		<button type="submit" class="haupt">Entwurf erzeugen</button>
 	</form>
 	<p class="hilfe">
@@ -467,7 +468,7 @@
 			von {data.protokoll.geaendertDurch}{/if}
 	</p>
 
-	<form method="POST" action="?/speichern" class="bearbeiten" use:enhance>
+	<form method="POST" action="?/speichern" class="bearbeiten" use:enhance={anOrt}>
 		<label class="nurLeser" for="body">Protokolltext</label>
 		<!--
 			Ungesteuert und selbstsichernd: Der Text gehört der Sitzungsleitung. Ein
@@ -629,7 +630,7 @@
 	nur weg, wäre das «genehmigt», und wer bloss den Knopf drückt, legte eine
 	unveränderliche Fassung mit falscher Art an.
 -->
-<form method="POST" action="?/festhalten" class="festhalten" use:enhance>
+<form method="POST" action="?/festhalten" class="festhalten" use:enhance={anOrt}>
 	<label>
 		Als
 		<select name="art">

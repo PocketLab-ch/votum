@@ -17,9 +17,9 @@
 	 * freie Text braucht den Knopf — ein Text schickt sich nicht beim Tippen.
 	 */
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import { WANDBILDARTEN, type Wandbildart } from '$lib/domain/versammlung';
-	import { angekreuzt } from '$lib/felder';
+	import { absenden } from '#lib/absenden.js';
+	import { WANDBILDARTEN, type Wandbildart } from '#lib/domain/versammlung.js';
+	import { angekreuzt } from '#lib/felder.js';
 
 	interface Eigenschaften {
 		art: Wandbildart;

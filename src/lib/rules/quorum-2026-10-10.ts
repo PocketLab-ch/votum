@@ -26,7 +26,7 @@
  * (`quellen/pruefung/berichte/2026-09-29-vertretung-gemeinsames-eigentum.md`).
  */
 
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_09 } from './quorum-2026-10-09';
 
 /**
@@ -97,4 +97,4 @@ export const REGELWERK_2026_10_10 = {
 		'Universalversammlung eine Person je Wohnung genügt und dass Vertretene nur mitzählen, wenn ' +
 		'das Reglement sie nicht ausschliesst und ihre Vollmacht auch nicht angekündigte Geschäfte ' +
 		'deckt. Am Mehrheitserfordernis ändert sich nichts.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

@@ -26,7 +26,7 @@
  * befreien») ist gerade die anfechtbar. Die Frage wird am Antrag beantwortet,
  * nicht am Beschluss: Wer den Quorenfinder benutzt, tut es vor der Versammlung.
  */
-import type { Frage } from '$lib/domain/regelwerk';
+import type { Frage } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_09_30 } from './quorum-2026-09-30';
 
 const FRAGEN_NEU: Record<string, (f: Frage) => Frage> = {
@@ -94,4 +94,4 @@ export const REGELWERK_2026_10_01 = {
 		' Am 01.10.2026 berichtigt Votum die Frage vor den Karten zur luxuriösen Massnahme: Ersatz ' +
 		'ist nur geschuldet, soweit jemand vorübergehend beeinträchtigt wird. Am Erfordernis ' +
 		'ändert sich nichts.'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

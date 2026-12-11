@@ -5,15 +5,15 @@
  * Die Zählung am durchgehenden Weg prüft `tests/db/miteigentum.test.ts`.
  */
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
-import { ergebniskarte, karteImMiteigentum } from '$lib/domain/entscheidbaum';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { ergebniskarte, karteImMiteigentum } from '#lib/domain/entscheidbaum.js';
 import {
 	knotenNachLesart,
 	LESARTEN_VORGABE,
 	lesartenImMiteigentum,
 	mitKopfzaehlweise,
 	zaehlweiseVeraltet
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 import {
 	HINWEIS_FONDS,
 	HINWEIS_NUR_STOCKWERKEIGENTUM,
@@ -26,8 +26,8 @@ import {
 	MITEIGENTUM_OHNE_FRIST,
 	MITEIGENTUM_ORDNUNGSVORBEHALT,
 	MITEIGENTUM_WORTLAUT
-} from '$lib/domain/miteigentum';
-import { fristvermerk, pruefeZehntagesfrist, vertagungImMiteigentum } from '$lib/domain/versammlung';
+} from '#lib/domain/miteigentum.js';
+import { fristvermerk, pruefeZehntagesfrist, vertagungImMiteigentum } from '#lib/domain/versammlung.js';
 
 const rw = holeRegelwerk();
 const knoten = (id: string) => {

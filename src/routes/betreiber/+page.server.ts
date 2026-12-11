@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { ganzzahl, jaNein, text } from '$lib/server/formular';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { ganzzahl, jaNein, text } from '#lib/server/formular.js';
 import {
 	entferneBriefkopf,
 	hinterlegeBriefkopf,
@@ -8,11 +8,11 @@ import {
 	setzeBetreiberbezeichnung,
 	setzeErinnerungsadresse,
 	setzeKiHinweise
-} from '$lib/server/betreiber';
-import { DateiFehler } from '$lib/server/dateien';
-import { istEingerichtet } from '$lib/server/mail';
-import { darfStammdatenAendern, VERWALTUNG_VORBEHALTEN } from '$lib/domain/rollen';
-import { erhebeLage, loescheBetriebsdaten } from '$lib/server/aufbewahrung';
+} from '#lib/server/betreiber.js';
+import { DateiFehler } from '#lib/server/dateien.js';
+import { istEingerichtet } from '#lib/server/mail.js';
+import { darfStammdatenAendern, VERWALTUNG_VORBEHALTEN } from '#lib/domain/rollen.js';
+import { erhebeLage, loescheBetriebsdaten } from '#lib/server/aufbewahrung.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

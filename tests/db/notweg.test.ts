@@ -8,9 +8,9 @@
  * 30.09.2026: «Das ist nicht gut. Muss korrigiert werden.»
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { abendSperrt, erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { abendSperrt, erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

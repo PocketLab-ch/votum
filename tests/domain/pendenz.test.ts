@@ -12,7 +12,7 @@ import {
 	pendenzSatz,
 	pruefePendenz,
 	pruefeZustand
-} from '$lib/domain/pendenz';
+} from '#lib/domain/pendenz.js';
 
 describe('pruefePendenz', () => {
 	it('putzt den Wortlaut und macht aus einem leeren Namen ein Nichts', () => {

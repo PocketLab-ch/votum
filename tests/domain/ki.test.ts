@@ -14,8 +14,8 @@ import {
 	verfuegbarkeit,
 	verlangeEntscheid,
 	type Kilage
-} from '$lib/domain/ki';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/ki.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 
 const BEREIT: Kilage = {
 	eingerichtet: true,

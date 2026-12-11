@@ -12,7 +12,7 @@
  * verhindern zu wollen.
  *
  * **Die Regel.** Wer einen Kalendertag prüft, ruft `istKalendertag()` aus
- * `$lib/domain/datum`. Diese eine Stelle prüft Gestalt **und** Existenz, und
+ * `#lib/domain/datum.js`. Diese eine Stelle prüft Gestalt **und** Existenz, und
  * zwar über den Rückweg: Ein Datum, das es nicht gibt, rollt beim Anlegen
  * weiter (aus dem 31. Februar wird der 3. März), und wer die Bestandteile
  * danach zurückliest, findet sie nicht wieder.
@@ -131,7 +131,7 @@ for (const pfad of dateienUnter(join(WURZEL, 'src'))) {
 				`${kurz}:${i + 1}\n` +
 					`  Prüft ein Datum auf seine Gestalt. Ein Tag, den es nicht gibt (2026-02-31),\n` +
 					`  kommt damit durch und endet als rohe 500 aus der Datenbank.\n` +
-					`  Richtig ist \`istKalendertag()\` aus $lib/domain/datum.`
+					`  Richtig ist \`istKalendertag()\` aus #lib/domain/datum.js.`
 			);
 		}
 		if (HANDARBEIT.test(zeile)) {
@@ -140,7 +140,7 @@ for (const pfad of dateienUnter(join(WURZEL, 'src'))) {
 					`  Setzt einen Kalendertag aus Ortszeit-Gettern zusammen. Der Treiber gibt\n` +
 					`  eine \`date\`-Spalte als Mitternacht UTC zurück; westlich von Greenwich\n` +
 					`  wird daraus der Vortag (gemessen: 2026-01-01 → 2025-12-31).\n` +
-					`  Richtig ist \`kalendertag()\` aus $lib/domain/datum.`
+					`  Richtig ist \`kalendertag()\` aus #lib/domain/datum.js.`
 			);
 		}
 	}

@@ -6,15 +6,15 @@
  * behauptete Dateiart nichts nützt.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleTraktandum } from '$lib/server/traktanden';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleTraktandum } from '#lib/server/traktanden.js';
 import {
 	haengeAn,
 	holeAnhaengeDerVersammlung,
 	holeAnhangsangaben,
 	loeseAb
-} from '$lib/server/anhaenge';
+} from '#lib/server/anhaenge.js';
 import { imKontext, ohneKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiberA: string;

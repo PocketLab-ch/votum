@@ -9,22 +9,22 @@
  * sie umsonst.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung, eroeffneVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erstelleTraktandum } from '$lib/server/traktanden';
-import { alsBetreiber } from '$lib/server/db';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung, eroeffneVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erstelleTraktandum } from '#lib/server/traktanden.js';
+import { alsBetreiber } from '#lib/server/db.js';
 import {
 	aenderePendenz,
 	entfernePendenz,
 	erfassePendenz,
 	holePendenzen,
 	setzePendenzzustand
-} from '$lib/server/pendenz';
-import { leseVerlauf } from '$lib/server/verlaufsabfrage';
-import { nurAngaben } from '$lib/server/protokoll';
+} from '#lib/server/pendenz.js';
+import { leseVerlauf } from '#lib/server/verlaufsabfrage.js';
+import { nurAngaben } from '#lib/server/protokoll.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

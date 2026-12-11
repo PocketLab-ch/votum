@@ -19,11 +19,11 @@ import {
 	holePersonen,
 	holeUnverknuepfteParteien,
 	verknuepfePartei
-} from '$lib/server/personen';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/server/personen.js';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { zeigtHierher } from '$lib/components/seitenleiste';
+import { zeigtHierher } from '#lib/components/seitenleiste.js';
 import {
 	ablaufgruppen,
 	gemeinschaftsgruppen,

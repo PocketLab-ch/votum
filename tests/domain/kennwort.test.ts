@@ -7,8 +7,8 @@
  * Wörterbuchliste.
  */
 import { describe, expect, it } from 'vitest';
-import { MINDESTLAENGE, pruefeKennwort, verlangeGleich } from '$lib/domain/kennwort';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { MINDESTLAENGE, pruefeKennwort, verlangeGleich } from '#lib/domain/kennwort.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 
 describe('Was durchgeht', () => {
 	it('nimmt eine Wortfolge ohne Ziffer und ohne Sonderzeichen', () => {

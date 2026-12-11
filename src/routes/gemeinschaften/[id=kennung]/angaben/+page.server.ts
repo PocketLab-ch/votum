@@ -6,11 +6,11 @@ import {
 	hatHaeuserAlsMitglieder,
 	holeGemeinschaft,
 	listeGemeinschaften
-} from '$lib/server/gemeinschaften';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { ausFormular, formularwerte, text } from '$lib/server/formular';
-import { archiviere, holeAusArchiv } from '$lib/server/archivieren';
-import { veralteteErfordernisse } from '$lib/server/reglement';
+} from '#lib/server/gemeinschaften.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { ausFormular, formularwerte, text } from '#lib/server/formular.js';
+import { archiviere, holeAusArchiv } from '#lib/server/archivieren.js';
+import { veralteteErfordernisse } from '#lib/server/reglement.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

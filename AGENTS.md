@@ -31,7 +31,7 @@ Prüflauf gehört deshalb in den Container, die Browserläufe auf den Wirt.
 
 | Zweck | Befehl |
 |---|---|
-| Prüflauf | `scripts/pruefen.sh` (Einmalcontainer aus dem eigenen Baum, rund sechs Minuten; derselbe Lauf am Pre-Commit-Hook, je Arbeitskopie einmal `./scripts/hooks-einrichten.sh`) |
+| Prüflauf | `scripts/pruefen.sh` (Einmalcontainer aus dem eigenen Baum, rund sechs Minuten, dazu rund 25 Sekunden für Bau und Start; derselbe Lauf am Pre-Commit-Hook, je Arbeitskopie einmal `./scripts/hooks-einrichten.sh`) |
 | Durchstich | `node e2e/durchspielen.mjs` (auf dem Wirt; `PLAYWRIGHT_PFAD` nennt Playwright, siehe Betriebsdoku) |
 | Migration | `docker compose exec -T app npm run migrate` |
 | Starten | `docker compose up -d`, dann `http://127.0.0.1:3100/` |
@@ -40,7 +40,7 @@ Prüflauf gehört deshalb in den Container, die Browserläufe auf den Wirt.
 Die weiteren Durchstiche liegen unter `e2e/`, einer je Fragestellung; `docs/bauweise.md`,
 Abschnitt «Tests», sagt zu jedem, was er prüft. Zugang ist `pruefer`; das Kennwort kommt
 aus `KENNWORT` (Leitung: `KENNWORT_LEITUNG`), ohne Vorgabe (`e2e/zugang.mjs`), Ablage nach Betriebsdoku. **Vor jeder
-Auslieferung** laufen vier davon gegen den gebauten Stand (unten, «Durchstiche»).
+Auslieferung** laufen fünf davon gegen den gebauten Stand (unten, «Durchstiche»).
 
 ## Regeln, die nicht im Code stehen
 
@@ -80,6 +80,8 @@ Auslieferung** laufen vier davon gegen den gebauten Stand (unten, «Durchstiche�
 ## Fallen, die vor dem Nachschlagen zuschlagen
 
 **Dev-Stapel und Prüflauf**
+- **`#lib` mit Endung** (`imports` in `package.json`): `#lib/x.js` für `x.ts`,
+  Ordner `/index.js`; ohne Endung löst nichts auf.
 - **Nach `npm install` ohne `restart app` liefert der Dev-Stapel keine
   hydrierte Seite mehr** (`ReferenceError: __BUNDLED_DEV__ is not defined`),
   und kein Prüflauf wird davon rot. Am 22.09.2026 fiel es knapp zwei Stunden
@@ -105,16 +107,16 @@ Auslieferung** laufen vier davon gegen den gebauten Stand (unten, «Durchstiche�
   mitgenommen (Kapitel, «Das Fenster des langen Laufs»).
 
 **Durchstiche gegen den gebauten Stand** (Kapitel, gleichnamig)
-- **Vier Läufe vor jeder Auslieferung, gegen den gebauten Stand, nicht gegen
+- **Fünf Läufe vor jeder Auslieferung, gegen den gebauten Stand, nicht gegen
   den Entwicklungsserver:** `herkunft.mjs`, `rollenumgehung.mjs`,
   `fremdbetreiber.mjs`, `last.mjs` (`last.mjs` auch nach Laständerungen;
-  Entscheid 0001). Am Entwicklungsserver schaltet SvelteKit den Schutz gegen
+  Entscheid 0001) und `anmeldewege.mjs` (Störung 11.12.2026). Am Entwicklungsserver schaltet SvelteKit den Schutz gegen
   fremde Formulare ab, und `adapter-node` ist dort nicht der Server.
   Aufsetzbefehle im Kapitel.
 - **Das `ZIEL` gehört immer dazu.** `rollenumgehung.mjs` und `last.mjs` laufen
   ohne es still gegen den Entwicklungsserver und wären dort grün;
-  `herkunft.mjs`, `fremdbetreiber.mjs` und `netzunterbruch.mjs` brechen ohne
-  es ab.
+  `herkunft.mjs`, `fremdbetreiber.mjs`, `netzunterbruch.mjs` und
+  `anmeldewege.mjs` brechen ohne es ab.
 - **`docker compose restart app` nimmt `node build` mit.** Danach den gebauten
   Stand neu starten; die Läufe scheitern sonst ohne Anleitung an der
   Verbindung («fetch failed», `ERR_CONNECTION_REFUSED`).
@@ -230,7 +232,7 @@ wenn der Kern etwas aus einer äusseren Schicht einbindet. Der Wächter läuft v
 
 | Datei | Was | Alte Abschnitte der `AGENTS.md` |
 |---|---|---|
-| `docs/agents/entwicklung.md` | Pakete ändern, Prüflauf und Hook, Kollisionshinweis, Gitea-CI, Fenster des langen Laufs, Durchstiche gegen den gebauten Stand mit Aufsetzbefehlen, Sperrfolge | «Die vier Befehle» (Warum der Neustart, `pruefen`, Kollisionshinweis, CI, Staging-Fläche), «Durchstiche gegen den gebauten Stand (vor jeder Auslieferung)», aus «Fallen» die Sperrfolge |
+| `docs/agents/entwicklung.md` | Pakete ändern, Prüflauf und Hook, Umgebungsvariablen, Kollisionshinweis, Gitea-CI, Fenster des langen Laufs, Durchstiche gegen den gebauten Stand mit Aufsetzbefehlen, Sperrfolge | «Die vier Befehle» (Warum der Neustart, `pruefen`, Kollisionshinweis, CI, Staging-Fläche), «Durchstiche gegen den gebauten Stand (vor jeder Auslieferung)», aus «Fallen» die Sperrfolge |
 | dieser Kern | Befehle, Regeln, Fallen, Worktree, Aufbau | Tabelle aus «Die vier Befehle», «Arbeiten im Worktree», «Aufbau», «Fallen, die vor dem Nachschlagen zuschlagen», «Sprache», «Wo nachschlagen» |
 | `docs/proben.md` | Messungen mit Datum, Abnahme des Arbeitsbaum-Vertrags | Abnahmetabelle aus «Arbeiten im Worktree» |
 | `docs/entscheide/` | Entscheide ab 0001 | |

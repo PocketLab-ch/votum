@@ -10,7 +10,7 @@
  * gültig — unbemerkt, weil jeder Handtest frisch anmeldet.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { abmelden, merkmalPruefwert, sitzungAufloesen } from '$lib/server/auth';
+import { abmelden, merkmalPruefwert, sitzungAufloesen } from '#lib/server/auth.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

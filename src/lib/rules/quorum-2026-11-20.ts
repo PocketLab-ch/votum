@@ -41,7 +41,7 @@
  * Wortlaut nach der Laien- und Fachprüfung, Runde 1
  * (`quellen/pruefung/berichte/2026-11-17-votum-erneuerungsfonds-entnahme-*`).
  */
-import type { Antwort, Ergebnisknoten, Frage, Regelwerk } from '$lib/domain/regelwerk';
+import type { Antwort, Ergebnisknoten, Frage, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_19 } from './quorum-2026-11-19';
 import { ENTNAHME as ENTNAHME_VORHER, FRISTBEGINN, VERWENDUNG_HILFE as VERWENDUNG_HILFE_VORHER } from './quorum-2026-11-18';
 

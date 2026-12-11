@@ -17,7 +17,7 @@
  * Anwendung trägt dazu zwei Sätze zum Streit und zur Erneuerung, die auf der Website der Kasten
  * darunter sagt (`IM_VORAUS_NUR_ANWENDUNG`).
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_23, nachDieserFassung as nachDerVorfassung } from './quorum-2026-11-23';
 
 const VOR = REGELWERK_2026_11_23;

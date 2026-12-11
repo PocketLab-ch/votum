@@ -15,9 +15,9 @@
  *      Mehr selbst.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { loescheWeisungsregel, speichereWeisungsregel } from '$lib/server/reglement';
-import type { WeisungsregelEingabe } from '$lib/domain/weisungsregel';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { loescheWeisungsregel, speichereWeisungsregel } from '#lib/server/reglement.js';
+import type { WeisungsregelEingabe } from '#lib/domain/weisungsregel.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

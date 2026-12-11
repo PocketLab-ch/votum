@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
+	import { absenden } from '#lib/absenden.js';
 	import Wahlliste from './Wahlliste.svelte';
 	import Suchauswahl from './Suchauswahl.svelte';
 	/**
@@ -20,8 +20,8 @@
 	 * die man auch anders treffen könnte.
 	 */
 	import { untrack } from 'svelte';
-	import { gefuehrteWahl } from '$lib/felder';
-	import { erfordernisabweichung } from '$lib/domain/folgeantrag';
+	import { gefuehrteWahl } from '#lib/felder.js';
+	import { erfordernisabweichung } from '#lib/domain/folgeantrag.js';
 	import {
 		empfehlungMitReglement,
 		empfehlungUniversal,
@@ -30,8 +30,8 @@
 		NICHT_ANGEKUENDIGT_OHNE_REGLEMENT,
 		NICHT_ANGEKUENDIGT_WEGE,
 		type Universalvariante
-	} from '$lib/domain/ausnahmen';
-	import type { Ergebnistyp } from '$lib/domain/regelwerk';
+	} from '#lib/domain/ausnahmen.js';
+	import type { Ergebnistyp } from '#lib/domain/regelwerk.js';
 
 	interface Grundantrag {
 		id: string;
@@ -293,7 +293,7 @@
 				`use:gefuehrteWahl` und `selected` statt `bind:value`: Die Wahl schaltet
 				das halbe Formular um, muss dem Programm also bekannt sein — `bind:value`
 				löschte dabei eine Wahl, die vor der Hydration getroffen wurde
-				(`$lib/felder`, `gefuehrteWahl`). Die Zuordnung ist ausgeschrieben statt
+				(`#lib/felder.js`, `gefuehrteWahl`). Die Zuordnung ist ausgeschrieben statt
 				als Typzusicherung: Was nicht «folgeantrag» heisst, ist «neu», und das ist
 				die vorsichtigere der beiden Antworten.
 			-->

@@ -6,9 +6,9 @@
 	 * Die fehlenden Häuser stehen mit Namen da — «es fehlen Weisungen» hilft
 	 * nicht weiter, wenn man wissen muss, wen man anrufen soll.
 	 */
-	import { weisungInWorten } from '$lib/domain/weisung';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
+	import { weisungInWorten } from '#lib/domain/weisung.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
 
 	let { data, form } = $props();
 

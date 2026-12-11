@@ -21,29 +21,29 @@
  * da. Alle Namen sind erfunden.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung, schliesseVersammlung } from '$lib/server/versammlungen';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { erstelleGeschaeft } from '$lib/server/geschaeft';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung, schliesseVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { erstelleGeschaeft } from '#lib/server/geschaeft.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
 import {
 	bearbeiteTraktandum,
 	holeTraktanden,
 	nimmTraktandumAuf,
 	setzeGewaehltesErfordernis
-} from '$lib/server/traktanden';
-import { stelleEntwurfZusammen } from '$lib/server/protokoll';
-import { bestaetigeAnwesenheit, lasseDurchDritteEin } from '$lib/server/anwesenheit';
-import { erklaereAusstand } from '$lib/server/ausstand';
-import { erfasseVollmachten, holeParteien } from '$lib/server/vollmacht';
-import { gibStimmenAb, holeErgebnis, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
-import { speichereLesarten } from '$lib/server/lesarten';
-import { gibVerwaltungsangabe } from '$lib/server/verwaltungsangabe';
-import { stelleAbendzusammenstellungZusammen } from '$lib/server/gemeinsamesprotokoll';
-import { andereLesartInWorten } from '$lib/domain/auszaehlung';
-import { vertreterkennung } from '$lib/domain/vollmacht';
+} from '#lib/server/traktanden.js';
+import { stelleEntwurfZusammen } from '#lib/server/protokoll.js';
+import { bestaetigeAnwesenheit, lasseDurchDritteEin } from '#lib/server/anwesenheit.js';
+import { erklaereAusstand } from '#lib/server/ausstand.js';
+import { erfasseVollmachten, holeParteien } from '#lib/server/vollmacht.js';
+import { gibStimmenAb, holeErgebnis, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
+import { speichereLesarten } from '#lib/server/lesarten.js';
+import { gibVerwaltungsangabe } from '#lib/server/verwaltungsangabe.js';
+import { stelleAbendzusammenstellungZusammen } from '#lib/server/gemeinsamesprotokoll.js';
+import { andereLesartInWorten } from '#lib/domain/auszaehlung.js';
+import { vertreterkennung } from '#lib/domain/vollmacht.js';
 import {
 	VERWALTUNG_ABBERUFUNG_AUSSTAND_PROTOKOLL,
 	VERWALTUNG_ABBERUFUNG_TROTZ_HAKEN_PROTOKOLL,
@@ -52,7 +52,7 @@ import {
 	VERWALTUNG_ANGABE_KUENDIGUNG_AUSSTAND_PROTOKOLL,
 	VERWALTUNG_ANGABE_KUENDIGUNG_PROTOKOLL,
 	VERWALTUNG_WAHL_TROTZ_HAKEN_PROTOKOLL
-} from '$lib/domain/mehrhinweise';
+} from '#lib/domain/mehrhinweise.js';
 import { pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

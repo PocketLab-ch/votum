@@ -1,40 +1,40 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { text } from '$lib/server/formular';
-import { ZUSTANDSNAMEN } from '$lib/domain/anwesenheit';
-import { holePersonen } from '$lib/server/personen';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { text } from '#lib/server/formular.js';
+import { ZUSTANDSNAMEN } from '#lib/domain/anwesenheit.js';
+import { holePersonen } from '#lib/server/personen.js';
 import {
 	bestaetigeAnwesenheit,
 	erfasseVerlassenDerVersammlung,
 	holeUebersicht,
 	loeseZugangAuf
-} from '$lib/server/anwesenheit';
-import { holeGeraete, widerrufeSitzungen } from '$lib/server/zugangssitzung';
-import { kurznamen } from '$lib/domain/kurzname';
-import { laengsteZweitfrist } from '$lib/server/reglement';
+} from '#lib/server/anwesenheit.js';
+import { holeGeraete, widerrufeSitzungen } from '#lib/server/zugangssitzung.js';
+import { kurznamen } from '#lib/domain/kurzname.js';
+import { laengsteZweitfrist } from '#lib/server/reglement.js';
 import {
 	holeOffeneSaalmeldungen,
 	lehneSaalmeldungAb,
 	ordneSaalmeldungZu
-} from '$lib/server/saaleinstieg';
-import { lehneAnmeldungAb, erfasseListe } from '$lib/server/anwesenheit';
-import { holeVersammlung, setzeWandbild } from '$lib/server/versammlungen';
-import { fragtNachPapier, fristAmAbend } from '$lib/domain/versammlung';
-import type { Wandbildart } from '$lib/domain/versammlung';
+} from '#lib/server/saaleinstieg.js';
+import { lehneAnmeldungAb, erfasseListe } from '#lib/server/anwesenheit.js';
+import { holeVersammlung, setzeWandbild } from '#lib/server/versammlungen.js';
+import { fragtNachPapier, fristAmAbend } from '#lib/domain/versammlung.js';
+import type { Wandbildart } from '#lib/domain/versammlung.js';
 import QRCode from 'qrcode';
-import { gibCodeMitBildAus } from '$lib/server/codeausgabe';
-import { mitberechtigtenSaetze, papiervermerkAusFormular } from '$lib/server/einlassaktionen';
+import { gibCodeMitBildAus } from '#lib/server/codeausgabe.js';
+import { mitberechtigtenSaetze, papiervermerkAusFormular } from '#lib/server/einlassaktionen.js';
 import {
 	hebePapierabgabeAuf,
 	holeBeantwortete,
 	holePapierabgaben,
 	vermerkePapierabgabe
-} from '$lib/server/papierabgabe';
-import { nichtGefragte } from '$lib/domain/stimmabgabe';
-import { holeOderErzeugeAbendmerkmal } from '$lib/server/saaleinstieg';
-import { herkunft } from '$lib/server/herkunft';
-import { verkuendeStand } from '$lib/server/versammlungsstand';
-import { codeAusScan, gruppiere } from '$lib/domain/zugang';
+} from '#lib/server/papierabgabe.js';
+import { nichtGefragte } from '#lib/domain/stimmabgabe.js';
+import { holeOderErzeugeAbendmerkmal } from '#lib/server/saaleinstieg.js';
+import { herkunft } from '#lib/server/herkunft.js';
+import { verkuendeStand } from '#lib/server/versammlungsstand.js';
+import { codeAusScan, gruppiere } from '#lib/domain/zugang.js';
 
 import {
 	eroeffneAmAbend,
@@ -42,7 +42,7 @@ import {
 	hausbefundssatz,
 	holeTafel,
 	lasseEin
-} from '$lib/server/versammlungstag';
+} from '#lib/server/versammlungstag.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

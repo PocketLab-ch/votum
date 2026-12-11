@@ -15,7 +15,7 @@ import {
 	namensformen,
 	schild,
 	type Namenstraeger
-} from '$lib/domain/namensschutz';
+} from '#lib/domain/namensschutz.js';
 
 const GEMEINSCHAFT: Namenstraeger[] = [
 	{ id: 'p1', name: 'Anna Meier' },

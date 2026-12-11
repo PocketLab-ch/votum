@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
+	import { absenden } from '#lib/absenden.js';
 	/**
 	 * Die laufende Abstimmung ohne Ergebnis abbrechen (H6; Laien- und
 	 * Fachprüfung 14.10.2026, F-1). An **einer** Stelle gebaut, in beiden

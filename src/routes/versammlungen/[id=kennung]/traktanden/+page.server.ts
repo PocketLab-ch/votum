@@ -1,6 +1,6 @@
-import { lesartKartensatz } from '$lib/domain/auszaehlung';
+import { lesartKartensatz } from '#lib/domain/auszaehlung.js';
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	ANTRAGSTELLERARTEN,
 	hinweiseZu,
@@ -8,47 +8,47 @@ import {
 	type Antragstellerart,
 	type TraktandumEingabe,
 	type Traktandumart
-} from '$lib/domain/traktanden';
-import { GROESSTE_TIEFE } from '$lib/domain/traktandenbaum';
+} from '#lib/domain/traktanden.js';
+import { GROESSTE_TIEFE } from '#lib/domain/traktandenbaum.js';
 import {
 	erfordernisAusKnoten,
 	umstrittenSatz,
 	waehlbareErfordernisse,
 	type Erfordernis
-} from '$lib/domain/entscheidbaum';
-import { umstrittenBeiStrengererKlausel } from '$lib/domain/reglement';
-import { holeRegelwerk, knotenDerFassung, knotenFuerUmstritten } from '$lib/rules';
+} from '#lib/domain/entscheidbaum.js';
+import { umstrittenBeiStrengererKlausel } from '#lib/domain/reglement.js';
+import { holeRegelwerk, knotenDerFassung, knotenFuerUmstritten } from '#lib/rules/index.js';
 import {
 	ausstandMitVollmachten,
 	mehrhinweise,
 	neuAnZweiterHinweis
-} from '$lib/domain/mehrhinweise';
+} from '#lib/domain/mehrhinweise.js';
 import {
 	erklaereAusstand,
 	holeAusstand,
 	holeVertreterOhnePartei,
 	holeVollmachtenImAusstand,
 	nimmAusstandZurueck
-} from '$lib/server/ausstand';
-import { holeVerwaltungsausstand } from '$lib/server/abstimmung';
-import { ausstandsmeldung, vertreterausstandsmeldung } from '$lib/domain/auszaehlung';
-import { istImEntwurf } from '$lib/domain/versammlung';
-import { ganzzahl, text } from '$lib/server/formular';
-import { haengeAn, holeAnhaengeDerVersammlung, loeseAb } from '$lib/server/anhaenge';
-import { DateiFehler } from '$lib/server/dateien';
-import { holeLesarten } from '$lib/server/lesarten';
-import { holeTraktandenMitEinladungsmehr } from '$lib/server/einladungsmehr';
-import { holeEigentuemer, stimmkraftAnsicht } from '$lib/server/eigentuemer';
-import { listeGemeinschaften } from '$lib/server/gemeinschaften';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { zaehleVollmachten } from '$lib/server/vollmacht';
-import { holeTagDerVersammlung } from '$lib/server/versammlungstag';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeMomentaufnahme } from '$lib/server/freigabe';
-import { kiEingerichtet } from '$lib/server/ki';
-import { haltEntscheidFest, pruefeTraktandum } from '$lib/server/traktandenpruefung';
-import { reichtDieZeit, verfuegbarkeit, verlangeEntscheid, type KiFunktion } from '$lib/domain/ki';
-import { pruefpunkteFuer } from '$lib/domain/traktandenpruefung';
+} from '#lib/server/ausstand.js';
+import { holeVerwaltungsausstand } from '#lib/server/abstimmung.js';
+import { ausstandsmeldung, vertreterausstandsmeldung } from '#lib/domain/auszaehlung.js';
+import { istImEntwurf } from '#lib/domain/versammlung.js';
+import { ganzzahl, text } from '#lib/server/formular.js';
+import { haengeAn, holeAnhaengeDerVersammlung, loeseAb } from '#lib/server/anhaenge.js';
+import { DateiFehler } from '#lib/server/dateien.js';
+import { holeLesarten } from '#lib/server/lesarten.js';
+import { holeTraktandenMitEinladungsmehr } from '#lib/server/einladungsmehr.js';
+import { holeEigentuemer, stimmkraftAnsicht } from '#lib/server/eigentuemer.js';
+import { listeGemeinschaften } from '#lib/server/gemeinschaften.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { zaehleVollmachten } from '#lib/server/vollmacht.js';
+import { holeTagDerVersammlung } from '#lib/server/versammlungstag.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeMomentaufnahme } from '#lib/server/freigabe.js';
+import { kiEingerichtet } from '#lib/server/ki.js';
+import { haltEntscheidFest, pruefeTraktandum } from '#lib/server/traktandenpruefung.js';
+import { reichtDieZeit, verfuegbarkeit, verlangeEntscheid, type KiFunktion } from '#lib/domain/ki.js';
+import { pruefpunkteFuer } from '#lib/domain/traktandenpruefung.js';
 import {
 	bearbeiteTraktandum,
 	bestaetigeTraktandenliste,
@@ -60,9 +60,9 @@ import {
 	oeffneTraktandenlisteWieder,
 	setzeNummer,
 	verschiebeTraktandum
-} from '$lib/server/traktanden';
+} from '#lib/server/traktanden.js';
 import type { Actions, PageServerLoad } from './$types';
-import { holeBetreiber } from '$lib/server/betreiber';
+import { holeBetreiber } from '#lib/server/betreiber.js';
 
 /**
  * Wie viele Traktanden ein Sammellauf höchstens an das Modell schickt.

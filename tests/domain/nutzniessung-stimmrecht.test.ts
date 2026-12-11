@@ -16,10 +16,10 @@ import {
 	gegenstandAus,
 	stimmrechtBeiNutzniessung,
 	type Beschlussgegenstand
-} from '$lib/domain/nutzniessung';
-import { GESCHAEFTSARTEN, type Geschaeftsart } from '$lib/domain/regelwerk';
-import { holeRegelwerk } from '$lib/rules';
-import { SONDERINHALT_KNOTEN } from '$lib/rules/quorum-2026-10-19';
+} from '#lib/domain/nutzniessung.js';
+import { GESCHAEFTSARTEN, type Geschaeftsart } from '#lib/domain/regelwerk.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { SONDERINHALT_KNOTEN } from '#lib/rules/quorum-2026-10-19.js';
 
 const OHNE_VEREINBARUNG = { holderName: 'Frau Keller', hasAgreement: false };
 

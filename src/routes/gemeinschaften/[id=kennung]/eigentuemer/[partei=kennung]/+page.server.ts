@@ -20,8 +20,8 @@
  * auseinander, sobald eine davon etwas mehr tut.
  */
 import { error, fail, redirect } from '@sveltejs/kit';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { hatFreigegebeneVersammlung } from '$lib/server/versammlungen';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { hatFreigegebeneVersammlung } from '#lib/server/versammlungen.js';
 import {
 	bearbeiteEigentuemer,
 	entferneEigentuemer,
@@ -29,24 +29,24 @@ import {
 	holeEigentuemer,
 	stimmkraftAnsicht,
 	trageMiteigentumEin
-} from '$lib/server/eigentuemer';
-import { alsGespeichert, personenliste } from '$lib/domain/personenangaben';
+} from '#lib/server/eigentuemer.js';
+import { alsGespeichert, personenliste } from '#lib/domain/personenangaben.js';
 import {
 	entferneMitberechtigten,
 	holeMitberechtigteJeHuelle,
 	nimmMitberechtigtenAuf,
 	setzeVertretung,
 	setzeZustelladresse
-} from '$lib/server/mitberechtigte';
-import { archiviere, holeAusArchiv } from '$lib/server/archivieren';
-import { holePersonen, setzePersonenbemerkung } from '$lib/server/personen';
+} from '#lib/server/mitberechtigte.js';
+import { archiviere, holeAusArchiv } from '#lib/server/archivieren.js';
+import { holePersonen, setzePersonenbemerkung } from '#lib/server/personen.js';
 import {
 	pruefeEinheitGehoert,
 	pruefeParteiGehoert,
 	pruefePersonAnZeile
-} from '$lib/server/zugehoerigkeit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { text } from '$lib/server/formular';
+} from '#lib/server/zugehoerigkeit.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { text } from '#lib/server/formular.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Heute in Schweizer Zeit, als Datum ohne Uhrzeit. */

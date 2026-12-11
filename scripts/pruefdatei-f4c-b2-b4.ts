@@ -62,7 +62,7 @@
  *
  *   ./node_modules/.bin/vite-node scripts/pruefdatei-f4c-b2-b4.ts > <ziel>.md
  */
-import { LESARTEN_VORGABE, lesartVon } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE, lesartVon } from '#lib/domain/lesarten.js';
 import {
 	AUSSTAND_NICHT_BESCHLUSSFAEHIG,
 	AUSSTAND_ZAEHLT_LEITUNG,
@@ -83,15 +83,15 @@ import {
 	AUSSTAND_NICHT_GEERBT,
 	verwaltungssaetzeVorDemEroeffnen,
 	verwaltungssatzEinladung
-} from '$lib/domain/mehrhinweise';
-import { teilentschiedenSatz } from '$lib/domain/abstimmung';
-import { folgeantraegeAngenommenSatz, teileEntschiedenSatz } from '$lib/domain/protokoll';
-import { quittungVonHand, VON_HAND_AUSSTAND_RISIKO } from '$lib/domain/vonhand';
-import { ausstandsbefund, beteiligungDerAnwesenden, beteiligungOhneAusstand } from '$lib/domain/anwesenheit';
-import { ausstandFehlteAmBeschluss, ausstandFehlteSatz } from '$lib/domain/protokoll';
-import type { Ausstandsbeschlussfaehigkeit, Verwaltungsvollmachtwahl } from '$lib/domain/lesarten';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
-import { bedingungInWorten, stelleBeschlussfaehigkeitFest } from '$lib/domain/beschlussfaehigkeit';
+} from '#lib/domain/mehrhinweise.js';
+import { teilentschiedenSatz } from '#lib/domain/abstimmung.js';
+import { folgeantraegeAngenommenSatz, teileEntschiedenSatz } from '#lib/domain/protokoll.js';
+import { quittungVonHand, VON_HAND_AUSSTAND_RISIKO } from '#lib/domain/vonhand.js';
+import { ausstandsbefund, beteiligungDerAnwesenden, beteiligungOhneAusstand } from '#lib/domain/anwesenheit.js';
+import { ausstandFehlteAmBeschluss, ausstandFehlteSatz } from '#lib/domain/protokoll.js';
+import type { Ausstandsbeschlussfaehigkeit, Verwaltungsvollmachtwahl } from '#lib/domain/lesarten.js';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { bedingungInWorten, stelleBeschlussfaehigkeitFest } from '#lib/domain/beschlussfaehigkeit.js';
 import {
 	andereLesartInWorten,
 	andereLesartenVon,
@@ -100,11 +100,11 @@ import {
 	zaehleAus,
 	zaehleSummenAus,
 	type Vertretung
-} from '$lib/domain/auszaehlung';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
-import { vertreterkennung } from '$lib/domain/vollmacht';
-import { holeRegelwerk } from '$lib/rules';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
+import { vertreterkennung } from '#lib/domain/vollmacht.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const zeilen: string[] = [];
 const aus = (...z: string[]) => zeilen.push(...z);

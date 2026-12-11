@@ -1,15 +1,15 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	ROLLEN,
 	VERWALTUNG_VORBEHALTEN,
 	darfStammdatenAendern,
 	rolleInWorten,
 	type Rolle
-} from '$lib/domain/rollen';
-import { MINDESTLAENGE } from '$lib/domain/kennwort';
-import { datumLang, tagVon } from '$lib/domain/datum';
-import { text } from '$lib/server/formular';
+} from '#lib/domain/rollen.js';
+import { MINDESTLAENGE } from '#lib/domain/kennwort.js';
+import { datumLang, tagVon } from '#lib/domain/datum.js';
+import { text } from '#lib/server/formular.js';
 import {
 	aendereRolle,
 	holeKonten,
@@ -19,8 +19,8 @@ import {
 	setzeKennwort,
 	setzeVerknuepfungsfenster,
 	loeseVerknuepfung
-} from '$lib/server/benutzer';
-import { istEingerichtet } from '$lib/server/authentik';
+} from '#lib/server/benutzer.js';
+import { istEingerichtet } from '#lib/server/authentik.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

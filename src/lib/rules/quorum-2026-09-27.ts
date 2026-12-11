@@ -167,7 +167,7 @@
  * vor; E. 3 trägt den Satz sinngemäss («ein früherer Beschluss nur soweit
  * verbindlich bleibt, als er nicht …», Fach S6H-F-2, nachgetragen in Schritt 7).
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_09_26 } from './quorum-2026-09-26';
 
 const KNOTEN_NEU: Record<string, Partial<Ergebnisknoten>> = {
@@ -307,4 +307,4 @@ export const REGELWERK_2026_09_27 = {
 		const neu = KNOTEN_NEU[k.id];
 		return neu ? { ...k, ...neu } : k;
 	})
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

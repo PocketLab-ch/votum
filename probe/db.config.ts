@@ -16,8 +16,7 @@ export default defineConfig({
 	},
 	resolve: {
 		alias: {
-			$lib: new URL('../src/lib', import.meta.url).pathname,
-			'$env/dynamic/private': new URL('../tests/db/env-ersatz.ts', import.meta.url).pathname
+			'$app/env/private': new URL('../tests/db/env-ersatz.ts', import.meta.url).pathname
 		}
 	}
 });

@@ -3,11 +3,11 @@
 		beschluesseInWorten,
 		versammlungInWorten,
 		versammlungsartInWorten
-	} from '$lib/domain/historiesuche';
-	import { datumLang } from '$lib/domain/datum';
-	import { punktdatum } from '$lib/domain/listensuche';
-	import { zustandsname } from '$lib/domain/versammlung';
-	import { anfangswert } from '$lib/felder';
+	} from '#lib/domain/historiesuche.js';
+	import { datumLang } from '#lib/domain/datum.js';
+	import { punktdatum } from '#lib/domain/listensuche.js';
+	import { zustandsname } from '#lib/domain/versammlung.js';
+	import { anfangswert } from '#lib/felder.js';
 
 	let { data } = $props();
 

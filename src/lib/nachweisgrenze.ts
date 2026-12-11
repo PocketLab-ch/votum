@@ -14,9 +14,9 @@
  * kleinen Fotos. Bei sechs grossen Scans hilft nur die Prüfung im Browser,
  * die das Absenden gar nicht erst zulässt.
  *
- * Liegt ausserhalb von `$lib/server`, weil der Browser dieselbe Zahl braucht.
+ * Liegt ausserhalb von `#lib/server`, weil der Browser dieselbe Zahl braucht.
  * **`HOECHSTGROESSE` gilt für jede Ablage**, nicht nur für Nachweise
- * (`$lib/server/dateien` reicht sie weiter): Wer sie ändert, ändert die Grenze
+ * (`#lib/server/dateien.js` reicht sie weiter): Wer sie ändert, ändert die Grenze
  * aller Hochladewege und muss die Rechnung oben neu machen.
  */
 import type { Attachment } from 'svelte/attachments';

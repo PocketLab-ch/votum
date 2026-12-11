@@ -14,7 +14,7 @@ import {
 	VORLESEN_OHNE_ZWEITEN_SATZ,
 	VORSITZ_WECHSEL_OHNE_HAEKCHEN,
 	widerspruchVorlesen
-} from '$lib/domain/auszaehlung';
+} from '#lib/domain/auszaehlung.js';
 
 const ohneLeerraum = (t: string) => t.replace(/\n> ?/g, ' ').replace(/\s+/g, ' ');
 const v = VORLESEN_OHNE_ZWEITEN_SATZ;

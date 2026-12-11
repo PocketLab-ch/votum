@@ -1,14 +1,14 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { planeUmlegung, umlegungsmeldung } from '$lib/domain/umlegen';
-import type { Betriebsart, Versammlungsart } from '$lib/domain/versammlung';
-import { text } from '$lib/server/formular';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { planeUmlegung, umlegungsmeldung } from '#lib/domain/umlegen.js';
+import type { Betriebsart, Versammlungsart } from '#lib/domain/versammlung.js';
+import { text } from '#lib/server/formular.js';
 import {
 	aendereVersammlungstag,
 	holeMittagende,
 	holeVersammlungstag,
 	legeAngabenUm
-} from '$lib/server/versammlungstag';
+} from '#lib/server/versammlungstag.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

@@ -11,9 +11,9 @@
  * Absage vom Wächter statt aus dem Code kommt.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { fuehreUebernahmeAus } from '$lib/server/uebernahme';
-import { FachlicherFehler, fremdeGemeinschaft } from '$lib/domain/fehler';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { fuehreUebernahmeAus } from '#lib/server/uebernahme.js';
+import { FachlicherFehler, fremdeGemeinschaft } from '#lib/domain/fehler.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiberA: string;

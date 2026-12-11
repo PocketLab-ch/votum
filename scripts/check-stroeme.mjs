@@ -15,7 +15,7 @@
  *
  * **Die Regel.** Wer `text/event-stream` schreibt, baut eine Antwort von Hand —
  * und vergisst dabei früher oder später einen Kopf. Die Antwort kommt deshalb
- * aus `stromantwort()` in `$lib/server/ereignisstrom`, und diese eine Stelle
+ * aus `stromantwort()` in `#lib/server/ereignisstrom.js`, und diese eine Stelle
  * trägt alles, was ein Strom braucht.
  *
  * Läuft in `npm run pruefen`. Bricht mit Rückgabewert 1 ab.
@@ -77,7 +77,7 @@ for (const pfad of dateienUnter(join(WURZEL, 'src'))) {
 	befunde.push(
 		`${kurz}:${zeile}\n` +
 			'  Baut die Kopfzeilen eines Ereignisstroms selbst.\n' +
-			`  Richtig ist \`stromantwort(strom)\` aus \`$lib/server/ereignisstrom\` — sonst fehlt\n` +
+			`  Richtig ist \`stromantwort(strom)\` aus \`#lib/server/ereignisstrom.js\` — sonst fehlt\n` +
 			'  früher oder später `x-accel-buffering: no`, und ein Proxy puffert den Strom weg.'
 	);
 }
@@ -94,7 +94,7 @@ for (const pfad of dateienUnter(join(WURZEL, 'src'))) {
  * Die Leitungsseite hatte den Schutz seit dem 15.08. als eigene Zeile, die
  * Anwesenheitsseite bekam den Strom später und hatte ihn nicht. Zwei Fassungen
  * derselben Regel — die zweite fehlte einfach. Deshalb steht sie jetzt in
- * `$lib/nachziehen`, und `invalidateAll` gehört nirgends sonst hin.
+ * `#lib/nachziehen.js`, und `invalidateAll` gehört nirgends sonst hin.
  */
 const NACHZIEH_HEIMAT = 'src/lib/nachziehen.ts';
 
@@ -117,7 +117,7 @@ for (const pfad of dateienUnter(join(WURZEL, 'src'), /\.(ts|js|svelte)$/)) {
 	befunde.push(
 		`${kurz}:${zeile}\n` +
 			'  Ruft `invalidateAll()` selbst.\n' +
-			'  Richtig ist `nachziehen()` aus `$lib/nachziehen` — sonst reisst der nächste\n' +
+			'  Richtig ist `nachziehen()` aus `#lib/nachziehen.js` — sonst reisst der nächste\n' +
 			'  Formular-Versand den Datenabruf ab, und «Failed to fetch» steht in der Konsole.'
 	);
 }

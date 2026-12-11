@@ -4,10 +4,10 @@
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { holeRegelwerk } from '$lib/rules';
-import { erfordernisAusKnoten, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { knotenVon } from '$lib/domain/regelwerk';
-import { wendeReglementAn, type Enthaltungseinstellung } from '$lib/domain/reglement';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { erfordernisAusKnoten, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { knotenVon } from '#lib/domain/regelwerk.js';
+import { wendeReglementAn, type Enthaltungseinstellung } from '#lib/domain/reglement.js';
 import {
 	pruefeUebernahme,
 	ordneVorlagen,
@@ -15,10 +15,10 @@ import {
 	type Traktandumvorlage,
 	type Uebernahmebefund,
 	type Uebernahmequelle
-} from '$lib/domain/traktandenvorlage';
+} from '#lib/domain/traktandenvorlage.js';
 import { zieheOrdnungNach } from './geschaeft';
 import { holeFassungsabdruck } from './protokoll';
-import { datumLang, kalendertag } from '$lib/domain/datum';
+import { datumLang, kalendertag } from '#lib/domain/datum.js';
 import {
 	holeEnthaltungseinstellungIn,
 	holeReglementsregelnIn,
@@ -26,12 +26,12 @@ import {
 	VERWALTUNGSKNOTEN,
 	type Reglementsregeln
 } from './erfordernisse';
-import { verlangeZustand, type Versammlungsart } from '$lib/domain/versammlung';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
+import { verlangeZustand, type Versammlungsart } from '#lib/domain/versammlung.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { holeReglementsregeln } from './reglement';
-import type { Id } from '$lib/domain/types';
-import type { Lesartenwahl } from '$lib/domain/lesarten';
+import type { Id } from '#lib/domain/types.js';
+import type { Lesartenwahl } from '#lib/domain/lesarten.js';
 import { holeLesartenIn } from './lesarten';
 
 /**

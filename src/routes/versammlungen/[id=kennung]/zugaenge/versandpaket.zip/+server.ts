@@ -1,14 +1,14 @@
 import { error, redirect } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { erzeugeVersandpaket } from '$lib/server/versandpaket';
-import { ausserAbsage } from '$lib/server/nulsperre';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { erzeugeVersandpaket } from '#lib/server/versandpaket.js';
+import { ausserAbsage } from '#lib/server/nulsperre.js';
 import type { RequestHandler } from './$types';
-import { herkunft } from '$lib/server/herkunft';
+import { herkunft } from '#lib/server/herkunft.js';
 
 /**
  * Das Versandpaket zum Herunterladen.
  *
- * Was darin liegt und warum, steht in `$lib/server/versandpaket`. Hier bleibt
+ * Was darin liegt und warum, steht in `#lib/server/versandpaket.js`. Hier bleibt
  * nur der Weg hinaus.
  *
  * POST und nicht GET, wie beim Sammel-PDF: Hier geschieht etwas Unumkehrbares —

@@ -5,9 +5,9 @@
  * am gemeinsamen Abend dieselben Zeilen ohne Namen.
  */
 import { describe, expect, it } from 'vitest';
-import { betroffenenzeilen } from '$lib/domain/protokoll';
-import { NICHT_IM_STAND } from '$lib/domain/auszaehlung';
-import { nutzniessungenDerBetroffenen } from '$lib/domain/nutzniessung';
+import { betroffenenzeilen } from '#lib/domain/protokoll.js';
+import { NICHT_IM_STAND } from '#lib/domain/auszaehlung.js';
+import { nutzniessungenDerBetroffenen } from '#lib/domain/nutzniessung.js';
 
 const MIT = { namentlich: true };
 const OHNE = { namentlich: false };

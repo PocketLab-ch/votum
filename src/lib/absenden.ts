@@ -1,5 +1,5 @@
 import { applyAction } from '$app/forms';
-import type { SubmitFunction } from '@sveltejs/kit';
+import type { SubmitFunction } from '$app/forms';
 import { tick } from 'svelte';
 
 /**
@@ -87,7 +87,7 @@ export interface Absendeart {
  * schickt, ein abgeschnittener Rumpf. Die abgelaufene Anmeldung gehörte bis
  * zum 27.08.2026 auch dazu; seither beantwortet der Haken eine abgefangene
  * Absendung mit einer Umleitung im Rumpf
- * (`$lib/server/absageantwort.ts`), und sie landet hier nicht mehr.
+ * (`#lib/server/absageantwort.js`), und sie landet hier nicht mehr.
  *
  * Der Satz nennt deshalb, was bleibt, und einen Weg, der die Eingaben behält.
  */
@@ -187,6 +187,35 @@ export function geradeAbgesendet(): boolean {
 	return offeneAbsendungen > 0;
 }
 
+/** Die Adresse, auf der eine Absendung landet: Pfad und Abfrage ohne `?/name`. */
+function landeadresse(aktion: URL): string {
+	const ziel = new URL(aktion);
+	for (const schluessel of ziel.searchParams.keys()) {
+		if (schluessel.startsWith('/')) {
+			ziel.searchParams.delete(schluessel);
+			break;
+		}
+	}
+	return ziel.pathname + ziel.search;
+}
+
+/**
+ * Das Ergebnis einer Absendung auf der Seite anwenden, auf der das Formular
+ * steht, wie bis SvelteKit 2.
+ *
+ * **Warum `navigate: false`** (Umstieg auf Kit 3, 11.12.2026). Seit Kit 3
+ * navigiert `update()` zur Adresse, auf der die Absendung landet, sobald sie
+ * nicht die aktuelle ist. Ein Formular mit `action="?/aktion"` ersetzt im
+ * Browser den ganzen Abfrageteil; auf `…/eigentuemer?stichtag=…` liesse jede
+ * Absendung den Stichtag fallen. Kit 2 wendete das Ergebnis einer Aktion auf
+ * derselben Seite immer an Ort und Stelle an, und darauf sind die Masken
+ * gebaut. Alle Formulare mit `use:enhance` zielen auf `?/…` ihrer Seite. Deshalb trägt jedes
+ * `update()` im Haus `navigate: false`, und kein Formular steht mit blossem
+ * `use:enhance` da (Wächter `tests/waechter/absendeort.test.ts`). Umleitungen
+ * folgt Kit weiterhin.
+ */
+export const anOrt: SubmitFunction = () => async ({ update }) => update({ navigate: false });
+
 /**
  * Ein schreibendes Formular abschicken, **ohne die Seite neu zu laden**.
  *
@@ -236,7 +265,7 @@ export function geradeAbgesendet(): boolean {
  *
  * 1. **`update()` leert nur bei Erfolg.** SvelteKit ruft
  *    `HTMLFormElement.prototype.reset()` ausschliesslich bei
- *    `result.type === 'success'` (`runtime/app/forms.js`, Zeilen 99 bis 105,
+ *    `result.type === 'success'` (`runtime/app/forms/client.js`, `fallback_callback`,
  *    nachgelesen) — eine Absage behält das Getippte also von selbst. Ob bei
  *    Erfolg geleert werden **soll**, ist eine Entscheidung je Formular:
  *    Ein Erfassungsformular muss leer sein für den nächsten Eintrag, eine
@@ -311,7 +340,7 @@ export function absenden(art: Absendeart = {}): SubmitFunction {
 		laufendeHandlungen.add(handlung);
 		/*
 		 * **Auch ein Abbruch gibt frei.** SvelteKit ruft den Antwortrückruf bei
-		 * `AbortError` gar nicht auf (`runtime/app/forms.js`, Zeile 203:
+		 * `AbortError` gar nicht auf (`runtime/app/forms/client.js`, `handle_submit`:
 		 * `if (error?.name === 'AbortError') return;`), das `finally` unten liefe
 		 * dann nie. Der Schlüssel bliebe für die Lebensdauer der Seite stehen —
 		 * und weil die Anwendung clientseitig navigiert, überlebt er jeden
@@ -344,12 +373,16 @@ export function absenden(art: Absendeart = {}): SubmitFunction {
 					await applyAction({
 						type: 'failure',
 						status: 500,
-						data: { fehler: { nachricht: AUSFALLTEXT } }
+						data: { fehler: { nachricht: AUSFALLTEXT } },
+						// Seit SvelteKit 3 trägt jedes Ergebnis die Adresse, auf der die
+						// Absendung landet: die der Aktion ohne `?/name`, wie Kit sie
+						// in `get_action_location` bildet.
+						location: landeadresse(action)
 					});
 				} else if (result.type === 'error') {
 					await applyAction(result);
 				} else {
-					await update({ reset: art.reset ?? true });
+					await update({ reset: art.reset ?? true, navigate: false });
 				}
 				/*
 				 * **Der abgelehnte Wert darf nicht stehen bleiben.** `update()`

@@ -6,9 +6,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
 import {
 	EINWAND_IM_SAAL_NUR_MILDER,
 	ergebniskarte,
@@ -17,13 +17,13 @@ import {
 	HERKUNFT_FINDEN,
 	kastenResteAb,
 	UNSICHERHEIT_BEENDEN_NOTWENDIG
-} from '$lib/domain/entscheidbaum';
+} from '#lib/domain/entscheidbaum.js';
 import {
 	EINFUEHRUNG_NOCH_ANFECHTBAR_ALLE,
 	EINFUEHRUNG_NOCH_ANFECHTBAR_ZUSTELLEN,
 	karteMitReglement,
 	type Reglementsregel
-} from '$lib/domain/reglement';
+} from '#lib/domain/reglement.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import {
 	ERSETZUNGEN,
@@ -33,8 +33,8 @@ import {
 	WARTEZEIT_KK,
 	WEG_UEBER_DAS_REGLEMENT,
 	ZWECK_BELEG
-} from '$lib/rules/quorum-2026-12-05';
-import { ERWEITERT_ID, STREIT_647B, ZWECK_ID } from '$lib/rules/quorum-2026-12-03';
+} from '#lib/rules/quorum-2026-12-05.js';
+import { ERWEITERT_ID, STREIT_647B, ZWECK_ID } from '#lib/rules/quorum-2026-12-03.js';
 
 const NEU = holeRegelwerk('2026-12-05');
 const VOR = holeRegelwerk('2026-12-04');

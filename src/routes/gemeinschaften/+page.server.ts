@@ -1,7 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
-import { listeGemeinschaften } from '$lib/server/gemeinschaften';
-import { archiviereMehrere } from '$lib/server/archivieren';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { listeGemeinschaften } from '#lib/server/gemeinschaften.js';
+import { archiviereMehrere } from '#lib/server/archivieren.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {

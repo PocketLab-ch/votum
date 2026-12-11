@@ -7,9 +7,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { lesartVon, pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { lesartVon, pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
 import {
 	EINWAND_IM_SAAL_NUR_MILDER_C3B3,
 	EINWAND_IM_SAAL_NUR_MILDER_C3B4,
@@ -18,9 +18,9 @@ import {
 	resteC3b4Ab,
 	UNSICHERHEIT_BEENDEN_NOTWENDIG_C3B4,
 	UNSICHERHEIT_BEENDEN_NOTWENDIG_VORBEHALT
-} from '$lib/domain/entscheidbaum';
-import { WIDERSPRUCH_DANACH, widerspruchVorlesen } from '$lib/domain/auszaehlung';
-import { KOSTEN_DER_AUFHEBUNG } from '$lib/domain/wartezeit';
+} from '#lib/domain/entscheidbaum.js';
+import { WIDERSPRUCH_DANACH, widerspruchVorlesen } from '#lib/domain/auszaehlung.js';
+import { KOSTEN_DER_AUFHEBUNG } from '#lib/domain/wartezeit.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import {
 	BLATT,
@@ -29,9 +29,9 @@ import {
 	MEHRERE_SAEUMIGE_VOTUM,
 	VOLLMACHT_AN_IHN,
 	VOR_K
-} from '$lib/rules/quorum-2026-12-12';
-import { BLATT as BLATT_VORHER } from '$lib/rules/quorum-2026-12-11';
-import { MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER } from '$lib/rules/quorum-2026-12-10';
+} from '#lib/rules/quorum-2026-12-12.js';
+import { BLATT as BLATT_VORHER } from '#lib/rules/quorum-2026-12-11.js';
+import { MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER } from '#lib/rules/quorum-2026-12-10.js';
 
 const NEU = holeRegelwerk('2026-12-12');
 const VOR = holeRegelwerk('2026-12-11');

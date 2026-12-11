@@ -77,7 +77,7 @@ function dateien(verzeichnis) {
 const gelesen = new Map();
 
 /**
- * Löst `./x` und `$lib/server/x` auf, damit die Regel einem Helfer auch über
+ * Löst `./x` und `#lib/server/x.js` (die Datei `x.ts`) auf, damit die Regel einem Helfer auch über
  * die Dateigrenze folgen kann.
  *
  * Ohne das galt `reglement.ts` als ungebunden, obwohl es
@@ -88,9 +88,9 @@ const gelesen = new Map();
 function lade(spezifizierer, vonDatei) {
 	let pfad;
 	if (spezifizierer.startsWith('.')) pfad = resolve(dirname(vonDatei), spezifizierer);
-	else if (spezifizierer.startsWith('$lib/')) pfad = join(WURZEL, 'src', 'lib', spezifizierer.slice(5));
+	else if (spezifizierer.startsWith('#lib/')) pfad = join(WURZEL, 'src', 'lib', spezifizierer.slice(5));
 	else return null;
-	const kandidaten = [pfad + '.ts', join(pfad, 'index.ts'), pfad];
+	const kandidaten = [pfad.replace(/\.js$/, '.ts'), pfad + '.ts', join(pfad, 'index.ts'), pfad];
 	const treffer = kandidaten.find((k) => existsSync(k) && statSync(k).isFile());
 	if (!treffer) return null;
 	if (!gelesen.has(treffer)) {

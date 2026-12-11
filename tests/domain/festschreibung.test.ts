@@ -22,10 +22,10 @@
  * Die Texte im Literal sind gekürzt. Geprüft wird die Form, nicht der Wortlaut.
  */
 import { describe, expect, it } from 'vitest';
-import { andereLesartenVon, zaehleAus, zaehleSummenAus } from '$lib/domain/auszaehlung';
-import { ausFestschreibung, festschreibung, FESTSCHREIBUNGSFORMAT } from '$lib/domain/festschreibung';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Snapshot, Vote } from '$lib/domain/types';
+import { andereLesartenVon, zaehleAus, zaehleSummenAus } from '#lib/domain/auszaehlung.js';
+import { ausFestschreibung, festschreibung, FESTSCHREIBUNGSFORMAT } from '#lib/domain/festschreibung.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Snapshot, Vote } from '#lib/domain/types.js';
 
 const MOMENTAUFNAHME: Snapshot = {
 	meetingId: 'v-1',

@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { datumLang } from '$lib/domain/datum';
-	import { anfangswert } from '$lib/felder';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import { nutzniessungsHinweis } from '$lib/domain/nutzniessung';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
+	import { datumLang } from '#lib/domain/datum.js';
+	import { anfangswert } from '#lib/felder.js';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import { nutzniessungsHinweis } from '#lib/domain/nutzniessung.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
 
 	let { data, form } = $props();
 

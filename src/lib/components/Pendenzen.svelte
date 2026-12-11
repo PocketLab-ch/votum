@@ -15,11 +15,11 @@
 	 * zusammengelegt wurden.
 	 */
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
-	import { fristSatz, ZUSTANDSWORT, type Pendenz, type Fristart } from '$lib/domain/pendenz';
-	import { anfangswert, gefuehrteWahl } from '$lib/felder';
-	import { datumKurz } from '$lib/domain/datum';
+	import { absenden } from '#lib/absenden.js';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
+	import { fristSatz, ZUSTANDSWORT, type Pendenz, type Fristart } from '#lib/domain/pendenz.js';
+	import { anfangswert, gefuehrteWahl } from '#lib/felder.js';
+	import { datumKurz } from '#lib/domain/datum.js';
 
 	interface Eigenschaften {
 		traktandumId: string;

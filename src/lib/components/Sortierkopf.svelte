@@ -20,7 +20,7 @@
 		ariaSortierung,
 		sortierzeichen,
 		type Sortierung
-	} from '$lib/domain/tabellensortierung';
+	} from '#lib/domain/tabellensortierung.js';
 
 	let {
 		/** Kennung der Spalte — nicht ihr Titel: Titel wechseln, Kennungen nicht. */

@@ -26,15 +26,15 @@
 	 * Schrift wie ein Satz, der bei allen sechs gleich lautete.
 	 */
 	import { page } from '$app/state';
-	import Abendregister from '$lib/components/Abendregister.svelte';
-	import Karte from '$lib/components/Karte.svelte';
+	import Abendregister from '#lib/components/Abendregister.svelte';
+	import Karte from '#lib/components/Karte.svelte';
 	import {
 		haeuserNachStammdaten,
 		haeuserZumThema,
 		hausregister,
 		STAMMDATENTHEMEN,
 		type Abendhaus
-	} from '$lib/domain/register';
+	} from '#lib/domain/register.js';
 
 	let { data } = $props();
 

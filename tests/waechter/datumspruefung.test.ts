@@ -46,11 +46,11 @@ function fueller(anzahl: number): Record<string, string> {
 		raus[`src/lib/fueller${i}.ts`] = 'export const x = 1;\n';
 	}
 	raus['src/lib/nutzer.ts'] =
-		"import { istKalendertag } from '$lib/domain/datum';\nexport const p = (t: string) => istKalendertag(t);\n";
+		"import { istKalendertag } from '#lib/domain/datum.js';\nexport const p = (t: string) => istKalendertag(t);\n";
 	// Die zweite Klasse braucht ihren eigenen Nutzer: Seit dem 02.09.2026 hat der
 	// Wächter zwei Sichtproben, und ohne diese Zeile wäre jeder Baum rot.
 	raus['src/lib/former.ts'] =
-		"import { kalendertag } from '$lib/domain/datum';\nexport const t = (d: Date) => kalendertag(d);\n";
+		"import { kalendertag } from '#lib/domain/datum.js';\nexport const t = (d: Date) => kalendertag(d);\n";
 	return raus;
 }
 
@@ -203,7 +203,7 @@ describe('Der Datumswächter', () => {
 		const nurFormer: Record<string, string> = {};
 		for (let i = 0; i < 60; i++) nurFormer[`src/lib/f${i}.ts`] = 'export const x = 1;\n';
 		nurFormer['src/lib/former.ts'] =
-			"import { kalendertag } from '$lib/domain/datum';\nexport const t = (d: Date) => kalendertag(d);\n";
+			"import { kalendertag } from '#lib/domain/datum.js';\nexport const t = (d: Date) => kalendertag(d);\n";
 		const e = lauf(baumMit(nurFormer));
 		expect(e.code).toBe(1);
 		expect(e.text).toContain('ruft `istKalendertag`');
@@ -219,7 +219,7 @@ describe('Der Datumswächter', () => {
 		const nurPruefer: Record<string, string> = {};
 		for (let i = 0; i < 60; i++) nurPruefer[`src/lib/f${i}.ts`] = 'export const x = 1;\n';
 		nurPruefer['src/lib/nutzer.ts'] =
-			"import { istKalendertag } from '$lib/domain/datum';\nexport const p = (t: string) => istKalendertag(t);\n";
+			"import { istKalendertag } from '#lib/domain/datum.js';\nexport const p = (t: string) => istKalendertag(t);\n";
 		const e = lauf(baumMit(nurPruefer));
 		expect(e.code).toBe(1);
 		expect(e.text).toContain('ruft `kalendertag`');

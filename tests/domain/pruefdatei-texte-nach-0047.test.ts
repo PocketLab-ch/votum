@@ -6,10 +6,10 @@
  * des Skripts beschrieben.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { ANGEHOERIGE_BEIM_SETZEN } from '$lib/domain/entscheidbaum';
-import { AUSLEGUNG_EBENFALLS_VERTRETEN } from '$lib/domain/auszaehlung';
-import { KLAUSEL_MIT_WENIGER_OFFEN, KLAUSEL_MIT_WENIGER_STIMMEN_OFFEN, KLAUSEL_SICHER } from '$lib/domain/reglement';
-import { BELEG_712G, BELEG_REGLEMENT, ENTHALTUNG_SATZ_WEBSITE } from '$lib/rules/quorum-2026-11-15';
+import { ANGEHOERIGE_BEIM_SETZEN } from '#lib/domain/entscheidbaum.js';
+import { AUSLEGUNG_EBENFALLS_VERTRETEN } from '#lib/domain/auszaehlung.js';
+import { KLAUSEL_MIT_WENIGER_OFFEN, KLAUSEL_MIT_WENIGER_STIMMEN_OFFEN, KLAUSEL_SICHER } from '#lib/domain/reglement.js';
+import { BELEG_712G, BELEG_REGLEMENT, ENTHALTUNG_SATZ_WEBSITE } from '#lib/rules/quorum-2026-11-15.js';
 
 describe('Prüfdatei «Texte nach 0047»', () => {
 	it('läuft und hat je Punkt einen Abschnitt mit den erzeugten Sätzen', async () => {

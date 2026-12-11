@@ -2,8 +2,8 @@
  * Story 3.6 — die Traktandenliste als PDF.
  *
  * Diese Datei liegt bei den Datenbanktests, obwohl sie keine Datenbank braucht:
- * Sie prüft Schalencode, und nur dieser Prüflauf löst `$lib/server` und
- * `$env/dynamic/private` auf. Der Umbruch selbst ist reine Rechnung und steht
+ * Sie prüft Schalencode, und nur dieser Prüflauf löst `#lib/server` und
+ * `$app/env/private` auf. Der Umbruch selbst ist reine Rechnung und steht
  * mit Wertetabelle in `tests/domain/textsatz.test.ts`.
  *
  * Geprüft wird, was sich nur am erzeugten Dokument zeigt: dass es eine gültige
@@ -13,21 +13,21 @@
  */
 import { describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
-import { erzeugeTraktandenliste } from '$lib/server/pdf/traktandenliste';
-import { fuegeZusammen } from '$lib/server/pdf/basis';
-import { erzeugeVollmachtsformular } from '$lib/server/pdf/vollmachtsformular';
+import { erzeugeTraktandenliste } from '#lib/server/pdf/traktandenliste.js';
+import { fuegeZusammen } from '#lib/server/pdf/basis.js';
+import { erzeugeVollmachtsformular } from '#lib/server/pdf/vollmachtsformular.js';
 import {
 	erzeugeVerlauf,
 	type Verlaufsangaben,
 	type VerlaufszeileImBlatt
-} from '$lib/server/pdf/verlauf';
-import { nichtZugeordnet } from '$lib/domain/verlauf';
+} from '#lib/server/pdf/verlauf.js';
+import { nichtZugeordnet } from '#lib/domain/verlauf.js';
 import { textVonSeite } from './pdftext';
-import { neutraktandenFussnote, NEUTRAKTANDUM_VERWEIS, NEUTRAKTANDUM_ZEICHEN } from '$lib/domain/einladung';
-import { VERWALTUNG_LEITUNG_EINLADUNG, VERWALTUNG_RUHEN_EINLADUNG } from '$lib/domain/mehrhinweise';
-import type { Traktandum } from '$lib/domain/traktanden';
-import type { NummerierterKnoten } from '$lib/domain/traktandenbaum';
-import { fristvermerk, type Versammlung } from '$lib/domain/versammlung';
+import { neutraktandenFussnote, NEUTRAKTANDUM_VERWEIS, NEUTRAKTANDUM_ZEICHEN } from '#lib/domain/einladung.js';
+import { VERWALTUNG_LEITUNG_EINLADUNG, VERWALTUNG_RUHEN_EINLADUNG } from '#lib/domain/mehrhinweise.js';
+import type { Traktandum } from '#lib/domain/traktanden.js';
+import type { NummerierterKnoten } from '#lib/domain/traktandenbaum.js';
+import { fristvermerk, type Versammlung } from '#lib/domain/versammlung.js';
 
 function versammlung(u: Partial<Versammlung> = {}): Versammlung {
 	return {

@@ -23,8 +23,8 @@
 	 * Knopf gibt.
 	 */
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
-	import { anfangswert } from '$lib/felder';
+	import { absenden } from '#lib/absenden.js';
+	import { anfangswert } from '#lib/felder.js';
 
 	interface Eigenschaften {
 		/** Seit wann unterbrochen wird — `null` heisst: läuft. */

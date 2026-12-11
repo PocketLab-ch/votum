@@ -58,7 +58,7 @@
  * **Kein Ergebnis ändert sich**, kein Erfordernis, keine Frage
  * (`tests/domain/fassung-2026-11-17.test.ts`).
  */
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_16 } from './quorum-2026-11-16';
 import { nachDieserFassung as nachDerVorfassung } from './quorum-2026-11-15';
 import { LEHRE_UND_GERICHT } from './quorum-2026-11-14';

@@ -1,7 +1,7 @@
 /**
  * Den Betriebszustand erheben (Story 6.3, FR-68, AD-18).
  *
- * Die Schale zum Kern in `$lib/domain/betrieb`: Sie fragt die äusseren Dienste,
+ * Die Schale zum Kern in `#lib/domain/betrieb.js`: Sie fragt die äusseren Dienste,
  * der Kern bewertet. Gefragt wird über die Erreichbarkeitsprüfung aus Story 4.1,
  * die ihr Ergebnis bereits zwischenspeichert — erreichbar länger als nicht
  * erreichbar, damit ein wiederkehrendes Netz rasch bemerkt wird.
@@ -11,8 +11,8 @@
  * Netzabgleich kann falsch gehen, und im Streitfall muss das erkennbar sein.
  * Für die Frage, was gerade zur Verfügung steht, ist sie ohne Bedeutung.
  */
-import { bewerteBetrieb, type Betriebszustand, type Dienst } from '$lib/domain/betrieb';
-import { ERREICHBARKEIT_ZEITLIMIT_MS } from '$lib/domain/anmeldewege';
+import { bewerteBetrieb, type Betriebszustand, type Dienst } from '#lib/domain/betrieb.js';
+import { ERREICHBARKEIT_ZEITLIMIT_MS } from '#lib/domain/anmeldewege.js';
 import { istEingerichtet, pruefeErreichbarkeit } from './authentik';
 import {
 	istEingerichtet as immotoolEingerichtet,

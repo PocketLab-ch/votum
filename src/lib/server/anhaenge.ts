@@ -12,11 +12,11 @@
 import { alsBetreiber } from './db';
 import { legeAb, liesHochgeladene } from './dateien';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { istImEntwurf } from '$lib/domain/versammlung';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { fremdesTraktandum } from '$lib/domain/fehler';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Id, Zeitpunkt } from '$lib/domain/types';
+import { istImEntwurf } from '#lib/domain/versammlung.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { fremdesTraktandum } from '#lib/domain/fehler.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Id, Zeitpunkt } from '#lib/domain/types.js';
 
 export type Anhangsgegenstand = 'meeting' | 'agenda_item';
 

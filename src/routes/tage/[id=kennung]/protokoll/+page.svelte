@@ -19,12 +19,13 @@
 	 * dritter Stelle — unter dem Block zum Unterzeichnen.
 	 */
 	import { enhance } from '$app/forms';
-	import { GELTUNG } from '$lib/domain/gemeinsamesprotokoll';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Signaturwege from '$lib/components/Signaturwege.svelte';
-	import Standfelder from '$lib/components/Standfelder.svelte';
-	import { LEITUNGSFELDER } from '$lib/domain/versammlung';
+	import { anOrt } from '#lib/absenden.js';
+	import { GELTUNG } from '#lib/domain/gemeinsamesprotokoll.js';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Signaturwege from '#lib/components/Signaturwege.svelte';
+	import Standfelder from '#lib/components/Standfelder.svelte';
+	import { LEITUNGSFELDER } from '#lib/domain/versammlung.js';
 
 	let { data, form } = $props();
 
@@ -168,7 +169,7 @@
 				<strong>über der Unterschriftszeile</strong> steht er, sobald das Protokoll
 				vollständig ist — solange es Entwurf ist, trägt es gar keinen Unterschriftsblock.
 			</p>
-			<form method="POST" action="?/leitung" class="felder" use:enhance>
+			<form method="POST" action="?/leitung" class="felder" use:enhance={anOrt}>
 			<Standfelder
 				felder={Object.keys(LEITUNGSFELDER)}
 				bestand={{

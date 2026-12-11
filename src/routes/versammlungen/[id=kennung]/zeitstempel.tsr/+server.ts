@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeZeitstempeldatei } from '$lib/server/zeitstempel';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeZeitstempeldatei } from '#lib/server/zeitstempel.js';
 import type { RequestHandler } from './$types';
 
 /**

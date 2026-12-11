@@ -6,21 +6,21 @@
  * Abfrage am Zeilenschutz leer aus — dieselbe Henne-Ei-Falle wie bei der
  * Anmeldung.
  */
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	holeVersammlung,
 	schliesseVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '$lib/server/freigabe';
-import { erzeugeZugaenge } from '$lib/server/zugaenge';
-import { codeAusScan, zugangsLink } from '$lib/domain/zugang';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '#lib/server/freigabe.js';
+import { erzeugeZugaenge } from '#lib/server/zugaenge.js';
+import { codeAusScan, zugangsLink } from '#lib/domain/zugang.js';
 import {
 	bestaetigeAnwesenheit,
 	erfasseListe,
@@ -30,7 +30,7 @@ import {
 	lehneAnmeldungAb,
 	loeseZugangAuf,
 	meldeTeilnahmeAn
-} from '$lib/server/anwesenheit';
+} from '#lib/server/anwesenheit.js';
 import { imKontext, ohneKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

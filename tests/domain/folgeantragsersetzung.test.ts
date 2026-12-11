@@ -8,13 +8,13 @@
  * des alten Antrags abgestimmt.
  */
 import { describe, expect, it } from 'vitest';
-import type { Durchgang } from '$lib/domain/abstimmung';
+import type { Durchgang } from '#lib/domain/abstimmung.js';
 import {
 	ergebnisLiegtAnderswo,
 	ersetzungInKuerze,
 	findeErsetzung,
 	type Ersetzungslage
-} from '$lib/domain/folgeantragsersetzung';
+} from '#lib/domain/folgeantragsersetzung.js';
 
 type D = Durchgang & { rueckkommensantragId?: string | null };
 

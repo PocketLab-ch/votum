@@ -11,8 +11,8 @@
  * dass die Anwendung davor greift — mit einem Satz statt einer rohen 500.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 /** Ein Zeichen ausserhalb der Grundebene: in JavaScript zwei Einheiten. */

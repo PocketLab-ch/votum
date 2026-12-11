@@ -17,9 +17,9 @@
  * auseinander, sobald einer geändert wird.
  */
 import type { Leistengruppe, Leistenpunkt } from './seitenleiste';
-import { schrittgruppen, type Schritt } from '$lib/domain/vorbereitung';
-import { datumLang } from '$lib/domain/datum';
-import { zustandsname } from '$lib/domain/versammlung';
+import { schrittgruppen, type Schritt } from '#lib/domain/vorbereitung.js';
+import { datumLang } from '#lib/domain/datum.js';
+import { zustandsname } from '#lib/domain/versammlung.js';
 
 export interface Ablaufeingabe {
 	versammlungId: string;

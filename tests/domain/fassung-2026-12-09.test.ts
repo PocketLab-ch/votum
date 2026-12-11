@@ -5,9 +5,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { lesartVon, pruefeLesartenImRegelwerk, SCHRIFTLICH_AUSGESCHLOSSEN } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { lesartVon, pruefeLesartenImRegelwerk, SCHRIFTLICH_AUSGESCHLOSSEN } from '#lib/domain/lesarten.js';
 import {
 	EINWAND_IM_SAAL_NUR_MILDER_C3B,
 	EINWAND_IM_SAAL_NUR_MILDER_RUECKLAUF,
@@ -21,11 +21,11 @@ import {
 	resteC2Ab,
 	UNSICHERHEIT_BEENDEN_NOTWENDIG,
 	UNSICHERHEIT_BEENDEN_NOTWENDIG_VORBEHALT
-} from '$lib/domain/entscheidbaum';
-import { karteMitReglement, type Reglementsregel } from '$lib/domain/reglement';
-import { VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '$lib/domain/vonhand';
-import { KONSULTATIV_SATZ, KONSULTATIV_WERTUNG } from '$lib/domain/konsultativ';
-import { WIDERSPRUCH_FOLGE_SCHWEIGEN } from '$lib/domain/auszaehlung';
+} from '#lib/domain/entscheidbaum.js';
+import { karteMitReglement, type Reglementsregel } from '#lib/domain/reglement.js';
+import { VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '#lib/domain/vonhand.js';
+import { KONSULTATIV_SATZ, KONSULTATIV_WERTUNG } from '#lib/domain/konsultativ.js';
+import { WIDERSPRUCH_FOLGE_SCHWEIGEN } from '#lib/domain/auszaehlung.js';
 import { saetze } from '../../scripts/lib/textform.mjs';
 import { satzlaengeInOrdnung } from './satzlaenge-schritt8';
 import {
@@ -37,9 +37,9 @@ import {
 	VERTRETENER,
 	VOLLMACHT_AN_IHN,
 	VOR_K
-} from '$lib/rules/quorum-2026-12-09';
-import { VOLLMACHT_AN_IHN as VOLLMACHT_AN_IHN_VORHER } from '$lib/rules/quorum-2026-11-15';
-import { MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER } from '$lib/rules/quorum-2026-12-07';
+} from '#lib/rules/quorum-2026-12-09.js';
+import { VOLLMACHT_AN_IHN as VOLLMACHT_AN_IHN_VORHER } from '#lib/rules/quorum-2026-11-15.js';
+import { MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER } from '#lib/rules/quorum-2026-12-07.js';
 
 const NEU = holeRegelwerk('2026-12-09');
 const VOR = holeRegelwerk('2026-12-08');

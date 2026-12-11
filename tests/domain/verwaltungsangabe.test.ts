@@ -26,7 +26,7 @@ import {
 	VERWALTUNGSANGABE_OHNE_WAHL,
 	VERWALTUNGSANGABE_SCHON_GEMACHT,
 	type Verwaltungsangabelage
-} from '$lib/domain/verwaltungsangabe';
+} from '#lib/domain/verwaltungsangabe.js';
 import {
 	VERWALTUNG_ABBERUFUNG_TROTZ_HAKEN_RUHEN,
 	VERWALTUNG_ANGABE_ANDERE_LEITUNG,
@@ -37,9 +37,9 @@ import {
 	verwaltungsangabeAngebot,
 	verwaltungsangabeProtokollsatz,
 	verwaltungssaetzeVorDemEroeffnen
-} from '$lib/domain/mehrhinweise';
-import { angabenInWorten, beschriftung, EREIGNISARTEN } from '$lib/domain/verlauf';
-import { wertwoerter } from '$lib/domain/verlaufswerte';
+} from '#lib/domain/mehrhinweise.js';
+import { angabenInWorten, beschriftung, EREIGNISARTEN } from '#lib/domain/verlauf.js';
+import { wertwoerter } from '#lib/domain/verlaufswerte.js';
 
 const WAHL_ANGENOMMEN = { titel: 'Wahl der Neu Verwaltung GmbH', art: 'wahl' as const, angenommen: true };
 const ABBERUFUNG_ABGELEHNT = { titel: 'Abberufung der Grossen Verwaltung AG', art: 'abberufung' as const, angenommen: false };

@@ -6,11 +6,11 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { ANFANG, AUSSTEHENDE_BEITRAEGE, PROZESS_ID, SCHLUSS } from '$lib/rules/quorum-2026-11-27';
-import { VOR_K } from '$lib/rules/quorum-2026-11-26';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { ANFANG, AUSSTEHENDE_BEITRAEGE, PROZESS_ID, SCHLUSS } from '#lib/rules/quorum-2026-11-27.js';
+import { VOR_K } from '#lib/rules/quorum-2026-11-26.js';
 
 const NEU = holeRegelwerk('2026-11-27');
 const VOR = holeRegelwerk('2026-11-26');

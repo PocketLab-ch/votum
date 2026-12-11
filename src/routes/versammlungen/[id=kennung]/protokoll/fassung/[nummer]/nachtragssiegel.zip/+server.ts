@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { holeNachtragspaket } from '$lib/server/nachtragssiegel';
+import { holeNachtragspaket } from '#lib/server/nachtragssiegel.js';
 import type { RequestHandler } from './$types';
 
 /**

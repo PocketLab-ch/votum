@@ -58,7 +58,7 @@
  * `f4-1-fonds` eine Einlage über einer festen Grenze des Reglements herleitete,
  * bekam das einfache Mehr (Fachprüfung der Website, Runde 2, R4: zu locker).
  */
-import type { Antwort, Ergebnisknoten, Frage, Regelwerk } from '$lib/domain/regelwerk';
+import type { Antwort, Ergebnisknoten, Frage, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_17 } from './quorum-2026-11-17';
 
 const VOR = REGELWERK_2026_11_17;

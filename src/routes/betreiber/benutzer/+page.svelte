@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { datumLang, tagVon } from '$lib/domain/datum';
-	import { anfangswert } from '$lib/felder';
+	import { datumLang, tagVon } from '#lib/domain/datum.js';
+	import { anfangswert } from '#lib/felder.js';
 	import {
 		VERKNUEPFUNGSFENSTER_TAGE,
 		verknuepfungsstand,
 		type Verknuepfungsstand
-	} from '$lib/domain/kontoverknuepfung';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
+	} from '#lib/domain/kontoverknuepfung.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
 
 	let { data, form } = $props();
 

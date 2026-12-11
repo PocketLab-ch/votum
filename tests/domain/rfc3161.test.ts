@@ -14,7 +14,7 @@ import {
 	lautetAuf,
 	streuverfahren,
 	zufallStimmt
-} from '$lib/domain/rfc3161';
+} from '#lib/domain/rfc3161.js';
 import {
 	DerFehler,
 	SEQUENCE,
@@ -25,7 +25,7 @@ import {
 	schreibeGanzzahl,
 	schreibeOid,
 	verkette
-} from '$lib/domain/asn1';
+} from '#lib/domain/asn1.js';
 import { GESTEMPELTE_PRUEFSUMME, ZEITSTEMPEL_ANTWORT } from './zeitstempel.fixture';
 
 const antwort = Uint8Array.from(Buffer.from(ZEITSTEMPEL_ANTWORT, 'base64'));

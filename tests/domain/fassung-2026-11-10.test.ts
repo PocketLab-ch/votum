@@ -9,7 +9,7 @@
  * (Typ, Bezugsgrössen und Verhalten jedes Knotens).
  */
 import { describe, expect, it, vi } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk, knotenDerFassung } from '$lib/rules';
+import { AKTUELLE_FASSUNG, holeRegelwerk, knotenDerFassung } from '#lib/rules/index.js';
 import {
 	BEGRUENDUNG,
 	BEGRUENDUNG_SATZ,
@@ -47,18 +47,18 @@ import {
 	WOHNUNG_VORHER,
 	WOHNUNG_ANWESENDE,
 	HINWEIS_ZAHLEN_ANWESENDE
-} from '$lib/rules/quorum-2026-11-10';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
-import { erfordernisAusKnoten, umstrittenSatz } from '$lib/domain/entscheidbaum';
-import { kopfbasisStreit } from '$lib/domain/mehrhinweise';
-import { lesartKartensatz } from '$lib/domain/auszaehlung';
+} from '#lib/rules/quorum-2026-11-10.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
+import { erfordernisAusKnoten, umstrittenSatz } from '#lib/domain/entscheidbaum.js';
+import { kopfbasisStreit } from '#lib/domain/mehrhinweise.js';
+import { lesartKartensatz } from '#lib/domain/auszaehlung.js';
 import {
 	LESARTEN_VORGABE,
 	knotenNachLesart,
 	pruefeLesartenImRegelwerk,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 
 const NEU = holeRegelwerk('2026-11-10');
 const VOR = holeRegelwerk('2026-11-05');
@@ -415,8 +415,8 @@ describe('Fassung 2026-11-10', () => {
 
 	it('bricht ab, wenn der alte Satz in der Vorfassung fehlt: die Ableitung verlangt ihn', async () => {
 		vi.resetModules();
-		vi.doMock('$lib/rules/quorum-2026-11-05', async () => {
-			const modul = (await vi.importActual('$lib/rules/quorum-2026-11-05')) as typeof import('$lib/rules/quorum-2026-11-05');
+		vi.doMock('#lib/rules/quorum-2026-11-05.js', async () => {
+			const modul = (await vi.importActual('#lib/rules/quorum-2026-11-05.js')) as typeof import('#lib/rules/quorum-2026-11-05.js');
 			return {
 				...modul,
 				REGELWERK_2026_11_05: {
@@ -436,9 +436,9 @@ describe('Fassung 2026-11-10', () => {
 			};
 		});
 		try {
-			await expect(import('$lib/rules/quorum-2026-11-10')).rejects.toThrow(/Fassung 2026-11-10/);
+			await expect(import('#lib/rules/quorum-2026-11-10.js')).rejects.toThrow(/Fassung 2026-11-10/);
 		} finally {
-			vi.doUnmock('$lib/rules/quorum-2026-11-05');
+			vi.doUnmock('#lib/rules/quorum-2026-11-05.js');
 			vi.resetModules();
 		}
 	});

@@ -7,20 +7,20 @@
  * werden kann.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleTraktandum } from '$lib/server/traktanden';
-import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '$lib/server/freigabe';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleTraktandum } from '#lib/server/traktanden.js';
+import { gibVersammlungFrei, nimmVersammlungsfreigabeZurueck } from '#lib/server/freigabe.js';
 import {
 	entwerteZugaenge,
 	erzeugeZugaenge,
 	holeZugangsuebersicht,
 	pruefwert
-} from '$lib/server/zugaenge';
-import { normalisiere, pruefeCode } from '$lib/domain/zugang';
-import { erzeugeZugangskarte, erzeugeZugangskarten } from '$lib/server/pdf/zugangskarte';
+} from '#lib/server/zugaenge.js';
+import { normalisiere, pruefeCode } from '#lib/domain/zugang.js';
+import { erzeugeZugangskarte, erzeugeZugangskarten } from '#lib/server/pdf/zugangskarte.js';
 import { PDFDocument } from 'pdf-lib';
 import { textVonSeite, zeilenVonSeite } from './pdftext';
 import { imKontext, ohneKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';

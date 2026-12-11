@@ -25,11 +25,11 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { alsBetreiber, sql } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Id } from '$lib/domain/types';
-import { kalendertag } from '$lib/domain/datum';
-import { neuversandVermerkt } from '$lib/domain/einladungsmehr';
-import { versandfrist } from '$lib/domain/einberufungsfrist';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Id } from '#lib/domain/types.js';
+import { kalendertag } from '#lib/domain/datum.js';
+import { neuversandVermerkt } from '#lib/domain/einladungsmehr.js';
+import { versandfrist } from '#lib/domain/einberufungsfrist.js';
 
 /** So heisst der Weg im Vermerk, wenn er aus der Mail kam. */
 export const WEG_UEBER_LINK = 'über den Link in der Erinnerung';

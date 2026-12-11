@@ -5,9 +5,9 @@
  * dass kein Mehr sich ändert, dass nur diese eine Begründung anders ist und wie sie lautet.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
 import {
 	IM_VORAUS,
 	IM_VORAUS_ANWENDUNG,
@@ -15,7 +15,7 @@ import {
 	IM_VORAUS_VORHER,
 	PROZESS_ID,
 	nachDieserFassung
-} from '$lib/rules/quorum-2026-11-24';
+} from '#lib/rules/quorum-2026-11-24.js';
 
 const NEU = holeRegelwerk('2026-11-24');
 const VOR = holeRegelwerk('2026-11-23');

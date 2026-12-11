@@ -28,7 +28,7 @@
  * Fachfragen vor dem Bau: `quellen/pruefung/zu-pruefen-2026-11-25-votum-b2a-fachfragen.md`, Bericht
  * `quellen/pruefung/berichte/2026-11-25-votum-b2a-fachfrage-fach.md`.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_12_03, VOR_K as VOR_K_VORHER, nachDieserFassung as nachDerVorfassung } from './quorum-2026-12-03';
 import { WARTEN_DANACH as WARTEN_VORHER, WARTEN_DANACH_WAHL as WARTEN_WAHL_VORHER } from './quorum-2026-12-01';
 import { NACH_K as NACH_K_VORHER, PROZESS_ID } from './quorum-2026-11-26';

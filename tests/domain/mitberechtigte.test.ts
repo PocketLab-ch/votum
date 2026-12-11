@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { pruefeMitberechtigte, sammelname } from '$lib/domain/mitberechtigte';
-import { FachlicherFehler } from '$lib/domain/fehler';
+import { pruefeMitberechtigte, sammelname } from '#lib/domain/mitberechtigte.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 
 describe('Der Sammelname', () => {
 	it('verbindet zwei Namen mit «und»', () => {

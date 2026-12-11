@@ -29,7 +29,7 @@
  * `quellen/pruefung/berichte/2026-11-21-votum-k5-g3-{laien,fach}*.md` und
  * `…-votum-k5-g3-fachfrage-fach.md` (Vorfrage zu Rz. 196).
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_29, nachDieserFassung as nachDerVorfassung } from './quorum-2026-11-29';
 import { EIGENE_SCHRANKE_ID } from './quorum-2026-11-05';
 

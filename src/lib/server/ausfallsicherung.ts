@@ -1,10 +1,10 @@
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, zeitquelle, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Id } from '$lib/domain/types';
-import { kopfstimmenUngleich, mappenpostenAus, zaehlweise } from '$lib/domain/auszaehlmappe';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Id } from '#lib/domain/types.js';
+import { kopfstimmenUngleich, mappenpostenAus, zaehlweise } from '#lib/domain/auszaehlmappe.js';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { holeMomentaufnahme } from './freigabe';
 import { holeNeueTraktandenDerZweiten, holeTraktanden } from './traktanden';
 

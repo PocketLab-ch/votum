@@ -1,13 +1,13 @@
 import { error } from '@sveltejs/kit';
-import { KARTENKEKS, KARTENKEKS_PFAD } from '$lib/server/zugangssitzung';
-import { keksSicher } from '$lib/server/keks';
-import { holeUebersicht, loeseZugangAuf } from '$lib/server/anwesenheit';
-import { holeOffeneSaalmeldungen } from '$lib/server/saaleinstieg';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { fragtNachPapier } from '$lib/domain/versammlung';
-import { holePapierabgaben } from '$lib/server/papierabgabe';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { einlassaktionen, zurKontrolle, type Kontrollkarte } from '$lib/server/einlassaktionen';
+import { KARTENKEKS, KARTENKEKS_PFAD } from '#lib/server/zugangssitzung.js';
+import { keksSicher } from '#lib/server/keks.js';
+import { holeUebersicht, loeseZugangAuf } from '#lib/server/anwesenheit.js';
+import { holeOffeneSaalmeldungen } from '#lib/server/saaleinstieg.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { fragtNachPapier } from '#lib/domain/versammlung.js';
+import { holePapierabgaben } from '#lib/server/papierabgabe.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { einlassaktionen, zurKontrolle, type Kontrollkarte } from '#lib/server/einlassaktionen.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
@@ -25,7 +25,7 @@ import type { Actions, PageServerLoad } from './$types';
  * während jemand vor einem steht.
  *
  * Sie ist **kein Ersatz**, sondern der zweite Zugang zu denselben Handlungen:
- * Beide Seiten benutzen `einlassaktionen` aus `$lib/server`. Zwei Abschriften
+ * Beide Seiten benutzen `einlassaktionen` aus `#lib/server`. Zwei Abschriften
  * liefen auseinander, und dann verhielte sich dieselbe Schaltfläche am Telefon
  * anders als am Notebook.
  */

@@ -4,12 +4,12 @@
  * Rechnung misst `lesart-ausstand.test.ts`; hier die Fassung als Daten.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
-import { pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { ausstandBleibtInDerZahl, waehleErfordernis } from '$lib/domain/entscheidbaum';
-import { angehoerigenhinweis } from '$lib/domain/auszaehlung';
-import { ANGEHOERIGE_ERSATZ, ANGEHOERIGE_HINWEIS, AUSSCHLUSS_ID } from '$lib/rules/quorum-2026-10-25';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
+import { pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { ausstandBleibtInDerZahl, waehleErfordernis } from '#lib/domain/entscheidbaum.js';
+import { angehoerigenhinweis } from '#lib/domain/auszaehlung.js';
+import { ANGEHOERIGE_ERSATZ, ANGEHOERIGE_HINWEIS, AUSSCHLUSS_ID } from '#lib/rules/quorum-2026-10-25.js';
 
 const NEU = holeRegelwerk('2026-10-25');
 const VOR = holeRegelwerk('2026-10-24');

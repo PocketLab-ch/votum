@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { manifestzeitpunkt } from '$lib/domain/datum';
-	import { anwendungInWorten } from '$lib/domain/version';
+	import { manifestzeitpunkt } from '#lib/domain/datum.js';
+	import { anwendungInWorten } from '#lib/domain/version.js';
 
 	let { data } = $props();
 

@@ -1,10 +1,10 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { erhebeLage, gibAb, holeAbgaben, nimmAbgabeZurueck } from '$lib/server/abgabe';
-import { holeGeraete } from '$lib/server/geraete';
-import { festeHerkunft } from '$lib/server/herkunft';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { erhebeLage, gibAb, holeAbgaben, nimmAbgabeZurueck } from '#lib/server/abgabe.js';
+import { holeGeraete } from '#lib/server/geraete.js';
+import { festeHerkunft } from '#lib/server/herkunft.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

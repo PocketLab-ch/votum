@@ -76,7 +76,7 @@
  * Erfassungsmaske zu Punkt 2, Rz. 110 und 111 ad Art. 712h, der
  * Website-Abzug selbst.
  */
-import type { Ergebnisknoten, Frage, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Frage, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_29, SCHRANKE_NEU, wegFuer } from './quorum-2026-10-29';
 import { HINWEIS_LESART } from './quorum-2026-10-26';
 import { HINWEIS_ERWEITERT } from './quorum-2026-10-24';

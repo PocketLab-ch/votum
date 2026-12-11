@@ -5,15 +5,15 @@
  * Rechneten sie getrennt, stünde eines Tages auf dem Papier eine andere Zahl
  * als auf dem Bildschirm — und niemand wüsste, welche gilt.
  */
-import { einsprachelesartProtokollsatz, kopfzaehlweiseProtokollsatz, lesartProtokollsatz, qualifiziertProtokollsatz, QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL, vergleichZaehltImProtokoll } from '$lib/domain/auszaehlung';
-import { EINSPRACHE_KNOTEN } from '$lib/domain/entscheidbaum';
-import { abgebrochen, massgebender } from '$lib/domain/abstimmung';
-import { grundOhneBeschluss, neuabstimmungNachRueckkommen } from '$lib/domain/rueckkommen';
+import { einsprachelesartProtokollsatz, kopfzaehlweiseProtokollsatz, lesartProtokollsatz, qualifiziertProtokollsatz, QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL, vergleichZaehltImProtokoll } from '#lib/domain/auszaehlung.js';
+import { EINSPRACHE_KNOTEN } from '#lib/domain/entscheidbaum.js';
+import { abgebrochen, massgebender } from '#lib/domain/abstimmung.js';
+import { grundOhneBeschluss, neuabstimmungNachRueckkommen } from '#lib/domain/rueckkommen.js';
 import {
 	ergebnisLiegtAnderswo,
 	findeErsetzung,
 	type Ersetzungslage
-} from '$lib/domain/folgeantragsersetzung';
+} from '#lib/domain/folgeantragsersetzung.js';
 import { holeVorgaengeFuerProtokoll } from './verlaufsabfrage';
 import {
 	beschlossen,
@@ -23,8 +23,8 @@ import {
 	beschlussGilt,
 	mehrheitGesetzt,
 	erfordernisInWorten
-} from '$lib/domain/auszaehlung';
-import { stichentscheidInWorten, zaehlweiseImKopf } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/auszaehlung.js';
+import { stichentscheidInWorten, zaehlweiseImKopf } from '#lib/domain/gemeinschaft.js';
 import { holeDurchgaenge, holeErgebnis } from './abstimmung';
 import { alsBetreiber } from './db';
 import type { BetroffeneImDurchgang } from './betroffene';
@@ -36,14 +36,14 @@ import {
 	protokollvermerkWiderspruchVorEroeffnen,
 	reglementGestattet,
 	wiederEroeffenbar
-} from '$lib/domain/ausnahmen';
+} from '#lib/domain/ausnahmen.js';
 import { holeGemeinschaft } from './gemeinschaften';
 import { holeTraktanden } from './traktanden';
 import { holeVersammlung } from './versammlungen';
 import { holeWidersprueche } from './universal';
 import type { Auswertungszeile } from './pdf/auswertung';
-import type { Versammlung } from '$lib/domain/versammlung';
-import type { Id } from '$lib/domain/types';
+import type { Versammlung } from '#lib/domain/versammlung.js';
+import type { Id } from '#lib/domain/types.js';
 
 export interface Auswertung {
 	versammlung: Versammlung;

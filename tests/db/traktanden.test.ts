@@ -5,18 +5,18 @@
  * die Eindeutigkeit der Positionen, die Sperre nach der Freigabe und dass beim
  * Verschieben keine Zeile auf einer belegten Stelle landet.
  */
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
 import {
 	erstelleEigentuemer,
 	erstelleGemeinschaftlicheZeile,
 	ordneEigentumZu,
 	stimmkraftAnsicht
-} from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { archiviere } from '$lib/server/archivieren';
+} from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { archiviere } from '#lib/server/archivieren.js';
 import {
 	bearbeiteTraktandum,
 	erstelleTraktandum,
@@ -27,12 +27,12 @@ import {
 	setzeNummer,
 	verschiebeTraktandum,
 	ziehAntragZurueck
-} from '$lib/server/traktanden';
+} from '#lib/server/traktanden.js';
 import { imKontext, ohneKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { TraktandumEingabe } from '$lib/domain/traktanden';
-import { waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { wendeReglementAn } from '$lib/domain/reglement';
-import { holeRegelwerk } from '$lib/rules';
+import type { TraktandumEingabe } from '#lib/domain/traktanden.js';
+import { waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { wendeReglementAn } from '#lib/domain/reglement.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
 
 let betreiberA: string;
 let betreiberB: string;

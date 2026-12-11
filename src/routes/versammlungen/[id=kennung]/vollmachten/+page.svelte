@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { zeitpunktKurz } from '$lib/domain/datum';
+	import { zeitpunktKurz } from '#lib/domain/datum.js';
 	import {
 		brauchtNachweis,
 		GRUNDFRAGE,
@@ -10,8 +10,8 @@
 		istBestaetigbar,
 		nachweisFehlt,
 		vertretungsgrundInWorten
-	} from '$lib/domain/vollmacht';
-	import { VERWALTUNG_HAKEN_HILFE_LEITUNG } from '$lib/domain/mehrhinweise';
+	} from '#lib/domain/vollmacht.js';
+	import { VERWALTUNG_HAKEN_HILFE_LEITUNG } from '#lib/domain/mehrhinweise.js';
 	/**
 	 * Vollmachten prüfen und führen.
 	 *
@@ -21,11 +21,12 @@
 	 * und die beendeten zuletzt.
 	 */
 	import { enhance } from '$app/forms';
-	import VollmachtFuer from '$lib/components/VollmachtFuer.svelte';
-	import { angekreuzt } from '$lib/felder';
-	import { GRENZHINWEIS, nachweisgrenze } from '$lib/nachweisgrenze';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
+	import { anOrt } from '#lib/absenden.js';
+	import VollmachtFuer from '#lib/components/VollmachtFuer.svelte';
+	import { angekreuzt } from '#lib/felder.js';
+	import { GRENZHINWEIS, nachweisgrenze } from '#lib/nachweisgrenze.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
 
 	let { data, form } = $props();
 
@@ -252,7 +253,7 @@
 						welches Blatt gemeint ist.
 					-->
 					{#if !p.nachweisVorgelegt && brauchtNachweis(p)}
-						<form method="POST" action="?/vorlegen" use:enhance>
+						<form method="POST" action="?/vorlegen" use:enhance={anOrt}>
 							<input type="hidden" name="id" value={p.id} />
 							<button type="submit">
 								{p.mitberechtigung === 'nicht_eingetragen'
@@ -274,7 +275,7 @@
 						hinterlegen» steht als Knopf daneben.
 					-->
 					{#if istBestaetigbar({ zustand: p.zustand, nachweisVorgelegt: p.nachweisVorgelegt, anzahlDateien: p.nachweise.length, herkunft: p.herkunft, vertretungsgrund: p.vertretungsgrund, mitberechtigung: p.mitberechtigung })}
-						<form method="POST" action="?/bestaetigen" use:enhance>
+						<form method="POST" action="?/bestaetigen" use:enhance={anOrt}>
 							<input type="hidden" name="id" value={p.id} />
 							<button type="submit" class="haupt">Bestätigen — sie wird wirksam</button>
 						</form>
@@ -295,7 +296,7 @@
 							Bei einer Partei der Versammlung gibt es die Knöpfe nicht
 							(der CHECK verbietet es ohnehin).
 						-->
-						<form method="POST" action="?/verwaltung" use:enhance>
+						<form method="POST" action="?/verwaltung" use:enhance={anOrt}>
 							<input type="hidden" name="id" value={p.id} />
 							<!-- Nur einer der beiden Knöpfe steht je Zustand; Enter
 							     soll keine der beiden Handlungen erraten. -->
@@ -314,7 +315,7 @@
 				</div>
 
 				{#if offenesFormular === `weisen-${p.id}`}
-					<form method="POST" action="?/zurueckweisen" class="begruendung" use:enhance>
+					<form method="POST" action="?/zurueckweisen" class="begruendung" use:enhance={anOrt}>
 						<input type="hidden" name="id" value={p.id} />
 						<label for="grund-{p.id}">
 							Begründung — sie steht im Verlauf und später im Protokoll
@@ -396,7 +397,7 @@
 					</button>
 					{#if p.bevollmaechtigtId === null}
 						<!-- H-1 (07.11.2026): wie bei den offenen Vollmachten. -->
-						<form method="POST" action="?/verwaltung" use:enhance>
+						<form method="POST" action="?/verwaltung" use:enhance={anOrt}>
 							<input type="hidden" name="id" value={p.id} />
 							<!-- Nur einer der beiden Knöpfe steht je Zustand; Enter
 							     soll keine der beiden Handlungen erraten. -->
@@ -414,7 +415,7 @@
 					{/if}
 				</div>
 				{#if offenesFormular === `ende-${p.id}`}
-					<form method="POST" action="?/widerrufen" class="begruendung" use:enhance>
+					<form method="POST" action="?/widerrufen" class="begruendung" use:enhance={anOrt}>
 						<input type="hidden" name="id" value={p.id} />
 						<label for="ende-grund-{p.id}">Begründung</label>
 						<input id="ende-grund-{p.id}" name="grund" required minlength="3" />
@@ -480,7 +481,7 @@
 				und Traktanden stehen, bevor Sie erfassen.
 			</p>
 		{/if}
-		<form method="POST" action="?/erfassen" class="erfassen" use:enhance>
+		<form method="POST" action="?/erfassen" class="erfassen" use:enhance={anOrt}>
 			<fieldset class="wer">
 				<legend>Bevollmächtigte Person — wer die Stimme ausübt</legend>
 				<label>

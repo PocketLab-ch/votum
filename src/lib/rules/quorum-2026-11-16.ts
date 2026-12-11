@@ -16,7 +16,7 @@
  * zu den Pendenzen nach Regel 43 (`quellen`
  * `pruefung/zu-pruefen-2026-11-14-votum-pendenzen-textrunde-endfassung.md`).
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_15 } from './quorum-2026-11-15';
 
 const VOR = REGELWERK_2026_11_15;

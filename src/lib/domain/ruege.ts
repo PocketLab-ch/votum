@@ -1,7 +1,7 @@
 /**
  * Die Rüge im Saal (Ä-06, Auftrag H8, Teil A).
  *
- * Hier stehen die Regeln, in `$lib/server/ruege` der Weg zur Datenbank (AD-1).
+ * Hier stehen die Regeln, in `#lib/server/ruege.js` der Weg zur Datenbank (AD-1).
  * Warum es das Feld gibt und warum es nichts sperrt, steht in Migration 160.
  *
  * **Was eine Rüge hier ist.** Ein Eintrag, der festhält, dass jemand im Saal

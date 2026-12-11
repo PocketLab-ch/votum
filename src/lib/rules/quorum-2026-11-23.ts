@@ -26,7 +26,7 @@
  *    statt für alle im Voraus (Fach VA-1, BGer 5A_590/2011 E. 8.3).
  *  - Am Fonds stehen der einzige Antrag und die fälligen Rechnungen vor K (Laien L3-1).
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_22, nachDieserFassung as nachDerVorfassung } from './quorum-2026-11-22';
 import { WAEHLEN_ERWEITERT_ID } from './quorum-2026-11-21';
 import { ENTNAHME_ID } from './quorum-2026-11-20';

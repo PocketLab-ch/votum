@@ -12,15 +12,15 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createServer, type Server } from 'node:http';
 import { X509Certificate } from 'node:crypto';
-import { leseAntwort } from '$lib/domain/rfc3161';
-import { SEQUENCE, schreibe, schreibeGanzzahl, verkette } from '$lib/domain/asn1';
-import { bezeuge, beurteileZeitstempel, findeUnterzeichner } from '$lib/server/zeitstempel';
+import { leseAntwort } from '#lib/domain/rfc3161.js';
+import { SEQUENCE, schreibe, schreibeGanzzahl, verkette } from '#lib/domain/asn1.js';
+import { bezeuge, beurteileZeitstempel, findeUnterzeichner } from '#lib/server/zeitstempel.js';
 import {
 	entferneErsatzdienst,
 	entferneZeitstempeldienst,
 	setzeErsatzdienst,
 	setzeZeitstempeldienst
-} from '$lib/server/dienste';
+} from '#lib/server/dienste.js';
 import { KETTEN_ANTWORT, KETTEN_PRUEFSUMME } from './zeitstempel-kette.fixture';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 

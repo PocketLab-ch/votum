@@ -1,12 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { keksSicher } from '$lib/server/keks';
-import {
-	beginneAnmeldung,
-	istEingerichtet,
-	PRUEFER_COOKIE,
-	ZUSTAND_COOKIE
-} from '$lib/server/authentik';
-import { herkunft } from '$lib/server/herkunft';
+import { keksSicher } from '#lib/server/keks.js';
+import { beginneAnmeldung, istEingerichtet, PRUEFER_COOKIE, ZUSTAND_COOKIE, anbieterUrsprung } from '#lib/server/authentik.js';
+import { herkunft } from '#lib/server/herkunft.js';
 import type { RequestHandler } from './$types';
 
 /**
@@ -60,5 +55,5 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
 	cookies.set(ZUSTAND_COOKIE, anlauf.zustand, kurz);
 	cookies.set(PRUEFER_COOKIE, anlauf.pruefer, kurz);
 
-	redirect(303, anlauf.url);
+	redirect(303, anlauf.url, { external: anbieterUrsprung() });
 };

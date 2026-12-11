@@ -26,8 +26,15 @@ gemountet, der Lauf schreibt also für alle.
 
 Im Notfall übergeht `OHNE_PRUEFLAUF=1` den Hook; begründet wird es im Commit-Text.
 
-`pruefen` umfasst 39 Wächter, Typprüfung, Kerntests und Datenbanktests, zusammen
-42 Schritte, und braucht rund sechs Minuten. **`scripts/pruefen.sh` fährt ihn
+`pruefen` umfasst 44 Stufen `check:*` (Wächter, Handbuch und seit dem 11.12.2026
+als letzte `check:baustart`: Bau, Start von `node build`, Anmeldewege), Typprüfung,
+Kerntests und Datenbanktests, zusammen 47 Schritte. Er braucht rund sechs
+Minuten (gemessen 14.10.2026), dazu seit dem 11.12.2026 rund 25 Sekunden für Bau
+und Start; mit einem gleichzeitigen CI-Lauf waren es am 11.12.2026 15 Minuten
+(die sechs Minuten sind seither nicht neu gemessen).
+`check:baustart` baut nach `build-baustart/` und räumt ihn danach weg, damit ein
+Hook-Lauf im Hauptverzeichnis nicht die Dateien eines laufenden `node build` auf
+3101 austauscht. **`scripts/pruefen.sh` fährt ihn
 in einem Einmalcontainer** (`node:24-alpine`) mit dem Baum, in dem das Skript
 liegt, am Netz des Dev-Stapels und mit dessen Datenbankzugängen; nicht per
 `compose exec` im Dev-Container, der das Hauptverzeichnis eingehängt hat.
@@ -40,6 +47,22 @@ prüft trotzdem alles. Ob er überhaupt läuft, entscheidet dagegen die
 Staging-Fläche: Reine `.md`-Änderungen überspringt er; liegen sie unter
 `docs/`, läuft vorher der Handbuchbau, weil dort ein Kapitelverweis ins Leere
 zeigen kann und dieser Fall sonst der einzige ungeprüfte wäre.
+
+## Umgebungsvariablen (seit SvelteKit 3)
+
+Der Server liest Umgebungsvariablen als benannte Importe aus `$app/env/private`,
+und Kit liefert nur, was in `src/env.ts` deklariert ist; alles andere ist
+`undefined`. Eine neue Variable gehört deshalb an drei Stellen: in `src/env.ts`
+(frei oder Pflicht, mit Grund), als Import im lesenden Servermodul und als
+`let` samt Setzer in `tests/db/env-ersatz.ts`, dem Ersatz der Datenbanktests.
+Fehlt eine Stelle, wird `tests/waechter/umgebungsvariablen.test.ts` rot.
+Pflicht ist nur `DATABASE_URL`; ohne sie bricht `node build` mit `env_invalid`
+ab (geprüft in `check:baustart`). Im Ersatz steht sie fest auf der
+Prüfdatenbank und ist nicht stellbar; dass die Verbindung der Anwendung dort
+landet, belegt `tests/db/umlenkung.test.ts`. Tests stellen Werte mit
+`stelleUmgebung()`, nicht über `process.env`. Was an Kit vorbei über
+`process.env` gelesen wird (KI-Anbieter, Tresor, Zeitstempeldienst), steht nicht
+in `src/env.ts`.
 
 ## Kollisionshinweis
 
@@ -105,8 +128,9 @@ Minuten statt Sekunden breit, weil der Hook den vollen Prüflauf fährt.
 
 ## Durchstiche gegen den gebauten Stand (vor jeder Auslieferung)
 
-**Vier Läufe gehören in den Lauf vor einer Auslieferung, und zwar gegen den
-gebauten Stand** (Entscheid `../entscheide/0001-vier-durchstiche-vor-jeder-auslieferung.md`).
+**Fünf Läufe gehören in den Lauf vor einer Auslieferung, und zwar gegen den
+gebauten Stand** (vier nach Entscheid `../entscheide/0001-vier-durchstiche-vor-jeder-auslieferung.md`,
+dazu seit dem 11.12.2026 `anmeldewege.mjs`).
 Der Entwicklungsserver zeigt sie nicht: SvelteKit schaltet dort den Schutz
 gegen fremde Formulare ab, und `adapter-node` ist dort nicht der Server.
 Aufsetzen, die Adresse kommt aus dem Container:
@@ -121,7 +145,18 @@ ZIEL=http://$IP:3101 node e2e/herkunft.mjs        # V4: Herkunftssperre, mit Geg
 ZIEL=http://$IP:3101 node e2e/rollenumgehung.mjs  # V5: Rollentrennung über kodierte Pfade
 ZIEL=http://$IP:3101 node e2e/fremdbetreiber.mjs  # Fremdbetreiber über rund 350 Wege, 27 Kennungsfelder und die offenen Pfade, gegen die Datenbank geprüft
 ZIEL=http://$IP:3101 node e2e/last.mjs            # Last: 14 Geräte, und die Rennen S1 bis S7
+ZIEL=http://$IP:3101 ANBIETER=$(docker compose exec -T app printenv AUTHENTIK_ISSUER) \
+  node e2e/anmeldewege.mjs                        # beide Anmeldewege: 303 zum echten Anbieter
 ```
+
+**Dazu seit dem 11.12.2026 `anmeldewege.mjs`.** Nach dem Umstieg auf
+SvelteKit 3 endete `/anmelden/authentik` am Betrieb mit 500, während die vier
+Läufe und `durchspielen.mjs` grün waren: Keiner meldet sich über den Anbieter an (Infra-Runbook
+Votum, Störung 2026-12-11). Der Lauf folgt der Umleitung nicht und braucht kein
+Konto. Dieselbe Fehlerklasse fängt schon der Prüflauf mit einem Ersatz für den
+Anbieter (`check:baustart`, `scripts/baustart-pruefen.mjs`: Bau, Start von
+`node build`, `/anmelden`, eine statische Datei, beide Anmeldewege); der
+Durchstich prüft den echten Anbieter samt Discovery.
 
 **`BODY_SIZE_LIMIT=52M` wie im Betrieb** (`compose.prod.yml`). Ohne die Angabe
 weist adapter-node jeden Rumpf über 512 KB mit 413 ab; `durchspielen.mjs`
@@ -133,19 +168,19 @@ das Prüfwerkzeug), ohne dass am Code etwas fehlte.
 nach `build/adapter.js` und legt `scripts/server-einstieg.mjs` als
 `build/index.js` ab. Der Aufsatz setzt die drei Sicherheitsköpfe
 `x-frame-options`, `x-content-type-options` und `referrer-policy` auf jeder
-Antwort aus dem Adapter, auch auf statischen Dateien, die sirv vor dem
+Antwort aus dem Adapter, auch auf statischen Dateien, die der Adapter vor dem
 `handle`-Haken ausliefert, und beantwortet an Dateien alles ausser GET und HEAD
 mit 405. `node build` bleibt der Startbefehl; wer den
 Adapter-Code sucht, findet ihn in `build/adapter.js`.
 
 **Ein Neustart des Dev-Containers nimmt `node build` mit**: Wer
 `docker compose restart app` fährt, muss den gebauten Stand danach neu starten.
-Keiner der vier Läufe sagt das mit einer Anleitung; sie scheitern an der
+Keiner der Läufe sagt das mit einer Anleitung; sie scheitern an der
 Verbindung («fetch failed», `ERR_CONNECTION_REFUSED`). **Und das `ZIEL` gehört
 immer dazu:** `rollenumgehung.mjs` und `last.mjs` laufen ohne es still gegen
 den Entwicklungsserver und wären dort grün, ohne den gebauten Stand gesehen zu
-haben; `herkunft.mjs`, `fremdbetreiber.mjs` und `netzunterbruch.mjs` brechen
-ohne es ab (seit 27.10.2026; vorher fielen sie auf eine fest eingetragene
+haben; `herkunft.mjs`, `fremdbetreiber.mjs`, `netzunterbruch.mjs` und
+`anmeldewege.mjs` brechen ohne es ab (seit 27.10.2026; vorher fielen sie auf eine fest eingetragene
 Adresse des Containers zurück).
 
 **`fremdbetreiber.mjs` vergleicht auch Gesamtzahlen** über zwölf geteilte
@@ -165,6 +200,7 @@ Was wo gilt:
 | `rollenumgehung.mjs` | vor jeder Auslieferung | Die Rollentrennung hält kodierten Pfaden stand, und die Verwaltung kommt weiterhin durch |
 | `fremdbetreiber.mjs` | vor jeder Auslieferung | Kein Weg auf Daten eines fremden Betreibers, mit Kennung in der Adresse (Pfadteil) und in Abfrage, Formularfeld oder Paket (Feldteil, `fremdbetreiber-felder.mjs`) und unter den offenen Pfaden mit gültigem Code von A (offener Teil, samt `/z/strom` und `/p/strom`); an B ändert sich in der Datenbank nichts, ein angekündigter Zuwachs unter A ist einzeln eingeordnet. |
 | `last.mjs` | vor einer Auslieferung **und** nach Laständerungen | 14 Geräte, Story-5.6-Zusage, und die Rennen S1 bis S7 ohne 500-Seite |
+| `anmeldewege.mjs` | vor jeder Auslieferung, und nach jedem Wechsel der Fassung von SvelteKit oder adapter-node | `/anmelden/authentik` und `/z/authentik` leiten mit 303 zum eingerichteten Anbieter, mit Code, PKCE, Zustand und dem eigenen Rückweg; ein Rückfall auf die eigene Anmeldeseite ist rot |
 
 **`e2e/herkunft.mjs` läuft gegen den Entwicklungsserver absichtlich rot**:
 dort ist die Herkunftssperre abgeschaltet, und Schritt 01 sagt das. Wer ihn

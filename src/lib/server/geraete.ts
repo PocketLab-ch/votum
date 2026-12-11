@@ -19,10 +19,10 @@ import {
 	oeffneGeheimteil,
 	versiegeleGeheimteil
 } from './saalgeraet';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { zeichenzahl } from '$lib/domain/zeichenzahl';
-import type { Id } from '$lib/domain/types';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import type { Id } from '#lib/domain/types.js';
 
 export interface EigenesGeraet {
 	name: string;

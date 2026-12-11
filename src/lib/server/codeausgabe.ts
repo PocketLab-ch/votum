@@ -27,9 +27,9 @@
  */
 import QRCode from 'qrcode';
 import { gibCodeAus } from './zugangssitzung';
-import { gruppiere } from '$lib/domain/zugang';
+import { gruppiere } from '#lib/domain/zugang.js';
 import type { Handelnder } from './audit';
-import type { Id } from '$lib/domain/types';
+import type { Id } from '#lib/domain/types.js';
 
 export interface Codeausgabe {
 	/** Der Code in Vierergruppen — zum Vorlesen und Abtippen. */

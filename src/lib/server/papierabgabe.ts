@@ -2,7 +2,7 @@
  * Wer an dieser Versammlung auf Papier abstimmt.
  *
  * Das Modell steht in Migration 107, die Wirkung auf die Begründungspflicht im
- * Kern (`pruefeStellvertretendeStimme` in `$lib/domain/abstimmung`). Hier steht
+ * Kern (`pruefeStellvertretendeStimme` in `#lib/domain/abstimmung.js`). Hier steht
  * der Weg zur Datenbank. Jede Abfrage läuft in `alsBetreiber` und damit unter
  * der Mandantengrenze.
  *
@@ -21,11 +21,11 @@
  */
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { fragtNachPapier } from '$lib/domain/versammlung';
-import type { Betriebsart } from '$lib/domain/versammlung';
-import type { Id } from '$lib/domain/types';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { fragtNachPapier } from '#lib/domain/versammlung.js';
+import type { Betriebsart } from '#lib/domain/versammlung.js';
+import type { Id } from '#lib/domain/types.js';
 
 /**
  * Wie der Vermerk am Eingang entstanden ist. Dieselbe Vokabel wie

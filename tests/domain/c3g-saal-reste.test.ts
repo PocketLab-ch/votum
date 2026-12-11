@@ -13,7 +13,7 @@ import {
 	baueAuszaehlmappe,
 	stichentscheidMappensatz,
 	type Mappenposten
-} from '$lib/domain/auszaehlmappe';
+} from '#lib/domain/auszaehlmappe.js';
 import {
 	EIGENE_SACHE_BEHARREN,
 	HAEKCHEN_VERWALTUNG_ORT,
@@ -27,13 +27,13 @@ import {
 	STICHENTSCHEID_VERWALTER_UMSTRITTEN,
 	widerspruchVorlesen,
 	eigeneSacheKartensatz
-} from '$lib/domain/auszaehlung';
-import { ZETTEL_GEHEIM } from '$lib/server/pdf/stimmzettel';
-import type { Stichentscheid } from '$lib/domain/types';
-import type { Zelle } from '$lib/domain/xlsx';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import { holeRegelwerk } from '$lib/rules';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
+} from '#lib/domain/auszaehlung.js';
+import { ZETTEL_GEHEIM } from '#lib/server/pdf/stimmzettel.js';
+import type { Stichentscheid } from '#lib/domain/types.js';
+import type { Zelle } from '#lib/domain/xlsx.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 
 const ohneLeerraum = (t: string) => t.replace(/\n> ?/g, ' ').replace(/\s+/g, ' ');

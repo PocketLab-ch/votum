@@ -12,9 +12,9 @@
 	 * widerrufen — steht hier nicht: Auf dem Telefon wäre es ein halber Meter
 	 * Scrollen, bevor das Kamerafeld kommt.
 	 */
-	import Meldung from '$lib/components/Meldung.svelte';
-	import { GRENZHINWEIS, nachweisgrenze } from '$lib/nachweisgrenze';
-	import { datumLang } from '$lib/domain/datum';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import { GRENZHINWEIS, nachweisgrenze } from '#lib/nachweisgrenze.js';
+	import { datumLang } from '#lib/domain/datum.js';
 	import { page } from '$app/state';
 
 	let { data, form } = $props();

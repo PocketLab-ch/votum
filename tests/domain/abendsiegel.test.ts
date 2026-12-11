@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { abendsiegelsatz, type Hausversiegelung } from '$lib/domain/beschlussfaehigkeit';
+import { abendsiegelsatz, type Hausversiegelung } from '#lib/domain/beschlussfaehigkeit.js';
 
 /**
  * Der Satz nach dem Versiegeln am gemeinsamen Abend.

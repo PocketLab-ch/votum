@@ -5,11 +5,11 @@
  * Titeln sind die Akzeptanzkriterien des Auftrags.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '$lib/domain/regelwerk';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { wendeReglementAn } from '$lib/domain/reglement';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Ergebnisknoten, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { wendeReglementAn } from '#lib/domain/reglement.js';
 import {
 	ANTWORT_ERRICHTEN_ID,
 	ANTWORT_FONDS_ID,
@@ -23,7 +23,7 @@ import {
 	IN_DER_REGEL_ID,
 	TITEL_VORHER,
 	UEBER_REGLEMENT_ID
-} from '$lib/rules/quorum-2026-11-18';
+} from '#lib/rules/quorum-2026-11-18.js';
 
 const NEU = holeRegelwerk('2026-11-18');
 const VOR = holeRegelwerk('2026-11-17');

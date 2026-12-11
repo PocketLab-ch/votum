@@ -8,12 +8,12 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
-import { lesartVon, pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { andereLesartInWorten, EILAUSNAHME_AB, zaehleAus, zaehleSummenAus, type Auszaehlungslage } from '$lib/domain/auszaehlung';
-import { uebersteuere, waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { VON_HAND_FESTGEHALTEN_AUSSTAND, VON_HAND_FESTGEHALTEN_NEU_GESPERRT, VON_HAND_WAS_EILT } from '$lib/domain/vonhand';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
+import { lesartVon, pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { andereLesartInWorten, EILAUSNAHME_AB, zaehleAus, zaehleSummenAus, type Auszaehlungslage } from '#lib/domain/auszaehlung.js';
+import { uebersteuere, waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { VON_HAND_FESTGEHALTEN_AUSSTAND, VON_HAND_FESTGEHALTEN_NEU_GESPERRT, VON_HAND_WAS_EILT } from '#lib/domain/vonhand.js';
 import {
 	ABBERUFUNG_WIRKT,
 	ENTSCHEID_AN_DIE_BEWIRTSCHAFTUNG,
@@ -26,8 +26,8 @@ import {
 	wasEilt,
 	WARTEZEIT_KURZ,
 	WARTEZEIT_KURZ_WAHL
-} from '$lib/domain/wartezeit';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/wartezeit.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import {
 	ERSETZUNGEN,
@@ -37,9 +37,9 @@ import {
 	WANN_DER_VERTRAG_EILT,
 	WARTEN_DANACH,
 	WARTEN_DANACH_WAHL
-} from '$lib/rules/quorum-2026-12-08';
-import { VERTRAG_UNTERZEICHNEN as VERTRAG_UNTERZEICHNEN_VORHER } from '$lib/rules/quorum-2026-11-29';
-import { WARTEN_DANACH as WARTEN_DANACH_VORHER, WARTEN_DANACH_WAHL as WARTEN_DANACH_WAHL_VORHER } from '$lib/rules/quorum-2026-12-04';
+} from '#lib/rules/quorum-2026-12-08.js';
+import { VERTRAG_UNTERZEICHNEN as VERTRAG_UNTERZEICHNEN_VORHER } from '#lib/rules/quorum-2026-11-29.js';
+import { WARTEN_DANACH as WARTEN_DANACH_VORHER, WARTEN_DANACH_WAHL as WARTEN_DANACH_WAHL_VORHER } from '#lib/rules/quorum-2026-12-04.js';
 
 const NEU = holeRegelwerk('2026-12-08');
 const VOR = holeRegelwerk('2026-12-07');

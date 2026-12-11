@@ -1,21 +1,21 @@
-import { abgeschlossen } from '$lib/domain/versammlung';
+import { abgeschlossen } from '#lib/domain/versammlung.js';
 import { error } from '@sveltejs/kit';
 import QRCode from 'qrcode';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { abschlussbild, holeAuswertung } from '$lib/server/auswertung';
-import { holeTraktanden } from '$lib/server/traktanden';
-import { holeOderErzeugeSaalmerkmal } from '$lib/server/saaleinstieg';
-import { ermittleStand } from '$lib/server/versammlungsstand';
-import { stelltBeschlussfaehigkeitFest } from '$lib/domain/traktandenvorlage';
-import { bezeichnungMitBasis } from '$lib/domain/entscheidbaum';
-import { mehrheitGesetzt } from '$lib/domain/auszaehlung';
-import { holeRegelwerkFuerAnzeige } from '$lib/rules';
-import { holeDurchgaenge } from '$lib/server/abstimmung';
-import { ersetzungslage } from '$lib/server/auswertung';
-import { ersetzungInKuerze } from '$lib/domain/folgeantragsersetzung';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { abschlussbild, holeAuswertung } from '#lib/server/auswertung.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
+import { holeOderErzeugeSaalmerkmal } from '#lib/server/saaleinstieg.js';
+import { ermittleStand } from '#lib/server/versammlungsstand.js';
+import { stelltBeschlussfaehigkeitFest } from '#lib/domain/traktandenvorlage.js';
+import { bezeichnungMitBasis } from '#lib/domain/entscheidbaum.js';
+import { mehrheitGesetzt } from '#lib/domain/auszaehlung.js';
+import { holeRegelwerkFuerAnzeige } from '#lib/rules/index.js';
+import { holeDurchgaenge } from '#lib/server/abstimmung.js';
+import { ersetzungslage } from '#lib/server/auswertung.js';
+import { ersetzungInKuerze } from '#lib/domain/folgeantragsersetzung.js';
 import type { PageServerLoad } from './$types';
-import { herkunft } from '$lib/server/herkunft';
+import { herkunft } from '#lib/server/herkunft.js';
 
 /**
  * Die Sicht für den Beamer (Story 4.4, FR-35, AD-11).

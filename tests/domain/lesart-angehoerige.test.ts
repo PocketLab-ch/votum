@@ -22,7 +22,7 @@ import {
 	pruefeLesartenwahl,
 	wahlInWorten,
 	wendeLesartAn
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 import {
 	ANGEHOERIGENLESART_AB,
 	angehoerigeNachzuziehen,
@@ -32,7 +32,7 @@ import {
 	waehleErfordernis,
 	waehlbareErfordernisse,
 	type Erfordernis
-} from '$lib/domain/entscheidbaum';
+} from '#lib/domain/entscheidbaum.js';
 import {
 	andereLesartInWorten,
 	andereLesartenVon,
@@ -44,12 +44,12 @@ import {
 	zaehleAus,
 	zaehleSummenAus,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import { mappenpostenAus } from '$lib/domain/auszaehlmappe';
-import { istKalendertag } from '$lib/domain/datum';
-import { vertreterkennung } from '$lib/domain/vollmacht';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
-import { holeRegelwerk } from '$lib/rules';
+} from '#lib/domain/auszaehlung.js';
+import { mappenpostenAus } from '#lib/domain/auszaehlmappe.js';
+import { istKalendertag } from '#lib/domain/datum.js';
+import { vertreterkennung } from '#lib/domain/vollmacht.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
 
 const NEU = holeRegelwerk('2026-11-10');
 const KLAGE = waehleErfordernis(NEU, 'k-ausschlussklage').ergebnis!;

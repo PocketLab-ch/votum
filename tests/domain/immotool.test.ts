@@ -4,9 +4,9 @@ import {
 	parteischluessel,
 	schluesselAusName,
 	type ImmotoolStammdaten
-} from '$lib/domain/immotool';
-import { erzeugeVorschau } from '$lib/domain/uebernahme';
-import { zerlege } from '$lib/domain/csv';
+} from '#lib/domain/immotool.js';
+import { erzeugeVorschau } from '#lib/domain/uebernahme.js';
+import { zerlege } from '#lib/domain/csv.js';
 
 function stammdaten(teil: Partial<ImmotoolStammdaten> = {}): ImmotoolStammdaten {
 	return {

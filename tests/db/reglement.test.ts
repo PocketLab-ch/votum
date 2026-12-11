@@ -7,7 +7,7 @@
  * auch dann greifen, wenn jemand am Kern vorbei schreibt.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
 import {
 	erstelleAnwesenheitsregel,
 	holeAnwesenheitsregeln,
@@ -18,9 +18,9 @@ import {
 	loescheReglementsregel,
 	setzePruefungZurueck,
 	vermerkePruefung
-} from '$lib/server/reglement';
+} from '#lib/server/reglement.js';
 import { imKontext, ohneKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { ReglementsregelEingabe } from '$lib/domain/reglement';
+import type { ReglementsregelEingabe } from '#lib/domain/reglement.js';
 
 let betreiberA: string;
 let betreiberB: string;

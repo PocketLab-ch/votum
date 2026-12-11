@@ -11,10 +11,10 @@
  * aber nur dort, wo das Mehr dasselbe bleibt. Regeln und Fundstellen sind erfunden.
  */
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
-import type { Regelwerk } from '$lib/domain/regelwerk';
-import { ergebniskarte, erfordernisAusKnoten, uebersteuere, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { knotenNachLesart, LESARTEN_VORGABE, type Lesartenwahl } from '$lib/domain/lesarten';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
+import { ergebniskarte, erfordernisAusKnoten, uebersteuere, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { knotenNachLesart, LESARTEN_VORGABE, type Lesartenwahl } from '#lib/domain/lesarten.js';
 import {
 	FONDSENTNAHME_MIT_HAEKCHEN,
 	FONDSENTNAHME_STRENGER_OHNE_HAEKCHEN,
@@ -28,8 +28,8 @@ import {
 	wendeReglementAnNachFreigabe,
 	type Regelanwendung,
 	type Reglementsregel
-} from '$lib/domain/reglement';
-import { ENTNAHME_ID, VEREINBART_ID } from '$lib/rules/quorum-2026-11-20';
+} from '#lib/domain/reglement.js';
+import { ENTNAHME_ID, VEREINBART_ID } from '#lib/rules/quorum-2026-11-20.js';
 
 const NEU = holeRegelwerk('2026-11-21');
 const ALT = holeRegelwerk('2026-11-20');

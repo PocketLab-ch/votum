@@ -13,10 +13,10 @@ import {
 	pruefeAusnahmen,
 	type AusnahmenNichtangekuendigtes,
 	type Universalvariante
-} from '$lib/domain/ausnahmen';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/ausnahmen.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Id } from '#lib/domain/types.js';
 
 /**
  * Speichert eine Änderung an den Angaben.

@@ -11,7 +11,7 @@ import {
 	bereichsname,
 	istGefiltert,
 	verlaufsAdresse
-} from '$lib/domain/verlaufsfilter';
+} from '#lib/domain/verlaufsfilter.js';
 
 describe('Bereiche', () => {
 	it('nimmt den Namensteil vor dem ersten Punkt', () => {

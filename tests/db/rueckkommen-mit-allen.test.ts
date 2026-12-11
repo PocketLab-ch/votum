@@ -16,17 +16,17 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$lib/domain/auszaehlung', async (original) => {
-	const echt = await original<typeof import('$lib/domain/auszaehlung')>();
+vi.mock('#lib/domain/auszaehlung.js', async (original) => {
+	const echt = await original<typeof import('#lib/domain/auszaehlung.js')>();
 	return { ...echt, mehrheitsvorschau: vi.fn(echt.mehrheitsvorschau), zaehleAus: vi.fn(echt.zaehleAus) };
 });
 
-import { mehrheitsvorschau, zaehleAus, type Auszaehlungslage } from '$lib/domain/auszaehlung';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
+import { mehrheitsvorschau, zaehleAus, type Auszaehlungslage } from '#lib/domain/auszaehlung.js';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
@@ -34,18 +34,18 @@ import {
 	nimmTraktandumAuf,
 	setzeGewaehltesErfordernis,
 	stelleRueckkommensantrag
-} from '$lib/server/traktanden';
-import { erfordernisseNachziehen, erstelleReglementsregel } from '$lib/server/reglement';
-import { bestaetigeAnwesenheit, erfasseVerlassenDerVersammlung } from '$lib/server/anwesenheit';
+} from '#lib/server/traktanden.js';
+import { erfordernisseNachziehen, erstelleReglementsregel } from '#lib/server/reglement.js';
+import { bestaetigeAnwesenheit, erfasseVerlassenDerVersammlung } from '#lib/server/anwesenheit.js';
 import {
 	gibStimmenAb,
 	holeErgebnis,
 	holeMehrheitsvorschau,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
-import { speichereLesarten } from '$lib/server/lesarten';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/server/abstimmung.js';
+import { speichereLesarten } from '#lib/server/lesarten.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

@@ -8,32 +8,32 @@
  * diesen Auslösern vorbei, ob er will oder nicht.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	holeVersammlung,
 	schliesseVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	loescheTraktandum
-} from '$lib/server/traktanden';
+} from '#lib/server/traktanden.js';
 import {
 	erfasseSummen,
 	gibStimmenAb,
 	holeErgebnisse,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
-import { bestaetigeVollmacht, erfasseVollmacht, vermerkeVorlage } from '$lib/server/vollmacht';
-import { setzeProtokollnotiz } from '$lib/server/protokoll';
+} from '#lib/server/abstimmung.js';
+import { bestaetigeVollmacht, erfasseVollmacht, vermerkeVorlage } from '#lib/server/vollmacht.js';
+import { setzeProtokollnotiz } from '#lib/server/protokoll.js';
 import {
 	erhebeSiegellage,
 	hatVerlaufspdf,
@@ -41,29 +41,29 @@ import {
 	holeSiegel,
 	holeVerlaufspdf,
 	versiegle
-} from '$lib/server/siegel';
-import { holeZeitstempel, holeZeitstempeldatei, findeUnterzeichner } from '$lib/server/zeitstempel';
+} from '#lib/server/siegel.js';
+import { holeZeitstempel, holeZeitstempeldatei, findeUnterzeichner } from '#lib/server/zeitstempel.js';
 import {
 	entferneErsatzdienst,
 	entferneZeitstempeldienst,
 	setzeErsatzdienst,
 	setzeZeitstempeldienst
-} from '$lib/server/dienste';
-import { leseAntwort } from '$lib/domain/rfc3161';
-import { PaketFehler, pruefePaket } from '$lib/server/paketpruefung';
-import { erzeugeVerlauf } from '$lib/server/pdf/verlauf';
+} from '#lib/server/dienste.js';
+import { leseAntwort } from '#lib/domain/rfc3161.js';
+import { PaketFehler, pruefePaket } from '#lib/server/paketpruefung.js';
+import { erzeugeVerlauf } from '#lib/server/pdf/verlauf.js';
 import { join } from 'node:path';
 import { rename } from 'node:fs/promises';
-import { holeStimmnachweis } from '$lib/server/siegel';
-import { env } from '$env/dynamic/private';
+import { holeStimmnachweis } from '#lib/server/siegel.js';
+import { VOTUM_VERSION, stelleUmgebung } from './env-ersatz';
 import { siegelangaben } from '../../src/routes/tage/[id=kennung]/siegel/siegelangaben';
-import { manifestAlsJson, pruefe, type Manifest, type Manifesteintrag } from '$lib/domain/siegel';
-import { normalisiereFingerabdruck } from '$lib/domain/dienste';
+import { manifestAlsJson, pruefe, type Manifest, type Manifesteintrag } from '#lib/domain/siegel.js';
+import { normalisiereFingerabdruck } from '#lib/domain/dienste.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { KETTEN_ANTWORT, KETTEN_PRUEFSUMME } from './zeitstempel-kette.fixture';
 import { createServer } from 'node:http';
-import { holeBetriebszustand } from '$lib/server/betriebszustand';
+import { holeBetriebszustand } from '#lib/server/betriebszustand.js';
 
 /**
  * Der aufgezeichnete Zufallswert für die Ersatzproben (13.11.2026).
@@ -106,8 +106,8 @@ const pruefBezeuge = vi.hoisted(() => ({
 	}
 }));
 
-vi.mock('$lib/server/zeitstempel', async (importOriginal) => {
-	const echt = await importOriginal<typeof import('$lib/server/zeitstempel')>();
+vi.mock('#lib/server/zeitstempel.js', async (importOriginal) => {
+	const echt = await importOriginal<typeof import('#lib/server/zeitstempel.js')>();
 	return {
 		...echt,
 		bezeuge: async (operatorId: string, pruefsumme: string) =>
@@ -1576,7 +1576,7 @@ describe('Der Zeitstempel', () => {
 			expect(dateien.has('zeitstempel.tsr')).toBe(true);
 
 			// Der Stempel lautet auf das Siegel — genau das prüft ein Dritter.
-			const { leseAntwort, lautetAuf } = await import('$lib/domain/rfc3161');
+			const { leseAntwort, lautetAuf } = await import('#lib/domain/rfc3161.js');
 			const token = leseAntwort(dateien.get('zeitstempel.tsr') as Uint8Array).token!;
 			expect(lautetAuf(token, versiegelt.siegel)).toBe(true);
 
@@ -1639,23 +1639,22 @@ describe('Ein Paket prüfen', () => {
 
 	it('schreibt die Version der Anwendung ins Manifest, im Entwicklungsstapel ohne Tag (Entscheid 0053)', async () => {
 		/*
-		 * `env` ist hier der Ersatz aus `tests/db/env-ersatz.ts`, eine Kopie von
-		 * `process.env` beim Laden; gesetzt wird deshalb dort, nicht in
-		 * `process.env`.
+		 * Gestellt wird über den Ersatz aus `tests/db/env-ersatz.ts`, nicht in
+		 * `process.env`: Der Ersatz liest `process.env` nur beim Laden.
 		 */
-		const vorher = env.VOTUM_VERSION;
+		const vorher = VOTUM_VERSION;
 		try {
-			env.VOTUM_VERSION = '20261116-0854-854363d4';
+			stelleUmgebung({ VOTUM_VERSION: '20261116-0854-854363d4' });
 			const { versammlung } = await abgeschlossen('Version im Manifest', '2026-12-23');
 			const s = await versiegle(handelnder(betreiber), versammlung, '2026-12-23 21:30:00');
 			expect((JSON.parse(s.manifest) as Manifest).anwendung).toEqual({ name: 'Votum', version: '20261116-0854-854363d4' });
 
-			env.VOTUM_VERSION = 'latest';
+			stelleUmgebung({ VOTUM_VERSION: 'latest' });
 			const zwei = await abgeschlossen('Version ohne Tag', '2026-12-24');
 			const t = await versiegle(handelnder(betreiber), zwei.versammlung, '2026-12-24 21:30:00');
 			expect((JSON.parse(t.manifest) as Manifest).anwendung).toEqual({ name: 'Votum', version: null });
 		} finally {
-			env.VOTUM_VERSION = vorher;
+			stelleUmgebung({ VOTUM_VERSION: vorher });
 		}
 	});
 
@@ -1950,8 +1949,8 @@ describe('Ein Paket prüfen', () => {
 		await versiegle(handelnder(betreiber), versammlung, '2026-12-28 21:30:00');
 		const original = (await holePaket(betreiber, versammlung)) as Uint8Array;
 
-		const { entpacke: lies } = await import('$lib/server/paketpruefung');
-		const { packe, dosZeitstempel } = await import('$lib/domain/archiv');
+		const { entpacke: lies } = await import('#lib/server/paketpruefung.js');
+		const { packe, dosZeitstempel } = await import('#lib/domain/archiv.js');
 		const echt = Uint8Array.from(Buffer.from(KETTEN_ANTWORT, 'base64'));
 
 		/*
@@ -2045,8 +2044,8 @@ describe('Ein Paket prüfen', () => {
 		await versiegle(handelnder(betreiber), versammlung, '2026-12-21 21:30:00');
 		const paket = (await holePaket(betreiber, versammlung)) as Uint8Array;
 
-		const { entpacke: lies } = await import('$lib/server/paketpruefung');
-		const { packe, dosZeitstempel } = await import('$lib/domain/archiv');
+		const { entpacke: lies } = await import('#lib/server/paketpruefung.js');
+		const { packe, dosZeitstempel } = await import('#lib/domain/archiv.js');
 		const dateien = [...lies(paket)].map(([name, inhalt]) => ({ name, inhalt }));
 
 		// Eine Zahl in der Auswertung ändern — der Fall, um den es geht.
@@ -2074,8 +2073,8 @@ describe('Ein Paket prüfen', () => {
 		await versiegle(handelnder(betreiber), versammlung, '2026-12-22 21:30:00');
 		const paket = (await holePaket(betreiber, versammlung)) as Uint8Array;
 
-		const { entpacke: lies } = await import('$lib/server/paketpruefung');
-		const { packe, dosZeitstempel } = await import('$lib/domain/archiv');
+		const { entpacke: lies } = await import('#lib/server/paketpruefung.js');
+		const { packe, dosZeitstempel } = await import('#lib/domain/archiv.js');
 		const dateien = [...lies(paket)].map(([name, inhalt]) => ({ name, inhalt }));
 
 		// Manifest auf eine fremde Kennung umschreiben — dann kennt diese
@@ -2100,14 +2099,14 @@ describe('Ein Paket prüfen', () => {
 	});
 
 	it('weist zurück, was kein Abschlusspaket ist', async () => {
-		const { PaketFehler } = await import('$lib/server/paketpruefung');
+		const { PaketFehler } = await import('#lib/server/paketpruefung.js');
 		await expect(
 			pruefePaket(betreiber, new TextEncoder().encode('Kein ZIP, nur Text.'), null, null)
 		).rejects.toThrow(PaketFehler);
 
 		// Ein ZIP ohne Manifest ist lesbar, aber kein Paket — das ist ein Befund,
 		// kein Absturz.
-		const { packe, dosZeitstempel } = await import('$lib/domain/archiv');
+		const { packe, dosZeitstempel } = await import('#lib/domain/archiv.js');
 		const leer = packe(
 			[{ name: 'irgendwas.txt', inhalt: new TextEncoder().encode('hallo') }],
 			dosZeitstempel('2026-12-23 10:00:00')

@@ -25,8 +25,8 @@ import {
 	wahlInWorten,
 	wendeLesartAn,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
-import { erfordernisAusKnoten, uebersteuere, waehleErfordernis, zahlenbeispiel } from '$lib/domain/entscheidbaum';
+} from '#lib/domain/lesarten.js';
+import { erfordernisAusKnoten, uebersteuere, waehleErfordernis, zahlenbeispiel } from '#lib/domain/entscheidbaum.js';
 import {
 	ANFECHTUNGSFRIST,
 	andereLesartInWorten,
@@ -36,12 +36,12 @@ import {
 	zaehleAus,
 	ZAEHLBASIS_ANWESENDE_FOLGE,
 	ZAEHLBASIS_VERKUENDET
-} from '$lib/domain/auszaehlung';
-import { wendeReglementAn, type Reglementsregel } from '$lib/domain/reglement';
-import type { Regelwerk } from '$lib/domain/regelwerk';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
-import { AKTUELLE_FASSUNG, FASSUNGEN, holeRegelwerk, knotenFuerUmstritten } from '$lib/rules';
-import { erfordernisFuerRueckkommen } from '$lib/domain/rueckkommen';
+} from '#lib/domain/auszaehlung.js';
+import { wendeReglementAn, type Reglementsregel } from '#lib/domain/reglement.js';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
+import { AKTUELLE_FASSUNG, FASSUNGEN, holeRegelwerk, knotenFuerUmstritten } from '#lib/rules/index.js';
+import { erfordernisFuerRueckkommen } from '#lib/domain/rueckkommen.js';
 
 const KNOTEN = 'k-bewirtschaftung-waehlen';
 

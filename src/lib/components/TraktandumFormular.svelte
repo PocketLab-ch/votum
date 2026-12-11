@@ -1,24 +1,24 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
-	import { absenden } from '$lib/absenden';
+	import { absenden } from '#lib/absenden.js';
 	import Fallauswahl from './Erfordernisauswahl.svelte';
 	import {
 		antragstellerbedarf,
 		type Antragstellerart,
 		type Traktandum,
 		type Traktandumart
-	} from '$lib/domain/traktanden';
+	} from '#lib/domain/traktanden.js';
 	import {
 		AUSSCHLUSSKLAGE_KNOTEN,
 		EINSPRACHE_KNOTEN,
 		betroffenenzustimmungVon,
 		type Erfordernisauswahl
-	} from '$lib/domain/entscheidbaum';
+	} from '#lib/domain/entscheidbaum.js';
 	import Antragsvorschlag from './Antragsvorschlag.svelte';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import { zeichenzahl } from '$lib/domain/zeichenzahl';
-	import { HAEKCHEN_VERWALTUNG_WIRKUNG } from '$lib/domain/auszaehlung';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+	import { HAEKCHEN_VERWALTUNG_WIRKUNG } from '#lib/domain/auszaehlung.js';
 	import Suchauswahl from './Suchauswahl.svelte';
 
 	interface Wahl {

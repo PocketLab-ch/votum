@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FachlicherFehler } from '$lib/domain/fehler';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 import {
 	erinnerungsfall,
 	postZuSpaet,
@@ -9,10 +9,10 @@ import {
 	pruefeEinberufungsfrist,
 	versandfrist,
 	werktagDavor
-} from '$lib/domain/einberufungsfrist';
-import { istAllgemeinerFeiertag, ostersonntag } from '$lib/domain/feiertage';
-import { wochentagNummer } from '$lib/domain/datum';
-import { tageZwischen } from '$lib/domain/versammlung';
+} from '#lib/domain/einberufungsfrist.js';
+import { istAllgemeinerFeiertag, ostersonntag } from '#lib/domain/feiertage.js';
+import { wochentagNummer } from '#lib/domain/datum.js';
+import { tageZwischen } from '#lib/domain/versammlung.js';
 
 describe('pruefeEinberufungsfrist', () => {
 	it('nimmt die Frist heraus und räumt die Fundstelle mit weg', () => {

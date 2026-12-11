@@ -10,20 +10,20 @@
  * Berechtigung erzeugt, wo keine ist.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { eroeffneVersammlung, erstelleVersammlung } from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { loeseAuthentikEin, loeseSitzungAuf } from '$lib/server/zugangssitzung';
-import { meldeTeilnahmeAn, holeAnwesenheitsereignisse } from '$lib/server/anwesenheit';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { eroeffneVersammlung, erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { loeseAuthentikEin, loeseSitzungAuf } from '#lib/server/zugangssitzung.js';
+import { meldeTeilnahmeAn, holeAnwesenheitsereignisse } from '#lib/server/anwesenheit.js';
 import {
 	holeOderErzeugeSaalmerkmal,
 	holeOffeneSaalmeldungen,
 	meldeUeberSaal,
 	ordneSaalmeldungZu
-} from '$lib/server/saaleinstieg';
-import { vermerkeRueckfall } from '$lib/server/authentik';
+} from '#lib/server/saaleinstieg.js';
+import { vermerkeRueckfall } from '#lib/server/authentik.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

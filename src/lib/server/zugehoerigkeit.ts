@@ -43,8 +43,8 @@
  * Der Wächter `scripts/check-kennungen.mjs` hält fest, dass jede Aktion unter
  * `[id=kennung]` ihre Kennungsfelder hierher gibt.
  */
-import { FachlicherFehler } from '$lib/domain/fehler';
-import type { Id } from '$lib/domain/types';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import type { Id } from '#lib/domain/types.js';
 import { alsBetreiber } from './db';
 
 /**

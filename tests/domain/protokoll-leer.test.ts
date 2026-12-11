@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEERES_PROTOKOLL, darfLeerSein, pruefeProtokolltext } from '$lib/domain/protokoll';
+import { LEERES_PROTOKOLL, darfLeerSein, pruefeProtokolltext } from '#lib/domain/protokoll.js';
 
 /**
  * Der leere Text, den das sichernde Feld bis zum 08.09.2026 schickte und der

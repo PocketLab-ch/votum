@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { ABGRENZUNG, GRENZE_NUTZNIESSUNG, KLAEGER, KLAGE_UND_KOSTEN } from '$lib/rules/quorum-2026-11-03';
-import { pruefeRegelwerk } from '$lib/domain/regelwerk';
-import { erfordernisAusKnoten, ergebniskarte } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { karteMitReglement, wendeReglementAn } from '$lib/domain/reglement';
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { ABGRENZUNG, GRENZE_NUTZNIESSUNG, KLAEGER, KLAGE_UND_KOSTEN } from '#lib/rules/quorum-2026-11-03.js';
+import { pruefeRegelwerk } from '#lib/domain/regelwerk.js';
+import { erfordernisAusKnoten, ergebniskarte } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { karteMitReglement, wendeReglementAn } from '#lib/domain/reglement.js';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 
 /** Die neue und die Vorfassung. */
 const NEU = holeRegelwerk('2026-11-03');

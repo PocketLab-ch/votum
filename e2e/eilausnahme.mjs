@@ -22,6 +22,7 @@ import { nachAbsendung, nachladeWarter } from './absendung.mjs';
 import { warteNachNavigation } from './bereit.mjs';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const PLAYWRIGHT_PFAD = playwrightPfad();
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
 const BENUTZER = process.env.BENUTZER ?? 'pruefer';
@@ -91,7 +92,7 @@ async function gehe(pfad) {
 }
 
 async function seitentext() {
-	const haupt = await seite.locator('main').innerText();
+	const haupt = await haupttext(seite);
 	const quittungen = await seite
 		.locator('.einblender')
 		.innerText()

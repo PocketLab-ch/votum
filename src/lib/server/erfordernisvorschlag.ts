@@ -12,7 +12,7 @@ import { frage, alsJson, haltNutzungFest } from './ki';
 import { namenDerGemeinschaft } from './kinamen';
 import type { Handelnder } from './audit';
 import { erfordernisAmHaus } from './traktanden';
-import { enthuelle, maskiereFelder } from '$lib/domain/namensschutz';
+import { enthuelle, maskiereFelder } from '#lib/domain/namensschutz.js';
 import {
 	einstiegsauftrag,
 	frageauftrag,
@@ -21,10 +21,10 @@ import {
 	vorschlagAus,
 	type Modellschritt,
 	type Vorschlagslage
-} from '$lib/domain/erfordernisvorschlag';
-import { laufe } from '$lib/domain/entscheidbaum';
-import type { Regelwerk } from '$lib/domain/regelwerk';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/erfordernisvorschlag.js';
+import { laufe } from '#lib/domain/entscheidbaum.js';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
+import type { Id } from '#lib/domain/types.js';
 
 export interface Vorschlagsergebnis extends Vorschlagslage {
 	hinausgegangen: string;

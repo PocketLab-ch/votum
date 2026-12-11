@@ -16,8 +16,8 @@ import {
 	lesbareBeurteilung,
 	verlangeAntragsentscheid,
 	type Beurteilung
-} from '$lib/domain/antragspruefung';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/domain/antragspruefung.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 
 const GUT = {
 	einschaetzung: 'im_rahmen',

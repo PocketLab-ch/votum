@@ -12,7 +12,7 @@ import {
 	weisungInWorten,
 	type Weisung,
 	type Weisungspflichtige
-} from '$lib/domain/weisung';
+} from '#lib/domain/weisung.js';
 
 const HAEUSER: Weisungspflichtige[] = [
 	{ parteiId: 'h4', name: 'Nirgendweg 3', vertreter: 'Anna Muster' },

@@ -63,7 +63,7 @@
  * **Sonst bleibt alles**, jeder andere Knoten, jede Frage und jedes
  * Erfordernis (`tests/domain/fassung-2026-11-13.test.ts`).
  */
-import type { Ergebnisknoten, HinweisUnterRegel, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, HinweisUnterRegel, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_11 } from './quorum-2026-11-11';
 import { ERWEITERUNG } from './quorum-2026-10-23';
 import { HINWEIS_ERWEITERT, WAEHLEN_ERWEITERT_ID } from './quorum-2026-10-24';

@@ -6,7 +6,7 @@
  *
  *   docker run --rm -v "$PWD:/app" -w /app node:24-alpine ./node_modules/.bin/vite-node scripts/kasten-eingefroren.ts
  */
-import { alleFassungen } from '$lib/rules';
+import { alleFassungen } from '#lib/rules/index.js';
 import { kastenpruefsummen } from '../tests/domain/kasten-eingefroren.rechnen';
 
 console.log(JSON.stringify(kastenpruefsummen(alleFassungen()), null, '\t'));

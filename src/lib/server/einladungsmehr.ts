@@ -1,7 +1,7 @@
 /**
  * Das Mehr aus der Einladung als Untergrenze, in der Datenbank (Migration 144).
  *
- * Die Regel steht im Kern (`$lib/domain/einladungsmehr`); hier wird
+ * Die Regel steht im Kern (`#lib/domain/einladungsmehr.js`); hier wird
  * festgehalten, verworfen und an jedem Schreibweg des Erfordernisses geprüft.
  *
  * **Warum an der Schreibstelle und nicht an einer Route.** Das Mehr eines
@@ -12,10 +12,10 @@
  * offen.
  */
 import type postgres from 'postgres';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Id } from '$lib/domain/types';
-import type { Versammlungszustand } from '$lib/domain/versammlung';
-import type { Universalvariante } from '$lib/domain/ausnahmen';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Id } from '#lib/domain/types.js';
+import type { Versammlungszustand } from '#lib/domain/versammlung.js';
+import type { Universalvariante } from '#lib/domain/ausnahmen.js';
 import {
 	folgeFuerEinladung,
 	neuversandVermerkt,
@@ -27,14 +27,14 @@ import {
 	verlangeMehrDerEinladung,
 	warntImSaal,
 	verlangeMehrDerEinladungImFolgeantrag
-} from '$lib/domain/einladungsmehr';
-import { versandfrist } from '$lib/domain/einberufungsfrist';
-import type { Enthaltungseinstellung, Reglementsregel } from '$lib/domain/reglement';
-import { holeRegelwerk } from '$lib/rules';
-import { kalendertag } from '$lib/domain/datum';
-import { erfordernisInWorten } from '$lib/domain/auszaehlung';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/fehler';
+} from '#lib/domain/einladungsmehr.js';
+import { versandfrist } from '#lib/domain/einberufungsfrist.js';
+import type { Enthaltungseinstellung, Reglementsregel } from '#lib/domain/reglement.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { kalendertag } from '#lib/domain/datum.js';
+import { erfordernisInWorten } from '#lib/domain/auszaehlung.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
 // Derselbe Tag, den die Vorbereitungsseite beim Vermerk anzeigt.

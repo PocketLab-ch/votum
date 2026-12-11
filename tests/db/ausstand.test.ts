@@ -7,23 +7,23 @@
  * Ergebnis sähe richtig aus.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	schliesseVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
 import {
 	bestaetigeAnwesenheit,
 	erfasseVerlassenDerVersammlung,
 	holeUebersicht,
 	lasseDurchDritteEin
-} from '$lib/server/anwesenheit';
-import { halteBeschlussfaehigkeitFest } from '$lib/server/beschlussfaehigkeit';
+} from '#lib/server/anwesenheit.js';
+import { halteBeschlussfaehigkeitFest } from '#lib/server/beschlussfaehigkeit.js';
 import {
 	bestaetigeVollmacht,
 	erfasseVollmacht,
@@ -31,8 +31,8 @@ import {
 	holeVollmachten,
 	vermerkeVorlage,
 	widerrufeVollmacht
-} from '$lib/server/vollmacht';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '$lib/server/traktanden';
+} from '#lib/server/vollmacht.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
 import {
 	erfasseSummen,
 	gibStimmenAb,
@@ -40,23 +40,23 @@ import {
 	holeStimmsperren,
 	oeffneAbstimmung,
 	schliesseAbstimmung
-} from '$lib/server/abstimmung';
+} from '#lib/server/abstimmung.js';
 import {
 	erklaereAusstand,
 	holeAusstand,
 	holeVertreterOhnePartei,
 	holeVollmachtenImAusstand,
 	nimmAusstandZurueck
-} from '$lib/server/ausstand';
-import { versiegle } from '$lib/server/siegel';
-import { gibAb } from '$lib/server/abgabe';
-import { erzeugeZugaenge } from '$lib/server/zugaenge';
-import { registriereGeraet } from '$lib/server/geraete';
-import { alsGeraetecode, erzeugeGeraeteschluessel } from '$lib/server/saalgeraet';
-import { vertreterkennung } from '$lib/domain/vollmacht';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+} from '#lib/server/ausstand.js';
+import { versiegle } from '#lib/server/siegel.js';
+import { gibAb } from '#lib/server/abgabe.js';
+import { erzeugeZugaenge } from '#lib/server/zugaenge.js';
+import { registriereGeraet } from '#lib/server/geraete.js';
+import { alsGeraetecode, erzeugeGeraeteschluessel } from '#lib/server/saalgeraet.js';
+import { vertreterkennung } from '#lib/domain/vollmacht.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 
 let betreiber: string;
 let benutzer: string;

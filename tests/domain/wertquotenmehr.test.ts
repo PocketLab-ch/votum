@@ -13,10 +13,10 @@
  * Alle Gemeinschaften, Quoten und Namen sind erfunden.
  */
 import { describe, expect, it } from 'vitest';
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
-import { holeRegelwerk } from '$lib/rules';
-import { knotenVon } from '$lib/domain/regelwerk';
-import { erfordernisAusKnoten, EINSPRACHE_KNOTEN, gesetzesmassVon, type Erfordernis } from '$lib/domain/entscheidbaum';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { knotenVon } from '#lib/domain/regelwerk.js';
+import { erfordernisAusKnoten, EINSPRACHE_KNOTEN, gesetzesmassVon, type Erfordernis } from '#lib/domain/entscheidbaum.js';
 import {
 	regelOhneKoepfeGiltFuer,
 	legeReglementsregelAn,
@@ -26,7 +26,7 @@ import {
 	wendeReglementAn,
 	type Reglementsregel,
 	type ReglementsregelEingabe
-} from '$lib/domain/reglement';
+} from '#lib/domain/reglement.js';
 import {
 	erfordernisInWorten,
 	ergebnisInWorten,
@@ -36,13 +36,13 @@ import {
 	summenhindernis,
 	zaehleAus,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import { erfordernisluecke } from '$lib/domain/abstimmung';
-import { mindestensSoStreng } from '$lib/domain/rueckkommen';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import type { Snapshot, Stichentscheid, Vote, VoteChoice } from '$lib/domain/types';
-import { baueAuszaehlmappe, mappenrechnungAus } from '$lib/domain/auszaehlmappe';
-import type { Zelle } from '$lib/domain/xlsx';
+} from '#lib/domain/auszaehlung.js';
+import { erfordernisluecke } from '#lib/domain/abstimmung.js';
+import { mindestensSoStreng } from '#lib/domain/rueckkommen.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import type { Snapshot, Stichentscheid, Vote, VoteChoice } from '#lib/domain/types.js';
+import { baueAuszaehlmappe, mappenrechnungAus } from '#lib/domain/auszaehlmappe.js';
+import type { Zelle } from '#lib/domain/xlsx.js';
 
 const RW = holeRegelwerk();
 

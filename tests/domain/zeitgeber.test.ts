@@ -17,7 +17,7 @@
  * Der Zeitgeber ruft `erinnerungslauf()` auf; der ist hier durch eine Zählung
  * ersetzt, damit der Test ohne Datenbank auskommt. Alles andere, die Takte,
  * die Marke, der Env-Ausschalter, ist der echte Code aus
- * `$lib/server/zeitgeber`.
+ * `#lib/server/zeitgeber.js`.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -37,11 +37,15 @@ const teile = vi.hoisted(() => ({
 /*
  * SvelteKit stellt diese beiden Namensräume nur zur Laufzeit bereit; ausserhalb
  * davon sind sie nicht auflösbar. Der Ersatz ist die kleinste Fassung, die den
- * Wrapper trägt: `building` konstant falsch (der Test baut nichts), `env` das
- * stellbare Objekt oben.
+ * Wrapper trägt: `building` konstant falsch (der Test baut nichts), die
+ * Variable aus dem stellbaren Objekt oben, bei jedem Zugriff neu gelesen.
  */
-vi.mock('$app/environment', () => ({ building: false, browser: false, dev: true, version: 'test' }));
-vi.mock('$env/dynamic/private', () => ({ env: teile.env }));
+vi.mock('$app/env', () => ({ building: false, browser: false, dev: true, version: 'test' }));
+vi.mock('$app/env/private', () => ({
+	get VERSAMMLUNG_ERINNERUNG() {
+		return teile.env.VERSAMMLUNG_ERINNERUNG;
+	}
+}));
 vi.mock('../../src/lib/server/einladungserinnerung', () => ({
 	erinnerungslauf: teile.erinnerungslauf
 }));
@@ -56,7 +60,7 @@ const erinnerungslauf = teile.erinnerungslauf;
 /** Ein frisch geladenes Modul, wie nach einem HMR-Nachladen im Dev-Betrieb. */
 async function frischesModul() {
 	vi.resetModules();
-	return await import('$lib/server/zeitgeber');
+	return await import('#lib/server/zeitgeber.js');
 }
 
 beforeEach(() => {

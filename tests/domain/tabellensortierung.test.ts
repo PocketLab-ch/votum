@@ -10,7 +10,7 @@ import {
 	sortierzeichen,
 	vergleiche,
 	type Sortierung
-} from '$lib/domain/tabellensortierung';
+} from '#lib/domain/tabellensortierung.js';
 
 describe('vergleiche', () => {
 	it('vergleicht Zahlen numerisch', () => {

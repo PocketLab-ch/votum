@@ -77,7 +77,7 @@ export interface Nachzug {
 	 * nach einem **geglückten** Zug vorstellen — sonst gilt ein Stand als geholt,
 	 * den nie jemand geholt hat, und er kommt nie mehr nach. Und wer eine Störung
 	 * anzeigen will, darf nur `gescheitert` zählen, nicht auch `uebersprungen`.
-	 * Siehe `$lib/components/neuladen`.
+	 * Siehe `#lib/components/neuladen.js`.
 	 *
 	 * **Und er kann lange dauern.** Der Vorflug hat eine Frist, `invalidateAll()`
 	 * danach hat keine: Stirbt das Netz dazwischen, hängt der Abruf bis zum
@@ -85,7 +85,7 @@ export interface Nachzug {
 	 * absichtslos abwirft — ein `setInterval(nach.jetzt, …)` etwa —, merkt davon
 	 * nichts, denn der nächste Takt kommt unabhängig. **Wer darauf wartet,
 	 * braucht eine eigene Frist**; wie das aussieht, steht bei `ZUGFRIST_MS` in
-	 * `$lib/components/neuladen`, samt dem, was sie nicht leistet. Diese Zusage
+	 * `#lib/components/neuladen.js`, samt dem, was sie nicht leistet. Diese Zusage
 	 * steht hier und nicht dort, weil sie zu `jetzt()` gehört und nicht zu dem
 	 * einen Verbraucher, der zufällig eine Marke führt (Gegenlesen durch
 	 * website-ab, 10.09.2026).
@@ -111,7 +111,7 @@ export interface Nachzug {
  * Fähigkeiten gewinnt dabei niemand: Derselbe Zugriff kann `__data.json` und
  * den Ereignisstrom ebenso sperren. Der Unterschied ist, dass der Ausfall
  * **leiser** wird, und das ist der Preis dieser Bauform. Begrenzt wird er vom
- * Wiederanlauf in `$lib/components/neuladen`, der nachholt, sobald die Sperre
+ * Wiederanlauf in `#lib/components/neuladen.js`, der nachholt, sobald die Sperre
  * fällt — gemessen im dritten Teil von `e2e/netzunterbruch.mjs`.
  */
 const VORFLUG = '/robots.txt';

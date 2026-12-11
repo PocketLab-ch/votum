@@ -7,9 +7,9 @@
 	 * eine Gemeinschaft; wer in zwei Häusern Eigentümer ist, erteilt zwei. Die
 	 * Zeile nennt deshalb immer ihr Haus, und die Gruppen bleiben getrennt.
 	 */
-	import Meldung from '$lib/components/Meldung.svelte';
-	import { brauchtNachweis, istBestaetigbar } from '$lib/domain/vollmacht';
-	import Rueckfrage from '$lib/components/Rueckfrage.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import { brauchtNachweis, istBestaetigbar } from '#lib/domain/vollmacht.js';
+	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
 
 	let { data, form } = $props();
 

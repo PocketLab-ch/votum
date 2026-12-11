@@ -12,10 +12,10 @@
  * vertreten sind p1 bis p7. Unter `M` halten p1 bis p5 je 120, unter `KLEIN` je 80.
  */
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
-import { erfordernisAusKnoten, uebersteuere, type Erfordernis } from '$lib/domain/entscheidbaum';
-import { LESARTEN_VORGABE, lesartVon, type Lesartenwahl } from '$lib/domain/lesarten';
-import { wendeReglementAn } from '$lib/domain/reglement';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { erfordernisAusKnoten, uebersteuere, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import { LESARTEN_VORGABE, lesartVon, type Lesartenwahl } from '#lib/domain/lesarten.js';
+import { wendeReglementAn } from '#lib/domain/reglement.js';
 import {
 	andereLesartenVon,
 	andereLesartInWorten,
@@ -27,10 +27,10 @@ import {
 	zaehleSummenAus,
 	type Auszaehlung,
 	type ErgebnisNachAndererLesart
-} from '$lib/domain/auszaehlung';
-import { ausFestschreibung, festschreibung } from '$lib/domain/festschreibung';
-import { mappenpostenAus } from '$lib/domain/auszaehlmappe';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import { ausFestschreibung, festschreibung } from '#lib/domain/festschreibung.js';
+import { mappenpostenAus } from '#lib/domain/auszaehlmappe.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const RW = holeRegelwerk('2026-12-01');
 const ALLE: Lesartenwahl = { ...LESARTEN_VORGABE, L13: 'alle' };

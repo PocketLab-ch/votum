@@ -42,6 +42,7 @@ import { createRequire } from 'node:module';
 import { warteNachNavigation } from './bereit.mjs';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(playwrightPfad());
 
@@ -738,7 +739,7 @@ try {
 		await gehe(`/tage/${tag}/leitung`);
 		const j = await jetztText();
 		behaupte(/Budget/.test(j) && /Schritthaus A/.test(j), `«Jetzt» ist nicht das Budget in A: «${j}»`);
-		const text = sauber(await seite.locator('main').innerText());
+		const text = sauber(await haupttext(seite));
 		behaupte(/Die Versammlung ist zurückgekommen/.test(text), 'Der Satz zum zweiten Durchgang fehlt');
 		const oeffnen = seite.locator('form[action="?/oeffnen"] button.haupt');
 		behaupte(await oeffnen.count(), 'Kein «Abstimmung eröffnen» für den zweiten Durchgang');

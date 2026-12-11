@@ -1,6 +1,29 @@
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+/**
+ * Die Umgebungsdatei von SvelteKit nie in den Browser laden.
+ *
+ * Zweite Sicherung neben `server.fs.deny` unten (Sicherheitsprüfung
+ * 11.12.2026, mit erfundenen Werten gemessen): Die Liste allein deckt nicht
+ * jeden Weg des Entwicklungsservers ab. Dieser Haken verweigert das Laden der
+ * Datei im Client-Umfeld überhaupt; der Server (SSR) braucht sie und bleibt
+ * unberührt.
+ */
+function umgebungNichtImBrowser(): Plugin {
+	const UMGEBUNG = /\/\.svelte-kit\/generated\/[^/]+\/env\/(config\.js|private\/)/;
+	return {
+		name: 'votum:umgebung-nicht-im-browser',
+		enforce: 'pre',
+		applyToEnvironment: (umfeld) => umfeld.config.consumer === 'client',
+		load(id) {
+			if (UMGEBUNG.test(id.split('?')[0])) {
+				throw new Error('Die Umgebung des Servers wird nicht an den Browser ausgeliefert.');
+			}
+		}
+	};
+}
 
 /**
  * Die SvelteKit-Konfiguration liegt seit Fassung 2.6x hier und nicht mehr in
@@ -34,14 +57,50 @@ const ERLAUBTE_NAMEN = (process.env.VITE_ERLAUBTE_NAMEN ?? '')
 	.filter(Boolean);
 
 export default defineConfig({
-	server: { allowedHosts: ERLAUBTE_NAMEN },
+	server: {
+		allowedHosts: ERLAUBTE_NAMEN,
+		fs: {
+			/**
+			 * **Die Umgebung des Entwicklungsservers nicht ausliefern**
+			 * (Umstieg auf SvelteKit 3, Sicherheitsprüfung 11.12.2026). Kit 3
+			 * hält die Werte der Variablen aus `src/env.ts` im Entwicklungsmodus
+			 * unter `.svelte-kit/generated/` bereit, und der Dev-Stapel ist im LAN
+			 * erreichbar. Der gebaute Stand ist nicht betroffen. Gesperrt sind
+			 * `config.js` (die Werte) und `private/` (dort stünde der Wert einer
+			 * Variablen mit `static: true`), nicht `env/public/client.js`, das der
+			 * Client braucht, sobald jemand `$app/env/public` nutzt. Die zweite
+			 * Sicherung ist `umgebungNichtImBrowser` oben. Bekäme eine
+			 * Variable `static: true`, stünde ihr Wert auch im Bau, und `build/`
+			 * liefert der Entwicklungsserver ebenfalls aus; dann hier nachziehen.
+			 * Die ersten sechs Einträge sind die Vorgabe von Vite 8.1, die eine
+			 * eigene Liste ersetzt (Vite exportiert sie nicht); bei einem
+			 * Vite-Update mit `node_modules/vite/dist/node/chunks/node.js`
+			 * vergleichen.
+			 */
+			deny: [
+				'.env',
+				'.env.*',
+				'*.{crt,pem,key,p12,pfx,cer,der}',
+				'.npmrc',
+				'.yarnrc.yml',
+				'**/.git/**',
+				'**/.svelte-kit/generated/**/env/{config.js,private/**}'
+			]
+		}
+	},
 	plugins: [
+		umgebungNichtImBrowser(),
 		sveltekit({
 			compilerOptions: {
 				runes: ({ filename }: { filename: string }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter(),
+			/**
+			 * `VOTUM_BAUORDNER` nur für `check:baustart`: Der Prüflauf baut in
+			 * einen eigenen Ordner, damit er im Hauptverzeichnis nicht die Dateien
+			 * eines laufenden `node build` auf 3101 austauscht. Sonst `build/`.
+			 */
+			adapter: adapter({ out: process.env.VOTUM_BAUORDNER || 'build' }),
 			/**
 			 * Inhaltssicherheitsregel (Audit B-12, 08.08.2026).
 			 *

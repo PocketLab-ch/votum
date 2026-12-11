@@ -22,11 +22,11 @@ import { erzeugeVersandpaket } from './versandpaket';
 // zurechenbare Person.
 import type { Handelnder } from './kartensatz';
 import { verschicke } from './mail';
-import { planeVersand, versandInWorten, type Versandergebnis, type Versandplan } from '$lib/domain/mailversand';
-import { datumLang } from '$lib/domain/datum';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import type { Id } from '$lib/domain/types';
+import { planeVersand, versandInWorten, type Versandergebnis, type Versandplan } from '#lib/domain/mailversand.js';
+import { datumLang } from '#lib/domain/datum.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import type { Id } from '#lib/domain/types.js';
 
 export interface Versandbericht {
 	plan: Versandplan;

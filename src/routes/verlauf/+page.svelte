@@ -14,11 +14,11 @@
 		beschriftung,
 		gegenstandsart,
 		type AngabenAufloeser
-	} from '$lib/domain/verlauf';
-	import { wertwoerter } from '$lib/domain/verlaufswerte';
-	import { bereichsname, istGefiltert, verlaufsAdresse } from '$lib/domain/verlaufsfilter';
-	import { anfangswert } from '$lib/felder';
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
+	} from '#lib/domain/verlauf.js';
+	import { wertwoerter } from '#lib/domain/verlaufswerte.js';
+	import { bereichsname, istGefiltert, verlaufsAdresse } from '#lib/domain/verlaufsfilter.js';
+	import { anfangswert } from '#lib/felder.js';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
 
 	let { data } = $props();
 

@@ -1,7 +1,7 @@
 /**
  * Mitberechtigte lesen und schreiben.
  *
- * Die Regeln stehen im Kern (`$lib/domain/mitberechtigte`); hier steht nur der
+ * Die Regeln stehen im Kern (`#lib/domain/mitberechtigte.js`); hier steht nur der
  * Weg zur Datenbank. Jede Abfrage läuft in `alsBetreiber` und damit unter der
  * Mandantengrenze.
  *
@@ -17,9 +17,9 @@
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import type { Id, PartyKind } from '$lib/domain/types';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import type { Id, PartyKind } from '#lib/domain/types.js';
 
 export interface Mitberechtigter {
 	partyId: Id;

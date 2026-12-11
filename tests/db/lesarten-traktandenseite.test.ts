@@ -7,14 +7,14 @@
  * Code gelesen; ohne sie zeigte die Seite die Vorgabe, und kein Test wurde rot.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleTraktandum, haltErfordernisAmTraktandumFest, setzeGewaehltesErfordernis } from '$lib/server/traktanden';
-import { speichereLesarten } from '$lib/server/lesarten';
-import { ausstandslesartKartensatz, einsprachelesartKartensatz } from '$lib/domain/lesarten';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleTraktandum, haltErfordernisAmTraktandumFest, setzeGewaehltesErfordernis } from '#lib/server/traktanden.js';
+import { speichereLesarten } from '#lib/server/lesarten.js';
+import { ausstandslesartKartensatz, einsprachelesartKartensatz } from '#lib/domain/lesarten.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { load as traktandenLoad } from '../../src/routes/versammlungen/[id=kennung]/traktanden/+page.server';
 import type { PageData as Traktandendaten } from '../../src/routes/versammlungen/[id=kennung]/traktanden/$types';
 import { pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';

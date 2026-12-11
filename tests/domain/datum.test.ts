@@ -7,8 +7,8 @@
  * unlesbare Eingabe nichts umbringt.
  */
 import { describe, expect, it } from 'vitest';
-import { datumLang, datumMitWochentag, manifestzeitpunkt } from '$lib/domain/datum';
-import { datumLang as datumLangImPdf } from '$lib/server/pdf/traktandenliste';
+import { datumLang, datumMitWochentag, manifestzeitpunkt } from '#lib/domain/datum.js';
+import { datumLang as datumLangImPdf } from '#lib/server/pdf/traktandenliste.js';
 
 describe('datumLang', () => {
 	it('schreibt den Monat aus', () => {

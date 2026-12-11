@@ -141,7 +141,7 @@ if (PRUEFSUMME !== -1) {
  * künftiges `src/lib/build/` wird also gelesen.
  */
 const AUSGESCHLOSSEN = new Set(['.git', 'daten', 'node_modules', 'zugang', 'secrets']);
-const NUR_AM_STAMM = new Set(['.svelte-kit', 'build', 'dist', 'certs']);
+const NUR_AM_STAMM = new Set(['.svelte-kit', 'build', 'build-baustart', 'dist', 'certs']);
 
 /** Binärformate, die der Wächter nicht lesen kann und deshalb überspringt. */
 const BINAER = /\.(ttf|woff2?|otf|eot|png|jpe?g|gif|webp|bmp|ico|svgz|pdf|zip|jar|xlsx?|docx?|odt|ods|odp)$/i;

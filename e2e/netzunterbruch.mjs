@@ -22,7 +22,7 @@
  * wurde neu geladen — gleichgültig, wer es ausgelöst hat.
  *
  * **Die Gegenprobe gehört dazu, und sie ist gefahren** (10.09.2026). Isoliert
- * wurde eine einzige Änderung, der Vorflug in `$lib/nachziehen`:
+ * wurde eine einzige Änderung, der Vorflug in `#lib/nachziehen.js`:
  *
  * | Stand | Ausgang |
  * |---|---|
@@ -435,7 +435,7 @@ try {
 	 * Vorflug verhindert den harten Neuladevorgang — gut. Aber er tauscht einen
 	 * lauten Fehler gegen einen leisen, wenn danach niemand es erneut versucht:
 	 * Die Wand lebt, zeigt aber für den Rest des Abends einen alten Stand. Genau
-	 * dagegen steht der Wiederanlauf in `$lib/components/neuladen`, und der war
+	 * dagegen steht der Wiederanlauf in `#lib/components/neuladen.js`, und der war
 	 * bisher nur gelesen, nicht gemessen.
 	 *
 	 * **Deterministisch gemacht, statt auf ein Rennen zu hoffen.** Der erste Teil

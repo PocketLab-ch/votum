@@ -9,10 +9,10 @@
  *
  *   ./node_modules/.bin/vite-node scripts/pruefdatei-lesart-zustaendigkeit.ts > <ziel>.md
  */
-import { holeRegelwerk } from '$lib/rules';
-import { ZUSTAENDIGKEIT_ID } from '$lib/rules/quorum-2026-10-26';
-import { erfordernisAusKnoten, ergebniskarte, type Ergebniskarte } from '$lib/domain/entscheidbaum';
-import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '$lib/domain/reglement';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { ZUSTAENDIGKEIT_ID } from '#lib/rules/quorum-2026-10-26.js';
+import { erfordernisAusKnoten, ergebniskarte, type Ergebniskarte } from '#lib/domain/entscheidbaum.js';
+import { karteMitReglement, wendeReglementAn, type Reglementsregel } from '#lib/domain/reglement.js';
 import {
 	LESARTEN_VORGABE,
 	erfordernisNachAndererLesart,
@@ -20,14 +20,14 @@ import {
 	lesartVon,
 	wendeLesartAn,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 import {
 	andereLesartInWorten,
 	erfordernisInWorten,
 	lesartKartensatz,
 	lesartProtokollsatz,
 	type ErgebnisNachAndererLesart
-} from '$lib/domain/auszaehlung';
+} from '#lib/domain/auszaehlung.js';
 
 const RW = holeRegelwerk('2026-10-26');
 const zeilen: string[] = [];

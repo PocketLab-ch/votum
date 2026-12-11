@@ -7,14 +7,14 @@
  * Eintrag, der nur im gebauten Stand wirkt, wäre für den Betrieb auf einem
  * Notebook im Versammlungsraum der falsche Trost.
  *
- * Die Entscheidung selbst steht rein in `$lib/domain/herkunft` (AD-1); hier wird
+ * Die Entscheidung selbst steht rein in `#lib/domain/herkunft.js` (AD-1); hier wird
  * nur gelesen.
  */
-import { env } from '$env/dynamic/private';
-import { oeffentlicheHerkunft } from '$lib/domain/herkunft';
+import { ORIGIN } from '$app/env/private';
+import { oeffentlicheHerkunft } from '#lib/domain/herkunft.js';
 
 export function herkunft(url: URL): string {
-	return oeffentlicheHerkunft(env.ORIGIN, url.origin);
+	return oeffentlicheHerkunft(ORIGIN, url.origin);
 }
 
 /**
@@ -32,6 +32,6 @@ export function herkunft(url: URL): string {
  * hätten QR-Codes die richtige Adresse getragen und die Erinnerung keine.
  */
 export function festeHerkunft(): string | null {
-	const fest = (env.ORIGIN ?? '').trim();
+	const fest = (ORIGIN ?? '').trim();
 	return fest === '' ? null : oeffentlicheHerkunft(fest, '');
 }

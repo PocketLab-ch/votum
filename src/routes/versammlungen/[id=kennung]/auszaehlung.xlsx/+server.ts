@@ -1,6 +1,6 @@
-import { kopfgewicht } from '$lib/domain/eigentuemer';
+import { kopfgewicht } from '#lib/domain/eigentuemer.js';
 import { error } from '@sveltejs/kit';
-import { dosZeitstempel } from '$lib/domain/archiv';
+import { dosZeitstempel } from '#lib/domain/archiv.js';
 import {
 	baueAuszaehlmappe,
 	brauchtRechnung,
@@ -8,19 +8,19 @@ import {
 	mappenpostenAus,
 	type Ausgelassen,
 	type Mappenposten
-} from '$lib/domain/auszaehlmappe';
-import { schwelleInWorten } from '$lib/domain/mehrheit';
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
-import { eigeneSacheKartensatz } from '$lib/domain/auszaehlung';
-import { datumLang } from '$lib/domain/datum';
-import { stimmkraftliste } from '$lib/domain/stimmkraft';
-import { alsArbeitsmappe } from '$lib/domain/xlsx';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeMomentaufnahme } from '$lib/server/freigabe';
-import { holeNeueTraktandenDerZweiten, holeTraktanden } from '$lib/server/traktanden';
-import { holeAnwesenheitsregeln } from '$lib/server/reglement';
-import { vermerkeAusfallunterlage } from '$lib/server/ausfallsicherung';
+} from '#lib/domain/auszaehlmappe.js';
+import { schwelleInWorten } from '#lib/domain/mehrheit.js';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
+import { eigeneSacheKartensatz } from '#lib/domain/auszaehlung.js';
+import { datumLang } from '#lib/domain/datum.js';
+import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
+import { alsArbeitsmappe } from '#lib/domain/xlsx.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeMomentaufnahme } from '#lib/server/freigabe.js';
+import { holeNeueTraktandenDerZweiten, holeTraktanden } from '#lib/server/traktanden.js';
+import { holeAnwesenheitsregeln } from '#lib/server/reglement.js';
+import { vermerkeAusfallunterlage } from '#lib/server/ausfallsicherung.js';
 import type { RequestHandler } from './$types';
 
 /**

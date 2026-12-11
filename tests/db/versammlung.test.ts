@@ -7,7 +7,7 @@
  * werden kann.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
 import {
 	bearbeiteVersammlung,
 	erstelleVersammlung,
@@ -17,11 +17,11 @@ import {
 	holeVersammlungen,
 	setzeBetriebsart,
 	setzeVersammlungsleitung
-} from '$lib/server/versammlungen';
-import { holeLaufendeVersammlung } from '$lib/server/versammlungen';
+} from '#lib/server/versammlungen.js';
+import { holeLaufendeVersammlung } from '#lib/server/versammlungen.js';
 import { imKontext, ohneKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { VersammlungEingabe } from '$lib/domain/versammlung';
-import { Schreibkonflikt } from '$lib/domain/schreibstand';
+import type { VersammlungEingabe } from '#lib/domain/versammlung.js';
+import { Schreibkonflikt } from '#lib/domain/schreibstand.js';
 
 let betreiberA: string;
 let betreiberB: string;

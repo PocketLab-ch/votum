@@ -6,11 +6,11 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AKTUELLE_FASSUNG, holeRegelwerk } from '$lib/rules';
-import { pruefeRegelwerk, type Regelwerk } from '$lib/domain/regelwerk';
-import { L11_JE_EINHEIT, L11_JE_EINHEIT_ALLGEMEIN, L11_JE_EINHEIT_QUALIFIZIERT, L9_JE_EINHEIT, L9_WERTQUOTEN, lesartVon, pruefeLesartenImRegelwerk } from '$lib/domain/lesarten';
-import { ergebniskarte, RESTE_C3C_AB, resteC3cAb } from '$lib/domain/entscheidbaum';
-import { karteMitReglement, type Reglementsregel } from '$lib/domain/reglement';
+import { AKTUELLE_FASSUNG, holeRegelwerk } from '#lib/rules/index.js';
+import { pruefeRegelwerk, type Regelwerk } from '#lib/domain/regelwerk.js';
+import { L11_JE_EINHEIT, L11_JE_EINHEIT_ALLGEMEIN, L11_JE_EINHEIT_QUALIFIZIERT, L9_JE_EINHEIT, L9_WERTQUOTEN, lesartVon, pruefeLesartenImRegelwerk } from '#lib/domain/lesarten.js';
+import { ergebniskarte, RESTE_C3C_AB, resteC3cAb } from '#lib/domain/entscheidbaum.js';
+import { karteMitReglement, type Reglementsregel } from '#lib/domain/reglement.js';
 import { HOECHSTE_SATZLAENGE, saetze } from '../../scripts/lib/textform.mjs';
 import {
 	ABLEHNUNG,
@@ -24,10 +24,10 @@ import {
 	VERLAENGERN,
 	VOLLMACHT_AN_IHN,
 	VOR_K
-} from '$lib/rules/quorum-2026-12-13';
-import { MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER } from '$lib/rules/quorum-2026-12-12';
-import { MEHRERE_SAEUMIGE_VOTUM, PARTNER_RAT_WEBSITE, VOLLMACHT_AN_IHN_WEBSITE } from '$lib/rules/quorum-2026-12-13';
-import { ZAEHLBASIS_WEG } from '$lib/domain/auszaehlung';
+} from '#lib/rules/quorum-2026-12-13.js';
+import { MEHRERE_SAEUMIGE as MEHRERE_SAEUMIGE_VORHER } from '#lib/rules/quorum-2026-12-12.js';
+import { MEHRERE_SAEUMIGE_VOTUM, PARTNER_RAT_WEBSITE, VOLLMACHT_AN_IHN_WEBSITE } from '#lib/rules/quorum-2026-12-13.js';
+import { ZAEHLBASIS_WEG } from '#lib/domain/auszaehlung.js';
 
 const NEU = holeRegelwerk('2026-12-13');
 const VOR = holeRegelwerk('2026-12-12');

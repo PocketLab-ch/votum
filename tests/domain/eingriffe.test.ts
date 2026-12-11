@@ -6,7 +6,7 @@
  * schlimmer als gar keine Zeile — im Saal, vor vierzehn Wartenden.
  */
 import { describe, expect, it } from 'vitest';
-import { eingriffssatz, moeglicheEingriffe, type Traktandumslage } from '$lib/domain/eingriffe';
+import { eingriffssatz, moeglicheEingriffe, type Traktandumslage } from '#lib/domain/eingriffe.js';
 
 function lage(u: Partial<Traktandumslage> = {}): Traktandumslage {
 	return {

@@ -17,9 +17,9 @@
  * Ihr Knoten ist der, den alte Traktanden tragen.
  */
 import { describe, expect, it } from 'vitest';
-import { AKTUELLE_FASSUNG, FASSUNGEN, holeRegelwerk, knotenDerFassung } from '$lib/rules';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import { AKTUELLE_FASSUNG, FASSUNGEN, holeRegelwerk, knotenDerFassung } from '#lib/rules/index.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import {
 	knotenNachLesart,
 	LESARTEN,
@@ -30,7 +30,7 @@ import {
 	wahlOhneGespeicherte,
 	wendeLesartAn,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 
 const ID = 'k-bewirtschaftung-waehlen-erweitert';
 const AKTUELL = holeRegelwerk();

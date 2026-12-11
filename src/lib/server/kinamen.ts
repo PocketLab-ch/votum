@@ -14,8 +14,8 @@
  * einer Freigabe stimmberechtigt war.
  */
 import { alsBetreiber } from './db';
-import { schild, type Namenstraeger, type Schild } from '$lib/domain/namensschutz';
-import type { Id } from '$lib/domain/types';
+import { schild, type Namenstraeger, type Schild } from '#lib/domain/namensschutz.js';
+import type { Id } from '#lib/domain/types.js';
 
 /**
  * Alle Namen einer Gemeinschaft **und ihrer Untergemeinschaften**.

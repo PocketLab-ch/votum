@@ -5,7 +5,7 @@ import {
 	istGemeinschaftlich,
 	pruefeEigentuemerZeile,
 	type Bestand
-} from '$lib/domain/uebernahme';
+} from '#lib/domain/uebernahme.js';
 
 const LEER: Bestand = {
 	eigentuemer: [],

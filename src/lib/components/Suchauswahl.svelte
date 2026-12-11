@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
-	import { passtZurAuswahlsuche, type Auswahleintrag } from '$lib/auswahl';
-	import { brauchtSuchfeld, SUCHSCHWELLE } from '$lib/domain/listensuche';
-	import { gefuehrteWahl } from '$lib/felder';
+	import { passtZurAuswahlsuche, type Auswahleintrag } from '#lib/auswahl.js';
+	import { brauchtSuchfeld, SUCHSCHWELLE } from '#lib/domain/listensuche.js';
+	import { gefuehrteWahl } from '#lib/felder.js';
 
 	/**
 	 * Ein Auswahlfeld, in dem man tippen kann.
@@ -111,12 +111,12 @@
 	 * genau darüber, bevor es jemand im Saal tat.
 	 *
 	 * Es ist dieselbe Falle wie bei `value={…}` an einem Textfeld, und die
-	 * Antwort ist dieselbe wie in `$lib/felder`: **Im Browser führt der Browser
+	 * Antwort ist dieselbe wie in `#lib/felder.js`: **Im Browser führt der Browser
 	 * das Feld.** Hier steht der Wert im `selected` der Option — beim Aufbau
 	 * gesetzt, danach nicht mehr massgeblich, weil ein angefasstes Auswahlfeld
 	 * seine Wahl selbst behält.
 	 *
-	 * Nach oben meldet `use:gefuehrteWahl` (`$lib/felder`) — beim Aufbau einmal,
+	 * Nach oben meldet `use:gefuehrteWahl` (`#lib/felder.js`) — beim Aufbau einmal,
 	 * das ist die frühe Wahl, und danach bei jeder Änderung. Bis zum 26.08.2026
 	 * stand die Nachholung hier als eigene Zeile in `onMount`; sie ist dieselbe
 	 * Sache und steht jetzt an **einer** Stelle, damit niemand die Hälfte davon

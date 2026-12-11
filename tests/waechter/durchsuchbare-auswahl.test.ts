@@ -5,7 +5,7 @@ import * as svelteParser from 'svelte-eslint-parser';
 import svelte from 'eslint-plugin-svelte';
 import ts from 'typescript-eslint';
 import felder, { SUCHSCHWELLE as SCHWELLE_IM_WAECHTER } from '../../scripts/eslint/felder.mjs';
-import { SUCHSCHWELLE } from '$lib/domain/listensuche';
+import { SUCHSCHWELLE } from '#lib/domain/listensuche.js';
 
 /**
  * Der Wächter über die durchsuchbaren Auswahlfelder — und sein Gegentest.
@@ -144,7 +144,7 @@ describe('durchsuchbare-auswahl', () => {
 
 	it('hält dieselbe Schwelle wie der Baustein', () => {
 		// Zwei Zahlen an zwei Orten laufen auseinander, sobald eine davon jemand
-		// ändert. Der Wächter kann `$lib/domain/listensuche` nicht einbinden, er läuft als
+		// ändert. Der Wächter kann `#lib/domain/listensuche.js` nicht einbinden, er läuft als
 		// `.mjs` neben ESLint —, also vergleicht der Test.
 		expect(SCHWELLE_IM_WAECHTER).toBe(SUCHSCHWELLE);
 	});

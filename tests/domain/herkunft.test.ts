@@ -2,7 +2,7 @@
  * Welche Adresse auf die gedruckte Karte kommt (Audit B-15).
  */
 import { describe, expect, it } from 'vitest';
-import { oeffentlicheHerkunft } from '$lib/domain/herkunft';
+import { oeffentlicheHerkunft } from '#lib/domain/herkunft.js';
 
 describe('Öffentliche Herkunft', () => {
 	it('nimmt die feste Angabe, wenn es eine gibt', () => {

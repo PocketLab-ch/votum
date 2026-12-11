@@ -6,12 +6,12 @@
 #
 # Einziger Schritt: node_modules für Alpine, gebaut in einem Container mit
 # demselben Abbild wie der Dev-Stapel (node:24-alpine). Auf dem Wirt gebaute
-# Module passen nicht: Dort fehlt etwa das Rollup-Binding für musl, und
-# umgekehrt (gemessen 30.09.2026).
+# Module passen nicht: Dort fehlt etwa das Binding von Rolldown (bis
+# adapter-node 5: Rollup) für musl, und umgekehrt (gemessen 30.09.2026).
 #
 # Neu eingerichtet wird, wenn node_modules fehlt, halb ist (npm schreibt
 # node_modules/.package-lock.json erst am Ende), nicht für Alpine gebaut ist
-# (das musl-Binding von Rollup fehlt) oder nicht mehr zur package-lock.json
+# (das musl-Binding von Rolldown fehlt) oder nicht mehr zur package-lock.json
 # passt. Im Hauptverzeichnis tut das Skript deshalb in der Regel nichts.
 #
 # `--nur-pruefen`: nur Exit 0 oder 1, nichts einrichten (Aufrufer
@@ -24,7 +24,7 @@ WURZEL="$(cd -P "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 
 passt() {
 	[ -f "$WURZEL/node_modules/.package-lock.json" ] || return 1
-	[ -d "$WURZEL/node_modules/@rollup/rollup-linux-x64-musl" ] || return 1
+	[ -d "$WURZEL/node_modules/@rolldown/binding-linux-x64-musl" ] || return 1
 	node -e '
 		const fs = require("fs");
 		const soll = JSON.parse(fs.readFileSync(process.argv[1])).packages;

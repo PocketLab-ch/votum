@@ -1,6 +1,6 @@
 <script lang="ts">
-	import GemeinschaftFormular from '$lib/components/GemeinschaftFormular.svelte';
-	import Meldung from '$lib/components/Meldung.svelte';
+	import GemeinschaftFormular from '#lib/components/GemeinschaftFormular.svelte';
+	import Meldung from '#lib/components/Meldung.svelte';
 
 	let { data, form } = $props();
 </script>

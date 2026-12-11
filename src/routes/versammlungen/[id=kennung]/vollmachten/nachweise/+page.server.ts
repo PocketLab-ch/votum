@@ -1,10 +1,10 @@
 import { error } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { begrenzeNachweise, DateiFehler } from '$lib/server/dateien';
-import { ZUSTANDSNAMEN } from '$lib/domain/vollmacht';
-import { text } from '$lib/server/formular';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { haengeNachweisAn, holeNachweise, holeVollmachten } from '$lib/server/vollmacht';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { begrenzeNachweise, DateiFehler } from '#lib/server/dateien.js';
+import { ZUSTANDSNAMEN } from '#lib/domain/vollmacht.js';
+import { text } from '#lib/server/formular.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { haengeNachweisAn, holeNachweise, holeVollmachten } from '#lib/server/vollmacht.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

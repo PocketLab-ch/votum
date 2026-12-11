@@ -49,8 +49,8 @@
  */
 import { holeNeutraktandenfussnote } from './neutraktanden';
 import { holeParteinamen } from './eigentuemer';
-import { dateinamensform, dosZeitstempel, eindeutigeNamen, packe } from '$lib/domain/archiv';
-import { schreibe } from '$lib/domain/csv';
+import { dateinamensform, dosZeitstempel, eindeutigeNamen, packe } from '#lib/domain/archiv.js';
+import { schreibe } from '#lib/domain/csv.js';
 import { holeBetreiber, holeBriefkopf } from './betreiber';
 import { holeTraktanden } from './traktanden';
 import { erzeugeKartensatz, holeVersandanschriften, type Handelnder } from './kartensatz';
@@ -59,10 +59,10 @@ import { holeLesarten } from './lesarten';
 import { erzeugeZugangskarte } from './pdf/zugangskarte';
 import { erzeugeVollmachtsformular } from './pdf/vollmachtsformular';
 import { seitenEinzeln } from './pdf/basis';
-import { empfaengerkreis, zustellkreis } from '$lib/domain/mitberechtigte';
+import { empfaengerkreis, zustellkreis } from '#lib/domain/mitberechtigte.js';
 import { holeMitberechtigteJeHuelle } from './mitberechtigte';
-import type { Empfaenger } from '$lib/domain/mailversand';
-import type { Id } from '$lib/domain/types';
+import type { Empfaenger } from '#lib/domain/mailversand.js';
+import type { Id } from '#lib/domain/types.js';
 
 export interface Versandpaket {
 	bytes: Uint8Array;

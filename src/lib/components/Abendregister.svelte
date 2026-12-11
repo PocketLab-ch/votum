@@ -16,7 +16,7 @@
 	 * Der Haken ist keine Zierde: Er ist der Grund, hier zu stehen. Ohne ihn
 	 * müsste man jedes Haus öffnen, um zu sehen, ob man dort schon war.
 	 */
-	import type { Registerleiste } from '$lib/domain/register';
+	import type { Registerleiste } from '#lib/domain/register.js';
 
 	let {
 		leiste,

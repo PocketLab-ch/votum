@@ -21,10 +21,10 @@ import {
 	bearbeiteGemeinschaft,
 	erstelleGemeinschaft,
 	holeGemeinschaft
-} from '$lib/server/gemeinschaften';
-import { laengsteZweitfrist, speichereZweitversammlungsfrist } from '$lib/server/reglement';
-import { erstelleVersammlung, holeVersammlung } from '$lib/server/versammlungen';
-import { FachlicherFehler } from '$lib/domain/fehler';
+} from '#lib/server/gemeinschaften.js';
+import { laengsteZweitfrist, speichereZweitversammlungsfrist } from '#lib/server/reglement.js';
+import { erstelleVersammlung, holeVersammlung } from '#lib/server/versammlungen.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

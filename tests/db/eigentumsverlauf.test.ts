@@ -8,23 +8,23 @@
  * vollständig und in der richtigen Ordnung liefern, samt der laufenden Zeile.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
 import {
 	erstelleEigentuemer,
 	holeEigentumsverlauf,
 	ordneEigentumZu
-} from '$lib/server/eigentuemer';
+} from '#lib/server/eigentuemer.js';
 import {
 	einheitenDerPerson,
 	erstellePerson,
 	frueheresEigentumDerPerson,
 	ordneEinheitZuPerson,
 	verknuepfePartei
-} from '$lib/server/personen';
-import { nimmMitberechtigtenAuf } from '$lib/server/mitberechtigte';
+} from '#lib/server/personen.js';
+import { nimmMitberechtigtenAuf } from '#lib/server/mitberechtigte.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
 
 let betreiber: string;
 function handelnder(operatorId: string) {

@@ -43,7 +43,7 @@
  * **Sonst bleibt alles**, jeder andere Knoten, jede Frage und jedes
  * Erfordernis (`tests/domain/fassung-2026-11-14.test.ts`).
  */
-import type { Ergebnisknoten, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_13 } from './quorum-2026-11-13';
 
 // ── «Wortlaut und Rechtsprechung» je Artikel (Endfassung, Abschnitt 4) ───────

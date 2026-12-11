@@ -12,11 +12,11 @@ import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { holeLesartenIn } from './lesarten';
 import { holeAnwesenheitsregeln } from './reglement';
-import { neutraktandenFussnote } from '$lib/domain/einladung';
-import { neueTraktandenDerZweiten } from '$lib/domain/mehrhinweise';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
-import { eingetragen, type Versammlungsstufe } from '$lib/domain/beschlussfaehigkeit';
-import type { Id } from '$lib/domain/types';
+import { neutraktandenFussnote } from '#lib/domain/einladung.js';
+import { neueTraktandenDerZweiten } from '#lib/domain/mehrhinweise.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
+import { eingetragen, type Versammlungsstufe } from '#lib/domain/beschlussfaehigkeit.js';
+import type { Id } from '#lib/domain/types.js';
 
 /*
  * **Zur Abstimmung an der ersten** heisst unten in beiden Abfragen

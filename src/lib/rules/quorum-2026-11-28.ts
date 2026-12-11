@@ -35,7 +35,7 @@
  * `quellen/pruefung/zu-pruefen-2026-11-20-votum-antworterlaeuterungen{,-runde2,…,-runde5}.md`, Berichte
  * `quellen/pruefung/berichte/2026-11-20-votum-antworterlaeuterungen-{laien,fach}{,-runde2,…,-runde5}.md`.
  */
-import type { Antwort, Ergebnisknoten, Frage, Regelwerk } from '$lib/domain/regelwerk';
+import type { Antwort, Ergebnisknoten, Frage, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_27 } from './quorum-2026-11-27';
 import { nachDieserFassung as nachDerVorfassung } from './quorum-2026-11-26';
 

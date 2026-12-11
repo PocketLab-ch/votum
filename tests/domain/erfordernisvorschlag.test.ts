@@ -11,7 +11,7 @@
  * nicht sehen, um die es geht.
  */
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import {
 	einstiegsauftrag,
 	frageauftrag,
@@ -20,7 +20,7 @@ import {
 	lesbarerEinstieg,
 	vorschlagAus,
 	type Modellschritt
-} from '$lib/domain/erfordernisvorschlag';
+} from '#lib/domain/erfordernisvorschlag.js';
 
 const RW = holeRegelwerk();
 

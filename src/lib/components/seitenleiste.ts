@@ -51,7 +51,7 @@ export interface Leistengruppe {
  * («Verlauf dieser Gemeinschaft») zeigt auf etwas anderes als derselbe Pfad mit
  * einem, und beide stehen in derselben Leiste.
  */
-export function zeigtHierher(punktpfad: string | null, hier: string, abfrage: URLSearchParams): boolean {
+export function zeigtHierher(punktpfad: string | null, hier: string, abfrage: Pick<URLSearchParams, 'get'>): boolean {
 	if (punktpfad === null) return false;
 	const [pfad, teil] = punktpfad.split('?');
 	if (hier !== pfad) return false;

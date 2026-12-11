@@ -8,22 +8,22 @@
  * brauchen dieselbe Lesart, und `traktanden.ts` bindet `einladungsmehr.ts`
  * schon ein. Von hier holen beide sie ohne Ring.
  */
-import type { Erfordernis, Erfordernisquelle, Gesetzesmass, Schritt } from '$lib/domain/entscheidbaum';
+import type { Erfordernis, Erfordernisquelle, Gesetzesmass, Schritt } from '#lib/domain/entscheidbaum.js';
 import type {
 	Betroffenenzustimmung,
 	Ergebnistyp,
 	Geschaeftsart,
 	Kopfbasis,
 	Quotenbasis
-} from '$lib/domain/regelwerk';
-import type { Schwelle, Schwellenart } from '$lib/domain/mehrheit';
+} from '#lib/domain/regelwerk.js';
+import type { Schwelle, Schwellenart } from '#lib/domain/mehrheit.js';
 import type {
 	Angehoerigenlesart,
 	AngewandteLesart,
 	Ausstandswahl,
 	Einsprachewahl,
 	Kopfzaehlweise
-} from '$lib/domain/lesarten';
+} from '#lib/domain/lesarten.js';
 
 /** Die Spalten des Erfordernisses in `agenda_item`. */
 export interface ErfordernisSpalten {

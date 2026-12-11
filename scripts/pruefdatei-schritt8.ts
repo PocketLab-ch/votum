@@ -11,12 +11,12 @@
  *
  * Alle Fundstellen von Regeln sind erfunden.
  */
-import { holeRegelwerk } from '$lib/rules';
-import { GETEILT_IM_KASTEN, IM_HANDBUCH, erfordernisAusKnoten, ergebniskarte, type Ergebniskarte } from '$lib/domain/entscheidbaum';
-import { inAbsaetzen } from '$lib/domain/hinweisabsaetze';
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
-import { FONDSREGEL_HAEKCHEN_ENTFERNT, KOPFBASIS_HINWEIS, OHNE_KOEPFE_HINWEIS, karteMitReglement, wendeReglementAn } from '$lib/domain/reglement';
-import { KURZ, PARTNER_ABSAETZE } from '$lib/rules/quorum-2026-12-20';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { GETEILT_IM_KASTEN, IM_HANDBUCH, erfordernisAusKnoten, ergebniskarte, type Ergebniskarte } from '#lib/domain/entscheidbaum.js';
+import { inAbsaetzen } from '#lib/domain/hinweisabsaetze.js';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
+import { FONDSREGEL_HAEKCHEN_ENTFERNT, KOPFBASIS_HINWEIS, OHNE_KOEPFE_HINWEIS, karteMitReglement, wendeReglementAn } from '#lib/domain/reglement.js';
+import { KURZ, PARTNER_ABSAETZE } from '#lib/rules/quorum-2026-12-20.js';
 // @ts-expect-error: reines JavaScript ohne Typen
 import { saetze } from './lib/textform.mjs';
 

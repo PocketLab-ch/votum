@@ -27,7 +27,7 @@
  * `quellen/pruefung/zu-pruefen-2026-11-20-votum-k5-g2*.md`, Berichte
  * `quellen/pruefung/berichte/2026-11-20-votum-k5-g2-{laien,fach}*.md`.
  */
-import type { Regelwerk } from '$lib/domain/regelwerk';
+import type { Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_11_28, nachDieserFassung as nachDerVorfassung } from './quorum-2026-11-28';
 
 const VOR = REGELWERK_2026_11_28;

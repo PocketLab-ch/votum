@@ -5,7 +5,7 @@
  * vorher.
  */
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
+import { holeRegelwerk } from '#lib/rules/index.js';
 import {
 	FONDSGRENZE_ANTWORTEN,
 	FONDSGRENZE_ARTEN,
@@ -18,18 +18,18 @@ import {
 	passtZurBestimmung,
 	pruefeFondsgrenze,
 	type Fondsgrenze
-} from '$lib/domain/fondsgrenze';
-import { mehrhinweise } from '$lib/domain/mehrhinweise';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
-import { FachlicherFehler } from '$lib/domain/fehler';
-import { LESARTEN_VORGABE } from '$lib/domain/lesarten';
+} from '#lib/domain/fondsgrenze.js';
+import { mehrhinweise } from '#lib/domain/mehrhinweise.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
+import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { LESARTEN_VORGABE } from '#lib/domain/lesarten.js';
 import {
 	mitMehrDerReglementsaenderung,
 	umstrittenBeiStrengererKlausel,
 	wendeReglementAn,
 	WIE_REGLEMENTSAENDERUNG
-} from '$lib/domain/reglement';
-import { ERRICHTEN_ID, EINLAGE_ID, IN_DER_REGEL_ID, UEBER_REGLEMENT_ID } from '$lib/rules/quorum-2026-11-18';
+} from '#lib/domain/reglement.js';
+import { ERRICHTEN_ID, EINLAGE_ID, IN_DER_REGEL_ID, UEBER_REGLEMENT_ID } from '#lib/rules/quorum-2026-11-18.js';
 
 const RW = holeRegelwerk('2026-11-18');
 const FEST: Fondsgrenze = {

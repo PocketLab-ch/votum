@@ -5,18 +5,18 @@
  * stattfindet. Das PDF ist die Fassung zum Verschicken und Ablegen — derselbe
  * Text, gesetzt statt bearbeitbar.
  *
- * Gesetzt wird der Text aus `$lib/domain/protokoll` mit seiner winzigen
+ * Gesetzt wird der Text aus `#lib/domain/protokoll.js` mit seiner winzigen
  * Auszeichnung: `#` bis `######` Überschriften, `- ` Aufzählung, alles andere
  * ein Absatz. Wer im Textfeld etwas anderes schreibt, bekommt es als Absatz —
  * schlicht ist hier besser als geraten.
  */
-import { A4, mm } from '$lib/domain/textsatz';
+import { A4, mm } from '#lib/domain/textsatz.js';
 import {
 	felder,
 	istTabellenzeile,
 	istTrennzeile,
 	ueberschrift
-} from '$lib/domain/protokollauszeichnung';
+} from '#lib/domain/protokollauszeichnung.js';
 import { GRAU, hoeheVon, neuesBlatt, zeichneText, type Blatt } from './basis';
 import type { PDFPage } from 'pdf-lib';
 

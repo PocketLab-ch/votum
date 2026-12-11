@@ -17,8 +17,8 @@ import {
 	rueckkommensvorbehalt,
 	rueckkommenstitel,
 	rueckkommenswortlaut
-} from '$lib/domain/rueckkommen';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+} from '#lib/domain/rueckkommen.js';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 
 const ZIEL = { nummer: '4', titel: 'Ersatz der Gegensprechanlage' };
 

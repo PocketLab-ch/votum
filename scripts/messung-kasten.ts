@@ -12,9 +12,9 @@
  *
  * Ausgabe: eine Markdown-Tabelle, absteigend nach Zeichen.
  */
-import { holeRegelwerk } from '$lib/rules';
-import { erfordernisAusKnoten, ergebniskarte, type Ergebniskarte } from '$lib/domain/entscheidbaum';
-import { karteMitReglement } from '$lib/domain/reglement';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { erfordernisAusKnoten, ergebniskarte, type Ergebniskarte } from '#lib/domain/entscheidbaum.js';
+import { karteMitReglement } from '#lib/domain/reglement.js';
 // @ts-expect-error: reines JavaScript ohne Typen
 import { HOECHSTE_SATZLAENGE, saetze } from './lib/textform.mjs';
 

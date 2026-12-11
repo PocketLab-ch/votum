@@ -14,13 +14,13 @@
  * eine archivierte Partei, die dort wegfiele, verlöre ihre Stimme — lautlos.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft, listeGemeinschaften } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu, stimmkraftAnsicht } from '$lib/server/eigentuemer';
-import { erstelleVersammlung, holeAlleVersammlungen } from '$lib/server/versammlungen';
-import { archiviere, holeAusArchiv } from '$lib/server/archivieren';
-import { holeUebersicht } from '$lib/server/uebersicht';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
+import { erstelleGemeinschaft, listeGemeinschaften } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu, stimmkraftAnsicht } from '#lib/server/eigentuemer.js';
+import { erstelleVersammlung, holeAlleVersammlungen } from '#lib/server/versammlungen.js';
+import { archiviere, holeAusArchiv } from '#lib/server/archivieren.js';
+import { holeUebersicht } from '#lib/server/uebersicht.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;
@@ -165,7 +165,7 @@ describe('Eine archivierte Eigentümerzeile', () => {
 	});
 
 	it('fällt aus der Eigentümerliste, bleibt in der vollen Sicht', async () => {
-		const { holeEigentuemer } = await import('$lib/server/eigentuemer');
+		const { holeEigentuemer } = await import('#lib/server/eigentuemer.js');
 		const aktiv = await holeEigentuemer(betreiber, bleibtId, 'aktiv');
 		expect(aktiv.map((e) => e.id)).not.toContain(parteiOhneEinheit);
 		expect(aktiv.map((e) => e.id)).toContain(parteiMitEinheit);

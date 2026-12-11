@@ -20,10 +20,10 @@
 	 * deshalb als leeres verborgenes Feld: Sonst verschöbe sich alles um eins,
 	 * sobald eine Zeile den Zweig wechselt.
 	 */
-	import Suchauswahl from '$lib/components/Suchauswahl.svelte';
-	import Wenfrage from '$lib/components/Wenfrage.svelte';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import type { Beteiligter } from '$lib/domain/personenangaben';
+	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
+	import Wenfrage from '#lib/components/Wenfrage.svelte';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import type { Beteiligter } from '#lib/domain/personenangaben.js';
 
 	interface Eigenschaften {
 		/**

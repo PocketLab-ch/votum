@@ -13,10 +13,10 @@
 	 * und Bemerkung daneben gestapelt waren.
 	 */
 	import { untrack } from 'svelte';
-	import Ungespeichert from '$lib/components/Ungespeichert.svelte';
-	import { anfangswert, angekreuzt } from '$lib/felder';
-	import Meldung from '$lib/components/Meldung.svelte';
-	import { abstimmungsweise, beschriftung } from '$lib/domain/klartext';
+	import Ungespeichert from '#lib/components/Ungespeichert.svelte';
+	import { anfangswert, angekreuzt } from '#lib/felder.js';
+	import Meldung from '#lib/components/Meldung.svelte';
+	import { abstimmungsweise, beschriftung } from '#lib/domain/klartext.js';
 
 	let { data, form } = $props();
 

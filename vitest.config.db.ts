@@ -34,11 +34,11 @@ export default defineConfig({
 	},
 	resolve: {
 		alias: {
-			$lib: new URL('./src/lib', import.meta.url).pathname,
-			// SvelteKit stellt diesen Namensraum nur zur Laufzeit bereit. Der Ersatz
-			// lenkt DATABASE_URL zwingend auf die Prüfdatenbank um — sonst liefen die
-			// Tests gegen die Entwicklungsdatenbank.
-			'$env/dynamic/private': new URL('./tests/db/env-ersatz.ts', import.meta.url).pathname
+			// SvelteKit stellt dieses Modul nur in seinem Vite-Plugin bereit. Der
+			// Ersatz lenkt DATABASE_URL zwingend auf die Prüfdatenbank um, sonst liefen
+			// die Tests gegen die Entwicklungsdatenbank (belegt in
+			// tests/db/umlenkung.test.ts).
+			'$app/env/private': new URL('./tests/db/env-ersatz.ts', import.meta.url).pathname
 		}
 	}
 });

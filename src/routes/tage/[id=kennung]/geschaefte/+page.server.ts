@@ -1,7 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { gemeinsameListe, regelAnDerListe } from '$lib/domain/gemeinsameliste';
-import { text } from '$lib/server/formular';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { gemeinsameListe, regelAnDerListe } from '#lib/domain/gemeinsameliste.js';
+import { text } from '#lib/server/formular.js';
 import {
 	bearbeiteGeschaeft,
 	erstelleGeschaeft,
@@ -13,12 +13,12 @@ import {
 	vereinheitlicheListe,
 	verschiebeGeschaeft,
 	verschiebeInGeschaeft
-} from '$lib/server/geschaeft';
-import { waehlbareErfordernisse, waehleErfordernis } from '$lib/domain/entscheidbaum';
-import { regelanwendungAmTraktandum } from '$lib/server/traktanden';
-import { holeRegelwerk } from '$lib/rules';
-import { fehlendeMuster, uebernimmMuster } from '$lib/server/vorlagen';
-import { holeTafel } from '$lib/server/versammlungstag';
+} from '#lib/server/geschaeft.js';
+import { waehlbareErfordernisse, waehleErfordernis } from '#lib/domain/entscheidbaum.js';
+import { regelanwendungAmTraktandum } from '#lib/server/traktanden.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { fehlendeMuster, uebernimmMuster } from '#lib/server/vorlagen.js';
+import { holeTafel } from '#lib/server/versammlungstag.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**

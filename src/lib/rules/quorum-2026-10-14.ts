@@ -25,7 +25,7 @@
  * **Geprüft** durch Laien- und Fachprüfung; der Bericht liegt in
  * `quellen/pruefung/berichte/`.
  */
-import type { Ergebnisknoten } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_13 } from './quorum-2026-10-13';
 
 /**
@@ -107,4 +107,4 @@ export const REGELWERK_2026_10_14 = {
 		'Zugleich klargestellt: Der Vermerk der Fassung 2026-10-06, das Werkzeug wende einen ' +
 		'Stichentscheid des Verwalters nicht mehr an, ist seit dem Produktentscheid vom 28.09.2026 ' +
 		'überholt; die Klausel gilt wieder (Nachzug 04.10.2026, kein Fassungsteil).'
-} satisfies import('$lib/domain/regelwerk').Regelwerk;
+} satisfies import('#lib/domain/regelwerk.js').Regelwerk;

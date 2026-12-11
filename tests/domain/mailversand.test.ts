@@ -10,7 +10,7 @@ import {
 	versandInWorten,
 	type Empfaenger,
 	type Einladungstexte
-} from '$lib/domain/mailversand';
+} from '#lib/domain/mailversand.js';
 
 const TEXTE: Einladungstexte = {
 	gemeinschaft: 'STWEG Nirgendweg 3',

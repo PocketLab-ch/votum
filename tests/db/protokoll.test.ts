@@ -11,29 +11,29 @@
  *     Text haben die Eigentümer bekommen?
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import {
 	eroeffneVersammlung,
 	erstelleVersammlung,
 	schliesseVersammlung,
 	stelleAufTraktandum
-} from '$lib/server/versammlungen';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { bestaetigeAnwesenheit } from '$lib/server/anwesenheit';
+} from '#lib/server/versammlungen.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import {
 	erstelleTraktandum,
 	haltErfordernisAmTraktandumFest,
 	holeTraktanden,
 	loescheTraktandum
-} from '$lib/server/traktanden';
-import { erklaereAusstand } from '$lib/server/ausstand';
-import { bestaetigeVollmacht, erfasseVollmacht, holeParteien, vermerkeVorlage } from '$lib/server/vollmacht';
-import { erfasseVerlassenDerVersammlung } from '$lib/server/anwesenheit';
-import { holeVorgaengeFuerProtokoll, leseVerlauf } from '$lib/server/verlaufsabfrage';
-import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '$lib/server/abstimmung';
-import { Schreibkonflikt } from '$lib/domain/schreibstand';
+} from '#lib/server/traktanden.js';
+import { erklaereAusstand } from '#lib/server/ausstand.js';
+import { bestaetigeVollmacht, erfasseVollmacht, holeParteien, vermerkeVorlage } from '#lib/server/vollmacht.js';
+import { erfasseVerlassenDerVersammlung } from '#lib/server/anwesenheit.js';
+import { holeVorgaengeFuerProtokoll, leseVerlauf } from '#lib/server/verlaufsabfrage.js';
+import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
+import { Schreibkonflikt } from '#lib/domain/schreibstand.js';
 import {
 	erzeugeProtokollentwurf,
 	halteFassungFest,
@@ -43,12 +43,12 @@ import {
 	holeProtokoll,
 	setzeProtokollnotiz,
 	speichereProtokoll
-} from '$lib/server/protokoll';
-import { halteFassungAmAbendFest } from '$lib/server/gemeinsamesprotokoll';
-import { erstelleVersammlungstag, nimmInTagAuf } from '$lib/server/versammlungstag';
-import { versiegle } from '$lib/server/siegel';
+} from '#lib/server/protokoll.js';
+import { halteFassungAmAbendFest } from '#lib/server/gemeinsamesprotokoll.js';
+import { erstelleVersammlungstag, nimmInTagAuf } from '#lib/server/versammlungstag.js';
+import { versiegle } from '#lib/server/siegel.js';
 import { admin, imKontext, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import type { Erfordernis } from '$lib/domain/entscheidbaum';
+import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 
 /** Das einfache Mehr der Anwesenden — die Grundlage jeder gewöhnlichen Abstimmung. */
 const ERFORDERNIS: Erfordernis = {

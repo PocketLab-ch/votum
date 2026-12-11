@@ -9,8 +9,8 @@
  * nicht die Köpfe (5 von 10).
  */
 import { describe, expect, it } from 'vitest';
-import { holeRegelwerk } from '$lib/rules';
-import { erfordernisAusKnoten, ergebniskarte, RUECKKOMMEN_TITEL, uebersteuere, type Erfordernis } from '$lib/domain/entscheidbaum';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { erfordernisAusKnoten, ergebniskarte, RUECKKOMMEN_TITEL, uebersteuere, type Erfordernis } from '#lib/domain/entscheidbaum.js';
 import {
 	knotenNachLesart,
 	LESARTEN_VORGABE,
@@ -19,8 +19,8 @@ import {
 	KOPFZAEHLWEISE_AB,
 	zaehlweiseVeraltet,
 	type Lesartenwahl
-} from '$lib/domain/lesarten';
-import { karteMitEnthaltung, karteMitReglement, wendeReglementAn, zaehlweiseFuerKarte, type Reglementsregel } from '$lib/domain/reglement';
+} from '#lib/domain/lesarten.js';
+import { karteMitEnthaltung, karteMitReglement, wendeReglementAn, zaehlweiseFuerKarte, type Reglementsregel } from '#lib/domain/reglement.js';
 import {
 	andereLesartenVon,
 	andereLesartInWorten,
@@ -33,10 +33,10 @@ import {
 	zaehleAus,
 	zaehleSummenAus,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import { mappenpostenAus } from '$lib/domain/auszaehlmappe';
-import { kopfbasisStreit, mehrhinweise } from '$lib/domain/mehrhinweise';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import { mappenpostenAus } from '#lib/domain/auszaehlmappe.js';
+import { kopfbasisStreit, mehrhinweise } from '#lib/domain/mehrhinweise.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 const RW = holeRegelwerk('2026-11-14');
 const VORHER = holeRegelwerk('2026-11-13');

@@ -11,7 +11,7 @@
  * **Eine je Zugang.** Ein zweiter Versuch mit dem Kartencode wird abgewiesen
  * und verdrängt das angemeldete Gerät nicht; beendet wird eine Sitzung nur
  * durch die Person selbst oder durch die Sitzungsleitung. Die Begründung steht
- * in `$lib/domain/geraetesitzung` und in Migration 019 — sie ist eine
+ * in `#lib/domain/geraetesitzung.js` und in Migration 019 — sie ist eine
  * Abwägung, keine Selbstverständlichkeit.
  */
 import { createHash, randomBytes } from 'node:crypto';
@@ -27,18 +27,18 @@ import {
 	pruefeIrgendeinenCode,
 	zutrittsgrund,
 	type Codeart
-} from '$lib/domain/zugang';
+} from '#lib/domain/zugang.js';
 import {
 	BELEGT_MELDUNG,
 	endegrund,
 	geraetebezeichnung,
 	type Sitzungsausgang,
 	type Sitzungsende
-} from '$lib/domain/geraetesitzung';
-import { abgeschlossen, type Versammlungszustand } from '$lib/domain/versammlung';
-import { FachlicherFehler } from '$lib/domain/gemeinschaft';
-import { EREIGNISARTEN, ereignis } from '$lib/domain/verlauf';
-import type { Id } from '$lib/domain/types';
+} from '#lib/domain/geraetesitzung.js';
+import { abgeschlossen, type Versammlungszustand } from '#lib/domain/versammlung.js';
+import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import type { Id } from '#lib/domain/types.js';
 import { haltCodeversuchFest } from './codeversuche';
 import { meldeTeilnahmeAn } from './anwesenheit';
 import { verkuendeStand } from './versammlungsstand';

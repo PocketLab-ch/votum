@@ -2,15 +2,15 @@
  * Story 3.8 — Pflichttraktanden und Übernahme in der Datenbank.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung } from '$lib/server/versammlungen';
-import { erstelleTraktandum, holeTraktanden } from '$lib/server/traktanden';
-import { erstelleReglementsregel } from '$lib/server/reglement';
-import { holeUebernahmeangebote, uebernimmTraktanden } from '$lib/server/vorlagen';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung } from '#lib/server/versammlungen.js';
+import { erstelleTraktandum, holeTraktanden } from '#lib/server/traktanden.js';
+import { erstelleReglementsregel } from '#lib/server/reglement.js';
+import { holeUebernahmeangebote, uebernimmTraktanden } from '#lib/server/vorlagen.js';
 import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
-import { FESTE_TRAKTANDEN, JAHRESGESCHAEFTE } from '$lib/domain/traktandenvorlage';
-import type { Versammlungsart } from '$lib/domain/versammlung';
-import { AKTUELLE_FASSUNG } from '$lib/rules';
+import { FESTE_TRAKTANDEN, JAHRESGESCHAEFTE } from '#lib/domain/traktandenvorlage.js';
+import type { Versammlungsart } from '#lib/domain/versammlung.js';
+import { AKTUELLE_FASSUNG } from '#lib/rules/index.js';
 
 let betreiber: string;
 let betreiberB: string;

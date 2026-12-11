@@ -35,6 +35,7 @@ import { nachAbsendung, nachladeWarter } from './absendung.mjs';
 import { warteNachNavigation } from './bereit.mjs';
 
 import { zugang } from './zugang.mjs';
+import { haupttext } from './haupttext.mjs';
 const PLAYWRIGHT_PFAD = playwrightPfad();
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
 const BENUTZER = process.env.BENUTZER ?? 'pruefer';
@@ -123,7 +124,7 @@ async function gehe(pfad) {
 }
 
 async function seitentext() {
-	const haupt = await seite.locator('main').innerText();
+	const haupt = await haupttext(seite);
 	const quittungen = await seite
 		.locator('.einblender')
 		.innerText()
@@ -152,7 +153,7 @@ async function kartentext() {
 	// Über den Weg im Baum: Ast `a-sonderfaelle`, Antwort `f8-1-ausschluss`
 	// (src/lib/rules/quorum-2026-07-30.ts; Muster e2e/lesarten-1a-a.mjs).
 	await gehe(`/versammlungen/${versammlung}/traktanden/${id}/erfordernis?ast=a-sonderfaelle&p=f8-1-ausschluss`);
-	return ((await seite.locator('main').innerText()) ?? '').replace(/\s+/g, ' ');
+	return ((await haupttext(seite)) ?? '').replace(/\s+/g, ' ');
 }
 
 /** Auf der Seite der Lesarten L10 umstellen. */

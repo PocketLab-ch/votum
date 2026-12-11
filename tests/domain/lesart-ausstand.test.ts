@@ -25,11 +25,11 @@ import {
 	zaehleAus,
 	zaehleSummenAus,
 	type Auszaehlungslage
-} from '$lib/domain/auszaehlung';
-import { waehleErfordernis, type Erfordernis } from '$lib/domain/entscheidbaum';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
-import { holeRegelwerk } from '$lib/rules';
-import { wendeLesartAn } from '$lib/domain/lesarten';
+} from '#lib/domain/auszaehlung.js';
+import { waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import { wendeLesartAn } from '#lib/domain/lesarten.js';
 
 function snapshot(quoten: number[]): Snapshot {
 	return {

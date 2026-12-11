@@ -15,7 +15,7 @@ import {
 	PRUEFPUNKTE,
 	pruefauftrag,
 	type Pruefergebnis
-} from '$lib/domain/traktandenpruefung';
+} from '#lib/domain/traktandenpruefung.js';
 
 const TRAKTANDUM = {
 	titel: 'Sanierung der Fassade',

@@ -12,18 +12,18 @@
  * Einladungen und bleibt stehen.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { erstelleGemeinschaft } from '$lib/server/gemeinschaften';
-import { erstelleVersammlung, holeVersammlung } from '$lib/server/versammlungen';
+import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { erstelleVersammlung, holeVersammlung } from '#lib/server/versammlungen.js';
 import {
 	aendereVersammlungstag,
 	erstelleVersammlungstag,
 	holeVersammlungstag,
 	legeAngabenUm,
 	nimmInTagAuf
-} from '$lib/server/versammlungstag';
-import { gibVersammlungFrei } from '$lib/server/freigabe';
-import { erstelleEinheit } from '$lib/server/einheiten';
-import { erstelleEigentuemer, ordneEigentumZu } from '$lib/server/eigentuemer';
+} from '#lib/server/versammlungstag.js';
+import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erstelleEinheit } from '#lib/server/einheiten.js';
+import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
 import { pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
 let betreiber: string;

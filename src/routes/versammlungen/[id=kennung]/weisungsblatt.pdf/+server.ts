@@ -1,13 +1,13 @@
 import { error } from '@sveltejs/kit';
-import { weisungInWorten } from '$lib/domain/weisung';
-import { datumLang } from '$lib/domain/datum';
-import { holeGemeinschaft } from '$lib/server/gemeinschaften';
-import { holeVersammlung } from '$lib/server/versammlungen';
-import { holeTraktanden } from '$lib/server/traktanden';
-import { holeErgebnis } from '$lib/server/abstimmung';
-import { holeVertreterAm } from '$lib/server/vertretung';
-import { holeWeisungen, holeWeisungspflichtige } from '$lib/server/weisung';
-import { erzeugeWeisungsblatt, type Weisungszeile } from '$lib/server/pdf/weisungsblatt';
+import { weisungInWorten } from '#lib/domain/weisung.js';
+import { datumLang } from '#lib/domain/datum.js';
+import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
+import { holeVersammlung } from '#lib/server/versammlungen.js';
+import { holeTraktanden } from '#lib/server/traktanden.js';
+import { holeErgebnis } from '#lib/server/abstimmung.js';
+import { holeVertreterAm } from '#lib/server/vertretung.js';
+import { holeWeisungen, holeWeisungspflichtige } from '#lib/server/weisung.js';
+import { erzeugeWeisungsblatt, type Weisungszeile } from '#lib/server/pdf/weisungsblatt.js';
 import type { RequestHandler } from './$types';
 
 /**

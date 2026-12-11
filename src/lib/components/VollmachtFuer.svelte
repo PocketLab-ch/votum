@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { angekreuzt } from '$lib/felder';
-	import { GRENZHINWEIS, nachweisgrenze } from '$lib/nachweisgrenze';
-	import { sperrgrundAmEinlass } from '$lib/domain/vollmacht';
+	import { angekreuzt } from '#lib/felder.js';
+	import { GRENZHINWEIS, nachweisgrenze } from '#lib/nachweisgrenze.js';
+	import { sperrgrundAmEinlass } from '#lib/domain/vollmacht.js';
 	/**
 	 * «Vollmacht für …» — wen die bevollmächtigte Person vertritt.
 	 *

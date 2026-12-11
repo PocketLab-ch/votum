@@ -16,7 +16,7 @@
  * Stimme ab, wo die Stimmsperre sie annimmt.
  */
 import { describe, expect, it } from 'vitest';
-import { LESARTEN_VORGABE, lesartVon, pruefeLesartenwahl, wahlInWorten } from '$lib/domain/lesarten';
+import { LESARTEN_VORGABE, lesartVon, pruefeLesartenwahl, wahlInWorten } from '#lib/domain/lesarten.js';
 import {
 	VERWALTUNG_AUSSTAND_NICHT_ZURUECK,
 	VERWALTUNG_HAKEN_ABSAGE_ABBERUFUNG,
@@ -43,20 +43,20 @@ import {
 	VERWALTUNG_WAHL_TROTZ_HAKEN_LEITUNG,
 	VERWALTUNG_WAHL_TROTZ_HAKEN_PROTOKOLL,
 	VERWALTUNG_WAHL_TROTZ_HAKEN_RUHEN
-} from '$lib/domain/mehrhinweise';
-import { pruefeEingabe, vertreterkennung } from '$lib/domain/vollmacht';
-import { legeTraktandumAn, pruefeTraktandum } from '$lib/domain/traktanden';
-import { L8_OHNE_ZAHLEN, mitKeinemBeschluss, VERWALTUNG_RUHEN_OFFEN } from '$lib/domain/auszaehlung';
+} from '#lib/domain/mehrhinweise.js';
+import { pruefeEingabe, vertreterkennung } from '#lib/domain/vollmacht.js';
+import { legeTraktandumAn, pruefeTraktandum } from '#lib/domain/traktanden.js';
+import { L8_OHNE_ZAHLEN, mitKeinemBeschluss, VERWALTUNG_RUHEN_OFFEN } from '#lib/domain/auszaehlung.js';
 import {
 	andereLesartInWorten,
 	zaehleAus,
 	zaehleSummenAus,
 	type Auszaehlungslage,
 	type Vertretung
-} from '$lib/domain/auszaehlung';
-import { erfordernisAusKnoten } from '$lib/domain/entscheidbaum';
-import { holeRegelwerk } from '$lib/rules';
-import type { Snapshot, Vote, VoteChoice } from '$lib/domain/types';
+} from '#lib/domain/auszaehlung.js';
+import { erfordernisAusKnoten } from '#lib/domain/entscheidbaum.js';
+import { holeRegelwerk } from '#lib/rules/index.js';
+import type { Snapshot, Vote, VoteChoice } from '#lib/domain/types.js';
 
 /** Drei Eigentümer zu 400, 300 und 300 von 1000. */
 const M: Snapshot = {

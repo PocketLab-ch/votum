@@ -17,11 +17,11 @@
 	 * Formulare für dieselben Felder laufen auseinander.
 	 */
 	import { untrack } from 'svelte';
-	import Anlegeschritte from '$lib/components/Anlegeschritte.svelte';
-	import Ungespeichert from '$lib/components/Ungespeichert.svelte';
-	import { filtereGemeinschaften } from '$lib/domain/versammlungsliste';
-	import { anfangswert } from '$lib/felder';
-	import Meldung from '$lib/components/Meldung.svelte';
+	import Anlegeschritte from '#lib/components/Anlegeschritte.svelte';
+	import Ungespeichert from '#lib/components/Ungespeichert.svelte';
+	import { filtereGemeinschaften } from '#lib/domain/versammlungsliste.js';
+	import { anfangswert } from '#lib/felder.js';
+	import Meldung from '#lib/components/Meldung.svelte';
 
 	let { data, form } = $props();
 

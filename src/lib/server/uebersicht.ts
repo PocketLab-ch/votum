@@ -1,7 +1,7 @@
 /**
  * Übersicht und Vorbereitungsstand (Stories 6.1 und 6.2, FR-64, FR-65).
  *
- * Die Schale zu `$lib/domain/uebersicht` und `$lib/domain/vorbereitung`: Sie
+ * Die Schale zu `#lib/domain/uebersicht.js` und `#lib/domain/vorbereitung.js`: Sie
  * erhebt die Befunde, die Kerne formulieren sie.
  *
  * **Warum wenige, breite Abfragen.** Die Übersicht ist die erste Seite nach dem
@@ -10,23 +10,23 @@
  * Versammlungen achtzig Abfragen für eine Seite, die nur einen Überblick zeigt.
  * Deshalb hängen die Zählungen als Unterabfragen an derselben Zeile.
  */
-import { offenePunkte, type OffenerPunkt } from '$lib/domain/uebersicht';
+import { offenePunkte, type OffenerPunkt } from '#lib/domain/uebersicht.js';
 import { holeBetreiber } from './betreiber';
 import {
 	vorbereitungsfortschritt,
 	vorbereitungsschritte,
 	type Schritt,
 	type Vorbereitungslage
-} from '$lib/domain/vorbereitung';
+} from '#lib/domain/vorbereitung.js';
 // Umbenannt: `abgeschlossen` ist in dieser Datei schon ein Feldname.
-import { abgeschlossen as istAbgeschlossen } from '$lib/domain/versammlung';
-import type { Abendhaus } from '$lib/domain/register';
-import { EREIGNISARTEN } from '$lib/domain/verlauf';
-import { datumLang, kalendertag } from '$lib/domain/datum';
+import { abgeschlossen as istAbgeschlossen } from '#lib/domain/versammlung.js';
+import type { Abendhaus } from '#lib/domain/register.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
+import { datumLang, kalendertag } from '#lib/domain/datum.js';
 import { alsBetreiber } from './db';
-import type { Versammlungszustand } from '$lib/domain/versammlung';
-import type { Id } from '$lib/domain/types';
-import type { Sicht } from '$lib/domain/archivieren';
+import type { Versammlungszustand } from '#lib/domain/versammlung.js';
+import type { Id } from '#lib/domain/types.js';
+import type { Sicht } from '#lib/domain/archivieren.js';
 import { AUSFALLUNTERLAGEN, brauchtAuszaehlmappe } from './ausfallsicherung';
 
 /** Eine Versammlung, wie sie auf der Übersicht steht. */
@@ -628,7 +628,7 @@ export async function holeVorbereitung(
 /**
  * Die Häuser eines gemeinsamen Abends mit ihrem Vorbereitungsstand.
  *
- * Grundlage der Reiterleiste (`$lib/domain/register`): dasselbe Thema bei allen
+ * Grundlage der Reiterleiste (`#lib/domain/register.js`): dasselbe Thema bei allen
  * Häusern, ein Klick statt eines Suchwegs. **Eine** Abfrage für alle Häuser —
  * bei sechs Häusern wäre eine je Haus sechsmal derselbe Aufbau.
  *

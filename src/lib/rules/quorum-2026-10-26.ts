@@ -32,7 +32,7 @@
  * 0048, Block A). Steht sie auf der anderen, sagt die Freigabe ab, bis sie
  * nachgezogen sind (`veralteteLesartenIn`; Review DeepSeek zu Block 3, V1).
  */
-import type { Ergebnisknoten, HinweisUnterRegel, Regelwerk } from '$lib/domain/regelwerk';
+import type { Ergebnisknoten, HinweisUnterRegel, Regelwerk } from '#lib/domain/regelwerk.js';
 import { REGELWERK_2026_10_25 } from './quorum-2026-10-25';
 
 export const ZUSTAENDIGKEIT_ID = 'k-zustaendigkeit-gewoehnlich';
