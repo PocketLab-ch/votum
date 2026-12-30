@@ -39,14 +39,14 @@ import {
 import { verlangeGrund, type Vollmacht } from '#lib/domain/vollmacht.js';
 import {
 	erfasseInTx,
-	holeParteien,
+	holeParteienIn,
 	// Dieselbe Abfrage wie am Eingang: «offen oder wirksam» ist genau das, was
 	// eine zweite Vollmacht verhindert und was hier zur Anzeige kommt.
 	leseOffeneOderWirksame as leseEigene,
 	widerrufeVollmacht,
 	type Wahlpartei
 } from './vollmacht';
-import { holeTraktanden } from './traktanden';
+import { leseTraktanden } from './traktanden';
 import type { Id } from '#lib/domain/types.js';
 
 /**
@@ -166,20 +166,19 @@ export async function erhebeLage(
 				: 'Die Versammlung läuft. Kommen Sie selbst — damit endet die Vertretung — oder wenden Sie sich an die Sitzungsleitung.',
 			eigene,
 			waehlbare: aenderbar
-				? (await holeParteien(operatorId, meetingId)).filter((p) => p.id !== ich.id)
+				? (await holeParteienIn(tx, meetingId)).filter((p) => p.id !== ich.id)
 				: [],
-			weisungen: aenderbar || eigene ? await leseWeisungen(tx, operatorId, meetingId, eigene) : []
+			weisungen: aenderbar || eigene ? await leseWeisungen(tx, meetingId, eigene) : []
 		};
 	});
 }
 
 async function leseWeisungen(
 	tx: postgres.TransactionSql,
-	operatorId: Id,
 	meetingId: Id,
 	eigene: Vollmacht | null
 ): Promise<Weisungsposten[]> {
-	const traktanden = await holeTraktanden(operatorId, meetingId);
+	const traktanden = await leseTraktanden(tx, meetingId);
 	const bisher = eigene ? await leseEmpfehlungenInTx(tx, eigene.id) : new Map();
 
 	return traktanden
@@ -217,8 +216,19 @@ async function leseEmpfehlungenInTx(
 }
 
 /** Die Empfehlungen einer Vollmacht — für das Telefon der bevollmächtigten Person. */
-export async function holeEmpfehlungen(operatorId: Id, proxyId: Id): Promise<Empfehlung[]> {
-	return alsBetreiber(operatorId, async (tx) => [...(await leseEmpfehlungenInTx(tx, proxyId)).values()]);
+export async function holeEmpfehlungen(
+	operatorId: Id,
+	proxyId: Id
+): Promise<Empfehlung[]> {
+	return alsBetreiber(operatorId, (tx) => holeEmpfehlungenIn(tx, proxyId));
+}
+
+/** Wie `holeEmpfehlungen`, in einer schon offenen Transaktion. */
+export async function holeEmpfehlungenIn(
+	tx: postgres.TransactionSql,
+	proxyId: Id
+): Promise<Empfehlung[]> {
+	return [...(await leseEmpfehlungenInTx(tx, proxyId)).values()];
 }
 
 /**
@@ -385,6 +395,9 @@ async function schreibeEmpfehlungen(
  * Ohne Begründungspflicht für die erklärende Person: Wer selbst bevollmächtigt
  * hat, muss nicht darlegen, warum er es sich anders überlegt. Im Verlauf steht
  * trotzdem ein Grund — der Weg, auf dem es geschah.
+ *
+ * Nur, wo die Gemeinschaft den Weg freigeschaltet hat, wie das Erteilen: Sonst
+ * bietet ihn die Seite nicht an, und der Widerruf geht über die Bewirtschaftung.
  */
 export async function widerrufeEigene(
 	operatorId: Id,
@@ -392,6 +405,7 @@ export async function widerrufeEigene(
 	parteiId: Id
 ): Promise<void> {
 	const { eigene, name } = await alsBetreiber(operatorId, async (tx) => {
+		await verlangeFreigeschaltet(tx, meetingId);
 		await verlangeVorDerSitzung(tx, meetingId);
 		const ich = await verlangeMomentzeile(tx, meetingId, parteiId);
 		return { eigene: await leseEigene(tx, meetingId, ich.id), name: ich.display_name };

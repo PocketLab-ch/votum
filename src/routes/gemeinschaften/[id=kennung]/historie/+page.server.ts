@@ -1,3 +1,4 @@
+import { istKalendertag } from '#lib/domain/datum.js';
 import { error } from '@sveltejs/kit';
 import { suchhinweis } from '#lib/domain/historiesuche.js';
 import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
@@ -38,11 +39,14 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 		treffer,
 		eingespielte: eingespielte.map((e) => ({
 			id: e.id,
-			datum: e.manifest.versammlung.datum,
-			ort: e.manifest.versammlung.ort,
-			art: e.manifest.versammlung.art,
-			stufe: e.manifest.versammlung.stufe,
-			versiegeltAm: e.manifest.versiegeltAm
+			// Seit dem 29.12.2026 prüft die Aufnahme diese Angaben. Ein früher
+			// aufgenommenes Paket kann sie schuldig bleiben, und berichtigen lässt es
+			// sich nicht; die Historie zeigt es dann ohne.
+			datum: istKalendertag(String(e.manifest.versammlung?.datum)) ? e.manifest.versammlung.datum : null,
+			ort: String(e.manifest.versammlung?.ort ?? ''),
+			art: String(e.manifest.versammlung?.art ?? ''),
+			stufe: String(e.manifest.versammlung?.stufe ?? ''),
+			versiegeltAm: String(e.manifest.versiegeltAm ?? '')
 		})),
 		hinweis: suchhinweis(suchbegriff)
 	};

@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
 import { PAKET_HOECHSTGROESSE, PaketFehler, pruefePaket } from '#lib/server/paketpruefung.js';
-import { dienst, ersatzdienst } from '#lib/server/zeitstempel.js';
+import { dienst, ersatzdienst, STEMPEL_HOECHSTGROESSE } from '#lib/server/zeitstempel.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
@@ -14,8 +14,6 @@ import type { Actions, PageServerLoad } from './$types';
  * vergessen. Ein Prüfwerkzeug, das eine Kopie behält, wäre eine Datensammlung,
  * die niemand bestellt hat.
  */
-const STEMPEL_HOECHSTGROESSE = 1024 * 1024;
-
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 	const [stelle, ersatz] = await Promise.all([
@@ -54,9 +52,7 @@ export const actions: Actions = {
 				}
 			});
 		}
-		// Auch der Zeitstempel wird gepuffert; ohne diese Zeile las er sich in
-		// beliebiger Grösse ein (K1, 15.10.2026). Eine Antwort nach RFC 3161
-		// misst wenige Kilobyte; ein Megabyte lässt jedem echten Raum.
+		// Auch der Zeitstempel wird gepuffert und ist deshalb begrenzt.
 		if (stempel instanceof File && stempel.size > STEMPEL_HOECHSTGROESSE) {
 			return fail(400, {
 				fehler: { nachricht: 'Der Zeitstempel ist grösser als 1 MB und wird hier nicht gelesen.' }

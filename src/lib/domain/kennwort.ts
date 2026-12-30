@@ -27,6 +27,19 @@ export const MINDESTLAENGE = 12;
 /** Obergrenze, damit eine Ableitung nicht zum Rechenangriff wird. */
 export const HOECHSTLAENGE = 200;
 
+/** Obergrenze für den Benutzernamen, beim Anlegen und beim Anmelden. */
+export const BENUTZERNAME_HOECHSTENS = 200;
+
+/**
+ * Unter diesem Namen zählt ein Anmeldeversuch mit einem überlangen Namen.
+ *
+ * Die Verwaltung kann kein Konto so nennen (Klammern und Leerzeichen lässt
+ * `legeKontoAn` nicht zu), die Sperre trifft also niemanden. Ein fester Wert
+ * statt des gekürzten Namens, damit die Zählung auch greift, wenn jeder Versuch
+ * einen anderen Namen trägt.
+ */
+export const UEBERLANGER_BENUTZERNAME = '(überlanger Benutzername)';
+
 export interface Kennwortumfeld {
 	benutzername?: string | null;
 	anzeigename?: string | null;

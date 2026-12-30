@@ -21,7 +21,7 @@
  * statt beschönigt.
  */
 import { createHash } from 'node:crypto';
-import { inflateRawSync } from 'node:zlib';
+import { crc32, inflateRawSync } from 'node:zlib';
 import { alsBetreiber } from './db';
 import {
 	beurteileZeitstempel,
@@ -29,10 +29,24 @@ import {
 	ersatzdienst,
 	type Zeitstempelbeurteilung
 } from './zeitstempel';
-import { pruefe, type Manifest, type Pruefbefund } from '#lib/domain/siegel.js';
-import { istNachtragsmanifest, type Nachtragsmanifest } from '#lib/domain/nachtragssiegel.js';
+import {
+	eindeutigerName,
+	HOECHSTE_EINTRAEGE,
+	HOECHSTE_NAMENSLAENGE,
+	liesAufbau,
+	vergleichsform
+} from '#lib/domain/archivaufbau.js';
+import { gezaehmt } from '#lib/domain/fremdesjson.js';
+import { AUSSERHALB, manifestInWorten, pruefe, type Manifest, type Pruefbefund } from '#lib/domain/siegel.js';
+import {
+	istNachtragsmanifest,
+	nachtragsmanifestInWorten,
+	type Nachtragsmanifest
+} from '#lib/domain/nachtragssiegel.js';
+import { anwendungsversion } from './version';
 import { pruefeKetteDerVersammlung } from './nachtragssiegel';
 import type { Id } from '#lib/domain/types.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
 
 function u16(b: Uint8Array, i: number): number {
 	return b[i] | (b[i + 1] << 8);
@@ -72,23 +86,88 @@ export class PaketFehler extends Error {
  */
 /** Deckel gegen ein Archiv, das entpackt den Speicher sprengt (25.08.2026). */
 const HOECHSTE_ENTPACKTE_GROESSE = 64 * 1024 * 1024;
-const HOECHSTE_EINTRAEGE = 1000;
+/** Ein Inhaltsverzeichnis mit tausend Einträgen misst rund 400 kB. */
+const MANIFEST_HOECHSTGROESSE = 2 * 1024 * 1024;
+
+function findeAbschluss(archiv: Uint8Array): number {
+	for (let i = archiv.length - 22; i >= 0; i--) {
+		if (u32(archiv, i) === 0x06054b50) return i;
+	}
+	throw new PaketFehler('Das ist kein ZIP-Archiv: Das Ende des Verzeichnisses fehlt.');
+}
+
+function nichtEindeutig(grund: string): string {
+	return (
+		`Das Archiv ist nicht eindeutig aufgebaut: ${grund} Es ist beschädigt oder wurde verändert. ` +
+		'Holen Sie das Paket noch einmal dort, wo es aufbewahrt wird.'
+	);
+}
+
+/**
+ * Ein Abschlusspaket auseinandernehmen: nur ein Archiv, das jedes Programm
+ * gleich liest (`domain/archivaufbau.ts`).
+ *
+ * `entpacke` darunter bleibt nachsichtig, weil darüber auch Excel-Dateien
+ * gelesen werden. Dort hängt an der Eindeutigkeit nichts; hier hängt daran, ob
+ * das Bestätigte auch das ist, was jemand anderes auspackt.
+ */
+export function entpackePaket(archiv: Uint8Array): Map<string, Uint8Array> {
+	findeAbschluss(archiv);
+	const aufbau = liesAufbau(archiv);
+	if ('grund' in aufbau) throw new PaketFehler(nichtEindeutig(aufbau.grund));
+
+	const aus = new Map<string, Uint8Array>();
+	let entpackt = 0;
+	for (const d of aufbau.dateien) {
+		const roh = archiv.subarray(d.beginn, d.beginn + d.gepackt);
+		let inhalt = roh;
+		if (d.verfahren === 8) {
+			const uebrig = HOECHSTE_ENTPACKTE_GROESSE - entpackt;
+			if (d.groesse > uebrig) throw new PaketFehler('Das Archiv ist zu gross — entpackt über 64 MB.');
+			let gelesen: number;
+			try {
+				// Mit `info` kommt neben dem Inhalt heraus, wie viel gelesen wurde; die Typen kennen das nicht.
+				const ergebnis = inflateRawSync(roh, {
+					maxOutputLength: d.groesse + 1,
+					info: true
+				}) as unknown as { buffer: Buffer; engine: { bytesWritten: number } };
+				inhalt = new Uint8Array(ergebnis.buffer);
+				gelesen = ergebnis.engine.bytesWritten;
+			} catch {
+				throw new PaketFehler(nichtEindeutig(`«${d.name}» lässt sich nicht entpacken.`));
+			}
+			/*
+			 * **Der Strom muss die Datei ganz füllen.** Er sagt selbst, wo er endet, und
+			 * dahinter hat Platz, was das Entpacken hier überginge und ein anderes
+			 * Programm für die nächste Datei hielte.
+			 */
+			if (gelesen !== d.gepackt) {
+				throw new PaketFehler(nichtEindeutig(`In «${d.name}» stehen Daten, die niemand nennt.`));
+			}
+			entpackt += inhalt.length;
+		}
+		// Länge und Prüfsumme gegen den Inhalt, nicht nur gegeneinander: Manche Programme
+		// kürzen auf die genannte Länge, ohne etwas zu melden.
+		if (inhalt.length !== d.groesse || crc32(inhalt) !== d.crc) {
+			throw new PaketFehler(
+				nichtEindeutig(`Länge oder Prüfsumme von «${d.name}» passt nicht zum Inhalt.`)
+			);
+		}
+		// Ein Ordner ist kein Bestandteil; manche Werkzeuge schreiben ihn als leeren Eintrag.
+		if (!d.name.endsWith('/')) aus.set(d.name, inhalt);
+	}
+	if (aus.size === 0) throw new PaketFehler('Das Archiv ist leer.');
+	return aus;
+}
 
 export function entpacke(archiv: Uint8Array): Map<string, Uint8Array> {
-	let ende = -1;
-	for (let i = archiv.length - 22; i >= 0; i--) {
-		if (u32(archiv, i) === 0x06054b50) {
-			ende = i;
-			break;
-		}
-	}
-	if (ende < 0) throw new PaketFehler('Das ist kein ZIP-Archiv: Das Ende des Verzeichnisses fehlt.');
-
+	const ende = findeAbschluss(archiv);
 	const anzahl = u16(archiv, ende + 10);
 	if (anzahl > HOECHSTE_EINTRAEGE) {
 		throw new PaketFehler(`Das Archiv hat mehr als ${HOECHSTE_EINTRAEGE} Einträge.`);
 	}
 	let gesamt = 0;
+	let unverdichtet = 0;
 	let stelle = u32(archiv, ende + 16);
 	const dekodierer = new TextDecoder();
 	const aus = new Map<string, Uint8Array>();
@@ -112,6 +191,13 @@ export function entpacke(archiv: Uint8Array): Map<string, Uint8Array> {
 		const beginn = ort + 30 + u16(archiv, ort + 26) + u16(archiv, ort + 28);
 
 		if (verfahren === 0) {
+			// Unverdichtet kann nicht mehr herauskommen, als das Archiv hat, ausser mehrere
+			// Einträge zeigen auf dieselbe Stelle. Ohne feste Obergrenze: Ein eigenes Paket
+			// mit vielen Unterlagen ist grösser als 64 MB und muss lesbar bleiben.
+			unverdichtet += groesse;
+			if (unverdichtet > archiv.length) {
+				throw new PaketFehler('Das Archiv ist beschädigt: Seine Dateien überschneiden sich.');
+			}
 			aus.set(name, archiv.subarray(beginn, beginn + groesse));
 		} else if (verfahren === 8) {
 			/*
@@ -250,6 +336,15 @@ export interface Paketbefund {
 	nachtragsmanifest?: Nachtragsmanifest | null;
 	/** Die gerechnete Prüfsumme über `manifest.json` — das wäre das Siegel. */
 	gerechnetesSiegel: string | null;
+	/**
+	 * Ob `MANIFEST.txt` sagt, was `manifest.json` sagt.
+	 *
+	 * Die Datei steht nicht unter dem Siegel, und sie ist die, die ein Mensch
+	 * liest. Der Text wurde mehrmals umformuliert. `andere_fassung` heisst deshalb:
+	 * anderer Wortlaut, aber das Siegel und jede Prüfsumme stehen richtig darin, und
+	 * das Paket nennt nicht diese Fassung. Der übrige Text bleibt unbestätigt.
+	 */
+	lesefassung: 'stimmt' | 'andere_fassung' | 'abweichend' | 'fehlt';
 	/** Woher der Vergleichswert stammt. */
 	siegelquelle: 'datenbank' | 'eingegeben' | 'keine';
 	inhalt: Pruefbefund | null;
@@ -288,7 +383,101 @@ export async function pruefePaket(
 	zeitstempelDatei: Uint8Array | null,
 	eingetipptesSiegel: string | null
 ): Promise<Paketbefund> {
-	const dateien = entpacke(archiv);
+	return pruefeEntpackt(operatorId, entpackePaket(archiv), zeitstempelDatei, eingetipptesSiegel);
+}
+
+/**
+ * Das eingegebene Siegel, oder `null` ohne Eingabe.
+ *
+ * Eine Eingabe, die keines ist, wird abgewiesen: Wer sich vertippt, soll es lesen.
+ */
+function siegelAusEingabe(eingabe: string | null): string | null {
+	const wert = (eingabe ?? '').replace(/[\s:-]/g, '').toLowerCase();
+	if (wert === '') return null;
+	if (/^[0-9a-f]{64}$/.test(wert)) return wert;
+	throw new PaketFehler(
+		'Das eingegebene Siegel ist unvollständig oder vertippt: Es hat 64 Zeichen aus 0 bis 9 und a bis f, ' +
+			`eingegeben sind ${zeichenzahl(wert)}. Lassen Sie das Feld leer, wenn Sie es nicht kennen.`
+	);
+}
+
+/**
+ * Ob ein anders formulierter Text dieselben Werte nennt: das Siegel, jede
+ * Prüfsumme unter ihrer Datei und keine andere.
+ *
+ * In jeder bisherigen Fassung steht der Pfad auf einer eigenen Zeile und die
+ * Prüfsumme in einer der nächsten.
+ */
+function traegtDieselbenWerte(text: string, manifest: Manifest, siegel: string): boolean {
+	const erwartet = new Map(manifest.eintraege.map((e) => [e.pfad, e.pruefsumme]));
+	let datei: string | null = null;
+	let siegelSteht = false;
+	for (const zeile of text.split('\n')) {
+		if (erwartet.has(zeile)) datei = zeile;
+		const summe = /(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])/.exec(zeile)?.[0];
+		if (!summe) continue;
+		if (datei === null) {
+			if (summe !== siegel) return false;
+			siegelSteht = true;
+		} else if (erwartet.get(datei) === summe) erwartet.delete(datei);
+		else return false;
+	}
+	return siegelSteht && erwartet.size === 0;
+}
+
+/** Ob die lesbare Fassung im Paket dem Inhaltsverzeichnis entspricht. */
+function vergleicheLesefassung(
+	lesbar: Uint8Array | undefined,
+	manifest: Manifest | Nachtragsmanifest,
+	siegel: string
+): Paketbefund['lesefassung'] {
+	if (!lesbar) return 'fehlt';
+	if (lesbar.length > MANIFEST_HOECHSTGROESSE) return 'abweichend';
+	try {
+		const erwartet = istNachtragsmanifest(manifest)
+			? nachtragsmanifestInWorten(manifest, siegel)
+			: manifestInWorten(manifest, siegel);
+		if (Buffer.from(lesbar).equals(Buffer.from(erwartet, 'utf8'))) return 'stimmt';
+		if (istNachtragsmanifest(manifest)) return 'abweichend';
+		if (manifest.anwendung && manifest.anwendung.version === anwendungsversion()) return 'abweichend';
+		return traegtDieselbenWerte(new TextDecoder().decode(lesbar), manifest, siegel)
+			? 'andere_fassung'
+			: 'abweichend';
+	} catch {
+		// Einem fremden Inhaltsverzeichnis können Angaben fehlen, aus denen der Text entsteht.
+		return 'abweichend';
+	}
+}
+
+/** Was das Siegel nicht deckt, als Nachsatz zur Hauptaussage. */
+function vorbehalte(inhalt: Pruefbefund, lesefassung: Paketbefund['lesefassung']): string {
+	const saetze: string[] = [];
+	if (inhalt.zusaetzlich.length > 0) {
+		const genannt = inhalt.zusaetzlich.slice(0, 5).join(', ');
+		const mehr = inhalt.zusaetzlich.length > 5 ? ` und ${inhalt.zusaetzlich.length - 5} weitere` : '';
+		saetze.push(`Nicht geprüft, weil das Inhaltsverzeichnis sie nicht nennt: ${genannt}${mehr}.`);
+	}
+	if (lesefassung === 'fehlt') saetze.push('«MANIFEST.txt», die lesbare Fassung des Inhaltsverzeichnisses, fehlt.');
+	if (lesefassung === 'abweichend') {
+		saetze.push(
+			'«MANIFEST.txt» passt nicht zum Inhaltsverzeichnis. Der Text steht nicht unter dem Siegel; ' +
+				'massgebend ist «manifest.json».'
+		);
+	}
+	return saetze.map((x) => ` ${x}`).join('');
+}
+
+/** Wie `pruefePaket`, mit schon entpackten Dateien. */
+export async function pruefeEntpackt(
+	operatorId: Id,
+	dateien: ReadonlyMap<string, Uint8Array>,
+	zeitstempelDatei: Uint8Array | null,
+	eingetipptesSiegel: string | null
+): Promise<Paketbefund> {
+	const eingetippt = siegelAusEingabe(eingetipptesSiegel);
+	if ((dateien.get('manifest.json')?.length ?? 0) > MANIFEST_HOECHSTGROESSE) {
+		throw new PaketFehler('Das Inhaltsverzeichnis ist grösser als 2 MB und wird hier nicht gelesen.');
+	}
 
 	const gefunden = new Map<string, string>();
 	const liste: Paketbefund['dateien'] = [];
@@ -305,6 +494,7 @@ export async function pruefePaket(
 			dateien: liste,
 			manifest: null,
 			gerechnetesSiegel: null,
+			lesefassung: 'fehlt',
 			siegelquelle: 'keine',
 			inhalt: null,
 			zeitstempel: null,
@@ -320,7 +510,7 @@ export async function pruefePaket(
 
 	let manifest: Manifest | Nachtragsmanifest;
 	try {
-		manifest = JSON.parse(new TextDecoder().decode(manifestBytes)) as Manifest | Nachtragsmanifest;
+		manifest = gezaehmt(JSON.parse(new TextDecoder().decode(manifestBytes))) as Manifest | Nachtragsmanifest;
 		/*
 		 * **Ohne brauchbare Liste der Bestandteile ist es so unlesbar wie
 		 * kaputtes JSON.** `pruefe` liest je Eintrag `pfad` und `pruefsumme`; ein
@@ -337,15 +527,24 @@ export async function pruefePaket(
 					typeof e === 'object' &&
 					e !== null &&
 					typeof (e as { pfad?: unknown }).pfad === 'string' &&
+					// zeichenzahl-frei: Rechenschranke für `vergleichsform`, keine Eingabeschranke.
+					(e as { pfad: string }).pfad.length <= HOECHSTE_NAMENSLAENGE &&
 					typeof (e as { pruefsumme?: unknown }).pruefsumme === 'string'
 			);
 		if (!brauchbar) throw new TypeError('Inhaltsverzeichnis ohne brauchbare Liste der Bestandteile');
-	} catch {
+		if (eintraege.length > HOECHSTE_EINTRAEGE) {
+			throw new PaketFehler(
+				`Das Inhaltsverzeichnis nennt mehr als ${HOECHSTE_EINTRAEGE} Bestandteile und wird hier nicht gelesen.`
+			);
+		}
+	} catch (fehler) {
+		if (fehler instanceof PaketFehler) throw fehler;
 		return {
 			art: 'abschlusspaket',
 			dateien: liste,
 			manifest: null,
 			gerechnetesSiegel: null,
+			lesefassung: 'fehlt',
 			siegelquelle: 'keine',
 			inhalt: null,
 			zeitstempel: null,
@@ -387,11 +586,33 @@ export async function pruefePaket(
 	// fehlender Vergleichswert.
 	const fassungFehlt = Boolean(nachtrag && grundsiegelHier && !fassungssiegelHier);
 	const eigenes = nachtrag ? (grundsiegelHier ? (fassungssiegelHier ?? FEHLT) : null) : grundsiegelHier;
-	const eingetippt = (eingetipptesSiegel ?? '').trim().toLowerCase();
-	const vergleich = eigenes ?? (/^[0-9a-f]{64}$/.test(eingetippt) ? eingetippt : null);
+	const vergleich = eigenes ?? eingetippt;
 	const siegelquelle = eigenes ? 'datenbank' : vergleich ? 'eingegeben' : 'keine';
 
-	const inhalt = pruefe(manifest, gefunden, gerechnet, vergleich ?? gerechnet);
+	const inhalt = pruefe(manifest, gefunden, gerechnet, vergleich);
+	/*
+	 * **Was nicht im Inhaltsverzeichnis steht, darf nichts Geprüftes verdrängen.**
+	 * Zwei Namen, die sich nur in der Schreibweise unterscheiden, ersetzen einander
+	 * auf vielen Systemen beim Auspacken; stehen beide im Inhaltsverzeichnis, sind
+	 * beide geprüft. Steht eine nicht darin, sähe die auspackende Person womöglich
+	 * die ungeprüfte. Fehlt eine geprüfte Datei, sagt das schon der Befund.
+	 */
+	if (inhalt.bestandteileStimmen) {
+		const gedeckt = new Set([...manifest.eintraege.map((e) => e.pfad), ...AUSSERHALB].map(vergleichsform));
+		for (const pfad of inhalt.zusaetzlich) {
+			if (gedeckt.has(vergleichsform(pfad))) {
+				throw new PaketFehler(nichtEindeutig(`«${pfad}» gibt es in zwei Schreibweisen.`));
+			}
+			if (!eindeutigerName(pfad)) {
+				throw new PaketFehler(
+					nichtEindeutig(
+						`«${pfad}» steht nicht im Inhaltsverzeichnis und trägt einen Namen, den Programme verschieden lesen.`
+					)
+				);
+			}
+		}
+	}
+	const lesefassung = vergleicheLesefassung(dateien.get('MANIFEST.txt'), manifest, gerechnet);
 
 	/*
 	 * **Das Archiv hat Vorrang, und die Herkunft wird gemessen statt geglaubt.**
@@ -575,6 +796,7 @@ export async function pruefePaket(
 		manifest: nachtrag ? null : (manifest as Manifest),
 		nachtragsmanifest: nachtrag,
 		gerechnetesSiegel: gerechnet,
+		lesefassung,
 		siegelquelle,
 		inhalt,
 		zeitstempel,
@@ -584,9 +806,10 @@ export async function pruefePaket(
 		herkunft,
 		kette,
 		fassungFehlt,
-		satz: nachtrag
-			? fasseNachtragZusammen(inhalt, siegelquelle, herkunft, kette)
-			: fasseZusammen(inhalt, siegelquelle, zeitstempel, herkunft)
+		satz:
+			(nachtrag
+				? fasseNachtragZusammen(inhalt, siegelquelle, herkunft, kette)
+				: fasseZusammen(inhalt, siegelquelle, zeitstempel, herkunft)) + vorbehalte(inhalt, lesefassung)
 	};
 }
 
@@ -603,10 +826,10 @@ async function ketteZumPaket(operatorId: Id, m: Nachtragsmanifest): Promise<Kett
 		haelt: null,
 		satz:
 			'Die Kette lässt sich hier nicht nachrechnen: Die Versammlung ist in dieser Anwendung ' +
-			`nicht (mehr) festgehalten. Das Paket verweist auf das Siegel ${m.vorgaenger?.siegel ?? '?'}` +
-			` und steht auf dem Siegel des Abschlusspakets ${m.grundsiegel ?? '?'}; prüfen Sie es dagegen.`
+			`nicht (mehr) festgehalten. Das Paket verweist auf das Siegel ${alsSiegel(m.vorgaenger?.siegel)}` +
+			` und steht auf dem Siegel des Abschlusspakets ${alsSiegel(m.grundsiegel)}; prüfen Sie es dagegen.`
 	};
-	if (!kennung || !KENNUNG.test(kennung) || !istFassungsnummer(nummer)) return unbekannt;
+	if (!istKennung(kennung) || !istFassungsnummer(nummer)) return unbekannt;
 	const kette = await pruefeKetteDerVersammlung(operatorId, kennung);
 	if (!kette) return unbekannt;
 	const glied = kette.glieder.find((g) => g.nummer === nummer);
@@ -659,7 +882,7 @@ function fasseNachtragZusammen(
 	);
 }
 
-function fasseZusammen(
+export function fasseZusammen(
 	inhalt: Pruefbefund,
 	quelle: Paketbefund['siegelquelle'],
 	zeit: Zeitstempelbeurteilung | null,
@@ -681,8 +904,11 @@ function fasseZusammen(
 	if (!inhalt.manifestStimmt) {
 		return inhalt.satz;
 	}
-	if (zeit?.gueltig) {
+	if (zeit?.gueltig && zeit.ausstellerBestaetigt) {
 		return `Das Siegel hält, und der Zeitstempel bezeugt es: ${zeit.satz}`;
+	}
+	if (zeit?.gueltig) {
+		return `Das Siegel hält. Zum Zeitstempel: ${zeit.satz}`;
 	}
 	if (zeit) {
 		return `Das Siegel hält. Der Zeitstempel dagegen nicht: ${zeit.satz}`;
@@ -711,13 +937,23 @@ const FEHLT = 'fehlt';
 /** Eine Kennung, wie diese Anwendung sie vergibt (wie `domain/verlauf.ts`). */
 const KENNUNG = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Fremdes JSON: Der Typ sagt Text, dastehen kann alles. */
+function istKennung(wert: unknown): wert is string {
+	return typeof wert === 'string' && KENNUNG.test(wert);
+}
+
+/** Ein Siegel aus fremdem JSON, für einen Satz; `?`, wenn keines dasteht. */
+function alsSiegel(wert: unknown): string {
+	return typeof wert === 'string' && /^[0-9a-f]{64}$/i.test(wert) ? wert : '?';
+}
+
 /** Das Nachtragssiegel einer Fassung, wie es hier festgehalten ist. */
 async function holeNachtragssiegelwert(
 	operatorId: Id,
 	meetingId: string | null,
 	nummer: unknown
 ): Promise<string | null> {
-	if (!meetingId || !KENNUNG.test(meetingId) || !istFassungsnummer(nummer)) return null;
+	if (!istKennung(meetingId) || !istFassungsnummer(nummer)) return null;
 	return alsBetreiber(operatorId, async (tx) => {
 		const [r] = await tx<{ seal_hash: string | null }[]>`
 			SELECT seal_hash FROM minutes_version WHERE meeting_id = ${meetingId} AND number = ${nummer}
@@ -729,7 +965,7 @@ async function holeNachtragssiegelwert(
 async function holeSiegelwert(operatorId: Id, meetingId: string | null): Promise<string | null> {
 	// Streng, nicht `[0-9a-f-]{36}`: 36 Bindestriche kamen sonst bis zum Cast
 	// nach uuid und endeten als Fehlerseite (Codeprüfung H8, Befund 10).
-	if (!meetingId || !KENNUNG.test(meetingId)) return null;
+	if (!istKennung(meetingId)) return null;
 	return alsBetreiber(operatorId, async (tx) => {
 		const [r] = await tx<{ manifest_hash: string }[]>`
 			SELECT manifest_hash FROM seal WHERE meeting_id = ${meetingId}

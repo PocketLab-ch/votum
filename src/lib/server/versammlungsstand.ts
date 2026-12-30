@@ -31,7 +31,7 @@ import { holeTraktanden } from './traktanden';
 import { ersetzungslage } from './auswertung';
 import { massgebenderDerSache } from '#lib/domain/abstimmung.js';
 import { ersetzungInKuerze } from '#lib/domain/folgeantragsersetzung.js';
-import { sende, type Abstimmungsstand, type Stromnachricht } from './ereignisstrom';
+import { merke, oeffneStrom, sende, type Abstimmungsstand, type Stromaufbau, type Stromnachricht } from './ereignisstrom';
 import type { Versammlung } from '#lib/domain/versammlung.js';
 import type { Id } from '#lib/domain/types.js';
 
@@ -414,4 +414,27 @@ export async function ermittleStand(
 export async function verkuendeStand(operatorId: Id, meetingId: Id): Promise<void> {
 	const stand = await ermittleStand(operatorId, meetingId);
 	if (stand) sende(meetingId, stand);
+}
+
+/** Der Strom einer einzelnen Versammlung: erst der volle Stand, dann jede Änderung. */
+export function oeffneVersammlungsstrom(
+	operatorId: Id,
+	meetingId: Id,
+	angaben: Omit<Stromaufbau, 'beginne'>
+): Response {
+	return oeffneStrom({
+		...angaben,
+		beginne: async (strom) => {
+			// Der erste Beitrag ist der volle Stand, damit die Seite nicht leer
+			// bleibt, bis sich zufällig etwas ändert.
+			const stand = await ermittleStand(operatorId, meetingId);
+			if (stand) {
+				strom.schicke(stand);
+				// Auch ins Gedächtnis: Sonst bliebe dort ein älterer Stand stehen und
+				// ginge beim nächsten Hinzukommenden als der gültige durch.
+				merke(meetingId, stand);
+			}
+			strom.hoere(meetingId, (n) => strom.schicke(n));
+		}
+	});
 }

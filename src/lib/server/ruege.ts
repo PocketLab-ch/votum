@@ -15,6 +15,7 @@
  * ihrer Kennung als Gegenstand fiele aus jedem gefilterten Verlauf heraus. Die
  * Kennung steht in den Angaben.
  */
+import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
@@ -209,13 +210,22 @@ export async function holeRuegen(operatorId: Id, meetingId: Id): Promise<Map<Id,
 }
 
 /** Dieselben als flache Liste, für das Abschlusspaket. */
-export async function holeRuegenListe(operatorId: Id, meetingId: Id): Promise<Ruege[]> {
-	return alsBetreiber(operatorId, async (tx) => {
-		const zeilen = await tx<Zeile[]>`
-			SELECT * FROM objection WHERE meeting_id = ${meetingId} ORDER BY id
-		`;
-		return zeilen.map(ausDb);
-	});
+export async function holeRuegenListe(
+	operatorId: Id,
+	meetingId: Id
+): Promise<Ruege[]> {
+	return alsBetreiber(operatorId, (tx) => holeRuegenListeIn(tx, meetingId));
+}
+
+/** Wie `holeRuegenListe`, in einer schon offenen Transaktion. */
+export async function holeRuegenListeIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id
+): Promise<Ruege[]> {
+	const zeilen = await tx<Zeile[]>`
+		SELECT * FROM objection WHERE meeting_id = ${meetingId} ORDER BY id
+	`;
+	return zeilen.map(ausDb);
 }
 
 /**

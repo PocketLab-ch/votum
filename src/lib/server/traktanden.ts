@@ -185,7 +185,7 @@ export async function holeTraktanden(
 	return alsBetreiber(operatorId, (tx) => leseTraktanden(tx, meetingId));
 }
 
-async function leseTraktanden(
+export async function leseTraktanden(
 	tx: postgres.TransactionSql,
 	meetingId: Id
 ): Promise<NummerierterKnoten<Traktandum>[]> {

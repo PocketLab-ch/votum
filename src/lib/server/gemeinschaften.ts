@@ -258,10 +258,16 @@ export async function holeGemeinschaft(
 	operatorId: Id,
 	id: Id
 ): Promise<AngelegteGemeinschaft | null> {
-	return alsBetreiber(operatorId, async (tx) => {
-		const [zeile] = await tx<DbZeile[]>`SELECT * FROM stweg WHERE id = ${id}`;
-		return zeile ? ausDb(zeile) : null;
-	});
+	return alsBetreiber(operatorId, (tx) => holeGemeinschaftIn(tx, id));
+}
+
+/** Wie `holeGemeinschaft`, in einer schon offenen Transaktion. */
+export async function holeGemeinschaftIn(
+	tx: postgres.TransactionSql,
+	id: Id
+): Promise<AngelegteGemeinschaft | null> {
+	const [zeile] = await tx<DbZeile[]>`SELECT * FROM stweg WHERE id = ${id}`;
+	return zeile ? ausDb(zeile) : null;
 }
 
 /**

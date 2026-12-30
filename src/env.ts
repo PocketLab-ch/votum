@@ -6,16 +6,25 @@
  * sind `undefined`. Ohne diese Datei las Votum keine einzige Variable, auch
  * nicht `DATABASE_URL`, und die Anmeldung endete mit 500.
  *
- * **Pflicht ist nur `DATABASE_URL`** (Block 3, 11.12.2026). Ohne sie gibt es
+ * **Pflicht ist `DATABASE_URL`** (Block 3, 11.12.2026). Ohne sie gibt es
  * keine Anwendung, und bis dahin verband sich der Server still mit einer fest
  * eingetragenen lokalen Adresse ohne Kennwort. Jetzt bricht `node build` beim
  * Start mit `env_invalid` ab; beim Bau (`building`) fehlt sie zu Recht. Beide
  * Stapel setzen sie (`docker-compose.yml`, `compose.prod.yml`).
  *
+ * **Pflicht im Betrieb ist auch `ORIGIN`** (Entscheid des Auftraggebers
+ * 12.12.2026). Fehlt sie, fallen QR-Code, gedruckte Karten und der Rückweg
+ * der Anmeldung auf die Adresse der Anfrage zurück, und `keksSicher()` gibt
+ * hinter https `false`: Die Anmeldekekse verlören ihr `Secure`, ohne dass es
+ * jemand merkt. Unsere Betriebsarten setzen sie schon (`compose.prod.yml` mit
+ * `${ORIGIN:?…}`, `scripts/einrichten.sh`); die Sperre hier gilt dem, der das
+ * quelloffene Abbild an Compose vorbei startet. Frei bleibt sie beim Bau und am
+ * Entwicklungsserver (`dev`), wo sie fehlt und die Herkunft auf die Anfrage
+ * zurückfallen darf.
+ *
  * **Alle übrigen bleiben frei, mit Grund:** Authentik, Mailausgang und
  * immotool sind äussere Dienste, ohne die eine Versammlung weiterläuft (AD-9);
- * `ORIGIN` fehlt am Entwicklungsserver, und die Herkunft fällt dort auf die
- * Adresse der Anfrage zurück; `VERSAMMLUNG_DATEIEN`, `VERSAMMLUNG_ERINNERUNG`,
+ * `VERSAMMLUNG_DATEIEN`, `VERSAMMLUNG_ERINNERUNG`,
  * `VERSAMMLUNG_ADRESSKOPFZEILE` und `VOTUM_VERSION` haben eine Vorgabe im Code.
  *
  * Dass jede gelesene Variable hier steht und der Ersatz der Datenbanktests
@@ -24,7 +33,7 @@
  * vorbei und stehen nicht hier.
  */
 import { defineEnvVars } from '@sveltejs/kit/env';
-import { building } from '$app/env';
+import { building, dev } from '$app/env';
 
 const frei = { schema: (wert: string | undefined) => wert };
 
@@ -35,12 +44,21 @@ const pflicht = {
 	}
 };
 
+const pflichtImBetrieb = {
+	schema: (wert: string | undefined) => {
+		if (!building && !dev && !wert?.trim()) {
+			throw new Error('fehlt; die Adresse, unter der die Anwendung erreichbar ist (etwa https://versammlung.example.ch).');
+		}
+		return wert;
+	}
+};
+
 export const variables = defineEnvVars({
 	AUTHENTIK_CLIENT_ID: frei,
 	AUTHENTIK_CLIENT_SECRET: frei,
 	AUTHENTIK_ISSUER: frei,
 	DATABASE_URL: pflicht,
-	ORIGIN: frei,
+	ORIGIN: pflichtImBetrieb,
 	VERSAMMLUNG_ADRESSKOPFZEILE: frei,
 	VERSAMMLUNG_DATEIEN: frei,
 	VERSAMMLUNG_ERINNERUNG: frei,

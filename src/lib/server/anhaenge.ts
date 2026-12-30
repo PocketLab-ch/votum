@@ -9,6 +9,7 @@
  * damit zwangsläufig eine zweite Datei — ein Abschlusspaket, dessen Manifest auf
  * eine Datei verweist, kann nie auf einen veränderten Inhalt zeigen.
  */
+import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { legeAb, liesHochgeladene } from './dateien';
 import { schreibeVerlauf, type Handelnder } from './audit';
@@ -67,18 +68,24 @@ export async function holeAnhaengeDerVersammlung(
 	operatorId: Id,
 	meetingId: Id
 ): Promise<Anhang[]> {
-	return alsBetreiber(operatorId, async (tx) => {
-		const zeilen = await tx<AnhangZeile[]>`
-			SELECT a.id, a.checksum, a.original_name, a.content_type, a.size_bytes,
-			       a.uploaded_at, a.subject_type, a.subject_id
-			FROM attachment a
-			WHERE (a.subject_type = 'meeting' AND a.subject_id = ${meetingId})
-			   OR (a.subject_type = 'agenda_item'
-			       AND a.subject_id IN (SELECT id FROM agenda_item WHERE meeting_id = ${meetingId}))
-			ORDER BY a.uploaded_at
-		`;
-		return zeilen.map(ausDb);
-	});
+	return alsBetreiber(operatorId, (tx) => holeAnhaengeDerVersammlungIn(tx, meetingId));
+}
+
+/** Wie `holeAnhaengeDerVersammlung`, in einer schon offenen Transaktion. */
+export async function holeAnhaengeDerVersammlungIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id
+): Promise<Anhang[]> {
+	const zeilen = await tx<AnhangZeile[]>`
+		SELECT a.id, a.checksum, a.original_name, a.content_type, a.size_bytes,
+		       a.uploaded_at, a.subject_type, a.subject_id
+		FROM attachment a
+		WHERE (a.subject_type = 'meeting' AND a.subject_id = ${meetingId})
+		   OR (a.subject_type = 'agenda_item'
+		       AND a.subject_id IN (SELECT id FROM agenda_item WHERE meeting_id = ${meetingId}))
+		ORDER BY a.uploaded_at
+	`;
+	return zeilen.map(ausDb);
 }
 
 /**

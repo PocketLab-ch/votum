@@ -6,7 +6,9 @@
  * aussperren kann und dass ein Kennwortwechsel die übrigen Sitzungen beendet,
  * ist das, was im Ernstfall zählt.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { randomBytes } from 'node:crypto';
+import argon2 from 'argon2';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { anmelden, merkmalPruefwert } from '#lib/server/auth.js';
 import {
 	aendereEigenesKennwort,
@@ -17,7 +19,11 @@ import {
 	setzeKennwort
 } from '#lib/server/benutzer.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { BENUTZERNAME_HOECHSTENS, HOECHSTLAENGE, UEBERLANGER_BENUTZERNAME } from '#lib/domain/kennwort.js';
 import { admin, pruefbetreiber, verbindungenSchliessen } from './helfer';
+
+const ableiten = vi.spyOn(argon2, 'hash');
+const vergleichen = vi.spyOn(argon2, 'verify');
 
 let betreiber: string;
 
@@ -178,6 +184,46 @@ describe('Die Herkunft einer Anmeldung', () => {
 			WHERE username = 'herkunft1' ORDER BY attempted_at
 		`;
 		expect(zeilen.map((z) => z.client_ip)).toEqual([null, null, '198.51.100.20']);
+	});
+});
+
+describe('Überlange Angaben an der Anmeldung', () => {
+	// Jede Ableitung geht durch `argon2`; gezählt wird dort.
+	async function ohneAbleitung(name: string, kennwort: string) {
+		const vorher = [ableiten.mock.calls.length, vergleichen.mock.calls.length];
+		const ergebnis = await anmelden(name, kennwort, Date.now(), null);
+		expect([ableiten.mock.calls.length, vergleichen.mock.calls.length]).toEqual(vorher);
+		return ergebnis.art;
+	}
+
+	it('zählt wechselnde überlange Namen zusammen und sperrt nach fünf', async () => {
+		const verlauf = async () =>
+			(await admin<{ n: number }[]>`
+				SELECT count(*)::int AS n FROM audit_entry WHERE actor_label = ${UEBERLANGER_BENUTZERNAME}
+			`)[0].n;
+		const davor = await verlauf();
+		for (let i = 0; i < 5; i++) {
+			expect(await ohneAbleitung(randomBytes(4000).toString('hex'), 'irgendein kennwort')).toBe('abgelehnt');
+		}
+		expect(await ohneAbleitung(randomBytes(4000).toString('hex'), 'irgendein kennwort')).toBe('gesperrt');
+		expect(await verlauf()).toBe(davor + 5);
+	});
+
+	it('zählt ein überlanges Kennwort beim Konto, ohne es abzuleiten', async () => {
+		await konto('ueberlang1');
+		expect(await ohneAbleitung('ueberlang1', 'k'.repeat(HOECHSTLAENGE + 1))).toBe('abgelehnt');
+		const [z] = await admin<{ n: number }[]>`
+			SELECT count(*)::int AS n FROM login_attempt WHERE username = 'ueberlang1' AND succeeded = false
+		`;
+		expect(z.n).toBe(1);
+	});
+
+	it('nimmt Name und Kennwort genau an der Grenze an und legt keinen längeren Namen an', async () => {
+		const name = 'n'.repeat(BENUTZERNAME_HOECHSTENS);
+		const kennwort = 'langer satz '.repeat(20).slice(0, HOECHSTLAENGE);
+		await konto(name, 'chair', kennwort);
+		expect((await anmelden(name, kennwort)).art).toBe('erfolg');
+		await expect(konto(`${name}n`)).rejects.toThrow(/höchstens 200 Zeichen/);
 	});
 });
 

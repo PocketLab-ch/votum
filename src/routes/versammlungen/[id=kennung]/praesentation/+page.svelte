@@ -5,6 +5,8 @@
 	import Vollbildecke from '#lib/components/Vollbildecke.svelte';
 	import Beschlussfaehigkeitsanzeige from '#lib/components/Beschlussfaehigkeitsanzeige.svelte';
 	import { nachzieher } from '#lib/components/neuladen.js';
+	import { nachziehen } from '#lib/nachziehen.js';
+	import { beiAbweisung } from '#lib/stromabweisung.js';
 	import type { Stromnachricht } from '#lib/server/ereignisstrom.js';
 
 	let { data } = $props();
@@ -22,13 +24,21 @@
 
 	$effect(() => {
 		const quelle = new EventSource(`/versammlungen/${data.versammlung.id}/strom`);
+		// Mit Vorflug: Ein Nachzug ohne Netz ersetzte die Wand durch die Fehlerseite
+		// des Browsers.
+		const nach = nachziehen({ vorflug: true });
+		const ruhe = beiAbweisung(quelle, nach);
 		quelle.onopen = () => (verbunden = true);
 		quelle.onerror = () => (verbunden = false);
 		quelle.onmessage = (e) => {
 			stand = JSON.parse(e.data) as Stromnachricht;
 			verbunden = true;
 		};
-		return () => quelle.close();
+		return () => {
+			ruhe();
+			quelle.close();
+			nach.ende();
+		};
 	});
 
 	/**

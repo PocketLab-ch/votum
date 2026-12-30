@@ -15,7 +15,7 @@ import {
 	vermerkeVorlageInTx
 } from './vollmacht';
 import { begrenzeNachweise, DateiFehler, legeAb, liesHochgeladene } from './dateien';
-import { leseEreignisse, schreibeEreignis } from './anwesenheitsereignisse';
+import { leseEreignisse, reiheAnwesenheitEin, schreibeEreignis } from './anwesenheitsereignisse';
 import {
 	brauchtNachweis,
 	gleicheDrittePerson,
@@ -23,10 +23,12 @@ import {
 	OHNE_NACHWEIS_DER_MITBERECHTIGUNG,
 	SELBST_ERSCHIENEN,
 	verlangeEinGrundEinePartei,
+	verlangeVertreternameKurz,
+	vollmachtsschluessel,
 	type Vertretungsgrund
 } from '#lib/domain/vollmacht.js';
 import { pruefwert } from './zugaenge';
-import { holeMomentaufnahme } from './freigabe';
+import { leseMomentaufnahme } from './freigabe';
 import {
 	bestaetigeEintreffen,
 	erfasseVerlassen,
@@ -39,6 +41,7 @@ import {
 	type Anwesenheitsuebersicht,
 	type Erfassungsweg
 } from '#lib/domain/anwesenheit.js';
+import { begrenzteAuswahl } from '#lib/domain/auswahlliste.js';
 import { gibtZutritt, normalisiere, zutrittsgrund } from '#lib/domain/zugang.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
@@ -154,9 +157,18 @@ export async function holeUebersicht(
 	meetingId: Id,
 	bis?: Zeitpunkt
 ): Promise<Anwesenheitsuebersicht | null> {
-	const momentaufnahme = await holeMomentaufnahme(operatorId, meetingId);
+	return alsBetreiber(operatorId, (tx) => holeUebersichtIn(tx, meetingId, bis));
+}
+
+/** Wie `holeUebersicht`, in einer schon offenen Transaktion. */
+export async function holeUebersichtIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id,
+	bis?: Zeitpunkt
+): Promise<Anwesenheitsuebersicht | null> {
+	const momentaufnahme = await leseMomentaufnahme(tx, meetingId);
 	if (!momentaufnahme) return null;
-	const ereignisse = await holeAnwesenheitsereignisse(operatorId, meetingId);
+	const ereignisse = await leseEreignisse(tx, meetingId);
 	return uebersicht(momentaufnahme, ereignisse, bis);
 }
 
@@ -245,6 +257,8 @@ export interface Erfassungsergebnis {
 	mitgebracht?: string[];
 	/** Gesetzt, wenn die eigene Anwesenheit eine bestehende Vertretung beendet hat. */
 	vertretungBeendet?: string | null;
+	/** Wahr, wenn damit das Gerät einer bevollmächtigten dritten Person abgemeldet wurde. */
+	geraetAbgemeldet?: boolean;
 	/** Hinweise, wenn mehrere Mitberechtigte einer Einheit da sind (`mitberechtigtenhinweis`). */
 	mitberechtigte?: string[];
 }
@@ -336,6 +350,7 @@ export async function bestaetigeAnwesenheit(
 	bemerkung?: string
 ): Promise<Erfassungsergebnis> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		await reiheAnwesenheitEin(tx, meetingId);
 		await nurLaufend(tx, meetingId);
 		const ziel = await findeZiel(tx, meetingId, kennung);
 		const bisher = await leseEreignisse(tx, meetingId, ziel.parteiId);
@@ -418,8 +433,44 @@ export async function bestaetigeAnwesenheit(
 			parteiId: ziel.parteiId,
 			snapshotPartyId: ziel.snapshotPartyId,
 			mitgebracht,
-			vertretungBeendet,
+			vertretungBeendet: vertretungBeendet?.name ?? null,
+			geraetAbgemeldet: vertretungBeendet?.geraetAbgemeldet ?? false,
 			mitberechtigte
+		};
+	});
+}
+
+/**
+ * Zieht nach dem Bestätigen einer Vollmacht die Vertretenen nach, **wenn die
+ * bevollmächtigte Person schon da ist**. Sonst geschieht nichts: Bestätigen ist
+ * kein Eintreffen, und wer nicht im Saal ist, wird es dadurch auch nicht.
+ *
+ * bindung: bevollmaechtigtId — `findeZiel` bindet mit `WHERE meeting_id =
+ *   ${meetingId} AND (id = ${kennung} OR party_id = ${kennung})`.
+ */
+export async function zieheNachBestaetigung(
+	handelnder: Handelnder & { operatorId: string },
+	meetingId: Id,
+	bevollmaechtigtId: Id
+): Promise<{ mitgebracht: string[]; mitberechtigte: string[] }> {
+	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		await reiheAnwesenheitEin(tx, meetingId);
+		await nurLaufend(tx, meetingId);
+		const ziel = await findeZiel(tx, meetingId, bevollmaechtigtId);
+		const stand = standVon(await leseEreignisse(tx, meetingId, ziel.parteiId));
+		if (stand?.zustand !== 'anwesend') return { mitgebracht: [], mitberechtigte: [] };
+		const mitgebracht = await zieheVertreteneNach(
+			tx,
+			handelnder,
+			meetingId,
+			ziel.snapshotPartyId,
+			ziel.name,
+			'eingetroffen'
+		);
+		return {
+			mitgebracht,
+			mitberechtigte:
+				mitgebracht.length > 0 ? await mehrereMitberechtigte(tx, meetingId, ziel, false) : []
 		};
 	});
 }
@@ -529,6 +580,7 @@ export async function erfasseVerlassenDerVersammlung(
 	begruendung?: string
 ): Promise<{ name: string; mitgenommen: string[] }> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		await reiheAnwesenheitEin(tx, meetingId);
 		await nurLaufend(tx, meetingId);
 		const ziel = await findeZiel(tx, meetingId, kennung);
 		const bisher = await leseEreignisse(tx, meetingId, ziel.parteiId);
@@ -579,6 +631,13 @@ export async function erfasseVerlassenDerVersammlung(
  * ist ein eigener Vorgang mit eigenem Zeitpunkt, und eine Häkchenliste, die es
  * nebenbei mit erledigt, erzeugt Zeitpunkte, die niemand gesetzt hat.
  *
+ * **Ein neues Häkchen ist ein eigenes Eintreffen** wie beim Scan
+ * (Produktentscheid 29.12.2026, `docs/entscheide/0089-vollmacht-und-eigenes-geraet.md`): Es beendet die eigene
+ * Vollmacht und bringt die Vertretenen mit. **Nur ein neues:** Die Liste zeigt
+ * alle Anwesenden schon angekreuzt und schickt sie jedes Mal mit, auch die, die
+ * nur vertreten sind. Wer neu ist, steht deshalb fest, bevor die erste Person
+ * jemanden mitbringt; sonst hinge es an der Reihenfolge der Namen.
+ *
  * bindung: kennungen — Die Schleife ruft je Kennung `findeZiel(tx, meetingId,
  *   kennung)`, das über `snapshot_party.meeting_id` bindet.
  */
@@ -586,15 +645,48 @@ export async function erfasseListe(
 	handelnder: Handelnder & { operatorId: string },
 	meetingId: Id,
 	kennungen: Id[]
-): Promise<{ erfasst: number; schonAnwesend: number }> {
+): Promise<{
+	erfasst: number;
+	schonAnwesend: number;
+	mitgebracht: string[];
+	/** Wessen Vollmacht das eigene Eintreffen beendet hat. */
+	vollmachtBeendet: string[];
+	/** Für wen dabei das Gerät einer dritten Person abgemeldet wurde. */
+	geraetAbgemeldet: string[];
+	/** Wer schon da ist, aber nur vertreten: Die Vollmacht gilt weiter. */
+	nurVertreten: string[];
+}> {
+	const parteien = begrenzteAuswahl(kennungen, 'partei');
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		await reiheAnwesenheitEin(tx, meetingId);
 		await nurLaufend(tx, meetingId);
 
-		let erfasst = 0;
-		let schonAnwesend = 0;
+		const neue: Ziel[] = [];
+		const vollmachtBeendet: string[] = [];
+		const geraetAbgemeldet: string[] = [];
+		const mitgebracht: string[] = [];
+		const nurVertreten: string[] = [];
+		const vertretene = new Set((await leseWirksame(tx, meetingId)).map((v) => v.vertreteneId));
 
-		for (const kennung of kennungen) {
+		for (const kennung of parteien) {
 			const ziel = await findeZiel(tx, meetingId, kennung);
+			const stand = standVon(await leseEreignisse(tx, meetingId, ziel.parteiId));
+			if (stand?.zustand !== 'anwesend') neue.push(ziel);
+			else if (vertretene.has(ziel.snapshotPartyId)) nurVertreten.push(ziel.name);
+		}
+		for (const ziel of neue) {
+			const beendet = await beendeWegenEigenerAnwesenheit(
+				tx,
+				handelnder,
+				meetingId,
+				ziel.snapshotPartyId,
+				SELBST_ERSCHIENEN
+			);
+			if (beendet) vollmachtBeendet.push(ziel.name);
+			if (beendet?.geraetAbgemeldet) geraetAbgemeldet.push(ziel.name);
+		}
+
+		for (const ziel of neue) {
 			const bisher = await leseEreignisse(tx, meetingId, ziel.parteiId);
 			const u = bestaetigeEintreffen(bisher, {
 				meetingId,
@@ -603,11 +695,6 @@ export async function erfasseListe(
 				weg: 'liste',
 				erfasstDurch: handelnder.label
 			});
-
-			if (!u.ergebnis.neu) {
-				schonAnwesend++;
-				continue;
-			}
 
 			await schreibeEreignis(
 				tx,
@@ -619,10 +706,28 @@ export async function erfasseListe(
 				{ userId: handelnder.userId, label: handelnder.label }
 			);
 			await schreibeVerlauf(tx, handelnder, u.ereignisse);
-			erfasst++;
+		}
+		for (const ziel of neue) {
+			mitgebracht.push(
+				...(await zieheVertreteneNach(
+					tx,
+					handelnder,
+					meetingId,
+					ziel.snapshotPartyId,
+					ziel.name,
+					'eingetroffen'
+				))
+			);
 		}
 
-		return { erfasst, schonAnwesend };
+		return {
+			erfasst: neue.length,
+			schonAnwesend: parteien.length - neue.length,
+			mitgebracht,
+			vollmachtBeendet,
+			geraetAbgemeldet,
+			nurVertreten
+		};
 	});
 }
 
@@ -675,13 +780,15 @@ export async function lasseEinMitVertretungen(
 		dateien?: File[];
 	}
 ): Promise<Erfassungsergebnis & { vollmachten: string[]; mitberechtigte: string[] }> {
-	verlangeEinGrundEinePartei(angaben.vertretungsgrund, angaben.vertritt.length);
+	const vertritt = begrenzteAuswahl(angaben.vertritt, 'vertritt');
+	verlangeEinGrundEinePartei(angaben.vertretungsgrund, vertritt.length);
 
 	// Die Dateien vor der Transaktion ablegen: Der Inhalt liegt unter seiner
 	// Prüfsumme (AD-17), das Ablegen ist wiederholbar und hält keine Sperre.
 	const abgelegt = await legeNachweiseAb(angaben.dateien ?? []);
 
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		await reiheAnwesenheitEin(tx, meetingId);
 		await nurLaufend(tx, meetingId);
 		const ziel = await findeZiel(tx, meetingId, kennung);
 		const weg = angaben.weg ?? 'von_hand';
@@ -707,7 +814,7 @@ export async function lasseEinMitVertretungen(
 
 		// 2. Die Vollmachten, damit sie beim Einlass schon wirken.
 		const vollmachten: string[] = [];
-		for (const vertreteneId of angaben.vertritt) {
+		for (const vertreteneId of vertritt) {
 			const v = await erfasseInTx(tx, handelnder, meetingId, {
 				vertreteneId,
 				bevollmaechtigtId: ziel.snapshotPartyId,
@@ -790,7 +897,8 @@ export async function lasseEinMitVertretungen(
 			parteiId: ziel.parteiId,
 			snapshotPartyId: ziel.snapshotPartyId,
 			mitgebracht,
-			vertretungBeendet: vertretungBeendetVorher,
+			vertretungBeendet: vertretungBeendetVorher?.name ?? null,
+			geraetAbgemeldet: vertretungBeendetVorher?.geraetAbgemeldet ?? false,
 			vollmachten,
 			mitberechtigte
 		};
@@ -908,6 +1016,10 @@ async function mehrereMitberechtigte(
  * Ob eine offene oder bestätigte Vollmacht an eine dritte Person mit diesem
  * Namen (unter `vollmachtsschluessel`) das Häkchen «Verwaltung» trägt.
  *
+ * Eine über den persönlichen Zugang erklärte zählt erst bestätigt: Bis dahin ist
+ * das Häkchen die Angabe einer Partei, und es gälte sonst für die Vollmachten
+ * aller anderen an dieselbe Person (wie `leseVerwaltungsausstandIn`).
+ *
  * bindung: meetingId — `proxy` wird mit `meeting_id` gelesen.
  */
 async function nameTraegtVerwaltungshaken(
@@ -919,7 +1031,8 @@ async function nameTraegtVerwaltungshaken(
 		SELECT holder_name FROM proxy
 		WHERE meeting_id = ${meetingId}
 		  AND holder_id IS NULL AND holder_name IS NOT NULL
-		  AND holder_is_management AND state IN ('erfasst', 'bestaetigt')
+		  AND holder_is_management
+		  AND (state = 'bestaetigt' OR (state = 'erfasst' AND declared_via <> 'zugang'))
 	`;
 	return zeilen.some((z) => gleicheDrittePerson(z.holder_name, name));
 }
@@ -1004,16 +1117,21 @@ export async function lasseDurchDritteEin(
 	// Eine dritte Person ist nie eingetragene Mitberechtigte; «mitberechtigt»
 	// heisst hier immer «nicht eingetragen» und verlangt den Nachweis der
 	// Mitberechtigung (`bestimmeVertretungsgrund`, `verlangeBestaetigbar`).
-	verlangeEinGrundEinePartei(angaben.vertretungsgrund, angaben.vertritt.length);
+	const vertritt = begrenzteAuswahl(angaben.vertritt, 'vertritt');
+	verlangeEinGrundEinePartei(angaben.vertretungsgrund, vertritt.length);
 	const name = angaben.bevollmaechtigtName.trim();
-	if (zeichenzahl(name) < 2) {
+	if (zeichenzahl(vollmachtsschluessel(name)) < 2) {
 		throw new FachlicherFehler(
 			'name_zu_kurz',
 			'Der Name der vertretenden Person fehlt oder ist zu kurz.',
 			'bevollmaechtigtName'
 		);
 	}
-	if (angaben.vertritt.length === 0) {
+	// Hier und nicht erst in `pruefeEingabe`: Besteht die Vollmacht schon, führt
+	// kein Weg dorthin, und der Name steht trotzdem in Ereignis und Verlauf. Und
+	// vor der Ablage der Nachweise, wie die Absage darüber.
+	verlangeVertreternameKurz(name);
+	if (vertritt.length === 0) {
 		throw new FachlicherFehler(
 			'ohne_vertretene',
 			'Wählen Sie, wen diese Person vertritt.',
@@ -1024,10 +1142,11 @@ export async function lasseDurchDritteEin(
 	const abgelegt = await legeNachweiseAb(angaben.dateien ?? []);
 
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		await reiheAnwesenheitEin(tx, meetingId);
 		await nurLaufend(tx, meetingId);
 		const eingelassen: string[] = [];
 
-		for (const vertreteneId of angaben.vertritt) {
+		for (const vertreteneId of vertritt) {
 			let vollmacht = await leseOffeneOderWirksame(tx, meetingId, vertreteneId);
 
 			if (vollmacht && vollmacht.bevollmaechtigtId) {

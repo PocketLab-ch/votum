@@ -93,8 +93,9 @@ export function pruefeSperre(
  * **Und sie ist nur so viel wert wie die Adresse, die hereinkommt.** Steht die
  * Anwendung hinter einem Reverse Proxy, ist die Adresse ohne gesetzte
  * `VERSAMMLUNG_ADRESSKOPFZEILE` die des Proxys, und dann träfe die Sperre alle
- * zugleich. Gesperrt wird nur, wo überhaupt eine Adresse vorliegt (siehe
- * `server/auth.ts`); welche das ist, entscheidet `herkunft()` in
+ * zugleich; beim Start warnt `hinweisOhneAdresskopfzeile`. Gesperrt wird nur, wo
+ * überhaupt eine Adresse vorliegt (siehe `server/anmeldeversuche.ts`), und nie ein
+ * Gerät, an dem sich dieses Konto schon angemeldet hat (Entscheid 0092); welche das ist, entscheidet `herkunft()` in
  * `hooks.server.ts` mit `adresseAusKopfzeile` unten.
  */
 export const NAMEN_BIS_HERKUNFTSSPERRE = 8;
@@ -117,6 +118,28 @@ export const NAMEN_BIS_HERKUNFTSSPERRE = 8;
 export function adresseAusKopfzeile(wert: string | null | undefined): string | null {
 	const hinterste = wert?.split(',').at(-1)?.trim();
 	return hinterste || null;
+}
+
+/**
+ * Der Hinweis beim Start, wenn die Adresse der Besucher vermutlich fehlt.
+ *
+ * Eine Adresse mit https steht fast immer hinter einem Proxy. Ist dann nicht
+ * gesagt, in welcher Kopfzeile er die Adresse weitergibt, zählen alle Besucher
+ * als einer, und die Sperre nach Anschluss trifft alle.
+ *
+ * **Ein Hinweis, kein Abbruch:** Wer das Zertifikat am Gerät selbst führt, etwa
+ * im Saal, hat keinen Proxy, und dort stimmt die Adresse der Verbindung.
+ */
+export function hinweisOhneAdresskopfzeile(
+	ursprung: string | undefined,
+	kopfzeile: string | undefined
+): string | null {
+	if (!ursprung?.startsWith('https://') || kopfzeile?.trim()) return null;
+	return (
+		'VERSAMMLUNG_ADRESSKOPFZEILE ist nicht gesetzt. Steht ein Proxy vor der Anwendung, zählt die ' +
+		'Anmeldesperre alle Besucher als einen, und wenige Fehlversuche sperren die Anmeldung für alle. ' +
+		'Hinter genau einem Proxy gehört hier der Name seiner Kopfzeile hin, meist x-forwarded-for.'
+	);
 }
 
 /** Wartezeit der Herkunftssperre, gestaffelt wie bei der Namenssperre. */

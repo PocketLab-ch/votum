@@ -3,6 +3,7 @@
  */
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
+import { entferneKennung } from './parteianmeldung';
 import { verlangeStichtag } from './stichtag';
 import { schreibeUebergang, schreibeVerlauf, type Handelnder } from './audit';
 import {
@@ -878,6 +879,15 @@ export async function bearbeiteEigentuemer(
 				address = ${p.address ?? null}
 			WHERE id = ${id}
 		`;
+		if (
+			zeile.display_name !== p.displayName ||
+			zeile.kind !== p.kind ||
+			zeile.is_community !== p.isCommunity
+		) {
+			await entferneKennung(tx, handelnder, id, 'name');
+		} else if ((zeile.representative_name ?? null) !== (p.representativeName ?? null)) {
+			await entferneKennung(tx, handelnder, id, 'vertretung');
+		}
 
 		return schreibeUebergang(tx, handelnder, u);
 	});
@@ -1179,178 +1189,185 @@ export async function stimmkraftAnsicht(
 	stwegId: Id,
 	stichtag: string
 ): Promise<StimmkraftAnsicht> {
+	return alsBetreiber(operatorId, (tx) => stimmkraftAnsichtIn(tx, stwegId, stichtag));
+}
+
+/** Wie `stimmkraftAnsicht`, in einer schon offenen Transaktion. */
+export async function stimmkraftAnsichtIn(
+	tx: postgres.TransactionSql,
+	stwegId: Id,
+	stichtag: string
+): Promise<StimmkraftAnsicht> {
 	// Der Stichtag kann aus der Adresszeile kommen (`?stichtag=`); er geht
 	// ungeprüft in die Abfrage darunter (Block B2, 16.10.2026).
 	verlangeStichtag(stichtag);
-	return alsBetreiber(operatorId, async (tx) => {
-		const [gemeinschaft] = await tx<
-			{
-				head_count_mode: HeadCountMode;
-				parking_counts_as_head: boolean;
-				head_count_rule_source: string | null;
-				tie_break: Stichentscheid | null;
-				quota_denominator: number;
-			}[]
-		>`SELECT head_count_mode, parking_counts_as_head, head_count_rule_source, tie_break,
-		         quota_denominator
-		  FROM stweg WHERE id = ${stwegId}`;
-		if (!gemeinschaft) throw new Error('Gemeinschaft nicht gefunden');
+	const [gemeinschaft] = await tx<
+		{
+			head_count_mode: HeadCountMode;
+			parking_counts_as_head: boolean;
+			head_count_rule_source: string | null;
+			tie_break: Stichentscheid | null;
+			quota_denominator: number;
+		}[]
+	>`SELECT head_count_mode, parking_counts_as_head, head_count_rule_source, tie_break,
+	         quota_denominator
+	  FROM stweg WHERE id = ${stwegId}`;
+	if (!gemeinschaft) throw new Error('Gemeinschaft nicht gefunden');
 
-		const zeilen = await tx<
-			{
-				party_id: string;
-				display_name: string;
-				is_community: boolean;
-				representative_name: string | null;
-				authentik_subject: string | null;
-				unit_id: string | null;
-				label: string | null;
-				kind: UnitKind | null;
-				counts_as_head: boolean | null;
-				stammquote: number | null;
-			}[]
-		>`
-			SELECT p.id AS party_id, p.display_name, p.is_community, p.representative_name,
-			       p.authentik_subject,
-			       u.id AS unit_id, u.label, u.kind, u.counts_as_head,
-			       (SELECT uq.value
-			        FROM unit_quota uq
-			        JOIN quota_kind qk ON qk.id = uq.quota_kind_id
-			        WHERE uq.unit_id = u.id AND qk.key = ${STAMMQUOTE}) AS stammquote
-			FROM party p
-			LEFT JOIN unit_ownership o
-			       ON o.party_id = p.id
-			      AND o.valid_from <= ${stichtag}
-			      AND (o.valid_to IS NULL OR o.valid_to > ${stichtag})
-			LEFT JOIN unit u ON u.id = o.unit_id
-			WHERE p.stweg_id = ${stwegId}
-			ORDER BY p.display_name, u.label
-		`;
+	const zeilen = await tx<
+		{
+			party_id: string;
+			display_name: string;
+			is_community: boolean;
+			representative_name: string | null;
+			authentik_subject: string | null;
+			unit_id: string | null;
+			label: string | null;
+			kind: UnitKind | null;
+			counts_as_head: boolean | null;
+			stammquote: number | null;
+		}[]
+	>`
+		SELECT p.id AS party_id, p.display_name, p.is_community, p.representative_name,
+		       p.authentik_subject,
+		       u.id AS unit_id, u.label, u.kind, u.counts_as_head,
+		       (SELECT uq.value
+		        FROM unit_quota uq
+		        JOIN quota_kind qk ON qk.id = uq.quota_kind_id
+		        WHERE uq.unit_id = u.id AND qk.key = ${STAMMQUOTE}) AS stammquote
+		FROM party p
+		LEFT JOIN unit_ownership o
+		       ON o.party_id = p.id
+		      AND o.valid_from <= ${stichtag}
+		      AND (o.valid_to IS NULL OR o.valid_to > ${stichtag})
+		LEFT JOIN unit u ON u.id = o.unit_id
+		WHERE p.stweg_id = ${stwegId}
+		ORDER BY p.display_name, u.label
+	`;
 
-		const offen = await tx<{ id: string; label: string }[]>`
-			SELECT u.id, u.label
-			FROM unit u
-			WHERE u.stweg_id = ${stwegId}
-			  AND NOT EXISTS (
-				SELECT 1 FROM unit_ownership o
-				WHERE o.unit_id = u.id
-				  AND o.valid_from <= ${stichtag}
-				  AND (o.valid_to IS NULL OR o.valid_to > ${stichtag})
-			  )
-			ORDER BY u.label
-		`;
+	const offen = await tx<{ id: string; label: string }[]>`
+		SELECT u.id, u.label
+		FROM unit u
+		WHERE u.stweg_id = ${stwegId}
+		  AND NOT EXISTS (
+			SELECT 1 FROM unit_ownership o
+			WHERE o.unit_id = u.id
+			  AND o.valid_from <= ${stichtag}
+			  AND (o.valid_to IS NULL OR o.valid_to > ${stichtag})
+		  )
+		ORDER BY u.label
+	`;
 
-		// Aus den Zeilen wird zuerst eine Momentaufnahme, dann wird gezählt.
-		// Ab Epic 3 liefert die Freigabe dieselbe Struktur aus versammlungseigenen
-		// Tabellen (AD-3) — es gibt bewusst nur einen Zählweg. Zwei Wege, die
-		// dasselbe zählen, laufen früher oder später auseinander, und dann steht
-		// Zahl gegen Zahl ohne Möglichkeit zu sagen, welche gilt.
-		const jePartei = new Map<string, SnapshotParty>();
-		for (const z of zeilen) {
-			let eintrag = jePartei.get(z.party_id);
-			if (!eintrag) {
-				eintrag = {
-					partyId: z.party_id,
-					displayName: z.display_name,
-					isCommunity: z.is_community,
-					representativeName: z.representative_name,
-					authentikSubject: z.authentik_subject,
-					units: []
-				};
-				jePartei.set(z.party_id, eintrag);
-			}
-			if (z.unit_id) {
-				eintrag.units.push({
-					unitId: z.unit_id,
-					label: z.label as string,
-					kind: z.kind as UnitKind,
-					countsAsHead: z.counts_as_head ?? true,
-					// Eine Einheit ohne Stammquote gibt es nicht (Schranke aus
-					// Migration 005); null käme nur bei einem Datenfehler und darf die
-					// Summe nicht zu NaN machen.
-					quota: z.stammquote ?? 0
-				});
-			}
+	// Aus den Zeilen wird zuerst eine Momentaufnahme, dann wird gezählt.
+	// Ab Epic 3 liefert die Freigabe dieselbe Struktur aus versammlungseigenen
+	// Tabellen (AD-3) — es gibt bewusst nur einen Zählweg. Zwei Wege, die
+	// dasselbe zählen, laufen früher oder später auseinander, und dann steht
+	// Zahl gegen Zahl ohne Möglichkeit zu sagen, welche gilt.
+	const jePartei = new Map<string, SnapshotParty>();
+	for (const z of zeilen) {
+		let eintrag = jePartei.get(z.party_id);
+		if (!eintrag) {
+			eintrag = {
+				partyId: z.party_id,
+				displayName: z.display_name,
+				isCommunity: z.is_community,
+				representativeName: z.representative_name,
+				authentikSubject: z.authentik_subject,
+				units: []
+			};
+			jePartei.set(z.party_id, eintrag);
 		}
+		if (z.unit_id) {
+			eintrag.units.push({
+				unitId: z.unit_id,
+				label: z.label as string,
+				kind: z.kind as UnitKind,
+				countsAsHead: z.counts_as_head ?? true,
+				// Eine Einheit ohne Stammquote gibt es nicht (Schranke aus
+				// Migration 005); null käme nur bei einem Datenfehler und darf die
+				// Summe nicht zu NaN machen.
+				quota: z.stammquote ?? 0
+			});
+		}
+	}
 
-		const momentaufnahme: Snapshot = {
-			meetingId: '',
-			takenAt: stichtag,
-			headCountMode: gemeinschaft.head_count_mode,
-			parkingCountsAsHead: gemeinschaft.parking_counts_as_head,
-			headCountRuleSource: gemeinschaft.head_count_rule_source,
-			tieBreak: gemeinschaft.tie_break ?? 'keiner',
-			totalQuota: gemeinschaft.quota_denominator,
-			parties: [...jePartei.values()]
-		};
+	const momentaufnahme: Snapshot = {
+		meetingId: '',
+		takenAt: stichtag,
+		headCountMode: gemeinschaft.head_count_mode,
+		parkingCountsAsHead: gemeinschaft.parking_counts_as_head,
+		headCountRuleSource: gemeinschaft.head_count_rule_source,
+		tieBreak: gemeinschaft.tie_break ?? 'keiner',
+		totalQuota: gemeinschaft.quota_denominator,
+		parties: [...jePartei.values()]
+	};
 
-		/*
-		 * Art und E-Mail aus den Stammdaten — die Momentaufnahme trägt sie nicht,
-		 * weil sie für die Stimmkraft ohne Bedeutung sind. Für den Weg zum
-		 * Berichtigen werden sie gebraucht (23.08.2026).
-		 */
-		const stammzeilen = await tx<
-			{
-				id: string;
-				kind: string;
-				email: string | null;
-				phone: string | null;
-				address: string | null;
-			}[]
-		>`
-			SELECT id, kind, email, phone, address FROM party WHERE stweg_id = ${stwegId}
-		`;
-		const stammdaten = new Map(stammzeilen.map((z) => [z.id, z]));
+	/*
+	 * Art und E-Mail aus den Stammdaten — die Momentaufnahme trägt sie nicht,
+	 * weil sie für die Stimmkraft ohne Bedeutung sind. Für den Weg zum
+	 * Berichtigen werden sie gebraucht (23.08.2026).
+	 */
+	const stammzeilen = await tx<
+		{
+			id: string;
+			kind: string;
+			email: string | null;
+			phone: string | null;
+			address: string | null;
+		}[]
+	>`
+		SELECT id, kind, email, phone, address FROM party WHERE stweg_id = ${stwegId}
+	`;
+	const stammdaten = new Map(stammzeilen.map((z) => [z.id, z]));
 
-		const liste = stimmkraftliste(momentaufnahme);
+	const liste = stimmkraftliste(momentaufnahme);
 
-		return {
-			zeilen: liste.eintraege.map((e) => ({
-				partyId: e.partyId,
-				displayName: e.displayName,
-				isCommunity: e.isCommunity,
-				representativeName: e.representativeName,
-				/*
-				 * **Art und E-Mail reisen mit** (23.08.2026, Prüflauf II). Die Ansicht
-				 * entsteht aus der Momentaufnahme und trug bisher nur, was für die
-				 * Stimmkraft nötig ist. Seit die Zeile einen Weg zum Berichtigen hat,
-				 * braucht sie beides: die Art, weil das Formular sie unverändert
-				 * zurückschickt, und die E-Mail, weil sie der Grund für den ganzen
-				 * Weg ist — sie trägt den Zugangscode.
-				 */
-				kind: stammdaten.get(e.partyId)?.kind ?? 'natural',
-				email: stammdaten.get(e.partyId)?.email ?? null,
-				/*
-				 * **Telefon und Adresse reisen mit** (23.08.2026). Ohne sie schickte
-				 * das Formular sie leer zurück, und die Aktion schreibt alle Felder:
-				 * Jedes «Berichtigen» löschte beide, ohne dass es jemand sah.
-				 *
-				 */
-				phone: stammdaten.get(e.partyId)?.phone ?? null,
-				address: stammdaten.get(e.partyId)?.address ?? null,
-				einheiten: e.einheiten.map((u) => ({
-					unitId: u.unitId,
-					label: u.label,
-					kind: u.kind,
-					countsAsHead: u.countsAsHead,
-					stammquote: u.quota
-				})),
-				kopfstimmen: e.kopfstimmen,
-				wertquote: e.wertquote,
-				ausgeuebtDurch: e.ausgeuebtDurch,
-				erklaerung: kopfstimmenErklaerung(e, liste)
+	return {
+		zeilen: liste.eintraege.map((e) => ({
+			partyId: e.partyId,
+			displayName: e.displayName,
+			isCommunity: e.isCommunity,
+			representativeName: e.representativeName,
+			/*
+			 * **Art und E-Mail reisen mit** (23.08.2026, Prüflauf II). Die Ansicht
+			 * entsteht aus der Momentaufnahme und trug bisher nur, was für die
+			 * Stimmkraft nötig ist. Seit die Zeile einen Weg zum Berichtigen hat,
+			 * braucht sie beides: die Art, weil das Formular sie unverändert
+			 * zurückschickt, und die E-Mail, weil sie der Grund für den ganzen
+			 * Weg ist — sie trägt den Zugangscode.
+			 */
+			kind: stammdaten.get(e.partyId)?.kind ?? 'natural',
+			email: stammdaten.get(e.partyId)?.email ?? null,
+			/*
+			 * **Telefon und Adresse reisen mit** (23.08.2026). Ohne sie schickte
+			 * das Formular sie leer zurück, und die Aktion schreibt alle Felder:
+			 * Jedes «Berichtigen» löschte beide, ohne dass es jemand sah.
+			 *
+			 */
+			phone: stammdaten.get(e.partyId)?.phone ?? null,
+			address: stammdaten.get(e.partyId)?.address ?? null,
+			einheiten: e.einheiten.map((u) => ({
+				unitId: u.unitId,
+				label: u.label,
+				kind: u.kind,
+				countsAsHead: u.countsAsHead,
+				stammquote: u.quota
 			})),
-			summeKopfstimmen: liste.summeKopfstimmen,
-			summeEigentuemer: liste.eintraege.reduce(
-				(s, e) => s + kopfgewicht({ units: e.einheiten }, 'per_owner', false),
-				0
-			),
-			summeWertquote: liste.summeWertquote,
-			headCountMode: gemeinschaft.head_count_mode,
-			parkingCountsAsHead: gemeinschaft.parking_counts_as_head,
-			einheitenOhneEigentuemer: offen.map((o) => ({ unitId: o.id, label: o.label }))
-		};
-	});
+			kopfstimmen: e.kopfstimmen,
+			wertquote: e.wertquote,
+			ausgeuebtDurch: e.ausgeuebtDurch,
+			erklaerung: kopfstimmenErklaerung(e, liste)
+		})),
+		summeKopfstimmen: liste.summeKopfstimmen,
+		summeEigentuemer: liste.eintraege.reduce(
+			(s, e) => s + kopfgewicht({ units: e.einheiten }, 'per_owner', false),
+			0
+		),
+		summeWertquote: liste.summeWertquote,
+		headCountMode: gemeinschaft.head_count_mode,
+		parkingCountsAsHead: gemeinschaft.parking_counts_as_head,
+		einheitenOhneEigentuemer: offen.map((o) => ({ unitId: o.id, label: o.label }))
+	};
 }
 
 /**

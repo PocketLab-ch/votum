@@ -81,6 +81,13 @@ if (!kennwort || [...kennwort].length < 12) {
 	process.exit(1);
 }
 
+// Dieselben Obergrenzen wie in `src/lib/domain/kennwort.ts`: Darüber weist die
+// Anmeldung ab, und das Konto wäre angelegt, aber nicht benutzbar.
+if ([...username].length > 200 || [...kennwort].length > 200) {
+	console.error('Benutzername und Kennwort dürfen je höchstens 200 Zeichen haben.');
+	process.exit(1);
+}
+
 if (!['admin', 'chair'].includes(rolle)) {
 	console.error(`Unbekannte Rolle: ${rolle}. Erlaubt sind admin und chair.`);
 	process.exit(1);

@@ -7,6 +7,7 @@
  * niemand mehr wüsste, welche Zeilen gelten.
  */
 import { alsBetreiber } from './db';
+import { entferneEigeneKennung, entferneKennungDerHuellen } from './parteianmeldung';
 import { pruefeHakenUmlegbar, schreibeGemeinschaftlicheZeile } from './eigentuemer';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import {
@@ -233,6 +234,8 @@ export async function fuehreUebernahmeAus(
 		let imArchiv = 0;
 
 		if (plan.art === 'eigentuemer') {
+			/** Zeilen, hinter denen nach dieser Übernahme jemand anderes stehen kann. */
+			const geaenderteZeilen: string[] = [];
 			for (const v of plan.eigentuemer) {
 				if (!v.satz || v.vorgang === 'fehlerhaft' || v.vorgang === 'unveraendert') continue;
 
@@ -372,14 +375,18 @@ export async function fuehreUebernahmeAus(
 						        ELSE EXCLUDED.representative_name
 						    END,
 						    is_community = EXCLUDED.is_community,
-						    -- Setzen, nie entfernen: Eine Datei ohne die Spalte weiss von
-						    -- der Kennung nichts und darf sie deshalb auch nicht wegnehmen.
-						    -- Dieselbe Regel steht im Vergleich der Vorschau; stünde sie nur
-						    -- dort, entfernte eine von Hand erzwungene Übernahme sie doch.
+						    -- Setzen hier, entfernen gleich danach und mit Verlauf.
 						    authentik_subject = COALESCE(EXCLUDED.authentik_subject,
 						                                 party.authentik_subject)
 					RETURNING id, (xmax = 0) AS angelegt
 				`;
+
+				// Die Vorschau hat entschieden, ob die Kennung wegfällt; hier gibt es
+				// keine zweite Regel dafür.
+				if (v.aenderungen?.authentikSubject?.nachher === null) {
+					await entferneEigeneKennung(tx, handelnder, zeile.id, 'uebernahme');
+				}
+				if (v.vorgang === 'geaendert') geaenderteZeilen.push(zeile.id);
 
 				if (zeile.angelegt) angelegt++;
 				else geaendert++;
@@ -387,6 +394,22 @@ export async function fuehreUebernahmeAus(
 				// angelegt oder geändert worden.
 				if (vorher?.archived_at) imArchiv++;
 			}
+
+			// Am Schluss und nicht je Zeile: Führt die Datei eine Hülle samt Kennung,
+			// gilt die, gleich in welcher Reihenfolge die Zeilen stehen.
+			const mitKennungInDerDatei = plan.eigentuemer.flatMap((v) =>
+				v.satz?.authentikSubject ? [v.satz.ref] : []
+			);
+			const genannt = await tx<{ id: string }[]>`
+				SELECT id FROM party
+				WHERE stweg_id = ${stwegId} AND import_ref = ANY(${mitKennungInDerDatei}::text[])
+			`;
+			await entferneKennungDerHuellen(
+				tx,
+				handelnder,
+				geaenderteZeilen,
+				genannt.map((z) => z.id)
+			);
 		} else {
 			const arten = await tx<{ id: string; key: string }[]>`
 				SELECT id, key FROM quota_kind WHERE stweg_id = ${stwegId}

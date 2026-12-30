@@ -310,33 +310,23 @@ describe('Authentik-Kennung durch den ganzen Weg', () => {
 		expect(await kennungVon('K1')).toBe(KENNUNG);
 	});
 
-	it('nimmt sie einer Datei, die die Spalte gar nicht kennt, NICHT wieder weg', async () => {
+	it('lässt sie bei einer Datei ohne die Spalte stehen, solange dieselbe Person dasteht', async () => {
 		/*
 		 * Der Fall, der im Betrieb wirklich eintritt: Eine ältere oder von Hand
-		 * geschriebene Datei wird ein zweites Mal übernommen. Die Vorschau meldet
-		 * die Zeile als unverändert und überspringt sie — aber verlassen darf man
-		 * sich darauf nicht: Ändert dieselbe Zeile nebenbei den Namen, läuft der
-		 * UPDATE, und ohne COALESCE stünde dann NULL in der Spalte. Der Eigentümer
-		 * käme nicht mehr herein, und niemand suchte den Grund in einer Datei, die
-		 * von Kennungen nichts weiss.
+		 * geschriebene Datei wird ein zweites Mal übernommen. Von Kennungen weiss
+		 * sie nichts, also nimmt sie auch keine weg.
+		 *
+		 * Seit dem 29.12.2026 gilt das nicht mehr, wenn sie einen anderen Namen
+		 * nennt (`kennung-der-partei.test.ts`): Votum kann eine Heirat nicht von
+		 * einem Eigentümerwechsel unterscheiden, und die Vorschau zeigt den Wegfall.
 		 */
 		await fuehreUebernahmeAus(
 			handelnder(betreiber),
 			eigen,
-			'voter_ref;display_name\nK1;Renate Berger-Stucki\n',
+			'voter_ref;display_name\nK1;Renate Berger\n',
 			'2026-08-20'
 		);
-		const [z] = await (
-			await import('./helfer')
-		).imKontext(
-			betreiber,
-			(tx) => tx`
-				SELECT display_name, authentik_subject FROM party
-				WHERE stweg_id = ${eigen} AND import_ref = 'K1'
-			`
-		);
-		expect(z.display_name).toBe('Renate Berger-Stucki'); // der UPDATE lief wirklich
-		expect(z.authentik_subject).toBe(KENNUNG); // und liess die Kennung stehen
+		expect(await kennungVon('K1')).toBe(KENNUNG);
 	});
 
 	it('weist eine Kennung ab, die hier schon einer anderen Partei gehört — ohne den Rest mitzureissen', async () => {

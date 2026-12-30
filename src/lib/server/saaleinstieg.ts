@@ -11,7 +11,7 @@ import postgres from 'postgres';
 import { alsBetreiber, sql } from './db';
 import { istKennung } from './kennungen';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { bestaetigeAnwesenheit } from './anwesenheit';
+import { bestaetigeAnwesenheit, type Erfassungsergebnis } from './anwesenheit';
 import { imSaalfenster, saalabsender, saalmeldungFrei } from '#lib/domain/saaldrossel.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
@@ -393,7 +393,7 @@ export async function ordneSaalmeldungZu(
 	meetingId: Id,
 	meldungId: Id,
 	snapshotPartyId: Id
-): Promise<{ name: string; parteiId: Id }> {
+): Promise<Erfassungsergebnis> {
 	const meldung = await alsBetreiber(handelnder.operatorId, async (tx) => {
 		const [m] = await tx<{ id: string; claimed_name: string; state: string }[]>`
 			SELECT id, claimed_name, state FROM room_entry_request
@@ -446,7 +446,7 @@ export async function ordneSaalmeldungZu(
 	 * nach der aus den Stammdaten. `bestaetigeAnwesenheit` hat sie ohnehin
 	 * aufgelöst, sie hier fallen zu lassen zwänge den Aufrufer zum Raten.
 	 */
-	return { name: e.name, parteiId: e.parteiId };
+	return e;
 }
 
 export async function lehneSaalmeldungAb(

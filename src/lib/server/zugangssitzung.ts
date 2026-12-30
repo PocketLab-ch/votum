@@ -361,6 +361,8 @@ export interface Sitzungsbefund {
 	 * erfahren, was in der Sitzung ohnehin steht.
 	 */
 	herkunft?: 'karte' | 'ausgabe' | 'authentik';
+	/** Der Prüfwert des Merkmals: woran `ausuebung.ts` das Gerät erkennt. */
+	geraet?: string;
 }
 
 /** Löst das Sitzungsmerkmal aus dem Keks auf. */
@@ -486,7 +488,8 @@ export async function loeseSitzungAuf(merkmal: string): Promise<Sitzungsbefund> 
 		snapshotPartyId: z.snapshot_party_id,
 		parteiId: z.party_id,
 		versammlungszustand: z.meeting_state,
-		herkunft: z.session_origin
+		herkunft: z.session_origin,
+		geraet: pruefwert(merkmal)
 	};
 }
 
@@ -496,6 +499,8 @@ export interface Ausgabe {
 	code: string;
 	gueltigBis: string;
 	name: string;
+	/** Die Vollmacht dieser Partei, bestätigt oder erst erfasst: für wen der Code ist (`Codefenster`). */
+	vertretenDurch: { name: string; dritte: boolean; bestaetigt: boolean } | null;
 }
 
 /**
@@ -587,7 +592,21 @@ export async function gibCodeAus(
 			)
 		);
 
-		return { code, gueltigBis: gueltigBis.toISOString(), name: partei.display_name };
+		// Auch eine erst erfasste Vollmacht: Ein Code, den die dritte Person zu früh
+		// bekommt, stimmt nach dem Bestätigen nicht (`ausuebung.ts`).
+		const [v] = await tx<{ name: string; dritte: boolean; bestaetigt: boolean }[]>`
+			SELECT coalesce(h.display_name, x.holder_name) AS name, x.holder_id IS NULL AS dritte,
+			       x.state = 'bestaetigt' AS bestaetigt
+			  FROM proxy x LEFT JOIN snapshot_party h ON h.id = x.holder_id
+			 WHERE x.meeting_id = ${meetingId} AND x.represented_id = ${partei.id}
+			   AND x.state IN ('erfasst', 'bestaetigt')
+		`;
+		return {
+			code,
+			gueltigBis: gueltigBis.toISOString(),
+			name: partei.display_name,
+			vertretenDurch: v ?? null
+		};
 	});
 }
 

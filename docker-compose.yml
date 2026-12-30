@@ -66,8 +66,8 @@ services:
       # ergäbe dann eine Karte, die auf ein fremdes Haus zeigt.
       #
       # In der Entwicklung leer gelassen, weil die Anwendung unter mehreren
-      # Adressen erreicht wird. Auf einem Server im Versammlungsraum gehört sie
-      # gesetzt; auf Prod ist sie in `compose.prod.yml` Pflichtangabe.
+      # Adressen erreicht wird; frei ist sie nur am Entwicklungsserver. Im
+      # Betrieb ist sie Pflicht (`src/env.ts`, `compose.prod.yml`).
       ORIGIN: ${ORIGIN:-}
       # Wie in compose.prod.yml; ohne diese Zeile käme ein Eintrag in der .env nie an.
       # Hier leer lassen, solange Port 3100 offen ist: Wer ihn direkt erreicht,

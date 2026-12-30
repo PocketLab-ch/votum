@@ -10,8 +10,10 @@ import {
 	bereichVon,
 	bereichsname,
 	istGefiltert,
+	nurFuerVerwaltung,
 	verlaufsAdresse
 } from '#lib/domain/verlaufsfilter.js';
+import { EREIGNISARTEN } from '#lib/domain/verlauf.js';
 
 describe('Bereiche', () => {
 	it('nimmt den Namensteil vor dem ersten Punkt', () => {
@@ -79,5 +81,32 @@ describe('Ob überhaupt gefiltert ist', () => {
 		expect(istGefiltert({ gegenstand: 'abc' })).toBe(true);
 		expect(istGefiltert({ von: '2026-01-01' })).toBe(true);
 		expect(istGefiltert({ bis: '2026-01-01' })).toBe(true);
+	});
+});
+
+describe('Was nur die Verwaltung liest', () => {
+	/*
+	 * Jeder Bereich ist hier eingeordnet. Kommt einer dazu, wird diese Prüfung rot,
+	 * bis jemand entschieden hat, ob die Sitzungsleitung ihn lesen soll.
+	 */
+	const FUER_BEIDE = [
+		'access', 'agenda', 'ai.decision', 'attachment', 'attendance', 'business', 'bylaw', 'device', 'import',
+		'instruction', 'meeting', 'meeting_day', 'minutes', 'objection', 'ownership', 'party', 'person',
+		'proxy', 'quorum', 'record', 'representation', 'requirement', 'room', 'seal', 'stweg', 'todo', 'unit',
+		'usufruct', 'vote'
+	];
+
+	it('ordnet jede Ereignisart ein', () => {
+		const offen = Object.values(EREIGNISARTEN).filter(
+			(art) => !nurFuerVerwaltung(art) && !FUER_BEIDE.some((b) => art.startsWith(`${b}.`))
+		);
+		expect(offen).toEqual([]);
+	});
+
+	it('trennt Konten und Dienste von dem, was zur Versammlung gehört', () => {
+		expect(nurFuerVerwaltung(EREIGNISARTEN.kontoVerknuepfungGeoeffnet)).toBe(true);
+		expect(nurFuerVerwaltung(EREIGNISARTEN.kistufeAngelegt)).toBe(true);
+		expect(nurFuerVerwaltung(EREIGNISARTEN.zeitstempeldienstGesetzt)).toBe(true);
+		expect(nurFuerVerwaltung(EREIGNISARTEN.kiEntscheid)).toBe(false);
 	});
 });

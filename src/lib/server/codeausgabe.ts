@@ -38,6 +38,8 @@ export interface Codeausgabe {
 	gueltigBis: string;
 	/** Die Adresse, die der QR trägt: der Einstieg mit diesem Code. */
 	adresse: string;
+	/** Siehe `Ausgabe.vertretenDurch`. */
+	vertretenDurch: { name: string; dritte: boolean; bestaetigt: boolean } | null;
 	/** Der QR als SVG, fertig zum Einbetten. */
 	svg: string;
 }
@@ -60,6 +62,7 @@ export async function gibCodeMitBildAus(
 	return {
 		code: gruppiere(a.code),
 		name: a.name,
+		vertretenDurch: a.vertretenDurch,
 		gueltigBis: a.gueltigBis,
 		adresse,
 		svg: await QRCode.toString(adresse, {

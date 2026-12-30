@@ -34,6 +34,7 @@ import {
 	setzeWandbild,
 	vertageVersammlung
 } from '#lib/server/versammlungen.js';
+import { neuAngekreuzt } from '#lib/domain/auswahlliste.js';
 import { datumLang } from '#lib/domain/datum.js';
 import type { Wandbildart } from '#lib/domain/versammlung.js';
 import {
@@ -70,6 +71,7 @@ import {
 } from '#lib/server/saaleinstieg.js';
 import {
 	einlassaktionen,
+	listenfolgen,
 	papiervermerkAusFormular,
 	fachlich,
 	handelnder,
@@ -130,7 +132,16 @@ export const load: PageServerLoad = async ({ cookies, locals, params, url }) => 
 	// Die Kennzeichnung gilt je Name (M-4), deshalb genügt eine Zeile mit ihr.
 	const drittePersonen = vollmachten
 		.filter((v) => (v.zustand === 'erfasst' || v.zustand === 'bestaetigt') && !v.bevollmaechtigtId)
-		.map((v) => ({ name: v.bevollmaechtigtName ?? '', istVerwaltung: v.istVerwaltung }));
+		.map((v) => {
+			// Was eine Partei über ihren persönlichen Zugang ankreuzt, belegt nichts
+			// vor, bis die Leitung es bestätigt (`nameTraegtVerwaltungshaken`).
+			const unbestaetigt = v.herkunft === 'zugang' && v.zustand === 'erfasst';
+			return {
+				name: v.bevollmaechtigtName ?? '',
+				istVerwaltung: v.istVerwaltung && !unbestaetigt,
+				verwaltungAngegeben: v.istVerwaltung && unbestaetigt
+			};
+		});
 	const jeParteiId = new Map(parteien.map((p) => [p.id, p.parteiId]));
 	const vertretenDurch = new Map<string, string>();
 	const vertritt = new Map<string, string[]>();
@@ -370,9 +381,9 @@ export const load: PageServerLoad = async ({ cookies, locals, params, url }) => 
 		 * ergäbe eine angesagte Adresse, die auf ein fremdes Haus führt. Sie war
 		 * die einzige der sieben Stellen, die beim ersten Durchgang liegenblieb.
 		 *
-		 * Ohne gesetztes `ORIGIN` bleibt es beim bisherigen Verhalten — im
-		 * Versammlungsraum ist die aufrufende Adresse die des Notebooks im WLAN
-		 * und nicht die des Servers, und dort ist sie richtig.
+		 * Ohne gesetztes `ORIGIN` nimmt sie die aufrufende Adresse; das gibt es
+		 * nur am Entwicklungsserver, im Betrieb ist `ORIGIN` Pflicht
+		 * (`src/env.ts`).
 		 */
 		einstiegAdresse: `${herkunft(url).replace(/^https?:\/\//, '')}/z`,
 		// Mit dem Wert dieser Gemeinschaft (Migration 122): Der Satz steht auf
@@ -650,7 +661,10 @@ export const actions: Actions = {
 	liste: async ({ request, locals, params }) => {
 		if (!locals.benutzer) error(401, 'Nicht angemeldet');
 		const daten = await request.formData();
-		const gewaehlt = daten.getAll('partei').map(String).filter(Boolean);
+		const gewaehlt = neuAngekreuzt(
+			daten.getAll('partei').map(String).filter(Boolean),
+			daten.getAll('vorher').map(String)
+		);
 		try {
 			const e = await erfasseListe(handelnder(locals), params.id, gewaehlt);
 			await verkuendeStand(locals.benutzer.operatorId, params.id);
@@ -658,7 +672,8 @@ export const actions: Actions = {
 				bestaetigt:
 					`${e.erfasst} ${e.erfasst === 1 ? 'Partei' : 'Parteien'} erfasst` +
 					(e.schonAnwesend > 0 ? `, ${e.schonAnwesend} waren es bereits` : '') +
-					'.'
+					'.' +
+					listenfolgen(e)
 			};
 		} catch (fehler) {
 			return fachlich(fehler);

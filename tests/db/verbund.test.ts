@@ -86,7 +86,7 @@ import {
 	loeseSaaleinstiegAuf,
 	saalmerkmalDesHauses
 } from '#lib/server/saaleinstieg.js';
-import { imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
+import { admin, imKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
 import type { Erfordernis } from '#lib/domain/entscheidbaum.js';
 
 let betreiber: string;
@@ -650,6 +650,12 @@ describe('Die Weisung (Stories 7.3 und 7.4)', () => {
 			bemerkung: 'Zirkularbeschluss vom 3. Mai'
 		});
 		expect(w.haltung).toBe('ja');
+		// Der Verlauf nennt das Traktandum auch mit Kennung; das Siegelpaket ordnet danach zu.
+		const [eintrag] = await admin<{ detail: { traktandumId?: string } }[]>`
+			SELECT detail FROM audit_entry
+			WHERE event_type = 'instruction.recorded' AND subject_id = ${hier.versammlung}
+		`;
+		expect(eintrag.detail.traktandumId).toBe(hier.traktandum);
 	});
 
 	it('lässt ein weisungsgebundenes Traktandum ohne Weisungen nicht eröffnen', async () => {

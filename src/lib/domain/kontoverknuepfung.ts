@@ -10,13 +10,11 @@
  *
  * **Warum nicht dauerhaft.** Ob ein Angemeldeter seine Adresse im IdP selbst
  * ändern darf, entscheidet der Betreiber (in Authentik die Tenant-Einstellung
- * `default_user_change_email`); Votum kann sich darauf nicht verlassen. Darf er
- * es, wäre ein dauerhaft offener Anker ein stehendes Ziel: Wer irgendein Konto im Verzeichnis hat,
- * setzt seine Adresse auf die einer Verwaltung, deren hiesiges Konto noch keine
- * Kennung trägt, meldet sich an und hat dieses Konto samt seiner Rolle.
- *
- * Ein Fenster nimmt dem Angriff nicht die Möglichkeit, aber den Zeitpunkt: Er
- * müsste treffen, während die Verwaltung gerade auf jemanden wartet.
+ * `default_user_change_email`); Votum kann sich darauf nicht verlassen. Die
+ * Adresse gilt deshalb nur befristet und nie allein. Zum Fenster gehört ein
+ * Einmalcode, den die Verwaltung der Person auf einem zweiten Weg gibt
+ * (Entscheid 0091): Adresse, Frist und Code müssen zusammenkommen. Den Code
+ * vergleicht die Schale, sie rechnet die Streufunktion.
  *
  * **Reine Rechnung.** Alles, was die Entscheidung braucht, kommt als Wert
  * herein, auch die Uhrzeit. Damit lässt sich jeder Zweig mit einer Wertetabelle

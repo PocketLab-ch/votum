@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EREIGNISARTEN, beschriftung, ereignis, uebergang } from '#lib/domain/verlauf.js';
+import { EREIGNISARTEN, beschriftung, ereignis, uebergang, angabenInWorten } from '#lib/domain/verlauf.js';
 
 describe('Ereignisarten', () => {
 	it('sind untereinander eindeutig', () => {
@@ -88,5 +88,17 @@ describe('uebergang', () => {
 			ereignis(EREIGNISARTEN.eigentumZugeordnet)
 		);
 		expect(u.ereignisse.map((e) => e.art)).toEqual(['unit.created', 'ownership.assigned']);
+	});
+});
+
+describe('Titel und Kennung eines Traktandums nebeneinander', () => {
+	const kennung = '01a0f6c1-0000-7000-8000-000000000001';
+	it('zeigt den Titel und lässt die Kennung weg', () => {
+		const text = angabenInWorten({ traktandum: 'Dachrinne', traktandumId: kennung, haus: 'Bucher' });
+		expect(text).toContain('Dachrinne');
+		expect(text.match(/Traktandum/g)).toHaveLength(1);
+	});
+	it('zeigt die Kennung, wo kein Titel steht', () => {
+		expect(angabenInWorten({ traktandumId: kennung })).toContain('Traktandum');
 	});
 });

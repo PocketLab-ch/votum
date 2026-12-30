@@ -300,13 +300,18 @@ export function nachziehen(regeln: Nachzugsregeln = {}): Nachzug {
 					 * `robots.txt` — eine Datei, die nichts im Verzeichnis absichert —
 					 * hätte sämtliche Saalsichten stillgelegt, dauerhaft und ohne
 					 * Meldung. Ein Statuscode heisst gerade, dass der Server da ist.
-					 * «Nicht erreichbar» ist allein der `catch`-Zweig.
+					 *
+					 * **Ausser er kommt vom Proxy davor** (29.12.2026): 502, 503 und
+					 * 504 heissen, dass die Anwendung gerade nicht antwortet, etwa beim
+					 * Neustart. Ein Nachzug endete dann auf der Fehlerseite des
+					 * Proxys, und von dort kommt die Seite nicht zurück.
 					 */
-					await fetch(VORFLUG, {
+					const antwort = await fetch(VORFLUG, {
 						method: 'HEAD',
 						cache: 'no-store',
 						signal: abbruch.signal
 					});
+					if ([502, 503, 504].includes(antwort.status)) return 'gescheitert';
 				} catch {
 					return 'gescheitert';
 				} finally {

@@ -162,7 +162,7 @@ async function kennungSetzen(username, kennung) {
 			// ab, und die Erstverknüpfung schliesst es selbst). Der Schritt darunter
 			// mass dann den eigenen Aufbau statt das Produkt — gemessen am
 			// 16.09.2026, als er genau daran rot wurde.
-			`UPDATE app_user SET oidc_subject = '${kennung}', oidc_link_until = NULL ` +
+			`UPDATE app_user SET oidc_subject = '${kennung}', oidc_link_until = NULL, oidc_link_code_hash = NULL ` +
 				`WHERE username = '${username}'`
 		],
 		{ cwd: REPO }
@@ -190,7 +190,11 @@ try {
 	await schritt('Konto mit Adresse anlegen öffnet das Fenster', async () => {
 		await kontoAnlegen(admin, { name: 'Prüflauf Mit Adresse', username: MIT, email: ADRESSE });
 		angelegt.push(MIT);
+		// Der Einmalcode steht nur in dieser einen Antwort, danach nirgends mehr.
+		const code = await admin.locator('.einmalcode .code').innerText();
+		behaupte(/^[A-Z2-9]{4}(-[A-Z2-9]{4}){2}$/.test(code.trim()), `Kein Einmalcode gezeigt: «${code}»`);
 		await zurListe(admin);
+		behaupte(!(await admin.locator('.einmalcode').count()), 'Der Einmalcode steht nach dem Neuladen noch da');
 		const text = await zeilentext(admin, MIT);
 		behaupte(/offen bis/i.test(text), `Kein offenes Fenster in der Zeile: «${text}»`);
 		return text.match(/offen bis [^|]*/i)?.[0]?.trim() ?? 'offen';

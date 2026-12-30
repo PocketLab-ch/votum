@@ -34,6 +34,8 @@ export const EREIGNISARTEN = {
 	 * ist eine Befugnis wie jede andere.
 	 */
 	kennwortGeaendert: 'user.password.changed',
+	/** Unter «Mein Konto» war das bisherige Kennwort falsch (29.12.2026). */
+	kennwortwechselAbgewiesen: 'user.password.change.rejected',
 	kennwortGesetzt: 'user.password.set',
 	kontoAngelegt: 'user.created',
 	kontoRolleGeaendert: 'user.role.changed',
@@ -128,6 +130,8 @@ export const EREIGNISARTEN = {
 
 	eigentuemerAngelegt: 'party.created',
 	eigentuemerGeaendert: 'party.updated',
+	/** Die Authentik-Kennung einer Zeile fällt weg, weil jemand anderes dahintersteht (29.12.2026). */
+	parteiAnmeldungEntfernt: 'party.login.removed',
 	/*
 	 * **Mitberechtigte an gemeinschaftlichem Eigentum** (26.08.2026, Migration
 	 * 094). Wer zu einer Hülle gehört, entscheidet nicht über die Stimme — die
@@ -887,6 +891,7 @@ const BESCHRIFTUNGEN: Record<string, string> = {
 	'user.login.failed': 'Anmeldung fehlgeschlagen',
 	'user.logout': 'Abgemeldet',
 	'user.password.changed': 'Eigenes Kennwort geändert',
+	'user.password.change.rejected': 'Kennwortwechsel abgewiesen: bisheriges Kennwort falsch',
 	'user.password.set': 'Kennwort für ein Konto gesetzt',
 	'user.created': 'Konto angelegt',
 	'user.role.changed': 'Rolle geändert',
@@ -927,6 +932,7 @@ const BESCHRIFTUNGEN: Record<string, string> = {
 	'party.deleted': 'Eigentümerzeile getilgt',
 	'person.deleted': 'Person gelöscht',
 	'party.updated': 'Eigentümer geändert',
+	'party.login.removed': 'Anmeldung über Authentik für einen Eigentümer entfernt',
 	'ownership.assigned': 'Eigentum zugeordnet',
 	'ownership.ended': 'Eigentum beendet',
 	'usufruct.created': 'Nutzniessung erfasst',
@@ -1412,6 +1418,8 @@ export const ANGABEN_WOERTER: Record<string, string> = {
 	versandVermerkt: 'Nach der Milderung als verschickt vermerkt',
 	versiegelt: 'Versiegelt',
 	versiegeltAm: 'Versiegelt am',
+	siegelVerglichen: 'Mit eingegebenem Siegel verglichen',
+	vertraulich: 'Vertraulich',
 	versiegeltDurch: 'Versiegelt durch',
 	vertretene: 'Vertretene',
 	vertreter: 'Vertreter',
@@ -1773,7 +1781,14 @@ export function angabenInWorten(
 	aufloesen?: AngabenAufloeser,
 	woerter?: Wertwoerter
 ): string {
-	return paareInWorten(angaben ?? {}, aufloesen, woerter).join(' · ');
+	let gezeigt = angaben ?? {};
+	// Steht das Traktandum mit Titel da, sagt seine Kennung nichts dazu; sie dient dem
+	// Siegelpaket zur Zuordnung (`server/weisung.ts`).
+	if (typeof gezeigt.traktandum === 'string' && !KENNUNG.test(gezeigt.traktandum)) {
+		const { traktandumId: _, ...uebrige } = gezeigt;
+		gezeigt = uebrige;
+	}
+	return paareInWorten(gezeigt, aufloesen, woerter).join(' · ');
 }
 
 /**

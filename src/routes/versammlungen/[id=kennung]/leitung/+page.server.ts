@@ -48,7 +48,7 @@ import {
 import { eingetragen, warBeschlussfaehigBeimVertagen } from '#lib/domain/beschlussfaehigkeit.js';
 import { l16SaalHinweis } from '#lib/domain/lesarten.js';
 import { mitQuelle } from '#lib/domain/gemeinschaft.js';
-import { einlassaktionen, mitberechtigtenSaetze, papiervermerkAusFormular } from '#lib/server/einlassaktionen.js';
+import { einlassaktionen, mitVertretung, papiervermerkAusFormular } from '#lib/server/einlassaktionen.js';
 import { abendSperrt, holeTagDerVersammlung } from '#lib/server/versammlungstag.js';
 import { holeNotizen, setzeProtokollnotiz } from '#lib/server/protokoll.js';
 import {
@@ -1805,7 +1805,7 @@ export const actions: Actions = {
 			return {
 				hinweis:
 					(e.neu ? `${e.name} ist als anwesend erfasst.` : `${e.name} war bereits erfasst.`) +
-					mitberechtigtenSaetze(e) +
+					mitVertretung(e) +
 					p.satz,
 				papier: p.papier
 			};
@@ -1844,7 +1844,7 @@ export const actions: Actions = {
 			 */
 			const p = await papiervermerkAusFormular(locals, params.id, e.parteiId, daten);
 			await verkuendeStand(locals.benutzer.operatorId, params.id);
-			return { hinweis: `${e.name} ist als anwesend erfasst.${p.satz}`, papier: p.papier };
+			return { hinweis: `${e.name} ist als anwesend erfasst.${mitVertretung(e)}${p.satz}`, papier: p.papier };
 		} catch (fehler) {
 			return fachlich(fehler);
 		}

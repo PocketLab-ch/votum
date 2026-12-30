@@ -308,6 +308,13 @@
 			<label>
 				Name
 				<input name="displayName" required maxlength="200" {...anfangswert(zeile.displayName)} />
+				{#if data.anmeldungHinterlegt}
+					<span class="hilfe">
+						Ändern Sie den Namen oder die Vertretung, fällt die hinterlegte Anmeldung über Authentik
+						weg, auch an einer gemeinschaftlichen Zeile dieser Person. Herein kommt sie dann mit der
+						Zugangskarte. Schon freigegebene Versammlungen behalten ihren Stand.
+					</span>
+				{/if}
 			</label>
 			<label>
 				E-Mail
@@ -607,6 +614,12 @@
 			{...aufgeklappt(form?.quelle === 'vertretung' && form.parteiId === zeile.partyId)}
 		>
 			<summary>Vertretung wechseln</summary>
+			{#if data.anmeldungHinterlegt}
+				<p class="hilfe">
+					Für diese Zeile ist eine Anmeldung über Authentik hinterlegt. Sie fällt weg, sobald die
+					Vertretung wechselt oder eine Person entfernt wird.
+				</p>
+			{/if}
 			<form method="POST" action="?/vertretungWechseln" class="vertretung">
 				<input type="hidden" name="parteiId" value={zeile.partyId} />
 				<p class="hilfe">

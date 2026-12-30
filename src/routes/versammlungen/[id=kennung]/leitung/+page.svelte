@@ -5,6 +5,7 @@
 	import { enhance } from '$app/forms';
 	import { absenden } from '#lib/absenden.js';
 	import { nachziehen } from '#lib/nachziehen.js';
+	import { beiAbweisung } from '#lib/stromabweisung.js';
 	import { anfangswert, gefuehrteWahl } from '#lib/felder.js';
 	import {
 		ergebnislage,
@@ -447,6 +448,8 @@
 		// steht im Kopf von `#lib/nachziehen.js`.
 		const nach = nachziehen();
 		const quelle = new EventSource(`/versammlungen/${v.id}/strom`);
+		const nachAbweisung = nachziehen({ vorflug: true });
+		const ruhe = beiAbweisung(quelle, nachAbweisung);
 		quelle.onmessage = (e) => {
 			const neu = JSON.parse(e.data);
 			untrack(() => {
@@ -515,8 +518,10 @@
 			});
 		};
 		return () => {
+			ruhe();
 			quelle.close();
 			nach.ende();
+			nachAbweisung.ende();
 		};
 	});
 

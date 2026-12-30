@@ -261,7 +261,7 @@ async function leseLeitungsschluessel(
 							(z.ended_at === null || z.ended_at.toISOString() > bis)
 						: z.ended_at === null
 				)
-				.map((z) => z.holder_key)
+				.map((z) => vollmachtsschluessel(z.holder_key))
 		);
 }
 
@@ -306,7 +306,7 @@ export async function leseLeitungskreuzSeit(tx: Tx, meetingId: Id): Promise<Map<
 		SELECT holder_key, created_at FROM meeting_chair_holder
 		WHERE meeting_id = ${meetingId} AND ended_at IS NULL
 	`;
-	return new Map(zeilen.map((z) => [z.holder_key, z.created_at.toISOString()]));
+	return new Map(zeilen.map((z) => [vollmachtsschluessel(z.holder_key), z.created_at.toISOString()]));
 }
 
 /**
@@ -394,9 +394,10 @@ async function leseVertreter(tx: Tx, meetingId: Id): Promise<Leitungsvertreter[]
 		else je.set(schluessel, { schluessel, name, vertritt: [v.vertretene], angekreuzt: false });
 	}
 	for (const a of angekreuzt) {
-		const bisher = je.get(a.holder_key);
+		const schluessel = vollmachtsschluessel(a.holder_key);
+		const bisher = je.get(schluessel);
 		if (bisher) bisher.angekreuzt = true;
-		else je.set(a.holder_key, { schluessel: a.holder_key, name: a.holder_label, vertritt: [], angekreuzt: true });
+		else je.set(schluessel, { schluessel, name: a.holder_label, vertritt: [], angekreuzt: true });
 	}
 	return [...je.values()].sort((a, b) => a.name.localeCompare(b.name, 'de-CH'));
 }
@@ -436,9 +437,17 @@ export async function setzeLeitungsvertreter(
 		 */
 		const weg = [...bisher].filter((s) => !gewaehlt.includes(s));
 		if (weg.length > 0) {
+			// Über den Schlüssel des gespeicherten Schlüssels, wie beim Lesen.
+			const offene = await tx<{ holder_key: string }[]>`
+				SELECT holder_key FROM meeting_chair_holder
+				WHERE meeting_id = ${meetingId} AND ended_at IS NULL
+			`;
+			const beenden = offene
+				.map((z) => z.holder_key)
+				.filter((k) => weg.includes(vollmachtsschluessel(k)));
 			await tx`
 				UPDATE meeting_chair_holder SET ended_at = now(), ended_by = ${handelnder.label}
-				WHERE meeting_id = ${meetingId} AND ended_at IS NULL AND holder_key IN ${tx(weg)}
+				WHERE meeting_id = ${meetingId} AND ended_at IS NULL AND holder_key IN ${tx(beenden)}
 			`;
 		}
 		for (const s of gewaehlt.filter((s) => !bisher.has(s))) {

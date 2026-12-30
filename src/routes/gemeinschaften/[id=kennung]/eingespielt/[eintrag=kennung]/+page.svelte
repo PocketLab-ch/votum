@@ -27,7 +27,7 @@
 
 <p class="weg"><a href="/gemeinschaften/{data.gemeinschaft.id}/historie">Versammlungen</a></p>
 
-<h1>{manifestzeitpunkt(m.versammlung.datum)} — {m.versammlung.ort}</h1>
+<h1>{manifestzeitpunkt(m.versammlung?.datum)} — {m.versammlung?.ort}</h1>
 
 <p class="marke">Von aussen aufgenommen</p>
 
@@ -43,9 +43,9 @@
 		<dt>Gemeinschaft</dt>
 		<dd>{m.gemeinschaft}</dd>
 		<dt>Beginn</dt>
-		<dd>{m.versammlung.uhrzeit}</dd>
+		<dd>{m.versammlung?.uhrzeit}</dd>
 		<dt>Art</dt>
-		<dd>{m.versammlung.art}, {m.versammlung.stufe}</dd>
+		<dd>{m.versammlung?.art}, {m.versammlung?.stufe}</dd>
 		<dt>Geschlossen</dt>
 		<!--
 			`geschlossenAm` ist anders als `versiegeltAm` ein echter Zeitpunkt in UTC
@@ -54,8 +54,8 @@
 			«2026-10-04T19:30:12.345Z»).
 		-->
 		<dd>
-			{m.versammlung.geschlossenAm
-				? zeitpunkt(String(m.versammlung.geschlossenAm))
+			{m.versammlung?.geschlossenAm
+				? zeitpunkt(String(m.versammlung?.geschlossenAm))
 				: 'nicht vermerkt'}
 		</dd>
 		<dt>Versiegelt</dt>
@@ -134,14 +134,14 @@
 	<details>
 		<summary>Was das Paket enthält</summary>
 		<ul class="bestandteile">
-			{#each m.eintraege as e (e.pfad)}
+			{#each m.eintraege ?? [] as e, i (i)}
 				<li><strong>{e.pfad}</strong> — {e.beschreibung}</li>
 			{/each}
 		</ul>
-		{#if m.nichtEnthalten.length > 0}
+		{#if (m.nichtEnthalten ?? []).length > 0}
 			<p class="hilfe"><strong>Was ausdrücklich nicht enthalten ist:</strong></p>
 			<ul class="bestandteile">
-				{#each m.nichtEnthalten as n (n.was)}
+				{#each m.nichtEnthalten as n, i (i)}
 					<li>{n.was} — {n.grund}</li>
 				{/each}
 			</ul>

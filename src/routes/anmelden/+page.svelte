@@ -13,9 +13,9 @@
 		<p class="fehler" role="alert">{form.fehler}</p>
 	{:else if data.fehlerAusOidc}
 		<p class="fehler" role="alert">
-			{#if data.fehlerAusOidc === 'kein_konto'}
-				Sie sind bei der zentralen Anmeldung bekannt, haben hier aber kein Konto. Wer eine
-				Versammlung führen darf, entscheidet die Bewirtschaftung — melden Sie sich dort.
+			{#if data.fehlerAusOidc === 'erste_abgelaufen'}
+				Die Anmeldung wurde nicht abgeschlossen. Beginnen Sie nochmals mit «Mit Authentik anmelden».
+				Klappt es wieder nicht, fragen Sie bei der Verwaltung nach.
 			{:else if data.fehlerAusOidc === 'nicht_erreichbar'}
 				Die zentrale Anmeldung war nicht erreichbar. Melden Sie sich lokal an.
 			{:else if data.fehlerAusOidc === 'abgelehnt'}

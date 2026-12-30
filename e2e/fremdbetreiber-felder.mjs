@@ -33,6 +33,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { crc32 } from 'node:zlib';
 
 /**
  * Feldnamen, die nach einer Mandantenkennung aussehen.
@@ -240,9 +241,8 @@ function spaeter(zusatz = 0) {
 /**
  * Ein ZIP mit einem einzigen Eintrag, ungepackt (Verfahren 0).
  *
- * Die Prüfsumme CRC-32 bleibt null: `entpacke` liest sie nicht, und ein
- * Inhaltsverzeichnis mit fremder Kennung zu bauen braucht kein vollständiges
- * ZIP, nur eines, das die Anwendung öffnet.
+ * Mit Prüfsumme in beiden Köpfen: `/pruefen` weist ein Archiv ab, dessen
+ * Angaben nicht zum Inhalt passen, und käme sonst nicht bis zur Kennung.
  */
 function zipMitManifest(manifest) {
 	const name = Buffer.from('manifest.json');
@@ -250,6 +250,7 @@ function zipMitManifest(manifest) {
 	const lokal = Buffer.alloc(30);
 	lokal.writeUInt32LE(0x04034b50, 0);
 	lokal.writeUInt16LE(20, 4);
+	lokal.writeUInt32LE(crc32(inhalt), 14);
 	lokal.writeUInt32LE(inhalt.length, 18);
 	lokal.writeUInt32LE(inhalt.length, 22);
 	lokal.writeUInt16LE(name.length, 26);
@@ -257,6 +258,7 @@ function zipMitManifest(manifest) {
 	zentral.writeUInt32LE(0x02014b50, 0);
 	zentral.writeUInt16LE(20, 4);
 	zentral.writeUInt16LE(20, 6);
+	zentral.writeUInt32LE(crc32(inhalt), 16);
 	zentral.writeUInt32LE(inhalt.length, 20);
 	zentral.writeUInt32LE(inhalt.length, 24);
 	zentral.writeUInt16LE(name.length, 28);
@@ -875,6 +877,8 @@ const VETO_NACH_DEM_FUND = { status: [400], satz: /verlangt keine Zustimmung Bet
 export const OFFENE_WEGE = {
 	'GET /anmelden': { ohne: 'Anmeldemaske, liest kein Feld' },
 	'POST /anmelden?/default': { ohne: 'Benutzername und Kennwort, keine Kennung' },
+	'GET /anmelden/erste': { ohne: 'Maske für den Einmalcode, liest nur den Keks der wartenden Person' },
+	'POST /anmelden/erste?/default': { ohne: 'nimmt den Einmalcode, keine Kennung' },
 	'GET /anmelden/authentik': { ohne: 'beginnt die Anmeldung bei Authentik, liest kein Feld' },
 	'GET /anmelden/authentik/zurueck': {
 		ohne: 'Rückkehr von Authentik; `code` und `state` gehören dem Anmeldeablauf, keine Zeile'

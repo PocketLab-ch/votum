@@ -86,6 +86,24 @@ const BEREICHSNAMEN: Record<string, string> = {
 	seal: 'Siegel'
 };
 
+/**
+ * Ereignisse über Konten und Dienste: nur für die Verwaltung.
+ *
+ * Der Verlauf steht beiden Rollen offen, die Kontenliste nur der Verwaltung.
+ * Dieselben Angaben, Benutzernamen, Rollen, Adressen und offene
+ * Anmeldefenster, stehen in den Ereignissen dazu; für sie gilt dieselbe
+ * Trennung.
+ *
+ * Als Wortanfang der Art. Was zur Versammlung gehört, bleibt lesbar, auch der
+ * Entscheid zu einem KI-Vorschlag (`ai.decision.`). Ein neuer Bereich muss sich
+ * einordnen: `tests/domain/verlaufsfilter.test.ts`.
+ */
+export const VERWALTUNGSEREIGNISSE = ['user.', 'operator.', 'tsa.', 'ai.stage.'] as const;
+
+export function nurFuerVerwaltung(art: string): boolean {
+	return VERWALTUNGSEREIGNISSE.some((anfang) => art.startsWith(anfang));
+}
+
 /** Der Bereich einer Ereignisart — der Namensteil vor dem ersten Punkt. */
 export function bereichVon(art: string): string {
 	return art.split('.')[0] ?? art;

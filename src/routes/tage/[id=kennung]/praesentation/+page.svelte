@@ -9,6 +9,8 @@
 	 */
 	import { untrack } from 'svelte';
 	import { nachzieher } from '#lib/components/neuladen.js';
+	import { nachziehen } from '#lib/nachziehen.js';
+	import { beiAbweisung } from '#lib/stromabweisung.js';
 	import Beschlussfaehigkeitskachel from '#lib/components/Beschlussfaehigkeitskachel.svelte';
 	import Hausabstimmung from '#lib/components/Hausabstimmung.svelte';
 	import Traktandenwand from '#lib/components/Traktandenwand.svelte';
@@ -80,6 +82,10 @@
 	 */
 	$effect(() => {
 		const quelle = new EventSource(`/tage/${data.tag.id}/strom`);
+		// Mit Vorflug: Ein Nachzug ohne Netz ersetzte die Wand durch die Fehlerseite
+		// des Browsers.
+		const nach = nachziehen({ vorflug: true });
+		const ruhe = beiAbweisung(quelle, nach);
 		quelle.onopen = () => (verbunden = true);
 		quelle.onerror = () => (verbunden = false);
 		quelle.onmessage = (e) => {
@@ -93,7 +99,11 @@
 			verbunden = true;
 			zuletzt = Date.now();
 		});
-		return () => quelle.close();
+		return () => {
+			ruhe();
+			quelle.close();
+			nach.ende();
+		};
 	});
 
 	/**

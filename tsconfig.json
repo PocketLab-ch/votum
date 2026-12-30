@@ -3,7 +3,11 @@
 	// Seit SvelteKit 3 erzeugt Kit die Liste der geprüften Dateien nicht mehr;
 	// sie steht hier. Die Typen von `$app/*`, auch die der Umgebung aus
 	// `src/env.ts`, kommen über `types`.
-	"include": ["src", "test", "tests", "*"],
+	// `probe` gehört dazu: Am 01.09.2026 führten alle acht Aufrufe von
+	// `pruefeTraktandum` in den Drehbüchern noch die alte Signatur, weil kein
+	// Typprüfer sie sah. Bis Kit 3 lief dafür eine eigene tsconfig; mitgeprüft
+	// kostet es nichts messbar (11.12.2026: 26 s mit, 29 s ohne).
+	"include": ["src", "test", "tests", "probe", "*"],
 	"exclude": ["src/service-worker"],
 	"compilerOptions": {
 		"rewriteRelativeImportExtensions": true,

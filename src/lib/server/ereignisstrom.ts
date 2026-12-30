@@ -372,10 +372,10 @@ export function vergiss(meetingId: Id): void {
  * auf keinem Telefon, es stimmt niemand ab, und das Ergebnis lautet «abgelehnt»
  * bei null Stimmen.
  *
- * Deshalb baut niemand die Kopfzeilen mehr selbst. `scripts/check-stroeme.mjs`
- * hält es offen.
+ * Deshalb baut niemand die Kopfzeilen mehr selbst: Jede Route öffnet ihren Strom
+ * über `oeffneStrom`. `scripts/check-stroeme.mjs` hält es offen.
  */
-export function stromantwort(strom: ReadableStream): Response {
+function stromantwort(strom: ReadableStream): Response {
 	return new Response(strom, {
 		headers: {
 			'content-type': 'text/event-stream',
@@ -385,4 +385,169 @@ export function stromantwort(strom: ReadableStream): Response {
 			'x-accel-buffering': 'no'
 		}
 	});
+}
+
+/** Was `beginne` in die Hand bekommt. Nach dem Ende tut beides nichts mehr. */
+export interface OffenerStrom {
+	/** `false`, sobald die Verbindung zu ist; auch mitten im Aufbau. */
+	readonly offen: boolean;
+	schicke(daten: unknown): void;
+	/** Hört auf eine Versammlung, bis der Strom endet. */
+	hoere(meetingId: Id, hoerer: (n: Stromnachricht) => void): void;
+}
+
+export interface Stromaufbau {
+	/**
+	 * Wem die Verbindung gehört: eine Sitzung oder ein Code, nie im Klartext.
+	 * Danach zählt die Obergrenze.
+	 */
+	inhaber: string;
+	/** Wie viele Verbindungen ein Inhaber zugleich haben darf. */
+	hoechstens: number;
+	/** Schickt den ersten Stand und meldet die Zuhörer an. */
+	beginne(strom: OffenerStrom): Promise<void>;
+	/** Ob die Berechtigung noch besteht; gefragt bei jedem dritten Herzschlag. */
+	gilt(): Promise<boolean>;
+}
+
+const HERZSCHLAG_MS = 5_000;
+/** Jeder wievielte Herzschlag die Berechtigung nachprüft: alle fünfzehn Sekunden. */
+const NACHPRUEFUNG = 3;
+
+/** Je Inhaber die offenen Ströme, der älteste zuerst; jeder mit seinem Schliesser. */
+const offene = new Map<string, Set<() => void>>();
+
+/**
+ * Öffnet einen Ereignisstrom und räumt ihn auf jedem Weg wieder ab.
+ *
+ * **Eine Stelle für alle vier Routen** (29.12.2026): Aufbau, Herzschlag, Abbau
+ * und die Nachprüfung der Berechtigung.
+ *
+ * **Der Abbruch kann den Aufbau überholen.** SvelteKit ruft bei
+ * `res.on('close')` sofort `reader.cancel()`, und das wartet nicht auf `start`.
+ * Bricht die Verbindung ab, während der erste Stand aus der Datenbank kommt,
+ * gibt es noch nichts abzuräumen; liefe `start` danach weiter, blieben Zuhörer
+ * und Zeitgeber zurück, die niemand mehr kennt. Deshalb fragt nach jedem
+ * Warten `zu`, und `hoere` meldet nach dem Ende niemanden mehr an.
+ *
+ * **Der Herzschlag ist ein benanntes Event, kein SSE-Kommentar:** Kommentare
+ * halten nur Proxys wach, der Browser-Client sieht sie nicht. Das Event lässt
+ * die Gegenseite Totenstille erkennen. Im Saal-WLAN sterben offene Verbindungen
+ * still, und ohne Lebenszeichen zeigt ein Gerät einfach weiter, was zuletzt
+ * ankam. Fünf Sekunden Takt, damit der Client nach rund zwanzig Sekunden Stille
+ * sicher urteilen kann.
+ *
+ * **Er prüft auch, ob die Berechtigung noch gilt**, nicht nur beim Verbinden:
+ * Wer abgemeldet ist, bekommt keine Live-Stände mehr. Nicht bei jedem Schlag:
+ * Eine Abfrage je Gerät alle fünf Sekunden wäre bei hundert Telefonen genau die
+ * Last, die der Strom vermeidet.
+ *
+ * **Schliessen, nicht melden.** Eine Nachricht «du bist draussen» müsste die
+ * Gegenseite erst deuten; eine geschlossene Verbindung deutet sie schon: Der
+ * Browser verbindet neu und wird abgewiesen, und die Seite holt sich den Load,
+ * der zur Code-Eingabe oder zur Anmeldung führt (`#lib/stromabweisung.js`).
+ *
+ * **Fail-open, wenn die Nachprüfung scheitert.** Fachlich: Eine Datenbank, die
+ * eine Sekunde stolpert, darf nicht den ganzen Saal aussperren; wer nicht mehr
+ * darf, wird beim nächsten Durchgang erwischt, und schreiben kann er ohnehin
+ * nicht, weil jede Formularaktion die Sitzung neu auflöst. Technisch: Ohne das
+ * `catch` ist eine abgelehnte Prüfung eine unbehandelte Ablehnung, und Node
+ * beendet darauf den Prozess, also für alle (nachgemessen, Node v24.19.0).
+ *
+ * **Über der Obergrenze weicht der älteste Strom, der neue wird nicht
+ * abgewiesen.** Ein Telefon, dessen Verbindungen im WLAN still gestorben sind,
+ * verbindet neu, während der Server die alten noch für offen hält. Eine Absage
+ * sperrte es aus, vielleicht mitten in einer Abstimmung.
+ */
+export function oeffneStrom({ inhaber, hoechstens, beginne, gilt }: Stromaufbau): Response {
+	const kodierer = new TextEncoder();
+	const abbestellen: (() => void)[] = [];
+	let steuerung: ReadableStreamDefaultController<Uint8Array> | undefined;
+	let herzschlag: ReturnType<typeof setInterval> | undefined;
+	let zu = false;
+
+	const raeumeAuf = () => {
+		zu = true;
+		clearInterval(herzschlag);
+		for (const weg of abbestellen.splice(0)) weg();
+		const eigene = offene.get(inhaber);
+		eigene?.delete(schliesse);
+		if (eigene?.size === 0) offene.delete(inhaber);
+	};
+	const schliesse = () => {
+		raeumeAuf();
+		try {
+			steuerung?.close();
+		} catch {
+			/* schon zu */
+		}
+	};
+	const sendeText = (text: string) => {
+		if (zu) return;
+		try {
+			steuerung?.enqueue(kodierer.encode(text));
+		} catch {
+			// Der Browser ist weg, und `cancel` kam nicht.
+			raeumeAuf();
+		}
+	};
+
+	const eigene = offene.get(inhaber) ?? new Set();
+	offene.set(inhaber, eigene);
+	eigene.add(schliesse);
+	for (const aeltester of [...eigene].slice(0, Math.max(0, eigene.size - hoechstens))) aeltester();
+
+	const strom: OffenerStrom = {
+		get offen() {
+			return !zu;
+		},
+		schicke: (daten) => sendeText(`data: ${JSON.stringify(daten)}\n\n`),
+		hoere: (meetingId, hoerer) => {
+			// Ohne den gemerkten Stand: Der frische ist eben hinausgegangen, und ein
+			// älterer dahinter liesse die Sicht zwischen zwei Ständen springen.
+			if (!zu) abbestellen.push(abonniere(meetingId, hoerer, false));
+		}
+	};
+
+	return stromantwort(
+		new ReadableStream<Uint8Array>({
+			async start(s) {
+				steuerung = s;
+				try {
+					await beginne(strom);
+				} catch (fehler) {
+					raeumeAuf();
+					throw fehler;
+				}
+				if (zu) return;
+
+				let schlag = 0;
+				let prueft = false;
+				herzschlag = setInterval(() => {
+					sendeText('event: herzschlag\ndata: {}\n\n');
+					schlag++;
+					// Nie zwei Nachprüfungen zugleich: Antwortet die Datenbank nicht,
+					// stapelten sie sich sonst je Verbindung.
+					if (zu || prueft || schlag % NACHPRUEFUNG !== 0) return;
+					prueft = true;
+					void gilt()
+						.then((nochGueltig) => {
+							if (!nochGueltig) schliesse();
+						})
+						.catch(() => {
+							/* Fail-open, siehe oben. */
+						})
+						.finally(() => {
+							prueft = false;
+						});
+				}, HERZSCHLAG_MS);
+			},
+			cancel: raeumeAuf
+		})
+	);
+}
+
+/** Wie viele Ströme ein Inhaber gerade offen hat. */
+export function anzahlStroeme(inhaber: string): number {
+	return offene.get(inhaber)?.size ?? 0;
 }

@@ -70,11 +70,9 @@ describe('alsUebernahmedateien', () => {
 				display_name: '',
 				person_names: 'Hans Meier',
 				ownership_type: 'alleineigentum',
-				person_count: '1',
-				// Leer, weil dieser Testbestand keine Authentik-Kennung führt. Die
-				// Spalte steht trotzdem da: Ein Kopf, der je nach Datenlage anders
-				// aussieht, wäre zwei Schemas mit einem Namen.
-				person_authentik: ''
+				person_count: '1'
+				// Ohne `person_authentik`: Dieser Testbestand führt das Feld nicht, und eine
+				// leere Spalte hiesse bei der Übernahme «Kennung entfernen».
 			}
 		]);
 		expect(alsZeilen(d.einheiten)).toEqual([
@@ -283,6 +281,17 @@ describe('alsUebernahmedateien', () => {
 describe('Authentik-Kennung in der Eigentümerdatei', () => {
 	const KENNUNG = '8f3c1d2a-4b5e-4f60-9a71-2c3d4e5f6a70';
 
+	it('führt die Spalte nicht, wenn immotool das Feld nicht liefert', () => {
+		// Ein leeres Feld nähme bei der Übernahme jede hinterlegte Kennung weg.
+		const ohne = alsUebernahmedateien(stammdaten({ units: [einheit({ owners: [HANS] })] }), []);
+		expect(ohne.eigentuemer.split('\n')[0]).not.toContain('person_authentik');
+		const leer = alsUebernahmedateien(
+			stammdaten({ units: [einheit({ owners: [{ ...HANS, authentik_uuid: null }] })] }),
+			[]
+		);
+		expect(leer.eigentuemer.split('\n')[0]).toContain('person_authentik');
+	});
+
 	it('nimmt die Kennung mit, wo eine Person allein besitzt', () => {
 		const dateien = alsUebernahmedateien(
 			stammdaten({
@@ -313,7 +322,7 @@ describe('Authentik-Kennung in der Eigentümerdatei', () => {
 	});
 
 	it('bleibt leer, wo immotool keine führt — ohne Hinweis', () => {
-		const dateien = alsUebernahmedateien(stammdaten({ units: [einheit()] }), []);
+		const dateien = alsUebernahmedateien(stammdaten({ units: [einheit({ owners: [{ ...HANS, authentik_uuid: null }] })] }), []);
 		expect(alsZeilen(dateien.eigentuemer)[0].person_authentik).toBe('');
 		expect(dateien.hinweise.some((h) => h.includes('Authentik-Kennung'))).toBe(false);
 	});

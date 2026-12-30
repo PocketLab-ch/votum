@@ -20,7 +20,8 @@ export default defineConfig({
 		// dem Verlauf sonst nicht mehr entfernen, ohne dessen Schutz auszuhebeln.
 		globalSetup: ['tests/db/aufbau.ts'],
 		// Kein Test wird durch den Wächter über den Verlauf grün (Migration 177).
-		setupFiles: ['tests/db/waechter-netz.ts'],
+		// Und keiner öffnet in einer offenen Transaktion eine zweite Verbindung.
+		setupFiles: ['tests/db/waechter-netz.ts', 'tests/db/verbindungsnetz.ts'],
 		fileParallelism: false,
 		testTimeout: 20000,
 		hookTimeout: 20000,

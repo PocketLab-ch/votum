@@ -267,6 +267,8 @@ describe('Abgewiesen wird', () => {
 		// andere auf. Welche gilt, liesse sich danach nicht mehr sagen.
 		const quelle = await versiegelt('Rückführung 5', '2026-12-05');
 		const gesehen = await vorschau(betreiber, quelle.paket, quelle.gemeinschaft, null);
+		// Was darin steht, zeigt die Vorschau trotzdem: So sieht man, ob es das richtige ist.
+		expect(gesehen.beschluesse.map((b) => b.titel)).toContain('Fassadensanierung');
 		expect(gesehen.moeglich.hindernis).toBe('laeuft_hier');
 	});
 
@@ -313,6 +315,7 @@ describe('Abgewiesen wird', () => {
 		expect(manifest.eintraege.some((e) => e.pfad === 'daten/traktanden.json')).toBe(true);
 
 		const gesehen = await vorschau(betreiber, verfaelscht, quelle.gemeinschaft, null);
+		expect(gesehen.beschluesse).toEqual([]);
 		expect(gesehen.moeglich.hindernis).toBe('inhalt_veraendert');
 	});
 

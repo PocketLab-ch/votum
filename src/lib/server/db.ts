@@ -28,12 +28,163 @@ export const sql = postgres(verbindung, {
 });
 
 /**
+ * Öffnet eine Transaktion, deren `tx` nach ihrem Ende nichts mehr annimmt.
+ *
+ * **Der Anlass** (29.12.2026, nachgestellt). Geht die Verbindung mitten in der
+ * Transaktion verloren, weil die Datenbank neu startet oder
+ * `idle_in_transaction_session_timeout` greift, lehnt `begin` ab, aber der
+ * Rückruf läuft weiter. Was danach noch auf die Verbindung geschrieben wird,
+ * trifft im Treiber auf `null` («Cannot read properties of null (reading
+ * 'write')»), ausserhalb jedes Versprechens: Der Prozess endet, für alle. Ist
+ * die Verbindung schon neu vergeben, liefe die Abfrage in einer fremden
+ * Transaktion. Geschrieben wird auf zwei Wegen, und beide sind hier zu:
+ *
+ * - **Der Rückruf fragt weiter.** `tx` wirft dann selbst, und der Fehler bleibt
+ *   im Rückruf. Dasselbe gilt für Geschwister in einem `Promise.all`, wenn
+ *   eines scheitert, und für das `sp` eines Sicherungspunkts.
+ * - **Der Treiber schickt `rollback`, `rollback to` oder `commit` hinterher**,
+ *   sobald der Rückruf endet. Er erfährt vom Ende deshalb nichts mehr; `begin`
+ *   lehnt über das Schliessen der Verbindung von selbst ab.
+ *
+ * **Vermerkt wird der Verlust an der Abfrage**, nicht erst, wenn `begin`
+ * abgelehnt hat: Reisst die Verbindung während einer Abfrage, ist deren
+ * Ablehnung zuerst beim Rückruf, und ob er oder `begin` schneller ist,
+ * entschiede die Zahl der `async`-Ebenen dazwischen.
+ */
+export async function inTransaktion<T>(
+	arbeit: (tx: postgres.TransactionSql) => Promise<T>,
+	stufe?: 'repeatable read' | 'serializable'
+): Promise<T> {
+	const lage = { beendet: false };
+	const lauf = (tx: postgres.TransactionSql) =>
+		bewache(tx, lage, arbeit).finally(() => {
+			// Schon hier, nicht erst nach dem `rollback`, für die Geschwister oben.
+			lage.beendet = true;
+		});
+	try {
+		return (await (stufe ? sql.begin(`isolation level ${stufe}`, lauf) : sql.begin(lauf))) as T;
+	} finally {
+		lage.beendet = true;
+	}
+}
+
+type Rufbar = (...angaben: unknown[]) => unknown;
+
+/**
+ * Fährt `arbeit` mit einem `tx`, das die Lage kennt. Ist die Transaktion beim
+ * Ende von `arbeit` schon beendet, bleibt das Versprechen offen: Darauf wartet
+ * nur noch der Treiber, der Aufrufer hat seinen Fehler aus `begin`.
+ */
+function bewache<T>(
+	tx: postgres.TransactionSql,
+	lage: { beendet: boolean },
+	arbeit: (tx: postgres.TransactionSql) => Promise<T>
+): Promise<T> {
+	const verlangeOffen = () => {
+		if (lage.beendet) throw new Error('Diese Transaktion ist beendet; ihre Verbindung gehört ihr nicht mehr.');
+	};
+	const frage = (ruf: Rufbar, angaben: unknown[]) => {
+		verlangeOffen();
+		const stelle = aufrufstelle(angaben[0]);
+		const abfrage = Reflect.apply(ruf, undefined, angaben) as { reject?: (fehler: unknown) => void };
+		// `reject` ruft der Treiber, bevor irgendein Wartender läuft. Ein
+		// Baustein wie `tx(spalten)` hat keines.
+		if (abfrage instanceof Promise && typeof abfrage.reject === 'function') {
+			const ablehnen = abfrage.reject;
+			abfrage.reject = (fehler) => {
+				if (verbindungVerloren(fehler)) lage.beendet = true;
+				if (stelle && fehler instanceof Error) {
+					// Nicht zuweisen: Der Treiber hat `stack` vielleicht festgeschrieben.
+					Object.defineProperty(fehler, 'stack', { value: `${fehler.stack}\n${stelle}`, configurable: true, writable: true });
+				}
+				ablehnen(fehler);
+			};
+		}
+		return abfrage;
+	};
+	const bewacht = new Proxy(tx, {
+		apply: (ziel, _dies, angaben) => frage(ziel as unknown as Rufbar, angaben),
+		get(ziel, name) {
+			if (name === 'unsafe') return (...angaben: unknown[]) => frage(ziel.unsafe as unknown as Rufbar, angaben);
+			if (name === 'savepoint') {
+				return (...angaben: unknown[]) => {
+					verlangeOffen();
+					const innen = angaben.pop() as (sp: postgres.TransactionSql) => Promise<unknown>;
+					const punkt = (ziel.savepoint as unknown as Rufbar)(...angaben, (sp: postgres.TransactionSql) =>
+						bewache(sp, lage, innen)
+					) as Promise<unknown>;
+					// `savepoint` und `rollback to` schickt der Treiber selbst, an
+					// `frage` vorbei; reisst die Verbindung dort, wird es hier vermerkt.
+					return punkt.catch((fehler: unknown) => {
+						if (verbindungVerloren(fehler)) lage.beendet = true;
+						throw fehler;
+					});
+				};
+			}
+			return Reflect.get(ziel, name);
+		}
+	});
+	return new Promise<T>((gelungen, gescheitert) => {
+		// `async`, damit auch eine Ausnahme vor dem ersten Warten hier ankommt.
+		(async () => arbeit(bewacht))().then(
+			(wert) => {
+				if (!lage.beendet) gelungen(wert);
+			},
+			(fehler: unknown) => {
+				if (!lage.beendet) return gescheitert(fehler);
+				console.error('Nach dem Ende der Transaktion zu Ende gelaufen:', fehler);
+			}
+		);
+	});
+}
+
+/** Je Abfrage im Quelltext die Zeilen, aus denen sie kam. */
+const aufrufstellen = new WeakMap<object, string>();
+
+/**
+ * Woher eine Abfrage kommt, für das Protokoll. Der Treiber merkt sich dafür vier
+ * Zeilen des Stapels; durch die Hülle oben zeigen sie alle in diese Datei, und
+ * ein roher Datenbankfehler stünde ohne seine Stelle im Log. Wie der Treiber
+ * einmal je Abfrage im Quelltext erhoben, nicht je Lauf.
+ */
+function aufrufstelle(vorlage: unknown): string | undefined {
+	if (!Array.isArray(vorlage) || !('raw' in vorlage)) return undefined;
+	let stelle = aufrufstellen.get(vorlage);
+	if (stelle === undefined) {
+		const zeilen = (new Error().stack ?? '').split('\n').slice(1);
+		// Ab der Falle des Proxys: aufrufstelle, frage, apply, dann der Aufrufer.
+		stelle = zeilen.slice(3, 7).join('\n');
+		aufrufstellen.set(vorlage, stelle);
+	}
+	return stelle;
+}
+
+/**
+ * Hat diese Ablehnung die Verbindung gekostet? Ja bei jeder Meldung des
+ * Treibers über die Verbindung selbst, bei jedem Fehler des Sockets und bei
+ * `FATAL` und `PANIC`: Danach schliesst PostgreSQL immer.
+ */
+function verbindungVerloren(fehler: unknown): boolean {
+	if (fehler instanceof postgres.PostgresError) return /^(FATAL|PANIC)$/.test(fehler.severity ?? '');
+	const code = (fehler as { code?: unknown } | null)?.code;
+	return typeof code === 'string' && /^(CONNECTION_|E[A-Z]+$)/.test(code);
+}
+
+/**
  * Führt Arbeit im Mandantenkontext eines Betreibers aus.
  *
  * `SET LOCAL` endet mit dem Commit — deshalb muss jede Abfrage, die dem
  * Zeilenschutz unterliegt, innerhalb dieser Transaktion laufen. Eine Abfrage
  * danach scheitert still an der Regel und liefert eine leere Menge statt eines
  * Fehlers, was in einem Vorgängerprojekt lange gesucht wurde.
+ *
+ * **Darin nie eine zweite Verbindung holen**, auch nicht über eine Funktion, die
+ * selbst `alsBetreiber` ruft. Der Vorrat hat zehn; warten zehn offene
+ * Transaktionen auf die elfte, steht die Anwendung für alle, und PostgreSQL
+ * sieht die Verklemmung nicht, weil sie im Treiber liegt. Wer in einer
+ * Transaktion lesen muss, nimmt die Fassung mit `tx` (`holeXIn`, `leseX`).
+ * Darüber wachen `scripts/check-verbindungen.mjs` und, in jedem
+ * Datenbanktest, `tests/db/verbindungsnetz.ts`.
  */
 export async function alsBetreiber<T>(
 	operatorId: string,
@@ -60,7 +211,7 @@ export async function alsBetreiber<T>(
 			await tx`SELECT set_config('versammlung.operator_id', ${operatorId}, true)`;
 			return arbeit(tx);
 		};
-		return (await (stufe ? sql.begin(`isolation level ${stufe}`, lauf) : sql.begin(lauf))) as T;
+		return await inTransaktion(lauf, stufe);
 	} catch (fehler) {
 		throw (await fehlenderVerweis(fehler)) ?? uebersetzeSchranke(fehler);
 	}
@@ -318,12 +469,13 @@ export function kennungsfehler(fehler: unknown): unknown {
  * anderes Verhalten bekommen (F7, aus der Codeprüfung 16.10.2026). Dazu
  * kommt der Wächter über den Verlauf (`VO177`): Die Kontenwege schreiben hier
  * Verlauf unter einem Betreiber, und vor Migration 177 fing den Code niemand.
+ * Und das zu lange Warten auf eine Sperre, das jeden Weg treffen kann.
  */
 export async function ohneBindung<T>(arbeit: (tx: postgres.TransactionSql) => Promise<T>): Promise<T> {
 	try {
-		return (await sql.begin(arbeit)) as T;
+		return await inTransaktion(arbeit);
 	} catch (fehler) {
-		throw fremdeKennungImVerlauf(fehler) ?? kennungsfehler(fehler);
+		throw fremdeKennungImVerlauf(fehler) ?? zuLangeGewartet(fehler) ?? kennungsfehler(fehler);
 	}
 }
 
@@ -341,6 +493,27 @@ export function istDoppelterSchluessel(fehler: unknown, ...schranken: string[]):
 		fehler instanceof postgres.PostgresError &&
 		fehler.code === '23505' &&
 		schranken.includes(fehler.constraint_name ?? '')
+	);
+}
+
+/**
+ * **Zu lange auf eine Sperre gewartet** (55P03, `lock_timeout` der
+ * Anwendungsrolle, `migrate.ts`). Jemand anders ändert gerade dasselbe und ist
+ * noch nicht fertig, etwa ein Siegel, das auf den Zeitstempel wartet.
+ *
+ * **Der Satz verspricht nicht, dass nichts geschrieben ist.** Diese Transaktion
+ * hat nichts hinterlassen, die Aktion darüber besteht aber manchmal aus
+ * mehreren: Eine Aufnahme im Saal legt erst den Antrag an und setzt dann das
+ * Mehr (`saalaufnahme.ts`). Wer nach «nichts geändert» noch einmal klickt, hat
+ * den Antrag doppelt. Er stimmt auch für beide Leserschaften, wie bei `VO117`.
+ */
+function zuLangeGewartet(fehler: unknown): FachlicherFehler | null {
+	if (!(fehler instanceof postgres.PostgresError) || fehler.code !== '55P03') return null;
+	console.error(`Zu lange auf eine Sperre gewartet (55P03): ${fehler.message}`);
+	return new FachlicherFehler(
+		'gerade_belegt',
+		'Hier wird gerade etwas anderes gespeichert, deshalb ging es nicht weiter. Laden Sie die ' +
+			'Seite in einer Minute neu und sehen Sie nach, was schon gespeichert ist.'
 	);
 }
 
@@ -389,6 +562,9 @@ function uebersetzeSchranke(fehler: unknown): unknown {
 			'Diese Versammlung wird gerade auf einem anderen Gerät geführt, etwa auf dem Notebook im Saal. Solange sie unterwegs ist, lässt sie sich hier nicht ändern.'
 		);
 	}
+
+	const belegt = zuLangeGewartet(fehler);
+	if (belegt) return belegt;
 
 	if (!['23514', '22001', '22021'].includes(fehler.code)) return fehler;
 

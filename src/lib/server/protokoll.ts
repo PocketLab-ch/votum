@@ -1636,7 +1636,15 @@ export async function holeFassungsabdruck(
 	operatorId: Id,
 	meetingId: Id
 ): Promise<{ nummer: number; art: Fassungsart; zeitpunkt: Zeitpunkt; abdruck: string } | null> {
-	const fassungen = await holeFassungen(operatorId, meetingId);
+	return alsBetreiber(operatorId, (tx) => holeFassungsabdruckIn(tx, meetingId));
+}
+
+/** Wie `holeFassungsabdruck`, in einer schon offenen Transaktion. */
+export async function holeFassungsabdruckIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id
+): Promise<{ nummer: number; art: Fassungsart; zeitpunkt: Zeitpunkt; abdruck: string } | null> {
+	const fassungen = await holeFassungenIn(tx, meetingId);
 	if (fassungen.length === 0) return null;
 
 	const versandt = fassungen.filter((f) => f.art === 'versandt');
@@ -1656,34 +1664,40 @@ export async function holeFassungen(
 	operatorId: Id,
 	meetingId: Id
 ): Promise<Protokollfassung[]> {
-	return alsBetreiber(operatorId, async (tx) => {
-		const zeilen = await tx<
-			{
-				id: string;
-				number: number;
-				kind: Fassungsart;
-				note: string | null;
-				frozen_at: Date;
-				frozen_by_label: string | null;
-				body: string;
-				seal_hash: string | null;
-			}[]
-		>`
-			SELECT id, number, kind, note, frozen_at, frozen_by_label, body, seal_hash
-			FROM minutes_version WHERE meeting_id = ${meetingId}
-			ORDER BY number DESC
-		`;
-		return zeilen.map((z) => ({
-			id: z.id,
-			nummer: z.number,
-			art: z.kind,
-			bemerkung: z.note,
-			zeitpunkt: z.frozen_at.toISOString(),
-			durch: z.frozen_by_label,
-			body: z.body,
-			nachtragssiegel: z.seal_hash
-		}));
-	});
+	return alsBetreiber(operatorId, (tx) => holeFassungenIn(tx, meetingId));
+}
+
+/** Wie `holeFassungen`, in einer schon offenen Transaktion. */
+export async function holeFassungenIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id
+): Promise<Protokollfassung[]> {
+	const zeilen = await tx<
+		{
+			id: string;
+			number: number;
+			kind: Fassungsart;
+			note: string | null;
+			frozen_at: Date;
+			frozen_by_label: string | null;
+			body: string;
+			seal_hash: string | null;
+		}[]
+	>`
+		SELECT id, number, kind, note, frozen_at, frozen_by_label, body, seal_hash
+		FROM minutes_version WHERE meeting_id = ${meetingId}
+		ORDER BY number DESC
+	`;
+	return zeilen.map((z) => ({
+		id: z.id,
+		nummer: z.number,
+		art: z.kind,
+		bemerkung: z.note,
+		zeitpunkt: z.frozen_at.toISOString(),
+		durch: z.frozen_by_label,
+		body: z.body,
+		nachtragssiegel: z.seal_hash
+	}));
 }
 
 /**

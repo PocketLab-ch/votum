@@ -77,7 +77,8 @@
 				{:else}
 					<p class="hilfe">
 						Die Verknüpfung stellt die Verwaltung her: Sie trägt Ihre Adresse ein und gibt
-						die erste Anmeldung frei. Danach genügt «Mit Authentik anmelden».
+						die erste Anmeldung frei. Dazu bekommen Sie von ihr einen Einmalcode, den Sie nach
+						«Mit Authentik anmelden» einmal eingeben.
 					</p>
 				{/if}
 			</section>

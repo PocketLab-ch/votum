@@ -1,9 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { anmelden, SITZUNGS_COOKIE } from '#lib/server/auth.js';
-import { SITZUNGSDAUER_SEKUNDEN } from '#lib/domain/anmeldeschutz.js';
+import { anmelden, GERAETE_COOKIE } from '#lib/server/auth.js';
+import { setzeAnmeldekekse } from '#lib/server/anmeldekekse.js';
+import { gesperrtInWorten } from '#lib/server/anmeldeversuche.js';
 import { anmeldewege, sicheresZiel } from '#lib/domain/anmeldewege.js';
 import { istEingerichtet, pruefeErreichbarkeit, vermerkeRueckfall } from '#lib/server/authentik.js';
-import { keksSicher } from '#lib/server/keks.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -34,12 +34,17 @@ export const actions: Actions = {
 
 		// Die Herkunft kommt aus dem Wächter — dort entscheidet sich, ob ihr zu
 		// trauen ist (siehe `hooks.server.ts`).
-		const ergebnis = await anmelden(username, kennwort, Date.now(), locals.herkunft);
+		const ergebnis = await anmelden(
+			username,
+			kennwort,
+			Date.now(),
+			locals.herkunft,
+			cookies.get(GERAETE_COOKIE) ?? null
+		);
 
 		if (ergebnis.art === 'gesperrt') {
-			const minuten = Math.ceil(ergebnis.verbleibendSekunden / 60);
 			return fail(429, {
-				fehler: `Zu viele Fehlversuche. Bitte in ${minuten} Minute${minuten === 1 ? '' : 'n'} erneut versuchen.`,
+				fehler: gesperrtInWorten(ergebnis.verbleibendSekunden),
 				username
 			});
 		}
@@ -49,15 +54,7 @@ export const actions: Actions = {
 			return fail(401, { fehler: 'Benutzername oder Kennwort stimmt nicht.', username });
 		}
 
-		cookies.set(SITZUNGS_COOKIE, ergebnis.sitzungsmerkmal, {
-			path: '/',
-			httpOnly: true,
-			sameSite: 'lax',
-			// Im lokalen Betrieb ohne Zertifikat wäre secure hinderlich; dort läuft
-			// die Verbindung über das eigene WLAN mit eigenem Zertifikat.
-			secure: keksSicher(),
-			maxAge: SITZUNGSDAUER_SEKUNDEN
-		});
+		setzeAnmeldekekse(cookies, ergebnis);
 
 		// Wurde ausgewichen, weil die zentrale Anmeldung nicht erreichbar ist,
 		// gehört das in den Verlauf (AD-9). Nur dann — wo Authentik gar nicht

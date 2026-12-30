@@ -77,7 +77,7 @@ nur die Verwaltung.
 Entscheid 0017 verlangte, offene Rechtsfragen als Einstellung der Gemeinschaft
 zu führen. Das Konzept mit Begründung je Frage, Massstab für die Vorgabe,
 Blöcken und Akzeptanzkriterien:
-`.auftraege/2026-10-20-votum-lesarten-konzept.md`. Fachliche
+`.auftraege/erledigt/2026-10-20-votum-lesarten-konzept.md`. Fachliche
 Gegenprüfung am Volltext am 20.10.2026 durch einen eigenen Agenten; sie hat C2
 eingeengt und die strenge Vorgabe bei L2 gekippt.
 

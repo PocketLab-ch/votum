@@ -14,7 +14,7 @@
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { alsKennung } from './kennungen';
-import type { Verlaufsfilter } from '#lib/domain/verlaufsfilter.js';
+import { VERWALTUNGSEREIGNISSE, type Verlaufsfilter } from '#lib/domain/verlaufsfilter.js';
 import { EREIGNISARTEN, PROTOKOLLVORGANGSARTEN } from '#lib/domain/verlauf.js';
 
 export interface Verlaufszeile {
@@ -200,9 +200,29 @@ function gehoertZu(
 	`;
 }
 
+/** Was die Aufrufer über den Filter hinaus sagen. */
+interface Sicht {
+	/** Ohne Ereignisse über Konten und Dienste (`VERWALTUNGSEREIGNISSE`), für die Sitzungsleitung. */
+	ohneVerwaltung?: boolean;
+}
+
+function sichtbar(tx: postgres.TransactionSql, sicht: Sicht) {
+	return sicht.ohneVerwaltung
+		? tx`NOT (event_type LIKE ANY(${VERWALTUNGSEREIGNISSE.map((anfang) => `${anfang}%`)}::text[]))`
+		: tx`true`;
+}
+
 export async function leseVerlauf(
 	operatorId: string,
-	optionen: Verlaufsfilter & { seite?: number } = {}
+	optionen: Verlaufsfilter & Sicht & { seite?: number } = {}
+): Promise<{ zeilen: Verlaufszeile[]; weitere: boolean; gesamt: number }> {
+	return alsBetreiber(operatorId, (tx) => leseVerlaufIn(tx, optionen));
+}
+
+/** Wie `leseVerlauf`, in einer schon offenen Transaktion. */
+export async function leseVerlaufIn(
+	tx: postgres.TransactionSql,
+	optionen: Verlaufsfilter & Sicht & { seite?: number } = {}
 ): Promise<{ zeilen: Verlaufszeile[]; weitere: boolean; gesamt: number }> {
 	// Nur ganze Seiten (Codeprüfung B2, 16.10.2026): `?seite=0.01` oder `1e20`
 	// liefen als Bruch oder Exponent in `OFFSET`, PostgreSQL wies das mit 22P02
@@ -222,41 +242,40 @@ export async function leseVerlauf(
 	const von = optionen.von?.trim() || null;
 	const bis = optionen.bis?.trim() || null;
 
-	const zeilen = await alsBetreiber(operatorId, async (tx) => {
-		return tx<
-			{
-				id: string;
-				event_type: string;
-				subject_type: string | null;
-				subject_id: string | null;
-				actor_label: string;
-				detail: Record<string, unknown>;
-				occurred_at: Date;
-				clock_source: string;
-				gesamt: string;
-			}[]
-		>`
-			SELECT id, event_type, subject_type, subject_id, actor_label, detail, occurred_at,
-			       clock_source, count(*) OVER () AS gesamt
-			FROM audit_entry
-			WHERE (${art}::text IS NULL OR event_type = ${art})
-			  AND (${bereich}::text IS NULL OR split_part(event_type, '.', 1) = ${bereich})
-			  AND (${gegenstand}::text IS NULL OR subject_id = ${gegenstand})
-			  AND ${gehoertZu(tx, versammlung, gemeinschaft, abend)}
-			  AND (${von}::text IS NULL
-			       OR occurred_at >= (${von}::date)::timestamp AT TIME ZONE 'Europe/Zurich')
-			  AND (${bis}::text IS NULL
-			       OR occurred_at < ((${bis}::date + 1)::timestamp AT TIME ZONE 'Europe/Zurich'))
-			  AND (${muster}::text IS NULL
-			       OR actor_label ILIKE ${muster}
-			       OR event_type ILIKE ${muster}
-			       OR coalesce(subject_type, '') ILIKE ${muster}
-			       OR coalesce(subject_id::text, '') ILIKE ${muster}
-			       OR detail::text ILIKE ${muster})
-			ORDER BY occurred_at DESC, id DESC
-			LIMIT ${grenze} OFFSET ${seite * SEITENGROESSE}
-		`;
-	});
+	const zeilen = await tx<
+		{
+			id: string;
+			event_type: string;
+			subject_type: string | null;
+			subject_id: string | null;
+			actor_label: string;
+			detail: Record<string, unknown>;
+			occurred_at: Date;
+			clock_source: string;
+			gesamt: string;
+		}[]
+	>`
+		SELECT id, event_type, subject_type, subject_id, actor_label, detail, occurred_at,
+		       clock_source, count(*) OVER () AS gesamt
+		FROM audit_entry
+		WHERE ${sichtbar(tx, optionen)}
+		  AND (${art}::text IS NULL OR event_type = ${art})
+		  AND (${bereich}::text IS NULL OR split_part(event_type, '.', 1) = ${bereich})
+		  AND (${gegenstand}::text IS NULL OR subject_id = ${gegenstand})
+		  AND ${gehoertZu(tx, versammlung, gemeinschaft, abend)}
+		  AND (${von}::text IS NULL
+		       OR occurred_at >= (${von}::date)::timestamp AT TIME ZONE 'Europe/Zurich')
+		  AND (${bis}::text IS NULL
+		       OR occurred_at < ((${bis}::date + 1)::timestamp AT TIME ZONE 'Europe/Zurich'))
+		  AND (${muster}::text IS NULL
+		       OR actor_label ILIKE ${muster}
+		       OR event_type ILIKE ${muster}
+		       OR coalesce(subject_type, '') ILIKE ${muster}
+		       OR coalesce(subject_id::text, '') ILIKE ${muster}
+		       OR detail::text ILIKE ${muster})
+		ORDER BY occurred_at DESC, id DESC
+		LIMIT ${grenze} OFFSET ${seite * SEITENGROESSE}
+	`;
 
 	const weitere = zeilen.length > SEITENGROESSE;
 
@@ -291,7 +310,7 @@ export async function leseVerlauf(
  */
 export async function holeBereiche(
 	operatorId: string,
-	optionen: Verlaufsfilter = {}
+	optionen: Verlaufsfilter & Sicht = {}
 ): Promise<{ bereich: string; anzahl: number }[]> {
 	const gegenstand = optionen.gegenstand?.trim() || null;
 	const versammlung = alsKennung(optionen.versammlung);
@@ -305,7 +324,8 @@ export async function holeBereiche(
 		return tx<{ bereich: string; anzahl: string }[]>`
 			SELECT split_part(event_type, '.', 1) AS bereich, count(*) AS anzahl
 			FROM audit_entry
-			WHERE (${gegenstand}::text IS NULL OR subject_id = ${gegenstand})
+			WHERE ${sichtbar(tx, optionen)}
+			  AND (${gegenstand}::text IS NULL OR subject_id = ${gegenstand})
 			  AND ${gehoertZu(tx, versammlung, gemeinschaft, abend)}
 			  AND (${von}::text IS NULL
 			       OR occurred_at >= (${von}::date)::timestamp AT TIME ZONE 'Europe/Zurich')
@@ -358,76 +378,82 @@ export async function holeVorgaengeFuerProtokoll(
 	operatorId: string,
 	meetingId: string
 ): Promise<Protokollvorgang[]> {
+	return alsBetreiber(operatorId, (tx) => holeVorgaengeFuerProtokollIn(tx, meetingId));
+}
+
+/** Wie `holeVorgaengeFuerProtokoll`, in einer schon offenen Transaktion. */
+export async function holeVorgaengeFuerProtokollIn(
+	tx: postgres.TransactionSql,
+	meetingId: string
+): Promise<Protokollvorgang[]> {
 	// Die Liste steht im Kern, damit der Wächter sie gegen `ABWEICHUNGSARTEN`
 	// halten kann: Eine Abweichung der Leitung geht nie ins Protokoll.
 	const ARTEN = [...PROTOKOLLVORGANGSARTEN];
 
-	return alsBetreiber(operatorId, async (tx) => {
-		/*
-		 * **Zwei Wege zur Versammlung**, weil die Ereignisse verschieden hängen:
-		 * Die Unterbrechung am `meeting`, Rückzug und Ausstand am `agenda_item`.
-		 *
-		 * **Und ein dritter für entfernte Traktanden** (Auftrag D,
-		 * Produktentscheid 01.10.2026: «Folgeblock»). Ein Ausstand lässt sich im
-		 * Entwurf erklären, und dort lässt sich das Traktandum entfernen; seine
-		 * Kennung steht danach in keiner Zeile mehr, und ohne den Zweig fehlte
-		 * der Vorgang hier, während der Verlauf ihn behielt. Gefunden heisst
-		 * nicht gedruckt: Im Protokoll hat ein entferntes Traktandum keine Zeile,
-		 * an die `holeAuswertung` den Vorgang hängen könnte, und das bleibt so
-		 * (siehe `entfernteTraktanden`). `entfernteTraktanden` ist derselbe Baustein,
-		 * den `gehoertZu` dafür braucht, und die Angaben des Entfernen-Ereignisses
-		 * tragen die Versammlung für diese eine Art verlässlich; das Warum steht
-		 * bei der Funktion. Für die Zuordnung über `detail` gibt es keinen
-		 * vierten Weg.
-		 */
-		/*
-		 * **`id::text` in der Unterabfrage**, weil `audit_entry.subject_id` text ist
-		 * und `agenda_item.id` uuid. Ohne die Umwandlung sagt Postgres «operator
-		 * does not exist: text = uuid», und die Protokollseite antwortet mit einem
-		 * 500er. Gefunden hat es der Durchstich, kein Fachtest — die sehen kein SQL.
-		 *
-		 * **Und die Begründung steht HIER, nicht als `--`-Kommentar im SQL:** Ein
-		 * Backtick um einen Spaltennamen beendet das Tagged Template mitten im
-		 * Text; die Datei ist danach nicht mehr parsebar, und die ganze Anwendung
-		 * antwortet mit 500. Zweites Mal am selben Tag hineingelaufen (das erste
-		 * Mal in Migration 072).
-		 *
-		 * `svelte-check` meldet das zuverlässig (TS1005). Aufgefallen ist es
-		 * trotzdem erst im Durchstich — weil ich nach der Änderung direkt den
-		 * Durchstich startete, statt zuerst zu prüfen. Der Prüflauf hat hier keine
-		 * Lücke; ich hatte ihn nur nicht laufen lassen.
-		 */
-		const zeilen = await tx<
-			{
-				event_type: string;
-				subject_type: string | null;
-				subject_id: string | null;
-				actor_label: string;
-				detail: Record<string, unknown>;
-				occurred_at: Date;
-			}[]
-		>`
-			SELECT a.event_type, a.subject_type, a.subject_id, a.actor_label, a.detail, a.occurred_at
-			  FROM audit_entry a
-			 WHERE a.event_type = ANY(${ARTEN})
-			   AND (
-			         (a.subject_type = 'meeting' AND a.subject_id = ${meetingId})
-			      OR (a.subject_type = 'agenda_item' AND a.subject_id IN (
-			            SELECT id::text FROM agenda_item WHERE meeting_id = ${meetingId}
-			         ))
-			      OR (a.subject_type = 'agenda_item' AND a.subject_id IN (
-			            ${entfernteTraktanden(tx, meetingId)}
-			         ))
-			   )
-			 ORDER BY a.occurred_at
-		`;
+	/*
+	 * **Zwei Wege zur Versammlung**, weil die Ereignisse verschieden hängen:
+	 * Die Unterbrechung am `meeting`, Rückzug und Ausstand am `agenda_item`.
+	 *
+	 * **Und ein dritter für entfernte Traktanden** (Auftrag D,
+	 * Produktentscheid 01.10.2026: «Folgeblock»). Ein Ausstand lässt sich im
+	 * Entwurf erklären, und dort lässt sich das Traktandum entfernen; seine
+	 * Kennung steht danach in keiner Zeile mehr, und ohne den Zweig fehlte
+	 * der Vorgang hier, während der Verlauf ihn behielt. Gefunden heisst
+	 * nicht gedruckt: Im Protokoll hat ein entferntes Traktandum keine Zeile,
+	 * an die `holeAuswertung` den Vorgang hängen könnte, und das bleibt so
+	 * (siehe `entfernteTraktanden`). `entfernteTraktanden` ist derselbe Baustein,
+	 * den `gehoertZu` dafür braucht, und die Angaben des Entfernen-Ereignisses
+	 * tragen die Versammlung für diese eine Art verlässlich; das Warum steht
+	 * bei der Funktion. Für die Zuordnung über `detail` gibt es keinen
+	 * vierten Weg.
+	 */
+	/*
+	 * **`id::text` in der Unterabfrage**, weil `audit_entry.subject_id` text ist
+	 * und `agenda_item.id` uuid. Ohne die Umwandlung sagt Postgres «operator
+	 * does not exist: text = uuid», und die Protokollseite antwortet mit einem
+	 * 500er. Gefunden hat es der Durchstich, kein Fachtest — die sehen kein SQL.
+	 *
+	 * **Und die Begründung steht HIER, nicht als `--`-Kommentar im SQL:** Ein
+	 * Backtick um einen Spaltennamen beendet das Tagged Template mitten im
+	 * Text; die Datei ist danach nicht mehr parsebar, und die ganze Anwendung
+	 * antwortet mit 500. Zweites Mal am selben Tag hineingelaufen (das erste
+	 * Mal in Migration 072).
+	 *
+	 * `svelte-check` meldet das zuverlässig (TS1005). Aufgefallen ist es
+	 * trotzdem erst im Durchstich — weil ich nach der Änderung direkt den
+	 * Durchstich startete, statt zuerst zu prüfen. Der Prüflauf hat hier keine
+	 * Lücke; ich hatte ihn nur nicht laufen lassen.
+	 */
+	const zeilen = await tx<
+		{
+			event_type: string;
+			subject_type: string | null;
+			subject_id: string | null;
+			actor_label: string;
+			detail: Record<string, unknown>;
+			occurred_at: Date;
+		}[]
+	>`
+		SELECT a.event_type, a.subject_type, a.subject_id, a.actor_label, a.detail, a.occurred_at
+		  FROM audit_entry a
+		 WHERE a.event_type = ANY(${ARTEN})
+		   AND (
+		         (a.subject_type = 'meeting' AND a.subject_id = ${meetingId})
+		      OR (a.subject_type = 'agenda_item' AND a.subject_id IN (
+		            SELECT id::text FROM agenda_item WHERE meeting_id = ${meetingId}
+		         ))
+		      OR (a.subject_type = 'agenda_item' AND a.subject_id IN (
+		            ${entfernteTraktanden(tx, meetingId)}
+		         ))
+		   )
+		 ORDER BY a.occurred_at
+	`;
 
-		return zeilen.map((z) => ({
-			art: z.event_type,
-			traktandumId: z.subject_type === 'agenda_item' ? z.subject_id : null,
-			handelnder: z.actor_label,
-			angaben: z.detail ?? {},
-			zeitpunkt: z.occurred_at.toISOString()
-		}));
-	});
+	return zeilen.map((z) => ({
+		art: z.event_type,
+		traktandumId: z.subject_type === 'agenda_item' ? z.subject_id : null,
+		handelnder: z.actor_label,
+		angaben: z.detail ?? {},
+		zeitpunkt: z.occurred_at.toISOString()
+	}));
 }

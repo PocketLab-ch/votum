@@ -23,7 +23,8 @@
  * den Namen ändert?» Die Antwort steht unten als Prüfung, nicht als Behauptung.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { findeBenutzer } from '#lib/server/authentik.js';
+import { einmalcodePruefwert, findeBenutzer } from '#lib/server/authentik.js';
+import { loeseEinmalcodeEin, merkePerson, wartendePerson } from '#lib/server/erstanmeldung.js';
 import {
 	aendereRolle,
 	holeKonten,
@@ -44,6 +45,9 @@ let verwalter: string;
 function wer() {
 	return { operatorId: betreiber, userId: verwalter, label: 'Prüflauf Verwaltung' };
 }
+
+/** Der Einmalcode aller Konten, die `konto` mit offenem Fenster anlegt. */
+const CODE = 'ABCD-EFGH-JKMN';
 
 /** Eine Authentik-Person, wie sie vom Dienst zurückkäme. */
 function person(u: { sub: string; name?: string; email?: string | null }) {
@@ -71,9 +75,9 @@ async function konto(u: {
 }): Promise<string> {
 	const [z] = await admin<{ id: string }[]>`
 		INSERT INTO app_user (operator_id, username, display_name, password_hash, role,
-		                      email, oidc_link_until, oidc_subject)
+		                      email, oidc_link_until, oidc_link_code_hash, oidc_subject)
 		VALUES (${betreiber}, ${u.username}, ${u.name ?? 'Prüflauf ' + u.username}, 'x', 'chair',
-		        ${u.email}, ${u.offenBis}, ${u.kennung ?? null})
+		        ${u.email}, ${u.offenBis}, ${u.offenBis && einmalcodePruefwert(CODE)}, ${u.kennung ?? null})
 		RETURNING id
 	`;
 	return z.id;
@@ -102,7 +106,7 @@ describe('Erstverknüpfung über die Adresse', () => {
 			offenBis: fensterEnde(new Date())
 		});
 
-		const gefunden = await findeBenutzer(person({ sub: 'kennung-offen', email: 'offen@example.ch' }));
+		const gefunden = await findeBenutzer(person({ sub: 'kennung-offen', email: 'offen@example.ch' }), CODE);
 		expect(gefunden?.id).toBe(id);
 
 		const nachher = await standVon(id);
@@ -118,7 +122,7 @@ describe('Erstverknüpfung über die Adresse', () => {
 			email: 'verlauf@example.ch',
 			offenBis: fensterEnde(new Date())
 		});
-		await findeBenutzer(person({ sub: 'kennung-verlauf', email: 'verlauf@example.ch' }));
+		await findeBenutzer(person({ sub: 'kennung-verlauf', email: 'verlauf@example.ch' }), CODE);
 
 		const eintraege = await admin<{ event_type: string }[]>`
 			SELECT event_type FROM audit_entry
@@ -135,7 +139,7 @@ describe('Erstverknüpfung über die Adresse', () => {
 		});
 
 		expect(
-			await findeBenutzer(person({ sub: 'kennung-ab', email: 'abgelaufen@example.ch' }))
+			await findeBenutzer(person({ sub: 'kennung-ab', email: 'abgelaufen@example.ch' }), CODE)
 		).toBeNull();
 		expect((await standVon(id)).oidc_subject).toBeNull();
 	});
@@ -147,7 +151,7 @@ describe('Erstverknüpfung über die Adresse', () => {
 			offenBis: null
 		});
 
-		expect(await findeBenutzer(person({ sub: 'kennung-zu', email: 'zu@example.ch' }))).toBeNull();
+		expect(await findeBenutzer(person({ sub: 'kennung-zu', email: 'zu@example.ch' }), CODE)).toBeNull();
 		expect((await standVon(id)).oidc_subject).toBeNull();
 	});
 
@@ -160,7 +164,7 @@ describe('Erstverknüpfung über die Adresse', () => {
 		await admin`UPDATE app_user SET disabled_at = now() WHERE id = ${id}`;
 
 		expect(
-			await findeBenutzer(person({ sub: 'kennung-ad', email: 'ausserdienst@example.ch' }))
+			await findeBenutzer(person({ sub: 'kennung-ad', email: 'ausserdienst@example.ch' }), CODE)
 		).toBeNull();
 		expect((await standVon(id)).oidc_subject).toBeNull();
 	});
@@ -186,7 +190,7 @@ describe('Erstverknüpfung über die Adresse', () => {
 			benutzername: 'prueflauf-namensweg',
 			anzeigename: 'Prüflauf Namensweg',
 			email: 'jemand.anders@example.ch'
-		});
+		}, CODE);
 		expect(gefunden).toBeNull();
 		expect((await standVon(id)).oidc_subject).toBeNull();
 	});
@@ -207,8 +211,8 @@ describe('Erstverknüpfung über die Adresse', () => {
 		});
 
 		const [a, b] = await Promise.all([
-			findeBenutzer(person({ sub: 'kennung-wett-a', email: 'wettlauf@example.ch' })),
-			findeBenutzer(person({ sub: 'kennung-wett-b', email: 'wettlauf@example.ch' }))
+			findeBenutzer(person({ sub: 'kennung-wett-a', email: 'wettlauf@example.ch' }), CODE),
+			findeBenutzer(person({ sub: 'kennung-wett-b', email: 'wettlauf@example.ch' }), CODE)
 		]);
 
 		expect([a, b].filter(Boolean)).toHaveLength(1);
@@ -224,12 +228,12 @@ describe('Erstverknüpfung über die Adresse', () => {
 			offenBis: fensterEnde(new Date())
 		});
 		expect(
-			await findeBenutzer(person({ sub: 'kennung-erst', email: 'zweitanlauf@example.ch' }))
+			await findeBenutzer(person({ sub: 'kennung-erst', email: 'zweitanlauf@example.ch' }), CODE)
 		).not.toBeNull();
 		// Dieselbe Adresse, andere Kennung: Das Fenster ist zu, die Adresse gehört
 		// jetzt einer Kennung.
 		expect(
-			await findeBenutzer(person({ sub: 'kennung-zweit', email: 'zweitanlauf@example.ch' }))
+			await findeBenutzer(person({ sub: 'kennung-zweit', email: 'zweitanlauf@example.ch' }), CODE)
 		).toBeNull();
 	});
 
@@ -258,7 +262,8 @@ describe('Erstverknüpfung über die Adresse', () => {
 		});
 
 		const gefunden = await findeBenutzer(
-			person({ sub: 'kennung-wiedereintritt', email: 'wiedereintritt-neu@example.ch' })
+			person({ sub: 'kennung-wiedereintritt', email: 'wiedereintritt-neu@example.ch' }),
+			CODE
 		);
 		expect(gefunden).toBeNull();
 		// Entscheidend: Das neue Konto hat die Kennung NICHT bekommen. Sonst
@@ -278,19 +283,19 @@ describe('Erstverknüpfung über die Adresse', () => {
 		const zweiter = await pruefbetreiber('Prüflauf Zweiter Betreiber');
 		const [a] = await admin<{ id: string }[]>`
 			INSERT INTO app_user (operator_id, username, display_name, password_hash, role,
-			                      email, oidc_link_until)
+			                      email, oidc_link_until, oidc_link_code_hash)
 			VALUES (${betreiber}, 'prueflauf-doppel-a', 'Prüflauf Doppel A', 'x', 'chair',
-			        'doppelt@example.ch', ${fensterEnde(new Date())})
+			        'doppelt@example.ch', ${fensterEnde(new Date())}, ${einmalcodePruefwert(CODE)})
 			RETURNING id`;
 		const [b] = await admin<{ id: string }[]>`
 			INSERT INTO app_user (operator_id, username, display_name, password_hash, role,
-			                      email, oidc_link_until)
+			                      email, oidc_link_until, oidc_link_code_hash)
 			VALUES (${zweiter}, 'prueflauf-doppel-b', 'Prüflauf Doppel B', 'x', 'chair',
-			        'doppelt@example.ch', ${fensterEnde(new Date())})
+			        'doppelt@example.ch', ${fensterEnde(new Date())}, ${einmalcodePruefwert(CODE)})
 			RETURNING id`;
 
 		expect(
-			await findeBenutzer(person({ sub: 'kennung-doppelt', email: 'doppelt@example.ch' }))
+			await findeBenutzer(person({ sub: 'kennung-doppelt', email: 'doppelt@example.ch' }), CODE)
 		).toBeNull();
 		expect((await standVon(a.id)).oidc_subject).toBeNull();
 		expect((await standVon(b.id)).oidc_subject).toBeNull();
@@ -310,7 +315,7 @@ describe('Erstverknüpfung über die Adresse', () => {
 			benutzername: 'prueflauf-namenlos',
 			anzeigename: '   ',
 			email: 'namenlos@example.ch'
-		});
+		}, CODE);
 		expect((await standVon(id)).display_name).toBe('Von der Verwaltung erfasst');
 	});
 
@@ -327,7 +332,7 @@ describe('Erstverknüpfung über die Adresse', () => {
 			email: 'spur@example.ch',
 			offenBis: null
 		});
-		expect(await findeBenutzer(person({ sub: 'kennung-spur', email: 'spur@example.ch' }))).toBeNull();
+		expect(await findeBenutzer(person({ sub: 'kennung-spur', email: 'spur@example.ch' }), CODE)).toBeNull();
 
 		const eintraege = await admin<{ event_type: string; detail: { grund?: string } }[]>`
 			SELECT event_type, detail FROM audit_entry
@@ -350,7 +355,7 @@ describe('Erstverknüpfung über die Adresse', () => {
 			benutzername: 'prueflauf-leernameneu',
 			anzeigename: '',
 			email: 'leernameneu@example.ch'
-		});
+		}, CODE);
 		expect(gefunden?.displayName).toBe('Von der Verwaltung erfasst');
 		expect((await standVon(id)).display_name).toBe('Von der Verwaltung erfasst');
 	});
@@ -361,7 +366,7 @@ describe('Erstverknüpfung über die Adresse', () => {
 			email: 'ohnemail@example.ch',
 			offenBis: fensterEnde(new Date())
 		});
-		expect(await findeBenutzer(person({ sub: 'kennung-ohne', email: null }))).toBeNull();
+		expect(await findeBenutzer(person({ sub: 'kennung-ohne', email: null }), CODE)).toBeNull();
 	});
 
 	it('findet über die Kennung und zieht den Namen aus Authentik nach', async () => {
@@ -374,7 +379,8 @@ describe('Erstverknüpfung über die Adresse', () => {
 		});
 
 		const gefunden = await findeBenutzer(
-			person({ sub: 'kennung-fest', name: 'Neuer Name', email: 'kennung@example.ch' })
+			person({ sub: 'kennung-fest', name: 'Neuer Name', email: 'kennung@example.ch' }),
+			CODE
 		);
 		expect(gefunden?.id).toBe(id);
 		// Der zurückgegebene Name ist der neue — sonst trüge ausgerechnet diese
@@ -679,7 +685,8 @@ describe('Die Verknüpfung wieder lösen', () => {
 			offenBis: fensterEnde(new Date())
 		});
 		const gefunden = await findeBenutzer(
-			person({ sub: 'kennung-prueflauf-freigabe-alt', email: 'freigabe-neu@example.ch' })
+			person({ sub: 'kennung-prueflauf-freigabe-alt', email: 'freigabe-neu@example.ch' }),
+			CODE
 		);
 		expect(gefunden?.id).toBe(neu);
 	});
@@ -708,12 +715,13 @@ describe('Die Verknüpfung wieder lösen', () => {
 		await loeseVerknuepfung(wer(), id);
 		// Ohne Fenster kommt niemand herein — auch nicht mit derselben Kennung.
 		expect(
-			await findeBenutzer(person({ sub: 'kennung-neu', email: 'prueflauf-erneut@example.ch' }))
+			await findeBenutzer(person({ sub: 'kennung-neu', email: 'prueflauf-erneut@example.ch' }), CODE)
 		).toBeNull();
 
-		await setzeVerknuepfungsfenster(wer(), id, true);
+		const { einmalcode } = await setzeVerknuepfungsfenster(wer(), id, true);
 		const gefunden = await findeBenutzer(
-			person({ sub: 'kennung-neu', email: 'prueflauf-erneut@example.ch' })
+			person({ sub: 'kennung-neu', email: 'prueflauf-erneut@example.ch' }),
+			einmalcode!
 		);
 		expect(gefunden?.id).toBe(id);
 		expect((await standVon(id)).oidc_subject).toBe('kennung-neu');
@@ -754,7 +762,8 @@ describe('Eine gelöste Kennung kehrt nur zum eigenen Konto zurück', () => {
 
 		// Schritt 2: In Authentik die fremde Adresse eintragen und anmelden.
 		const gefunden = await findeBenutzer(
-			person({ sub: 'kennung-angreifer', email: 'zielkonto@example.ch' })
+			person({ sub: 'kennung-angreifer', email: 'zielkonto@example.ch' }),
+			ziel.einmalcode
 		);
 
 		expect(gefunden).toBeNull();
@@ -770,10 +779,11 @@ describe('Eine gelöste Kennung kehrt nur zum eigenen Konto zurück', () => {
 		});
 		await admin`UPDATE app_user SET password_hash = 'x' WHERE id = ${id}`;
 		await loeseVerknuepfung(wer(), id);
-		await setzeVerknuepfungsfenster(wer(), id, true);
+		const { einmalcode } = await setzeVerknuepfungsfenster(wer(), id, true);
 
 		const gefunden = await findeBenutzer(
-			person({ sub: 'kennung-rueckkehr', email: 'rueckkehr@example.ch' })
+			person({ sub: 'kennung-rueckkehr', email: 'rueckkehr@example.ch' }),
+			einmalcode!
 		);
 		expect(gefunden?.id).toBe(id);
 		expect((await standVon(id)).oidc_subject).toBe('kennung-rueckkehr');
@@ -793,12 +803,139 @@ describe('Eine gelöste Kennung kehrt nur zum eigenen Konto zurück', () => {
 		});
 		await loeseVerknuepfung(wer(), fremd.id);
 
-		await findeBenutzer(person({ sub: 'kennung-spur2', email: 'spurziel@example.ch' }));
+		await findeBenutzer(person({ sub: 'kennung-spur2', email: 'spurziel@example.ch' }), CODE);
 
 		const eintraege = await admin<{ event_type: string; detail: { grund?: string } }[]>`
 			SELECT event_type, detail FROM audit_entry
 			WHERE subject_type = 'app_user' AND subject_id = ${ziel}`;
 		const abweisung = eintraege.find((e) => e.event_type === 'user.link.rejected');
 		expect(abweisung?.detail.grund).toBe('kennung_anderswo');
+	});
+});
+
+describe('Der Einmalcode zur ersten Anmeldung', () => {
+	let nr = 0;
+	/** Ein frisch angelegtes Konto, wie die Verwaltung es anlegt, samt Code. */
+	async function neuesKonto() {
+		const username = `prueflauf-code${++nr}`;
+		const k = await legeKontoAn(wer(), {
+			username,
+			displayName: 'Prüflauf Code',
+			email: `${username}@example.ch`,
+			rolle: 'admin',
+			kennwort: 'wolke turm ziegel morgen',
+			wiederholung: 'wolke turm ziegel morgen'
+		});
+		return { ...k, email: `${username}@example.ch`, einmalcode: k.einmalcode! };
+	}
+	const abweisungen = async (id: string) =>
+		(
+			await admin<{ grund: string }[]>`
+				SELECT detail->>'grund' AS grund FROM audit_entry
+				WHERE subject_id = ${id} AND event_type = 'user.link.rejected' ORDER BY id
+			`
+		).map((z) => z.grund);
+
+	it('verbindet mit passender Adresse und offenem Fenster allein noch nicht', async () => {
+		const k = await neuesKonto();
+		const wer = person({ sub: `kennung-${k.username}`, email: k.email });
+
+		expect(await findeBenutzer(wer, null)).toBeNull();
+		// Der Rückweg von Authentik ist noch kein Fehlversuch.
+		expect(await abweisungen(k.id)).toEqual([]);
+
+		expect(await findeBenutzer(wer, 'ZZZZ-ZZZZ-ZZZZ')).toBeNull();
+		expect(await findeBenutzer(wer, '')).toBeNull();
+		expect(await abweisungen(k.id)).toEqual(['code_falsch', 'code_falsch']);
+		expect((await standVon(k.id)).oidc_subject).toBeNull();
+
+		// Kleinschreibung und fehlende Striche schaden nicht: Der Code wird getippt.
+		const getippt = k.einmalcode.toLowerCase().replaceAll('-', ' ');
+		expect((await findeBenutzer(wer, getippt))?.id).toBe(k.id);
+	});
+
+	it('genügt nicht ohne die Adresse des Kontos', async () => {
+		const k = await neuesKonto();
+		const fremd = person({ sub: 'kennung-code-fremd', email: 'jemand.anders@example.ch' });
+		expect(await findeBenutzer(fremd, k.einmalcode)).toBeNull();
+		expect((await standVon(k.id)).oidc_subject).toBeNull();
+	});
+
+	it('gilt nur, bis das Fenster neu geöffnet, geschlossen oder die Adresse geändert wird', async () => {
+		const k = await neuesKonto();
+		const wert = person({ sub: `kennung-${k.username}`, email: k.email });
+		const { einmalcode: zweiter } = await setzeVerknuepfungsfenster(wer(), k.id, true);
+		expect(zweiter).not.toBe(k.einmalcode);
+		expect(await findeBenutzer(wert, k.einmalcode)).toBeNull();
+
+		await setzeVerknuepfungsfenster(wer(), k.id, false);
+		await setzeAngaben(wer(), k.id, 'Prüflauf Code', `neu.${k.email}`);
+		const [{ hash }] = await admin<{ hash: string | null }[]>`
+			SELECT oidc_link_code_hash AS hash FROM app_user WHERE id = ${k.id}
+		`;
+		expect(hash).toBeNull();
+	});
+
+	it('steht nirgends im Klartext', async () => {
+		const k = await neuesKonto();
+		const blank = k.einmalcode.replaceAll('-', '');
+		const [{ konto, verlauf }] = await admin<{ konto: string; verlauf: string }[]>`
+			SELECT (SELECT to_jsonb(u)::text FROM app_user u WHERE u.id = ${k.id}) AS konto,
+			       (SELECT string_agg(detail::text, ' ') FROM audit_entry WHERE subject_id = ${k.id}) AS verlauf
+		`;
+		for (const text of [konto, verlauf]) {
+			expect(text).not.toContain(k.einmalcode);
+			expect(text).not.toContain(blank);
+		}
+	});
+
+	it('lässt kein offenes Fenster ohne Code zu', async () => {
+		await expect(
+			admin`
+				INSERT INTO app_user (operator_id, username, display_name, role, email, oidc_link_until)
+				VALUES (${betreiber}, 'prueflauf-ohnecode', 'Prüflauf', 'chair', 'ohnecode@example.ch',
+				        now() + interval '1 day')
+			`
+		).rejects.toThrow(/app_user_fenster_mit_code/);
+	});
+
+	it('führt die wartende Person mit dem Code ans Ziel, danach wartet niemand mehr', async () => {
+		const k = await neuesKonto();
+		const merkmal = merkePerson(person({ sub: `kennung-${k.username}`, email: k.email }), '/tage');
+		expect(wartendePerson(merkmal)?.benutzername).toBe(`kennung-${k.username}`);
+		expect((await loeseEinmalcodeEin(merkmal, 'ZZZZ-ZZZZ-ZZZZ')).art).toBe('abgelehnt');
+		const ergebnis = await loeseEinmalcodeEin(merkmal, k.einmalcode);
+		expect(ergebnis).toMatchObject({ art: 'verknuepft', ziel: '/tage', benutzer: { id: k.id } });
+		expect(wartendePerson(merkmal)).toBeNull();
+	});
+
+	it('nimmt nach zehn falschen Codes keinen mehr an, auch nicht nach neuer Anmeldung', async () => {
+		const k = await neuesKonto();
+		const wert = person({ sub: `kennung-${k.username}`, email: k.email });
+		const jetzt = Date.now();
+		const erstes = merkePerson(wert, '/', jetzt);
+		const versuche = await Promise.all(
+			Array.from({ length: 14 }, () => loeseEinmalcodeEin(erstes, 'ZZZZ-ZZZZ-ZZZZ', jetzt))
+		);
+		expect(versuche.filter((v) => v.art === 'abgelehnt')).toHaveLength(10);
+
+		const zweites = merkePerson(wert, '/', jetzt + 1000);
+		expect(await loeseEinmalcodeEin(zweites, k.einmalcode, jetzt + 1000)).toEqual({
+			art: 'gesperrt',
+			verbleibendSekunden: 599
+		});
+		// Nach Ablauf der Frist wieder, ohne Zutun der Verwaltung.
+		const spaeter = jetzt + 600_500;
+		expect((await loeseEinmalcodeEin(zweites, k.einmalcode, spaeter)).art).toBe('verknuepft');
+	});
+
+	it('gibt nach einer neuen Anmeldung wieder zehn Minuten zum Eintippen', async () => {
+		const wert = person({ sub: 'kennung-frist', email: 'frist@example.ch' });
+		const jetzt = Date.now();
+		const erstes = merkePerson(wert, '/', jetzt);
+		await loeseEinmalcodeEin(erstes, 'ZZZZ-ZZZZ-ZZZZ', jetzt);
+		expect(wartendePerson(erstes, jetzt + 601_000)).toBeNull();
+		const zweites = merkePerson(wert, '/', jetzt + 540_000);
+		expect(wartendePerson(zweites, jetzt + 1_100_000)).not.toBeNull();
 	});
 });

@@ -188,7 +188,9 @@
 	<p>
 		Die Blätter unter <code>stimmnachweis/</code> weisen das Stimmverhalten namentlich
 		aus. Sie sind für eine Nachfrage und für den Streitfall gedacht und nicht zur
-		Verteilung an die Gemeinschaft bestimmt. Wer das Paket weitergibt, gibt sie mit.
+		Verteilung an die Gemeinschaft bestimmt. Dasselbe gilt nach einer geheimen Abstimmung für
+		<code>daten/geheime-stimmen.json</code> und <code>daten/geheime-weisungen.json</code>. Wer das
+		ganze Paket weitergibt, gibt sie mit.
 	</p>
 
 	<p>

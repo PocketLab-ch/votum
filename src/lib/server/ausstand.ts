@@ -49,7 +49,6 @@ import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
 import { abbrechenStattSchliessen } from '#lib/domain/abstimmung.js';
 import {
 	istVertreterkennung,
-	VERTRETERKENNUNG_VORSATZ,
 	vertreterkennung,
 	vollmachtsschluessel
 } from '#lib/domain/vollmacht.js';
@@ -133,7 +132,7 @@ export async function holeAusstand(operatorId: Id, traktandumId: Id): Promise<Au
 		`;
 		return zeilen.map((z) => ({
 			id: z.id,
-			parteiId: z.party_id ?? VERTRETERKENNUNG_VORSATZ + (z.holder_key ?? ''),
+			parteiId: z.party_id ?? vertreterkennung(z.holder_key ?? ''),
 			vertreter: z.party_id === null,
 			// Der Name kommt aus den Stammdaten; fehlt die Partei dort, bleibt die
 			// Kennung stehen statt einer leeren Zeile. Beim Vertreter ohne Partei

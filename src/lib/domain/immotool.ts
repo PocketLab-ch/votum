@@ -360,6 +360,16 @@ export function alsUebernahmedateien(
 		...[...spaltenJeVerteiler.values()].map((s) => `quota_${s}`)
 	];
 
+	/*
+	 * **Die Spalte nur, wenn die Quelle das Feld führt.** Ein leeres Feld nimmt
+	 * bei der Übernahme eine hinterlegte Kennung weg (`domain/uebernahme.ts`).
+	 * Ein älterer immotool-Stand kennt das Feld gar nicht; mit leerer Spalte
+	 * verlören bei der nächsten Übernahme alle ihre Anmeldung.
+	 */
+	const fuehrtKennungen = daten.units.some((u) =>
+		u.owners.some((o) => o.authentik_uuid !== undefined)
+	);
+
 	const eigentuemerzeilen = [...parteien.values()].map((p) => [
 		p.ref,
 		// `display_name` bleibt leer: Die Übernahme setzt den Namen aus den
@@ -368,7 +378,7 @@ export function alsUebernahmedateien(
 		p.personen.join(' | '),
 		p.eigentumsform,
 		String(p.personen.length),
-		p.authentik ?? ''
+		...(fuehrtKennungen ? [p.authentik ?? ''] : [])
 	]);
 
 	// Widersprüche in immotool: gemeldet, nicht stillschweigend geglättet. Sie
@@ -426,7 +436,7 @@ export function alsUebernahmedateien(
 				'person_names',
 				'ownership_type',
 				'person_count',
-				'person_authentik'
+				...(fuehrtKennungen ? ['person_authentik'] : [])
 			],
 			...eigentuemerzeilen
 		]),

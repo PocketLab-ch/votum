@@ -80,6 +80,15 @@ describe('Eine Vollmacht erfassen', () => {
 		);
 	});
 
+	it('begrenzt Name und Bemerkung, gezählt in Zeichen', () => {
+		const mit = (bevollmaechtigtName: string, bemerkung?: string) =>
+			pruefeEingabe({ vertreteneId: 's-1', bevollmaechtigtName, bemerkung });
+		expect(mit('😀'.repeat(200)).bevollmaechtigtName).toBe('😀'.repeat(200));
+		expect(() => mit('K'.repeat(201))).toThrow(/höchstens 200 Zeichen/);
+		expect(mit('Ruth Kunz', 'b'.repeat(500)).bemerkung).toHaveLength(500);
+		expect(() => mit('Ruth Kunz', 'b'.repeat(501))).toThrow(/höchstens 500 Zeichen/);
+	});
+
 	it('weist einen zu kurzen Namen ab', () => {
 		expect(() => pruefeEingabe({ vertreteneId: 's-1', bevollmaechtigtName: 'K' })).toThrow(
 			FachlicherFehler

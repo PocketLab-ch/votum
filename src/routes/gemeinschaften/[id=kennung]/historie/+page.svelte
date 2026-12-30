@@ -131,7 +131,7 @@
 		{#each data.eingespielte as e (e.id)}
 			<li>
 				<a href="/gemeinschaften/{data.gemeinschaft.id}/eingespielt/{e.id}">
-					<span class="datum">{punktdatum(e.datum)}</span>
+					<span class="datum">{e.datum ? punktdatum(e.datum) : 'ohne Datum'}</span>
 					<span class="haupt">
 						<!--
 							Art und Stufe aus dem Manifest, in denselben Worten wie die eigenen

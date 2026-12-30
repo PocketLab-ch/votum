@@ -304,7 +304,30 @@ const ANMELDUNG_AUTHENTIK: Woerterbuch = {
 /** Der Weg der Konto-Verknüpfung (`user.link.established`, `weg`). */
 const VERKNUEPFUNGSWEG: Woerterbuch = {
 	erstverknuepfung_adresse:
-		'bei der ersten Anmeldung über Authentik, erkannt an der dienstlichen E-Mail-Adresse'
+		'bei der ersten Anmeldung über Authentik, erkannt an der dienstlichen E-Mail-Adresse',
+	erstverknuepfung_code:
+		'bei der ersten Anmeldung über Authentik, mit E-Mail-Adresse und Einmalcode der Verwaltung'
+};
+
+/** Warum eine Erstverknüpfung nicht zustande kam (`user.link.rejected`, `grund`). */
+const ABWEISUNGSGRUND: Woerterbuch = {
+	ausser_dienst: 'das Konto steht ausser Dienst',
+	schon_verknuepft: 'das Konto ist schon verknüpft',
+	ohne_adresse: 'am Konto steht keine E-Mail-Adresse',
+	kein_fenster: 'die erste Anmeldung war nicht geöffnet',
+	fenster_abgelaufen: 'die Frist für die erste Anmeldung war abgelaufen',
+	kennung_anderswo: 'die Person war zuletzt mit einem anderen Konto verknüpft',
+	code_falsch: 'der Einmalcode stimmte nicht',
+	wettlauf: 'die erste Anmeldung wurde im selben Moment geschlossen'
+};
+
+/** Warum die Anmeldung für eine Eigentümerzeile wegfiel (`party.login.removed`, `grund`). */
+const KENNUNGSGRUND: Woerterbuch = {
+	name: 'Name oder Art des Eigentümers geändert',
+	person: 'eine andere Person zugeordnet',
+	vertretung: 'die Vertretung geändert',
+	mitberechtigung: 'eine mitberechtigte Person geändert oder entfernt',
+	uebernahme: 'bei der Übernahme der Stammdaten'
 };
 
 /** Wer die Verknüpfung gelöst hat (`user.link.released`, `durch`). */
@@ -480,6 +503,8 @@ const JE_ART: Readonly<Record<string, Readonly<Record<string, Woerterbuch>>>> = 
 	[EREIGNISARTEN.anmeldung]: { method: ANMELDUNG_LOKAL },
 	[EREIGNISARTEN.anmeldungAuthentik]: { method: ANMELDUNG_AUTHENTIK },
 	[EREIGNISARTEN.kontoVerknuepft]: { weg: VERKNUEPFUNGSWEG },
+	[EREIGNISARTEN.kontoVerknuepfungAbgewiesen]: { grund: ABWEISUNGSGRUND },
+	[EREIGNISARTEN.parteiAnmeldungEntfernt]: { grund: KENNUNGSGRUND },
 	[EREIGNISARTEN.kontoVerknuepfungGeloest]: { durch: GELOEST_DURCH },
 	[EREIGNISARTEN.erfordernisGesetzt]: { quelle: VERLAUF_ERFORDERNISQUELLEN },
 	[EREIGNISARTEN.erfordernisUebersteuert]: { vorschlagQuelle: VERLAUF_ERFORDERNISQUELLEN },

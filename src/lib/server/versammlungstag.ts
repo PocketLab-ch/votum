@@ -14,6 +14,7 @@ import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { stelleBeschlussfaehigkeitFest, type Feststellungsgrundlage } from '#lib/domain/beschlussfaehigkeit.js';
 import { beteiligungDerAnwesenden, standVon } from '#lib/domain/anwesenheit.js';
 import { bestaetigeAnwesenheit, holeAnwesenheitsereignisse } from './anwesenheit';
+import { mitVertretung } from './einlassaktionen';
 import { parteienAmTag } from './personen';
 import { holeMomentaufnahme } from './freigabe';
 import { holeAnwesenheitsregeln } from './reglement';
@@ -940,6 +941,8 @@ export interface Einlassbefund {
 		parteiId: Id | null;
 		/** Was geschehen ist: neu erfasst, war schon da, oder warum nicht. */
 		ergebnis: 'erfasst' | 'schon_anwesend' | 'nicht_laufend';
+		/** Was mit der Vollmacht geschah, als Satz mit Leerzeichen davor; sonst leer (`mitVertretung`). */
+		folgen: string;
 	}[];
 }
 
@@ -987,7 +990,7 @@ export async function lasseEin(
 	const zeilen: Einlassbefund['zeilen'] = [];
 	for (const p of parteien) {
 		if (zustaende.get(p.meetingId) !== 'laufend') {
-			zeilen.push({ ...p, parteiId: null, ergebnis: 'nicht_laufend' });
+			zeilen.push({ ...p, parteiId: null, ergebnis: 'nicht_laufend', folgen: '' });
 			continue;
 		}
 		const ergebnis = await bestaetigeAnwesenheit(
@@ -1000,7 +1003,8 @@ export async function lasseEin(
 		zeilen.push({
 			...p,
 			parteiId: ergebnis.parteiId,
-			ergebnis: ergebnis.neu ? 'erfasst' : 'schon_anwesend'
+			ergebnis: ergebnis.neu ? 'erfasst' : 'schon_anwesend',
+			folgen: mitVertretung(ergebnis)
 		});
 	}
 

@@ -6,7 +6,7 @@
 
 ## Wortlaut
 
-Frage 1 des Vorschlags vom 16.11.2026 (`.auftraege/2026-11-16-votum-pendenzen-vorschlag.md`),
+Frage 1 des Vorschlags vom 16.11.2026 (`.auftraege/erledigt/2026-11-16-votum-pendenzen-vorschlag.md`),
 gestellt in K0 der Kaskade `.auftraege/2026-11-19-votum-pendenzen-kaskade.md`, sinngemäss: Welche
 Klauseln müssen vor dem ersten Einsatz gebaut sein? Auf die Nachfrage, ob Stockwerkeigentum und
 Miteigentum am selben Abend tagen können sollen, gewählte Antwort:

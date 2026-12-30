@@ -141,7 +141,20 @@ export interface Token {
 	inhalt: Uint8Array;
 }
 
+/**
+ * Obergrenzen, weit über dem, was Zeitstempeldienste liefern.
+ *
+ * Geprüft wird die Unterschrift gegen jedes mitgelieferte Zertifikat, und jedes
+ * Mal über alle signierten Attribute. Ohne Grenzen bestimmte die Datei, wie lange
+ * das dauert.
+ */
+const HOECHSTE_ZERTIFIKATE = 20;
+const HOECHSTE_ATTRIBUTLAENGE = 64 * 1024;
+/** Prüfsummen, Seriennummern und Zufallswerte; die längste Prüfsumme hat 64 Bytes. */
+const HOECHSTE_WERTLAENGE = 128;
+
 function alsHex(b: Uint8Array): string {
+	if (b.length > HOECHSTE_WERTLAENGE) throw new DerFehler('Ein Wert ist länger als vorgesehen.');
 	return [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 
@@ -153,6 +166,17 @@ function alsHex(b: Uint8Array): string {
  * Sicherheit vortäuscht.
  */
 export function leseAntwort(daten: Uint8Array): Zeitstempelbefund {
+	try {
+		return zerlegeAntwort(daten);
+	} catch (fehler) {
+		if (fehler instanceof DerFehler) throw fehler;
+		// Fehlt ein Glied, greift der Code darunter ins Leere. Das ist eine unlesbare
+		// Antwort, kein Ausfall des Dienstes, und muss auch so heissen.
+		throw new DerFehler('Der Aufbau ist nicht der eines Zeitstempels.');
+	}
+}
+
+function zerlegeAntwort(daten: Uint8Array): Zeitstempelbefund {
 	const { element: aussen } = lies(daten);
 	if (aussen.kennzeichen !== SEQUENCE) throw new DerFehler('Keine TimeStampResp.');
 	const teile = kinder(aussen);
@@ -203,6 +227,9 @@ function leseToken(contentInfo: Element): Token {
 	for (const teil of sd.slice(3)) {
 		if (teil.kennzeichen === 0xa0) {
 			for (const z of folge(teil.inhalt)) zertifikate.push(z.roh);
+			if (zertifikate.length > HOECHSTE_ZERTIFIKATE) {
+				throw new DerFehler('Mehr Zertifikate, als ein Zeitstempel braucht.');
+			}
 		} else if (teil.kennzeichen === 0x31) {
 			signerInfos = teil;
 		}
@@ -243,6 +270,9 @@ function leseSignatur(signerInfos: Element): Token['signatur'] {
 	// si: version, sid, digestAlgorithm, [0] signedAttrs?, signatureAlgorithm, signature
 	const signedAttrs = si.find((e) => e.kennzeichen === 0xa0);
 	if (!signedAttrs) return null;
+	if (signedAttrs.inhalt.length > HOECHSTE_ATTRIBUTLAENGE) {
+		throw new DerFehler('Die signierten Angaben sind länger als vorgesehen.');
+	}
 
 	/*
 	 * **Neu ausgezeichnet als SET.** RFC 5652 §5.4: Signiert wird die

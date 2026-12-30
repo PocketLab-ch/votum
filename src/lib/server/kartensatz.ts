@@ -41,12 +41,12 @@ export interface Handelnder {
  * Erzeugt Zugänge und stellt alles zusammen, was auf die Karten gehört.
  *
  * `basis` kommt aus `herkunft()` (`#lib/server/herkunft.js`): die feste Angabe
- * `ORIGIN`, wenn es eine gibt, sonst die aufrufende Adresse. Der Rückfall ist
- * für den lokalen Betrieb im Versammlungsraum da — dort ist die aufrufende
- * Adresse die des Notebooks im WLAN und nicht die des Servers, und eine fest
- * hinterlegte führte die Eigentümer ins Leere.
+ * `ORIGIN`, wenn es eine gibt, sonst die aufrufende Adresse. Den Rückfall
+ * gibt es nur noch am Entwicklungsserver: Im Betrieb ist `ORIGIN` Pflicht
+ * (`src/env.ts`), auch auf dem Notebook im Versammlungsraum, wo sie auf dessen
+ * Adresse im WLAN zeigt.
  *
- * **Auf einem erreichbaren Server gehört `ORIGIN` gesetzt** (Audit B-15): Was
+ * **Warum die feste Angabe zählt** (Audit B-15): Was
  * hier hereinkommt, wird **gedruckt**, und eine gedruckte Karte lässt sich nicht
  * zurückrufen.
  */

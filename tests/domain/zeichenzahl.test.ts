@@ -30,6 +30,30 @@ describe('zeichenzahl', () => {
 	it('zählt die leere Zeichenkette als null', () => {
 		expect(zeichenzahl('')).toBe(0);
 	});
+
+	it('zählt gemischten Text und halbe Paare wie die Zerlegung in Zeichen', () => {
+		for (const text of ['a😀b😀', '😀😀', '👩‍👩‍👧', '\ud83d', '\ude00', '\ude00\ud83d', '\ud83d\ud83d\ude00', 'x\ude00\ude00']) {
+			expect(zeichenzahl(text)).toBe([...text].length);
+		}
+	});
+
+	it('zählt auch einen sehr langen Text, ohne eine Liste anzulegen', () => {
+		// Der Spreizoperator liefe über den Zeichenlauf der Zeichenkette.
+		const urspruenglich = String.prototype[Symbol.iterator];
+		let zerlegt = 0;
+		String.prototype[Symbol.iterator] = function (this: string) {
+			zerlegt++;
+			return urspruenglich.call(this);
+		};
+		let zahl: number;
+		try {
+			zahl = zeichenzahl('a'.repeat(5_000_000) + BILDZEICHEN);
+		} finally {
+			String.prototype[Symbol.iterator] = urspruenglich;
+		}
+		expect(zahl).toBe(5_000_001);
+		expect(zerlegt).toBe(0);
+	});
 });
 
 /*

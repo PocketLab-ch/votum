@@ -110,8 +110,8 @@ vi.mock('#lib/server/zeitstempel.js', async (importOriginal) => {
 	const echt = await importOriginal<typeof import('#lib/server/zeitstempel.js')>();
 	return {
 		...echt,
-		bezeuge: async (operatorId: string, pruefsumme: string) =>
-			pruefBezeuge.ergebnis ? { ...pruefBezeuge.ergebnis, roh: null } : echt.bezeuge(operatorId, pruefsumme)
+		bezeuge: async (...angaben: Parameters<typeof echt.bezeuge>) =>
+			pruefBezeuge.ergebnis ? { ...pruefBezeuge.ergebnis, roh: null } : echt.bezeuge(...angaben)
 	};
 });
 
@@ -161,7 +161,8 @@ async function abgeschlossen(
 	 * Die erste Abstimmung ist geheim (Migration 141). Für die Paketprobe, die
 	 * die getrennte Datei `daten/geheime-stimmen.json` nachweist.
 	 */
-	mitGeheim = false
+	mitGeheim = false,
+	wahl: 'yes' | 'no' = 'yes'
 ) {
 	const g = await erstelleGemeinschaft(handelnder(betreiber), {
 		name,
@@ -262,6 +263,23 @@ async function abgeschlossen(
 		// Nachweis — der Weg, den auch die Leitung geht.
 		await vermerkeVorlage(handelnder(betreiber), v.id, vollmacht.id);
 		await bestaetigeVollmacht(handelnder(betreiber), v.id, vollmacht.id);
+		// Bucher gibt Aebi Weisungen mit, zu jedem Antrag eine; dazu die eines Hauses,
+		// wie `erfasseWeisung` sie in den Verlauf schreibt.
+		// Beide Einträge nennen denselben Titel: Er lässt sich ändern und wieder verwenden.
+		for (const [traktandum, wahl] of [
+			[t.id, 'nein'],
+			...(zweites ? [[zweites.id, 'enthaltung']] : [])
+		]) {
+			await admin`
+				INSERT INTO proxy_recommendation (operator_id, proxy_id, agenda_item_id, choice, wording)
+				VALUES (${betreiber}, ${vollmacht.id}, ${traktandum}, ${wahl}, 'Prüflauf')
+			`;
+			await admin`
+				INSERT INTO audit_entry (operator_id, actor_label, event_type, subject_type, subject_id, detail)
+				VALUES (${betreiber}, 'Prüflauf', 'instruction.recorded', 'meeting', ${v.id},
+				        ${admin.json({ traktandum: 'Dachrinne', traktandumId: traktandum, haus: 'Bucher', haltung: wahl, bemerkung: `Weisung ${wahl}` })})
+			`;
+		}
 	}
 	await eroeffneVersammlung(handelnder(betreiber), v.id);
 	await bestaetigeAnwesenheit(handelnder(betreiber), v.id, parteien[0], 'von_hand');
@@ -283,7 +301,7 @@ async function abgeschlossen(
 		// der Vollmacht, und `gibStimmenAb` liest den Anwesenheitsstand.
 		(mitVollmacht ? parteien.slice(0, 1) : parteien).map((parteiId) => ({
 			parteiId,
-			wahl: 'yes' as const
+			wahl
 		})),
 		true,
 		'Prüflauf: von der Sitzungsleitung erfasst'
@@ -2160,5 +2178,93 @@ describe('Geheime Abstimmung im Paket', () => {
 		const text = await textVonSeite(blatt![1]);
 		expect(text).toContain('Geheime Abstimmung');
 		expect(text).toContain('vertraulich');
+	});
+
+	it('nennt in keiner anderen Datei, wer nicht zugestimmt hat', async () => {
+		const { versammlung } = await abgeschlossen(
+			'Siegelweg Geheim Namen', '2026-12-12', true, false, false, false, true, 'no'
+		);
+		await versiegle(handelnder(betreiber), versammlung, '2026-12-12 21:30:00');
+		const { entpacke } = await import('./zip');
+		const dateien = entpacke((await holePaket(betreiber, versammlung)) as Uint8Array);
+		// Jede offene JSON-Datei: kein Objekt trägt einen Namen neben einer Wahl.
+		const wahlworte = new Set(['nein', 'no', 'yes', 'enthaltung', 'abstain', 'ohne_abgabe', 'uneinheitlich']);
+		const funde: string[] = [];
+		const suche = (wert: unknown, ort: string): void => {
+			if (!wert || typeof wert !== 'object') return;
+			const werte = Object.values(wert);
+			if (
+				werte.some((w) => w === 'Aebi' || w === 'Bucher') &&
+				werte.some((w) => typeof w === 'string' && wahlworte.has(w))
+			) {
+				funde.push(`${ort}: ${JSON.stringify(wert)}`);
+			}
+			for (const [k, w] of Object.entries(wert)) suche(w, `${ort}/${k}`);
+		};
+		for (const [pfad, inhalt] of dateien) {
+			if (!pfad.endsWith('.json') || pfad === 'daten/geheime-stimmen.json') continue;
+			suche(JSON.parse(new TextDecoder().decode(inhalt)), pfad);
+		}
+		expect(funde).toEqual([]);
+	});
+
+	it('führt die Weisungen dazu nur in der vertraulichen Datei, die übrigen weiter offen (Entscheid 0090)', async () => {
+		// Die erste Abstimmung ist geheim, die zweite offen; zu beiden gibt es Weisungen.
+		const { versammlung } = await abgeschlossen(
+			'Siegelweg Geheim Weisung', '2026-12-13', true, true, true, false, true
+		);
+		await versiegle(handelnder(betreiber), versammlung, '2026-12-13 21:30:00');
+		const { entpacke } = await import('./zip');
+		const paket = (await holePaket(betreiber, versammlung)) as Uint8Array;
+		const dateien = entpacke(paket);
+		const text = (pfad: string) => new TextDecoder().decode(dateien.get(pfad));
+
+		const vertraulich = JSON.parse(text('daten/geheime-weisungen.json'));
+		expect(vertraulich.vollmachten).toHaveLength(1);
+		expect(vertraulich.vollmachten[0]).toMatchObject({ vertretene: 'Bucher', bevollmaechtigte: 'Aebi' });
+		expect(vertraulich.vollmachten[0].weisungen.map((w: { wahl: string }) => w.wahl)).toEqual(['nein']);
+		expect(vertraulich.verlauf).toHaveLength(1);
+		expect(vertraulich.verlauf[0].angaben.haltung).toBe('nein');
+
+		const [vollmacht] = JSON.parse(text('daten/vollmachten.json'));
+		expect(vollmacht.weisungen.map((w: { wahl: string }) => w.wahl)).toEqual(['enthaltung']);
+		expect(vollmacht.weisungenZuGeheimerAbstimmung).toBe('daten/geheime-weisungen.json');
+		const weisungen = JSON.parse(text('daten/verlauf.json')).filter(
+			(z: { art: string }) => z.art === 'instruction.recorded'
+		);
+		expect(weisungen).toHaveLength(2);
+		for (const w of weisungen) {
+			expect(w.angaben.haltung).toBe(w.angaben.vertraulich ? undefined : 'enthaltung');
+		}
+		// Das Wort der Weisung steht in keiner offenen Datei, auch nicht im Blatt.
+		for (const pfad of dateien.keys()) {
+			if (pfad.endsWith('.json') && !pfad.startsWith('daten/geheime-')) {
+				expect(text(pfad), pfad).not.toContain('Weisung nein');
+			}
+		}
+		const { PDFDocument } = await import('pdf-lib');
+		const { textVonSeite } = await import('./pdftext');
+		const blatt = dateien.get('Verlauf.pdf')!;
+		const seiten = (await PDFDocument.load(blatt)).getPageCount();
+		const blatttext = (
+			await Promise.all(Array.from({ length: seiten }, (_, i) => textVonSeite(blatt, i)))
+		).join(' ');
+		expect(blatttext).toContain('Weisung enthaltung');
+		expect(blatttext).not.toContain('Weisung nein');
+		// Und in keiner offenen Datei steht die vertretene Partei neben der Wahl «nein».
+		const nebeneinander = (wert: unknown): boolean => {
+			if (!wert || typeof wert !== 'object') return false;
+			const werte = Object.values(wert);
+			return (werte.includes('Bucher') && werte.includes('nein')) || werte.some(nebeneinander);
+		};
+		expect(nebeneinander(vertraulich)).toBe(true); // die Suche greift
+		for (const pfad of dateien.keys()) {
+			if (!pfad.endsWith('.json') || pfad.startsWith('daten/geheime-')) continue;
+			expect(nebeneinander(JSON.parse(text(pfad))), pfad).toBe(false);
+		}
+
+		const befund = await pruefePaket(betreiber, paket, null, null);
+		expect(befund.satz).toMatch(/^Das Siegel hält/);
+		expect(befund.lesefassung).toBe('stimmt');
 	});
 });

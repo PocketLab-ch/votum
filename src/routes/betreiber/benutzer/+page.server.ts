@@ -63,7 +63,14 @@ function handelnder(locals: App.Locals) {
 }
 
 /** Ein fachlicher Fehler wird zur Meldung am Feld, nicht zu einem Absturz. */
-async function versuche<T>(fn: () => Promise<T>, erfolg: (wert: T) => { hinweis: string }) {
+async function versuche<T>(
+	fn: () => Promise<T>,
+	erfolg: (wert: T) => {
+		hinweis: string;
+		/** Der Einmalcode für die erste Anmeldung; er erscheint nur in dieser einen Antwort. */
+		einmalcode?: { code: string; username: string; offenBis: string } | null;
+	}
+) {
 	try {
 		return erfolg(await fn());
 	} catch (fehler) {
@@ -87,7 +94,17 @@ export const actions: Actions = {
 					kennwort: String(d.get('kennwort') ?? ''),
 					wiederholung: String(d.get('wiederholung') ?? '')
 				}),
-			(konto) => ({ hinweis: `Konto «${konto.username}» ist angelegt.` })
+			(konto) => ({
+				hinweis: `Konto «${konto.username}» ist angelegt.`,
+				einmalcode:
+					istEingerichtet() && konto.einmalcode && konto.verknuepfungOffenBis
+						? {
+								code: konto.einmalcode,
+								username: konto.username,
+								offenBis: konto.verknuepfungOffenBis
+							}
+						: null
+			})
 		);
 	},
 
@@ -145,10 +162,11 @@ export const actions: Actions = {
 		const offen = text(d.get('offen')) === 'ja';
 		return versuche(
 			() => setzeVerknuepfungsfenster(handelnder(locals), text(d.get('konto')), offen),
-			({ offenBis }) => ({
+			({ offenBis, einmalcode, username }) => ({
 				hinweis: offenBis
 					? `Die erste Anmeldung über Authentik steht bis zum ${datumLang(tagVon(offenBis))} offen.`
-					: 'Die Erstverknüpfung ist geschlossen.'
+					: 'Die Erstverknüpfung ist geschlossen.',
+				einmalcode: offenBis && einmalcode ? { code: einmalcode, username, offenBis } : null
 			})
 		);
 	},

@@ -5,6 +5,7 @@
  * Rechneten sie getrennt, stünde eines Tages auf dem Papier eine andere Zahl
  * als auf dem Bildschirm — und niemand wüsste, welche gilt.
  */
+import type postgres from 'postgres';
 import { einsprachelesartProtokollsatz, kopfzaehlweiseProtokollsatz, lesartProtokollsatz, qualifiziertProtokollsatz, QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL, vergleichZaehltImProtokoll } from '#lib/domain/auszaehlung.js';
 import { EINSPRACHE_KNOTEN } from '#lib/domain/entscheidbaum.js';
 import { abgebrochen, massgebender } from '#lib/domain/abstimmung.js';
@@ -14,7 +15,7 @@ import {
 	findeErsetzung,
 	type Ersetzungslage
 } from '#lib/domain/folgeantragsersetzung.js';
-import { holeVorgaengeFuerProtokoll } from './verlaufsabfrage';
+import { holeVorgaengeFuerProtokollIn } from './verlaufsabfrage';
 import {
 	beschlossen,
 	ergebnisInWorten,
@@ -25,10 +26,10 @@ import {
 	erfordernisInWorten
 } from '#lib/domain/auszaehlung.js';
 import { stichentscheidInWorten, zaehlweiseImKopf } from '#lib/domain/gemeinschaft.js';
-import { holeDurchgaenge, holeErgebnis } from './abstimmung';
+import { ergebnisIn, holeDurchgaengeIn, holeErgebnis, type Durchgangsergebnis } from './abstimmung';
 import { alsBetreiber } from './db';
 import type { BetroffeneImDurchgang } from './betroffene';
-import { holeMomentaufnahme } from './freigabe';
+import { leseMomentaufnahme } from './freigabe';
 import {
 	PROTOKOLLVERMERK_UNIVERSAL_AUFGENOMMEN,
 	protokollvermerkReglement,
@@ -37,10 +38,10 @@ import {
 	reglementGestattet,
 	wiederEroeffenbar
 } from '#lib/domain/ausnahmen.js';
-import { holeGemeinschaft } from './gemeinschaften';
-import { holeTraktanden } from './traktanden';
-import { holeVersammlung } from './versammlungen';
-import { holeWidersprueche } from './universal';
+import { holeGemeinschaftIn } from './gemeinschaften';
+import { leseTraktanden } from './traktanden';
+import { holeVersammlungIn } from './versammlungen';
+import { leseWidersprueche } from './universal';
 import type { Auswertungszeile } from './pdf/auswertung';
 import type { Versammlung } from '#lib/domain/versammlung.js';
 import type { Id } from '#lib/domain/types.js';
@@ -102,13 +103,22 @@ export interface Auswertung {
  * bindung: meetingId — die Abfrage läuft unter der Zeilensperre des Betreibers
  *   und liest nur Traktanden dieser Versammlung.
  */
-export async function holeBeschlussvermerke(operatorId: Id, meetingId: Id): Promise<Set<Id>> {
-	return alsBetreiber(operatorId, async (tx) => {
-		const zeilen = await tx<{ id: string }[]>`
-			SELECT id FROM agenda_item WHERE meeting_id = ${meetingId} AND minute_decision
-		`;
-		return new Set(zeilen.map((z) => z.id));
-	});
+export async function holeBeschlussvermerke(
+	operatorId: Id,
+	meetingId: Id
+): Promise<Set<Id>> {
+	return alsBetreiber(operatorId, (tx) => holeBeschlussvermerkeIn(tx, meetingId));
+}
+
+/** Wie `holeBeschlussvermerke`, in einer schon offenen Transaktion. */
+export async function holeBeschlussvermerkeIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id
+): Promise<Set<Id>> {
+	const zeilen = await tx<{ id: string }[]>`
+		SELECT id FROM agenda_item WHERE meeting_id = ${meetingId} AND minute_decision
+	`;
+	return new Set(zeilen.map((z) => z.id));
 }
 
 /**
@@ -132,8 +142,22 @@ export async function ersetzungslage(
 	operatorId: Id,
 	meetingId: Id,
 	traktandumId: Id,
-	durchgaenge: Awaited<ReturnType<typeof holeDurchgaenge>>,
-	traktanden: Awaited<ReturnType<typeof holeTraktanden>>
+	durchgaenge: Awaited<ReturnType<typeof holeDurchgaengeIn>>,
+	traktanden: Awaited<ReturnType<typeof leseTraktanden>>
+): Promise<Ersetzungslage | null> {
+	return ersetzungslageMit((id) => holeErgebnis(operatorId, meetingId, id), traktandumId, durchgaenge, traktanden);
+}
+
+/**
+ * Wie `ersetzungslage`, mit dem Leser des Aufrufers: In einer offenen
+ * Transaktion liest er auf ihr. Eine Hülle um `alsBetreiber` öffnete sonst auch
+ * dann eine Transaktion, wenn nichts ersetzt ist und gar nichts gelesen wird.
+ */
+async function ersetzungslageMit(
+	leseErgebnis: (durchgangId: Id) => Promise<Durchgangsergebnis>,
+	traktandumId: Id,
+	durchgaenge: Awaited<ReturnType<typeof holeDurchgaengeIn>>,
+	traktanden: Awaited<ReturnType<typeof leseTraktanden>>
 ): Promise<Ersetzungslage | null> {
 	const ziele = new Map(
 		traktanden
@@ -151,7 +175,7 @@ export async function ersetzungslage(
 	};
 	const lageVon = async (id: string | null) => {
 		if (!id) return null;
-		const a = (await holeErgebnis(operatorId, meetingId, id)).auszaehlung;
+		const a = (await leseErgebnis(id)).auszaehlung;
 		return { lage: ergebnislage(a), grund: grundOhneBeschluss(a) };
 	};
 	const folge = await lageVon(fund.folgeDurchgangId);
@@ -194,15 +218,26 @@ export async function ersetzungslage(
 	};
 }
 
-export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Auswertung | null> {
-	const versammlung = await holeVersammlung(operatorId, meetingId);
+export async function holeAuswertung(
+	operatorId: Id,
+	meetingId: Id
+): Promise<Auswertung | null> {
+	return alsBetreiber(operatorId, (tx) => holeAuswertungIn(tx, meetingId));
+}
+
+/** Wie `holeAuswertung`, in einer schon offenen Transaktion. */
+export async function holeAuswertungIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id
+): Promise<Auswertung | null> {
+	const versammlung = await holeVersammlungIn(tx, meetingId);
 	if (!versammlung) return null;
 
 	const [traktanden, durchgaenge, momentaufnahme, gemeinschaft, vorgaenge, widersprueche, beschlussvermerke] = await Promise.all([
-		holeTraktanden(operatorId, meetingId),
-		holeDurchgaenge(operatorId, meetingId),
-		holeMomentaufnahme(operatorId, meetingId),
-		holeGemeinschaft(operatorId, versammlung.stwegId),
+		leseTraktanden(tx, meetingId),
+		holeDurchgaengeIn(tx, meetingId),
+		leseMomentaufnahme(tx, meetingId),
+		holeGemeinschaftIn(tx, versammlung.stwegId),
 		/*
 		 * **Was am Abend geschah, ausser dem Abstimmen** (22.08.2026, Befund D-02).
 		 *
@@ -216,9 +251,9 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 		 * wird ohnehin geschrieben, ist unveränderlich und trägt Zeitpunkt und
 		 * handelnde Person.
 		 */
-		holeVorgaengeFuerProtokoll(operatorId, meetingId),
-		holeWidersprueche(operatorId, meetingId),
-		holeBeschlussvermerke(operatorId, meetingId)
+		holeVorgaengeFuerProtokollIn(tx, meetingId),
+		leseWidersprueche(tx, meetingId),
+		holeBeschlussvermerkeIn(tx, meetingId)
 	]);
 
 	// Die Fundstelle des Stichentscheids liegt bei der Gemeinschaft: Sie belegt
@@ -260,7 +295,12 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 		const dazu = durchgaenge.filter((d) => d.traktandumId === t.knoten.id);
 		const m = massgebender(dazu);
 
-		const ersetzung = await ersetzungslage(operatorId, meetingId, t.knoten.id, durchgaenge, traktanden);
+		const ersetzung = await ersetzungslageMit(
+			(id) => ergebnisIn(tx, meetingId, id),
+			t.knoten.id,
+			durchgaenge,
+			traktanden
+		);
 
 		/*
 		 * **Der Widerspruch vor dem Eröffnen** (Migration 129). Der während einer
@@ -271,7 +311,7 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 		const vorDemEroeffnen = vorher && vorher.durchgangId === null ? vorher : null;
 		const universalvermerk = m?.universal?.stand ? protokollvermerkUniversal(m.universal.stand) : null;
 		const e =
-			m && m.zustand === 'geschlossen' ? await holeErgebnis(operatorId, meetingId, m.id) : null;
+			m && m.zustand === 'geschlossen' ? await ergebnisIn(tx, meetingId, m.id) : null;
 		const auszaehlung = e?.auszaehlung ?? null;
 
 		/*
@@ -285,7 +325,7 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 		const ueberholtNachRueckkommen = neuabstimmungNachRueckkommen(dazu, m);
 		const nachRueckkommen = ueberholtNachRueckkommen
 			? await (async () => {
-					const a = (await holeErgebnis(operatorId, meetingId, ueberholtNachRueckkommen.id))
+					const a = (await ergebnisIn(tx, meetingId, ueberholtNachRueckkommen.id))
 						.auszaehlung;
 					const lage = ergebnislage(a);
 					return {
@@ -325,7 +365,7 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 			// eröffnen, trägt er `korrektur` und einen wieder eröffenbaren Stand, und
 			// es stünden zwei widersprüchliche Sätze da (Codeprüfung 30.09.2026, M1).
 			if (d.ueberholtAm && wiederEroeffenbar(d.universal?.stand)) continue;
-			const a = (await holeErgebnis(operatorId, meetingId, d.id)).auszaehlung;
+			const a = (await ergebnisIn(tx, meetingId, d.id)).auszaehlung;
 			const lage = ergebnislage(a);
 			neuabstimmungen.push({
 				nummer: d.nummer,
@@ -354,7 +394,7 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 		const konsultativFrueher: NonNullable<Auswertungszeile['konsultativFrueher']> = [];
 		for (const d of [...dazu].sort((a, b) => a.nummer - b.nummer)) {
 			if (!d.konsultativ || (!d.ueberholtAm && !t.knoten.rueckzug)) continue;
-			const a = (await holeErgebnis(operatorId, meetingId, d.id)).auszaehlung;
+			const a = (await ergebnisIn(tx, meetingId, d.id)).auszaehlung;
 			if (!a) continue;
 			konsultativFrueher.push({
 				nummer: d.nummer,
@@ -380,7 +420,7 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 		}[] = [];
 		for (const d of [...dazu].sort((a, b) => a.nummer - b.nummer)) {
 			if (d.ueberholungsart !== 'rueckkommen') continue;
-			const lage = ergebnislage((await holeErgebnis(operatorId, meetingId, d.id)).auszaehlung);
+			const lage = ergebnislage((await ergebnisIn(tx, meetingId, d.id)).auszaehlung);
 			const ersetztDurch = d.ersetztDurchId
 				? durchgaenge.find((x) => x.id === d.ersetztDurchId)
 				: null;
@@ -428,7 +468,7 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 				if (durchgaenge.some((d) => d.rueckkommensantragId === r.knoten.id)) continue;
 				const rm = massgebender(durchgaenge.filter((d) => d.traktandumId === r.knoten.id));
 				if (!rm || rm.zustand !== 'geschlossen') continue;
-				const lage = ergebnislage((await holeErgebnis(operatorId, meetingId, rm.id)).auszaehlung);
+				const lage = ergebnislage((await ergebnisIn(tx, meetingId, rm.id)).auszaehlung);
 				if (lage !== 'angenommen' || !folgeDurchgang) continue;
 				rueckkommenOhneDurchgang = {
 					antrag: r.nummer,
@@ -447,7 +487,7 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 				if (durchgaenge.some((d) => d.rueckkommensantragId === r.knoten.id)) continue;
 				const rm = massgebender(durchgaenge.filter((d) => d.traktandumId === r.knoten.id));
 				if (!rm || rm.zustand !== 'geschlossen') continue;
-				const lage = ergebnislage((await holeErgebnis(operatorId, meetingId, rm.id)).auszaehlung);
+				const lage = ergebnislage((await ergebnisIn(tx, meetingId, rm.id)).auszaehlung);
 				if (lage !== 'angenommen') continue;
 				// Nur mit festem Ergebnis des geltenden (Codeprüfung Reste, N1).
 				const lageGeltend = ergebnislage(auszaehlung);
@@ -478,7 +518,7 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 		let rueckkommenStichentscheidOffen = false;
 		for (const d of dazu) {
 			if (d.ueberholungsart !== 'rueckkommen_erfolglos') continue;
-			if ((await holeErgebnis(operatorId, meetingId, d.id)).auszaehlung?.stichentscheidOffen) {
+			if ((await ergebnisIn(tx, meetingId, d.id)).auszaehlung?.stichentscheidOffen) {
 				rueckkommenStichentscheidOffen = true;
 			}
 		}
@@ -508,7 +548,7 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 			if (juengster.ueberholungsart !== 'korrektur') return null;
 			// Mit dem Ergebnis in Worten: Wirkung hat, was im Protokoll steht
 			// (Fachprüfung 30.09.2026, F-6; BGer 5C.254/2006 E. 3.1).
-			const a = (await holeErgebnis(operatorId, meetingId, juengster.id)).auszaehlung;
+			const a = (await ergebnisIn(tx, meetingId, juengster.id)).auszaehlung;
 			const lage = ergebnislage(a);
 			return {
 				nummer: juengster.nummer,
@@ -765,10 +805,27 @@ export async function holeAuswertung(operatorId: Id, meetingId: Id): Promise<Aus
 			 * Wertquoten dafür»), und diese Auswertung geht an alle Eigentümer.
 			 * Die Sitzungsleitung sieht sie weiter über `holeErgebnis`; hier
 			 * fallen sie weg. Der Satz darüber sagt nur erreicht/nicht erreicht.
+			 *
+			 * **Und ohne `ohneZustimmung`** (29.12.2026): Die Liste nennt je Partei,
+			 * ob sie Nein stimmte oder sich enthielt. Diese Auswertung steht auch im
+			 * Abschlusspaket, in einer Datei, die nicht vertraulich ist. Dasselbe
+			 * gilt für `betroffene.zugestimmt` bei der Form «nachher»: Dort steht,
+			 * wer mit Ja stimmte. Bei den übrigen Formen stehen darin bei geheimer
+			 * Abstimmung nur offene Erklärungen, sofern das Ergebnis nach der Regel
+			 * vom 16.10.2026 gerechnet ist. Hier und nicht in der Auszählung,
+			 * damit es auch für festgeschriebene Ergebnisse gilt.
 			 */
 			auszaehlung:
 				auszaehlung && auszaehlung.geheim
-					? { ...auszaehlung, hinweise: [] }
+					? {
+							...auszaehlung,
+							hinweise: [],
+							ohneZustimmung: [],
+							betroffene:
+								auszaehlung.betroffene.form === 'nachher'
+									? { ...auszaehlung.betroffene, zugestimmt: [] }
+									: auszaehlung.betroffene
+						}
 					: auszaehlung && konsultativ
 						? {
 								...auszaehlung,

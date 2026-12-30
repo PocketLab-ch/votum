@@ -12,7 +12,12 @@
 import postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { legeAb, liesHochgeladene } from './dateien';
-import { leseEreignisseJeMomentpartei, schreibeEreignis } from './anwesenheitsereignisse';
+import {
+	leseEreignisseJeMomentpartei,
+	reiheAnwesenheitEin,
+	schreibeEreignis
+} from './anwesenheitsereignisse';
+import { leseGeltendeVollmacht } from './ausuebung';
 import { standVon } from '#lib/domain/anwesenheit.js';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { abgeschlossen, type Versammlungszustand } from '#lib/domain/versammlung.js';
@@ -41,6 +46,7 @@ import {
 	type Vollmachtsherkunft,
 	type Vollmachtszustand
 } from '#lib/domain/vollmacht.js';
+import { begrenzteAuswahl } from '#lib/domain/auswahlliste.js';
 import type { Id } from '#lib/domain/types.js';
 
 interface Zeile {
@@ -155,7 +161,7 @@ function mitberechtigungAusVerlauf(tx: postgres.TransactionSql) {
 		         ORDER BY e.id LIMIT 1) AS mitberechtigung`;
 }
 
-async function leseVollmachten(
+export async function leseVollmachten(
 	tx: postgres.TransactionSql,
 	meetingId: Id
 ): Promise<Vollmacht[]> {
@@ -321,7 +327,8 @@ export async function erfasseVollmachten(
 		istVerwaltung?: boolean;
 	}
 ): Promise<Vollmacht[]> {
-	if (eingabe.vertritt.length === 0) {
+	const vertritt = begrenzteAuswahl(eingabe.vertritt, 'vertritt');
+	if (vertritt.length === 0) {
 		throw new FachlicherFehler(
 			'ohne_vertretene',
 			'Wählen Sie, für wen die Vollmacht gilt.',
@@ -329,10 +336,10 @@ export async function erfasseVollmachten(
 		);
 	}
 	// Ein Grund von Hand gilt für genau eine Partei (Produktentscheid 03.11.2026).
-	verlangeEinGrundEinePartei(eingabe.vertretungsgrund, eingabe.vertritt.length);
+	verlangeEinGrundEinePartei(eingabe.vertretungsgrund, vertritt.length);
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		const aus: Vollmacht[] = [];
-		for (const vertreteneId of eingabe.vertritt) {
+		for (const vertreteneId of vertritt) {
 			aus.push(
 				await erfasseInTx(tx, handelnder, meetingId, {
 					vertreteneId,
@@ -361,6 +368,7 @@ export async function erfasseInTx(
 	meetingId: Id,
 	eingabe: Vollmachtseingabe
 ): Promise<Vollmacht> {
+	await reiheAnwesenheitEin(tx, meetingId);
 	const roh = pruefeEingabe(eingabe);
 	await nurVorDemSchluss(tx, meetingId);
 
@@ -730,6 +738,7 @@ export async function bestaetigeInTx(
 	meetingId: Id,
 	id: Id
 ): Promise<Vollmacht> {
+	await reiheAnwesenheitEin(tx, meetingId);
 	await nurVorDemSchluss(tx, meetingId);
 	const v = await holeEine(tx, meetingId, id);
 	verlangeBestaetigbar(v);
@@ -767,6 +776,12 @@ export async function bestaetigeInTx(
 		                 confirmed_by_label = ${handelnder.label}
 		WHERE id = ${id} AND meeting_id = ${meetingId}
 	`;
+	/*
+	 * Ein noch offener Ausgabecode ging an die Partei selbst. Nach dem
+	 * Bestätigen eingelöst, sähe er aus wie der der dritten Person
+	 * (`ausuebung.ts` vergleicht mit dem Einlösen, nicht mit dem Ausgeben).
+	 */
+	if (!v.bevollmaechtigtId) await verwirfOffenenCode(tx, meetingId, v.vertreteneId);
 	await schreibeVerlauf(tx, handelnder, [
 		ereignis(EREIGNISARTEN.vollmachtBestaetigt, { art: 'proxy', id }, {
 			vollmacht: bezeichnung(v),
@@ -1011,20 +1026,21 @@ export async function weiseVollmachtZurueck(
 	meetingId: Id,
 	id: Id,
 	grund: string
-): Promise<Vollmacht> {
+): Promise<Vollmacht & { geraetAbgemeldet: boolean }> {
 	const wortlaut = verlangeGrund(grund);
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		await reiheAnwesenheitEin(tx, meetingId);
 		await nurVorDemSchluss(tx, meetingId);
 		const v = await holeEine(tx, meetingId, id);
 		verlangeBeendbar(v);
-		await beende(tx, handelnder, meetingId, id, 'zurueckgewiesen', wortlaut);
+		const geraetAbgemeldet = await beende(tx, handelnder, meetingId, id, 'zurueckgewiesen', wortlaut);
 		await schreibeVerlauf(tx, handelnder, [
 			ereignis(EREIGNISARTEN.vollmachtZurueckgewiesen, { art: 'proxy', id }, {
 				vollmacht: bezeichnung(v),
 				grund: wortlaut
 			})
 		]);
-		return holeEine(tx, meetingId, id);
+		return { ...(await holeEine(tx, meetingId, id)), geraetAbgemeldet };
 	});
 }
 
@@ -1033,20 +1049,21 @@ export async function widerrufeVollmacht(
 	meetingId: Id,
 	id: Id,
 	grund: string
-): Promise<Vollmacht> {
+): Promise<Vollmacht & { geraetAbgemeldet: boolean }> {
 	const wortlaut = verlangeGrund(grund);
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		await reiheAnwesenheitEin(tx, meetingId);
 		await nurVorDemSchluss(tx, meetingId);
 		const v = await holeEine(tx, meetingId, id);
 		verlangeBeendbar(v);
-		await beende(tx, handelnder, meetingId, id, 'widerrufen', wortlaut);
+		const geraetAbgemeldet = await beende(tx, handelnder, meetingId, id, 'widerrufen', wortlaut);
 		await schreibeVerlauf(tx, handelnder, [
 			ereignis(EREIGNISARTEN.vollmachtWiderrufen, { art: 'proxy', id }, {
 				vollmacht: bezeichnung(v),
 				grund: wortlaut
 			})
 		]);
-		return holeEine(tx, meetingId, id);
+		return { ...(await holeEine(tx, meetingId, id)), geraetAbgemeldet };
 	});
 }
 
@@ -1064,9 +1081,11 @@ async function beende(
 	 * eigenes Eintreffen — ihre Anwesenheit endet nicht, sie beginnt gerade.
 	 */
 	anwesenheitMitnehmen = true
-): Promise<void> {
-	const [vorher] = await tx<{ represented_id: string; name: string }[]>`
-		SELECT p.represented_id, v.display_name AS name
+): Promise<boolean> {
+	const [vorher] = await tx<{ represented_id: string; name: string; dritte: boolean }[]>`
+		SELECT p.represented_id, v.display_name AS name,
+		       -- Eine bloss erfasste hat nichts übertragen; das Gerät gehört dann der Partei.
+		       (p.holder_id IS NULL AND p.state = 'bestaetigt') AS dritte
 		FROM proxy p JOIN snapshot_party v ON v.id = p.represented_id
 		WHERE p.id = ${id} AND p.meeting_id = ${meetingId}
 	`;
@@ -1088,7 +1107,10 @@ async function beende(
 		WHERE id = ${id} AND meeting_id = ${meetingId}
 	`;
 
-	if (!anwesenheitMitnehmen) return;
+	const geraetAbgemeldet =
+		vorher.dritte && (await meldeDrittgeraetAb(tx, handelnder, meetingId, vorher));
+
+	if (!anwesenheitMitnehmen) return geraetAbgemeldet;
 
 	/*
 	 * **Wer nur durch die Vertretung anwesend war, ist es danach nicht mehr.**
@@ -1111,7 +1133,7 @@ async function beende(
 	 */
 	const bisher = await leseEreignisseJeMomentpartei(tx, meetingId, vorher.represented_id);
 	const stand = standVon(bisher);
-	if (stand?.zustand !== 'anwesend' || stand.weg !== 'vertretung') return;
+	if (stand?.zustand !== 'anwesend' || stand.weg !== 'vertretung') return geraetAbgemeldet;
 	await schreibeEreignis(
 		tx,
 		handelnder.operatorId,
@@ -1129,6 +1151,64 @@ async function beende(
 			{ partei: vorher.name, weg: 'vertretung', grund: 'Vertretung beendet' }
 		)
 	]);
+	return geraetAbgemeldet;
+}
+
+/** Nimmt einen ausgegebenen Code einer Partei zurück; wahr, wenn er noch galt. */
+async function verwirfOffenenCode(
+	tx: postgres.TransactionSql,
+	meetingId: Id,
+	snapshotPartyId: Id
+): Promise<boolean> {
+	const [offen] = await tx<{ id: string }[]>`
+		SELECT id FROM meeting_access
+		 WHERE meeting_id = ${meetingId} AND snapshot_party_id = ${snapshotPartyId}
+		   AND handout_hash IS NOT NULL AND handout_expires_at > now()
+	`;
+	await tx`
+		UPDATE meeting_access SET handout_hash = NULL, handout_expires_at = NULL
+		 WHERE meeting_id = ${meetingId} AND snapshot_party_id = ${snapshotPartyId}
+		   AND handout_hash IS NOT NULL
+	`;
+	return !!offen;
+}
+
+/**
+ * Meldet das Gerät einer dritten Person ab, deren Vollmacht endet
+ * (Produktentscheid 29.12.2026, `docs/entscheide/0089-vollmacht-und-eigenes-geraet.md`).
+ *
+ * Sie kam mit einem Ausgabecode der vertretenen Partei herein; ohne Vollmacht
+ * handelte das Gerät als diese Partei weiter. Abgemeldet wird jedes Gerät, das
+ * über einen Ausgabecode kam, auch eines von vor der Vollmacht: Ob die Person
+ * ihn zu früh bekam, ist ihm nicht anzusehen. Die Anmeldung mit der Karte gehört
+ * der Partei und bleibt. Ein noch offener Code verfällt.
+ */
+async function meldeDrittgeraetAb(
+	tx: postgres.TransactionSql,
+	handelnder: Handelnder & { operatorId: string },
+	meetingId: Id,
+	vertretene: { represented_id: Id; name: string }
+): Promise<boolean> {
+	const beendet = await tx<{ id: string }[]>`
+		UPDATE access_session s
+		   SET revoked_at = now(), revoked_reason = 'vollmacht_beendet'
+		  FROM meeting_access a
+		 WHERE a.id = s.meeting_access_id
+		   AND a.meeting_id = ${meetingId}
+		   AND a.snapshot_party_id = ${vertretene.represented_id}
+		   AND s.origin = 'ausgabe' AND s.revoked_at IS NULL
+		RETURNING s.id
+	`;
+	const codeVerworfen = await verwirfOffenenCode(tx, meetingId, vertretene.represented_id);
+	if (beendet.length === 0) return codeVerworfen;
+	await schreibeVerlauf(tx, handelnder, [
+		ereignis(
+			EREIGNISARTEN.zugangssitzungWiderrufen,
+			{ art: 'meeting', id: meetingId },
+			{ partei: vertretene.name, anzahl: beendet.length }
+		)
+	]);
+	return true;
 }
 
 // ── Was die Anwesenheit davon wissen muss ───────────────────────────────────
@@ -1199,7 +1279,7 @@ export async function beendeWegenEigenerAnwesenheit(
 	meetingId: Id,
 	vertreteneId: Id,
 	grund: string
-): Promise<string | null> {
+): Promise<{ name: string; geraetAbgemeldet: boolean } | null> {
 	const [z] = await tx<{ id: string; name: string }[]>`
 		SELECT p.id, coalesce(h.display_name, p.holder_name) AS name
 		FROM proxy p
@@ -1209,11 +1289,11 @@ export async function beendeWegenEigenerAnwesenheit(
 	`;
 	if (!z) return null;
 
-	await beende(tx, handelnder, meetingId, z.id, 'widerrufen', grund, false);
+	const geraetAbgemeldet = await beende(tx, handelnder, meetingId, z.id, 'widerrufen', grund, false);
 	await schreibeVerlauf(tx, handelnder, [
 		ereignis(EREIGNISARTEN.vollmachtWiderrufen, { art: 'proxy', id: z.id }, { grund, vertreter: z.name })
 	]);
-	return z.name;
+	return { name: z.name, geraetAbgemeldet };
 }
 
 /**
@@ -1345,40 +1425,46 @@ export async function holeNachweise(
 	operatorId: Id,
 	meetingId: Id
 ): Promise<Map<Id, Nachweis[]>> {
-	return alsBetreiber(operatorId, async (tx) => {
-		const zeilen = await tx<
-			{
-				subject_id: string;
-				id: string;
-				checksum: string;
-				original_name: string;
-				content_type: string;
-				size_bytes: number;
-				uploaded_at: Date;
-			}[]
-		>`
-			SELECT a.subject_id, a.id, a.checksum, a.original_name, a.content_type,
-			       a.size_bytes, a.uploaded_at
-			FROM attachment a
-			JOIN proxy p ON p.id = a.subject_id
-			WHERE a.subject_type = 'proxy' AND p.meeting_id = ${meetingId}
-			ORDER BY a.uploaded_at
-		`;
-		const aus = new Map<Id, Nachweis[]>();
-		for (const z of zeilen) {
-			const bisher = aus.get(z.subject_id) ?? [];
-			bisher.push({
-				id: z.id,
-				pruefsumme: z.checksum,
-				name: z.original_name,
-				art: z.content_type,
-				groesse: z.size_bytes,
-				hochgeladenAm: z.uploaded_at.toISOString()
-			});
-			aus.set(z.subject_id, bisher);
-		}
-		return aus;
-	});
+	return alsBetreiber(operatorId, (tx) => holeNachweiseIn(tx, meetingId));
+}
+
+/** Wie `holeNachweise`, in einer schon offenen Transaktion. */
+export async function holeNachweiseIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id
+): Promise<Map<Id, Nachweis[]>> {
+	const zeilen = await tx<
+		{
+			subject_id: string;
+			id: string;
+			checksum: string;
+			original_name: string;
+			content_type: string;
+			size_bytes: number;
+			uploaded_at: Date;
+		}[]
+	>`
+		SELECT a.subject_id, a.id, a.checksum, a.original_name, a.content_type,
+		       a.size_bytes, a.uploaded_at
+		FROM attachment a
+		JOIN proxy p ON p.id = a.subject_id
+		WHERE a.subject_type = 'proxy' AND p.meeting_id = ${meetingId}
+		ORDER BY a.uploaded_at
+	`;
+	const aus = new Map<Id, Nachweis[]>();
+	for (const z of zeilen) {
+		const bisher = aus.get(z.subject_id) ?? [];
+		bisher.push({
+			id: z.id,
+			pruefsumme: z.checksum,
+			name: z.original_name,
+			art: z.content_type,
+			groesse: z.size_bytes,
+			hochgeladenAm: z.uploaded_at.toISOString()
+		});
+		aus.set(z.subject_id, bisher);
+	}
+	return aus;
 }
 
 // ── Die Parteien zur Auswahl ────────────────────────────────────────────────
@@ -1399,26 +1485,35 @@ export interface Wahlpartei {
  * kennt die Speicherung nicht). Die Vollmacht braucht sie, denn sie hängt an
  * genau dieser Versammlung.
  */
-export async function holeParteien(operatorId: Id, meetingId: Id): Promise<Wahlpartei[]> {
-	return alsBetreiber(operatorId, async (tx) => {
-		const zeilen = await tx<
-			{ id: string; party_id: string; display_name: string; einheiten: string[] | null }[]
-		>`
-			SELECT p.id, p.party_id, p.display_name,
-			       array_remove(array_agg(u.label ORDER BY u.label), NULL) AS einheiten
-			FROM snapshot_party p
-			LEFT JOIN snapshot_unit u ON u.snapshot_party_id = p.id
-			WHERE p.meeting_id = ${meetingId}
-			GROUP BY p.id, p.party_id, p.display_name
-			ORDER BY p.display_name
-		`;
-		return zeilen.map((z) => ({
-			id: z.id,
-			parteiId: z.party_id,
-			name: z.display_name,
-			einheiten: z.einheiten ?? []
-		}));
-	});
+export async function holeParteien(
+	operatorId: Id,
+	meetingId: Id
+): Promise<Wahlpartei[]> {
+	return alsBetreiber(operatorId, (tx) => holeParteienIn(tx, meetingId));
+}
+
+/** Wie `holeParteien`, in einer schon offenen Transaktion. */
+export async function holeParteienIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id
+): Promise<Wahlpartei[]> {
+	const zeilen = await tx<
+		{ id: string; party_id: string; display_name: string; einheiten: string[] | null }[]
+	>`
+		SELECT p.id, p.party_id, p.display_name,
+		       array_remove(array_agg(u.label ORDER BY u.label), NULL) AS einheiten
+		FROM snapshot_party p
+		LEFT JOIN snapshot_unit u ON u.snapshot_party_id = p.id
+		WHERE p.meeting_id = ${meetingId}
+		GROUP BY p.id, p.party_id, p.display_name
+		ORDER BY p.display_name
+	`;
+	return zeilen.map((z) => ({
+		id: z.id,
+		parteiId: z.party_id,
+		name: z.display_name,
+		einheiten: z.einheiten ?? []
+	}));
 }
 
 // ── Was ein Gerät ausüben darf ──────────────────────────────────────────────
@@ -1450,13 +1545,19 @@ export interface Ausuebbar {
  * ein Knopf, der eine Stimme abgäbe, die nachher nicht zählt, wäre schlimmer als
  * keiner.
  *
+ * **Leer, wer selbst vertreten wird** (`ausuebung.ts`): Für diese Partei stimmt
+ * die bevollmächtigte Person. Das Gerät einer dritten Person bekommt nur die
+ * Partei, für die der Ausgabecode war.
+ *
  * bindung: eigeneParteiId — Die Bindung steht im Hilfsblock `WITH eigen AS (…
  *   WHERE meeting_id = ${meetingId} AND party_id = ${eigeneParteiId})`.
  */
 export async function holeAusuebbare(
 	operatorId: Id,
 	meetingId: Id,
-	eigeneParteiId: Id
+	eigeneParteiId: Id,
+	/** Der Prüfwert des Geräts (`Sitzungsbefund.geraet`). */
+	geraet: string | null = null
 ): Promise<Ausuebbar[]> {
 	return alsBetreiber(operatorId, async (tx) => {
 		const zeilen = await tx<
@@ -1500,7 +1601,16 @@ export async function holeAusuebbare(
 			-- muss. Die übrigen alphabetisch.
 			ORDER BY (p.id = (SELECT id FROM eigen)) DESC, p.display_name
 		`;
-		return zeilen.map((z) => ({
+		const eigen = zeilen.find((z) => z.eigene);
+		const vertreten = eigen
+			? await leseGeltendeVollmacht(tx, meetingId, eigen.id, geraet)
+			: null;
+		const erlaubt = !vertreten
+			? zeilen
+			: vertreten.diesesGeraet
+				? zeilen.filter((z) => z.eigene)
+				: [];
+		return erlaubt.map((z) => ({
 			id: z.id,
 			parteiId: z.party_id,
 			name: z.display_name,
@@ -1508,5 +1618,26 @@ export async function holeAusuebbare(
 			eigene: z.eigene,
 			vollmachtId: z.vollmacht_id
 		}));
+	});
+}
+
+/**
+ * Wer für diese Partei stimmt, wenn nicht sie selbst: der Name für die Seite
+ * `/z`, sonst `null`.
+ *
+ * bindung: parteiId — `snapshot_party` wird mit `meeting_id` gelesen.
+ */
+export async function holeVertretenDurch(
+	operatorId: Id,
+	meetingId: Id,
+	parteiId: Id,
+	geraet: string | null
+): Promise<string | null> {
+	return alsBetreiber(operatorId, async (tx) => {
+		const [p] = await tx<{ id: string }[]>`
+			SELECT id FROM snapshot_party WHERE meeting_id = ${meetingId} AND party_id = ${parteiId}
+		`;
+		const v = p ? await leseGeltendeVollmacht(tx, meetingId, p.id, geraet) : null;
+		return v && !v.diesesGeraet ? v.bevollmaechtigtName : null;
 	});
 }

@@ -5,22 +5,31 @@
  * ohne Internet funktionieren (AD-9). Authentik kommt in Epic 4 als zusätzlicher
  * Weg dazu, nie als Voraussetzung.
  */
+import type { Cookies } from '@sveltejs/kit';
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { isIP } from 'node:net';
 import argon2 from 'argon2';
-import { sql } from './db';
+import type postgres from 'postgres';
+import { inTransaktion, sql } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import type { Rolle } from '#lib/domain/rollen.js';
-import {
-	pruefeHerkunftssperre,
-	pruefeSperre,
-	SITZUNGSDAUER_SEKUNDEN,
-	type Fehlversuch,
-	type Namensversuch
-} from '#lib/domain/anmeldeschutz.js';
+import { BENUTZERNAME_HOECHSTENS, HOECHSTLAENGE, UEBERLANGER_BENUTZERNAME } from '#lib/domain/kennwort.js';
+import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { SITZUNGSDAUER_SEKUNDEN } from '#lib/domain/anmeldeschutz.js';
+import { saalabsender } from '#lib/domain/saaldrossel.js';
+import { beginneVersuch, versuchGelungen } from './anmeldeversuche';
 
 export const SITZUNGS_COOKIE = 'versammlung_sitzung';
+
+/**
+ * Das Merkmal eines Geräts, an dem sich jemand schon angemeldet hat.
+ *
+ * Es öffnet nichts. Es nimmt das Gerät für dieses Konto von der Sperre nach
+ * Anschluss aus (Entscheid 0092), sonst nichts; die Sperre des Kontos gilt weiter.
+ * Deshalb überlebt es Abmelden und Kennwortwechsel.
+ */
+export const GERAETE_COOKIE = 'votum_geraet';
 
 export interface AngemeldeterBenutzer {
 	id: string;
@@ -52,7 +61,12 @@ export function merkmalPruefwert(merkmal: string): string {
 }
 
 export type AnmeldeErgebnis =
-	| { art: 'erfolg'; benutzer: AngemeldeterBenutzer; sitzungsmerkmal: string }
+	| {
+			art: 'erfolg';
+			benutzer: AngemeldeterBenutzer;
+			sitzungsmerkmal: string;
+			geraetemerkmal: string;
+	  }
 	| { art: 'abgelehnt' }
 	| { art: 'gesperrt'; verbleibendSekunden: number };
 
@@ -72,7 +86,9 @@ export async function anmelden(
 	 * Woher der Versuch kommt — oder `null`, wenn keine verlässliche Adresse
 	 * vorliegt. Siehe `herkunft()` in `hooks.server.ts`.
 	 */
-	herkunft: string | null = null
+	herkunft: string | null = null,
+	/** Was im Gerätekeks steht, siehe `GERAETE_COOKIE`. */
+	geraet: string | null = null
 ): Promise<AnmeldeErgebnis> {
 	// Nur eine Adresse zählt als Herkunft. Die Spalte ist `inet`, und ein Wert aus
 	// der Kopfzeile, an den kein Proxy etwas anhängte, scheiterte dort mit 22P02
@@ -80,59 +96,21 @@ export async function anmelden(
 	// Herkunft gesperrt, wie unten; die Namenssperre bleibt. Eine IPv6-Adresse
 	// mit Zone (`fe80::1%eth0`) nimmt `isIP` an, `inet` nicht.
 	if (herkunft && (!isIP(herkunft) || herkunft.includes('%'))) herkunft = null;
+	// Über IPv6 hat ein Anschluss ein ganzes Netz und wechselt die Adresse je
+	// Versuch; gezählt wird deshalb das /64, wie bei den Saalmeldungen.
+	const anschluss = herkunft ? saalabsender(herkunft) : null;
 
-	// Gezählt wird nach Namen, ohne Betreiber. Das trägt, weil ein Name genau
-	// einem Konto gehört (Migration 155); vorher sperrten Fehlversuche am einen
-	// Konto jedes gleichnamige bei einem anderen Betreiber (Befund D5).
-	const versuche = await sql<{ attempted_at: Date }[]>`
-		SELECT attempted_at
-		FROM login_attempt
-		WHERE username = ${username} AND succeeded = false
-		  AND attempted_at > now() - interval '1 hour'
-		ORDER BY attempted_at DESC
-		LIMIT 50
-	`;
+	// Über den Höchstlängen gibt es kein Konto und kein Kennwort
+	// (`domain/kennwort.ts`). Der Versuch läuft denselben Weg, zählt also als
+	// Fehlversuch, nur die Ableitung unten entfällt. Das verrät nichts: Es hängt
+	// allein an der Eingabe, nicht daran, ob es das Konto gibt.
+	const nameZuLang = zeichenzahl(username) > BENUTZERNAME_HOECHSTENS;
+	const zuLang = nameZuLang || zeichenzahl(kennwort) > HOECHSTLAENGE;
+	if (nameZuLang) username = UEBERLANGER_BENUTZERNAME;
 
-	const alsFehlversuche: Fehlversuch[] = versuche.map((v) => ({
-		zeitpunkt: v.attempted_at.getTime()
-	}));
-
-	const sperre = pruefeSperre(alsFehlversuche, jetzt);
-	if (sperre.gesperrt) {
-		return { art: 'gesperrt', verbleibendSekunden: sperre.verbleibendSekunden! };
-	}
-
-	/*
-	 * **Die zweite Zählung: viele Namen von derselben Adresse.**
-	 *
-	 * Die Sperre oben bremst, wer ein Konto durchprobiert. Wer viele Namen je
-	 * einmal versucht, läuft an ihr vorbei — jeder Name hat seinen eigenen
-	 * Zähler. Gezählt werden hier deshalb **verschiedene Namen**, nicht
-	 * Versuche: Im Saal sitzen Leitung, Beamergerät und Notebook hinter einer
-	 * Adresse, und drei Vertipper dürfen die Versammlung nicht anhalten.
-	 *
-	 * Ohne verlässliche Adresse wird gar nicht nach Herkunft gesperrt.
-	 */
-	if (herkunft) {
-		const vonDort = await sql<{ attempted_at: Date; username: string }[]>`
-			SELECT attempted_at, username
-			FROM login_attempt
-			WHERE client_ip = ${herkunft} AND succeeded = false
-			  AND attempted_at > now() - interval '1 hour'
-			ORDER BY attempted_at DESC
-			LIMIT 200
-		`;
-		const herkunftssperre = pruefeHerkunftssperre(
-			vonDort.map((v): Namensversuch => ({
-				zeitpunkt: v.attempted_at.getTime(),
-				username: v.username
-			})),
-			jetzt
-		);
-		if (herkunftssperre.gesperrt) {
-			return { art: 'gesperrt', verbleibendSekunden: herkunftssperre.verbleibendSekunden! };
-		}
-	}
+	const bekannt = await pruefeGeraet(geraet, username);
+	const versuch = await beginneVersuch(username, jetzt, anschluss, bekannt.giltFuerNamen);
+	if (versuch.art === 'gesperrt') return versuch;
 
 	// Über eine eng umrissene Funktion mit SECURITY DEFINER, weil `app_user` dem
 	// Zeilenschutz unterliegt und der Betreiber beim Anmelden noch unbekannt ist
@@ -150,8 +128,9 @@ export async function anmelden(
 		}[]
 	>`SELECT * FROM anmeldedaten(${username})`;
 
-	const gueltig =
-		zeile?.password_hash && !zeile.disabled_at
+	const gueltig = zuLang
+		? false
+		: zeile?.password_hash && !zeile.disabled_at
 			? await argon2.verify(zeile.password_hash, kennwort).catch(() => false)
 			: await argon2
 					// Vergleichsableitung gegen einen festen Wert, damit die Antwortzeit
@@ -160,11 +139,33 @@ export async function anmelden(
 					.then(() => false)
 					.catch(() => false);
 
-	if (!gueltig || !zeile) {
-		await sql`
-			INSERT INTO login_attempt (username, succeeded, client_ip)
-			VALUES (${username}, false, ${herkunft})
-		`;
+	const benutzer: AngemeldeterBenutzer | null = zeile
+		? {
+				id: zeile.id,
+				operatorId: zeile.operator_id,
+				username: zeile.username,
+				displayName: zeile.display_name,
+				role: zeile.role
+			}
+		: null;
+	const sitzung =
+		gueltig && benutzer
+			? await inTransaktion(async (tx) => {
+					const eroeffnet = await eroeffneSitzung(
+						tx,
+						benutzer,
+						'local',
+						jetzt,
+						geraet,
+						bekannt.vorhanden,
+						zeile.password_hash
+					);
+					if (eroeffnet) await versuchGelungen(tx, versuch.id);
+					return eroeffnet;
+				})
+			: null;
+
+	if (!sitzung || !benutzer) {
 		/*
 		 * Bei unbekanntem Namen gibt es keinen Betreiber, und die Zeile steht
 		 * ohne ihn. Seit Migration 154 (Befund D9) liest sie kein Betreiber
@@ -172,7 +173,7 @@ export async function anmelden(
 		 * Namen bei fremden Betreibern durchprobiert werden, geht keine
 		 * Sitzungsleitung etwas an.
 		 */
-		await sql.begin(async (tx) => {
+		await inTransaktion(async (tx) => {
 			await tx`SELECT set_config('versammlung.operator_id', ${zeile?.operator_id ?? ''}, true)`;
 			await schreibeVerlauf(
 				tx,
@@ -186,37 +187,12 @@ export async function anmelden(
 		return { art: 'abgelehnt' };
 	}
 
-	const merkmal = randomBytes(32).toString('base64url');
-	const ablauf = new Date(jetzt + SITZUNGSDAUER_SEKUNDEN * 1000);
+	return { art: 'erfolg', benutzer, ...sitzung };
+}
 
-	await sql.begin(async (tx) => {
-		await tx`SELECT set_config('versammlung.operator_id', ${zeile.operator_id}, true)`;
-		await tx`
-			INSERT INTO user_session (user_id, token_hash, expires_at)
-			VALUES (${zeile.id}, ${merkmalPruefwert(merkmal)}, ${ablauf})
-		`;
-		await tx`
-			INSERT INTO login_attempt (username, succeeded, client_ip)
-			VALUES (${username}, true, ${herkunft})
-		`;
-		await schreibeVerlauf(
-			tx,
-			{ operatorId: zeile.operator_id, userId: zeile.id, label: zeile.display_name },
-			ereignis(EREIGNISARTEN.anmeldung, { art: 'app_user', id: zeile.id }, { method: 'local' })
-		);
-	});
-
-	return {
-		art: 'erfolg',
-		sitzungsmerkmal: merkmal,
-		benutzer: {
-			id: zeile.id,
-			operatorId: zeile.operator_id,
-			username: zeile.username,
-			displayName: zeile.display_name,
-			role: zeile.role
-		}
-	};
+export interface NeueSitzung {
+	sitzungsmerkmal: string;
+	geraetemerkmal: string;
 }
 
 /**
@@ -227,33 +203,87 @@ export async function anmelden(
  * entsteht aber auf demselben Weg — ein zweiter Sitzungsbegriff wäre die Art
  * von Doppelung, bei der eine der beiden irgendwann eine Ablaufprüfung
  * verpasst.
+ *
+ * `null`, wenn das Konto inzwischen ausser Dienst steht oder die Verknüpfung
+ * gelöst ist.
  */
 export async function legeSitzungAn(
 	benutzer: AngemeldeterBenutzer,
+	jetzt: number = Date.now(),
+	geraet: string | null = null
+): Promise<NeueSitzung | null> {
+	const { vorhanden } = await pruefeGeraet(geraet, benutzer.username);
+	return inTransaktion((tx) =>
+		eroeffneSitzung(tx, benutzer, 'authentik', jetzt, geraet, vorhanden, null)
+	);
+}
+
+/**
+ * Die Sitzung, das Gerät und der Verlauf, in einer Transaktion.
+ *
+ * **Das Konto wird vorher nochmals gelesen, und zwar gesperrt.** Zwischen dem
+ * Prüfen und hier vergeht Zeit. Setzt die Verwaltung in ihr ein neues Kennwort
+ * oder löst sie die Verknüpfung, beendet sie alle Sitzungen des Kontos; eine
+ * danach angelegte liefe weiter. `FOR SHARE` wartet auf eine solche Änderung,
+ * und eine spätere wartet auf diese Sitzung und beendet sie dann.
+ */
+async function eroeffneSitzung(
+	tx: postgres.TransactionSql,
+	benutzer: AngemeldeterBenutzer,
 	weg: 'local' | 'authentik',
-	jetzt: number = Date.now()
-): Promise<string> {
+	jetzt: number,
+	geraet: string | null,
+	geraetVorhanden: boolean,
+	/** Die Ableitung, gegen die das Kennwort geprüft wurde; `null` bei Authentik. */
+	geprueft: string | null
+): Promise<NeueSitzung | null> {
+	await tx`SELECT set_config('versammlung.operator_id', ${benutzer.operatorId}, true)`;
+	const [konto] = await tx<{ password_hash: string | null; verknuepft: boolean }[]>`
+		SELECT password_hash, (oidc_subject IS NOT NULL) AS verknuepft
+		FROM app_user WHERE id = ${benutzer.id} AND disabled_at IS NULL
+		FOR SHARE
+	`;
+	if (!konto) return null;
+	if (weg === 'local' ? konto.password_hash !== geprueft : !konto.verknuepft) return null;
+
 	const merkmal = randomBytes(32).toString('base64url');
-	const ablauf = new Date(jetzt + SITZUNGSDAUER_SEKUNDEN * 1000);
+	await tx`
+		INSERT INTO user_session (user_id, token_hash, expires_at)
+		VALUES (${benutzer.id}, ${merkmalPruefwert(merkmal)},
+		        ${new Date(jetzt + SITZUNGSDAUER_SEKUNDEN * 1000)})
+	`;
 
-	await sql.begin(async (tx) => {
-		await tx`SELECT set_config('versammlung.operator_id', ${benutzer.operatorId}, true)`;
-		await tx`
-			INSERT INTO user_session (user_id, token_hash, expires_at)
-			VALUES (${benutzer.id}, ${merkmalPruefwert(merkmal)}, ${ablauf})
-		`;
-		await schreibeVerlauf(
-			tx,
-			{ operatorId: benutzer.operatorId, userId: benutzer.id, label: benutzer.displayName },
-			ereignis(
-				weg === 'authentik' ? EREIGNISARTEN.anmeldungAuthentik : EREIGNISARTEN.anmeldung,
-				{ art: 'app_user', id: benutzer.id },
-				{ method: weg }
-			)
-		);
-	});
+	// Ein vorhandenes Merkmal gilt danach für beide Konten: Am Notebook im Saal
+	// melden sich mehrere an. Ein unbekanntes wird nicht übernommen.
+	const geraetemerkmal = geraet && geraetVorhanden ? geraet : randomBytes(32).toString('base64url');
+	await tx`
+		INSERT INTO login_device (token_hash, user_id)
+		VALUES (${merkmalPruefwert(geraetemerkmal)}, ${benutzer.id})
+		ON CONFLICT (token_hash, user_id) DO UPDATE SET last_used_at = now()
+	`;
 
-	return merkmal;
+	await schreibeVerlauf(
+		tx,
+		{ operatorId: benutzer.operatorId, userId: benutzer.id, label: benutzer.displayName },
+		ereignis(
+			weg === 'authentik' ? EREIGNISARTEN.anmeldungAuthentik : EREIGNISARTEN.anmeldung,
+			{ art: 'app_user', id: benutzer.id },
+			{ method: weg }
+		)
+	);
+	return { sitzungsmerkmal: merkmal, geraetemerkmal };
+}
+
+/** Ob das Gerät dieses Konto kennt, und ob es das Merkmal überhaupt gibt. */
+async function pruefeGeraet(
+	geraet: string | null,
+	username: string
+): Promise<{ giltFuerNamen: boolean; vorhanden: boolean }> {
+	if (!geraet) return { giltFuerNamen: false, vorhanden: false };
+	const [z] = await sql<{ gilt_fuer_namen: boolean; vorhanden: boolean }[]>`
+		SELECT * FROM anmeldegeraet(${merkmalPruefwert(geraet)}, ${username})
+	`;
+	return { giltFuerNamen: z.gilt_fuer_namen, vorhanden: z.vorhanden };
 }
 
 /** Löst ein Sitzungsmerkmal auf; gibt null zurück, wenn es fehlt, abgelaufen oder entwertet ist. */
@@ -286,6 +316,29 @@ export async function sitzungAufloesen(
 }
 
 /**
+ * Was ein Ereignisstrom über die Anmeldung wissen muss (`oeffneStrom`): Endet
+ * sie, weil sich jemand abmeldet oder das Konto ausser Dienst geht, endet auch
+ * die offene Verbindung.
+ */
+export function anmeldungAmStrom(
+	cookies: Pick<Cookies, 'get'>,
+	benutzer: AngemeldeterBenutzer
+): { inhaber: string; hoechstens: number; gilt: () => Promise<boolean> } {
+	const merkmal = cookies.get(SITZUNGS_COOKIE);
+	return {
+		inhaber: `anmeldung:${merkmalPruefwert(merkmal ?? '')}`,
+		// Mehr als am Telefon: Am gemeinsamen Abend stehen Leitung, Anwesenheit und
+		// Leinwand mehrerer Häuser als Reiter nebeneinander. Reichte die Zahl dafür
+		// nicht, verdrängten sich die Reiter alle paar Sekunden reihum.
+		hoechstens: 30,
+		gilt: async () => {
+			const jetzt = await sitzungAufloesen(merkmal);
+			return jetzt?.id === benutzer.id && jetzt.operatorId === benutzer.operatorId;
+		}
+	};
+}
+
+/**
  * Entwertet eine Sitzung serverseitig.
  *
  * Das Cookie zu löschen genügt nicht: Wer es vorher kopiert hat, käme sonst
@@ -297,7 +350,7 @@ export async function abmelden(
 ): Promise<void> {
 	if (!merkmal) return;
 
-	await sql.begin(async (tx) => {
+	await inTransaktion(async (tx) => {
 		if (benutzer) {
 			await tx`SELECT set_config('versammlung.operator_id', ${benutzer.operatorId}, true)`;
 		}

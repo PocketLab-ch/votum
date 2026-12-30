@@ -11,6 +11,7 @@
 	 */
 	const befund = $derived(form && 'befund' in form ? (form.befund ?? null) : null);
 	const moeglich = $derived(form && 'moeglich' in form ? (form.moeglich ?? null) : null);
+	const angabenBrauchbar = $derived(form && 'angabenBrauchbar' in form ? form.angabenBrauchbar : false);
 	const beschluesse = $derived(form && 'beschluesse' in form ? (form.beschluesse ?? []) : []);
 	const siegel = $derived(form && 'siegel' in form ? (form.siegel ?? '') : '');
 </script>
@@ -72,7 +73,7 @@
 		<p>{moeglich.satz}</p>
 	</div>
 
-	{#if befund.manifest}
+	{#if befund.manifest && angabenBrauchbar}
 		{@const m = befund.manifest}
 		{@const anwendung = anwendungInWorten((m as { anwendung?: unknown }).anwendung)}
 		<section class="teil">
@@ -103,6 +104,28 @@
 			<ul class="aussagen">
 				<li>{befund.inhalt?.satz ?? 'Ohne Manifest nicht prüfbar.'}</li>
 				<li>{befund.herkunft.satz}</li>
+				{#if befund.inhalt && befund.inhalt.zusaetzlich.length > 0}
+					<li>
+						Zusätzlich im Paket, aber nicht im Inhaltsverzeichnis und damit nicht geprüft:
+						{befund.inhalt.zusaetzlich.join(', ')}
+					</li>
+				{/if}
+				{#if befund.lesefassung === 'fehlt'}
+					<li>«MANIFEST.txt», die lesbare Fassung des Inhaltsverzeichnisses, fehlt im Paket.</li>
+				{/if}
+				{#if befund.lesefassung === 'andere_fassung'}
+					<li>
+						«MANIFEST.txt» lautet anders, als diese Fassung von Votum es schreibt. Das kommt bei älteren
+						Paketen vor. Siegel und Prüfsummen darin stimmen; der übrige Text steht nicht unter dem Siegel
+						und ist nicht bestätigt.
+					</li>
+				{/if}
+				{#if befund.lesefassung === 'abweichend'}
+					<li>
+						«MANIFEST.txt» passt nicht zum Inhaltsverzeichnis. Der Text steht nicht unter dem Siegel;
+						massgebend ist «manifest.json».
+					</li>
+				{/if}
 				{#if befund.zeitstempel}
 					<li>{befund.zeitstempel.satz}</li>
 				{:else}

@@ -7,7 +7,9 @@ import { adresseAusKopfzeile } from '#lib/domain/anmeldeschutz.js';
 import { EINGABE_MIT_NUL, enthaeltNul } from '#lib/domain/steuerzeichen.js';
 import { absageantwort, anmeldeantwort, antwortform } from '#lib/server/absageantwort.js';
 import { sperreNulImRumpf } from '#lib/server/nulsperre.js';
+import { mitBegrenztemRumpf, OFFENER_RUMPF_HOECHSTENS, RUMPF_ZU_GROSS } from '#lib/server/rumpfgrenze.js';
 import { beschriftet } from '#lib/server/sicherheitskopfzeilen.js';
+import { warneBeimStart } from '#lib/server/startwarnung.js';
 import { starteZeitgeber } from '#lib/server/zeitgeber.js';
 
 /*
@@ -17,6 +19,7 @@ import { starteZeitgeber } from '#lib/server/zeitgeber.js';
  * `#lib/server/zeitgeber.js`.
  */
 starteZeitgeber();
+warneBeimStart();
 
 /**
  * Ein Wächter je Anfrage statt verteilter Prüfungen in Komponenten.
@@ -98,6 +101,24 @@ export const handle: Handle = async ({ event, resolve }) => {
 			: absageantwort(EINGABE_MIT_NUL, antwortform(event.request.headers), 400);
 		return beschriftet(antwort, event.url);
 	}
+
+	const pfad = event.url.pathname;
+	const istOffen = istOffenerPfad(pfad);
+
+	// Ohne Anmeldung nur ein kleiner Rumpf (`server/rumpfgrenze.ts`), vor
+	// Sitzung und Datenbank. Pfad **und** Route, aus demselben Grund wie bei
+	// der Rollenprüfung unten: Ein kodierter Pfad erreicht dieselbe Route.
+	if (istOffen || istOffenerPfad(event.route?.id ?? '')) {
+		const begrenzt = await mitBegrenztemRumpf(event.request, OFFENER_RUMPF_HOECHSTENS);
+		if (!begrenzt) {
+			return beschriftet(
+				absageantwort(RUMPF_ZU_GROSS, antwortform(event.request.headers), 413),
+				event.url
+			);
+		}
+		// `request` ist nur im Typ schreibgeschützt; die Aktionen lesen es von hier.
+		Object.defineProperty(event, 'request', { value: begrenzt });
+	}
 	sperreNulImRumpf(event.request);
 
 	const merkmal = event.cookies.get(SITZUNGS_COOKIE);
@@ -105,9 +126,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Für die Herkunftssperre der Anmeldung. Steht hier und nicht in der Route,
 	// weil die Bewertung «vertrauenswürdig oder nicht» eine Betriebsfrage ist.
 	event.locals.herkunft = herkunft(event);
-
-	const pfad = event.url.pathname;
-	const istOffen = istOffenerPfad(pfad);
 
 	/*
 	 * **Der Wächter wirft nicht, er antwortet** (Abnahme 08.08.2026).

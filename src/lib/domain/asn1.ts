@@ -55,8 +55,12 @@ export function lies(daten: Uint8Array, stelle = 0): { element: Element; naechst
 	if (laenge > 0x80) {
 		const bytes = laenge & 0x7f;
 		if (bytes > 4) throw new DerFehler('Länge grösser als 4 GB — das ist kein Zeitstempel.');
+		if (i + bytes > daten.length) throw new DerFehler('Abgeschnitten: die Länge fehlt.');
 		laenge = 0;
-		for (let n = 0; n < bytes; n++) laenge = (laenge << 8) | daten[i++];
+		// Gerechnet, nicht geschoben: `<<` rechnet mit Vorzeichen, und eine Länge mit
+		// gesetztem oberstem Bit würde negativ. Das nächste Element begänne dann vor
+		// diesem, und eine Folge käme nie an ihr Ende.
+		for (let n = 0; n < bytes; n++) laenge = laenge * 256 + daten[i++];
 	}
 
 	const ende = i + laenge;
@@ -72,11 +76,17 @@ export function lies(daten: Uint8Array, stelle = 0): { element: Element; naechst
 	};
 }
 
+/** Ein Zeitstempel hat je Ebene ein paar Dutzend Glieder. */
+const HOECHSTE_GLIEDER = 1000;
+
 /** Alle Elemente einer Folge, der Reihe nach. */
 export function folge(inhalt: Uint8Array): Element[] {
 	const aus: Element[] = [];
 	let stelle = 0;
 	while (stelle < inhalt.length) {
+		if (aus.length >= HOECHSTE_GLIEDER) {
+			throw new DerFehler('Mehr Glieder, als ein Zeitstempel hat.');
+		}
 		const { element, naechste } = lies(inhalt, stelle);
 		aus.push(element);
 		stelle = naechste;

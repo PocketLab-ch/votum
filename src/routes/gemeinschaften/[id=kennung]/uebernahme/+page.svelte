@@ -287,6 +287,7 @@
 					multiple
 					required
 				/>
+				<span class="hilfe">Eine für die Eigentümer, eine für die Einheiten; höchstens vier auf einmal.</span>
 			</label>
 			<button type="submit">Prüfen</button>
 		</form>
@@ -317,7 +318,8 @@
 				<li>
 					<code>person_authentik</code> — die Authentik-Kennung (UUID) der Person, die sich
 					später selbst anmelden können soll. Wahlfrei, höchstens eine je Zeile; eine
-					angebundene Verwaltungssoftware bringt sie mit.
+					angebundene Verwaltungssoftware bringt sie mit. Ein leeres Feld nimmt eine hinterlegte
+					Kennung weg; ohne die Spalte bleibt sie, solange die Zeile sonst gleich bleibt.
 				</li>
 			</ul>
 			<h3>Einheiten</h3>

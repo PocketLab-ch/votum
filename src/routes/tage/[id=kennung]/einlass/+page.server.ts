@@ -2,6 +2,8 @@ import { error, fail } from '@sveltejs/kit';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { text } from '#lib/server/formular.js';
 import { ZUSTANDSNAMEN } from '#lib/domain/anwesenheit.js';
+import { begrenzteAuswahl,
+	neuAngekreuzt, HOECHSTE_AUSWAHL_ABEND } from '#lib/domain/auswahlliste.js';
 import { holePersonen } from '#lib/server/personen.js';
 import {
 	bestaetigeAnwesenheit,
@@ -23,7 +25,7 @@ import { fragtNachPapier, fristAmAbend } from '#lib/domain/versammlung.js';
 import type { Wandbildart } from '#lib/domain/versammlung.js';
 import QRCode from 'qrcode';
 import { gibCodeMitBildAus } from '#lib/server/codeausgabe.js';
-import { mitberechtigtenSaetze, papiervermerkAusFormular } from '#lib/server/einlassaktionen.js';
+import { listenfolgen, mitVertretung, papiervermerkAusFormular } from '#lib/server/einlassaktionen.js';
 import {
 	hebePapierabgabeAuf,
 	holeBeantwortete,
@@ -533,7 +535,7 @@ export const actions: Actions = {
 			const p = await papiervermerkAusFormular(locals, meetingId, e.parteiId, daten);
 			await verkuendeStand(locals.benutzer.operatorId, meetingId);
 			return {
-				hinweis: `${e.name} ist freigegeben und gilt als anwesend.${mitberechtigtenSaetze(e)}${p.satz}`,
+				hinweis: `${e.name} ist freigegeben und gilt als anwesend.${mitVertretung(e)}${p.satz}`,
 				papier: p.papier
 			};
 		} catch (fehler) {
@@ -578,7 +580,7 @@ export const actions: Actions = {
 			 */
 			const p = await papiervermerkAusFormular(locals, meetingId, e.parteiId, daten);
 			await verkuendeStand(locals.benutzer.operatorId, meetingId);
-			return { hinweis: `${e.name} ist als anwesend erfasst.${p.satz}`, papier: p.papier };
+			return { hinweis: `${e.name} ist als anwesend erfasst.${mitVertretung(e)}${p.satz}`, papier: p.papier };
 		} catch (fehler) {
 			return fachlich(fehler);
 		}
@@ -608,29 +610,46 @@ export const actions: Actions = {
 		if (!locals.benutzer) error(401, 'Nicht angemeldet');
 		const daten = await request.formData();
 		const jeHaus = new Map<string, string[]>();
-		for (const wert of daten.getAll('zeile').map(String).filter(Boolean)) {
-			const [meetingId, parteiId] = wert.split('|');
-			if (!meetingId || !parteiId) continue;
-			jeHaus.set(meetingId, [...(jeHaus.get(meetingId) ?? []), parteiId]);
-		}
-		if (jeHaus.size === 0) {
-			return fail(400, { fehler: { nachricht: 'Niemand angekreuzt.' } });
-		}
 		try {
+			const zeilen = neuAngekreuzt(
+				daten.getAll('zeile').map(String).filter(Boolean),
+				daten.getAll('vorher').map(String)
+			);
+			for (const wert of begrenzteAuswahl(zeilen, 'zeile', HOECHSTE_AUSWAHL_ABEND)) {
+				const [meetingId, parteiId] = wert.split('|');
+				if (!meetingId || !parteiId) continue;
+				const parteien = jeHaus.get(meetingId);
+				if (parteien) parteien.push(parteiId);
+				else jeHaus.set(meetingId, [parteiId]);
+			}
+			if (jeHaus.size === 0) {
+				return fail(400, { fehler: { nachricht: 'Niemand neu angekreuzt.' } });
+			}
 			let erfasst = 0;
 			let schon = 0;
+			const folgen: Parameters<typeof listenfolgen>[0] = {
+				mitgebracht: [],
+				vollmachtBeendet: [],
+				geraetAbgemeldet: [],
+				nurVertreten: []
+			};
 			for (const [meetingId, parteien] of jeHaus) {
 				await hausDesAbends(locals.benutzer.operatorId, params.id, meetingId);
 				const e = await erfasseListe(handelnder(locals), meetingId, parteien);
 				erfasst += e.erfasst;
 				schon += e.schonAnwesend;
+				folgen.mitgebracht.push(...e.mitgebracht);
+				folgen.vollmachtBeendet.push(...e.vollmachtBeendet);
+				folgen.geraetAbgemeldet.push(...e.geraetAbgemeldet);
+				folgen.nurVertreten.push(...e.nurVertreten);
 				await verkuendeStand(locals.benutzer.operatorId, meetingId);
 			}
 			return {
 				hinweis:
 					`${erfasst} ${erfasst === 1 ? 'Anwesenheit' : 'Anwesenheiten'} erfasst` +
 					(schon > 0 ? `, ${schon} bestanden bereits` : '') +
-					'.'
+					'.' +
+					listenfolgen(folgen)
 			};
 		} catch (fehler) {
 			return fachlich(fehler);
@@ -662,6 +681,10 @@ export const actions: Actions = {
 				text(daten.get('person'))
 			);
 			const erfasst = befund.zeilen.filter((z) => z.ergebnis === 'erfasst');
+			const folgen = befund.zeilen
+				.filter((z) => z.folgen)
+				.map((z) => ` ${z.gemeinschaft}:${z.folgen}`)
+				.join('');
 			/*
 			 * **Den Saal nachziehen** (Code-Review 24.08.2026, Befund 7). Der
 			 * Hauptweg am Eingang verkündete als einziger nicht — anders als
@@ -671,7 +694,7 @@ export const actions: Actions = {
 			 * verkündete. Die Zeile ist älter als der Verbund-Umbau; sichtbar wurde
 			 * sie erst, seit es einen gemeinsamen Monitor gibt.
 			 */
-			for (const zeile of erfasst) {
+			for (const zeile of befund.zeilen.filter((z) => z.ergebnis === 'erfasst' || z.folgen)) {
 				await verkuendeStand(locals.benutzer.operatorId, zeile.meetingId);
 			}
 			/*
@@ -741,7 +764,7 @@ export const actions: Actions = {
 					`nicht möglich in ${nicht.map((z) => z.gemeinschaft).join(', ')} — die Versammlung läuft dort nicht`
 				);
 			}
-			return { hinweis: teile.join(' · ') };
+			return { hinweis: teile.join(' · ') + (folgen ? '.' + folgen : '') };
 		} catch (fehler) {
 			if (fehler instanceof FachlicherFehler) {
 				return fail(400, { fehler: { nachricht: fehler.message, feld: fehler.feld } });
@@ -836,7 +859,7 @@ export const actions: Actions = {
 				? null
 				: await nachtragskasten(locals.benutzer.operatorId, befund.meetingId, e);
 			return {
-				hinweis: `${e.name} ist erfasst — ${haus.gemeinschaft}.${mitberechtigtenSaetze(e)}${p.satz}`,
+				hinweis: `${e.name} ist erfasst — ${haus.gemeinschaft}.${mitVertretung(e)}${p.satz}`,
 				papier: p.papier,
 				nachtrag
 			};
@@ -1028,7 +1051,7 @@ export const actions: Actions = {
 				? null
 				: await nachtragskasten(locals.benutzer.operatorId, meetingId, e);
 			await verkuendeStand(locals.benutzer.operatorId, meetingId);
-			return { hinweis: `${e.name} ist erfasst.${mitberechtigtenSaetze(e)}${p.satz}`, papier: p.papier, nachtrag };
+			return { hinweis: `${e.name} ist erfasst.${mitVertretung(e)}${p.satz}`, papier: p.papier, nachtrag };
 		} catch (fehler) {
 			return fachlich(fehler);
 		}

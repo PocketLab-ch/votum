@@ -65,7 +65,7 @@ import {
 import { holeAbendhaeuser } from '#lib/server/uebersicht.js';
 import { fragtNachPapier } from '#lib/domain/versammlung.js';
 import { hebePapierabgabeAuf } from '#lib/server/papierabgabe.js';
-import { mitberechtigtenSaetze, papiervermerkAusFormular } from '#lib/server/einlassaktionen.js';
+import { mitVertretung, papiervermerkAusFormular } from '#lib/server/einlassaktionen.js';
 import {
 	halteAmAbendFest,
 	holeAbendantraege,
@@ -2675,7 +2675,7 @@ export const actions: Actions = {
 			const p = await papiervermerkAusFormular(locals, meetingId, e.parteiId, daten);
 			await verkuendeStand(locals.benutzer.operatorId, meetingId);
 			return {
-				hinweis: `${e.name} ist freigegeben und gilt als anwesend.${mitberechtigtenSaetze(e)}${p.satz}`,
+				hinweis: `${e.name} ist freigegeben und gilt als anwesend.${mitVertretung(e)}${p.satz}`,
 				papier: p.papier
 			};
 		} catch (fehler) {
@@ -2725,7 +2725,7 @@ export const actions: Actions = {
 			// samt der aufgelösten Kennung statt der eingegebenen.
 			const p = await papiervermerkAusFormular(locals, meetingId, e.parteiId, daten);
 			await verkuendeStand(locals.benutzer.operatorId, meetingId);
-			return { hinweis: `${e.name} ist als anwesend erfasst.${p.satz}`, papier: p.papier };
+			return { hinweis: `${e.name} ist als anwesend erfasst.${mitVertretung(e)}${p.satz}`, papier: p.papier };
 		} catch (fehler) {
 			if (fehler instanceof FachlicherFehler) return fail(400, { fehler: fehler.message });
 			throw fehler;

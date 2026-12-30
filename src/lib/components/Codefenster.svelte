@@ -20,6 +20,8 @@
 	interface Ausgabe {
 		code: string;
 		name: string;
+		/** Die Vollmacht dieser Partei, bestätigt oder erst erfasst. */
+		vertretenDurch: { name: string; dritte: boolean; bestaetigt: boolean } | null;
 		gueltigBis: string;
 		adresse: string;
 		svg: string;
@@ -57,6 +59,23 @@
 		}}
 	>
 		<h2>Code für {ausgabe.name}</h2>
+		{#if ausgabe.vertretenDurch && !ausgabe.vertretenDurch.bestaetigt}
+			<p class="meldung warnung">
+				Für {ausgabe.name} ist eine Vollmacht an {ausgabe.vertretenDurch.name} erfasst, aber nicht
+				bestätigt. Dieser Code ist für die Partei selbst. Eine bevollmächtigte dritte Person lassen
+				Sie zuerst ein; danach bekommt sie einen eigenen Code.
+			</p>
+		{:else if ausgabe.vertretenDurch?.dritte}
+			<p class="meldung warnung">
+				Geben Sie diesen Code nur {ausgabe.vertretenDurch.name}: Mit ihm stimmt die bevollmächtigte
+				Person für {ausgabe.name}.
+			</p>
+		{:else if ausgabe.vertretenDurch}
+			<p class="meldung warnung">
+				Mit diesem Code lässt sich nicht abstimmen, solange die Vollmacht gilt: Für {ausgabe.name}
+				stimmt {ausgabe.vertretenDurch.name} am eigenen Gerät.
+			</p>
+		{/if}
 		<!--
 			**Scannen statt abschreiben** (Auftraggeber, 24.08.2026). Der QR trägt denselben
 			Code, der darunter steht — er ersetzt nur den Zettel, das Vorlesen durch

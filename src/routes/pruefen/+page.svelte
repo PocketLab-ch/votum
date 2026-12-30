@@ -106,6 +106,19 @@
 						Zusätzlich im Paket, aber nicht im Inhaltsverzeichnis: {b.inhalt.zusaetzlich.join(', ')}
 					</p>
 				{/if}
+				{#if b.lesefassung === 'abweichend'}
+					<p class="hinweis">
+						<code>MANIFEST.txt</code> passt nicht zum Inhaltsverzeichnis. Der Text steht nicht unter dem
+						Siegel. Stützen Sie sich nicht darauf, sondern auf <code>manifest.json</code> und die Dateien
+						selbst.
+					</p>
+				{:else if b.lesefassung === 'andere_fassung'}
+					<p class="hinweis">
+						<code>MANIFEST.txt</code> lautet anders, als diese Fassung von Votum es schreibt. Das kommt bei älteren
+						Paketen vor. Siegel und Prüfsummen darin stimmen; der übrige Text steht nicht unter dem Siegel
+						und ist nicht bestätigt.
+					</p>
+				{/if}
 			</dd>
 		</div>
 
@@ -227,13 +240,12 @@
 								</span>
 							{/if}
 						{/if}
-						{#if b.zeitstempel.angeheftet === false}
+						{#if b.zeitstempel.gueltig && !b.zeitstempel.ausstellerBestaetigt}
 							<span class="hinweis">
-								Dieser Aussteller ist hier nicht hinterlegt. Das ist bei einem alten Paket
-								normal, es sagt nur, dass heute ein anderer Dienst eingestellt ist.
-								<!-- Seit dem Ersatzdienst (13.11.2026) auch, wenn nur der Ersatz angeheftet ist. -->
-								Ebenso, wenn für den Hauptdienst kein Zertifikat angeheftet ist und nur für den
-								Ersatzdienst eines.
+								Einen Zeitstempel mit beliebigem Namen und Datum kann jeder herstellen. Bestätigt ist
+								der Aussteller nur, wenn sein Zertifikat hier hinterlegt ist. Bei einem alten Paket
+								kann es fehlen, weil heute ein anderer Dienst eingestellt ist. Wer sich darauf stützen
+								will, vergleicht den Fingerabdruck oben mit dem, den die Stelle selbst veröffentlicht.
 							</span>
 						{/if}
 					{/if}

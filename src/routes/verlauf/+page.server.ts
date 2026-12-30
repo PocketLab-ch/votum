@@ -3,6 +3,7 @@ import { holeBereiche, leseVerlauf } from '#lib/server/verlaufsabfrage.js';
 import { holeAlleVersammlungen } from '#lib/server/versammlungen.js';
 import { listeGemeinschaften } from '#lib/server/gemeinschaften.js';
 import { datumLang, istKalendertag } from '#lib/domain/datum.js';
+import { darfStammdatenAendern } from '#lib/domain/rollen.js';
 import { typnamenAus } from '#lib/domain/verlaufswerte.js';
 import { holeRegelwerk } from '#lib/rules/index.js';
 import type { Verlaufsfilter } from '#lib/domain/verlaufsfilter.js';
@@ -51,15 +52,23 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		bis: datumsfilter(url, 'bis')
 	};
 
+	// Konto- und Dienstereignisse sind der Verwaltung vorbehalten, wie die Kontenliste.
+	const ohneVerwaltung = !darfStammdatenAendern(locals.benutzer.role);
+
 	const [{ zeilen, weitere, gesamt }, bereiche, versammlungen, gemeinschaften] =
 		await Promise.all([
 		leseVerlauf(locals.benutzer.operatorId, {
 			...filter,
+			ohneVerwaltung,
 			seite: Number.isFinite(seite) ? seite : 0
 		}),
 		// Ohne den Bereichsfilter selbst — sonst stünde neben jedem anderen Bereich
 		// eine Null, und man sähe nicht, wohin zu wechseln sich lohnt.
-		holeBereiche(locals.benutzer.operatorId, { ...filter, bereich: undefined }),
+		holeBereiche(locals.benutzer.operatorId, {
+			...filter,
+			bereich: undefined,
+			ohneVerwaltung
+		}),
 		/*
 		 * Die beiden Auswahllisten (Auftraggeber, 25.08.2026: «Beim Verlauf braucht es
 		 * noch einen Filter nach Versammlung und nach Gemeinschaft»).
@@ -76,6 +85,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	]);
 
 	return {
+		ohneVerwaltung,
 		zeilen,
 		weitere,
 		gesamt,

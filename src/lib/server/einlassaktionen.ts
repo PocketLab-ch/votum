@@ -378,12 +378,47 @@ export function zurKontrolle(
 
 /**
  * Nur die Hinweise zu mehreren Mitberechtigten (`mitberechtigtenhinweis`), für
- * die Freigaben, das Einlesen am gemeinsamen Abend und das Bestätigen einer
- * Vollmacht, die ihren Satz ohne `mitVertretung` bauen (K5 G5, Nr 126; Codeprüfung K5 G5, M1): Der Hinweis
- * kam auf dem Scanweg nur am Einlass im Haus an.
+ * das Bestätigen einer Vollmacht, das seinen Satz selbst baut (K5 G5, Nr 126).
+ * Alle Wege des Eintreffens nehmen `mitVertretung`.
  */
 export function mitberechtigtenSaetze(e: { mitberechtigte?: string[] }): string {
 	return e.mitberechtigte && e.mitberechtigte.length > 0 ? ' ' + e.mitberechtigte.join(' ') : '';
+}
+
+/** Der Satz an die Leitung, wenn mit einer Vollmacht das Gerät dazu endete. */
+export const DRITTGERAET_ABGEMELDET =
+	'Geräte und offene Codes, die mit einem Ausgabecode dieser Partei liefen, gelten nicht mehr. ' +
+	'Braucht die Partei selbst einen Code, geben Sie ihr einen neuen.';
+
+/** Was die Häkchenliste ausser den Anwesenden selbst geändert hat. */
+export function listenfolgen(e: {
+	mitgebracht: string[];
+	vollmachtBeendet: string[];
+	geraetAbgemeldet: string[];
+	nurVertreten: string[];
+}): string {
+	const teile: string[] = [];
+	if (e.mitgebracht.length > 0) {
+		teile.push(`Als vertreten mit eingetroffen: ${e.mitgebracht.join(', ')}.`);
+	}
+	if (e.vollmachtBeendet.length > 0) {
+		teile.push(
+			`Selbst da, deshalb ist die Vollmacht beendet: ${e.vollmachtBeendet.join(', ')}.`
+		);
+	}
+	if (e.geraetAbgemeldet.length > 0) {
+		teile.push(
+			`Geräte und Ausgabecodes der bevollmächtigten Person gelten nicht mehr für: ${e.geraetAbgemeldet.join(', ')}.`
+		);
+	}
+	// Die Liste lag offen, inzwischen brachte die bevollmächtigte Person sie mit.
+	if (e.nurVertreten.length > 0) {
+		teile.push(
+			`Schon als vertreten erfasst, die Vollmacht gilt weiter: ${e.nurVertreten.join(', ')}. ` +
+				'Ist die Partei selbst da, erfassen Sie sie mit der Karte oder über «Ohne Karte einlassen».'
+		);
+	}
+	return teile.length > 0 ? ' ' + teile.join(' ') : '';
 }
 
 /**
@@ -400,6 +435,7 @@ export function mitVertretung(e: {
 	name: string;
 	mitgebracht?: string[];
 	vertretungBeendet?: string | null;
+	geraetAbgemeldet?: boolean;
 	/** Hinweise, wenn mehrere Mitberechtigte einer Einheit da sind (`mitberechtigtenhinweis`). */
 	mitberechtigte?: string[];
 }): string {
@@ -414,6 +450,7 @@ export function mitVertretung(e: {
 			`Die Vertretung durch ${e.vertretungBeendet} ist damit beendet — wer selbst da ist, übt selbst aus.`
 		);
 	}
+	if (e.geraetAbgemeldet) teile.push(DRITTGERAET_ABGEMELDET);
 	// Hier und nicht in jeder Einlassaktion: Beide `einlassen` (geteilt und
 	// auf der Anwesenheitsseite) bauen ihren Satz über diese Funktion.
 	if (e.mitberechtigte) teile.push(...e.mitberechtigte);
@@ -732,7 +769,7 @@ export const einlassaktionen = {
 			 */
 			const p = await papiervermerkAusFormular(locals, kennung(params), e.parteiId, daten);
 			await verkuendeStand(locals.benutzer.operatorId, kennung(params));
-			return { bestaetigt: `${e.name} ist als anwesend erfasst.${p.satz}`, papier: p.papier };
+			return { bestaetigt: `${e.name} ist als anwesend erfasst.${mitVertretung(e)}${p.satz}`, papier: p.papier };
 		} catch (fehler) {
 			return fachlich(fehler);
 		}

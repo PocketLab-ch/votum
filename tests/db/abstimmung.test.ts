@@ -2362,7 +2362,7 @@ describe('Universalversammlung', () => {
 			a.versammlung,
 			[
 				{ parteiId: a.parteien[0], wahl: 'yes' },
-				{ parteiId: a.parteien[1], wahl: 'yes' }
+				{ parteiId: a.parteien[1], wahl: 'yes', ausgeuebtVon: nach('Anna Muster').id }
 			],
 			false
 		);
@@ -2414,7 +2414,7 @@ describe('Universalversammlung', () => {
 			a.versammlung,
 			[
 				{ parteiId: a.parteien[0], wahl: 'yes' },
-				{ parteiId: a.parteien[1], wahl: 'yes' }
+				{ parteiId: a.parteien[1], wahl: 'yes', ausgeuebtVon: nach('Anna Muster').id }
 			],
 			false
 		);
@@ -2586,7 +2586,7 @@ describe('Universalversammlung', () => {
 				a.versammlung,
 				[
 					{ parteiId: a.parteien[0], wahl: 'yes' },
-					{ parteiId: a.parteien[1], wahl: 'yes' }
+					{ parteiId: a.parteien[1], wahl: 'yes', ausgeuebtVon: nach('Anna Muster').id }
 				],
 				false
 			);
@@ -2646,7 +2646,7 @@ describe('Universalversammlung', () => {
 				a.versammlung,
 				[
 					{ parteiId: a.parteien[0], wahl: 'yes' },
-					{ parteiId: a.parteien[1], wahl: 'yes' }
+					{ parteiId: a.parteien[1], wahl: 'yes', ausgeuebtVon: (await holeStand())('Anna Muster').id }
 				],
 				false
 			);

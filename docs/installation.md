@@ -184,8 +184,8 @@ beim ersten Abschicken — also im Saal.
 
 ### Umgebungsvariablen
 
-Vollständige Liste mit Erläuterungen in `.env.example`. Die drei, ohne die
-nichts geht:
+Vollständige Liste mit Erläuterungen in `.env.example`. Ohne diese geht
+nichts:
 
 | Variable | Zweck |
 |---|---|
@@ -193,6 +193,7 @@ nichts geht:
 | `DATABASE_MIGRATION_URL` | Verbindung der Migrationen, unter der privilegierten Rolle |
 | `APP_DB_PASSWORD` | Kennwort der Anwendungsrolle; der Migrationslauf setzt es |
 | `VERSAMMLUNG_DATEIEN` | Verzeichnis der Dateiablage |
+| `ORIGIN` | Adresse, unter der Telefone und Browser Votum erreichen; fehlt sie, bricht der Start mit `env_invalid` ab (auch an Compose vorbei, etwa mit `docker run`) |
 
 Wahlweise, und vom Einrichtungsskript abgefragt:
 
@@ -228,6 +229,11 @@ nichts: Ein Wartungsaufruf von Hand darf ein bestehendes Kennwort nicht
 Geben Sie die Variable also beim **ersten** Migrationslauf mit, sonst kommt die
 Anwendung mit `password authentication failed` nicht an ihre eigene Datenbank —
 und zwar nach erfolgreicher Migration, was die Ursache verdeckt.
+
+Derselbe Lauf setzt der Rolle zwei Zeitgrenzen in dieser Datenbank: zehn Sekunden
+Warten auf eine Sperre und sechzig Sekunden für eine untätige Transaktion. Nach
+einer Rücksicherung in eine neue Datenbank fehlen sie, bis der Migrationslauf
+einmal gelaufen ist.
 
 ### Migrationen
 
@@ -306,6 +312,7 @@ mit TLS davor. Vier Punkte:
   im Container Speicher; `compose.prod.yml` setzt einen Speicherdeckel, damit es
   im schlimmsten Fall nur diesen Container trifft. Eine Grenze der Verbindungen
   je Herkunft (in nginx `limit_conn`) fängt eine Flut vorher ab.
+  Seiten ohne Anmeldung nehmen von sich aus höchstens 64 KB je Anfrage an.
 - **Die Adresse der Besucher muss ankommen.** Tragen Sie
   `VERSAMMLUNG_ADRESSKOPFZEILE=x-forwarded-for` ein, wenn genau ein Proxy davor
   steht und die Zeile setzt. Ohne Eintrag sieht die Anwendung nur den Proxy, und
@@ -413,7 +420,8 @@ Kopfzeile, «Mein Konto». Das bisherige ist dabei anzugeben. Der Wechsel beende
 die übrigen angemeldeten Sitzungen, die eigene nicht.
 
 Ein **vergessenes** Kennwort setzt die Verwaltung unter «Betreiber → Konten
-führen» neu; dabei enden alle Sitzungen dieses Kontos. Beide Vorgänge stehen im
+führen» neu; dabei enden alle Sitzungen dieses Kontos. Für das eigene braucht es
+ein anderes Verwaltungskonto. Beide Vorgänge stehen im
 Verlauf.
 
 Nur wenn kein Verwaltungskonto mehr erreichbar ist, führt der Weg über das
@@ -438,7 +446,15 @@ Es gibt **zwei Sperren**, gegen zwei verschiedene Angriffe:
 
 Die zweite zählt bewusst Namen und nicht Versuche: Im Versammlungsraum sitzen
 Sitzungsleitung, Beamergerät und Notebook hinter einer Adresse. Wer sein eigenes
-Kennwort zehnmal falsch tippt, bleibt dort unberührt.
+Kennwort zehnmal falsch tippt, bleibt dort unberührt. Über IPv6 zählt das Netz des
+Anschlusses (/64) als eine Adresse.
+
+**Bekannte Geräte hält die zweite Sperre nicht auf.** Hat sich jemand an einem
+Gerät schon einmal angemeldet, erkennt Votum es für dieses Konto wieder, 180 Tage
+lang. **Melden Sie sich deshalb vor der Versammlung einmal an dem Gerät an, das Sie
+im Saal benutzen.** Die Sperre nach Benutzername gilt auch dort.
+
+Auch das bisherige Kennwort unter «Mein Konto» zählt zur Sperre nach Benutzername.
 
 Beide Staffelungen sind absichtlich kurz: Eine Sperre von Stunden würde im
 Versammlungsraum die Sitzungsleitung aussperren und damit die Versammlung
@@ -450,7 +466,8 @@ Grund.
 `VERSAMMLUNG_ADRESSKOPFZEILE`** (in der Regel `x-forwarded-for`). Ohne diesen
 Eintrag wäre die gesehene Adresse die des Proxys, und die Sperre träfe alle
 zugleich; die Zeile ungeprüft auszuwerten wäre wertlos, weil jeder sie selbst
-setzen darf. Deshalb: eintragen, wenn ein Proxy sie tatsächlich setzt, und
+setzen darf. Beim Start steht dazu ein Hinweis im Protokoll, wenn `ORIGIN` mit
+`https` beginnt und der Eintrag fehlt. Deshalb: eintragen, wenn ein Proxy sie tatsächlich setzt, und
 leer lassen, wenn die Anwendung direkt erreicht wird.
 
 **Angenommen ist genau ein Proxy davor**, der die Adresse seines Gegenübers

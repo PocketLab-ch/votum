@@ -23,6 +23,10 @@ export interface Einspiellage {
 	manifestGelesen: boolean;
 	/** Stimmen die Prüfsummen der Bestandteile gegen das Manifest? */
 	inhaltUnveraendert: boolean;
+	/** Passt es zum Siegel, das jemand eingegeben hat oder das hier steht? `null` ohne Vergleich. */
+	siegelStimmt: boolean | null;
+	/** Welche Angabe im Manifest fehlt oder unbrauchbar ist (`unbrauchbareAngabe`). */
+	unbrauchbar: string | null;
 	/**
 	 * Ist die Gemeinschaft des Manifests hier bekannt?
 	 *
@@ -42,6 +46,8 @@ export interface Einspiellage {
 export type Einspielhindernis =
 	| 'kein_manifest'
 	| 'inhalt_veraendert'
+	| 'siegel_weicht_ab'
+	| 'angaben_unbrauchbar'
 	| 'keine_gemeinschaft'
 	| 'name_weicht_ab'
 	| 'laeuft_hier'
@@ -73,6 +79,30 @@ export function pruefeEinspielbar(lage: Einspiellage): Einspielbefund {
 				'Der Inhalt des Pakets stimmt nicht mit seinem Inhaltsverzeichnis überein. Ein verändertes ' +
 				'Paket wird nicht aufgenommen; sonst stünde hier ein Nachweis, der keiner ist. ' +
 				'Holen Sie das Paket noch einmal vom Gerät, auf dem die Versammlung lief.'
+		};
+	}
+
+	/*
+	 * **Läuft sie hier schon, sagt das der Satz weiter unten.** Das eigene Siegel
+	 * weicht dann womöglich auch ab, aber einspielen liesse sie sich so oder so nicht.
+	 */
+	if (lage.siegelStimmt === false && !lage.laeuftHier) {
+		return {
+			moeglich: false,
+			hindernis: 'siegel_weicht_ab',
+			satz:
+				'Das Paket gehört nicht zum eingegebenen Siegel. Entweder ist das Siegel vertippt, oder das ' +
+				'Paket ist ein anderes als das, zu dem es gehört. Vergleichen Sie beides, bevor Sie es aufnehmen.'
+		};
+	}
+
+	if (lage.unbrauchbar) {
+		return {
+			moeglich: false,
+			hindernis: 'angaben_unbrauchbar',
+			satz:
+				`Im Inhaltsverzeichnis fehlen Angaben oder sind unbrauchbar: ${lage.unbrauchbar}. Ohne sie ` +
+				'liesse sich die Versammlung in der Historie nicht einordnen, und berichtigen lässt sie sich dort nicht.'
 		};
 	}
 
@@ -130,8 +160,11 @@ export function pruefeEinspielbar(lage: Einspiellage): Einspielbefund {
 		moeglich: true,
 		hindernis: null,
 		satz:
-			'Das Paket ist unverändert und gehört zu dieser Gemeinschaft. Aufgenommen wird es als ' +
-			'Ganzes — unveränderlich, wie es ist.'
+			(lage.siegelStimmt
+				? 'Das Paket ist unverändert und gehört zu dieser Gemeinschaft. '
+				: 'Das Paket ist in sich stimmig und nennt diese Gemeinschaft. Ob es das ursprüngliche ist, ' +
+					'zeigt nur das Siegel, und das wurde nicht verglichen. ') +
+			'Aufgenommen wird es als Ganzes — unveränderlich, wie es ist.'
 	};
 }
 

@@ -37,30 +37,32 @@ import {
 import { ERFORDERNISQUELLEN, typnamenAus, wertwoerter } from '#lib/domain/verlaufswerte.js';
 import { holeRegelwerk } from '#lib/rules/index.js';
 import { dosZeitstempel, packe } from '#lib/domain/archiv.js';
+import { vergleichsform } from '#lib/domain/archivaufbau.js';
 import {
 	manifestAlsJson,
 	manifestInWorten,
 	type Manifest,
 	type Manifesteintrag
 } from '#lib/domain/siegel.js';
-import { bezeuge, dienst, ersatzdienst } from './zeitstempel';
+import { bezeuge, dienstIn, ersatzdienstIn } from './zeitstempel';
 import { anwendungsversion } from './version';
 import { erzeugeAuswertung } from './pdf/auswertung';
 import { erzeugeStimmnachweis, type Stimmzeile } from './pdf/stimmnachweis';
 import { erzeugeVerlauf, type VerlaufszeileImBlatt } from './pdf/verlauf';
 import { zeitpunktKurz } from '#lib/domain/datum.js';
-import { holeAuswertung } from './auswertung';
+import { holeAuswertungIn } from './auswertung';
 import { abgebrochen } from '#lib/domain/abstimmung.js';
-import { holeVersammlung } from './versammlungen';
-import { holeGemeinschaft } from './gemeinschaften';
-import { holeMomentaufnahme } from './freigabe';
-import { holeAnwesenheitsereignisse } from './anwesenheit';
-import { holeNachweise, holeParteien, holeVollmachten } from './vollmacht';
-import { holeEmpfehlungen } from './selbstvollmacht';
-import { holeNeueTraktandenDerZweiten, holeTraktanden } from './traktanden';
-import { holeDurchgaenge, holeErgebnisse, holeStimmenDerVersammlung } from './abstimmung';
+import { holeVersammlungIn } from './versammlungen';
+import { holeGemeinschaftIn } from './gemeinschaften';
+import { leseMomentaufnahme } from './freigabe';
+import { leseEreignisse } from './anwesenheit';
+import { holeNachweiseIn, holeParteienIn, leseVollmachten } from './vollmacht';
+import { holeEmpfehlungenIn } from './selbstvollmacht';
+import { leseNeueTraktandenDerZweitenIn } from './neutraktanden';
+import { leseTraktanden } from './traktanden';
+import { holeDurchgaengeIn, holeErgebnisseIn, holeStimmenDerVersammlungIn } from './abstimmung';
 import { PaketFehler } from './paketpruefung';
-import { holeWidersprueche } from './universal';
+import { leseWidersprueche } from './universal';
 import {
 	ausstandslesartWirkt,
 	klammer,
@@ -69,9 +71,9 @@ import {
 	letzteStimmen
 } from '#lib/domain/auszaehlung.js';
 import { angehoerigenlesartWirkt, erfordernisSteht, l3Wirkt } from '#lib/domain/entscheidbaum.js';
-import { holeAnhaengeDerVersammlung } from './anhaenge';
-import { holeRuegenListe } from './ruege';
-import { leseVerlauf, type Verlaufszeile } from './verlaufsabfrage';
+import { holeAnhaengeDerVersammlungIn } from './anhaenge';
+import { holeRuegenListeIn } from './ruege';
+import { leseVerlaufIn, type Verlaufszeile } from './verlaufsabfrage';
 import type { HeadCountMode, Id, Zeitpunkt } from '#lib/domain/types.js';
 
 function sha256(inhalt: Uint8Array | string): string {
@@ -102,7 +104,9 @@ function dateinamensform(name: string): string {
 	// Die Steuerzeichen sind hier der Gegenstand, nicht ein Versehen: Genau sie
 	// zerreissen Pfade und sollen weg.
 	// eslint-disable-next-line no-control-regex
-	return name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 120);
+	const gangbar = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_');
+	// Nach Zeichen gekürzt: Ein halbiertes Bildzeichen stünde im Archiv anders als im Manifest.
+	return [...gangbar].slice(0, 120).join('');
 }
 
 export interface Siegel {
@@ -190,7 +194,7 @@ async function leseSiegel(
  */
 function durchgangInWorten(
 	d: { nummer: number; traktandumId: Id },
-	traktanden: Awaited<ReturnType<typeof holeTraktanden>>
+	traktanden: Awaited<ReturnType<typeof leseTraktanden>>
 ): string {
 	const t = traktanden.find((x) => x.knoten.id === d.traktandumId);
 	return `Durchgang ${d.nummer}${t ? ` zu Traktandum ${t.nummer} «${t.knoten.titel}»` : ''}`;
@@ -212,9 +216,9 @@ function durchgangInWorten(
  * festgeschrieben ist (`tests/db/siegel.test.ts`).
  */
 function ergebnisHindernis(
-	durchgaenge: Awaited<ReturnType<typeof holeDurchgaenge>>,
-	traktanden: Awaited<ReturnType<typeof holeTraktanden>>,
-	ergebnisse: Awaited<ReturnType<typeof holeErgebnisse>>
+	durchgaenge: Awaited<ReturnType<typeof holeDurchgaengeIn>>,
+	traktanden: Awaited<ReturnType<typeof leseTraktanden>>,
+	ergebnisse: Awaited<ReturnType<typeof holeErgebnisseIn>>
 ): string | null {
 	for (const d of durchgaenge) {
 		// Mit dem Traktandum: Die Nummer des Durchgangs zählt je Traktandum,
@@ -251,35 +255,35 @@ function ergebnisHindernis(
  * nicht mehr dasselbe Dokument.
  */
 async function trageZusammen(
-	operatorId: Id,
+	tx: postgres.TransactionSql,
 	meetingId: Id,
 	jetzt: string
-): Promise<{ bestandteile: Bestandteil[]; gemeinschaft: string; versammlung: Awaited<ReturnType<typeof holeVersammlung>> }> {
-	const versammlung = await holeVersammlung(operatorId, meetingId);
+): Promise<{ bestandteile: Bestandteil[]; gemeinschaft: string; versammlung: Awaited<ReturnType<typeof holeVersammlungIn>> }> {
+	const versammlung = await holeVersammlungIn(tx, meetingId);
 	if (!versammlung) throw new FachlicherFehler('unbekannt', 'Versammlung nicht gefunden.', 'id');
 
 	const [gemeinschaft, momentaufnahme, momentparteien, ereignisse, vollmachten, nachweise, traktanden, durchgaenge, anhaenge, auswertung, widersprueche] =
 		await Promise.all([
-			holeGemeinschaft(operatorId, versammlung.stwegId),
-			holeMomentaufnahme(operatorId, meetingId),
+			holeGemeinschaftIn(tx, versammlung.stwegId),
+			leseMomentaufnahme(tx, meetingId),
 			// Die Zeilen der Momentaufnahme mit ihren Namen — der Verlauf trägt
 			// bei Anwesenheitsereignissen die Kennung der Zeile, nicht die Partei.
-			holeParteien(operatorId, meetingId),
-			holeAnwesenheitsereignisse(operatorId, meetingId),
-			holeVollmachten(operatorId, meetingId),
-			holeNachweise(operatorId, meetingId),
-			holeTraktanden(operatorId, meetingId),
-			holeDurchgaenge(operatorId, meetingId),
-			holeAnhaengeDerVersammlung(operatorId, meetingId),
-			holeAuswertung(operatorId, meetingId),
-			holeWidersprueche(operatorId, meetingId)
+			holeParteienIn(tx, meetingId),
+			leseEreignisse(tx, meetingId),
+			leseVollmachten(tx, meetingId),
+			holeNachweiseIn(tx, meetingId),
+			leseTraktanden(tx, meetingId),
+			holeDurchgaengeIn(tx, meetingId),
+			holeAnhaengeDerVersammlungIn(tx, meetingId),
+			holeAuswertungIn(tx, meetingId),
+			leseWidersprueche(tx, meetingId)
 		]);
 
 	// Die Weisungen je Vollmacht — erst jetzt, weil sie die Liste der
 	// Vollmachten voraussetzen.
 	const weisungen = new Map(
 		await Promise.all(
-			vollmachten.map(async (v) => [v.id, await holeEmpfehlungen(operatorId, v.id)] as const)
+			vollmachten.map(async (v) => [v.id, await holeEmpfehlungenIn(tx, v.id)] as const)
 		)
 	);
 
@@ -301,7 +305,7 @@ async function trageZusammen(
 	const verlauf: Verlaufszeile[] = [];
 	let erwartet = 0;
 	for (let seite = 0; seite < 200; seite++) {
-		const { zeilen, weitere, gesamt } = await leseVerlauf(operatorId, {
+		const { zeilen, weitere, gesamt } = await leseVerlaufIn(tx, {
 			seite,
 			versammlung: meetingId
 		});
@@ -327,6 +331,52 @@ async function trageZusammen(
 			'zustand'
 		);
 	}
+
+	/*
+	 * **Weisungen zu einer geheimen Abstimmung sind vertraulich** (Entscheid 0090).
+	 * Eine Weisung ist nicht die Stimme, legt sie aber nahe. Mit Namen und Wahl
+	 * stehen sie deshalb nur in `daten/geheime-weisungen.json`; die offenen Dateien
+	 * sagen, dass es sie gibt.
+	 *
+	 * Massgebend ist, ob über das Traktandum irgendwann geheim abgestimmt wurde,
+	 * auch wenn der Durchgang später überholt oder abgebrochen ist.
+	 */
+	const geheimeTraktanden = new Set(durchgaenge.filter((d) => d.geheim).map((d) => d.traktandumId));
+	const geheimeWeisungen = vollmachten.flatMap((v) => {
+		const eigene = (weisungen.get(v.id) ?? []).filter((w) => geheimeTraktanden.has(w.traktandumId));
+		if (eigene.length === 0) return [];
+		return [
+			{
+				vollmachtId: v.id,
+				vertretene: v.vertreteneName,
+				bevollmaechtigte: v.bevollmaechtigtName,
+				weisungen: eigene
+			}
+		];
+	});
+	/** Die vollständigen Einträge zu Weisungen, die im offenen Verlauf ohne Wahl stehen. */
+	const geheimeEintraege: Verlaufszeile[] = [];
+	const verlaufOffen = verlauf.map((z): Verlaufszeile => {
+		const istWeisung =
+			z.art === EREIGNISARTEN.weisungErfasst || z.art === EREIGNISARTEN.weisungBerichtigt;
+		if (!istWeisung || geheimeTraktanden.size === 0) return z;
+		// Einträge von vor dem 29.12.2026 nennen nur den Titel, und der kann inzwischen zu
+		// einem anderen Traktandum gehören. Sie gelten hier als vertraulich.
+		const kennung = z.angaben.traktandumId;
+		if (typeof kennung === 'string' && !geheimeTraktanden.has(kennung)) return z;
+		geheimeEintraege.push(z);
+		return {
+			...z,
+			angaben: {
+				traktandum: z.angaben.traktandum,
+				...(typeof kennung === 'string' ? { traktandumId: kennung } : {}),
+				haus: z.angaben.haus,
+				vertraulich:
+					'Die Wahl steht nur in daten/geheime-weisungen.json: Über das Traktandum wurde geheim ' +
+					'abgestimmt, oder der Eintrag lässt sich keinem Traktandum zweifelsfrei zuordnen.'
+			}
+		};
+	});
 
 	/**
 	 * Den Gegenstand eines Verlaufseintrags in Worten.
@@ -471,7 +521,7 @@ async function trageZusammen(
 	 * das Umdrehen der ganzen Liste erhält die Ordnung auch bei gleichem
 	 * Zeitpunkt.
 	 */
-	const verlaufszeilen: VerlaufszeileImBlatt[] = [...verlauf].reverse().map((z) => ({
+	const verlaufszeilen: VerlaufszeileImBlatt[] = [...verlaufOffen].reverse().map((z) => ({
 		zeitpunkt: z.zeitpunkt.toISOString(),
 		zeitquelle: z.zeitquelle,
 		eintrag: beschriftung(z.art),
@@ -534,13 +584,30 @@ async function trageZusammen(
 				// abgestimmt hat — und sie halten fest, auf welchen Antragswortlaut
 				// sie sich bezogen. Ohne das liesse sich später nicht mehr sagen, ob
 				// eine Weisung zum Zeitpunkt der Abstimmung überhaupt noch galt.
-				weisungen: weisungen.get(v.id) ?? []
+				weisungen: (weisungen.get(v.id) ?? []).filter((w) => !geheimeTraktanden.has(w.traktandumId)),
+				...(geheimeWeisungen.some((g) => g.vollmachtId === v.id)
+					? { weisungenZuGeheimerAbstimmung: 'daten/geheime-weisungen.json' }
+					: {})
 			}))
 		),
 		beschreibung:
 			'Wer wen aufgrund welchen Nachweises vertreten hat, mit Bestätigung, Zurückweisung ' +
-			'und Widerruf — und mit den Weisungen, die dabei erteilt wurden.'
+			'und Widerruf — und mit den Weisungen, die dabei erteilt wurden.' +
+			(geheimeWeisungen.length > 0
+				? ' Weisungen zu geheimen Abstimmungen stehen getrennt in daten/geheime-weisungen.json.'
+				: '')
 	});
+
+	if (geheimeWeisungen.length > 0 || geheimeEintraege.length > 0) {
+		bestandteile.push({
+			pfad: 'daten/geheime-weisungen.json',
+			inhalt: alsJson({ vollmachten: geheimeWeisungen, verlauf: geheimeEintraege }),
+			beschreibung:
+				'Weisungen zu geheimen Abstimmungen, mit Namen und Wahl: aus Vollmachten und von ' +
+				'Mitgliedsgemeinschaften. Vertraulich wie daten/geheime-stimmen.json, nicht für die ' +
+				'Weitergabe an die Gemeinschaft.'
+		});
+	}
 
 	bestandteile.push({
 		pfad: 'daten/traktanden.json',
@@ -568,14 +635,14 @@ async function trageZusammen(
 	/*
 	 * **Die Rügen im Saal** (Ä-06, Migration 160). Sie halten fest, dass vor
 	 * der Abstimmung ein Mangel beanstandet wurde, und das erhält das
-	 * Anfechtungsrecht (Wermelinger Rz. 69a ad Art. 712n). Gelesen über eine
-	 * eigene Verbindung wie alles hier; die Schreibwege warten auf das Siegel,
+	 * Anfechtungsrecht (Wermelinger Rz. 69a ad Art. 712n). Gelesen auf
+	 * derselben Transaktion wie alles hier; die Schreibwege warten auf das Siegel,
 	 * weil `objection` denselben Schreibschutz trägt wie die übrigen Tabellen
 	 * (Migration 157). Die Datei steht auch ohne Rüge da: Eine leere Liste sagt,
 	 * dass keine festgehalten wurde; eine fehlende Datei liesse offen, ob das
 	 * Paket aus der Zeit vor dem Feld stammt.
 	 */
-	const ruegen = await holeRuegenListe(operatorId, meetingId);
+	const ruegen = await holeRuegenListeIn(tx, meetingId);
 	bestandteile.push({
 		pfad: 'daten/ruegen.json',
 		inhalt: alsJson(
@@ -609,7 +676,7 @@ async function trageZusammen(
 	const namenJeStimmpartei = new Map(
 		(momentaufnahme?.parties ?? []).map((p) => [p.partyId, p.displayName])
 	);
-	const stimmenJeDurchgang = await holeStimmenDerVersammlung(operatorId, meetingId);
+	const stimmenJeDurchgang = await holeStimmenDerVersammlungIn(tx, meetingId);
 	/*
 	 * **Die Festschreibung je Durchgang** (Block 3, Punkt 4). Der von Hand
 	 * festgehaltene Beschluss hat keine Zeilen in `vote`: Die Tabelle verlangt
@@ -618,8 +685,7 @@ async function trageZusammen(
 	 * Lesezugriff enthielte das Paket sie in keiner Datei, und die leere
 	 * Stimmliste läse sich wie «niemand hat gestimmt».
 	 */
-	const ergebnisse = await holeErgebnisse(
-		operatorId,
+	const ergebnisse = await holeErgebnisseIn(tx,
 		meetingId,
 		durchgaenge.map((d) => d.id)
 	);
@@ -761,7 +827,7 @@ async function trageZusammen(
 		pfad: 'Entscheidungsweg.txt',
 		inhalt: kodierer.encode(
 			entscheidungsweg(traktanden, durchgaenge, momentaufnahme?.headCountMode ?? null, {
-				neu: await holeNeueTraktandenDerZweiten(operatorId, meetingId),
+				neu: await leseNeueTraktandenDerZweitenIn(tx, meetingId),
 				wahl: momentaufnahme?.lesarten?.L5 ?? null
 			})
 		),
@@ -772,10 +838,14 @@ async function trageZusammen(
 
 	bestandteile.push({
 		pfad: 'daten/verlauf.json',
-		inhalt: alsJson(verlauf),
+		inhalt: alsJson(verlaufOffen),
 		beschreibung:
 			'Der lückenlose Verlauf: jede fachlich bedeutsame Handlung mit Zeitpunkt und ' +
-			'handelnder Person.'
+			'handelnder Person.' +
+			(geheimeEintraege.length > 0
+				? ' Bei Weisungen zu geheimen Abstimmungen fehlt hier die Wahl; sie steht in ' +
+					'daten/geheime-weisungen.json.'
+				: '')
 	});
 
 	/*
@@ -840,12 +910,14 @@ async function trageZusammen(
 	const eindeutig = (name: string, namen: Set<string>) => {
 		let versuch = name;
 		let n = 2;
-		while (namen.has(versuch)) {
+		// Ohne Rücksicht auf die Schreibweise: «Scan.JPG» und «scan.jpg» ersetzten einander
+		// beim Auspacken unter Windows und macOS.
+		while (namen.has(vergleichsform(versuch))) {
 			const punkt = name.lastIndexOf('.');
 			versuch = punkt > 0 ? `${name.slice(0, punkt)} (${n})${name.slice(punkt)}` : `${name} (${n})`;
 			n++;
 		}
-		namen.add(versuch);
+		namen.add(vergleichsform(versuch));
 		return versuch;
 	};
 
@@ -979,8 +1051,8 @@ async function trageZusammen(
  * trägt den Beschluss, die nicht begangenen Äste nicht.
  */
 function entscheidungsweg(
-	traktanden: Awaited<ReturnType<typeof holeTraktanden>>,
-	durchgaenge: Awaited<ReturnType<typeof holeDurchgaenge>>,
+	traktanden: Awaited<ReturnType<typeof leseTraktanden>>,
+	durchgaenge: Awaited<ReturnType<typeof holeDurchgaengeIn>>,
 	/** Die Zählweise der Momentaufnahme, für L3 (`l3Wirkt`); ohne sie keine Zeile zu L3. */
 	zaehlweise: HeadCountMode | null,
 	/** Die neuen Traktanden einer zweiten Versammlung und die eingefrorene Wahl zu L5. */
@@ -1128,9 +1200,20 @@ export interface Siegelbefund {
 	siegel: Siegel | null;
 }
 
-export async function erhebeSiegellage(operatorId: Id, meetingId: Id): Promise<Siegelbefund> {
-	const versammlung = await holeVersammlung(operatorId, meetingId);
-	const siegel = await holeSiegel(operatorId, meetingId);
+export async function erhebeSiegellage(
+	operatorId: Id,
+	meetingId: Id
+): Promise<Siegelbefund> {
+	return alsBetreiber(operatorId, (tx) => erhebeSiegellageIn(tx, meetingId));
+}
+
+/** Wie `erhebeSiegellage`, in einer schon offenen Transaktion. */
+export async function erhebeSiegellageIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id
+): Promise<Siegelbefund> {
+	const versammlung = await holeVersammlungIn(tx, meetingId);
+	const siegel = await leseSiegel(tx, meetingId);
 	const hindernisse: string[] = [];
 
 	if (!versammlung) {
@@ -1158,11 +1241,10 @@ export async function erhebeSiegellage(operatorId: Id, meetingId: Id): Promise<S
 	 * wie dort, nicht eine zweite Fassung.
 	 */
 	const [durchgaenge, traktanden] = await Promise.all([
-		holeDurchgaenge(operatorId, meetingId),
-		holeTraktanden(operatorId, meetingId)
+		holeDurchgaengeIn(tx, meetingId),
+		leseTraktanden(tx, meetingId)
 	]);
-	const ergebnisse = await holeErgebnisse(
-		operatorId,
+	const ergebnisse = await holeErgebnisseIn(tx,
 		meetingId,
 		durchgaenge.map((d) => d.id)
 	);
@@ -1218,8 +1300,9 @@ export async function versiegle(
 	 * Schlüssel als rohe Ausnahme.
 	 *
 	 * Jetzt hält diese Transaktion die Versammlung mit `FOR UPDATE`, vom Lesen
-	 * der Lage bis zum Zustandswechsel. Gelesen wird weiter über eigene
-	 * Verbindungen (`trageZusammen`); das genügt, weil die Schreibwege warten:
+	 * der Lage bis zum Zustandswechsel. Gelesen wird auf derselben Transaktion
+	 * (`trageZusammen`). Sie sieht jede Abfrage in deren Augenblick (`READ
+	 * COMMITTED`); das genügt, weil die Schreibwege warten:
 	 * Der Auslöser hinter jedem Schreibschutz liest eine geschlossene
 	 * Versammlung mit `FOR KEY SHARE` (Migration 157), wartet also hier und
 	 * sieht danach «versiegelt». Ein Schreiben an den geschützten Tabellen vor
@@ -1230,23 +1313,38 @@ export async function versiegle(
 	 * **`FOR UPDATE`, nicht `FOR NO KEY UPDATE`.** Nur gegen `FOR UPDATE` wartet
 	 * das `FOR KEY SHARE` des Auslösers; mit der schwächeren Sperre liefen die
 	 * Schreibwege durch, und `tests/db/abschluss-rennen.test.ts` («rohes
-	 * Schreiben») würde rot. Keiner dieser Lesewege sperrt oder schreibt
-	 * selbst; täte es einer, hinge er an der eigenen Sperre, und PostgreSQL sähe
-	 * es nicht, weil der Kreis über zwei Verbindungen läuft.
+	 * Schreiben») würde rot.
 	 *
 	 * **Wie lange die Sperre hält:** so lange wie das Versiegeln, gemessen am
 	 * 13.10.2026 rund vier Sekunden für 80 Parteien und zehn Traktanden, dazu
 	 * der Zeitstempeldienst: höchstens drei Anläufe zu zehn Sekunden und zwei
 	 * Pausen, seit dem Ersatzdienst (13.11.2026) danach noch dessen ein Anlauf,
 	 * zusammen rund 43 Sekunden. Warten müssen in dieser Zeit nur
-	 * Schreibwege an dieser Versammlung. Jeder hält dabei aber eine Verbindung
-	 * aus dem Vorrat der ganzen Anwendung (zehn), aus dem auch `trageZusammen`
-	 * liest; warteten genug, hinge das Siegel und mit ihm die Anwendung, ohne
-	 * dass PostgreSQL es sieht. Nach dem Schluss schreibt kaum jemand mehr, und
-	 * das Protokoll speichert nicht von selbst; hingenommen. Dasselbe Muster,
-	 * kürzer, hat die Freigabe (`erhebeFreigabelage` unter der Sperre).
+	 * Schreibwege an dieser Versammlung, und höchstens so lange, wie
+	 * `lock_timeout` der Anwendungsrolle erlaubt (`migrate.ts`); danach hören sie
+	 * den Satz aus `db.ts`. Das Siegel selbst braucht nur die eine Verbindung,
+	 * die es hält, und kommt deshalb immer zu einem Ende.
+	 *
+	 * **Ein zweites Siegel wartet nicht, es hört sofort Bescheid.** Dafür die
+	 * eigene Sperre vorweg: Sie nimmt nur, wer versiegelt. `NOWAIT` an der Zeile
+	 * wiese auch dann ab, wenn gerade jemand gewöhnlich speichert, und auf den
+	 * soll das Siegel warten.
+	 *
+	 * **Untätig ist die Transaktion dabei lange**, bis zu den 43 Sekunden oben.
+	 * Wer die Geduld mit dem Zeitstempeldienst erhöht, prüft
+	 * `idle_in_transaction_session_timeout` in `migrate.ts` mit.
 	 */
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		const [frei] = await tx<{ ja: boolean }[]>`
+			SELECT pg_try_advisory_xact_lock(hashtextextended(${`siegel:${meetingId}`}, 0)) AS ja
+		`;
+		if (!frei.ja) {
+			throw new FachlicherFehler(
+				'wird_versiegelt',
+				'Diese Versammlung wird gerade versiegelt. Laden Sie die Seite in einer Minute neu.',
+				'zustand'
+			);
+		}
 		await tx`SELECT 1 FROM meeting WHERE id = ${meetingId} FOR UPDATE`;
 		return versiegleUnterSperre(tx, handelnder, meetingId, jetzt);
 	});
@@ -1258,7 +1356,7 @@ async function versiegleUnterSperre(
 	meetingId: Id,
 	jetzt: string
 ): Promise<Siegel> {
-	const lage = await erhebeSiegellage(handelnder.operatorId, meetingId);
+	const lage = await erhebeSiegellageIn(tx, meetingId);
 	if (lage.siegel) {
 		throw new FachlicherFehler(
 			'schon_versiegelt',
@@ -1271,7 +1369,7 @@ async function versiegleUnterSperre(
 	}
 
 	const { bestandteile, gemeinschaft, versammlung } = await trageZusammen(
-		handelnder.operatorId,
+		tx,
 		meetingId,
 		jetzt
 	);
@@ -1294,8 +1392,8 @@ async function versiegleUnterSperre(
 	 * Welcher der beiden tatsächlich gestempelt hat, steht erst danach fest;
 	 * darum ist beides Erwartung und nicht Ergebnis.
 	 */
-	const zeitdienst = await dienst(handelnder.operatorId);
-	const zeitersatz = await ersatzdienst(handelnder.operatorId);
+	const zeitdienst = await dienstIn(tx, handelnder.operatorId);
+	const zeitersatz = await ersatzdienstIn(tx, handelnder.operatorId);
 
 	const manifest: Manifest = {
 		fassung: 1,
@@ -1384,7 +1482,7 @@ async function versiegleUnterSperre(
 	// Der Zeitstempel lautet auf das **Siegel**, nicht auf das Paket — sonst
 	// könnte er nicht hineingelegt werden, ohne das zu ändern, was er bezeugt.
 	// Klappt es nicht, wird trotzdem versiegelt und später nachgeholt (AD-9).
-	const stempel = await bezeuge(handelnder.operatorId, siegel);
+	const stempel = await bezeuge(siegel, { haupt: zeitdienst, ersatz: zeitersatz });
 
 	const dateien = [
 		...bestandteile.map((b) => ({ name: b.pfad, inhalt: b.inhalt })),

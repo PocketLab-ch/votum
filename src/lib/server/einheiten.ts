@@ -363,57 +363,63 @@ export async function pruefeGemeinschaftSalden(
 	operatorId: Id,
 	wurzelId: Id
 ): Promise<SaldoErgebnis> {
-	return alsBetreiber(operatorId, async (tx) => {
-		const ebenenZeilen = await tx<{ id: string; name: string; parent_stweg_id: string | null }[]>`
-			WITH RECURSIVE baum AS (
-				SELECT id, name, parent_stweg_id FROM stweg WHERE id = ${wurzelId}
-				UNION ALL
-				SELECT s.id, s.name, s.parent_stweg_id
-				FROM stweg s JOIN baum b ON s.parent_stweg_id = b.id
-			)
-			SELECT * FROM baum
-		`;
+	return alsBetreiber(operatorId, (tx) => pruefeGemeinschaftSaldenIn(tx, wurzelId));
+}
 
-		const ids = ebenenZeilen.map((z) => z.id);
-		if (ids.length === 0) return { zeilen: [], stimmig: true, stammquotenStimmig: true };
+/** Wie `pruefeGemeinschaftSalden`, in einer schon offenen Transaktion. */
+export async function pruefeGemeinschaftSaldenIn(
+	tx: postgres.TransactionSql,
+	wurzelId: Id
+): Promise<SaldoErgebnis> {
+	const ebenenZeilen = await tx<{ id: string; name: string; parent_stweg_id: string | null }[]>`
+		WITH RECURSIVE baum AS (
+			SELECT id, name, parent_stweg_id FROM stweg WHERE id = ${wurzelId}
+			UNION ALL
+			SELECT s.id, s.name, s.parent_stweg_id
+			FROM stweg s JOIN baum b ON s.parent_stweg_id = b.id
+		)
+		SELECT * FROM baum
+	`;
 
-		const artenZeilen = await tx<
-			{ stweg_id: string; key: string; name: string; denominator: number; is_primary: boolean }[]
-		>`
-			SELECT stweg_id, key, name, denominator, is_primary
-			FROM quota_kind WHERE stweg_id = ANY(${ids}::uuid[])
-			ORDER BY sort_order, key
-		`;
+	const ids = ebenenZeilen.map((z) => z.id);
+	if (ids.length === 0) return { zeilen: [], stimmig: true, stammquotenStimmig: true };
 
-		const einheitenZeilen = await tx<{ stweg_id: string; quotas: Record<string, number> | null }[]>`
-			SELECT u.stweg_id,
-			       (SELECT jsonb_object_agg(qk.key, uq.value)
-			        FROM unit_quota uq
-			        JOIN quota_kind qk ON qk.id = uq.quota_kind_id
-			        WHERE uq.unit_id = u.id) AS quotas
-			FROM unit u
-			WHERE u.stweg_id = ANY(${ids}::uuid[])
-		`;
+	const artenZeilen = await tx<
+		{ stweg_id: string; key: string; name: string; denominator: number; is_primary: boolean }[]
+	>`
+		SELECT stweg_id, key, name, denominator, is_primary
+		FROM quota_kind WHERE stweg_id = ANY(${ids}::uuid[])
+		ORDER BY sort_order, key
+	`;
 
-		const artenJeEbene = new Map<string, Ebene['quotenarten']>();
-		for (const a of artenZeilen) {
-			const liste = artenJeEbene.get(a.stweg_id) ?? [];
-			liste.push({ key: a.key, name: a.name, denominator: a.denominator, isPrimary: a.is_primary });
-			artenJeEbene.set(a.stweg_id, liste);
-		}
+	const einheitenZeilen = await tx<{ stweg_id: string; quotas: Record<string, number> | null }[]>`
+		SELECT u.stweg_id,
+		       (SELECT jsonb_object_agg(qk.key, uq.value)
+		        FROM unit_quota uq
+		        JOIN quota_kind qk ON qk.id = uq.quota_kind_id
+		        WHERE uq.unit_id = u.id) AS quotas
+		FROM unit u
+		WHERE u.stweg_id = ANY(${ids}::uuid[])
+	`;
 
-		const ebenen: Ebene[] = ebenenZeilen.map((z) => ({
-			id: z.id,
-			name: z.name,
-			parentStwegId: z.parent_stweg_id,
-			quotenarten: artenJeEbene.get(z.id) ?? []
-		}));
+	const artenJeEbene = new Map<string, Ebene['quotenarten']>();
+	for (const a of artenZeilen) {
+		const liste = artenJeEbene.get(a.stweg_id) ?? [];
+		liste.push({ key: a.key, name: a.name, denominator: a.denominator, isPrimary: a.is_primary });
+		artenJeEbene.set(a.stweg_id, liste);
+	}
 
-		return pruefeSalden(
-			ebenen,
-			einheitenZeilen.map((z) => ({ stwegId: z.stweg_id, quotas: z.quotas ?? {} }))
-		);
-	});
+	const ebenen: Ebene[] = ebenenZeilen.map((z) => ({
+		id: z.id,
+		name: z.name,
+		parentStwegId: z.parent_stweg_id,
+		quotenarten: artenJeEbene.get(z.id) ?? []
+	}));
+
+	return pruefeSalden(
+		ebenen,
+		einheitenZeilen.map((z) => ({ stwegId: z.stweg_id, quotas: z.quotas ?? {} }))
+	);
 }
 
 /**

@@ -170,6 +170,20 @@ export function ausgabecodeAus(bytes: Uint8Array): string {
 	return codeMitLaenge(bytes, AUSGABECODELAENGE);
 }
 
+/**
+ * Der Einmalcode für die erste Anmeldung über Authentik (Entscheid 0091).
+ *
+ * Zwölf Zeichen, rund 58 Bit: Er gilt bis zu vierzehn Tage und wird einmal
+ * abgetippt, meist am Telefon oder von einem Zettel. Länger als der
+ * Ausgabecode, weil er länger gilt; kürzer als die Karte, weil je Person nur
+ * wenige Versuche offenstehen (`server/erstanmeldung.ts`).
+ */
+export const EINMALCODELAENGE = 12;
+
+export function einmalcodeAus(bytes: Uint8Array): string {
+	return codeMitLaenge(bytes, EINMALCODELAENGE);
+}
+
 /** Ob eine Eingabe die Gestalt eines Ausgabecodes hat. */
 export function istAusgabecode(eingabe: string): boolean {
 	const code = normalisiere(eingabe);

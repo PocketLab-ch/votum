@@ -60,6 +60,11 @@ export interface EigentuemerSatz {
 	 * die sich beide dafür anmelden dürften.
 	 */
 	authentikSubject: string | null;
+	/**
+	 * Ob die Datei die Spalte `person_authentik` führt. Nur dann sagt ein leeres
+	 * Feld «keine Kennung»; ohne die Spalte weiss die Datei davon nichts.
+	 */
+	fuehrtKennung: boolean;
 }
 
 export interface EigentuemerVorschau {
@@ -367,7 +372,8 @@ export function pruefeEigentuemerZeile(z: CsvZeile): EigentuemerVorschau {
 			isCommunity: gemeinschaftlich,
 			representativeName: vertreter,
 			personen,
-			authentikSubject: kennungen.length === 1 ? kennungen[0].trim().toLowerCase() : null
+			authentikSubject: kennungen.length === 1 ? kennungen[0].trim().toLowerCase() : null,
+			fuehrtKennung: w.person_authentik !== undefined
 		}
 	};
 }
@@ -772,7 +778,8 @@ export function erzeugeVorschauAus(
 								// Ohne den Namen des Hauswerkzeugs: Die Meldung sieht jede Gemeinschaft, auch
 								// beim Dateiweg (Produktentscheid 17.11.2026).
 								'darf sie nicht von selbst: Entweder ist die Person in der Quelle doppelt ' +
-								'erfasst, oder die alte Zuordnung gehört zuerst aufgehoben.',
+								'erfasst, oder die alte Zuordnung gehört zuerst aufgehoben. Dafür übernehmen Sie ' +
+								`die Datei einmal mit leerem Feld bei «${gehoertZu}» und danach nochmals.`,
 							spalte: 'person_authentik'
 						}
 					};
@@ -857,23 +864,24 @@ export function erzeugeVorschauAus(
 			}
 
 			/*
-			 * **Die Kennung wird nur gesetzt, nie entfernt — und deshalb auch nur in
-			 * eine Richtung verglichen.**
+			 * **Die Kennung folgt der Quelle, und ohne Quelle der Person** (29.12.2026).
 			 *
-			 * Eine Datei ohne die Spalte `person_authentik` ist kein Löschauftrag,
-			 * sondern eine ältere oder von Hand geschriebene Datei. Zählte ihr
-			 * fehlender Wert als Änderung, stünde in der Vorschau «geändert», und
-			 * die Übernahme nähme der Partei eine Kennung weg, von der die Datei
-			 * gar nichts weiss. Entfernen gehört an die Stelle, an der jemand es
-			 * ausdrücklich tut.
+			 * Führt die Datei die Spalte `person_authentik`, gilt sie, auch leer: So
+			 * nimmt die Verwaltungssoftware eine falsche oder zurückgezogene Kennung
+			 * zurück. Eine Datei ohne die Spalte weiss davon nichts und lässt sie
+			 * stehen, solange dieselbe Person dasteht. Nennt sie jemand anderen, fällt
+			 * die Kennung mit.
+			 *
+			 * `fuehreUebernahmeAus` schreibt genau das, was hier steht.
 			 */
-			if (
-				geprueft.satz.authentikSubject &&
-				vorhanden.authentikSubject !== geprueft.satz.authentikSubject
-			) {
+			const andereAngaben = Object.keys(aenderungen).length > 0;
+			const kennungNachher =
+				geprueft.satz.authentikSubject ??
+				(geprueft.satz.fuehrtKennung || andereAngaben ? null : vorhanden.authentikSubject);
+			if (vorhanden.authentikSubject !== kennungNachher) {
 				aenderungen.authentikSubject = {
 					vorher: vorhanden.authentikSubject,
-					nachher: geprueft.satz.authentikSubject
+					nachher: kennungNachher
 				};
 			}
 

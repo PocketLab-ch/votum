@@ -1,3 +1,5 @@
+import { zieheNachBestaetigung } from '#lib/server/anwesenheit.js';
+import { DRITTGERAET_ABGEMELDET, mitberechtigtenSaetze } from '#lib/server/einlassaktionen.js';
 import { error } from '@sveltejs/kit';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { text } from '#lib/server/formular.js';
@@ -129,6 +131,10 @@ function handlung(
 	};
 }
 
+/** Der Zusatz, wenn mit der Vollmacht das Gerät einer dritten Person endete. */
+const abgemeldet = (v: unknown) =>
+	(v as { geraetAbgemeldet: boolean }).geraetAbgemeldet ? ' ' + DRITTGERAET_ABGEMELDET : '';
+
 export const actions: Actions = {
 	/**
 	 * Das Häkchen «Bevollmächtigt ist die Verwaltung» an einer bestehenden
@@ -167,15 +173,32 @@ export const actions: Actions = {
 				: 'Vermerkt: Das Original hat vorgelegen.'
 	),
 	bestaetigen: handlung(
-		(h, m, id) => bestaetigeVollmacht(h, m, id),
-		'Bestätigt — die Stimmkraft ist übertragen.'
+		async (h, m, id) => {
+			const v = await bestaetigeVollmacht(h, m, id);
+			if (!v.bevollmaechtigtId) return '';
+			// Wie auf der Seite je Versammlung: Ist die bevollmächtigte Person schon
+			// da, gelten die Vertretenen sofort als anwesend.
+			try {
+				const e = await zieheNachBestaetigung(h, m, v.bevollmaechtigtId);
+				return e.mitgebracht.length > 0
+					? ` ${e.mitgebracht.join(', ')} gilt damit als anwesend — die bevollmächtigte Person ist im Saal.${mitberechtigtenSaetze(e)}`
+					: '';
+			} catch (fehler) {
+				if (!(fehler instanceof FachlicherFehler)) throw fehler;
+				// Sonst läuft die Versammlung noch nicht; dann gibt es nichts nachzuziehen.
+				return fehler.kennung === 'gerade_belegt'
+					? ' Die Anwesenheit liess sich gerade nicht nachführen, weil etwas anderes gespeichert wurde. Prüfen Sie sie am Einlass.'
+					: '';
+			}
+		},
+		(folge) => 'Bestätigt — die Stimmkraft ist übertragen.' + (folge as string)
 	),
 	zurueckweisen: handlung(
 		(h, m, id, grund) => weiseVollmachtZurueck(h, m, id, grund),
-		'Zurückgewiesen. Die Stimmkraft bleibt bei der vertretenen Person.'
+		(v) => 'Zurückgewiesen. Die Stimmkraft bleibt bei der vertretenen Person.' + abgemeldet(v)
 	),
 	widerrufen: handlung(
 		(h, m, id, grund) => widerrufeVollmacht(h, m, id, grund),
-		'Widerrufen. Die Stimmkraft fällt zurück.'
+		(v) => 'Widerrufen. Die Stimmkraft fällt zurück.' + abgemeldet(v)
 	)
 };

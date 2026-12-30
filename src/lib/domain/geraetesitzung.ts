@@ -48,6 +48,8 @@ export type Sitzungsende =
 	 * Selbstverständlichkeit und einem Alarm.
 	 */
 	| 'uebernommen'
+	/** Die Vollmacht, für die der Ausgabecode ausgegeben war, ist beendet (Migration 206). */
+	| 'vollmacht_beendet'
 	/** Die Versammlung wurde geschlossen. */
 	| 'geschlossen';
 
@@ -57,6 +59,7 @@ export const SITZUNGSENDEN: readonly Sitzungsende[] = [
 	'freigegeben',
 	'ersetzt',
 	'uebernommen',
+	'vollmacht_beendet',
 	'geschlossen'
 ];
 
@@ -88,6 +91,11 @@ export function endegrund(ende: Sitzungsende): string {
 				'Ihr Zugang ist auf ein anderes Gerät gewandert: Dort hat sich jemand mit Ihrem ' +
 				'Konto angemeldet. Waren Sie das nicht, melden Sie sich sofort bei der ' +
 				'Sitzungsleitung — sonst melden Sie sich hier einfach neu an.'
+			);
+		case 'vollmacht_beendet':
+			return (
+				'Die Vollmacht, mit der auf diesem Gerät abgestimmt wurde, ist beendet. Das Gerät ist ' +
+				'abgemeldet. Bei Fragen wenden Sie sich an die Sitzungsleitung.'
 			);
 		case 'geschlossen':
 			return 'Die Versammlung ist geschlossen.';

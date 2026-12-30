@@ -17,7 +17,7 @@ import {
 	type Uebernahmequelle
 } from '#lib/domain/traktandenvorlage.js';
 import { zieheOrdnungNach } from './geschaeft';
-import { holeFassungsabdruck } from './protokoll';
+import { holeFassungsabdruckIn } from './protokoll';
 import { datumLang, kalendertag } from '#lib/domain/datum.js';
 import {
 	holeEnthaltungseinstellungIn,
@@ -122,7 +122,7 @@ export async function legePflichttraktandenAn(
 	 * Lücke darin wäre schlimmer als einer ohne Prüfsumme.
 	 */
 	const vorprotokoll = datum
-		? await abdruckDerLetztenVersammlung(tx, handelnder.operatorId, stwegId, meetingId, datum)
+		? await abdruckDerLetztenVersammlung(tx, stwegId, meetingId, datum)
 		: null;
 
 	let position = 0;
@@ -935,25 +935,28 @@ export async function uebertrageOffeneTraktanden(
  */
 async function abdruckDerLetztenVersammlung(
 	tx: postgres.TransactionSql,
-	operatorId: Id,
 	stwegId: Id,
 	dieseId: Id,
 	datum: string
 ): Promise<{ datum: string; zeitpunkt: string; abdruck: string } | null> {
 	try {
-		const [letzte] = await tx<{ id: string; meeting_date: Date }[]>`
-			SELECT id, meeting_date FROM meeting
-			 WHERE stweg_id = ${stwegId} AND id <> ${dieseId} AND meeting_date < ${datum}
-			 ORDER BY meeting_date DESC, id DESC
-			 LIMIT 1
-		`;
-		if (!letzte) return null;
+		// Am Sicherungspunkt: Ein Fehler in einer Abfrage bräche sonst die
+		// Transaktion des Anlegens ab, die der Fang unten gerade retten soll.
+		return await tx.savepoint(async (sp) => {
+			const [letzte] = await sp<{ id: string; meeting_date: Date }[]>`
+				SELECT id, meeting_date FROM meeting
+				 WHERE stweg_id = ${stwegId} AND id <> ${dieseId} AND meeting_date < ${datum}
+				 ORDER BY meeting_date DESC, id DESC
+				 LIMIT 1
+			`;
+			if (!letzte) return null;
 
-		const abdruck = await holeFassungsabdruck(operatorId, letzte.id);
-		if (!abdruck) return null;
+			const abdruck = await holeFassungsabdruckIn(sp, letzte.id);
+			if (!abdruck) return null;
 
-		const tag = letzte.meeting_date.toISOString().slice(0, 10);
-		return { datum: tag, zeitpunkt: abdruck.zeitpunkt, abdruck: abdruck.abdruck };
+			const tag = letzte.meeting_date.toISOString().slice(0, 10);
+			return { datum: tag, zeitpunkt: abdruck.zeitpunkt, abdruck: abdruck.abdruck };
+		});
 	} catch {
 		// Ein Fehlschlag darf das Anlegen nicht aufhalten: Dann steht der
 		// allgemeine Wortlaut da, und die Sitzungsleitung kann ihn ergänzen.

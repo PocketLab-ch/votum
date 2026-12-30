@@ -300,6 +300,9 @@ async function fremdeAbsage(operatorId: string, stwegId: string) {
 	return fail(400, { fehler: { nachricht: f.message, feld: f.feld } });
 }
 
+/** Zwei genügen; etwas Luft für aufgeteilte Listen. */
+const DATEIEN_HOECHSTENS = 4;
+
 export const actions: Actions = {
 	/** Erster Schritt: zeigen, was geschehen würde. */
 	pruefen: async ({ request, locals, params }) => {
@@ -322,10 +325,20 @@ export const actions: Actions = {
 			return fail(400, { fehler: { nachricht: 'Keine Datei gewählt.' } });
 		}
 
+		if (dateien.length > DATEIEN_HOECHSTENS) {
+			return fail(400, {
+				fehler: {
+					nachricht:
+						`Höchstens ${DATEIEN_HOECHSTENS} Dateien auf einmal: eine für die Eigentümer, eine für die ` +
+						'Einheiten. Übernehmen Sie weitere danach.'
+				}
+			});
+		}
+
 		try {
-			const gelesen = await Promise.all(
-				dateien.map(async (d) => ({ name: d.name, tabelle: await leseTabelle(d) }))
-			);
+			// Nacheinander: Jede Datei braucht beim Lesen ein Vielfaches ihrer Grösse.
+			const gelesen: { name: string; tabelle: CsvErgebnis }[] = [];
+			for (const d of dateien) gelesen.push({ name: d.name, tabelle: await leseTabelle(d) });
 
 			/*
 			 * **Eigentümer zuerst, immer.** Die Einheiten verweisen über

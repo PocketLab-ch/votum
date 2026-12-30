@@ -29,9 +29,18 @@
 /**
  * Zählt die Zeichen einer Zeichenkette so, wie Postgres `length()` sie zählt.
  *
- * Die Zerlegung über den Spreizoperator läuft über die Zeichen, nicht über die
- * UTF-16-Einheiten — genau der Unterschied, um den es geht.
+ * Gezählt werden die UTF-16-Einheiten, und jedes Paar zählt einmal: genau der
+ * Unterschied, um den es geht. Eine halbe Einheit ohne Gegenstück zählt für
+ * sich, wie bei `[...text]`. Ohne eine Liste anzulegen, weil die Funktion vor
+ * jeder Obergrenze läuft und die Länge des Textes noch niemand kennt.
  */
 export function zeichenzahl(text: string): number {
-	return [...text].length;
+	let zahl = text.length;
+	for (let i = 1; i < text.length; i++) {
+		const hier = text.charCodeAt(i);
+		if (hier < 0xdc00 || hier > 0xdfff) continue;
+		const davor = text.charCodeAt(i - 1);
+		if (davor >= 0xd800 && davor <= 0xdbff) zahl--;
+	}
+	return zahl;
 }

@@ -37,13 +37,14 @@ import { l17Regelstaende, l17Regelstand, wendeReglementAn } from '#lib/domain/re
 import { waehleErfordernis } from '#lib/domain/entscheidbaum.js';
 import { holeEnthaltungseinstellungIn, holeReglementsregelnIn } from './erfordernisse';
 import { holeGemeinschaft } from './gemeinschaften';
-import { holeVersammlung } from './versammlungen';
+import { holeVersammlungIn } from './versammlungen';
 import { holeLesartenIn } from './lesarten';
 import { momentaufnahmeKopf, type Momentaufnahmezeile } from './momentaufnahmekopf';
-import { stimmkraftAnsicht } from './eigentuemer';
-import { pruefeGemeinschaftSalden } from './einheiten';
+import { stimmkraftAnsichtIn } from './eigentuemer';
+import { pruefeGemeinschaftSaldenIn } from './einheiten';
 import {
 	holeTraktanden,
+	leseTraktanden,
 	loescheFreigabenummern,
 	schreibeEinladungsmehrBeiFreigabe,
 	schreibeFreigabenummern
@@ -66,23 +67,31 @@ export async function erhebeFreigabelage(
 	operatorId: Id,
 	meetingId: Id
 ): Promise<{ versammlung: Versammlung; lage: Freigabelage; befund: Freigabebefund }> {
-	const versammlung = await holeVersammlung(operatorId, meetingId);
+	return alsBetreiber(operatorId, (tx) => erhebeFreigabelageIn(tx, meetingId));
+}
+
+/** Wie `erhebeFreigabelage`, in einer schon offenen Transaktion. */
+export async function erhebeFreigabelageIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id
+): Promise<{ versammlung: Versammlung; lage: Freigabelage; befund: Freigabebefund }> {
+	const versammlung = await holeVersammlungIn(tx, meetingId);
 	if (!versammlung) throw new FachlicherFehler('unbekannt', 'Versammlung nicht gefunden.', 'id');
 
 	const [stimmkraft, salden, traktanden, lesartVeraltet] = await Promise.all([
 		// Zum Versammlungsdatum, nicht zu heute: Wer im August für den September
 		// freigibt, will den Stand vom September.
-		stimmkraftAnsicht(operatorId, versammlung.stwegId, versammlung.datum),
-		pruefeGemeinschaftSalden(operatorId, versammlung.stwegId),
-		holeTraktanden(operatorId, meetingId),
+		stimmkraftAnsichtIn(tx, versammlung.stwegId, versammlung.datum),
+		pruefeGemeinschaftSaldenIn(tx, versammlung.stwegId),
+		leseTraktanden(tx, meetingId),
 		// Gegen die Lesarten, die eine Freigabe jetzt einfröre: vor der Freigabe
 		// die der Gemeinschaft (`holeLesartenIn`). Nach der Freigabe gibt es
 		// nichts mehr freizugeben; die Lage bleibt dann leer.
-		alsBetreiber(operatorId, async (tx) => {
+		(async () => {
 			const [s] = await tx`SELECT 1 FROM snapshot WHERE meeting_id = ${meetingId}`;
 			if (s) return [];
 			return veralteteLesartenIn(tx, meetingId, await holeLesartenIn(tx, { meetingId }));
-		})
+		})()
 	]);
 
 	const eigeneEbene = salden.zeilen.filter(
@@ -130,7 +139,7 @@ export async function erhebeFreigabelage(
 
 /**
  * Ob über dem Freigabeknopf der Hinweis zum qualifizierten Mehr steht (`HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER`). Eigens
- * und nicht in `erhebeFreigabelage`, weil die auch die Freigabe selbst unter ihrer Sperre aufruft; dort braucht ihn niemand.
+ * und nicht in `erhebeFreigabelageIn`, weil die auch die Freigabe selbst unter ihrer Sperre aufruft; dort braucht ihn niemand.
  */
 export async function hinweisQualifiziert(operatorId: Id, versammlung: Pick<Versammlung, 'id' | 'stwegId'>): Promise<boolean> {
 	const [gemeinschaft, traktanden] = await Promise.all([
@@ -587,15 +596,16 @@ export async function gibVersammlungFrei(
 		 *
 		 * Gesperrt auch, damit ein gleichzeitig geschriebenes Erfordernis nicht
 		 * nach der Untergrenze landet, die hier festgehalten wird
-		 * (`achteEinladungsmehr` sperrt dieselbe Zeile). Die Lage liest über
-		 * eigene Verbindungen, nicht über `tx`. Für den Zustand trägt das, weil
-		 * jeder Zustandswechsel diese Zeile ebenfalls sperrt. Den Rest der Lage
-		 * hält die Sperre nicht fest: Ein Traktandum, das im Entwurf zugleich
-		 * bearbeitet wird, und die Stammdaten der Gemeinschaft liest sie in
-		 * ihrem eigenen Augenblick, wie vor dem Befund (Codeprüfung H5).
+		 * (`achteEinladungsmehr` sperrt dieselbe Zeile). Die Lage liest auf
+		 * dieser Transaktion, nicht auf einer zweiten Verbindung (`db.ts`,
+		 * `alsBetreiber`). Den Zustand hält die Sperre fest, weil jeder
+		 * Zustandswechsel diese Zeile ebenfalls sperrt, den Rest der Lage nicht:
+		 * Ein Traktandum, das im Entwurf zugleich bearbeitet wird, und die
+		 * Stammdaten der Gemeinschaft liest jede Abfrage in ihrem eigenen
+		 * Augenblick (`READ COMMITTED`; Codeprüfung H5).
 		 */
 		await tx`SELECT id FROM meeting WHERE id = ${meetingId} FOR UPDATE`;
-		const { versammlung, befund } = await erhebeFreigabelage(handelnder.operatorId, meetingId);
+		const { versammlung, befund } = await erhebeFreigabelageIn(tx, meetingId);
 
 		/*
 		 * **Nicht freigeben, was im Archiv liegt** (25.08.2026, aus beiden Reviews).
@@ -784,7 +794,7 @@ export async function nimmVersammlungsfreigabeZurueck(
 		// Erst sperren, dann lesen (Befund D6, wie bei der Freigabe): Sonst prüfte
 		// der Kern einen Stand von vor einem gleichzeitigen Eröffnen.
 		await tx`SELECT id FROM meeting WHERE id = ${meetingId} FOR UPDATE`;
-		const versammlung = await holeVersammlung(handelnder.operatorId, meetingId);
+		const versammlung = await holeVersammlungIn(tx, meetingId);
 		if (!versammlung) throw new FachlicherFehler('unbekannt', 'Versammlung nicht gefunden.', 'id');
 
 		const u = nimmFreigabeZurueck(versammlung, grund);
@@ -854,76 +864,82 @@ export async function holeMomentaufnahme(
 	operatorId: Id,
 	meetingId: Id
 ): Promise<Snapshot | null> {
-	return alsBetreiber(operatorId, async (tx) => {
-		// Der Kopf über denselben Weg wie `holeMomentaufnahmeIn` (Migration 169).
-		const [kopf] = await tx<Momentaufnahmezeile[]>`SELECT * FROM snapshot WHERE meeting_id = ${meetingId}`;
-		if (!kopf) return null;
+	return alsBetreiber(operatorId, (tx) => leseMomentaufnahme(tx, meetingId));
+}
 
-		const zeilen = await tx<
-			{
-				snapshot_party_id: string;
-				party_id: string;
-				display_name: string;
-				representative_name: string | null;
-				is_community: boolean;
-				unit_id: string | null;
-				label: string | null;
-				kind: UnitKind | null;
-				counts_as_head: boolean | null;
-				quota: number | null;
-				usufruct_holder_name: string | null;
-				usufruct_has_agreement: boolean | null;
-				usufruct_agreement_summary: string | null;
-				usufruct_has_document: boolean | null;
-				usufruct_contract_on_file: boolean | null;
-			}[]
-		>`
-			SELECT p.id AS snapshot_party_id, p.party_id, p.display_name, p.representative_name,
-			       p.is_community, u.unit_id, u.label, u.kind, u.counts_as_head, u.quota,
-			       u.usufruct_holder_name, u.usufruct_has_agreement, u.usufruct_agreement_summary,
-			       u.usufruct_has_document, u.usufruct_contract_on_file
-			FROM snapshot_party p
-			LEFT JOIN snapshot_unit u ON u.snapshot_party_id = p.id
-			WHERE p.meeting_id = ${meetingId}
-			ORDER BY p.display_name, u.label
-		`;
+/** Wie `holeMomentaufnahme`, in einer schon offenen Transaktion. */
+export async function leseMomentaufnahme(
+	tx: postgres.TransactionSql,
+	meetingId: Id
+): Promise<Snapshot | null> {
+	// Der Kopf über denselben Weg wie `holeMomentaufnahmeIn` (Migration 169).
+	const [kopf] = await tx<Momentaufnahmezeile[]>`SELECT * FROM snapshot WHERE meeting_id = ${meetingId}`;
+	if (!kopf) return null;
 
-		const jePartei = new Map<string, SnapshotParty>();
-		for (const z of zeilen) {
-			let eintrag = jePartei.get(z.snapshot_party_id);
-			if (!eintrag) {
-				eintrag = {
-					partyId: z.party_id,
-					displayName: z.display_name,
-					isCommunity: z.is_community,
-					representativeName: z.representative_name,
-					units: []
-				};
-				jePartei.set(z.snapshot_party_id, eintrag);
-			}
-			if (z.unit_id) {
-				eintrag.units.push({
-					unitId: z.unit_id,
-					label: z.label as string,
-					kind: z.kind as UnitKind,
-					countsAsHead: z.counts_as_head ?? true,
-					quota: z.quota ?? 0,
-					nutzniessung: z.usufruct_holder_name
-						? {
-								holderName: z.usufruct_holder_name,
-								hasAgreement: z.usufruct_has_agreement ?? false,
-								agreementSummary: z.usufruct_agreement_summary,
-								contractOnFile: z.usufruct_contract_on_file ?? false,
-								hasDocument: z.usufruct_has_document ?? false
-							}
-						: null
-				});
-			}
+	const zeilen = await tx<
+		{
+			snapshot_party_id: string;
+			party_id: string;
+			display_name: string;
+			representative_name: string | null;
+			is_community: boolean;
+			unit_id: string | null;
+			label: string | null;
+			kind: UnitKind | null;
+			counts_as_head: boolean | null;
+			quota: number | null;
+			usufruct_holder_name: string | null;
+			usufruct_has_agreement: boolean | null;
+			usufruct_agreement_summary: string | null;
+			usufruct_has_document: boolean | null;
+			usufruct_contract_on_file: boolean | null;
+		}[]
+	>`
+		SELECT p.id AS snapshot_party_id, p.party_id, p.display_name, p.representative_name,
+		       p.is_community, u.unit_id, u.label, u.kind, u.counts_as_head, u.quota,
+		       u.usufruct_holder_name, u.usufruct_has_agreement, u.usufruct_agreement_summary,
+		       u.usufruct_has_document, u.usufruct_contract_on_file
+		FROM snapshot_party p
+		LEFT JOIN snapshot_unit u ON u.snapshot_party_id = p.id
+		WHERE p.meeting_id = ${meetingId}
+		ORDER BY p.display_name, u.label
+	`;
+
+	const jePartei = new Map<string, SnapshotParty>();
+	for (const z of zeilen) {
+		let eintrag = jePartei.get(z.snapshot_party_id);
+		if (!eintrag) {
+			eintrag = {
+				partyId: z.party_id,
+				displayName: z.display_name,
+				isCommunity: z.is_community,
+				representativeName: z.representative_name,
+				units: []
+			};
+			jePartei.set(z.snapshot_party_id, eintrag);
 		}
+		if (z.unit_id) {
+			eintrag.units.push({
+				unitId: z.unit_id,
+				label: z.label as string,
+				kind: z.kind as UnitKind,
+				countsAsHead: z.counts_as_head ?? true,
+				quota: z.quota ?? 0,
+				nutzniessung: z.usufruct_holder_name
+					? {
+							holderName: z.usufruct_holder_name,
+							hasAgreement: z.usufruct_has_agreement ?? false,
+							agreementSummary: z.usufruct_agreement_summary,
+							contractOnFile: z.usufruct_contract_on_file ?? false,
+							hasDocument: z.usufruct_has_document ?? false
+						}
+					: null
+			});
+		}
+	}
 
-		return {
-			...momentaufnahmeKopf(kopf, meetingId),
-			parties: [...jePartei.values()]
-		};
-	});
+	return {
+		...momentaufnahmeKopf(kopf, meetingId),
+		parties: [...jePartei.values()]
+	};
 }

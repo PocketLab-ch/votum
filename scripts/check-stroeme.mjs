@@ -14,9 +14,11 @@
  * abstimmen konnte, und ein «abgelehnt» aus null Stimmen.
  *
  * **Die Regel.** Wer `text/event-stream` schreibt, baut eine Antwort von Hand —
- * und vergisst dabei früher oder später einen Kopf. Die Antwort kommt deshalb
- * aus `stromantwort()` in `#lib/server/ereignisstrom.js`, und diese eine Stelle
- * trägt alles, was ein Strom braucht.
+ * und vergisst dabei früher oder später einen Kopf. Der Strom kommt deshalb aus
+ * `oeffneStrom()` in `#lib/server/ereignisstrom.js`, und diese eine Stelle
+ * trägt alles, was er braucht. **Auch Aufbau und Abbau:** Sie
+ * führt Zeitgeber und Zuhörer für alle Routen; eine Route meldet sich deshalb
+ * nicht selbst mit `abonniere` an.
  *
  * Läuft in `npm run pruefen`. Bricht mit Rückgabewert 1 ab.
  */
@@ -67,18 +69,20 @@ for (const pfad of dateienUnter(join(WURZEL, 'src'))) {
 		.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
 		.replace(/\/\/[^\n]*/g, (m) => m.replace(/[^\n]/g, ' '));
 
-	// Wer `stromantwort` benutzt, ist ein Ereignisstrom — das ist die Menge, über
-	// die dieser Wächter wacht.
-	if (/\bstromantwort\s*\(/.test(ohne)) stroeme++;
+	// Welche Route einen Ereignisstrom öffnet — das ist die Menge, über die
+	// dieser Wächter wacht.
+	if (/[\\/]routes[\\/]/.test(pfad) && /\boeffne(Versammlungs)?[sS]trom\s*\(/.test(ohne)) stroeme++;
 
-	if (!/text\/event-stream/.test(ohne)) continue;
+	const selbst = ohne.search(/text\/event-stream|\babonniere\s*\(/);
+	if (selbst < 0) continue;
 
-	const zeile = ohne.slice(0, ohne.search(/text\/event-stream/)).split('\n').length;
+	const zeile = ohne.slice(0, selbst).split('\n').length;
 	befunde.push(
 		`${kurz}:${zeile}\n` +
-			'  Baut die Kopfzeilen eines Ereignisstroms selbst.\n' +
-			`  Richtig ist \`stromantwort(strom)\` aus \`#lib/server/ereignisstrom.js\` — sonst fehlt\n` +
-			'  früher oder später `x-accel-buffering: no`, und ein Proxy puffert den Strom weg.'
+			'  Baut einen Ereignisstrom selbst.\n' +
+			`  Richtig ist \`oeffneStrom(…)\` aus \`#lib/server/ereignisstrom.js\` — sonst fehlt früher\n` +
+			'  oder später `x-accel-buffering: no`, und ein Proxy puffert den Strom weg, oder es\n' +
+			'  bleiben Zuhörer und Zeitgeber zurück, wenn die Verbindung im Aufbau abbricht.'
 	);
 }
 
@@ -122,6 +126,30 @@ for (const pfad of dateienUnter(join(WURZEL, 'src'), /\.(ts|js|svelte)$/)) {
 	);
 }
 
+/*
+ * ── Dritte Regel: Wer einen Strom hört, weiss, was eine Abweisung heisst ────
+ *
+ * **Der Anlass, am 29.12.2026.** Der Server schliesst den Strom, wenn die
+ * Anmeldung endet, und `EventSource` gibt nach der Abweisung auf. Vier von
+ * sechs Seiten behandelten das nicht und blieben auf den letzten Zahlen stehen.
+ */
+for (const pfad of dateienUnter(join(WURZEL, 'src'), /\.svelte$/)) {
+	const inhalt = readFileSync(pfad, 'utf8')
+		.replace(/<!--[\s\S]*?-->/g, '')
+		.replace(/\/\*[\s\S]*?\*\//g, '')
+		.replace(/(^|\s)\/\/[^\n]*/g, '$1');
+	// `/z` baut den Strom über seinen Wachhund neu auf, sobald er verstummt; das
+	// deckt die Abweisung mit ab.
+	const behandelt = /\bbeiAbweisung\s*\(|EventSource\.CLOSED|\bconst wachhund = setInterval\(/;
+	if (!/new EventSource\s*\(/.test(inhalt) || behandelt.test(inhalt)) continue;
+	befunde.push(
+		`${relative(WURZEL, pfad)}\n` +
+			'  Hört einen Strom, behandelt aber die Abweisung nicht.\n' +
+			'  Richtig ist `beiAbweisung(quelle, nach)` aus `#lib/stromabweisung.js` — sonst bleibt\n' +
+			'  die Seite nach dem Abmelden still auf den letzten Zahlen stehen.'
+	);
+}
+
 if (befunde.length > 0) {
 	console.error('\nStromwächter: Befunde\n');
 	for (const b of befunde) console.error(`${b}\n`);
@@ -135,10 +163,10 @@ if (befunde.length > 0) {
  *
  * **Gezählt wird die bewachte Menge, nicht die Verstösse.** Der erste Anlauf
  * zählte Dateien mit `text/event-stream` im Text — und meldete null. Zu Recht:
- * Seit alle Ströme über `stromantwort` antworten, setzt **keine** Route den
+ * Seit alle Ströme über eine Stelle antworten, setzt **keine** Route den
  * Kopf mehr selbst. Null Verstösse ist der beste Zustand, und ein Wächter, der
  * dann rot wird, wird abgeschaltet statt gelesen. Gezählt wird deshalb, wer
- * `stromantwort` benutzt: Findet er dort nichts, bewacht er nichts.
+ * `oeffneStrom` benutzt: Findet er dort nichts, bewacht er nichts.
  */
 if (stroeme === 0 || nachzuege === 0) {
 	console.error(
@@ -150,6 +178,6 @@ if (stroeme === 0 || nachzuege === 0) {
 }
 
 console.log(
-	`Stromwächter in Ordnung: ${stroeme} Ereignisströme antworten über \`stromantwort\`, ` +
+	`Stromwächter in Ordnung: ${stroeme} Ereignisströme öffnen über \`oeffneStrom\`, ` +
 		`${nachzuege} Nachzüge über \`nachziehen\`.`
 );

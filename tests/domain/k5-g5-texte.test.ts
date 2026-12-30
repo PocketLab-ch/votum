@@ -364,11 +364,14 @@ describe('K5 G5: die Verdrahtung an den Aufrufern', () => {
 
 	it('Nr 126: der Hinweis zu Mitberechtigten steht in jeder Freigabe und jedem Einlesen je Haus', () => {
 		const einlass = text('src/routes/tage/[id=kennung]/einlass/+page.server.ts');
-		expect(einlass.match(/mitberechtigtenSaetze\(e\)/g)?.length).toBe(3);
-		expect(text('src/routes/tage/[id=kennung]/leitung/+page.server.ts')).toContain('${mitberechtigtenSaetze(e)}');
-		expect(text('src/routes/versammlungen/[id=kennung]/leitung/+page.server.ts')).toContain(
-			'mitberechtigtenSaetze(e) +'
-		);
+		// Auch die geteilten Aktionen des Hauses: Einlesen, Freigabe, Einlass, Saalmeldung.
+		expect(text('src/lib/server/einlassaktionen.ts').match(/mitVertretung\(e\)/g)?.length).toBe(6);
+		expect(einlass.match(/mitVertretung\(e\)/g)?.length).toBe(4);
+		// Je Freigabe und Saalmeldung.
+		for (const seite of ['tage', 'versammlungen']) {
+			const leitung = text(`src/routes/${seite}/[id=kennung]/leitung/+page.server.ts`);
+			expect(leitung.match(/mitVertretung\(e\)/g)?.length, seite).toBe(2);
+		}
 		expect(text('src/routes/versammlungen/[id=kennung]/vollmachten/+page.server.ts')).toContain(
 			'mitberechtigte = mitberechtigtenSaetze(e);'
 		);

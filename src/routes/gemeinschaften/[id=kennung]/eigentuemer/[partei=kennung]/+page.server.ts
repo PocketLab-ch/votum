@@ -106,6 +106,16 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		/** Archivstand und Notiz stehen in den Stammdaten, nicht in der Stimmkraft. */
 		archiviertAm: stamm?.archiviertAm ?? null,
 		archivnotiz: stamm?.archivnotiz ?? null,
+		/**
+		 * Ob sich jemand über Authentik für diese Zeile anmelden kann, oder für eine
+		 * gemeinschaftliche, an der sie mitberechtigt ist; die Maske warnt vor dem Wegfall.
+		 */
+		anmeldungHinterlegt: eigentuemer.some(
+			(e) =>
+				e.authentikSubject &&
+				(e.id === params.partei ||
+					(mitberechtigte.get(e.id) ?? []).some((m) => m.partyId === params.partei))
+		),
 		/** Die übrigen Zeilen — für «Weitere Person aufnehmen». */
 		eigentuemer,
 		personen,

@@ -1,3 +1,4 @@
+import { istKalendertag } from '#lib/domain/datum.js';
 import { error } from '@sveltejs/kit';
 import { holeEingespielte1, holePaketdatei } from '#lib/server/einspielen.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
@@ -29,7 +30,8 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 	}
 	if (!bytes) error(404, 'Nicht gefunden');
 
-	const name = `Abschlusspaket-${eintrag.manifest.versammlung.datum}.zip`;
+	const datum = String(eintrag.manifest.versammlung?.datum);
+	const name = istKalendertag(datum) ? `Abschlusspaket-${datum}.zip` : 'Abschlusspaket.zip';
 	return new Response(bytes as BodyInit, {
 		headers: {
 			'content-type': 'application/zip',

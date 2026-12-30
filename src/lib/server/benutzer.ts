@@ -27,14 +27,23 @@
  *      Die eigene bleibt: Sich beim Wechsel selbst abzumelden wäre eine Strafe
  *      für richtiges Verhalten.
  */
+import { randomBytes } from 'node:crypto';
 import argon2 from 'argon2';
 import postgres from 'postgres';
-import { alsBetreiber, ohneBindung, sql } from './db';
+import { alsBetreiber, inTransaktion, ohneBindung, sql } from './db';
 import { kennwortAbleiten, type AngemeldeterBenutzer } from './auth';
+import { beginneVersuch, gesperrtInWorten, versuchGelungen } from './anmeldeversuche';
+import { einmalcodePruefwert } from './authentik';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
-import { pruefeKennwort, verlangeGleich } from '#lib/domain/kennwort.js';
+import {
+	BENUTZERNAME_HOECHSTENS,
+	HOECHSTLAENGE,
+	pruefeKennwort,
+	verlangeGleich
+} from '#lib/domain/kennwort.js';
+import { EINMALCODELAENGE, einmalcodeAus, gruppiere } from '#lib/domain/zugang.js';
 import {
 	darfVerknuepfungLoesen,
 	fensterEnde,
@@ -119,6 +128,9 @@ export async function holeKonten(operatorId: Id): Promise<Konto[]> {
  * jemand angemeldet ist. Ein unbeaufsichtigtes Gerät im Sitzungszimmer ist der
  * Normalfall, und ohne diese Frage genügte eine Minute daran, um das Konto zu
  * übernehmen.
+ *
+ * **Und es zählt wie eine Anmeldung:** dieselbe Sperre nach Fehlversuchen,
+ * dieselbe Zählung am Konto, ein Eintrag im Verlauf je falscher Angabe.
  */
 export async function aendereEigenesKennwort(
 	benutzer: AngemeldeterBenutzer,
@@ -144,15 +156,40 @@ export async function aendereEigenesKennwort(
 		throw new FachlicherFehler(
 			'ohne_kennwort',
 			'Für dieses Konto ist kein Kennwort hinterlegt — es meldet sich über die zentrale ' +
-				'Anmeldung an. Ein Kennwort setzt die Verwaltung.',
+				'Anmeldung an. Ein Kennwort setzt die Verwaltung, für ein Verwaltungskonto ein anderes ' +
+				'Verwaltungskonto.',
 			'alt'
 		);
 	}
 
-	const stimmt = await argon2.verify(zeile.password_hash, altesKennwort).catch(() => false);
+	const handelnder = {
+		operatorId: benutzer.operatorId,
+		userId: benutzer.id,
+		label: benutzer.displayName
+	};
+	const versuch = await beginneVersuch(benutzer.username, Date.now(), null, false);
+	if (versuch.art === 'gesperrt') {
+		throw new FachlicherFehler('gesperrt', gesperrtInWorten(versuch.verbleibendSekunden), 'alt');
+	}
+	// Über der Höchstlänge gibt es kein Kennwort; die Ableitung entfällt (`auth.ts`).
+	const stimmt =
+		zeichenzahl(altesKennwort) <= HOECHSTLAENGE &&
+		(await argon2.verify(zeile.password_hash, altesKennwort).catch(() => false));
 	if (!stimmt) {
+		await alsBetreiber(benutzer.operatorId, (tx) =>
+			schreibeVerlauf(
+				tx,
+				handelnder,
+				ereignis(
+					EREIGNISARTEN.kennwortwechselAbgewiesen,
+					{ art: 'app_user', id: benutzer.id },
+					{ konto: benutzer.username }
+				)
+			)
+		);
 		throw new FachlicherFehler('altes_falsch', 'Das bisherige Kennwort stimmt nicht.', 'alt');
 	}
+	await inTransaktion((tx) => versuchGelungen(tx, versuch.id));
 	if (altesKennwort === neuesKennwort) {
 		throw new FachlicherFehler(
 			'unveraendert',
@@ -165,7 +202,21 @@ export async function aendereEigenesKennwort(
 
 	return ohneBindung(async (tx) => {
 		await tx`SELECT set_config('versammlung.operator_id', ${benutzer.operatorId}, true)`;
-		await tx`UPDATE app_user SET password_hash = ${ableitung} WHERE id = ${benutzer.id}`;
+		// Nur gegen das Kennwort, das oben geprüft wurde. Hat die Verwaltung
+		// inzwischen ein neues gesetzt, gilt ihres.
+		const geschrieben = await tx`
+			UPDATE app_user SET password_hash = ${ableitung}
+			WHERE id = ${benutzer.id} AND password_hash = ${zeile.password_hash}
+			  AND disabled_at IS NULL
+		`;
+		if (geschrieben.count === 0) {
+			throw new FachlicherFehler(
+				'inzwischen_geaendert',
+				'Das Kennwort dieses Kontos wurde inzwischen geändert. Ihre Änderung ist nicht gespeichert. ' +
+					'Melden Sie sich neu an; haben Sie es nicht selbst geändert, fragen Sie bei der Verwaltung nach.',
+				'alt'
+			);
+		}
 
 		// Die übrigen Sitzungen enden. Wer wechselt, tut das im Zweifel, weil
 		// jemand das alte Kennwort kennt — dann hilft ein neues nichts, solange
@@ -178,7 +229,7 @@ export async function aendereEigenesKennwort(
 
 		await schreibeVerlauf(
 			tx,
-			{ operatorId: benutzer.operatorId, userId: benutzer.id, label: benutzer.displayName },
+			handelnder,
 			ereignis(
 				EREIGNISARTEN.kennwortGeaendert,
 				{ art: 'app_user', id: benutzer.id },
@@ -209,6 +260,16 @@ function nameVergeben(username: string): FachlicherFehler {
 	);
 }
 
+/**
+ * Der Einmalcode für die erste Anmeldung, so wie die Verwaltung ihn weitergibt.
+ *
+ * Er wird genau einmal gezeigt; in der Datenbank steht nur der Prüfwert. Ist er
+ * verloren, schliesst und öffnet die Verwaltung die erste Anmeldung neu.
+ */
+function neuerEinmalcode(): string {
+	return gruppiere(einmalcodeAus(new Uint8Array(randomBytes(EINMALCODELAENGE * 4))));
+}
+
 export async function legeKontoAn(
 	handelnder: Handelnder & { operatorId: string },
 	angaben: {
@@ -220,7 +281,7 @@ export async function legeKontoAn(
 		kennwort: string;
 		wiederholung: string;
 	}
-): Promise<Konto> {
+): Promise<Konto & { einmalcode: string | null }> {
 	const username = angaben.username.trim().toLowerCase();
 	const displayName = angaben.displayName.trim();
 	/*
@@ -239,6 +300,13 @@ export async function legeKontoAn(
 		throw new FachlicherFehler(
 			'name_zu_kurz',
 			'Der Benutzername braucht mindestens drei Zeichen.',
+			'username'
+		);
+	}
+	if (zeichenzahl(username) > BENUTZERNAME_HOECHSTENS) {
+		throw new FachlicherFehler(
+			'name_zu_lang',
+			`Der Benutzername darf höchstens ${BENUTZERNAME_HOECHSTENS} Zeichen haben.`,
 			'username'
 		);
 	}
@@ -273,6 +341,7 @@ export async function legeKontoAn(
 	pruefeKennwort(angaben.kennwort, { benutzername: username, anzeigename: displayName });
 
 	const ableitung = await kennwortAbleiten(angaben.kennwort);
+	const einmalcode = email ? neuerEinmalcode() : null;
 
 	/*
 	 * **Der Name gilt über alle Betreiber** (Migration 155). Die Vorabfrage
@@ -302,9 +371,9 @@ export async function legeKontoAn(
 		 */
 		const [neu] = await tx<{ id: string }[]>`
 			INSERT INTO app_user (operator_id, username, password_hash, display_name, role,
-			                      email, oidc_link_until)
+			                      email, oidc_link_until, oidc_link_code_hash)
 			VALUES (${handelnder.operatorId}, ${username}, ${ableitung}, ${displayName}, ${angaben.rolle},
-			        ${email}, ${fenster})
+			        ${email}, ${fenster}, ${einmalcode && einmalcodePruefwert(einmalcode)})
 			RETURNING id
 		`;
 		await schreibeVerlauf(
@@ -347,7 +416,8 @@ export async function legeKontoAn(
 		throw fehler;
 	});
 
-	return (await holeKonten(handelnder.operatorId)).find((k) => k.id === id)!;
+	const konto = (await holeKonten(handelnder.operatorId)).find((k) => k.id === id)!;
+	return { ...konto, einmalcode };
 }
 
 /**
@@ -356,10 +426,13 @@ export async function legeKontoAn(
  * **Alle Sitzungen dieses Kontos enden**, ohne Ausnahme: Anders als beim
  * eigenen Wechsel ist hier gerade der Fall gemeint, dass jemand anders damit
  * angemeldet ist.
+ *
+ * **Nicht das eigene.** Dafür gibt es «Mein Konto», und dort ist das bisherige
+ * Kennwort Pflicht.
  */
 export async function setzeKennwort(
 	handelnder: Handelnder & { operatorId: string },
-	kontoId: Id,
+	kontoFeld: Id,
 	kennwort: string,
 	wiederholung: string
 ): Promise<{ entwertet: number }> {
@@ -367,12 +440,23 @@ export async function setzeKennwort(
 
 	const [konto] = await alsBetreiber(
 		handelnder.operatorId,
-		(tx) => tx<{ username: string; display_name: string }[]>`
-			SELECT username, display_name FROM app_user
-			WHERE id = ${kontoId} AND operator_id = ${handelnder.operatorId}
+		(tx) => tx<{ id: string; username: string; display_name: string }[]>`
+			SELECT id, username, display_name FROM app_user
+			WHERE id = ${kontoFeld} AND operator_id = ${handelnder.operatorId}
 		`
 	);
 	if (!konto) throw new FachlicherFehler('unbekannt', 'Dieses Konto gibt es nicht.', 'konto');
+	// Verglichen wird die Kennung aus der Datenbank. Die aus dem Formular nimmt
+	// PostgreSQL auch gross geschrieben an, und dann gliche sie der eigenen nicht.
+	const kontoId = konto.id;
+	if (handelnder.userId === kontoId) {
+		throw new FachlicherFehler(
+			'nicht_das_eigene',
+			'Ihr eigenes Kennwort ändern Sie unter «Mein Konto». Haben Sie noch keines oder kennen Sie ' +
+				'es nicht mehr, setzt es ein anderes Verwaltungskonto.',
+			'kennwort'
+		);
+	}
 
 	pruefeKennwort(kennwort, {
 		benutzername: konto.username,
@@ -402,7 +486,7 @@ export async function setzeKennwort(
 
 export async function aendereRolle(
 	handelnder: Handelnder & { operatorId: string },
-	kontoId: Id,
+	kontoFeld: Id,
 	rolle: Rolle
 ): Promise<void> {
 	if (!ROLLEN.includes(rolle)) {
@@ -410,11 +494,12 @@ export async function aendereRolle(
 	}
 	await ohneBindung(async (tx) => {
 		await tx`SELECT set_config('versammlung.operator_id', ${handelnder.operatorId}, true)`;
-		const [konto] = await tx<{ username: string; role: Rolle }[]>`
-			SELECT username, role FROM app_user
-			WHERE id = ${kontoId} AND operator_id = ${handelnder.operatorId}
+		const [konto] = await tx<{ id: string; username: string; role: Rolle }[]>`
+			SELECT id, username, role FROM app_user
+			WHERE id = ${kontoFeld} AND operator_id = ${handelnder.operatorId}
 		`;
 		if (!konto) throw new FachlicherFehler('unbekannt', 'Dieses Konto gibt es nicht.', 'konto');
+		const kontoId = konto.id;
 		if (konto.role === rolle) return;
 
 		// Dieselbe Grenze wie beim Ausserdienststellen: Ohne Verwaltung kommt
@@ -443,32 +528,33 @@ export async function aendereRolle(
  */
 export async function setzeAusserDienst(
 	handelnder: Handelnder & { operatorId: string; userId: string | null },
-	kontoId: Id,
+	kontoFeld: Id,
 	ausserDienst: boolean
 ): Promise<{ entwertet: number }> {
-	if (ausserDienst && handelnder.userId === kontoId) {
-		throw new FachlicherFehler(
-			'nicht_sich_selbst',
-			'Sie können Ihr eigenes Konto nicht ausser Dienst stellen. Lassen Sie es von einem ' +
-				'anderen Verwaltungskonto tun.',
-			'konto'
-		);
-	}
-
 	return ohneBindung(async (tx) => {
 		await tx`SELECT set_config('versammlung.operator_id', ${handelnder.operatorId}, true)`;
-		const [konto] = await tx<{ username: string; role: Rolle; disabled_at: Date | null }[]>`
-			SELECT username, role, disabled_at FROM app_user
-			WHERE id = ${kontoId} AND operator_id = ${handelnder.operatorId}
+		const [konto] = await tx<{ id: string; username: string; role: Rolle }[]>`
+			SELECT id, username, role FROM app_user
+			WHERE id = ${kontoFeld} AND operator_id = ${handelnder.operatorId}
 		`;
 		if (!konto) throw new FachlicherFehler('unbekannt', 'Dieses Konto gibt es nicht.', 'konto');
+		// Die Kennung aus der Datenbank, wie bei `setzeKennwort`.
+		const kontoId = konto.id;
+		if (ausserDienst && handelnder.userId === kontoId) {
+			throw new FachlicherFehler(
+				'nicht_sich_selbst',
+				'Sie können Ihr eigenes Konto nicht ausser Dienst stellen. Lassen Sie es von einem ' +
+					'anderen Verwaltungskonto tun.',
+				'konto'
+			);
+		}
 
 		if (ausserDienst && konto.role === 'admin') {
 			await verlangeWeitereVerwaltung(tx, handelnder.operatorId, kontoId);
 		}
 
 		await tx`
-			UPDATE app_user SET disabled_at = ${ausserDienst ? sql`now()` : null}
+			UPDATE app_user SET disabled_at = ${ausserDienst ? tx`now()` : null}
 			WHERE id = ${kontoId}
 		`;
 
@@ -523,8 +609,8 @@ async function verlangeWeitereVerwaltung(
 
 // ── Adresse, Name und das Fenster zur Erstverknüpfung ───────────────────────
 //
-// Das Fenster statt eines Einmalgeheimnisses: Produktentscheid 15.09.2026. Bis zum
-// 15.11.2026 stand die Herkunft in `docs/dienste.md`, das als öffentliches Handbuch
+// Das Fenster statt eines Einmalgeheimnisses galt vom 15.09. bis zum 29.12.2026; seither
+// gehören beide zusammen (Entscheid 0091). Bis zum 15.11.2026 stand die Herkunft in `docs/dienste.md`, das als öffentliches Handbuch
 // erscheint und keine Entscheider nennen soll (Codeprüfung zur Lücke im Handbuch, N4;
 // die übrigen Nennungen dort sind Pendenz).
 
@@ -585,7 +671,7 @@ async function verlangeFreieAdresse(
  */
 export async function setzeAngaben(
 	handelnder: Handelnder & { operatorId: string },
-	kontoId: Id,
+	kontoFeld: Id,
 	displayName: string,
 	emailRoh: string
 ): Promise<void> {
@@ -607,20 +693,26 @@ export async function setzeAngaben(
 		);
 	}
 
+	// `FOR NO KEY UPDATE`, hier und beim Fenster: Jeder Verlaufseintrag hält über den
+	// Fremdschlüssel die Zeile der handelnden Person. Ein `FOR UPDATE` wartete darauf,
+	// und zwei Verwaltungen, die einander ändern, hielten sich gegenseitig auf.
 	await ohneBindung(async (tx) => {
 		await tx`SELECT set_config('versammlung.operator_id', ${handelnder.operatorId}, true)`;
 		const [konto] = await tx<
 			{
+				id: string;
 				username: string;
 				display_name: string;
 				email: string | null;
 				oidc_link_until: Date | null;
 			}[]
 		>`
-			SELECT username, display_name, email, oidc_link_until FROM app_user
-			WHERE id = ${kontoId} AND operator_id = ${handelnder.operatorId}
+			SELECT id, username, display_name, email, oidc_link_until FROM app_user
+			WHERE id = ${kontoFeld} AND operator_id = ${handelnder.operatorId}
+			FOR NO KEY UPDATE
 		`;
 		if (!konto) throw new FachlicherFehler('unbekannt', 'Dieses Konto gibt es nicht.', 'konto');
+		const kontoId = konto.id;
 		if (konto.display_name === name && konto.email === email) return;
 
 		if (email) await verlangeFreieAdresse(tx, handelnder.operatorId, email, kontoId);
@@ -635,7 +727,8 @@ export async function setzeAngaben(
 			UPDATE app_user
 			SET display_name = ${name},
 			    email = ${email},
-			    oidc_link_until = ${fensterDanach}
+			    oidc_link_until = ${fensterDanach},
+			    oidc_link_code_hash = ${fensterDanach ? tx`oidc_link_code_hash` : null}
 			WHERE id = ${kontoId}
 		`;
 		if (adresseGewechselt && konto.oidc_link_until) {
@@ -672,8 +765,9 @@ export async function setzeAngaben(
 /**
  * Öffnet oder schliesst das Fenster für die Erstverknüpfung.
  *
- * **Offen heisst: Wer sich mit dieser Adresse bei Authentik anmeldet, bekommt
- * dieses Konto.** Das ist die ganze Tragweite, und deshalb ist es eine eigene
+ * **Offen heisst: Wer sich mit dieser Adresse bei Authentik anmeldet und den
+ * Einmalcode kennt, bekommt dieses Konto.** Jedes Öffnen ergibt einen neuen Code,
+ * der alte gilt nicht mehr. Das ist die ganze Tragweite, und deshalb ist es eine eigene
  * Handlung mit eigenem Verlaufseintrag statt einer Nebenwirkung des Speicherns.
  *
  * **Zwei Dinge gehen nicht**, und beide aus demselben Grund: Ein Fenster, das
@@ -690,18 +784,20 @@ export async function setzeAngaben(
  */
 export async function setzeVerknuepfungsfenster(
 	handelnder: Handelnder & { operatorId: string },
-	kontoId: Id,
+	kontoFeld: Id,
 	offen: boolean
-): Promise<{ offenBis: string | null }> {
+): Promise<{ offenBis: string | null; einmalcode: string | null; username: string }> {
 	return ohneBindung(async (tx) => {
 		await tx`SELECT set_config('versammlung.operator_id', ${handelnder.operatorId}, true)`;
 		const [konto] = await tx<
-			{ username: string; email: string | null; hat_kennung: boolean }[]
+			{ id: string; username: string; email: string | null; hat_kennung: boolean }[]
 		>`
-			SELECT username, email, (oidc_subject IS NOT NULL) AS hat_kennung FROM app_user
-			WHERE id = ${kontoId} AND operator_id = ${handelnder.operatorId}
+			SELECT id, username, email, (oidc_subject IS NOT NULL) AS hat_kennung FROM app_user
+			WHERE id = ${kontoFeld} AND operator_id = ${handelnder.operatorId}
+			FOR NO KEY UPDATE
 		`;
 		if (!konto) throw new FachlicherFehler('unbekannt', 'Dieses Konto gibt es nicht.', 'konto');
+		const kontoId = konto.id;
 
 		if (offen && !konto.email) {
 			throw new FachlicherFehler(
@@ -721,7 +817,13 @@ export async function setzeVerknuepfungsfenster(
 		}
 
 		const bis = offen ? fensterEnde(new Date()) : null;
-		await tx`UPDATE app_user SET oidc_link_until = ${bis} WHERE id = ${kontoId}`;
+		const einmalcode = offen ? neuerEinmalcode() : null;
+		await tx`
+			UPDATE app_user
+			SET oidc_link_until = ${bis},
+			    oidc_link_code_hash = ${einmalcode && einmalcodePruefwert(einmalcode)}
+			WHERE id = ${kontoId}
+		`;
 		await schreibeVerlauf(
 			tx,
 			handelnder,
@@ -731,7 +833,7 @@ export async function setzeVerknuepfungsfenster(
 				{ konto: konto.username, adresse: konto.email, offen_bis: bis?.toISOString() ?? null }
 			)
 		);
-		return { offenBis: bis?.toISOString() ?? null };
+		return { offenBis: bis?.toISOString() ?? null, einmalcode, username: konto.username };
 	});
 }
 
@@ -787,22 +889,23 @@ export async function holeEigenesKonto(
  */
 export async function loeseVerknuepfung(
 	handelnder: Handelnder & { operatorId: string },
-	kontoId: Id,
+	kontoFeld: Id,
 	/** Die eigene Sitzung, die überleben soll — `null`, wenn ein fremdes Konto gelöst wird. */
 	eigenesMerkmalPruefwert: string | null = null
 ): Promise<{ entwertet: number }> {
 	return ohneBindung(async (tx) => {
 		await tx`SELECT set_config('versammlung.operator_id', ${handelnder.operatorId}, true)`;
 		const [konto] = await tx<
-			{ username: string; hat_kennung: boolean; hat_kennwort: boolean; ausser_dienst: boolean }[]
+			{ id: string; username: string; hat_kennung: boolean; hat_kennwort: boolean; ausser_dienst: boolean }[]
 		>`
-			SELECT username,
+			SELECT id, username,
 			       (oidc_subject IS NOT NULL) AS hat_kennung,
 			       (password_hash IS NOT NULL) AS hat_kennwort,
 			       (disabled_at IS NOT NULL) AS ausser_dienst
-			FROM app_user WHERE id = ${kontoId} AND operator_id = ${handelnder.operatorId}
+			FROM app_user WHERE id = ${kontoFeld} AND operator_id = ${handelnder.operatorId}
 		`;
 		if (!konto) throw new FachlicherFehler('unbekannt', 'Dieses Konto gibt es nicht.', 'konto');
+		const kontoId = konto.id;
 
 		const ausgang = darfVerknuepfungLoesen({
 			hatKennung: konto.hat_kennung,

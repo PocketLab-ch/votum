@@ -3,9 +3,9 @@
  *
  * `ORIGIN` ist dieselbe Variable, die adapter-node auswertet — es gibt also
  * genau einen Schalter und nicht zwei. Ausgewertet wird sie hier **zusätzlich in
- * der Anwendung selbst**, weil der Entwicklungsserver sie nicht kennt: Ein
- * Eintrag, der nur im gebauten Stand wirkt, wäre für den Betrieb auf einem
- * Notebook im Versammlungsraum der falsche Trost.
+ * der Anwendung selbst**, weil adapter-node sie nur im gebauten Stand liest.
+ * Im Betrieb ist sie Pflicht (`src/env.ts`); fehlen darf sie nur am
+ * Entwicklungsserver, und dort fällt die Herkunft auf die Anfrage zurück.
  *
  * Die Entscheidung selbst steht rein in `#lib/domain/herkunft.js` (AD-1); hier wird
  * nur gelesen.

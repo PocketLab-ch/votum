@@ -67,7 +67,10 @@ function absageInWorten(kennung: string | null): string | null {
 			'erneut.',
 		versammlung_abgegeben:
 			'Diese Versammlung wird gerade auf einem anderen Gerät geführt, etwa auf dem Notebook ' +
-			'im Saal. Solange sie unterwegs ist, entstehen hier keine Zugänge.'
+			'im Saal. Solange sie unterwegs ist, entstehen hier keine Zugänge.',
+		gerade_belegt:
+			'An dieser Versammlung wird gerade etwas anderes gespeichert, deshalb ging es nicht weiter. ' +
+			'Laden Sie die Seite in einer Minute neu und sehen Sie nach, welche Zugänge schon da sind.'
 	};
 	return (
 		saetze[kennung] ??

@@ -19,10 +19,11 @@
 import { ZUORDNUNG_GEAENDERT, zuordnungsmarke, type Zuordnung } from '#lib/domain/freigabezuordnung.js';
 import type { Geschaeftsart } from '#lib/domain/regelwerk.js';
 import postgres from 'postgres';
+import { verlangeAusuebung } from './ausuebung';
 import { alsBetreiber, istDoppelterSchluessel, nochmalsBeiVerklemmung } from './db';
 import { schreibeUebergang, schreibeVerlauf, zeitquelle, type Handelnder } from './audit';
-import { holeUebersicht, leseEreignisse } from './anwesenheit';
-import { holeAnwesenheitsregeln, leseAnwesenheitsregeln } from './reglement';
+import { holeUebersichtIn, leseEreignisse } from './anwesenheit';
+import { leseAnwesenheitsregeln } from './reglement';
 import { holeMomentaufnahme } from './freigabe';
 import { momentaufnahmeKopf, type Momentaufnahmezeile } from './momentaufnahmekopf';
 import {
@@ -517,13 +518,19 @@ export async function holeDurchgaenge(
 	operatorId: Id,
 	meetingId: Id
 ): Promise<Durchgangsstand[]> {
-	return alsBetreiber(operatorId, async (tx) => {
-		const zeilen = await tx<Rundenzeile[]>`
-			SELECT * FROM voting_round WHERE meeting_id = ${meetingId}
-			ORDER BY agenda_item_id, ordinal
-		`;
-		return zeilen.map(ausDb);
-	});
+	return alsBetreiber(operatorId, (tx) => holeDurchgaengeIn(tx, meetingId));
+}
+
+/** Wie `holeDurchgaenge`, in einer schon offenen Transaktion. */
+export async function holeDurchgaengeIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id
+): Promise<Durchgangsstand[]> {
+	const zeilen = await tx<Rundenzeile[]>`
+		SELECT * FROM voting_round WHERE meeting_id = ${meetingId}
+		ORDER BY agenda_item_id, ordinal
+	`;
+	return zeilen.map(ausDb);
 }
 
 export async function holeOffenen(
@@ -587,39 +594,45 @@ export async function holeStimmenDerVersammlung(
 	operatorId: Id,
 	meetingId: Id
 ): Promise<Map<Id, Vote[]>> {
-	return alsBetreiber(operatorId, async (tx) => {
-		const zeilen = await tx<
-			{
-				round_id: string;
-				party_id: string;
-				unit_id: string;
-				choice: VoteChoice;
-				cast_at: Date;
-				recorded_by_chair: boolean;
-			}[]
-		>`
-			SELECT v.round_id, p.party_id, u.unit_id, v.choice, v.cast_at, v.recorded_by_chair
-			FROM vote v
-			JOIN voting_round r ON r.id = v.round_id
-			JOIN snapshot_party p ON p.id = v.snapshot_party_id
-			JOIN snapshot_unit u ON u.id = v.snapshot_unit_id
-			WHERE r.meeting_id = ${meetingId}
-			ORDER BY v.cast_at, v.id
-		`;
-		const je = new Map<Id, Vote[]>();
-		for (const z of zeilen) {
-			const liste = je.get(z.round_id) ?? [];
-			liste.push({
-				partyId: z.party_id,
-				unitId: z.unit_id,
-				choice: z.choice,
-				castAt: z.cast_at.toISOString(),
-				recordedByChair: z.recorded_by_chair
-			});
-			je.set(z.round_id, liste);
-		}
-		return je;
-	});
+	return alsBetreiber(operatorId, (tx) => holeStimmenDerVersammlungIn(tx, meetingId));
+}
+
+/** Wie `holeStimmenDerVersammlung`, in einer schon offenen Transaktion. */
+export async function holeStimmenDerVersammlungIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id
+): Promise<Map<Id, Vote[]>> {
+	const zeilen = await tx<
+		{
+			round_id: string;
+			party_id: string;
+			unit_id: string;
+			choice: VoteChoice;
+			cast_at: Date;
+			recorded_by_chair: boolean;
+		}[]
+	>`
+		SELECT v.round_id, p.party_id, u.unit_id, v.choice, v.cast_at, v.recorded_by_chair
+		FROM vote v
+		JOIN voting_round r ON r.id = v.round_id
+		JOIN snapshot_party p ON p.id = v.snapshot_party_id
+		JOIN snapshot_unit u ON u.id = v.snapshot_unit_id
+		WHERE r.meeting_id = ${meetingId}
+		ORDER BY v.cast_at, v.id
+	`;
+	const je = new Map<Id, Vote[]>();
+	for (const z of zeilen) {
+		const liste = je.get(z.round_id) ?? [];
+		liste.push({
+			partyId: z.party_id,
+			unitId: z.unit_id,
+			choice: z.choice,
+			castAt: z.cast_at.toISOString(),
+			recordedByChair: z.recorded_by_chair
+		});
+		je.set(z.round_id, liste);
+	}
+	return je;
 }
 
 /**
@@ -859,14 +872,13 @@ async function leseAusstandMitVerwaltung(
 			JOIN agenda_item a ON a.id = r.agenda_item_id
 			WHERE r.agenda_item_id = ${traktandumId} AND a.meeting_id = ${meetingId}
 			ORDER BY r.party_id, r.holder_key
-		`.then((zeilen) => zeilen.map((z) => z.party_id ?? VERTRETERKENNUNG_VORSATZ + (z.holder_key ?? ''))),
+		`.then((zeilen) => zeilen.map((z) => z.party_id ?? vertreterkennung(z.holder_key ?? ''))),
 		leseVerwaltungsausstandIn(tx, meetingId, traktandumId),
 		holeLesartenIn(tx, { meetingId }).then((l) => l.L8)
 	]);
-	// Aus dem gespeicherten Schlüssel (Codeprüfung, N5). Die Vollmachten bilden
-	// ihre Kennung aus dem Namen mit `vollmachtsschluessel`; ändert sich die
-	// Funktion je, sind die gespeicherten `holder_key` mitzuführen, sonst passen
-	// Ausstand und Vollmacht nicht mehr zusammen.
+	// Aus dem gespeicherten Schlüssel (Codeprüfung, N5), nochmals durch
+	// `vollmachtsschluessel`: Wurde er mit einer früheren Fassung der Funktion
+	// geschrieben, passt er sonst nicht zur Kennung der Vollmacht.
 	return {
 		ausstand: wahl === 'ruhen' ? [...deklariert, ...verwaltung.kennungen] : deklariert,
 		verwaltung
@@ -987,7 +999,7 @@ async function leseVerwaltungsausstandIn(
 			WHERE r.agenda_item_id = ${traktandumId} AND r.holder_key IS NOT NULL
 		`
 	]);
-	const schonErklaert = new Set(erklaerte.map((z) => z.holder_key));
+	const schonErklaert = new Set(erklaerte.map((z) => vollmachtsschluessel(z.holder_key)));
 	const kennungen: Id[] = [];
 	const namen: string[] = [];
 	// R3-3 (07.11.2026): Am Wahlknoten trägt das Merkmal auch die Kennungen,
@@ -1705,7 +1717,7 @@ export async function holeAusstandAmGrundantrag(operatorId: Id, meetingId: Id, t
  * fehlender Beschlussfähigkeit; konsultativ nicht (Entscheid 0043).
  */
 async function verlangeBeschlussfaehigkeitFuer(
-	operatorId: string,
+	tx: Tx,
 	meetingId: Id,
 	m: { tier: Versammlungsstufe; stweg_id: string },
 	pruefstufe: Versammlungsstufe = m.tier,
@@ -1717,9 +1729,9 @@ async function verlangeBeschlussfaehigkeitFuer(
 	 */
 	traktandumId?: Id
 ): Promise<void> {
-	verlangeBeschlussfaehigkeit(await stelleBeschlussfaehigkeitFestFuer(operatorId, meetingId, m));
+	verlangeBeschlussfaehigkeit(await stelleBeschlussfaehigkeitFestFuer(tx, meetingId, m));
 	if (pruefstufe !== m.tier) {
-		const streng = await stelleBeschlussfaehigkeitFestFuer(operatorId, meetingId, { ...m, tier: pruefstufe });
+		const streng = await stelleBeschlussfaehigkeitFestFuer(tx, meetingId, { ...m, tier: pruefstufe });
 		if (!streng.beschlussfaehig) {
 			throw new FachlicherFehler(
 				'neues_traktandum_gesperrt',
@@ -1729,7 +1741,7 @@ async function verlangeBeschlussfaehigkeitFuer(
 		}
 	}
 	if (!traktandumId) return;
-	const ohneAusstand = await holeBeschlussfaehigkeitOhneAusstand(operatorId, meetingId, m, traktandumId);
+	const ohneAusstand = await holeBeschlussfaehigkeitOhneAusstandIn(tx, meetingId, m, traktandumId);
 	if (ohneAusstand?.wahl === 'zaehlt_nicht' && !ohneAusstand.ohne.beschlussfaehig) {
 		throw new FachlicherFehler('ausstand_nicht_beschlussfaehig', AUSSTAND_NICHT_BESCHLUSSFAEHIG, 'beschlussfaehigkeit');
 	}
@@ -1742,7 +1754,7 @@ async function verlangeBeschlussfaehigkeitFuer(
  * abgestimmt wie verbindlich.
  */
 async function stelleBeschlussfaehigkeitFestFuer(
-	operatorId: string,
+	tx: Tx,
 	meetingId: Id,
 	m: { tier: Versammlungsstufe; stweg_id: string }
 ): Promise<ReturnType<typeof stelleBeschlussfaehigkeitFest>> {
@@ -1755,13 +1767,14 @@ async function stelleBeschlussfaehigkeitFestFuer(
 	 * eröffnete Versammlung «noch nicht eröffnet» hört und nicht «nicht
 	 * beschlussfähig».
 	 *
-	 * Die Übersicht liest über eine eigene Verbindung, wie im Loader. Ein
-	 * Einlass zwischen dieser Lesung und dem INSERT unten verschiebt nur, ob
-	 * eine Abstimmung eine Sekunde früher hätte öffnen dürfen.
+	 * Die Übersicht liest auf der Transaktion des Aufrufers, nicht auf einer
+	 * zweiten Verbindung (`db.ts`, `alsBetreiber`). Ein Einlass zwischen dieser
+	 * Lesung und dem INSERT unten verschiebt nur, ob eine Abstimmung eine Sekunde
+	 * früher hätte öffnen dürfen.
 	 */
 	const [uebersicht, regeln] = await Promise.all([
-		holeUebersicht(operatorId, meetingId),
-		holeAnwesenheitsregeln(operatorId, m.stweg_id)
+		holeUebersichtIn(tx, meetingId),
+		leseAnwesenheitsregeln(tx, m.stweg_id)
 	]);
 	if (!uebersicht) {
 		throw new FachlicherFehler(
@@ -1813,30 +1826,38 @@ export async function holeBeschlussfaehigkeitOhneAusstand(
 	m: { tier: Versammlungsstufe; stweg_id: Id },
 	traktandumId: Id
 ): Promise<(ReturnType<typeof ausstandsbefund> & { wahl: Ausstandsbeschlussfaehigkeit }) | null> {
-	return alsBetreiber(operatorId, async (tx) => {
-		// Ohne Ausstand ist «ohne» gleich «mit», und nichts hängt daran
-		// (Codeprüfung Runde 2, B2: eine Lesung statt sechs).
-		const ausstand = await leseAusstandskennungen(tx, meetingId, traktandumId);
-		if (ausstand.length === 0) return null;
-		const momentaufnahme = await holeMomentaufnahmeIn(tx, meetingId);
-		if (!momentaufnahme) return null;
-		const stand = await leseAnwesenheitsstand(tx, meetingId);
-		const [vertretungen, regeln, { L7: wahl }, stufe] = await Promise.all([
-			leseVertretungen(tx, meetingId, stand),
-			leseAnwesenheitsregeln(tx, m.stweg_id),
-			holeLesartenIn(tx, { meetingId }),
-			pruefstufeFuerTraktandumIn(tx, meetingId, traktandumId, m.tier)
-		]);
-		const befund = ausstandsbefund(
-			stufe,
-			stimmkraftliste(momentaufnahme),
-			stand.map((s) => s.parteiId),
-			ausstand,
-			vertretungen,
-			regeln[stufe] ?? null
-		);
-		return { ...befund, wahl };
-	});
+	return alsBetreiber(operatorId, (tx) => holeBeschlussfaehigkeitOhneAusstandIn(tx, meetingId, m, traktandumId));
+}
+
+/** Wie `holeBeschlussfaehigkeitOhneAusstand`, in einer schon offenen Transaktion. */
+export async function holeBeschlussfaehigkeitOhneAusstandIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id,
+	m: { tier: Versammlungsstufe; stweg_id: Id },
+	traktandumId: Id
+): Promise<(ReturnType<typeof ausstandsbefund> & { wahl: Ausstandsbeschlussfaehigkeit }) | null> {
+	// Ohne Ausstand ist «ohne» gleich «mit», und nichts hängt daran
+	// (Codeprüfung Runde 2, B2: eine Lesung statt sechs).
+	const ausstand = await leseAusstandskennungen(tx, meetingId, traktandumId);
+	if (ausstand.length === 0) return null;
+	const momentaufnahme = await holeMomentaufnahmeIn(tx, meetingId);
+	if (!momentaufnahme) return null;
+	const stand = await leseAnwesenheitsstand(tx, meetingId);
+	const [vertretungen, regeln, { L7: wahl }, stufe] = await Promise.all([
+		leseVertretungen(tx, meetingId, stand),
+		leseAnwesenheitsregeln(tx, m.stweg_id),
+		holeLesartenIn(tx, { meetingId }),
+		pruefstufeFuerTraktandumIn(tx, meetingId, traktandumId, m.tier)
+	]);
+	const befund = ausstandsbefund(
+		stufe,
+		stimmkraftliste(momentaufnahme),
+		stand.map((s) => s.parteiId),
+		ausstand,
+		vertretungen,
+		regeln[stufe] ?? null
+	);
+	return { ...befund, wahl };
 }
 
 /**
@@ -2176,10 +2197,10 @@ export async function oeffneAbstimmung(
 		// (Entscheid des Auftraggebers 22.10.2026, Frage 1).
 		const pruefstufe = await pruefstufeFuerTraktandumIn(tx, meetingId, traktandumId, m.tier);
 		const beschlussfaehigkeit = konsultativ
-			? await stelleBeschlussfaehigkeitFestFuer(handelnder.operatorId, meetingId, { ...m, tier: pruefstufe })
+			? await stelleBeschlussfaehigkeitFestFuer(tx, meetingId, { ...m, tier: pruefstufe })
 			: null;
 		if (!konsultativ) {
-			await verlangeBeschlussfaehigkeitFuer(handelnder.operatorId, meetingId, m, pruefstufe, {
+			await verlangeBeschlussfaehigkeitFuer(tx, meetingId, m, pruefstufe, {
 				konsultativ: optionen.amAbend !== true
 			}, traktandumId);
 		}
@@ -2194,8 +2215,8 @@ export async function oeffneAbstimmung(
 		 * Beschlussfähigkeit auch mit ihnen, gilt die gewöhnliche Regel.
 		 */
 		if (konsultativ) {
-			const ohneAusstand = await holeBeschlussfaehigkeitOhneAusstand(
-				handelnder.operatorId,
+			const ohneAusstand = await holeBeschlussfaehigkeitOhneAusstandIn(
+				tx,
 				meetingId,
 				m,
 				traktandumId
@@ -2209,7 +2230,7 @@ export async function oeffneAbstimmung(
 		const konsultativgrund: Konsultativgrund | null =
 			konsultativ &&
 			pruefstufe !== m.tier &&
-			(await stelleBeschlussfaehigkeitFestFuer(handelnder.operatorId, meetingId, m)).beschlussfaehig
+			(await stelleBeschlussfaehigkeitFestFuer(tx, meetingId, m)).beschlussfaehig
 				? 'neu_an_zweiter'
 				: null;
 		await verlangeWeisungen(tx, meetingId, traktandumId, t.instruction_bound);
@@ -3020,9 +3041,10 @@ export interface VonHandVorschau {
 	 * zwischen Vorschau und Eintrag nicht ändert.
 	 *
 	 * **Nicht aus der Lesung des Trockenlaufs.** Die Absage «nicht
-	 * beschlussfähig» unter `uebergangen` liest über eine eigene Verbindung
-	 * (`verlangeBeschlussfaehigkeitFuer`), diese Angabe in der Transaktion der
-	 * Vorschau. Beide rechnen mit `beteiligungDerAnwesenden`; ein Einlass genau
+	 * beschlussfähig» unter `uebergangen` liest für sich
+	 * (`verlangeBeschlussfaehigkeitFuer`), diese Angabe später in derselben
+	 * Transaktion, und jede Abfrage sieht ihren eigenen Augenblick (`READ
+	 * COMMITTED`). Beide rechnen mit `beteiligungDerAnwesenden`; ein Einlass genau
 	 * zwischen den zwei Lesungen kann sie für einen Seitenaufbau auseinander
 	 * zeigen. Massgebend für das Protokoll ist keine von beiden, sondern der
 	 * Stand, den der Eintrag selbst einfriert.
@@ -3073,7 +3095,6 @@ const UEBERHOLT_VON_HAND = 'Durch einen späteren Beschluss überholt';
  */
 async function fahreEroeffnungTrocken(
 	tx: Tx,
-	operatorId: string,
 	meetingId: Id,
 	traktandumId: Id,
 	gelesen: Awaited<ReturnType<typeof leseEroeffnungslage>>,
@@ -3098,7 +3119,7 @@ async function fahreEroeffnungTrocken(
 	);
 	await trocken(async () =>
 		verlangeBeschlussfaehigkeitFuer(
-			operatorId,
+			tx,
 			meetingId,
 			m,
 			await pruefstufeFuerTraktandumIn(tx, meetingId, traktandumId, m.tier),
@@ -3232,7 +3253,6 @@ export async function holeVonHandVorschau(
 		const bisher = await leseZuUeberholende(tx, meetingId, traktandumId, false);
 		const { uebergangen, rueckkommenId } = await fahreEroeffnungTrocken(
 			tx,
-			operatorId,
 			meetingId,
 			traktandumId,
 			gelesen,
@@ -3368,7 +3388,6 @@ export async function haltBeschlussVonHandFest(
 		});
 		const { uebergangen, rueckkommenId } = await fahreEroeffnungTrocken(
 			tx,
-			handelnder.operatorId,
 			meetingId,
 			traktandumId,
 			gelesen,
@@ -4226,9 +4245,7 @@ const schonGemeldeteDurchgaenge = new Set<string>();
  * wenn eine betroffene Partei nachträglich entfernt wurde. Es steht dann ohne
  * Ergebnis in der Liste, statt die ganze Seite zum Fehler zu machen.
  *
- * bindung: durchgangIds — Die Schleife ruft je Kennung `ergebnisIn(tx,
- *   meetingId, id)`, das über die Versammlung bindet; die Schleifengrösse
- *   verschattet den Parameter.
+ * bindung: durchgangIds — in `holeErgebnisseIn` darunter, je Kennung.
  */
 export async function holeErgebnisse(
 	operatorId: Id,
@@ -4236,40 +4253,53 @@ export async function holeErgebnisse(
 	durchgangIds: Id[]
 ): Promise<Map<Id, Durchgangsergebnis>> {
 	if (durchgangIds.length === 0) return new Map();
-	return alsBetreiber(operatorId, async (tx) => {
-		const heraus = new Map<Id, Durchgangsergebnis>();
-		for (const id of durchgangIds) {
-			try {
-				heraus.set(id, await ergebnisIn(tx, meetingId, id));
-			} catch (fehler) {
-				/*
-				 * **Absichtlich still, aber nicht spurlos** (Nachzug-Abnahme,
-				 * B4a). Der Aufrufer sieht das fehlende Ergebnis daran, dass die
-				 * Kennung nicht in der Karte steht; `/z` und die Eigentümerseite
-				 * sollen an einem einzelnen Geschäft nicht scheitern. Beim
-				 * Versiegeln hält genau dieses fehlende Ergebnis aber auf, und
-				 * die Absage nennt nur Durchgang und Traktandum: Ohne die Zeile
-				 * hier stand im Serverlog nichts, und der Betrieb hatte die
-				 * Ursache nicht in der Hand. Dieselbe Form wie die übrigen
-				 * Logzeilen im Server.
-				 *
-				 * **Einmal je Durchgang und Prozess** (Codeprüfung Lauf B): `/z`
-				 * lädt die Ergebnisse auf jedem Telefon bei jedem Laden; ohne die
-				 * Sperre schriebe ein unlesbarer Durchgang den ganzen Abend lang
-				 * eine Zeile je Telefon und Aufruf.
-				 */
-				if (!schonGemeldeteDurchgaenge.has(id)) {
-					schonGemeldeteDurchgaenge.add(id);
-					const meldung = fehler instanceof Error ? fehler.message : String(fehler);
-					console.error(
-						`[ergebnis] Durchgang ${id} der Versammlung ${meetingId} liess sich nicht ` +
-							`auswerten: ${meldung}`
-					);
-				}
+	return alsBetreiber(operatorId, (tx) => holeErgebnisseIn(tx, meetingId, durchgangIds));
+}
+
+/**
+ * Wie `holeErgebnisse`, in einer schon offenen Transaktion.
+ *
+ * bindung: durchgangIds — Die Schleife ruft je Kennung `ergebnisIn(tx,
+ *   meetingId, id)`, das über die Versammlung bindet; die Schleifengrösse
+ *   verschattet den Parameter.
+ */
+export async function holeErgebnisseIn(
+	tx: postgres.TransactionSql,
+	meetingId: Id,
+	durchgangIds: Id[]
+): Promise<Map<Id, Durchgangsergebnis>> {
+	const heraus = new Map<Id, Durchgangsergebnis>();
+	for (const id of durchgangIds) {
+		try {
+			heraus.set(id, await ergebnisIn(tx, meetingId, id));
+		} catch (fehler) {
+			/*
+			 * **Absichtlich still, aber nicht spurlos** (Nachzug-Abnahme,
+			 * B4a). Der Aufrufer sieht das fehlende Ergebnis daran, dass die
+			 * Kennung nicht in der Karte steht; `/z` und die Eigentümerseite
+			 * sollen an einem einzelnen Geschäft nicht scheitern. Beim
+			 * Versiegeln hält genau dieses fehlende Ergebnis aber auf, und
+			 * die Absage nennt nur Durchgang und Traktandum: Ohne die Zeile
+			 * hier stand im Serverlog nichts, und der Betrieb hatte die
+			 * Ursache nicht in der Hand. Dieselbe Form wie die übrigen
+			 * Logzeilen im Server.
+			 *
+			 * **Einmal je Durchgang und Prozess** (Codeprüfung Lauf B): `/z`
+			 * lädt die Ergebnisse auf jedem Telefon bei jedem Laden; ohne die
+			 * Sperre schriebe ein unlesbarer Durchgang den ganzen Abend lang
+			 * eine Zeile je Telefon und Aufruf.
+			 */
+			if (!schonGemeldeteDurchgaenge.has(id)) {
+				schonGemeldeteDurchgaenge.add(id);
+				const meldung = fehler instanceof Error ? fehler.message : String(fehler);
+				console.error(
+					`[ergebnis] Durchgang ${id} der Versammlung ${meetingId} liess sich nicht ` +
+						`auswerten: ${meldung}`
+				);
 			}
 		}
-		return heraus;
-	});
+	}
+	return heraus;
 }
 
 /**
@@ -4932,7 +4962,7 @@ async function istVerwaltungsGeschaeft(tx: Tx, traktandumId: Id): Promise<boolea
  * Eine zweite Verbindung dafür zu öffnen hiesse, zwischen Prüfung und Änderung
  * eine Lücke zu lassen.
  */
-async function ergebnisIn(
+export async function ergebnisIn(
 	tx: Tx,
 	meetingId: Id,
 	durchgangId: Id
@@ -5560,7 +5590,9 @@ export async function gibStimmenAb(
 	 * später eine einzelne Stimme ansieht, muss ihren Grund dort finden, wo sie
 	 * steht.
 	 */
-	begruendung: string | null = null
+	begruendung: string | null = null,
+	/** Am eigenen Gerät: dessen Prüfwert (`Sitzungsbefund.geraet`), siehe `ausuebung.ts`. */
+	geraet: string | null = null
 ): Promise<{ durchgangId: Id; zeilen: number }> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		const [m] = await tx<{ state: string; operation_mode: string; paused_at: Date | null }[]>`
@@ -5717,6 +5749,19 @@ export async function gibStimmenAb(
 					'Diese Partei ist an dieser Versammlung nicht stimmberechtigt.',
 					'partei'
 				);
+			}
+			if (!durchSitzungsleitung) {
+				await verlangeAusuebung(tx, meetingId, {
+					parteiId: partei.id,
+					ausgeuebtVonId: abgabe.ausgeuebtVon ?? null,
+					geraet,
+					istAnwesend: async (id) => {
+						const [p] = await tx<{ party_id: string }[]>`
+							SELECT party_id FROM snapshot_party WHERE id = ${id} AND meeting_id = ${meetingId}
+						`;
+						return !!p && anwesende.has(p.party_id);
+					}
+				});
 			}
 
 			const einheiten = await tx<{ id: string; unit_id: string }[]>`
@@ -5932,7 +5977,7 @@ async function leseZuordnung(
 	// Reihenfolge nicht.
 	const namenJeKennung = new Map(
 		erklaerte.map((a) => [
-			a.party_id ?? VERTRETERKENNUNG_VORSATZ + (a.holder_key ?? ''),
+			a.party_id ?? vertreterkennung(a.holder_key ?? ''),
 			a.holder_name ?? a.name ?? a.party_id ?? ''
 		])
 	);

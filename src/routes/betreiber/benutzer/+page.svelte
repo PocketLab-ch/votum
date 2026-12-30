@@ -36,6 +36,7 @@
 
 	const fehler = $derived(form && 'fehler' in form ? form.fehler : null);
 	const hinweis = $derived(form && 'hinweis' in form ? form.hinweis : null);
+	const einmalcode = $derived(form && 'einmalcode' in form ? form.einmalcode : null);
 
 	/** Welches Konto gerade bearbeitet wird — höchstens eines. */
 	let offen = $state<string | null>(null);
@@ -52,6 +53,21 @@
 		<Meldung ton="gut" marke={form}>{hinweis}</Meldung>
 	{:else if fehler}
 		<Meldung ton="fehler" marke={form}>{fehler.nachricht}</Meldung>
+	{/if}
+
+	{#if einmalcode}
+		<!-- Nicht in der Meldung: Der Code muss stehen bleiben, bis er weitergegeben ist. -->
+		<section class="einmalcode" aria-label="Einmalcode für die erste Anmeldung">
+			<p>
+				Einmalcode für die erste Anmeldung von <strong>{einmalcode.username}</strong> über Authentik:
+			</p>
+			<p class="code">{einmalcode.code}</p>
+			<p class="hilfe">
+				Er steht <strong>nur jetzt</strong> hier und gilt bis {datumLang(tagVon(einmalcode.offenBis))}.
+				Geben Sie ihn der Person am Telefon oder von Hand weiter, nicht an die E-Mail-Adresse des Kontos.
+				Geht er verloren, schliessen und öffnen Sie die erste Anmeldung neu; dabei entsteht ein anderer.
+			</p>
+		</section>
 	{/if}
 
 	<!-- `einleitung` statt `hilfe` (UI-Durchgang 06.10.2026): `.hilfe` nimmt hier
@@ -228,24 +244,24 @@
 											<p class="hilfe">
 												{#if zustand === 'offen'}
 													Dieses Konto bekommt, wer sich mit <strong>{k.email}</strong> bei
-													Authentik anmeldet.
+													Authentik anmeldet und den Einmalcode eingibt.
 												{:else if zustand === 'ohne_adresse'}
 													Dafür braucht es zuerst eine E-Mail-Adresse.
 												{:else}
-													Öffnet für {VERKNUEPFUNGSFENSTER_TAGE} Tage.
+													Öffnet für {VERKNUEPFUNGSFENSTER_TAGE} Tage und zeigt einmal den Code dafür.
 												{/if}
 											</p>
 											<details class="erklaerung">
 												<summary>Was heisst das?</summary>
 												<p>
 													In dieser Zeit verbindet sich das Konto mit dem Authentik-Zugang, der
-													dieselbe Adresse führt. Danach ist der Weg wieder zu, und es zählt
+													dieselbe Adresse führt. Dazu braucht die Person den Einmalcode, den
+													Sie beim Öffnen bekommen. Danach ist der Weg wieder zu, und es zählt
 													allein die Kennung.
 												</p>
 												<p>
-													Vergebliche Versuche stehen im <a href="/verlauf">Verlauf</a>. Ohne
-													Frist stünde der Weg dauerhaft offen — und eine Adresse kann sich in
-													Authentik jeder selbst setzen.
+													Vergebliche Versuche stehen im <a href="/verlauf">Verlauf</a>. Ist der
+													Code verloren, schliessen und öffnen Sie die erste Anmeldung neu.
 												</p>
 											</details>
 											<button type="submit" class="leise">
@@ -260,31 +276,42 @@
 
 							<section class="teil">
 								<h4>Kennwort</h4>
-								<form method="POST" action="?/kennwort" class="formular">
-									<input type="hidden" name="konto" value={k.id} />
-									<label>
-										Neues Kennwort
-										<input
-											type="password"
-											name="kennwort"
-											required
-											minlength={data.mindestlaenge}
-											autocomplete="new-password"
-										/>
-									</label>
-									<label>
-										Wiederholen
-										<input
-											type="password"
-											name="wiederholung"
-											required
-											minlength={data.mindestlaenge}
-											autocomplete="new-password"
-										/>
-									</label>
-									<p class="hilfe">Alle Geräte dieses Kontos werden dabei abgemeldet.</p>
-									<button type="submit" class="leise">Kennwort setzen</button>
-								</form>
+								{#if k.id === data.eigenesKonto}
+									<p class="hilfe">
+										{#if k.hatKennwort}
+											Ihr eigenes Kennwort ändern Sie unter <a href="/konto">Mein Konto</a>.
+										{:else}
+											Für Ihr Konto ist kein Kennwort hinterlegt. Setzen kann es nur ein anderes
+											Verwaltungskonto; gibt es keines, legen Sie zuerst eines an.
+										{/if}
+									</p>
+								{:else}
+									<form method="POST" action="?/kennwort" class="formular">
+										<input type="hidden" name="konto" value={k.id} />
+										<label>
+											Neues Kennwort
+											<input
+												type="password"
+												name="kennwort"
+												required
+												minlength={data.mindestlaenge}
+												autocomplete="new-password"
+											/>
+										</label>
+										<label>
+											Wiederholen
+											<input
+												type="password"
+												name="wiederholung"
+												required
+												minlength={data.mindestlaenge}
+												autocomplete="new-password"
+											/>
+										</label>
+										<p class="hilfe">Alle Geräte dieses Kontos werden dabei abgemeldet.</p>
+										<button type="submit" class="leise">Kennwort setzen</button>
+									</form>
+								{/if}
 							</section>
 
 							<section class="teil">
@@ -390,8 +417,9 @@
 				<span class="hilfe">
 					{#if data.authentikEingerichtet}
 						Dieselbe, die Authentik für diese Person führt. Das Konto steht damit
-						{VERKNUEPFUNGSFENSTER_TAGE} Tage lang für die erste Anmeldung offen; danach zählt die
-						Kennung, die Authentik dabei hinterlegt. <strong>Ohne Adresse</strong> entsteht das
+						{VERKNUEPFUNGSFENSTER_TAGE} Tage lang für die erste Anmeldung offen, und nach dem Anlegen
+						erscheint hier der Einmalcode dafür. Danach zählt die Kennung, die Authentik dabei
+						hinterlegt. <strong>Ohne Adresse</strong> entsteht das
 						Konto trotzdem, es kommt dann aber nur über Benutzername und Kennwort herein.
 					{:else}
 						Zurzeit ohne Wirkung, weil keine zentrale Anmeldung eingerichtet ist.
@@ -429,6 +457,25 @@
 
 
 <style>
+	.einmalcode {
+		border: 1px solid var(--linie);
+		border-radius: var(--radius);
+		padding: 0.7rem 0.9rem;
+		margin: 0 0 1rem;
+		max-width: 36rem;
+		background: var(--flaeche);
+	}
+
+	.einmalcode p {
+		margin: 0 0 0.4rem;
+	}
+
+	.einmalcode .code {
+		font-size: 1.5rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+	}
+
 	.konten {
 		list-style: none;
 		margin: 0.5rem 0 1.5rem;

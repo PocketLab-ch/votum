@@ -1,8 +1,14 @@
 import { redirect } from '@sveltejs/kit';
 import { keksSicher } from '#lib/server/keks.js';
 import { merkmalStimmt, sicheresZiel } from '#lib/domain/anmeldewege.js';
-import { legeSitzungAn, SITZUNGS_COOKIE } from '#lib/server/auth.js';
-import { SITZUNGSDAUER_SEKUNDEN } from '#lib/domain/anmeldeschutz.js';
+import { GERAETE_COOKIE, legeSitzungAn } from '#lib/server/auth.js';
+import { setzeAnmeldekekse } from '#lib/server/anmeldekekse.js';
+import {
+	ERSTANMELDUNG_COOKIE,
+	ERSTANMELDUNG_PFAD,
+	ERSTANMELDUNG_SEKUNDEN,
+	merkePerson
+} from '#lib/server/erstanmeldung.js';
 import {
 	findeBenutzer,
 	holePerson,
@@ -45,27 +51,32 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
 	const code = url.searchParams.get('code');
 	if (!code || !pruefer) redirect(303, '/anmelden?fehler=unvollstaendig');
 
+	let person;
 	let benutzer;
 	try {
-		const person = await holePerson(code, pruefer, `${herkunft(url)}/anmelden/authentik/zurueck`);
-		benutzer = await findeBenutzer(person);
+		person = await holePerson(code, pruefer, `${herkunft(url)}/anmelden/authentik/zurueck`);
+		benutzer = await findeBenutzer(person, null);
 	} catch {
 		redirect(303, '/anmelden?fehler=nicht_erreichbar');
 	}
 
 	// Kein Konto wird angelegt: Wer sich bei Authentik anmelden kann, ist damit
-	// noch nicht berechtigt, eine Versammlung zu führen.
-	if (!benutzer) redirect(303, '/anmelden?fehler=kein_konto');
+	// noch nicht berechtigt, eine Versammlung zu führen. Ohne verknüpftes Konto
+	// geht es zum Einmalcode, und zwar für alle gleich, ob es ein Konto gibt oder nicht.
+	if (!benutzer) {
+		cookies.set(ERSTANMELDUNG_COOKIE, merkePerson(person, ziel), {
+			path: ERSTANMELDUNG_PFAD,
+			httpOnly: true,
+			sameSite: 'lax',
+			secure: keksSicher(),
+			maxAge: ERSTANMELDUNG_SEKUNDEN
+		});
+		redirect(303, '/anmelden/erste');
+	}
 
-	const merkmal = await legeSitzungAn(benutzer, 'authentik');
-
-	cookies.set(SITZUNGS_COOKIE, merkmal, {
-		path: '/',
-		httpOnly: true,
-		sameSite: 'lax',
-		secure: keksSicher(),
-		maxAge: SITZUNGSDAUER_SEKUNDEN
-	});
+	const sitzung = await legeSitzungAn(benutzer, Date.now(), cookies.get(GERAETE_COOKIE) ?? null);
+	if (!sitzung) redirect(303, '/anmelden?fehler=erste_abgelaufen');
+	setzeAnmeldekekse(cookies, sitzung);
 
 	redirect(303, ziel);
 };

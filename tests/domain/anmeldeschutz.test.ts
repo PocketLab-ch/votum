@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	hinweisOhneAdresskopfzeile,
 	adresseAusKopfzeile,
 	FEHLVERSUCHE_BIS_SPERRE,
 	NAMEN_BIS_HERKUNFTSSPERRE,
@@ -198,5 +199,15 @@ describe('Adresse aus der Weiterleitungskopfzeile (A4)', () => {
 		expect(adresseAusKopfzeile(undefined)).toBeNull();
 		expect(adresseAusKopfzeile('')).toBeNull();
 		expect(adresseAusKopfzeile('203.0.113.7, ')).toBeNull();
+	});
+});
+
+describe('Der Hinweis auf die fehlende Adresskopfzeile', () => {
+	it('kommt nur bei https ohne Angabe', () => {
+		expect(hinweisOhneAdresskopfzeile('https://votum.example.ch', undefined)).toContain('Proxy');
+		expect(hinweisOhneAdresskopfzeile('https://votum.example.ch', '  ')).toContain('Proxy');
+		expect(hinweisOhneAdresskopfzeile('https://votum.example.ch', 'x-forwarded-for')).toBeNull();
+		expect(hinweisOhneAdresskopfzeile('http://192.0.2.10:3000', undefined)).toBeNull();
+		expect(hinweisOhneAdresskopfzeile(undefined, undefined)).toBeNull();
 	});
 });

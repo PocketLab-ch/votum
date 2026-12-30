@@ -21,6 +21,7 @@
  * **Ohne Netz bricht nichts ab.** Der Abschluss einer Versammlung darf nicht am
  * Internet hängen (AD-9). Die Lücke wird ausgewiesen und nachgeholt.
  */
+import type postgres from 'postgres';
 import { createHash, createVerify, randomBytes, X509Certificate } from 'node:crypto';
 import { alsBetreiber } from './db';
 import { legeInternAb, lies } from './dateien';
@@ -119,11 +120,17 @@ export function umgebungsdienst(): Zeitstempeldienst | null {
  * trägt — und man suchte den Fehler am falschen Ort.
  */
 export async function dienst(operatorId: Id): Promise<Zeitstempeldienst | null> {
-	const [zeile] = await alsBetreiber(operatorId, async (tx) => {
-		return tx<{ tsa_url: string | null; tsa_name: string | null; tsa_fingerprints: string | null }[]>`
-			SELECT tsa_url, tsa_name, tsa_fingerprints FROM operator WHERE id = ${operatorId}
-		`;
-	});
+	return alsBetreiber(operatorId, (tx) => dienstIn(tx, operatorId));
+}
+
+/** Wie `dienst`, in einer schon offenen Transaktion dieses Betreibers. */
+export async function dienstIn(
+	tx: postgres.TransactionSql,
+	operatorId: Id
+): Promise<Zeitstempeldienst | null> {
+	const [zeile] = await tx<{ tsa_url: string | null; tsa_name: string | null; tsa_fingerprints: string | null }[]>`
+		SELECT tsa_url, tsa_name, tsa_fingerprints FROM operator WHERE id = ${operatorId}
+	`;
 
 	const url = zeile?.tsa_url?.trim();
 	if (!url) return umgebungsdienst();
@@ -151,18 +158,24 @@ export async function dienst(operatorId: Id): Promise<Zeitstempeldienst | null> 
  * Auskunft.
  */
 export async function ersatzdienst(operatorId: Id): Promise<Zeitstempeldienst | null> {
-	const [zeile] = await alsBetreiber(operatorId, async (tx) => {
-		return tx<
-			{
-				tsa_fallback_url: string | null;
-				tsa_fallback_name: string | null;
-				tsa_fallback_fingerprints: string | null;
-			}[]
-		>`
-			SELECT tsa_fallback_url, tsa_fallback_name, tsa_fallback_fingerprints
-			  FROM operator WHERE id = ${operatorId}
-		`;
-	});
+	return alsBetreiber(operatorId, (tx) => ersatzdienstIn(tx, operatorId));
+}
+
+/** Wie `ersatzdienst`, in einer schon offenen Transaktion dieses Betreibers. */
+export async function ersatzdienstIn(
+	tx: postgres.TransactionSql,
+	operatorId: Id
+): Promise<Zeitstempeldienst | null> {
+	const [zeile] = await tx<
+		{
+			tsa_fallback_url: string | null;
+			tsa_fallback_name: string | null;
+			tsa_fallback_fingerprints: string | null;
+		}[]
+	>`
+		SELECT tsa_fallback_url, tsa_fallback_name, tsa_fallback_fingerprints
+		  FROM operator WHERE id = ${operatorId}
+	`;
 
 	const url = zeile?.tsa_fallback_url?.trim();
 	if (!url) return null;
@@ -173,6 +186,12 @@ export async function ersatzdienst(operatorId: Id): Promise<Zeitstempeldienst | 
 		fingerabdruecke: fingerabdruckliste(zeile.tsa_fallback_fingerprints),
 		quelle: 'anwendung'
 	};
+}
+
+/** Die hinterlegten Dienste, vom Aufrufer gelesen; `bezeuge` fragt nur sie. */
+export interface Zeitstempeldienste {
+	haupt: Zeitstempeldienst | null;
+	ersatz: Zeitstempeldienst | null;
 }
 
 export interface Versuchsergebnis {
@@ -367,10 +386,9 @@ function pruefeToken(token: Token, erwartet: string, zufall: string, d: Zeitstem
  * Genau das unterscheidet den Fall vom immotool, wo der Vorgang abbricht.
  */
 export async function bezeuge(
-	operatorId: Id,
-	pruefsumme: string
+	pruefsumme: string,
+	{ haupt, ersatz }: Zeitstempeldienste
 ): Promise<Versuchsergebnis & { roh: Uint8Array | null }> {
-	const haupt = await dienst(operatorId);
 	if (!haupt) {
 		/*
 		 * **Auch mit eingetragenem Ersatz bleibt es dabei.** Ohne Hauptdienst
@@ -393,7 +411,6 @@ export async function bezeuge(
 	const hauptlauf = await mitWiederholung(pruefsumme, haupt);
 	if (hauptlauf.zustand === 'vorhanden') return { ...hauptlauf, ersatz: false };
 
-	const ersatz = await ersatzdienst(operatorId);
 	if (!ersatz) return hauptlauf;
 
 	/*
@@ -632,7 +649,10 @@ export async function holeZeitstempel(
 		};
 	}
 
-	const { roh: _unbenutzt, ...ergebnis } = await bezeuge(handelnder.operatorId, zeile.manifest_hash);
+	const { roh: _unbenutzt, ...ergebnis } = await bezeuge(zeile.manifest_hash, {
+		haupt: await dienst(handelnder.operatorId),
+		ersatz: await ersatzdienst(handelnder.operatorId)
+	});
 	return vermerke(handelnder, meetingId, ergebnis);
 }
 
@@ -719,8 +739,21 @@ export interface Zeitstempelbeurteilung {
 	fingerabdruck: string | null;
 	/** Ob dieser Aussteller hier hinterlegt ist. `null`, wenn niemand hinterlegt ist. */
 	angeheftet: boolean | null;
+	/**
+	 * Ob das Zertifikat hier hinterlegt ist. Nur dann ist gesagt, **wer** gestempelt
+	 * hat: `gueltig` heisst, dass die Unterschrift zum mitgelieferten Zertifikat
+	 * passt, und ein Zertifikat mit beliebigem Namen kann jeder ausstellen
+	 * (Entscheid 0093).
+	 */
+	ausstellerBestaetigt: boolean;
 	satz: string;
 }
+
+/**
+ * Eine Antwort nach RFC 3161 misst wenige Kilobyte; ein Megabyte lässt jeder
+ * echten Raum. Gilt für die hochgeladene Datei wie für die im Paket.
+ */
+export const STEMPEL_HOECHSTGROESSE = 1024 * 1024;
 
 /**
  * Beurteilt einen Zeitstempel, der schon vorliegt — beim Prüfen eines fremden
@@ -730,7 +763,9 @@ export interface Zeitstempelbeurteilung {
  * Aussteller ein Abbruchgrund: Man nimmt nicht an, was man nicht bestellt hat.
  * Beim Prüfen eines fremden Pakets ist er eine **Feststellung** — wer vor fünf
  * Jahren gestempelt hat, muss nicht in der heutigen Liste stehen, und ein
- * «ungültig» an dieser Stelle wäre schlicht falsch.
+ * «ungültig» an dieser Stelle wäre schlicht falsch. Ebenso falsch wäre ein
+ * blosses «gültig»: Der Satz sagt dann, dass Name und Zeitpunkt aus der Datei
+ * selbst stammen.
  */
 export function beurteileZeitstempel(
 	roh: Uint8Array,
@@ -750,8 +785,12 @@ export function beurteileZeitstempel(
 		stelle: null,
 		fingerabdruck: null,
 		angeheftet: null,
+		ausstellerBestaetigt: false,
 		satz: ''
 	};
+	if (roh.length > STEMPEL_HOECHSTGROESSE) {
+		return { ...leer, satz: 'Der Zeitstempel ist grösser als 1 MB und wird hier nicht gelesen.' };
+	}
 
 	let token: Token;
 	try {
@@ -763,7 +802,7 @@ export function beurteileZeitstempel(
 	} catch (fehler) {
 		return {
 			...leer,
-			satz: `Die Datei ist kein lesbarer Zeitstempel (${fehler instanceof Error ? fehler.message : String(fehler)}).`
+			satz: `Die Datei ist kein lesbarer Zeitstempel (${fehler instanceof DerFehler ? fehler.message : 'unerwarteter Aufbau'}).`
 		};
 	}
 
@@ -784,7 +823,17 @@ export function beurteileZeitstempel(
 	// Der Unterzeichner steht nicht zwingend an erster Stelle — siehe
 	// `findeUnterzeichner`.
 	const unterzeichner = inhaltStimmt ? findeUnterzeichner(token) : null;
-	const zert = unterzeichner ?? new X509Certificate(Buffer.from(token.zertifikate[0]));
+	let zert: X509Certificate;
+	try {
+		zert = unterzeichner ?? new X509Certificate(Buffer.from(token.zertifikate[0]));
+	} catch {
+		return {
+			...leer,
+			lautetAufDiesesManifest: lautetDrauf,
+			zeitpunkt: token.zeitpunkt,
+			satz: 'Das Zertifikat im Zeitstempel ist nicht lesbar; die Unterschrift lässt sich nicht prüfen.'
+		};
+	}
 	// Ohne die Maskierung des Formats, wie beim Holen (Codeprüfung K4, M1): sonst stand in der
 	// Probe der äusseren Dienste und in der Paketprüfung weiter «DigiCert\, Inc.».
 	const stelle = zertifikatsname(zert, '') || null;
@@ -801,15 +850,21 @@ export function beurteileZeitstempel(
 		teile.push('er lautet auf eine andere Prüfsumme — er gehört zu einem anderen Manifest');
 	}
 
+	const ausstellerBestaetigt = angeheftete.includes(zert.fingerprint256);
+	const wer = stelle ? `«${stelle}»` : 'keinen Namen';
 	return {
 		gueltig,
+		ausstellerBestaetigt,
 		lautetAufDiesesManifest: lautetDrauf,
 		zeitpunkt: token.zeitpunkt,
 		stelle,
 		fingerabdruck: zert.fingerprint256,
-		angeheftet: angeheftete.length === 0 ? null : angeheftete.includes(zert.fingerprint256),
+		angeheftet: angeheftete.length === 0 ? null : ausstellerBestaetigt,
 		satz: gueltig
-			? `Ausgestellt von ${stelle ?? 'unbekannter Stelle'} auf genau dieses Manifest, am ${token.zeitpunkt}.`
+			? ausstellerBestaetigt
+				? `Ausgestellt von ${stelle ?? 'unbekannter Stelle'} auf genau dieses Manifest, am ${token.zeitpunkt}.`
+				: `Unterschrift stimmt, Aussteller nicht bestätigt. Die Datei nennt ${wer} und den Zeitpunkt ` +
+					`${token.zeitpunkt}; beides stammt aus ihr selbst. Ihr Zertifikat ist hier nicht hinterlegt.`
 			: `Der Zeitstempel trägt nicht: ${teile.join('; ')}.`
 	};
 }

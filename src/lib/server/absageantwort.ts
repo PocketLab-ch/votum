@@ -1,7 +1,8 @@
 /**
  * Die Antworten der beiden Wächter in `hooks.server.ts` — in zwei Gestalten.
  * Dazu, mit 400, die Absage eines NUL-Zeichens in Suchteil oder Pfad
- * (`domain/steuerzeichen.ts`).
+ * (`domain/steuerzeichen.ts`) und, mit 413, die eines zu grossen Rumpfs auf
+ * einer offenen Seite (`rumpfgrenze.ts`).
  *
  * ## Warum zwei
  *
@@ -58,7 +59,7 @@ function maskiert(text: string): string {
  * Funktion vorbei mit dem Satz als JSON-Zeichenkette: Nur so liest der Client
  * eine Meldung, aus HTML machte er «Error: 400».
  */
-export function absageantwort(nachricht: string, form: Antwortform, status: 400 | 403 = 403): Response {
+export function absageantwort(nachricht: string, form: Antwortform, status: 400 | 403 | 413 = 403): Response {
 	if (form === 'formular') {
 		return new Response(JSON.stringify({ type: 'error', error: { message: nachricht } }), {
 			status,
@@ -71,7 +72,7 @@ export function absageantwort(nachricht: string, form: Antwortform, status: 400 
 			headers: { 'content-type': 'application/json' }
 		});
 	}
-	const titel = status === 400 ? 'Eingabe abgelehnt' : 'Nicht berechtigt';
+	const titel = status === 403 ? 'Nicht berechtigt' : 'Eingabe abgelehnt';
 	return new Response(
 		`<!doctype html><html lang="de"><head><meta charset="utf-8">` +
 			`<title>${titel}</title></head><body>` +

@@ -39,6 +39,7 @@
  * `PLAYWRIGHT_PFAD` setzen; ohne die Variable muss Node das Paket `playwright`
  * selbst finden, sonst bricht der Lauf mit einer Ansage ab. Ziel und Zugangsdaten über `ZIEL`, `BENUTZER`, `KENNWORT`.
  */
+import { crc32 } from 'node:zlib';
 import { playwrightPfad } from './playwright-pfad.mjs';
 import { createHash, generateKeyPairSync } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -65,6 +66,20 @@ const EIN_PIXEL = Buffer.from(
 	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
 	'base64'
 );
+/**
+ * Trägt die Prüfsumme der ersten Datei eines unverdichteten Archivs neu ein, im Kopf der
+ * Datei und im Verzeichnis. Ohne das endet die Prüfung schon am Aufbau des Archivs, und
+ * das Siegel käme nicht zur Sprache.
+ *
+ * @param {Buffer} archiv wird an Ort und Stelle geändert
+ */
+function ziehePruefsummeNach(archiv) {
+	const beginn = 30 + archiv.readUInt16LE(26) + archiv.readUInt16LE(28);
+	const crc = crc32(archiv.subarray(beginn, beginn + archiv.readUInt32LE(22)));
+	archiv.writeUInt32LE(crc, 14);
+	archiv.writeUInt32LE(crc, archiv.readUInt32LE(archiv.length - 6) + 16);
+}
+
 /**
  * Wo eine Erfolgsmeldung steht — an ihrem Platz **oder** in der Quittungsecke.
  *
@@ -10230,12 +10245,14 @@ async function main() {
 
 			// Liegt ein Stempel im Paket, muss er **beurteilt** werden. Ihn bloss
 			// mitzuführen und nicht nachzurechnen wäre das Gegenteil der Zusage.
-			if (paket.includes('zeitstempel.tsr')) {
+			// Gesucht im Verzeichnis des Archivs: Das Inhaltsverzeichnis `MANIFEST.txt`
+			// nennt die Datei auch, wenn keine beiliegt.
+			if (paket.lastIndexOf('zeitstempel.tsr') > paket.readUInt32LE(paket.length - 6)) {
 				behaupte(
-					/Zeitstempel bezeugt es|Ausgestellt von/.test(roh),
+					/Zeitstempel bezeugt es|Ausgestellt von|Unterschrift stimmt, Aussteller nicht best/.test(roh),
 					`Der beiliegende Zeitstempel wurde nicht beurteilt: ${roh.slice(0, 400)}`
 				);
-				return 'Siegel hält, Stempel bezeugt es, Vergleich aus der Datenbank';
+				return 'Siegel hält, Stempel beurteilt, Vergleich aus der Datenbank';
 			}
 			return 'Siegel hält, Vergleich aus der Datenbank';
 		});
@@ -10264,14 +10281,22 @@ async function main() {
 			const stelle = 30 + verdreht.readUInt16LE(26) + verdreht.readUInt16LE(28);
 			verdreht[stelle] = verdreht[stelle] ^ 0xff;
 
-			const antwort = await leitung.request.post(`${ZIEL}/pruefen`, {
-				headers: { origin: ZIEL },
-				multipart: {
-					paket: { name: 'paket.zip', mimeType: 'application/zip', buffer: verdreht },
-					siegel: ''
-				}
-			});
-			const roh = await antwort.text();
+			const pruefe = async (buffer) => {
+				const antwort = await leitung.request.post(`${ZIEL}/pruefen`, {
+					headers: { origin: ZIEL },
+					multipart: { paket: { name: 'paket.zip', mimeType: 'application/zip', buffer }, siegel: '' }
+				});
+				return antwort.text();
+			};
+			// So passt schon die Prüfsumme des Archivs nicht mehr zum Inhalt.
+			const roher = await pruefe(verdreht);
+			behaupte(
+				/nicht eindeutig aufgebaut/.test(roher),
+				`Das beschädigte Archiv ging durch: ${roher.slice(0, 400)}`
+			);
+			// Zieht jemand sie nach, im Kopf der Datei und im Verzeichnis, bleibt das Siegel.
+			ziehePruefsummeNach(verdreht);
+			const roh = await pruefe(verdreht);
 			behaupte(
 				/ver[^"]{0,3}ndert worden|weichen ab|weicht ab/.test(roh),
 				`Das verfälschte Paket ging durch: ${roh.slice(0, 400)}`
@@ -10361,6 +10386,7 @@ async function main() {
 			const verdreht = Buffer.from(nachtragspaket);
 			const stelle = 30 + verdreht.readUInt16LE(26) + verdreht.readUInt16LE(28);
 			verdreht[stelle] = verdreht[stelle] ^ 0x01;
+			ziehePruefsummeNach(verdreht);
 			const falsch = await (
 				await leitung.request.post(`${ZIEL}/pruefen`, {
 					headers: { origin: ZIEL },

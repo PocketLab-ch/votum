@@ -16,8 +16,8 @@ import { text } from '#lib/server/formular.js';
 import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
 import { holeLesarten } from '#lib/server/lesarten.js';
 import { holeVersammlung } from '#lib/server/versammlungen.js';
-import { bestaetigeAnwesenheit, holeAnwesenheitsereignisse } from '#lib/server/anwesenheit.js';
-import { mitberechtigtenSaetze } from '#lib/server/einlassaktionen.js';
+import { zieheNachBestaetigung, holeAnwesenheitsereignisse } from '#lib/server/anwesenheit.js';
+import { DRITTGERAET_ABGEMELDET, mitberechtigtenSaetze } from '#lib/server/einlassaktionen.js';
 import { verkuendeStand } from '#lib/server/versammlungsstand.js';
 import {
 	bestaetigeVollmacht,
@@ -274,30 +274,30 @@ export const actions: Actions = {
 			 * Partei abwesend, bis jemand sie ein zweites Mal einliesse —
 			 * und daran denkt im Saal niemand.
 			 *
-			 * Über denselben Weg wie jedes Eintreffen: `bestaetigeAnwesenheit` legt
-			 * kein zweites Ereignis an, wenn die Person schon da ist, und zieht die
-			 * Vertretenen nach. Ein eigener Weg hierher wäre ein zweiter Ort, an dem
-			 * Anwesenheit entsteht.
+			 * **Nur dann.** Ist sie nicht da, bleibt es beim Bestätigen
+			 * (`zieheNachBestaetigung`): Hier prüft jemand ein Blatt und lässt
+			 * niemanden ein.
 			 */
 			let nachgezogen: string[] = [];
 			// K5 G5, Nr 126: auch hier der Hinweis zu mehreren Mitberechtigten,
-			// wenn die bevollmächtigte Person erst jetzt eintrifft (Codeprüfung
-			// K5 G5, Runde 2).
+			// wenn die Person mit dem Bestätigen die Stimme einer Einheit übernimmt.
 			let mitberechtigte = '';
+			let belegt = false;
 			if (v.bevollmaechtigtId) {
 				try {
-					const e = await bestaetigeAnwesenheit(
+					const e = await zieheNachBestaetigung(
 						handelnder(locals),
 						params.id,
-						v.bevollmaechtigtId,
-						'von_hand'
+						v.bevollmaechtigtId
 					);
-					nachgezogen = e.mitgebracht ?? [];
+					nachgezogen = e.mitgebracht;
 					mitberechtigte = mitberechtigtenSaetze(e);
 					if (nachgezogen.length > 0) await verkuendeStand(locals.benutzer.operatorId, params.id);
-				} catch {
+				} catch (fehler) {
 					// Die Versammlung läuft noch nicht — dann gibt es nichts nachzuziehen,
-					// und die Vollmacht gilt trotzdem.
+					// und die Vollmacht gilt trotzdem. Kam das Nachziehen bloss nicht an
+					// die Reihe, sagt es der Satz unten; sonst fehlte die Partei unbemerkt.
+					belegt = fehler instanceof FachlicherFehler && fehler.kennung === 'gerade_belegt';
 				}
 			}
 
@@ -306,7 +306,9 @@ export const actions: Actions = {
 					`${v.bevollmaechtigtName} vertritt ${v.vertreteneName}.` +
 					(nachgezogen.length > 0
 						? ` ${nachgezogen.join(', ')} gilt damit als anwesend — die bevollmächtigte Person ist im Saal.`
-						: ' Trifft die bevollmächtigte Person ein, wird die Partei als anwesend geführt.') +
+						: belegt
+							? ' Die Anwesenheit liess sich gerade nicht nachführen, weil etwas anderes gespeichert wurde. Prüfen Sie sie unter «Anwesenheit».'
+							: ' Trifft die bevollmächtigte Person ein, wird die Partei als anwesend geführt.') +
 					mitberechtigte
 			};
 		} catch (fehler) {
@@ -344,13 +346,17 @@ export const actions: Actions = {
 		if (!locals.benutzer) error(401, 'Nicht angemeldet');
 		const daten = await request.formData();
 		try {
-			await weiseVollmachtZurueck(
+			const v = await weiseVollmachtZurueck(
 				handelnder(locals),
 				params.id,
 				text(daten.get('id')),
 				text(daten.get('grund'))
 			);
-			return { hinweis: 'Zurückgewiesen. Die Begründung steht im Verlauf.' };
+			return {
+				hinweis:
+					'Zurückgewiesen. Die Begründung steht im Verlauf.' +
+					(v.geraetAbgemeldet ? ' ' + DRITTGERAET_ABGEMELDET : '')
+			};
 		} catch (fehler) {
 			return fachlich(fehler);
 		}
@@ -360,7 +366,7 @@ export const actions: Actions = {
 		if (!locals.benutzer) error(401, 'Nicht angemeldet');
 		const daten = await request.formData();
 		try {
-			await widerrufeVollmacht(
+			const v = await widerrufeVollmacht(
 				handelnder(locals),
 				params.id,
 				text(daten.get('id')),
@@ -369,7 +375,8 @@ export const actions: Actions = {
 			return {
 				hinweis:
 					'Die Vertretung ist beendet. Bereits abgegebene Stimmen in geschlossenen ' +
-					'Abstimmungen bleiben gültig.'
+					'Abstimmungen bleiben gültig.' +
+					(v.geraetAbgemeldet ? ' ' + DRITTGERAET_ABGEMELDET : '')
 			};
 		} catch (fehler) {
 			return fachlich(fehler);

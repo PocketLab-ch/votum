@@ -91,7 +91,8 @@ wenn sie in der `.env` stehen; der Fehler liegt dann nicht bei Authentik.
 
 Zwei Dinge, die dort nötig sind und beide wie ein Proxy-Fehler aussehen:
 
-- **`ORIGIN` setzen.** Der Proxy spricht die Anwendung intern über `http` an;
+- **`ORIGIN` setzen** (im Betrieb Pflicht, ohne sie startet Votum nicht). Der
+  Proxy spricht die Anwendung intern über `http` an; am Entwicklungsserver
   ohne `ORIGIN` baut sie den Rückweg daraus — und Authentik weist
   `http://…/zurueck` ab, weil dort `https://…/zurueck` eingetragen ist. Im
   Entwicklungsserver wirkt `ORIGIN` nur auf die Adressbildung (Rückweg,
@@ -112,7 +113,9 @@ Beim Anmelden sucht die Anwendung in dieser Reihenfolge:
 
 1. Ein Konto, das bereits mit dieser Authentik-Kennung (`sub`) verknüpft ist.
 2. Sonst ein Konto mit **derselben E-Mail-Adresse**, das noch keine Kennung
-   trägt und für das die Verknüpfung gerade offensteht. Dabei entsteht sie.
+   trägt und für das die Verknüpfung gerade offensteht. Dann fragt Votum nach
+   dem **Einmalcode**, den die Verwaltung der Person gegeben hat. Stimmt er,
+   entsteht die Verknüpfung.
 
 Danach zählt allein die Kennung. Ein umbenanntes Konto in Authentik findet
 seinen Weg weiterhin, und eine später geänderte Adresse führt niemanden mehr
@@ -120,14 +123,21 @@ irgendwohin.
 
 ### Das Fenster für die erste Anmeldung
 
-**Warum die Adresse nicht dauerhaft gilt.** Sie ist bequem, aber in Authentik
-darf jeder Angemeldete sie selbst ändern, solange `default_user_change_email` am
-Tenant das erlaubt. Stünde sie
-dauerhaft als Anker offen, genügte das: Wer irgendein Konto im Verzeichnis hat,
-setzt seine Adresse auf die einer Verwaltung, deren hiesiges Konto noch keine
-Kennung trägt, meldet sich an und hat dieses Konto samt seiner Rolle.
+**Warum die Adresse nicht allein und nicht dauerhaft gilt.** Sie ist bequem,
+aber in Authentik darf jeder Angemeldete sie selbst ändern, solange
+`default_user_change_email` am Tenant das erlaubt. Sie weist die Person deshalb
+nicht aus.
 
-Deshalb gilt die Adresse nur in einem Fenster von **14 Tagen**:
+Die Adresse gilt nur in einem Fenster von **14 Tagen**, und nur
+zusammen mit einem **Einmalcode**. Votum zeigt ihn der Verwaltung genau einmal:
+beim Anlegen des Kontos und bei jedem «Erste Anmeldung öffnen». Geben Sie ihn der
+Person am Telefon oder von Hand weiter, nicht an die Adresse des Kontos. Geht er
+verloren, schliessen und öffnen Sie die erste Anmeldung neu; der alte Code gilt
+dann nicht mehr.
+
+**So läuft die erste Anmeldung ab:** Die Person wählt «Mit Authentik anmelden»,
+meldet sich dort an und gibt danach in Votum den Code ein. Das ist nur dieses eine
+Mal nötig. Zehn falsche Codes sperren die Eingabe für höchstens zehn Minuten.
 
 | Handlung | Was mit dem Fenster geschieht |
 |---|---|
@@ -192,20 +202,17 @@ dem Weggang nie wieder ein verknüpftes Konto — der Index über `oidc_subject`
 > sich die Verknüpfung auch ohne Kennwort lösen**, damit die Kennung nicht für
 > immer an einer stillgelegten Zeile hängt.
 
-**Vergebliche Versuche stehen im Verlauf des Kontos.** Wer sich unter der
-hinterlegten Adresse anzumelden versucht, während das Fenster zu ist, erscheint
-dort als «Erstverknüpfung abgewiesen» samt Grund. Das ist kein Buchhaltungseifer:
+**Vergebliche Versuche stehen im Verlauf des Kontos**, sichtbar für die
+Verwaltung. Wer sich unter der hinterlegten Adresse anzumelden versucht, während
+das Fenster zu ist, oder einen falschen Code eingibt, erscheint dort als
+«Erstverknüpfung abgewiesen» samt Grund. Das ist kein Buchhaltungseifer:
 Ohne diesen Eintrag kostet ein Fehlversuch nichts, und aus «jemand müsste das
 Fenster treffen» würde «jemand muss nur warten».
 
-> **Die Grenze dieses Verfahrens, offen gesagt.** Die Adresse ist ein Merkmal,
-> das der Anmeldende in Authentik selbst setzen kann. Das Fenster macht den
-> Missbrauch schwer und sichtbar, es macht ihn nicht unmöglich. Wer die Schranke
-> härter braucht, hat zwei Wege: `default_user_change_email` am Tenant auf
-> `False` stellen (wirkt auf alle Anwendungen am selben Tenant) oder die Erstverknüpfung um
-> ein Einmalgeheimnis ergänzen, das die Verwaltung der Person auf einem zweiten
-> Weg gibt. Das Einmalgeheimnis baut Votum bewusst **nicht**; das Fenster ist
-> der gewählte Weg.
+> **Was der Code nicht ersetzt.** Er schützt die erste Anmeldung auch dann, wenn
+> in Authentik jeder seine Adresse selbst ändern darf. Trotzdem lohnt es,
+> `default_user_change_email` am Tenant auf `False` zu stellen: Andere
+> Anwendungen am selben Tenant verlassen sich womöglich auf die Adresse.
 
 ### Wenn jemand heiratet
 
@@ -432,8 +439,8 @@ Datum. Gestempelt wird deshalb ausschliesslich der Siegel-Abdruck.
 
 Der Wechsel
 kostet nichts: Alte Pakete behalten ihren alten Stempel, und das Prüfwerkzeug
-sagt bei einem fremden Aussteller, dass er heute nicht hinterlegt ist, statt das
-Paket zu verwerfen.
+sagt bei einem fremden Aussteller «Unterschrift stimmt, Aussteller nicht bestätigt»,
+statt das Paket zu verwerfen.
 
 **Ein Fall verdient trotzdem Aufmerksamkeit: der nachgeholte Stempel über einen
 Wechsel hinweg.** Seit dem 22.09.2026 schreibt das Versiegeln die Stelle ins
@@ -915,7 +922,7 @@ Das Stimmrecht folgt unverändert aus dem festgehaltenen Stand, nie aus einer
 Kennung. Und die Kennung muss **vor der Freigabe** stehen: Eingelöst wird gegen
 `snapshot_party`, und die Freigabe friert ein.
 
-Drei Regeln:
+Die Regeln:
 
 - **Nur, wo eine Person allein besitzt** (bei der Übernahme aus einer
   angebundenen Verwaltungssoftware). Gehört eine Einheit zweien, gehört
@@ -924,10 +931,18 @@ Drei Regeln:
   sagt es im Hinweis, statt eine der beiden auszuwählen. Beim Dateiweg prüft
   Votum das nicht; tragen Sie die Kennung dort nur an einer Einheit mit einer
   Person ein.
-- **Gesetzt wird sie, entfernt nie.** Eine Datei ohne die Spalte
-  `person_authentik` — eine ältere oder eine von Hand geschriebene — ist kein
-  Löschauftrag. Sonst nähme ein harmloser zweiter Lauf einem Eigentümer den
-  Zugang weg, und niemand suchte den Grund in der Datei.
+- **Sie folgt der Quelle.** Führt die Datei die Spalte `person_authentik`, gilt
+  auch ein leeres Feld: Die hinterlegte Kennung fällt weg, und die Vorschau zeigt
+  es vorher an. Eine Datei **ohne** die Spalte lässt sie stehen, solange die Zeile
+  sonst gleich bleibt.
+- **Sie fällt weg, wenn jemand anderes dahinterstehen könnte:** bei einem anderen
+  Namen, einer anderen Vertretung oder einer verknüpften Person, die anders heisst;
+  an einer gemeinschaftlichen Zeile auch, wenn eine mitberechtigte Person wegfällt
+  oder jemand anderes hinter ihr steht. Von Hand gilt das wie bei der Übernahme. Eine Heirat
+  sieht für Votum gleich aus wie ein Eigentümerwechsel. Die Person kommt dann mit
+  der Zugangskarte herein, und die nächste Übernahme mit der Spalte setzt die
+  Kennung wieder. Der Verlauf nennt den Grund. Eine schon freigegebene Versammlung
+  behält ihren festgehaltenen Stand.
 - **Nur eine je Zeile, und nur in UUID-Form.** Zwei Kennungen an einer Stimme
   wären zwei Menschen, die sich beide dafür anmelden dürften; eine
   E-Mail-Adresse an dieser Stelle wäre eine Kennung, die neu vergeben werden
@@ -1133,7 +1148,8 @@ Lage bis zum Absenden geändert, löst sie nicht ein und fragt neu. Ob eine beri
 Einladung aussteht, liest sie über `einladung_marke_neuversand`
 und rechnet nach `neuversandVermerkt`, wie Erinnerung und Hinweis.
 
-**Ohne `ORIGIN` gibt es keinen Link.** Die Anwendung kennt ihre eigene Adresse
+**Ohne `ORIGIN` gibt es keinen Link** (nur am Entwicklungsserver möglich, im
+Betrieb ist sie Pflicht). Die Anwendung kennt ihre eigene Adresse
 nur aus dieser Variablen — der Zeitgeber läuft ohne Anfrage, aus der sie sich
 ablesen liesse. Die Erinnerung geht dann trotzdem hinaus, nur ohne den Absatz
 mit dem Link.

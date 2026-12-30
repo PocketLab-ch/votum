@@ -143,6 +143,11 @@
 		<label>
 			Name
 			<input name="name" required maxlength="200" {...anfangswert(p.name)} />
+			<span class="hilfe">
+				Der neue Name gilt auch bei den Eigentümern, soweit dort bisher derselbe stand. Ist dort eine
+				Anmeldung über Authentik hinterlegt, fällt sie weg; schon freigegebene Versammlungen behalten
+				ihren Stand.
+			</span>
 		</label>
 		<label>
 			E-Mail

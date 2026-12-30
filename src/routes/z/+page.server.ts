@@ -26,7 +26,8 @@ import { holeMehrheitsvorschau, holeErgebnisse,
 	sperreInWorten,
 	type Stimmsperre
 } from '#lib/server/abstimmung.js';
-import { holeAusuebbare } from '#lib/server/vollmacht.js';
+import { vertretenInWorten } from '#lib/server/ausuebung.js';
+import { holeAusuebbare, holeVertretenDurch } from '#lib/server/vollmacht.js';
 import { holeVeto, erfasseVeto } from '#lib/server/veto.js';
 import {
 	erhebeLage,
@@ -345,6 +346,12 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 	if (!eigen) error(500, 'Diese Partei ist nicht stimmberechtigt');
 
 	const stand = standVon(ereignisse.filter((e) => e.parteiId === befund.parteiId));
+	const vertretenDurch = await holeVertretenDurch(
+		operatorId,
+		meetingId,
+		befund.parteiId as string,
+		befund.geraet ?? null
+	);
 
 	// Die offene Abstimmung — nur die Frage, nie ein Zwischenstand. Was das
 	// Telefon nicht bekommt, kann es nicht anzeigen.
@@ -379,7 +386,12 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 		 * diese Partei lautet. Wer drei Vollmachten hält, tippt sie hier ab und
 		 * muss nicht die Sitzungsleitung bitten.
 		 */
-		const ausuebbare = await holeAusuebbare(operatorId, meetingId, befund.parteiId as string);
+		const ausuebbare = await holeAusuebbare(
+			operatorId,
+			meetingId,
+			befund.parteiId as string,
+			befund.geraet
+		);
 
 		/*
 		 * **Wer bei diesem Traktandum nicht mitstimmt** (ZGB Art. 68 und 649b Abs. 2;
@@ -754,6 +766,8 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 		 * eine Abstimmung offen ist; hier geht es um den Satz über den eigenen
 		 * Zustand, der schon vorher stimmen muss.
 		 */
+		/** Wer mit einer Vollmacht für diese Partei stimmt; dann erscheint hier keine Frage. */
+		vertretenDurch,
 		aufPapier: papierabgaben.some((p) => p.parteiId === befund.parteiId),
 		abstimmung,
 		ergebnis,
@@ -1093,9 +1107,23 @@ export const actions: Actions = {
 		// nichts anderes an; hier wird es zusätzlich verschlossen, weil eine
 		// abgeschickte Anfrage nicht davon abhängen darf, was eine Seite gezeigt
 		// hat.
-		const ausuebbare = await holeAusuebbare(operatorId, meetingId, befund.parteiId as string);
+		const ausuebbare = await holeAusuebbare(
+			operatorId,
+			meetingId,
+			befund.parteiId as string,
+			befund.geraet
+		);
 		const ziel = ausuebbare.find((a) => a.parteiId === fuerPartei);
 		if (!ziel) {
+			const vertreten = await holeVertretenDurch(
+				operatorId,
+				meetingId,
+				befund.parteiId as string,
+				befund.geraet ?? null
+			);
+			if (vertreten) {
+				return fail(400, { fehler: { nachricht: vertretenInWorten(vertreten) } });
+			}
 			return fail(400, {
 				fehler: {
 					nachricht:
@@ -1124,7 +1152,9 @@ export const actions: Actions = {
 						ausgeuebtVon: ziel.eigene ? null : (eigene?.id ?? null)
 					}
 				],
-				false
+				false,
+				null,
+				befund.geraet
 			);
 			await verkuendeStand(operatorId, meetingId);
 			return { gestimmt: wahl, fuer: ziel.eigene ? null : ziel.name };
@@ -1185,9 +1215,23 @@ export const actions: Actions = {
 		// Nur, was dieses Gerät ausüben darf: die eigene Partei und die, für die
 		// eine bestätigte Vollmacht auf sie lautet. `erfasseVeto` prüft dieselbe
 		// Bedingung nochmals.
-		const ausuebbare = await holeAusuebbare(operatorId, meetingId, befund.parteiId as string);
+		const ausuebbare = await holeAusuebbare(
+			operatorId,
+			meetingId,
+			befund.parteiId as string,
+			befund.geraet
+		);
 		const ziel = ausuebbare.find((a) => a.parteiId === fuerPartei);
 		if (!ziel) {
+			const vertreten = await holeVertretenDurch(
+				operatorId,
+				meetingId,
+				befund.parteiId as string,
+				befund.geraet ?? null
+			);
+			if (vertreten) {
+				return fail(400, { fehler: { nachricht: vertretenInWorten(vertreten) } });
+			}
 			return fail(400, {
 				fehler: {
 					nachricht:
@@ -1209,7 +1253,8 @@ export const actions: Actions = {
 					weg: 'telefon',
 					// Wer erfasst hat: die Partei selbst oder die Vertretung.
 					erfasstDurch: ziel.eigene ? ziel.name : (eigene?.name ?? ziel.name),
-					ausgeuebtVonId: ziel.eigene ? null : (eigene?.id ?? null)
+					ausgeuebtVonId: ziel.eigene ? null : (eigene?.id ?? null),
+					geraet: befund.geraet
 				}
 			);
 			await verkuendeStand(operatorId, meetingId);

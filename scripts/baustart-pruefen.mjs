@@ -17,10 +17,11 @@
  * antwortet 200, eine statische Datei trägt die Köpfe aus dem Aufsatz, und
  * beide Anmeldewege über den Anbieter (`/anmelden/authentik`, `/z/authentik`)
  * leiten mit 303 zum Anbieter weiter. Der Anbieter ist ein Ersatz auf
- * 127.0.0.1 an einem eigenen Port, also ein fremder Ursprung wie id.app: Kits
- * Sperre gegen Umleitungen nach aussen greift hier genauso. Kein Zugang, kein
+ * 127.0.0.1 an einem eigenen Port, also ein fremder Ursprung wie der echte
+ * Anbieter: Kits Sperre gegen Umleitungen nach aussen greift hier genauso. Kein Zugang, kein
  * Netz nach aussen, keine Datenbank: Die geprüften Wege brauchen keine.
- * Dazu bricht der Start ohne `DATABASE_URL` ab (Pflicht in `src/env.ts`).
+ * Dazu bricht der Start ohne `DATABASE_URL` und ohne `ORIGIN` ab (Pflicht in
+ * `src/env.ts`).
  * Abkündigungen wie `env_module_deprecated` meldet Kit nur im
  * Entwicklungsmodus, am gebauten Stand nicht; dass `$env/*` nirgends mehr
  * steht, prüft `tests/waechter/umgebungsvariablen.test.ts`.
@@ -189,16 +190,19 @@ try {
 		}
 	}
 
-	// Pflichtvariable: Ohne DATABASE_URL darf der Server nicht starten.
-	const { DATABASE_URL: _weg, ...ohneDatenbank } = umgebung;
-	const ohne = spawnSync(process.execPath, [ORDNER], {
-		cwd: WURZEL,
-		encoding: 'utf8',
-		timeout: ZEITLIMIT_START_MS,
-		env: { ...ohneDatenbank, PORT: String(await freierPort()) }
-	});
-	if (ohne.status === 0 || ohne.status === null || !/env_invalid[\s\S]*DATABASE_URL/.test(`${ohne.stdout}${ohne.stderr}`)) {
-		fehler(`node build ohne DATABASE_URL: Exit ${ohne.status}, erwartet Abbruch mit env_invalid.`);
+	// Pflichtvariablen: Ohne DATABASE_URL oder ORIGIN darf der gebaute Stand
+	// nicht starten (`src/env.ts`).
+	for (const name of ['DATABASE_URL', 'ORIGIN']) {
+		const { [name]: _weg, ...ohneSie } = umgebung;
+		const ohne = spawnSync(process.execPath, [ORDNER], {
+			cwd: WURZEL,
+			encoding: 'utf8',
+			timeout: ZEITLIMIT_START_MS,
+			env: { ...ohneSie, PORT: String(await freierPort()) }
+		});
+		if (ohne.status === 0 || ohne.status === null || !new RegExp(`env_invalid[\\s\\S]*${name}`).test(`${ohne.stdout}${ohne.stderr}`)) {
+			fehler(`node build ohne ${name}: Exit ${ohne.status}, erwartet Abbruch mit env_invalid.`);
+		}
 	}
 } catch (f) {
 	fehler(`Abfrage am gebauten Stand gescheitert: ${f.cause?.code ?? f.message}`);
@@ -212,5 +216,5 @@ if (process.exitCode) {
 	console.error('--- Protokoll von node build ---');
 	console.error(protokoll.trim().split('\n').slice(-30).join('\n'));
 } else {
-	console.log('check:baustart: Bau, Start, beide Anmeldewege zum Anbieter und Pflichtvariable in Ordnung.');
+	console.log('check:baustart: Bau, Start, beide Anmeldewege zum Anbieter und Pflichtvariablen in Ordnung.');
 }

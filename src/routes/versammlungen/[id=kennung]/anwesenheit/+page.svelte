@@ -4,13 +4,14 @@
 	import { enhance } from '$app/forms';
 	import { absenden } from '#lib/absenden.js';
 	import { nachziehen } from '#lib/nachziehen.js';
+	import { beiAbweisung } from '#lib/stromabweisung.js';
 	import { fruehesterZweitTermin, vertagenNeueErsteSatz, vertagenNieBeschlussfaehigSatz, vertagenUeberschrift, vertagenZweiteNachLesartSatz, zustandsname } from '#lib/domain/versammlung.js';
 	import { datumLang, uhrzeit } from '#lib/domain/datum.js';
 	import { MITEIGENTUM_OHNE_ORDNUNG_KURZ } from '#lib/domain/beschlussfaehigkeit.js';
 	import Beamerfenster from '#lib/components/Beamerfenster.svelte';
 	import Wandbild from '#lib/components/Wandbild.svelte';
 	import VollmachtFuer from '#lib/components/VollmachtFuer.svelte';
-	import { GRUNDFRAGE, grundhilfe, GRUNDHILFE_DRITTE, GRUNDWAHL, gleicheDrittePerson } from '#lib/domain/vollmacht.js';
+	import { GRUNDFRAGE, grundhilfe, GRUNDHILFE_DRITTE, GRUNDWAHL, gleicheDrittePerson, VERTRETERNAME_HOECHSTENS } from '#lib/domain/vollmacht.js';
 	import { VERWALTUNG_HAKEN_HILFE_LEITUNG } from '#lib/domain/mehrhinweise.js';
 	import Einlass from '#lib/components/Einlass.svelte';
 	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
@@ -77,6 +78,13 @@
 	// ist das Kästchen vorbelegt und folgt dem Namen, bis jemand es umstellt.
 	const verwaltungVorbelegt = $derived(
 		data.drittePersonen.some((d) => d.istVerwaltung && gleicheDrittePerson(d.name, nameDritte))
+	);
+	// Eine Partei hat es angegeben, bestätigt ist es noch nicht.
+	const verwaltungAngegeben = $derived(
+		!verwaltungVorbelegt &&
+			data.drittePersonen.some(
+				(d) => d.verwaltungAngegeben && gleicheDrittePerson(d.name, nameDritte)
+			)
 	);
 	let verwaltungDritte = $state(false);
 	$effect(() => {
@@ -194,11 +202,12 @@
 		 * zum Papier greift, hat keinen Fokus im Formular und soll trotzdem in
 		 * Ruhe gelassen werden.
 		 */
-		const nach = nachziehen({
-			nichtWaehrend: () =>
-				document.querySelector('details.vonhand[open], details.dritte[open]') !== null
-		});
+		const nichtWaehrend = () =>
+			document.querySelector('details.vonhand[open], details.dritte[open]') !== null;
+		const nach = nachziehen({ nichtWaehrend });
 		const quelle = new EventSource(`/versammlungen/${v.id}/strom`);
+		const nachAbweisung = nachziehen({ nichtWaehrend, vorflug: true });
+		const ruhe = beiAbweisung(quelle, nachAbweisung);
 		quelle.onmessage = (e) => {
 			const neu = JSON.parse(e.data);
 			untrack(() => {
@@ -225,8 +234,10 @@
 			});
 		};
 		return () => {
+			ruhe();
 			quelle.close();
 			nach.ende();
+			nachAbweisung.ende();
 		};
 	});
 
@@ -259,6 +270,7 @@
 		code: string;
 		name: string;
 		gueltigBis: string;
+		vertretenDurch: { name: string; dritte: boolean; bestaetigt: boolean } | null;
 		adresse: string;
 		svg: string;
 	} | null>(
@@ -962,6 +974,7 @@
 							name="bevollmaechtigtName"
 							required
 							minlength="2"
+							maxlength={VERTRETERNAME_HOECHSTENS}
 							autocomplete="off"
 							bind:value={nameDritte}
 						/>
@@ -1010,6 +1023,15 @@
 						<input type="checkbox" name="istVerwaltung" value="ja" bind:checked={verwaltungDritte} />
 						<span>Bevollmächtigt ist die Verwaltung</span>
 					</label>
+					{#if verwaltungAngegeben}
+						<p class="meldung warnung">
+							Eine Partei hat über ihren persönlichen Zugang angegeben, diese Person sei die
+							Verwaltung. Bestätigt ist das nicht. Stimmt es, kreuzen Sie es an: Es gilt dann für
+							alle Vollmachten dieser Person. Vertritt sie auch die Partei, die es angegeben hat,
+							gilt es mit dem Einlass ebenfalls; stimmt es nicht, entfernen Sie die Kennzeichnung
+							vorher unter «Vollmachten».
+						</p>
+					{/if}
 					<p class="klein">{VERWALTUNG_HAKEN_HILFE_LEITUNG}</p>
 					<button type="submit" class="haupt">Vollmacht prüfen und einlassen</button>
 					<p class="klein">
@@ -1190,7 +1212,9 @@
 			<p class="klein">
 				Alle Anwesenden in einem Durchgang anhaken. Wer schon erfasst ist, wird übersprungen. Ein
 				fehlendes Häkchen erfasst <strong>kein</strong> Weggehen — das ist ein eigener Vorgang mit
-				eigenem Zeitpunkt.
+				eigenem Zeitpunkt. Ein neues Häkchen heisst «selbst da» und beendet eine Vollmacht, die
+				diese Partei erteilt hat. Vertretene sind schon angekreuzt; kommt jemand von ihnen doch
+				selbst, erfassen Sie ihn mit der Karte oder über «Ohne Karte einlassen».
 			</p>
 			{#if data.papierfrage}
 				<!--
@@ -1225,6 +1249,9 @@
 							{...angekreuzt(s.zustand === 'anwesend')}
 						/>
 						{s.name}
+						{#if s.zustand === 'anwesend'}
+							<input type="hidden" name="vorher" value={s.parteiId} />
+						{/if}
 					</label>
 				{/each}
 			</div>

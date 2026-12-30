@@ -69,6 +69,9 @@
 <p class="einleitung">
 	Jede fachlich bedeutsame Handlung mit Zeitpunkt und handelnder Person. Einträge lassen sich
 	weder ändern noch löschen — auch nicht durch die Anwendung selbst.
+	{#if data.ohneVerwaltung}
+		Ereignisse zu Konten und äusseren Diensten sieht nur die Verwaltung.
+	{/if}
 </p>
 
 <!--

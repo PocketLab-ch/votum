@@ -37,7 +37,10 @@
  *     Betroffene selbst oder ihre Vertretung. So zeigt es die Oberfläche
  *     (`z/+page.svelte`, Abstimmungsblock nur bei «anwesend»), und so gilt es
  *     hier; sonst nähme der Server auch eine wartende oder abgelehnte
- *     Anmeldung an (Codeprüfung 26.09.2026, dritter Durchgang, M1).
+ *     Anmeldung an (Codeprüfung 26.09.2026, dritter Durchgang, M1). Wer
+ *     dort handeln darf, entscheidet `verlangeAusuebung` (`ausuebung.ts`), für
+ *     Stimme und Veto gleich: Bei einer Vertretung gilt auch die Betroffene
+ *     als anwesend, und wer vertreten ist, entscheidet nicht am eigenen Gerät.
  *   - Jede Aufnahme steht im Verlauf, mit Partei, Entscheid und Weg. Die
  *     Tabelle ist anfügend; eine Berichtigung erzeugt eine neue Zeile, und
  *     gezählt wird der letzte Entscheid.
@@ -54,6 +57,7 @@
  */
 import postgres from 'postgres';
 import { alsBetreiber } from './db';
+import { verlangeAusuebung } from './ausuebung';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { verlangeZustand } from '#lib/domain/versammlung.js';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
@@ -221,6 +225,8 @@ export interface VetoEingabe {
 	 * Zeilenkennung ihrer Momentaufnahme. Leer heisst: die Betroffene selbst.
 	 */
 	ausgeuebtVonId?: Id | null;
+	/** Beim Weg «telefon»: der Prüfwert des Geräts (`Sitzungsbefund.geraet`). */
+	geraet?: string | null;
 }
 
 /**
@@ -337,8 +343,13 @@ export async function erfasseVeto(
 
 		/*
 		 * **Am eigenen Gerät nur, wer als anwesend erfasst ist** (siehe Kopf).
-		 * Geprüft wird, wer tippt: die Betroffene selbst oder ihre Vertretung.
+		 * Geprüft wird hier, wer tippt: die Betroffene selbst oder ihre Vertretung.
+		 * Dass bei einer Vertretung auch die Betroffene als anwesend gilt, verlangt
+		 * `verlangeAusuebung` unten, für Stimme und Veto gleich.
 		 */
+		const ereignisse = eingabe.weg === 'telefon' ? await leseEreignisse(tx, meetingId) : [];
+		const istAnwesend = (id: Id) =>
+			standVon(ereignisse.filter((e) => e.parteiId === id))?.zustand === 'anwesend';
 		if (eingabe.weg === 'telefon') {
 			const [tippt] = eingabe.ausgeuebtVonId
 				? await tx<{ party_id: string }[]>`
@@ -346,12 +357,7 @@ export async function erfasseVeto(
 						 WHERE id = ${eingabe.ausgeuebtVonId} AND meeting_id = ${meetingId}
 					`
 				: [{ party_id: parteiId }];
-			const ereignisse = tippt ? await leseEreignisse(tx, meetingId) : [];
-			const anwesend =
-				tippt &&
-				standVon(ereignisse.filter((e) => e.parteiId === tippt.party_id))?.zustand ===
-					'anwesend';
-			if (!anwesend) {
+			if (!tippt || !istAnwesend(tippt.party_id)) {
 				throw new FachlicherFehler(
 					'nicht_anwesend',
 					'Sie sind nicht als anwesend erfasst. Wenden Sie sich an die Sitzungsleitung; sie ' +
@@ -376,20 +382,15 @@ export async function erfasseVeto(
 					'ausgeuebtVon'
 				);
 			}
-			const [vollmacht] = await tx<{ id: string }[]>`
-				SELECT id FROM proxy
-				 WHERE meeting_id = ${meetingId}
-				   AND represented_id = ${partei.id}
-				   AND holder_id = ${eingabe.ausgeuebtVonId}
-				   AND state = 'bestaetigt'
-			`;
-			if (!vollmacht) {
-				throw new FachlicherFehler(
-					'keine_vollmacht',
-					'Für diese Betroffene liegt keine bestätigte Vollmacht auf die ausübende Person vor.',
-					'ausgeuebtVon'
-				);
-			}
+		}
+		if (eingabe.weg === 'telefon') {
+			await verlangeAusuebung(tx, meetingId, {
+				parteiId: partei.id,
+				ausgeuebtVonId: eingabe.ausgeuebtVonId ?? null,
+				geraet: eingabe.geraet ?? null,
+				// Wer tippt, ist oben schon als anwesend geprüft; bleibt die Betroffene.
+				istAnwesend: (id) => id !== partei.id || istAnwesend(parteiId)
+			});
 		}
 
 		const [zeile] = await tx<{ erfasst_am: Date }[]>`

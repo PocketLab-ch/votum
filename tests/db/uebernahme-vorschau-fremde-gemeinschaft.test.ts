@@ -147,10 +147,12 @@ afterAll(verbindungenSchliessen);
 async function rufe(
 	aktion: (e: never) => unknown,
 	id: string,
-	felder: Record<string, string | File>
+	felder: Record<string, string | File | File[]>
 ) {
 	const daten = new FormData();
-	for (const [feld, wert] of Object.entries(felder)) daten.append(feld, wert);
+	for (const [feld, wert] of Object.entries(felder)) {
+		for (const w of [wert].flat()) daten.append(feld, w);
+	}
 	const ereignis = {
 		request: new Request('http://pruefung.example/aktion', { method: 'POST', body: daten }),
 		locals: {
@@ -214,6 +216,15 @@ describe('Gegenhälfte: dieselben Aufrufe unter der eigenen Gemeinschaft', () =>
 		expect(antwort.plaene[0]).toMatchObject({ art: 'eigentuemer', zusammenfassung: { neu: 1 } });
 		// Der Zähler greift; sonst bewiese sein «nicht aufgerufen» oben nichts.
 		expect(vorschauAusTabelle).toHaveBeenCalled();
+	});
+
+	it('pruefen nimmt vier Dateien auf einmal und liest bei fünf keine', async () => {
+		const vier = await rufe(actions.pruefen, gemeinschaftA, { datei: Array.from({ length: 4 }, datei) });
+		expect(vier).toHaveProperty('plaene');
+		vi.mocked(vorschauAusTabelle).mockClear();
+		const fuenf = await rufe(actions.pruefen, gemeinschaftA, { datei: Array.from({ length: 5 }, datei) });
+		expect(fuenf).toMatchObject({ status: 400, data: { fehler: { nachricht: expect.stringContaining('Höchstens 4 Dateien') } } });
+		expect(vorschauAusTabelle).not.toHaveBeenCalled();
 	});
 
 	it('uebernehmen stellt bei diesem Inhalt die Rückfrage', async () => {

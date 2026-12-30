@@ -14,6 +14,7 @@
 	import { nachziehen } from '#lib/nachziehen.js';
 	import { anfangswert, angekreuzt } from '#lib/felder.js';
 	import { VERWALTUNG_HAKEN_HILFE_EIGENTUEMER } from '#lib/domain/mehrhinweise.js';
+	import { VERTRETERNAME_HOECHSTENS } from '#lib/domain/vollmacht.js';
 	import Meldung from '#lib/components/Meldung.svelte';
 	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
 
@@ -1119,6 +1120,15 @@
 						setzt, ist genau dann bequem, wenn er falsch ist. Jede Abgabe geht
 						für sich hinaus; bricht die Verbindung, fehlt höchstens eine.
 					-->
+					{#if data.vertretenDurch}
+						<p class="bestaetigt" role="status">
+							<strong>{data.vertretenDurch} stimmt mit Ihrer Vollmacht für Sie.</strong><br />
+							Solange sie gilt, stimmen Sie nicht zusätzlich an diesem Gerät. Wollen Sie selbst
+							stimmen, kommen Sie in den Saal und melden Sie sich bei der Sitzungsleitung.
+							Widerrufen können Sie die Vollmacht dort jederzeit; sind Sie dann nicht im Saal,
+							stimmt niemand für Sie.
+						</p>
+					{/if}
 					{#each data.abstimmung.parteien as p (p.parteiId)}
 						{@const gestimmt = einheitlicheWahl(p.bisher)}
 						{@const nochNichts = stimmstand(p.bisher) === 'offen'}
@@ -1613,7 +1623,11 @@
 			</div>
 		{:else if data.zustand === 'anwesend'}
 			<div class="stand bereit">
-				<h2>Sie sind als anwesend erfasst</h2>
+				<h2>
+					{data.vertretenDurch
+						? `Sie sind durch ${data.vertretenDurch} vertreten`
+						: 'Sie sind als anwesend erfasst'}
+				</h2>
 				<p>
 					{#if data.versammlung.betriebsart === 'gefuehrt'}
 						<!--
@@ -1629,7 +1643,12 @@
 							er erst dadurch, dass nichts geschieht. Wer das erlebt, hält die
 							Anwendung für kaputt und ruft an, mitten in der Versammlung.
 						-->
-						{#if data.abstimmung}
+						{#if data.vertretenDurch}
+							{data.vertretenDurch} stimmt mit Ihrer Vollmacht für Sie; auf diesem Gerät erscheint
+							deshalb keine Frage. Wollen Sie selbst stimmen, kommen Sie in den Saal und melden Sie
+							sich bei der Sitzungsleitung. Widerrufen können Sie die Vollmacht dort jederzeit;
+							sind Sie dann nicht im Saal, stimmt niemand für Sie.
+						{:else if data.abstimmung}
 							Die Frage steht oben auf dieser Seite. Lassen Sie sie geöffnet — die nächste
 							erscheint von selbst.
 						{:else if data.aufPapier}
@@ -1762,7 +1781,7 @@
 						</label>
 						<label>
 							<span>Oder der Name einer Person, die nicht Eigentümerin ist</span>
-							<input type="text" name="bevollmaechtigtName" autocomplete="off" />
+							<input type="text" name="bevollmaechtigtName" maxlength={VERTRETERNAME_HOECHSTENS} autocomplete="off" />
 						</label>
 						<!-- L8 (Migration 184): Das Häkchen zur Vollmacht der Verwaltung, wie
 						     auf der Seite der Sitzungsleitung; hier erklärt der Eigentümer

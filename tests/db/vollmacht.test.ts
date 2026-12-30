@@ -144,6 +144,20 @@ beforeAll(async () => {
 
 afterAll(verbindungenSchliessen);
 
+describe('Die Obergrenzen an der Tabelle', () => {
+	it('weist einen zu langen Namen und eine zu lange Bemerkung ab (205)', async () => {
+		const { versammlung, nach } = await aufbau('Vollmachtlängen', '2026-09-01');
+		const schreibe = (name: string, bemerkung: string) =>
+			admin`
+				INSERT INTO proxy (operator_id, meeting_id, represented_id, holder_name, note)
+				VALUES (${betreiber}, ${versammlung}, ${nach('Aebi').id}, ${name}, ${bemerkung})
+			`;
+		await expect(schreibe('K'.repeat(201), '')).rejects.toThrow(/proxy_name_hoechstens/);
+		await expect(schreibe('Ruth Kunz', 'b'.repeat(501))).rejects.toThrow(/proxy_bemerkung_hoechstens/);
+		await schreibe('😀'.repeat(200), 'b'.repeat(500));
+	});
+});
+
 describe('Erst prüfen, dann aktivieren', () => {
 	it('erfasst eine Vollmacht als noch nicht wirksam', async () => {
 		const { versammlung, nach } = await aufbau('Vollmachtweg 1', '2026-09-01');
@@ -861,6 +875,23 @@ describe('Eine dritte Person übt eine Vollmacht aus', () => {
 		const vollmachten = await holeVollmachten(betreiber, versammlung);
 		expect(vollmachten).toHaveLength(1);
 		expect(vollmachten[0].zustand).toBe('bestaetigt');
+	});
+
+	it('begrenzt den Namen auch, wenn die Vollmacht schon erfasst ist', async () => {
+		// «Ruth  Kunz» mit vielen Leerzeichen gilt als dieselbe Person.
+		const { versammlung, nach } = await aufbau('Vollmachtweg 205', '2026-09-28');
+		await erfasseVollmacht(handelnder(betreiber), versammlung, {
+			vertreteneId: nach('Aebi').id,
+			bevollmaechtigtName: 'Ruth Kunz'
+		});
+		await expect(
+			lasseDurchDritteEin(handelnder(betreiber), versammlung, {
+				bevollmaechtigtName: `Ruth${' '.repeat(300)}Kunz`,
+				vertritt: [nach('Aebi').id],
+				nachweisVorgelegt: true
+			})
+		).rejects.toThrow(/höchstens 200 Zeichen/);
+		expect((await holeUebersicht(betreiber, versammlung))!.anzahlAnwesend).toBe(0);
 	});
 
 	it('weist ab, wenn dieselbe Partei schon jemand anderes vertritt', async () => {

@@ -41,14 +41,16 @@ Wörterbuchliste.
 
 **Konten führen: Betreiber → «Konten führen».** Nur für die Verwaltung. Dort
 legen Sie Konten an, setzen ein vergessenes Kennwort neu, ändern die Rolle und
-stellen Konten ausser Dienst.
+stellen Konten ausser Dienst. Soll sich die Person über Authentik anmelden, zeigt
+Votum beim Anlegen einmal einen **Einmalcode**; geben Sie ihn ihr am Telefon oder
+von Hand weiter.
 
 | Rolle | Was sie darf |
 |---|---|
 | **Verwaltung** | Stammdaten führen: Einheiten, Wertquoten, Eigentümer, Reglement — und Konten |
-| **Sitzungsleitung** | Versammlungen führen und die Stammdaten lesen, ohne sie zu ändern |
+| **Sitzungsleitung** | Versammlungen führen und die Stammdaten lesen, ohne sie zu ändern. Im Verlauf sieht sie alles ausser Konten und äusseren Diensten |
 
-Drei Grenzen, an die auch die Verwaltung stösst:
+Vier Grenzen, an die auch die Verwaltung stösst:
 
 1. **Das letzte Verwaltungskonto bleibt.** Sonst kommt niemand mehr an die
    Stammdaten — und herein nur noch über die Kommandozeile des Servers.
@@ -57,6 +59,8 @@ Drei Grenzen, an die auch die Verwaltung stösst:
 3. **Konten werden nicht gelöscht**, sondern ausser Dienst gestellt. Der Name
    steht in Verläufen, Protokollen und Siegeln; ein gelöschtes Konto machte aus
    «freigegeben durch Anna Meier» eine Zeile ohne Person.
+4. **Das eigene Kennwort ändert auch die Verwaltung nur unter «Mein Konto»**, mit
+   dem bisherigen. Ist es vergessen, setzt es ein anderes Verwaltungskonto.
 
 **Wenn jemand sein Kennwort vergessen hat**, setzen Sie es unter «Konten führen»
 neu und geben es auf einem anderen Weg als per Mail weiter. Die Person ändert es
@@ -68,7 +72,9 @@ angemeldet ist.
 eine, zwei, höchstens fünf Minuten. Die Sperre wächst bewusst nicht weiter — im
 Versammlungsraum stünde sonst die Versammlung. Wer sich an vielen verschiedenen
 Konten versucht, wird zusätzlich nach Herkunft gebremst; wer nur sein eigenes
-Kennwort mehrfach vertippt, bleibt davon unberührt.
+Kennwort mehrfach vertippt, bleibt davon unberührt. Ein Gerät, an dem Sie sich schon
+einmal angemeldet haben, trifft diese zweite Bremse nicht: Melden Sie sich deshalb
+vor dem Abend einmal am Gerät an, das im Saal steht.
 
 ## Abschnitt 1: Vorbereiten
 
@@ -3254,8 +3260,9 @@ eintragen, im Suchfeld ankreuzen, für wen die Vollmacht gilt, Nachweis
 bestätigen, einlassen. Anwesend wird dann die **Partei**, für die sie die
 Vollmacht hält, mit dem Namen der Person in der Bemerkung.
 
-> **Nicht** «von Hand erfassen» für diese Partei nehmen. Das gilt als «selbst
-> erschienen» und beendet die eben geprüfte Vollmacht.
+> **Nicht** «von Hand erfassen» und nicht die Häkchenliste für diese Partei
+> nehmen. Das gilt als «selbst erschienen» und beendet die eben geprüfte
+> Vollmacht.
 
 **Wie diese Person abstimmt.** Zwei Wege, und Sie wählen:
 
@@ -3263,7 +3270,9 @@ Vollmacht hält, mit dem Namen der Person in der Bemerkung.
    ohne Gerät. An jeder Stimme steht der Vermerk.
 2. **Sie geben ihr einen Ausgabecode** für die bevollmächtigende Partei (in der
    Liste, **Code ausgeben**). Acht Zeichen, vorlesbar, fünfzehn Minuten gültig; die
-   Person tippt ihn auf ihrem eigenen Telefon ein und stimmt selbst ab.
+   Person tippt ihn auf ihrem eigenen Telefon ein und stimmt selbst ab. Geben
+   Sie ihn erst aus, wenn die Person eingelassen ist: Mit einem früheren Code
+   oder mit der Karte des Eigentümers kann sie nicht abstimmen.
 
 Der Ausgabecode ist der bessere Weg, wenn die Person ein Telefon dabeihat: Sie
 haben ihn ausgegeben, es steht im Verlauf, und die Karte des Eigentümers bleibt
@@ -3355,9 +3364,38 @@ und niemand übt ihre Stimme mehr aus. War sie selbst eingetroffen, bleibt sie
 unberührt.
 
 **Erscheint die bevollmächtigende Person doch selbst**, endet die Vollmacht ohne
-Rückfrage in dem Moment, in dem Sie sie einlassen. Wer selbst im Saal steht, übt
-selbst aus. Bereits abgegebene Stimmen des Vertreters in **geschlossenen**
-Abstimmungen bleiben gültig.
+Rückfrage in dem Moment, in dem Sie sie einlassen, auch über die Häkchenliste.
+Wer selbst im Saal steht, übt selbst aus. Bereits abgegebene Stimmen des
+Vertreters in **geschlossenen** Abstimmungen bleiben gültig. In der Häkchenliste
+zählt dafür nur ein neues Häkchen: Wer schon vertreten ist, steht dort
+angekreuzt, und die Vollmacht bleibt beim Speichern bestehen. Kommt so jemand
+später selbst, erfassen Sie ihn mit der Karte oder über «Ohne Karte einlassen».
+
+Möchte die Person, dass die bevollmächtigte trotzdem für sie stimmt, etwa eine
+Begleitung, erfassen Sie sie nicht als selbst eingetroffen. Sie bleibt
+vertreten, und die Vollmacht gilt weiter. Fragen Sie im Zweifel vor dem
+Erfassen, bei einer Wohnung mit mehreren Eigentümern immer. Verlangt Ihre
+Gemeinschaft für die Universalversammlung, dass alle persönlich da sind, zählt
+die Person so dafür nicht.
+
+**Solange die Vollmacht gilt, stimmt nur die bevollmächtigte Person.** Wer eine
+bestätigte Vollmacht erteilt hat, kann daneben nicht am eigenen Telefon stimmen
+und dort auch nicht als Betroffene zustimmen. Das Telefon zeigt, wer für sie
+stimmt. Das Recht, die Vollmacht zu widerrufen, bleibt (OR Art. 34 Abs. 1):
+Meldet sich die Partei bei Ihnen, beenden Sie die Vollmacht unter «Vollmachten».
+Tun Sie das auch, wenn Sie auf anderem Weg sicher erfahren, dass die Vollmacht
+widerrufen ist. Ist die Partei nicht im Saal, stimmt danach niemand für sie, und
+sie zählt nicht mehr als anwesend. Sagen Sie ihr das, bevor Sie beenden. Eine
+vorab schriftlich erteilte Zustimmung einer Betroffenen gilt trotz Vollmacht
+weiter, solange ihre Vertretung im Saal nicht Nein sagt (siehe
+«Vorab-Zustimmung»).
+
+**Endet die Vollmacht einer dritten Person, wird ihr Telefon abgemeldet**, wenn
+sie sich mit einem Ausgabecode angemeldet hat. Ein noch nicht eingelöster Code
+verfällt. Votum sagt es Ihnen in der Meldung; die Partei selbst kann sich danach
+mit ihrer Karte anmelden. Hatte sie die Karte vergessen und sich selbst mit einem
+Ausgabecode angemeldet, geben Sie ihr einen neuen: Votum kann die beiden Geräte
+nicht unterscheiden.
 
 **Die Höchstzahl aus dem Reglement.** Kennt Ihr Reglement eine Grenze, wie viele
 Vollmachten eine Person übernehmen darf, tragen Sie sie bei der Gemeinschaft ein
@@ -4054,7 +4092,8 @@ deshalb getrennt ab.
 der Vollmacht «Bevollmächtigt ist die Verwaltung» an (Versammlung →
 Vollmachten, oder beim Einlass, wenn jemand eine Papiervollmacht bringt; trägt
 der Name dort schon eine Vollmacht mit dem Häkchen, ist es beim Einlass
-vorbelegt; lassen Sie es stehen, bleibt alles, wie es ist, wählen Sie es ab,
+vorbelegt (hat eine Partei es über ihren persönlichen Zugang nur angegeben und
+ist es noch nicht bestätigt, warnt Votum dort, statt es vorzubelegen); lassen Sie es stehen, bleibt alles, wie es ist, wählen Sie es ab,
 entfernt Votum es an allen Vollmachten dieses Namens) und
 beim Traktandum in der Traktandenliste «Es geht um die Entschädigung der
 Verwaltung, einen Vertrag mit ihr oder ihre Entlastung». Votum kennt nur, was
@@ -7139,6 +7178,15 @@ als `MANIFEST.txt` in Worten, mit einer Anleitung, wie sich jeder Bestandteil
 prüfen lässt (`sha256sum` unter Linux und macOS, `certutil -hashfile` unter
 Windows). Wer es im Streitfall in die Hand bekommt, kommt ohne Rückfrage weiter.
 
+**Wurde geheim abgestimmt, liegen vertrauliche Dateien im Paket:** die
+Einzelstimmen in `daten/geheime-stimmen.json` und, falls es Weisungen dazu gab,
+diese in `daten/geheime-weisungen.json`, aus Vollmachten wie von
+Mitgliedsgemeinschaften. Ebenso vertraulich ist der Stimmnachweis
+zu diesem Traktandum. Geben Sie das Paket an Eigentümer weiter, nehmen Sie diese
+Dateien vorher heraus; die übrigen lassen sich weiter einzeln prüfen. Hochgeladene
+Vollmachten unter `vollmachten/` kann Votum nicht durchsehen: Steht darauf eine
+Weisung, gehört auch diese Datei nicht zu den offenen.
+
 > **Der Zeitstempel darf fehlen.** Ein unabhängiger Zeitstempel belegt, *wann*
 > das Siegel entstand. Ist der Dienst gerade nicht erreichbar — im
 > Versammlungsraum ohne Netz der Regelfall —, wird trotzdem versiegelt; das
@@ -7169,7 +7217,7 @@ Die Antwort kommt in **vier getrennten Aussagen**, nicht als Ampel:
 |---|---|
 | **Bestandteile** | Ist jede Datei noch die, die im Manifest steht? Eine abweichende wird namentlich genannt. |
 | **Inhaltsverzeichnis** | Stimmt die Prüfsumme über das Manifest (`manifest.json`) mit dem Siegel überein? |
-| **Zeitstempel** | Ist er gültig, und lautet er auf **dieses** Manifest? |
+| **Zeitstempel** | Stimmt die Unterschrift, lautet er auf **dieses** Manifest, und ist der Aussteller hier bestätigt? |
 | **Herkunft** | Kennt diese Anwendung die Versammlung — und sagt sie dasselbe? |
 
 **Auch eine Protokollfassung mit Nachtragssiegel lässt sich hier prüfen**
@@ -7187,11 +7235,28 @@ fälschen lässt. Sonst können Sie das Siegel von Hand eintragen. Fehlt beides,
 sagt die Seite genau das: Das Paket ist in sich stimmig, ob das Manifest selbst
 ausgetauscht wurde, lässt sich so nicht sagen.
 
-> **Ein fremder Aussteller ist kein Fehler.** Trägt ein altes Paket einen
-> Zeitstempel von einem Dienst, der heute nicht mehr eingestellt ist, wird das
-> vermerkt — verworfen wird deswegen nichts.
-> Dasselbe gilt, wenn für den Hauptdienst kein Zertifikat angeheftet ist und
-> nur für den Ersatzdienst eines.
+**Ein vertipptes Siegel meldet die Seite**, statt ohne Vergleich zu prüfen.
+Leerzeichen und Grossbuchstaben schaden nicht.
+
+> **«Unterschrift stimmt, Aussteller nicht bestätigt».** Einen Zeitstempel mit
+> beliebigem Namen und Datum kann jeder herstellen. Bestätigt ist der Aussteller
+> nur, wenn sein Zertifikat unter «Äussere Dienste» hinterlegt ist. Ein altes Paket
+> kann einen Dienst nennen, der dort heute fehlt; verworfen wird es deswegen
+> nicht. Wollen Sie sich auf den Zeitpunkt stützen, vergleichen Sie den
+> angezeigten Fingerabdruck mit dem, den die Stelle selbst veröffentlicht.
+
+**Was das Siegel nicht deckt, steht im Befund:** zusätzliche Dateien und ein
+`MANIFEST.txt`, das nicht zum Inhaltsverzeichnis passt. Stammt das Paket aus einer
+anderen Fassung von Votum, kann der Text anders lauten; die Seite prüft dann nur, ob
+das Siegel und jede Prüfsumme darin richtig stehen. Massgebend ist immer `manifest.json`.
+
+**«Das Archiv ist nicht eindeutig aufgebaut»** heisst, dass verschiedene Programme
+aus diesem ZIP Verschiedenes auspacken könnten. Votum prüft es dann nicht. Holen
+Sie das Paket noch einmal dort, wo es aufbewahrt wird. Ein entpackter und mit einem
+gewöhnlichen Programm neu gepackter Ordner lässt sich in der Regel weiterhin prüfen.
+Packen Sie dafür seinen Inhalt, nicht den Ordner selbst. Schreibt das Programm Umlaute
+in Dateinamen anders, meldet die Seite diese Dateien als fehlend; am sichersten ist das
+ZIP, wie Votum es ausgegeben hat.
 
 **Das Paket sagt selbst, welchem Dienst es vertraute.** Seit dem 22.09.2026
 steht die Zeitstempelstelle im Paket: mit Name, Adresse und dem Fingerabdruck
@@ -7314,13 +7379,15 @@ Bestätigen ein zweites Mal.
 > Protokollführung». Das Feld ist freiwillig und steht später im Verlauf. Ein Jahr später
 > ist es die einzige Angabe, die sich nicht mehr rekonstruieren lässt.
 
-**Fünf Gründe, aus denen ein Paket nicht aufgenommen wird**, und jeder nennt,
+**Sieben Gründe, aus denen ein Paket nicht aufgenommen wird**, und jeder nennt,
 was stattdessen zu tun ist:
 
 | Grund | Was dahintersteckt |
 |---|---|
 | Kein lesbares Inhaltsverzeichnis | Es ist kein Abschlusspaket dieser Anwendung. |
 | Inhalt stimmt nicht zum Inhaltsverzeichnis | Das Paket wurde verändert. Holen Sie es noch einmal vom Gerät, auf dem die Versammlung lief. |
+| Gehört nicht zum eingegebenen Siegel | Das Siegel ist vertippt, oder es ist ein anderes Paket. Vergleichen Sie beides. |
+| Angaben fehlen oder sind unbrauchbar | Ohne Datum, Ort und Kennung liesse sich die Versammlung in der Historie nicht einordnen. |
 | Andere Gemeinschaft | Das Paket nennt eine andere als die gewählte. Heisst dieselbe Gemeinschaft hier anders, berichtigen Sie den Namen — nicht die Zuordnung. |
 | Läuft hier bereits | Zwei Fassungen derselben Versammlung nebeneinander, und keine hebt die andere auf. Prüfen Sie das Paket über die Prüfseite, statt es einzuspielen. |
 | Schon aufgenommen | Es steht bereits in der Historie. |

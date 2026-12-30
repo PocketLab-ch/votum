@@ -11,6 +11,7 @@
  */
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
+import { entferneKennung } from './parteianmeldung';
 import { verlangeStichtag } from './stichtag';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
@@ -20,6 +21,7 @@ import { giltAm, planeZuordnung, type Zuordnung } from '#lib/domain/historie.js'
 import { kalendertag, istKalendertag } from '#lib/domain/datum.js';
 import type { Id } from '#lib/domain/types.js';
 import type { Sicht } from '#lib/domain/archivieren.js';
+import { vergleichsname } from '#lib/domain/personenabgleich.js';
 import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
 
 export interface Person {
@@ -212,9 +214,15 @@ export async function schreibeKlammer(
 	personId: Id | null
 ): Promise<void> {
 	const [p] = await tx<
-		{ display_name: string; kind: string; is_community: boolean; stweg_id: string }[]
+		{
+			display_name: string;
+			kind: string;
+			is_community: boolean;
+			stweg_id: string;
+			person_id: string | null;
+		}[]
 	>`
-		SELECT display_name, kind, is_community, stweg_id FROM party WHERE id = ${parteiId}
+		SELECT display_name, kind, is_community, stweg_id, person_id FROM party WHERE id = ${parteiId}
 	`;
 	if (!p) throw new FachlicherFehler('unbekannt', 'Eigentümer nicht gefunden.', 'parteiId');
 
@@ -227,6 +235,7 @@ export async function schreibeKlammer(
 		);
 	}
 
+	let personName: string | null = null;
 	if (personId) {
 		/*
 		 * **Die Person unter dem eigenen Betreiber suchen.** Eine fremde Kennung
@@ -234,8 +243,11 @@ export async function schreibeKlammer(
 		 * und endete als 500 (Kreuzteil des Fremdbetreiber-Durchstichs,
 		 * 27.10.2026).
 		 */
-		const [person] = await tx`SELECT 1 FROM person WHERE id = ${personId}`;
+		const [person] = await tx<{ display_name: string }[]>`
+			SELECT display_name FROM person WHERE id = ${personId}
+		`;
 		if (!person) throw new FachlicherFehler('unbekannt', 'Person nicht gefunden.', 'personId');
+		personName = person.display_name;
 
 		const [schon] = await tx<{ id: string; display_name: string }[]>`
 			SELECT id, display_name FROM party
@@ -252,6 +264,14 @@ export async function schreibeKlammer(
 	}
 
 	await tx`UPDATE party SET person_id = ${personId} WHERE id = ${parteiId}`;
+	// Die erste Zuordnung sagt nur, wer schon dastand, sofern der Name derselbe
+	// ist; jede weitere wechselt die Person.
+	const andereAlsBisher = p.person_id
+		? p.person_id !== personId
+		: personName !== null && vergleichsname(personName) !== vergleichsname(p.display_name);
+	if (andereAlsBisher) {
+		await entferneKennung(tx, handelnder, parteiId, 'person');
+	}
 	await schreibeVerlauf(
 		tx,
 		handelnder,
@@ -882,10 +902,14 @@ export async function aenderePerson(
 		 * umzuschreiben. Wer eine alte Schreibweise dort findet, soll sie im
 		 * Verlauf zuordnen können — dafür steht der alte Name im Eintrag unten.
 		 */
-		await tx`
+		const mitgezogen = await tx<{ id: string }[]>`
 			UPDATE party SET display_name = ${name}, updated_at = now()
 			 WHERE person_id = ${personId} AND display_name = ${vorher.display_name}
+			RETURNING id
 		`;
+		if (name !== vorher.display_name) {
+			for (const p of mitgezogen) await entferneKennung(tx, handelnder, p.id, 'name');
+		}
 
 		/*
 		 * **Der alte Name gehört in den Verlauf**, nicht nur der neue. Wer später

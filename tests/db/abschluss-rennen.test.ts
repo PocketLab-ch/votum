@@ -428,14 +428,17 @@ describe('D7: Schreiben, während versiegelt wird', () => {
 		const sperre = await sperreDieVersammlung(h.versammlung);
 		const erstes = versiegle(handelnder(), h.versammlung, '2026-10-13 22:00:00');
 		await warteAufWartende(1, erledigt(erstes));
-		const zweites = versiegle(handelnder(), h.versammlung, '2026-10-13 22:00:01');
-		await warteAufWartende(2, erledigt(zweites));
+		// Das zweite wartet nicht auf die Zeile, es hört sofort Bescheid.
+		await expect(versiegle(handelnder(), h.versammlung, '2026-10-13 22:00:01')).rejects.toMatchObject({
+			kennung: 'wird_versiegelt'
+		});
 		await sperre.loesen();
+		await expect(erstes).resolves.toMatchObject({ siegel: expect.any(String) });
 
-		const [a, b] = await Promise.allSettled([erstes, zweites]);
-		expect(a.status).toBe('fulfilled');
-		expect(b.status).toBe('rejected');
-		expect((b as PromiseRejectedResult).reason).toMatchObject({ kennung: 'schon_versiegelt' });
+		// Danach ist es eine gewöhnliche Absage.
+		await expect(versiegle(handelnder(), h.versammlung, '2026-10-13 22:00:02')).rejects.toMatchObject({
+			kennung: 'schon_versiegelt'
+		});
 	});
 });
 

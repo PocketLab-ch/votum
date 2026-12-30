@@ -154,15 +154,14 @@ Auslieferung** laufen fünf davon gegen den gebauten Stand (unten, «Durchstiche
   endet das mit 40P01. Abhilfe: das Traktandum vorweg sperren wie
   `sperreOffenenDurchgang` (`src/lib/server/abstimmung.ts`; Kapitel,
   «Sperrfolge in der Datenbank»).
+- **In einer offenen Transaktion nie `holeX(operatorId, …)`**, nur die Fassung
+  mit `tx` (`check-verbindungen`; Kapitel, «Sperrfolge»).
 - **Die Datenbanktests legen je Lauf eine eigene Datenbank an** und werfen sie
-  danach weg. Das ist Notwendigkeit, nicht Komfort: Der Verlauf ist nur
-  anfügbar, Prüfdaten liessen sich daraus nicht entfernen, ohne genau den Schutz
-  auszuhebeln, den die Tests belegen sollen. Wer einzelne Dateien fährt, setzt
+  danach weg, weil sich Prüfdaten aus dem nur anfügbaren Verlauf nicht
+  entfernen liessen. Wer einzelne Dateien fährt, setzt
   `VERSAMMLUNG_PRUEFDB` auf einen eigenen Namen, sonst reissen zwei
-  gleichzeitige Sitzungen einander die Prüfdatenbank weg. `npm run test:db`
-  lässt einen gesetzten Namen stehen (`scripts/pruefen.sh` setzt je Lauf einen
-  eigenen); deshalb nur für den einen Aufruf setzen, nie als `export` in der
-  Sitzung stehen lassen.
+  gleichzeitige Sitzungen einander die Prüfdatenbank weg. Nur für den einen
+  Aufruf setzen, nie als `export`: `npm run test:db` lässt ihn stehen.
 
 ## Arbeiten im Worktree
 

@@ -9,7 +9,9 @@
 		hoechstzahlMitberechtigte,
 		istBestaetigbar,
 		nachweisFehlt,
-		vertretungsgrundInWorten
+		VERTRETERNAME_HOECHSTENS,
+		vertretungsgrundInWorten,
+		VOLLMACHTBEMERKUNG_HOECHSTENS
 	} from '#lib/domain/vollmacht.js';
 	import { VERWALTUNG_HAKEN_HILFE_LEITUNG } from '#lib/domain/mehrhinweise.js';
 	/**
@@ -532,7 +534,7 @@
 			{:else}
 				<div class="feld">
 					<label for="bevollmaechtigtName">Name der bevollmächtigten Person</label>
-					<input id="bevollmaechtigtName" name="bevollmaechtigtName" required minlength="2" />
+					<input id="bevollmaechtigtName" name="bevollmaechtigtName" required minlength="2" maxlength={VERTRETERNAME_HOECHSTENS} />
 					<p class="hilfe">
 						Eine dritte Person ist selbst nicht stimmberechtigt; sie übt die Stimme der
 						bevollmächtigenden Partei aus.
@@ -607,7 +609,7 @@
 
 			<div class="feld">
 				<label for="bemerkung">Bemerkung (freiwillig)</label>
-				<input id="bemerkung" name="bemerkung" placeholder="etwa: Vollmacht datiert vom 28.07." />
+				<input id="bemerkung" name="bemerkung" maxlength={VOLLMACHTBEMERKUNG_HOECHSTENS} placeholder="etwa: Vollmacht datiert vom 28.07." />
 			</div>
 
 			<button type="submit" class="haupt">Erfassen</button>

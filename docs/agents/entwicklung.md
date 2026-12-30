@@ -56,10 +56,10 @@ und Kit liefert nur, was in `src/env.ts` deklariert ist; alles andere ist
 (frei oder Pflicht, mit Grund), als Import im lesenden Servermodul und als
 `let` samt Setzer in `tests/db/env-ersatz.ts`, dem Ersatz der Datenbanktests.
 Fehlt eine Stelle, wird `tests/waechter/umgebungsvariablen.test.ts` rot.
-Pflicht ist nur `DATABASE_URL`; ohne sie bricht `node build` mit `env_invalid`
-ab (geprüft in `check:baustart`). Im Ersatz steht sie fest auf der
-Prüfdatenbank und ist nicht stellbar; dass die Verbindung der Anwendung dort
-landet, belegt `tests/db/umlenkung.test.ts`. Tests stellen Werte mit
+Pflicht sind `DATABASE_URL` und, ausser am Entwicklungsserver, `ORIGIN`; ohne
+sie bricht `node build` mit `env_invalid` ab (geprüft in `check:baustart`). Im
+Ersatz steht `DATABASE_URL` fest auf der Prüfdatenbank und ist nicht stellbar;
+dass die Verbindung der Anwendung dort landet, belegt `tests/db/umlenkung.test.ts`. Tests stellen Werte mit
 `stelleUmgebung()`, nicht über `process.env`. Was an Kit vorbei über
 `process.env` gelesen wird (KI-Anbieter, Tresor, Zeitstempeldienst), steht nicht
 in `src/env.ts`.
@@ -201,6 +201,7 @@ Was wo gilt:
 | `fremdbetreiber.mjs` | vor jeder Auslieferung | Kein Weg auf Daten eines fremden Betreibers, mit Kennung in der Adresse (Pfadteil) und in Abfrage, Formularfeld oder Paket (Feldteil, `fremdbetreiber-felder.mjs`) und unter den offenen Pfaden mit gültigem Code von A (offener Teil, samt `/z/strom` und `/p/strom`); an B ändert sich in der Datenbank nichts, ein angekündigter Zuwachs unter A ist einzeln eingeordnet. |
 | `last.mjs` | vor einer Auslieferung **und** nach Laständerungen | 14 Geräte, Story-5.6-Zusage, und die Rennen S1 bis S7 ohne 500-Seite |
 | `anmeldewege.mjs` | vor jeder Auslieferung, und nach jedem Wechsel der Fassung von SvelteKit oder adapter-node | `/anmelden/authentik` und `/z/authentik` leiten mit 303 zum eingerichteten Anbieter, mit Code, PKCE, Zustand und dem eigenen Rückweg; ein Rückfall auf die eigene Anmeldeseite ist rot |
+| `erstanmeldung.mjs` | nach Änderungen an Anmeldung, Konten oder Einmalcode | Der ganze Weg der ersten Anmeldung über Authentik: Rückweg, Einmalcode, Sitzung, zweite Anmeldung ohne Code. Spielt den Anbieter selbst und läuft deshalb im Container eines gebauten Stands mit `AUTHENTIK_ISSUER=http://127.0.0.1:9099` |
 
 **`e2e/herkunft.mjs` läuft gegen den Entwicklungsserver absichtlich rot**:
 dort ist die Herkunftssperre abgeschaltet, und Schritt 01 sagt das. Wer ihn
@@ -228,6 +229,12 @@ Rückkommensantrags. Abhilfe: das Traktandum vorweg sperren, wie
 `haltStichentscheidFest`; Nachweis gesteuert mit `tests/db/rennen.ts`
 (Auftrag Abschluss C2, 16.10.2026).
 
+**Vor allen Zeilensperren steht die Reihe der Anwesenheit**
+(`reiheAnwesenheitEin`, `src/lib/server/anwesenheitsereignisse.ts`): Wer
+Eintreffen, Weggang oder Vollmacht schreibt oder die Versammlung schliesst, ruft
+sie als Erstes in der Transaktion. Beide Seiten lesen, was die andere schreibt;
+ohne sie ist eine Partei zugleich selbst da und vertreten (29.12.2026).
+
 **Eine Verklemmung, die sich nicht wegsperren lässt, wird wiederholt.**
 Eröffnen und Beschluss von Hand laufen in `nochmalsBeiVerklemmung`
 (`src/lib/server/db.ts`): Ein Durchgang am Ziel nimmt über
@@ -241,3 +248,26 @@ die Universalversammlung vom Takt abhängen (Codeprüfungen vom 27.10.2026).
 **Wiederholen nur, was ganz in einer Transaktion liegt** und ausserhalb nichts
 bewirkt. Mehrere Traktandenzeilen nur in einem Befehl und aufsteigend nach
 Kennung, wie `schliesseVersammlung`.
+
+**In einer offenen Transaktion holt niemand eine zweite Verbindung.** Der
+Vorrat hat zehn (`postgres.js`, Vorgabe); warten zehn offene Transaktionen auf
+die elfte, steht die Anwendung für alle, und PostgreSQL sieht die Verklemmung
+nicht, weil sie im Treiber liegt. Im Code sieht die Stelle harmlos aus: ein
+`holeX(operatorId, …)` in einem Rückruf von `alsBetreiber`. Richtig ist die
+Fassung mit `tx` (`holeXIn(tx, …)`, `leseX(tx, …)`); fehlt sie, wird die
+Funktion geteilt, und die alte ist die Hülle darum. Achtung beim Umhängen: Ein
+Fehler einer Abfrage bricht dann die ganze Transaktion ab. Wer ihn fängt und
+weitermacht, braucht `tx.savepoint` (`vorlagen.ts`,
+`abdruckDerLetztenVersammlung`). Darüber wachen `check-verbindungen`,
+`tests/db/verbindungsnetz.ts` und `tests/db/verbindungsvorrat.test.ts`
+(29.12.2026).
+
+**Zeitgrenzen der Anwendungsrolle** setzt jeder Migrationslauf je Datenbank
+(`src/lib/server/migrate.ts`, `ZEITGRENZEN`): 10 Sekunden Warten auf eine
+Sperre, danach die Absage `gerade_belegt` (aus `alsBetreiber` und
+`ohneBindung`; `inTransaktion` und `sql` unmittelbar bekommen 55P03 roh), und 60
+Sekunden für eine untätige Transaktion. Nach dem Ende einer Transaktion wirft
+ihr `tx` (`inTransaktion` in `db.ts`): Sonst beendete eine Abfrage auf der
+getrennten Verbindung den ganzen Prozess. Deshalb unter `src/`
+nie `sql.begin` unmittelbar; ausgenommen ist `migrate.ts`, das für sich läuft. Nicht als nummerierte Migration, weil eine Rücksicherung den
+Vermerk mitbringt, die Einstellung an der Rolle aber nicht.

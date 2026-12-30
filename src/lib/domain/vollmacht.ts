@@ -36,6 +36,10 @@ import type { Stimmfuehrungswahl } from './lesarten';
 import type { Id, Zeitpunkt } from './types';
 import { zeichenzahl } from './zeichenzahl';
 
+/** Obergrenzen in Zeichen; dieselben stehen an der Tabelle (Migration 205). */
+export const VERTRETERNAME_HOECHSTENS = 200;
+export const VOLLMACHTBEMERKUNG_HOECHSTENS = 500;
+
 /**
  * Der Lebensweg einer Vollmacht.
  *
@@ -534,6 +538,17 @@ export interface GepruefteEingabe {
 	istVerwaltung: boolean;
 }
 
+/** Weist einen Namen über der Obergrenze mit einem Satz ab. */
+export function verlangeVertreternameKurz(name: string): void {
+	if (zeichenzahl(name) > VERTRETERNAME_HOECHSTENS) {
+		throw new FachlicherFehler(
+			'name_zu_lang',
+			`Der Name der bevollmächtigten Person darf höchstens ${VERTRETERNAME_HOECHSTENS} Zeichen haben.`,
+			'bevollmaechtigtName'
+		);
+	}
+}
+
 /**
  * Prüft eine Eingabe, bevor sie in die Datenbank geht.
  *
@@ -561,11 +576,21 @@ export function pruefeEingabe(e: Vollmachtseingabe): GepruefteEingabe {
 			'bevollmaechtigtId'
 		);
 	}
-	if (bevollmaechtigtName && zeichenzahl(bevollmaechtigtName) < 2) {
+	// Am Schlüssel gemessen: Ein Name aus unsichtbaren Zeichen ist keiner.
+	if (bevollmaechtigtName && zeichenzahl(vollmachtsschluessel(bevollmaechtigtName)) < 2) {
 		throw new FachlicherFehler(
 			'name_zu_kurz',
 			'Der Name der bevollmächtigten Person fehlt oder ist zu kurz.',
 			'bevollmaechtigtName'
+		);
+	}
+	if (bevollmaechtigtName) verlangeVertreternameKurz(bevollmaechtigtName);
+	const bemerkung = e.bemerkung?.trim() || null;
+	if (bemerkung && zeichenzahl(bemerkung) > VOLLMACHTBEMERKUNG_HOECHSTENS) {
+		throw new FachlicherFehler(
+			'bemerkung_zu_lang',
+			`Die Bemerkung darf höchstens ${VOLLMACHTBEMERKUNG_HOECHSTENS} Zeichen haben.`,
+			'bemerkung'
 		);
 	}
 	if (bevollmaechtigtId && bevollmaechtigtId === e.vertreteneId.trim()) {
@@ -624,7 +649,7 @@ export function pruefeEingabe(e: Vollmachtseingabe): GepruefteEingabe {
 		bevollmaechtigtId,
 		bevollmaechtigtName,
 		vertretungsgrund: grund,
-		bemerkung: e.bemerkung?.trim() || null,
+		bemerkung,
 		herkunft: e.herkunft === 'zugang' ? 'zugang' : 'leitung',
 		// L8 (Migration 184): Nur ein Vertreter ohne Eigentum kann die
 		// Verwaltung sein; bei einer Partei dieser Versammlung gilt das
@@ -866,9 +891,20 @@ export interface Vollmachtsschranke {
  * Personen. Das ist Absicht — wer sie zusammenführen wollte, müsste raten, und
  * eine Sperre, die aus Ähnlichkeit schliesst, weist irgendwann die falsche
  * Vollmacht ab.
+ *
+ * **Unsichtbare Zeichen fallen weg** (29.12.2026), etwa das weiche Trennzeichen
+ * oder das Leerzeichen ohne Breite: Zwei Namen, die auf dem Bildschirm gleich
+ * aussehen, sind eine Person. Zuerst, damit die Byte-Reihenfolgemarke nicht als
+ * Leerraum zählt. Der Schlüssel eines Schlüssels ist er selbst; gespeicherte
+ * (`holder_key`) gehen beim Lesen deshalb nochmals durch diese Funktion.
  */
 export function vollmachtsschluessel(name: string): string {
-	return name.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+	return name
+		.replace(/[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, '')
+		.normalize('NFC')
+		.replace(/\s+/g, ' ')
+		.trim()
+		.toLowerCase();
 }
 
 /**

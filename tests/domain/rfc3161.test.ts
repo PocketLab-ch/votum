@@ -24,7 +24,8 @@ import {
 	schreibe,
 	schreibeGanzzahl,
 	schreibeOid,
-	verkette
+	verkette,
+	type Element
 } from '#lib/domain/asn1.js';
 import { GESTEMPELTE_PRUEFSUMME, ZEITSTEMPEL_ANTWORT } from './zeitstempel.fixture';
 
@@ -175,5 +176,62 @@ describe('Antwort', () => {
 		expect(b.zustandInWorten).toBe('abgelehnt');
 		expect(b.meldung).toBe('Der Abdruck ist zu kurz.');
 		expect(b.token).toBeNull();
+	});
+});
+
+describe('Obergrenzen', () => {
+	/** Baut die echte Antwort neu zusammen; `anders` ersetzt ein Glied der SignedData. */
+	function mit(anders: (glied: Element) => Uint8Array): Uint8Array {
+		const [status, umschlag] = kinder(lies(antwort).element);
+		const [art, huelle] = kinder(umschlag);
+		const signedData = kinder(huelle)[0];
+		const neu = schreibe(SEQUENCE, verkette(...kinder(signedData).map(anders)));
+		return schreibe(
+			SEQUENCE,
+			verkette(status.roh, schreibe(SEQUENCE, verkette(art.roh, schreibe(huelle.kennzeichen, neu))))
+		);
+	}
+	const zertifikate = (zahl: number) =>
+		mit((g) => {
+			if (g.kennzeichen !== 0xa0) return g.roh;
+			const eines = kinder(g)[0].roh;
+			return schreibe(0xa0, verkette(...Array.from({ length: zahl }, () => eines)));
+		});
+	const attribute = (laenge: number) =>
+		mit((g) => {
+			if (g.kennzeichen !== 0x31 || kinder(g)[0]?.kennzeichen !== SEQUENCE) return g.roh;
+			const info = kinder(kinder(g)[0]);
+			if (!info.some((e) => e.kennzeichen === 0xa0)) return g.roh; // die Streuverfahren, nicht der Unterzeichner
+			const gross = info.map((e) =>
+				e.kennzeichen === 0xa0 ? schreibe(0xa0, verkette(e.inhalt, schreibe(SEQUENCE, new Uint8Array(laenge)))) : e.roh
+			);
+			return schreibe(0x31, schreibe(SEQUENCE, verkette(...gross)));
+		});
+
+	it('liest die neu zusammengesetzte Antwort wie die echte', () => {
+		expect(mit((g) => g.roh)).toEqual(antwort);
+		expect(leseAntwort(zertifikate(20)).token?.zertifikate).toHaveLength(20);
+	});
+
+	it('lehnt mehr Zertifikate ab, als ein Zeitstempel braucht', () => {
+		expect(() => leseAntwort(zertifikate(21))).toThrow(/Mehr Zertifikate/);
+	});
+
+	it('lehnt übergrosse signierte Angaben ab', () => {
+		expect(() => leseAntwort(attribute(64 * 1024))).toThrow(/länger als vorgesehen/);
+	});
+
+	it('lehnt eine übergrosse Seriennummer ab', () => {
+		const lang = mit((g) => {
+			if (g.kennzeichen !== SEQUENCE || kinder(g).length !== 2) return g.roh;
+			const [art, huelle] = kinder(g);
+			if (huelle.kennzeichen !== 0xa0) return g.roh;
+			const tst = kinder(lies(kinder(huelle)[0].inhalt).element).map((e, i) =>
+				i === 3 ? schreibe(0x02, new Uint8Array(200).fill(1)) : e.roh
+			);
+			const inhalt = schreibe(0x04, schreibe(SEQUENCE, verkette(...tst)));
+			return schreibe(SEQUENCE, verkette(art.roh, schreibe(0xa0, inhalt)));
+		});
+		expect(() => leseAntwort(lang)).toThrow(/länger als vorgesehen/);
 	});
 });

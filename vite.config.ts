@@ -117,8 +117,8 @@ export default defineConfig({
 			 * `praesentation/+page.svelte` setzt den QR-Code der Leinwand als
 			 * `{@html}`. Nachgemessen ist er harmlos, weil der Erzeuger nur `<svg>`
 			 * und `<path>` ausgibt und den Text nie ins Markup schreibt — aber
-			 * gespeist wird er aus einer Adresse, die ohne gesetztes `ORIGIN` aus
-			 * der Anfrage stammt. Genau für diesen Fall ist `script-src 'self'` da.
+			 * gespeist wird er aus einer Adresse, die ohne gesetztes `ORIGIN` (am
+			 * Entwicklungsserver) aus der Anfrage stammt. Genau für diesen Fall ist `script-src 'self'` da.
 			 */
 			csp: {
 				mode: 'auto',

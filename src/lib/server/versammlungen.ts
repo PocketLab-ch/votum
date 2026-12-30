@@ -9,6 +9,7 @@ import { eingetragen } from '#lib/domain/beschlussfaehigkeit.js';
 import { mitQuelle } from '#lib/domain/gemeinschaft.js';
 import { createHash, randomBytes } from 'node:crypto';
 import type postgres from 'postgres';
+import { reiheAnwesenheitEin } from './anwesenheitsereignisse';
 import { alsBetreiber, sql } from './db';
 import { schreibeUebergang, schreibeVerlauf, type Handelnder } from './audit';
 import { holeLesartenIn } from './lesarten';
@@ -163,24 +164,33 @@ function ausDb(z: MeetingZeile): Versammlung {
 	};
 }
 
-export async function holeVersammlung(operatorId: Id, id: Id): Promise<Versammlung | null> {
-	return alsBetreiber(operatorId, async (tx) => {
-		// Der Archivstand der Gruppe reist mit: Die Seite muss sagen können,
-		// **weswegen** die Versammlung aus den Listen gefallen ist — und die
-		// Freigabe muss ihn prüfen (25.08.2026, dritte Reviewrunde).
-		const [z] = await tx<(MeetingZeile & { gemeinschaft_archiviert_seit: Date | null })[]>`
-			SELECT m.*, w.archived_at AS gemeinschaft_archiviert_seit
-			  FROM meeting m
-			  LEFT JOIN stweg w ON w.id = stweg_archiv_wegen(m.stweg_id)
-			 WHERE m.id = ${id}
-		`;
-		return z
-			? {
-					...ausDb(z),
-					gemeinschaftArchiviertSeit: z.gemeinschaft_archiviert_seit?.toISOString() ?? null
-				}
-			: null;
-	});
+export async function holeVersammlung(
+	operatorId: Id,
+	id: Id
+): Promise<Versammlung | null> {
+	return alsBetreiber(operatorId, (tx) => holeVersammlungIn(tx, id));
+}
+
+/** Wie `holeVersammlung`, in einer schon offenen Transaktion. */
+export async function holeVersammlungIn(
+	tx: postgres.TransactionSql,
+	id: Id
+): Promise<Versammlung | null> {
+	// Der Archivstand der Gruppe reist mit: Die Seite muss sagen können,
+	// **weswegen** die Versammlung aus den Listen gefallen ist — und die
+	// Freigabe muss ihn prüfen (25.08.2026, dritte Reviewrunde).
+	const [z] = await tx<(MeetingZeile & { gemeinschaft_archiviert_seit: Date | null })[]>`
+		SELECT m.*, w.archived_at AS gemeinschaft_archiviert_seit
+		  FROM meeting m
+		  LEFT JOIN stweg w ON w.id = stweg_archiv_wegen(m.stweg_id)
+		 WHERE m.id = ${id}
+	`;
+	return z
+		? {
+				...ausDb(z),
+				gemeinschaftArchiviertSeit: z.gemeinschaft_archiviert_seit?.toISOString() ?? null
+			}
+		: null;
 }
 
 export interface VersammlungsZeile extends Versammlung {
@@ -1137,6 +1147,9 @@ export async function schliesseVersammlung(
 	id: Id
 ): Promise<{ versammlung: Versammlung; entwertet: number; geschlosseneAbstimmungen: number }> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		// Vor jeder Zeilensperre: Ein Einlass, der eine Vollmacht beendet, nimmt
+		// Gerätesitzungen und dann die Versammlung, der Schluss umgekehrt.
+		await reiheAnwesenheitEin(tx, id);
 		/*
 		 * **Erst sperren, dann lesen** (Pentest-Runde M7, Befunde M7-A1 und
 		 * P1-01). Ohne Sperre sah der Schluss einen Durchgang nicht, den ein

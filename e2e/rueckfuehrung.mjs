@@ -272,7 +272,7 @@ try {
 		// Auch ein abgewiesenes Paket wird gelesen: Wer wissen will, ob er das
 		// richtige vor sich hat, soll das sehen, ohne es aufnehmen zu müssen.
 		const text = await seitentext();
-		behaupte(/2027-03-11/.test(text), 'Das Datum aus dem Manifest fehlt');
+		behaupte(/11\.03\.2027/.test(text), 'Das Datum aus dem Manifest fehlt');
 		behaupte(/Prüfsaal/.test(text), 'Der Ort aus dem Manifest fehlt');
 		behaupte(/Begrüssung/.test(text), `Keine Beschlüsse gezeigt: ${text.slice(0, 300)}`);
 		return 'Manifest und Beschlüsse gelesen';

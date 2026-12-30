@@ -97,6 +97,35 @@ describe('Umgebungsvariablen', () => {
 		expect([...exportiert].filter((n) => !(n in variables))).toEqual([]);
 	});
 
+	/**
+	 * **`ORIGIN` ist Pflicht ausser beim Bau und am Entwicklungsserver**
+	 * (Entscheid 12.12.2026). Den Abbruch am gebauten Stand misst
+	 * `check:baustart`; die beiden Ausnahmen sieht nur dieser Fall. Ohne `dev`
+	 * bräche der Entwicklungsserver ab, ohne `building` der Bau.
+	 */
+	it('verlangt ORIGIN im Betrieb, nicht beim Bau und nicht am Entwicklungsserver', async () => {
+		async function schema(lage: { building: boolean; dev: boolean }) {
+			vi.resetModules();
+			vi.doMock('$app/env', () => ({ ...lage, browser: false, version: 'test' }));
+			const { variables: v } = await import('../../src/env');
+			// Kit hüllt die Prüffunktion in ein Standard Schema: Fehler kommen als `issues`.
+			const pruefer = v.ORIGIN.schema as unknown as {
+				'~standard': { validate: (wert: unknown) => { value?: unknown; issues?: { message: string }[] } };
+			};
+			return (wert: string | undefined) => pruefer['~standard'].validate(wert);
+		}
+		try {
+			const betrieb = await schema({ building: false, dev: false });
+			expect(betrieb(undefined).issues?.[0].message).toMatch(/fehlt/);
+			expect(betrieb('  ').issues?.[0].message).toMatch(/fehlt/);
+			expect(betrieb('https://versammlung.example.ch')).toEqual({ value: 'https://versammlung.example.ch' });
+			expect((await schema({ building: false, dev: true }))(undefined)).toEqual({ value: undefined });
+			expect((await schema({ building: true, dev: false }))(undefined)).toEqual({ value: undefined });
+		} finally {
+			vi.doUnmock('$app/env');
+		}
+	});
+
 	it('im Ersatz bleibt DATABASE_URL fest auf der Prüfdatenbank und ist nicht stellbar', () => {
 		expect(ERSATZ).toMatch(/^export const DATABASE_URL: string = appUrl\(\);$/m);
 		const setzer = ERSATZ.slice(ERSATZ.indexOf('const setzer = {'), ERSATZ.indexOf('} satisfies'));

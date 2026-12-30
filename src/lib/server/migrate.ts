@@ -69,6 +69,7 @@ export async function migriere(verbindungszeichenkette?: string): Promise<void> 
 		}
 
 		await setzeAnwendungskennwort(sql);
+		await setzeZeitgrenzen(sql);
 	} finally {
 		await sql.end();
 	}
@@ -107,6 +108,50 @@ async function setzeAnwendungskennwort(sql: ReturnType<typeof postgres>): Promis
 	`;
 	await sql.unsafe(anweisung);
 	console.log('Kennwort der Anwendungsrolle gesetzt.');
+}
+
+/**
+ * Zeitgrenzen der Anwendungsrolle in dieser Datenbank.
+ *
+ * Das Netz unter der Regel an `alsBetreiber` (`db.ts`): Hängt doch einmal ein
+ * Vorgang, gibt er seine Verbindung wieder her, statt sie bis zum Neustart zu
+ * halten. Kehrt er danach zurück, weist ihn `inTransaktion` in `db.ts` ab.
+ *
+ * - `lock_timeout`: Wer auf die Zeile eines anderen wartet, hört nach zehn
+ *   Sekunden einen Satz (`gerade_belegt`). Länger hält nur das Siegel seine
+ *   Sperre, und wer dann speichert, soll nicht bis zu 43 Sekunden warten.
+ * - `idle_in_transaction_session_timeout`: Am längsten untätig ist das Siegel,
+ *   das in seiner Transaktion auf den Zeitstempel wartet, höchstens rund 43
+ *   Sekunden (`zeitstempel.ts`), und davor die Blätter setzt (gemessen am
+ *   29.12.2026: 10,3 Sekunden bei 200 Parteien und 15 Traktanden). Die Grenze
+ *   liegt für **alle** darüber und nicht nur für das Siegel: Das Setzen hielt
+ *   den Prozess bis 4 Sekunden am Stück an, und so lange steht auch jede
+ *   andere offene Transaktion untätig. Eine knappe Grenze träfe Unbeteiligte.
+ *
+ * **Hier und nicht als nummerierte Migration:** Einstellungen an der Rolle
+ * stehen in keinem `pg_dump` einer Datenbank, der Vermerk einer gelaufenen
+ * Migration schon. Nach einer Rücksicherung fehlten die Grenzen, und niemand
+ * trüge sie nach. So setzt sie jeder Lauf, wie das Kennwort oben.
+ *
+ * **Je Datenbank** (`IN DATABASE`), damit ein Prüflauf auf demselben Server nur
+ * seine eigene trifft. Sie gelten für neue Verbindungen.
+ */
+export const ZEITGRENZEN = {
+	lock_timeout: '10s',
+	idle_in_transaction_session_timeout: '60s'
+} as const;
+
+async function setzeZeitgrenzen(sql: ReturnType<typeof postgres>): Promise<void> {
+	const [rolle] = await sql`SELECT 1 FROM pg_roles WHERE rolname = 'versammlung_app'`;
+	if (!rolle) return;
+	for (const [name, wert] of Object.entries(ZEITGRENZEN)) {
+		// Wie beim Kennwort: `ALTER ROLE` nimmt keine Parameter, PostgreSQL quotet.
+		const [{ anweisung }] = await sql<{ anweisung: string }[]>`
+			SELECT format('ALTER ROLE versammlung_app IN DATABASE %I SET %I = %L',
+			              current_database(), ${name}::text, ${wert}::text) AS anweisung
+		`;
+		await sql.unsafe(anweisung);
+	}
 }
 
 // Direktaufruf über `npm run migrate`

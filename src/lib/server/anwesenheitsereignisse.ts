@@ -108,3 +108,20 @@ export async function schreibeEreignis(
 		        ${zeitquelle()}, ${erfasser.userId}, ${erfasser.label}, ${bemerkung ?? null})
 	`;
 }
+
+/**
+ * Lässt Eintreffen, Weggang, Vollmacht und Schluss einer Versammlung nacheinander
+ * laufen.
+ *
+ * Beide Seiten lesen erst, was die andere schreibt: Die Vollmacht fragt, ob die
+ * Partei schon da ist, das Eintreffen, ob es eine Vollmacht zu beenden gibt.
+ * Ohne Sperre sieht keine die offene Zeile der anderen, und die Partei wäre
+ * selbst da und zugleich vertreten.
+ *
+ * **Eine Sperre je Versammlung, nicht je Partei:** Ein Einlass fasst mehrere
+ * Parteien an, und zwei Einlässe in verschiedener Folge verklemmten sich.
+ * Deshalb steht sie auch als Erstes in der Transaktion, vor jeder Zeilensperre.
+ */
+export async function reiheAnwesenheitEin(tx: postgres.TransactionSql, meetingId: Id): Promise<void> {
+	await tx`SELECT pg_advisory_xact_lock(hashtextextended(${`anwesenheit:${meetingId}`}, 0))`;
+}

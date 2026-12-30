@@ -16,6 +16,7 @@
  */
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
+import { entferneKennung } from './parteianmeldung';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { FachlicherFehler } from '#lib/domain/fehler.js';
@@ -492,6 +493,9 @@ export async function entferneMitberechtigten(
 			DELETE FROM party_member
 			 WHERE huelle_party_id = ${huellePartyId} AND mitglied_party_id = ${mitgliedPartyId}
 		`;
+		// Wem die Kennung der Hülle gehört, steht nirgends; sie kann die der
+		// weggefallenen Person sein.
+		await entferneKennung(tx, handelnder, huellePartyId, 'mitberechtigung');
 		// Null Zeilen hiesse: Der Klick hat nichts getan, und die Seite meldete
 		// trotzdem Erfolg. Ein stiller Nichtvollzug ist schlimmer als eine Absage.
 		// Erreichbar nur, wenn eine zweite Sitzung dazwischenfuhr.
@@ -608,6 +612,7 @@ export async function setzeVertretung(
 					'huellePartyId'
 				);
 			}
+			await entferneKennung(tx, handelnder, huellePartyId, 'vertretung');
 			await schreibeVerlauf(tx, handelnder, [
 				ereignis(
 					EREIGNISARTEN.vertretungGewechselt,
@@ -683,6 +688,7 @@ export async function setzeVertretung(
 			);
 		}
 
+		await entferneKennung(tx, handelnder, huellePartyId, 'vertretung');
 		await schreibeVerlauf(tx, handelnder, [
 			ereignis(
 				EREIGNISARTEN.vertretungGewechselt,

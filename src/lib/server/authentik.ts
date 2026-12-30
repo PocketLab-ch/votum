@@ -22,6 +22,7 @@ import {
 	normalisiereEmail
 } from '#lib/domain/kontoverknuepfung.js';
 import type { Rolle } from '#lib/domain/rollen.js';
+import { normalisiere } from '#lib/domain/zugang.js';
 import type { AngemeldeterBenutzer } from './auth';
 
 /**
@@ -267,15 +268,9 @@ function halt(zweig: string): void {
 /**
  * Hält einen abgewiesenen Erstverknüpfungsversuch am betroffenen Konto fest.
  *
- * **Warum das mehr ist als Buchhaltung** (Sicherheitsprüfung 15.09.2026). Ohne
- * diesen Eintrag kostet ein Fehlversuch nichts und hinterlässt nichts. Damit
- * wird aus «der Angreifer müsste das Fenster treffen» ein «der Angreifer muss
- * warten»: Er setzt seine Adresse in Authentik auf die einer Verwaltung, meldet
- * sich täglich an und nimmt die nächste Öffnung mit. Die Wette geht auf, weil
- * niemand die vergeblichen Versuche sieht.
- *
  * Mit dem Eintrag steht in der Verlaufsansicht des Kontos, dass sich jemand
- * unter dieser Adresse anzumelden versucht hat, und wann.
+ * unter dieser Adresse anzumelden versucht hat, und wann. Die Verwaltung soll
+ * vergebliche Versuche sehen.
  *
  * **Die Kennung des Anfragenden steht bewusst NICHT dabei.** Sie sagt der
  * Bewirtschaftung nichts, was sie handhaben könnte, und sie wäre eine Angabe
@@ -391,6 +386,11 @@ async function zieheAngabenNach(
 	}
 }
 
+/** Der Einmalcode wird nur als Prüfwert gespeichert (NFR-5), ohne Rücksicht auf Trennstriche. */
+export function einmalcodePruefwert(code: string): string {
+	return createHash('sha256').update(normalisiere(code)).digest('hex');
+}
+
 /**
  * Findet den lokalen Benutzer zu einer Authentik-Person.
  *
@@ -402,15 +402,18 @@ async function zieheAngabenNach(
  * **Zwei Wege, und nur der erste ist dauerhaft.** Gefunden wird über die
  * Kennung (`sub`), weil sie sich nicht ändert. Beim ersten Mal steht sie
  * naturgemäss noch nirgends; dann zählt die E-Mail-Adresse, aber nur solange
- * die Verwaltung dafür ein Fenster geöffnet hat. Die Begründung dieser Schranke
- * steht in `domain/kontoverknuepfung.ts`.
+ * die Verwaltung dafür ein Fenster geöffnet hat, und nur mit dem Einmalcode,
+ * den sie der Person dazu gegeben hat (Entscheid 0091). Die Begründung dieser
+ * Schranke steht in `domain/kontoverknuepfung.ts`.
  *
  * **Der Benutzername trägt hier nichts mehr** (Vorgabe des Auftraggebers, 15.09.2026). Er
  * verlangte, dass beide Seiten denselben Namen führen, und genau daran ist es
  * in der Praxis gescheitert.
  */
 export async function findeBenutzer(
-	person: AuthentikPerson
+	person: AuthentikPerson,
+	/** Der Einmalcode; `null` beim Rückweg von Authentik, wo ihn noch niemand kennt. */
+	einmalcode: string | null
 ): Promise<AngemeldeterBenutzer | null> {
 	/*
 	 * **Über Funktionen mit erhöhten Rechten, nicht über die Tabelle**
@@ -544,6 +547,12 @@ export async function findeBenutzer(
 		return null;
 	}
 
+	// Kein Vermerk: Ohne Code fragt die Anmeldung erst danach.
+	if (einmalcode === null) {
+		halt('Einmalcode steht noch aus');
+		return null;
+	}
+
 	/*
 	 * **Die Schranke steht im UPDATE, nicht in der Prüfung darüber.**
 	 *
@@ -567,16 +576,26 @@ export async function findeBenutzer(
 			{ anzeigename: person.anzeigename, email: person.email },
 			{ displayName: kandidat.display_name, email: kandidat.email }
 		);
+		const pruefwert = einmalcodePruefwert(einmalcode);
+		const [stand] = await tx<{ passt: boolean }[]>`
+			SELECT (oidc_link_code_hash IS NOT DISTINCT FROM ${pruefwert}) AS passt
+			FROM app_user WHERE id = ${kandidat.id}
+			FOR NO KEY UPDATE
+		`;
+		if (!stand?.passt) return { art: 'code_falsch' as const };
+
 		const geschrieben = await tx<{ display_name: string }[]>`
 			UPDATE app_user
 			SET oidc_subject = ${person.subject},
 			    oidc_link_until = NULL,
+			    oidc_link_code_hash = NULL,
 			    display_name = ${angaben.displayName}
 			WHERE id = ${kandidat.id}
 			  AND oidc_subject IS NULL
 			  AND disabled_at IS NULL
 			  AND oidc_link_until IS NOT NULL
 			  AND oidc_link_until > now()
+			  AND oidc_link_code_hash = ${pruefwert}
 			  -- **Auch die Adresse, über die gefunden wurde** (Sicherheitsprüfung
 			  -- 15.09.2026). Sie fehlte, obwohl der Kommentar oben «jede Bedingung»
 			  -- versprach — und sie ist die einzige, die die Identität trägt.
@@ -586,7 +605,7 @@ export async function findeBenutzer(
 			  AND lower(email) = ${adresse}
 			RETURNING display_name
 		`;
-		if (geschrieben.length === 0) return null;
+		if (geschrieben.length === 0) return { art: 'wettlauf' as const };
 
 		// **Eine stille Erstverknüpfung wäre die eine, die man später sucht.**
 		// Sie ist der Moment, in dem ein Konto von aussen erreichbar wird; steht
@@ -598,15 +617,19 @@ export async function findeBenutzer(
 			ereignis(
 				EREIGNISARTEN.kontoVerknuepft,
 				{ art: 'app_user', id: kandidat.id },
-				{ konto: kandidat.username, weg: 'erstverknuepfung_adresse' }
+				{ konto: kandidat.username, weg: 'erstverknuepfung_code' }
 			)
 		);
-		return geschrieben[0].display_name;
+		return { art: 'verknuepft' as const, displayName: geschrieben[0].display_name };
 	});
 
-	if (verknuepft === null) {
-		halt('Fenster zwischen Prüfung und Schreiben geschlossen');
-		await vermerkeAbweisung(kandidat.operator_id, kandidat.id, kandidat.username, 'wettlauf');
+	if (verknuepft.art !== 'verknuepft') {
+		halt(
+			verknuepft.art === 'wettlauf'
+				? 'Fenster zwischen Prüfung und Schreiben geschlossen'
+				: 'Einmalcode stimmt nicht'
+		);
+		await vermerkeAbweisung(kandidat.operator_id, kandidat.id, kandidat.username, verknuepft.art);
 		return null;
 	}
 
@@ -614,7 +637,7 @@ export async function findeBenutzer(
 		id: kandidat.id,
 		operatorId: kandidat.operator_id,
 		username: kandidat.username,
-		displayName: verknuepft,
+		displayName: verknuepft.displayName,
 		role: kandidat.role
 	};
 }

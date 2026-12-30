@@ -66,6 +66,52 @@ describe('Der Kernbindungswächter', () => {
 		expect(ausgabe).toMatch(/Kernbindung in Ordnung/);
 	});
 
+	/**
+	 * **Der Weg über `#lib/…js`** (Codeprüfung Block 2 des Umstiegs auf Kit 3,
+	 * 11.12.2026). Seit Kit 3 importiert der Code `#lib/server/x.js`, die Datei
+	 * heisst `x.ts`. Ohne die Endungsauflösung in `lade()` fände der Wächter den
+	 * Helfer nicht und hielte die Funktion für ungebunden; bis hierher sah das
+	 * nur der echte Baum. Das Folgen belegt der grüne Fall (ohne die
+	 * Endungsauflösung wird er rot, gemessen 12.12.2026); das Gegenstück
+	 * darunter hält nur fest, dass ein aufgelöster Helfer nicht schon als
+	 * gebunden gilt.
+	 */
+	const HELFER_UEBER_LIB = `import { loescheGebunden } from '#lib/server/helfer.js';
+export async function loeschen(handelnder, meetingId, traktandumId) {
+	await loescheGebunden(meetingId, traktandumId);
+}
+`;
+
+	it('folgt einem Helfer über #lib/server/x.js in die Datei x.ts', () => {
+		const { rot, ausgabe } = fahreWaechter(
+			SKRIPT,
+			baumMit({
+				'nutzer.ts': HELFER_UEBER_LIB,
+				'helfer.ts': `export async function loescheGebunden(meetingId, id) {
+	await tx\`DELETE FROM agenda_item WHERE id = \${id} AND meeting_id = \${meetingId}\`;
+}
+`
+			})
+		);
+		expect(rot, ausgabe).toBe(false);
+		expect(ausgabe).toMatch(/Kernbindung in Ordnung/);
+	});
+
+	it('lässt einen Helfer über #lib, der nicht bindet, nicht als gebunden gelten', () => {
+		const { rot, ausgabe } = fahreWaechter(
+			SKRIPT,
+			baumMit({
+				'nutzer.ts': HELFER_UEBER_LIB,
+				'helfer.ts': `export async function loescheGebunden(meetingId, id) {
+	await tx\`DELETE FROM agenda_item WHERE id = \${id}\`;
+}
+`
+			})
+		);
+		expect(rot).toBe(true);
+		expect(ausgabe).toMatch(/nutzer\.ts/);
+	});
+
 	it('findet eine Funktion, die den Rahmen entgegennimmt und nicht benutzt', () => {
 		const { rot, ausgabe } = fahreWaechter(
 			SKRIPT,

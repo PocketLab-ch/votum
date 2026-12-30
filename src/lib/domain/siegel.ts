@@ -23,6 +23,7 @@
 
 // Relativ, nicht über `#lib`: `check:schichten` löst den Alias nicht auf und
 // hielte den Nachbarn im selben Kern für Aussenwelt (AD-1, gemessen 22.09.2026).
+import { istKalendertag } from './datum';
 import { zeichenzahl } from './zeichenzahl';
 import { anwendungInWorten } from './version';
 import { L16_SIEGELZEILE } from './lesarten';
@@ -427,8 +428,8 @@ export const AUSSERHALB = new Set(['manifest.json', 'MANIFEST.txt', 'zeitstempel
 export interface Pruefbefund {
 	/** Stimmen alle Bestandteile? */
 	bestandteileStimmen: boolean;
-	/** Stimmt die Prüfsumme über das Manifest? */
-	manifestStimmt: boolean;
+	/** Stimmt die Prüfsumme über das Manifest? `null` ohne Vergleichswert. */
+	manifestStimmt: boolean | null;
 	/** Bestandteile, die abweichen — **namentlich** (FR-54). */
 	abweichungen: { pfad: string; erwartet: string; gefunden: string | null }[];
 	/** Bestandteile, die im Manifest stehen und im Paket fehlen. */
@@ -459,8 +460,8 @@ export function pruefe(
 	gefunden: Map<string, string>,
 	/** Die gerechnete Prüfsumme über `manifest.json`. */
 	manifestPruefsumme: string,
-	/** Das Siegel, wie es ausserhalb des Pakets festgehalten ist. */
-	siegel: string
+	/** Das Siegel, wie es ausserhalb des Pakets festgehalten ist; `null`, wenn es niemand nennt. */
+	siegel: string | null
 ): Pruefbefund {
 	const abweichungen: Pruefbefund['abweichungen'] = [];
 	const fehlend: string[] = [];
@@ -480,18 +481,23 @@ export function pruefe(
 	// Drei Dateien stehen nicht in der Liste und dürfen es nicht:
 	//
 	//   - `manifest.json` kann seine eigene Prüfsumme nicht enthalten,
-	//   - `MANIFEST.txt` ist dieselbe Aussage in Worten,
+	//   - `MANIFEST.txt` ist dieselbe Aussage in Worten (ob das stimmt, vergleicht
+	//     die Schale: `lesefassung` in `server/paketpruefung.ts`),
 	//   - `zeitstempel.tsr` ist **auf das Manifest ausgestellt** und entsteht
 	//     erst, wenn dieses feststeht.
 	const zusaetzlich = [...gefunden.keys()].filter((p) => !bekannt.has(p) && !AUSSERHALB.has(p));
 
 	const bestandteileStimmen = abweichungen.length === 0 && fehlend.length === 0;
-	const manifestStimmt = manifestPruefsumme === siegel;
+	const manifestStimmt = siegel === null ? null : manifestPruefsumme === siegel;
 
 	let satz: string;
 	if (bestandteileStimmen && manifestStimmt) {
 		satz = 'Das Siegel hält: Jeder Bestandteil und das Manifest sind unverändert.';
-	} else if (!manifestStimmt && bestandteileStimmen) {
+	} else if (bestandteileStimmen && manifestStimmt === null) {
+		satz =
+			'Jeder Bestandteil entspricht dem Inhaltsverzeichnis. Ob dieses selbst unverändert ist, ist ' +
+			'nicht geprüft: Es fehlt das Siegel zum Vergleich.';
+	} else if (bestandteileStimmen) {
 		satz =
 			'Die Bestandteile stimmen, das Manifest nicht. Das Manifest wurde nach dem ' +
 			'Versiegeln verändert.';
@@ -505,11 +511,50 @@ export function pruefe(
 			);
 		}
 		if (fehlend.length > 0) teile.push(`${fehlend.length} fehlt: ${fehlend.join(', ')}`);
-		if (!manifestStimmt) teile.push('auch das Manifest stimmt nicht');
-		satz = `Das Siegel hält nicht: ${teile.join('; ')}.`;
+		if (manifestStimmt === false) teile.push('auch das Manifest stimmt nicht');
+		satz =
+			manifestStimmt === null
+				? `Bestandteile und Inhaltsverzeichnis passen nicht zusammen: ${teile.join('; ')}.`
+				: `Das Siegel hält nicht: ${teile.join('; ')}.`;
 	}
 
 	return { bestandteileStimmen, manifestStimmt, abweichungen, fehlend, zusaetzlich, satz };
+}
+
+const KENNUNG = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Welche Angabe im Inhaltsverzeichnis eines fremden Pakets unbrauchbar ist, oder `null`.
+ *
+ * Das Siegel sagt nur, dass sie unverändert ist, nicht, dass sie etwas taugt. Wer
+ * ein Paket aufnimmt, führt es danach mit Datum und Ort in der Historie, und
+ * berichtigen lässt es sich dort nicht mehr.
+ */
+export function unbrauchbareAngabe(manifest: unknown): string | null {
+	const m = (manifest ?? {}) as Record<string, unknown>;
+	const v = (m.versammlung ?? {}) as Record<string, unknown>;
+	const istText = (w: unknown) => typeof w === 'string' && w.trim() !== '';
+	if (typeof v.kennung !== 'string' || !KENNUNG.test(v.kennung)) return 'die Kennung der Versammlung';
+	if (typeof v.datum !== 'string' || !istKalendertag(v.datum)) return 'das Datum der Versammlung';
+	if (!istText(m.gemeinschaft)) return 'der Name der Gemeinschaft';
+	for (const [feld, name] of [
+		['uhrzeit', 'die Uhrzeit der Versammlung'],
+		['ort', 'der Ort der Versammlung'],
+		['art', 'die Art der Versammlung'],
+		['stufe', 'die Angabe, ob es die erste oder zweite Versammlung war']
+	] as const) {
+		if (typeof v[feld] !== 'string') return name;
+	}
+	const fehltAngaben = (n: unknown) => {
+		const e = (n ?? {}) as Record<string, unknown>;
+		return typeof e.was !== 'string' || typeof e.grund !== 'string';
+	};
+	if (!Array.isArray(m.nichtEnthalten) || m.nichtEnthalten.some(fehltAngaben)) {
+		return 'die Liste dessen, was nicht enthalten ist';
+	}
+	if (!istText(m.versiegeltAm)) return 'der Zeitpunkt des Versiegelns';
+	if (!istText(m.versiegeltDurch)) return 'die Person, die versiegelt hat';
+	return null;
 }
 
 /** Wie es um den Zeitstempel steht — in einem Satz für die Oberfläche. */

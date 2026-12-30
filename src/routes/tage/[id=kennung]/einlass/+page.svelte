@@ -54,6 +54,7 @@
 		code: string;
 		name: string;
 		gueltigBis: string;
+		vertretenDurch: { name: string; dritte: boolean; bestaetigt: boolean } | null;
 		adresse: string;
 		svg: string;
 	} | null>(form?.ausgabe ?? null);
@@ -403,7 +404,8 @@
 					/>
 					<span class="hilfe">
 						Eine Anmeldung für alle Häuser, in denen die Person stimmberechtigt ist. Wo sie
-						schon steht, wird übersprungen.
+						schon steht, entsteht kein zweiter Eintrag; war sie dort vertreten, endet die
+						Vollmacht.
 					</span>
 				</label>
 				{#if data.papierfrageIrgendwo}
@@ -445,8 +447,8 @@
 					gewicht="haupt"
 					frage={gewaehltePerson ? `${gewaehltePerson.name} einlassen?` : 'Person einlassen?'}
 					folge={gewaehltePerson
-						? `Anmeldung in ${gewaehltePerson.gemeinschaften.join(', ')} — wo die Person schon anwesend ist, wird übersprungen.`
-						: 'Wo die Person schon anwesend ist, wird übersprungen.'}
+						? `Anmeldung in ${gewaehltePerson.gemeinschaften.join(', ')} — wo die Person schon anwesend ist, entsteht kein zweiter Eintrag. War sie dort vertreten, endet die Vollmacht.`
+						: 'Wo die Person schon anwesend ist, entsteht kein zweiter Eintrag. War sie dort vertreten, endet die Vollmacht.'}
 					bestaetigen="Einlassen"
 				/>
 			</form>
@@ -639,7 +641,10 @@
 				<p class="klein">
 					Alle Anwesenden in einem Durchgang anhaken. Wer schon erfasst ist, wird
 					übersprungen. Ein fehlendes Häkchen erfasst <strong>kein</strong> Weggehen — das
-					ist ein eigener Vorgang mit eigenem Zeitpunkt.
+					ist ein eigener Vorgang mit eigenem Zeitpunkt. Ein neues Häkchen heisst «selbst da»
+					und beendet eine Vollmacht, die diese Partei erteilt hat. Vertretene sind schon
+					angekreuzt; kommt jemand von ihnen doch selbst, erfassen Sie ihn mit der Karte
+					oder über «Ohne Karte einlassen».
 				</p>
 				<div class="kaestchen">
 					{#each data.zeilen.filter((z) => z.laeuft) as z (z.meetingId + z.parteiId)}
@@ -651,6 +656,9 @@
 								{...angekreuzt(z.zustand === 'anwesend')}
 							/>
 							{z.name} <span class="klein">{z.gemeinschaft}</span>
+							{#if z.zustand === 'anwesend'}
+								<input type="hidden" name="vorher" value="{z.meetingId}|{z.parteiId}" />
+							{/if}
 						</label>
 					{/each}
 				</div>

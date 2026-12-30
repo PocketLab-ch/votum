@@ -14,7 +14,7 @@ import { createServer, type Server } from 'node:http';
 import { X509Certificate } from 'node:crypto';
 import { leseAntwort } from '#lib/domain/rfc3161.js';
 import { SEQUENCE, schreibe, schreibeGanzzahl, verkette } from '#lib/domain/asn1.js';
-import { bezeuge, beurteileZeitstempel, findeUnterzeichner } from '#lib/server/zeitstempel.js';
+import { beurteileZeitstempel, bezeuge, dienst as hauptdienst, ersatzdienst, findeUnterzeichner } from '#lib/server/zeitstempel.js';
 import {
 	entferneErsatzdienst,
 	entferneZeitstempeldienst,
@@ -70,6 +70,10 @@ vi.mock('node:crypto', async (importOriginal) => {
 				: echt.randomBytes(n)
 	};
 });
+
+/** Fragt die Dienste, die für diesen Betreiber hinterlegt sind, wie `holeZeitstempel`. */
+const bezeugeFuer = async (operatorId: string, pruefsumme: string) =>
+	bezeuge(pruefsumme, { haupt: await hauptdienst(operatorId), ersatz: await ersatzdienst(operatorId) });
 
 describe('Der Unterzeichner in einer Kette', () => {
 	it('steht nicht zwingend an erster Stelle', () => {
@@ -165,7 +169,7 @@ describe('Ein misslungener Anlauf wird wiederholt', () => {
 	it('klopft dreimal an, bevor es aufgibt', async () => {
 		const gezaehlt = await starte([() => ({ status: 503 })]);
 
-		const ergebnis = await bezeuge(betreiber, IRGENDEINE_PRUEFSUMME);
+		const ergebnis = await bezeugeFuer(betreiber, IRGENDEINE_PRUEFSUMME);
 
 		expect(gezaehlt.anfragen).toBe(3);
 		expect(ergebnis.zustand).toBe('gescheitert');
@@ -187,7 +191,7 @@ describe('Ein misslungener Anlauf wird wiederholt', () => {
 			() => ({ status: 200, koerper: aufgezeichnet })
 		]);
 
-		const ergebnis = await bezeuge(betreiber, KETTEN_PRUEFSUMME);
+		const ergebnis = await bezeugeFuer(betreiber, KETTEN_PRUEFSUMME);
 
 		// Weitergefragt wurde — sonst stünde hier 1.
 		expect(gezaehlt.anfragen).toBe(3);
@@ -201,7 +205,7 @@ describe('Ein misslungener Anlauf wird wiederholt', () => {
 		// Weiterzuklopfen wäre bloss Lärm — und verzögerte das Versiegeln.
 		const gezaehlt = await starte([() => ({ status: 200, koerper: endgueltigeAbsage() })]);
 
-		const ergebnis = await bezeuge(betreiber, IRGENDEINE_PRUEFSUMME);
+		const ergebnis = await bezeugeFuer(betreiber, IRGENDEINE_PRUEFSUMME);
 
 		expect(gezaehlt.anfragen).toBe(1);
 		expect(ergebnis.zustand).toBe('gescheitert');
@@ -212,7 +216,7 @@ describe('Ein misslungener Anlauf wird wiederholt', () => {
 		// Kein Dienst am Port: Ohne Netz ist das der Regelfall, und es darf
 		// nichts anhalten (AD-9).
 		process.env.VERSAMMLUNG_ZEITSTEMPEL_URL = 'http://127.0.0.1:1/';
-		const ergebnis = await bezeuge(betreiber, IRGENDEINE_PRUEFSUMME);
+		const ergebnis = await bezeugeFuer(betreiber, IRGENDEINE_PRUEFSUMME);
 		expect(ergebnis.zustand).toBe('ausstehend');
 		expect(ergebnis.bemerkung).toMatch(/3 Versuche/);
 	}, 30000);
@@ -329,7 +333,7 @@ describe('Der Ersatzdienst springt ein', () => {
 
 		await richteEin({ url: haupt.url, abdruecke: ABDRUCK }, { url: ersatz.url, abdruecke: ABDRUCK });
 
-		const ergebnis = await bezeuge(betreiber, KETTEN_PRUEFSUMME);
+		const ergebnis = await bezeugeFuer(betreiber, KETTEN_PRUEFSUMME);
 
 		// Ein Anlauf beim Hauptdienst, nicht drei: Die Absage ist endgültig.
 		expect(haupt.zaehler.anfragen).toBe(1);
@@ -353,7 +357,7 @@ describe('Der Ersatzdienst springt ein', () => {
 
 		await richteEin({ url: TOT, abdruecke: ABDRUCK }, { url: ersatz.url, abdruecke: '' });
 
-		const ergebnis = await bezeuge(betreiber, KETTEN_PRUEFSUMME);
+		const ergebnis = await bezeugeFuer(betreiber, KETTEN_PRUEFSUMME);
 
 		expect(ersatz.zaehler.anfragen).toBe(0);
 		expect(ergebnis.zustand).toBe('ausstehend');
@@ -366,7 +370,7 @@ describe('Der Ersatzdienst springt ein', () => {
 
 		await richteEin({ url: TOT, abdruecke: ABDRUCK }, { url: ersatz.url, abdruecke: ABDRUCK });
 
-		const ergebnis = await bezeuge(betreiber, KETTEN_PRUEFSUMME);
+		const ergebnis = await bezeugeFuer(betreiber, KETTEN_PRUEFSUMME);
 
 		expect(ergebnis.zustand).toBe('vorhanden');
 		expect(ergebnis.stelle).toMatch(/SwissSign/);
@@ -385,7 +389,7 @@ describe('Der Ersatzdienst springt ein', () => {
 
 		await richteEin({ url: haupt.url, abdruecke: FREMD }, { url: ersatz.url, abdruecke: ABDRUCK });
 
-		const ergebnis = await bezeuge(betreiber, KETTEN_PRUEFSUMME);
+		const ergebnis = await bezeugeFuer(betreiber, KETTEN_PRUEFSUMME);
 
 		expect(ergebnis.zustand).toBe('vorhanden');
 		expect(ergebnis.stelle).toMatch(/SwissSign/);
@@ -401,7 +405,7 @@ describe('Der Ersatzdienst springt ein', () => {
 
 		await richteEin({ url: haupt.url, abdruecke: ABDRUCK }, { url: ersatz.url, abdruecke: ABDRUCK });
 
-		const ergebnis = await bezeuge(betreiber, KETTEN_PRUEFSUMME);
+		const ergebnis = await bezeugeFuer(betreiber, KETTEN_PRUEFSUMME);
 
 		expect(ergebnis.zustand).toBe('vorhanden');
 		expect(haupt.zaehler.anfragen).toBe(1);
@@ -418,7 +422,7 @@ describe('Der Ersatzdienst springt ein', () => {
 
 		await richteEin({ url: haupt.url, abdruecke: ABDRUCK }, { url: ersatz.url, abdruecke: ABDRUCK });
 
-		const ergebnis = await bezeuge(betreiber, KETTEN_PRUEFSUMME);
+		const ergebnis = await bezeugeFuer(betreiber, KETTEN_PRUEFSUMME);
 
 		// Der Zustand folgt dem Ersatzanlauf: Der Hauptdienst hat dreimal
 		// geantwortet, der Ersatz einmal.
@@ -440,7 +444,7 @@ describe('Der Ersatzdienst springt ein', () => {
 			fingerabdruecke: ABDRUCK
 		});
 
-		const ergebnis = await bezeuge(betreiber, KETTEN_PRUEFSUMME);
+		const ergebnis = await bezeugeFuer(betreiber, KETTEN_PRUEFSUMME);
 
 		expect(ergebnis.zustand).toBe('ausstehend');
 		expect(ergebnis.bemerkung).toMatch(/kein Zeitstempeldienst hinterlegt/);
@@ -456,7 +460,7 @@ describe('Der Ersatzdienst springt ein', () => {
 		// eine einzige Vertrauensstelle.
 		await richteEin({ url: TOT, abdruecke: ABDRUCK }, { url: ersatz.url, abdruecke: FREMD });
 
-		const ergebnis = await bezeuge(betreiber, KETTEN_PRUEFSUMME);
+		const ergebnis = await bezeugeFuer(betreiber, KETTEN_PRUEFSUMME);
 
 		expect(ergebnis.zustand).toBe('gescheitert');
 		expect(ersatz.zaehler.anfragen).toBe(1);

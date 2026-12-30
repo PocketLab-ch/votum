@@ -2,7 +2,7 @@
  * Ein Abschlusspaket aufnehmen und wieder lesen (PRD §13, Rückführung).
  *
  * **Die Prüfung ist nicht neu, nur die Aufnahme.** Geprüft wird über
- * `pruefePaket` — dieselbe Funktion, die die Prüfseite benutzt, mit denselben
+ * `pruefeEntpackt` — dieselbe Funktion, die hinter der Prüfseite steht, mit denselben
  * vier Aussagen. Ein zweiter Prüfweg wäre eine zweite Stelle, an der ein
  * verändertes Paket durchkommen kann, und nur eine davon würde gepflegt.
  *
@@ -14,7 +14,8 @@ import { createHash } from 'node:crypto';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { legeInternAb, lies } from './dateien';
-import { entpacke, pruefePaket, type Paketbefund } from './paketpruefung';
+import { alsKennung } from './kennungen';
+import { entpacke, entpackePaket, PaketFehler, pruefeEntpackt, type Paketbefund } from './paketpruefung';
 import {
 	beschluesseAus,
 	pruefeEinspielbar,
@@ -23,19 +24,29 @@ import {
 } from '#lib/domain/einspielen.js';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
-import type { Manifest } from '#lib/domain/siegel.js';
+import { unbrauchbareAngabe, type Manifest } from '#lib/domain/siegel.js';
 import type { Id } from '#lib/domain/types.js';
 
 export interface Einspielvorschau {
 	befund: Paketbefund;
 	moeglich: Einspielbefund;
+	/** Ob sich die Angaben im Inhaltsverzeichnis anzeigen lassen (`unbrauchbareAngabe`). */
+	angabenBrauchbar: boolean;
 	beschluesse: EingespielterBeschluss[];
 }
 
+/**
+ * So gross darf eine Datendatei sein, damit sie gelesen wird. Aus kurzem Text
+ * werden beim Lesen viel grössere Objekte; eine echte Datei bleibt weit darunter.
+ */
+const DATEN_HOECHSTGROESSE = 8 * 1024 * 1024;
+const ABSTIMMUNGEN = 'daten/abstimmungen.json';
+const TRAKTANDEN = 'daten/traktanden.json';
+
 /** Liest die beiden Datendateien aus dem Paket. Fehlende ergeben `null`. */
-function datenAus(dateien: Map<string, Uint8Array>, pfad: string): unknown {
+function datenAus(dateien: ReadonlyMap<string, Uint8Array>, pfad: string): unknown {
 	const bytes = dateien.get(pfad);
-	if (!bytes) return null;
+	if (!bytes || bytes.length > DATEN_HOECHSTGROESSE) return null;
 	try {
 		return JSON.parse(new TextDecoder().decode(bytes));
 	} catch {
@@ -58,13 +69,22 @@ export async function vorschau(
 	stwegId: Id | null,
 	eingetipptesSiegel: string | null
 ): Promise<Einspielvorschau> {
-	const befund = await pruefePaket(operatorId, archiv, null, eingetipptesSiegel);
+	const dateien = entpackePaket(archiv);
+	for (const pfad of [ABSTIMMUNGEN, TRAKTANDEN]) {
+		if ((dateien.get(pfad)?.length ?? 0) > DATEN_HOECHSTGROESSE) {
+			throw new PaketFehler(`«${pfad}» ist grösser als 8 MB und wird hier nicht gelesen.`);
+		}
+	}
+	const befund = await pruefeEntpackt(operatorId, dateien, null, eingetipptesSiegel);
 
 	let gemeinschaftsname: string | null = null;
 	let laeuftHier = false;
 	let schonEingespielt = false;
 
-	const kennung = befund.manifest?.versammlung?.kennung ?? null;
+	// Ungeprüftes JSON: Was keine Kennung ist, findet hier auch nichts.
+	const angabe: unknown = befund.manifest?.versammlung?.kennung;
+	const kennung = typeof angabe === 'string' ? alsKennung(angabe) : null;
+	const name: unknown = befund.manifest?.gemeinschaft;
 
 	if (stwegId) {
 		await alsBetreiber(operatorId, async (tx) => {
@@ -86,26 +106,37 @@ export async function vorschau(
 		});
 	}
 
+	const unbrauchbar = befund.manifest ? unbrauchbareAngabe(befund.manifest) : null;
 	const moeglich = pruefeEinspielbar({
 		manifestGelesen: befund.manifest !== null,
 		inhaltUnveraendert: befund.inhalt?.bestandteileStimmen === true,
+		siegelStimmt: befund.inhalt?.manifestStimmt ?? null,
+		unbrauchbar,
 		gemeinschaftGewaehlt: Boolean(stwegId),
 		nameStimmtUeberein:
 			gemeinschaftsname !== null &&
-			befund.manifest?.gemeinschaft?.trim() === (gemeinschaftsname as string).trim(),
+			typeof name === 'string' &&
+			name.trim() === (gemeinschaftsname as string).trim(),
 		laeuftHier,
 		schonEingespielt
 	});
 
-	const dateien = befund.manifest ? entpacke(archiv) : new Map<string, Uint8Array>();
-	const beschluesse = befund.manifest
-		? beschluesseAus(
-				datenAus(dateien, 'daten/abstimmungen.json'),
-				datenAus(dateien, 'daten/traktanden.json')
-			)
+	// Auch ein abgewiesenes Paket zeigt, was darin steht: So sieht man, ob es das richtige
+	// ist. Nur ein verändertes oder unbrauchbares nicht, sein Inhalt sagt nichts aus.
+	const lesbar =
+		befund.inhalt?.bestandteileStimmen === true &&
+		befund.inhalt.manifestStimmt !== false &&
+		unbrauchbar === null;
+	const beschluesse = lesbar
+		? beschluesseAus(datenAus(dateien, ABSTIMMUNGEN), datenAus(dateien, TRAKTANDEN))
 		: [];
 
-	return { befund, moeglich, beschluesse };
+	return {
+		befund,
+		moeglich,
+		angabenBrauchbar: befund.manifest !== null && unbrauchbar === null,
+		beschluesse
+	};
 }
 
 /**
@@ -166,6 +197,7 @@ export async function nimmAuf(
 					datum: manifest.versammlung.datum,
 					ort: manifest.versammlung.ort,
 					siegel: befund.gerechnetesSiegel,
+					siegelVerglichen: befund.siegelquelle === 'eingegeben',
 					versiegeltAm: manifest.versiegeltAm,
 					versiegeltDurch: manifest.versiegeltDurch,
 					zeitquelle: manifest.zeitquelle,
@@ -260,8 +292,8 @@ export async function holeBeschluesse(
 	return {
 		eintrag,
 		beschluesse: beschluesseAus(
-			datenAus(dateien, 'daten/abstimmungen.json'),
-			datenAus(dateien, 'daten/traktanden.json')
+			datenAus(dateien, ABSTIMMUNGEN),
+			datenAus(dateien, TRAKTANDEN)
 		)
 	};
 }
