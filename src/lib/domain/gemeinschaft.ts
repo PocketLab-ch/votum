@@ -6,7 +6,7 @@
  * Datenbankabfrage und nicht in einem Formular.
  */
 import type { HeadCountMode, Id, Stichentscheid, Stweg } from './types';
-import { EREIGNISARTEN, ereignis, uebergang, type Uebergang } from './verlauf';
+import { EREIGNISARTEN, ereignis, uebergang, type Ereignis, type Uebergang } from './verlauf';
 import { KI_FUNKTIONEN } from './ki';
 import type { AusnahmenNichtangekuendigtes } from './ausnahmen';
 import type { Neuabstimmungsart } from './neuabstimmung';
@@ -960,6 +960,61 @@ export function legeGemeinschaftAn(
 	);
 }
 
+/**
+ * Die Einstellungen, deren Änderung mit vorher und nachher in den Verlauf geht.
+ *
+ * **Alles, was `bearbeiteGemeinschaft` schreibt.** Jede davon ändert, wie
+ * gezählt, vertreten oder ausgewiesen wird; fehlt eine, ändert sie sich ohne
+ * Spur. `tests/waechter/gemeinschaftsfelder.test.ts` hält die Liste und das
+ * `UPDATE` zusammen.
+ */
+export const GEMEINSCHAFTSFELDER = [
+	'name',
+	'strasse',
+	'plz',
+	'ort',
+	'quotaDenominator',
+	'headCountMode',
+	'parkingCountsAsHead',
+	'qualifiedPerUnit',
+	'parentStwegId',
+	'headCountRuleSource',
+	'tieBreak',
+	'tieBreakRuleSource',
+	'abstentionExcluded',
+	'abstentionExcludedSource',
+	'proxyLimit',
+	'proxyLimitRuleSource',
+	'proxyByAccess',
+	'proxyByAccessSource',
+	'aiEnabled',
+	'aiDisabledFunctions',
+	'traegerschaft',
+	'gemeinschaftsart'
+] as const satisfies readonly (keyof GemeinschaftEingabe)[];
+
+/** Leer ist leer, ob als `null`, `undefined` oder Leertext; Listen nach Inhalt. */
+function gleicherWert(a: unknown, b: unknown): boolean {
+	const form = (w: unknown) =>
+		JSON.stringify(Array.isArray(w) ? [...w].sort() : w === undefined || w === '' ? null : w);
+	return form(a) === form(b);
+}
+
+/** Die Einstellungen, die an jeder Versammlung sofort wirken, auch nach ihrer Freigabe. */
+const VOLLMACHTSFELDER: readonly (typeof GEMEINSCHAFTSFELDER)[number][] = [
+	'proxyLimit',
+	'proxyLimitRuleSource',
+	'proxyByAccess',
+	'proxyByAccessSource'
+];
+
+/** Aus den Ereignissen einer Änderung nur die Felder zu den Vollmachten, sonst `null`. */
+export function vollmachtseinstellungen(ereignisse: readonly Ereignis[]): Record<string, unknown> | null {
+	const felder = (ereignisse[0]?.angaben?.felder ?? {}) as Record<string, unknown>;
+	const treffer = Object.entries(felder).filter(([f]) => (VOLLMACHTSFELDER as readonly string[]).includes(f));
+	return treffer.length > 0 ? Object.fromEntries(treffer) : null;
+}
+
 /** Änderungsübergang. Hält fest, was sich geändert hat, nicht nur dass etwas geändert wurde. */
 export function aendereGemeinschaft(
 	bisher: AngelegteGemeinschaft,
@@ -1016,28 +1071,9 @@ export function aendereGemeinschaft(
 	const geaendert: AngelegteGemeinschaft = { ...bisher, ...geprueft };
 	const felder: Record<string, { vorher: unknown; nachher: unknown }> = {};
 
-	for (const feld of [
-		'name',
-		'strasse',
-		'plz',
-		'ort',
-		'quotaDenominator',
-		'headCountMode',
-		'parkingCountsAsHead',
-		// Migration 204: ändert, wie das qualifizierte Mehr zählt.
-		'qualifiedPerUnit',
-		'parentStwegId',
-		'headCountRuleSource',
-		// Seit dem 07.10.2026: Die Einstellung ändert, wie gezählt wird, und
-		// gehört deshalb in den Verlauf wie die Zählweise.
-		'abstentionExcluded',
-		'abstentionExcludedSource',
-		'traegerschaft',
-		// Entscheid 0066: Die Art ändert, wie die Beschlussfähigkeit festgestellt wird.
-		'gemeinschaftsart'
-	] as const) {
-		if (bisher[feld] !== geaendert[feld]) {
-			felder[feld] = { vorher: bisher[feld], nachher: geaendert[feld] };
+	for (const feld of GEMEINSCHAFTSFELDER) {
+		if (!gleicherWert(bisher[feld], geaendert[feld])) {
+			felder[feld] = { vorher: bisher[feld] ?? null, nachher: geaendert[feld] ?? null };
 		}
 	}
 

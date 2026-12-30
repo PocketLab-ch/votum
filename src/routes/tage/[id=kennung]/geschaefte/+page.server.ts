@@ -1,10 +1,12 @@
 import { error, fail } from '@sveltejs/kit';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { gemeinsameListe, regelAnDerListe } from '#lib/domain/gemeinsameliste.js';
+import { dazugekommenInWorten } from '#lib/domain/angekuendigt.js';
 import { text } from '#lib/server/formular.js';
 import {
 	bearbeiteGeschaeft,
 	erstelleGeschaeft,
+	holeAnkuendigungslage,
 	holeGemeinsameListe,
 	loescheGeschaeft,
 	schreibeNummern,
@@ -55,8 +57,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		params.id
 	);
 
-	const [geschaefte, tafel, muster] = await Promise.all([
+	const [geschaefte, ankuendigung, tafel, muster] = await Promise.all([
 		holeGemeinsameListe(op, params.id),
+		holeAnkuendigungslage(op, params.id),
 		holeTafel(op, params.id),
 		fehlendeMuster(op, params.id)
 	]);
@@ -98,6 +101,10 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 	return {
 		liste,
+		/** Traktanden, die auf einer freigegebenen Einladung stehen; sie bleiben, wie sie sind. */
+		angekuendigt: [...ankuendigung.angekuendigt],
+		/** Traktanden, die erst nach der Freigabe ihrer Versammlung dazukamen. */
+		dazugekommen: [...ankuendigung.dazugekommen],
 		/** Mustertraktanden, die am Abend noch fehlen — leer heisst: alle da. */
 		muster: muster.fehlen.map((v) => ({
 			schluessel: v.schluessel,
@@ -196,11 +203,16 @@ export const actions: Actions = {
 			const n = g.traktanden.length;
 			return {
 				hinweis:
-					n === 1
+					(n === 1
 						? `«${g.titel}» steht jetzt in einer Gemeinschaft auf der Traktandenliste.`
 						: `«${g.titel}» steht jetzt in ${n} Gemeinschaften auf der Traktandenliste — ` +
 							'als Sammelpunkt mit einer Ziffer je Gemeinschaft, und in jeder ein eigener ' +
-							'Beschluss. Die Inhalte lassen sich danach je Gemeinschaft anpassen.'
+							'Beschluss.' +
+							// Je Gemeinschaft anpassen geht nur im Entwurf.
+							(g.nachFreigabe.length === 0
+								? ' Die Inhalte lassen sich danach je Gemeinschaft anpassen.'
+								: '')) +
+					dazugekommenInWorten(g.nachFreigabe)
 			};
 		} catch (fehler) {
 			if (fehler instanceof FachlicherFehler) {
@@ -233,7 +245,8 @@ export const actions: Actions = {
 				hinweis:
 					`${e.titel.length === 1 ? 'Ein Mustertraktandum steht' : `${e.titel.length} Mustertraktanden stehen`} ` +
 					`jetzt auf der Liste — in ${e.haeuser === 1 ? 'einer Gemeinschaft' : `allen ${e.haeuser} Gemeinschaften`}, ` +
-					'unter derselben Nummer. Das Mehrheitserfordernis ist je Gemeinschaft aus deren Reglement hergeleitet.'
+					'unter derselben Nummer. Das Mehrheitserfordernis ist je Gemeinschaft aus deren Reglement hergeleitet.' +
+					dazugekommenInWorten(e.nachFreigabe)
 			};
 		} catch (fehler) {
 			if (fehler instanceof FachlicherFehler) {
@@ -259,13 +272,21 @@ export const actions: Actions = {
 				antragswortlaut: text(daten.get('antragswortlaut')) || null,
 				art: text(daten.get('art')) === 'kenntnisnahme' ? 'kenntnisnahme' : 'abstimmung'
 			});
+			/*
+			 * **Wer nicht mitging, mit Grund**: weil die Einladung es schon ankündigt
+			 * oder weil das Haus einen eigenen Wortlaut hat.
+			 */
+			const fest = e.angekuendigt.map((h) => `«${h}»`).join(', ');
 			return {
 				hinweis:
-					e.geblieben === 0
-						? 'Geändert — in allen beteiligten Gemeinschaften.'
+					(e.geblieben === 0
+						? fest
+							? 'Geändert.'
+							: 'Geändert — in allen beteiligten Gemeinschaften.'
 						: `Geändert. ${e.mitgezogen} ${e.mitgezogen === 1 ? 'Gemeinschaft ist' : 'Gemeinschaften sind'} ` +
 							`mitgezogen; ${e.geblieben} ${e.geblieben === 1 ? 'behält' : 'behalten'} den eigenen Wortlaut ` +
-							'und steht weiterhin als eigene Ziffer auf der Liste.'
+							'und steht weiterhin als eigene Ziffer auf der Liste.') +
+					(fest ? ` Unverändert bleibt es bei ${fest}: Dort ist die Einladung schon freigegeben.` : '')
 			};
 		} catch (fehler) {
 			if (fehler instanceof FachlicherFehler) {
@@ -310,7 +331,7 @@ export const actions: Actions = {
 				hinweis:
 					teile.length === 0
 						? 'An den Gemeinschaften hat sich nichts geändert.'
-						: `Geändert — ${teile.join('; ')}. Die Ziffern sind nachgezogen.`
+						: `Geändert — ${teile.join('; ')}. Die Ziffern sind nachgezogen.` + dazugekommenInWorten(e.nachFreigabe)
 			};
 		} catch (fehler) {
 			if (fehler instanceof FachlicherFehler) {
@@ -386,7 +407,9 @@ export const actions: Actions = {
 			await schreibeNummern(handelnder(locals), params.id);
 			return {
 				hinweis:
-					`«${e.titel}» ist von der Liste genommen — in ${e.haeuser === 1 ? 'einer Gemeinschaft' : `${e.haeuser} Gemeinschaften`}. ` +
+					(e.haeuser === 0
+						? `«${e.titel}» ist von der Liste genommen. `
+						: `«${e.titel}» ist von der Liste genommen — in ${e.haeuser === 1 ? 'einer Gemeinschaft' : `${e.haeuser} Gemeinschaften`}. `) +
 					'Die Nummern darunter sind nachgezogen.'
 			};
 		} catch (fehler) {

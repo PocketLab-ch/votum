@@ -1059,10 +1059,19 @@ nicht gegenseitig einbinden müssen, liegt der Zugriff auf die Ereignisse in
 **Wer am eigenen Gerät stimmt, entscheidet eine Stelle** (`ausuebung.ts`,
 Entscheid 0089): für die Stimme, den Veto-Entscheid und die Anzeige. Solange eine
 bestätigte Vollmacht gilt, übt nur die bevollmächtigte Person aus. Gefragt wird
-nach der Vollmacht, nicht nach dem Weg der Anwesenheit: Wer nach seiner
-Vertretung selbst eintrifft, behält dort «vertretung». Das Gerät einer dritten
+nach der Vollmacht, nicht nach dem Weg der Anwesenheit: Der Weg sagt, wie jemand
+hereinkam. Das Gerät einer dritten
 Person erkennt sie am Ausgabecode, eingelöst nach dem Bestätigen. Endet die
 Vollmacht, meldet `beende` dieses Gerät ab (Migration 206).
+
+**Wer vertreten war und selbst eintrifft, bekommt ein zweites «eingetroffen»**
+mit dem neuen Weg (`nunSelbst` in `bestaetigeEintreffen`, Entscheid 0096). `seit`
+und die Beschlussfähigkeit bleiben; die Universalversammlung liest aus dem Weg,
+ob jemand persönlich da ist.
+
+**Bestätigen und Beenden einer Vollmacht nehmen `clock_timestamp()`**, nicht
+`now()`: `now()` ist der Beginn der Transaktion, und davor kann ein langes Warten
+liegen. `ausuebung.ts` vergleicht mit dem Zeitpunkt des Bestätigens.
 
 **Eintreffen, Weggang, Vollmacht und Schluss laufen je Versammlung nacheinander**
 (`reiheAnwesenheitEin`): Jede Seite liest, was die andere schreibt. Die Sperre

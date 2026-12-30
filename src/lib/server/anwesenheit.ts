@@ -237,6 +237,10 @@ async function nurLaufend(tx: postgres.TransactionSql, meetingId: Id): Promise<v
 
 
 export interface Erfassungsergebnis {
+	/**
+	 * Ob die Person eben eingetroffen ist: zum ersten Mal, oder selbst, nachdem
+	 * sie vertreten war (Entscheid 0096). Falsch nur beim Einlesen ohne Folge.
+	 */
 	neu: boolean;
 	name: string;
 	parteiId: Id;
@@ -364,7 +368,8 @@ export async function bestaetigeAnwesenheit(
 			bemerkung
 		});
 
-		if (u.ergebnis.neu) {
+		const eingetroffen = u.ergebnis.neu || u.ergebnis.nunSelbst;
+		if (eingetroffen) {
 			await schreibeEreignis(
 				tx,
 				handelnder.operatorId,
@@ -399,7 +404,7 @@ export async function bestaetigeAnwesenheit(
 		 */
 		// Für den Hinweis in Schritt 2: Führte bisher eine Mitberechtigte die Stimme?
 		// Gelesen vor dem Beenden; danach ist die Vollmacht nicht mehr offen.
-		const bisherigeVertretung = u.ergebnis.neu
+		const bisherigeVertretung = eingetroffen
 			? await leseOffeneOderWirksame(tx, meetingId, ziel.snapshotPartyId)
 			: null;
 		const vertretungBeendet = await beendeWegenEigenerAnwesenheit(
@@ -418,7 +423,7 @@ export async function bestaetigeAnwesenheit(
 			'eingetroffen'
 		);
 
-		const mitberechtigte = u.ergebnis.neu
+		const mitberechtigte = eingetroffen
 			? await mehrereMitberechtigte(
 					tx,
 					meetingId,
@@ -428,7 +433,7 @@ export async function bestaetigeAnwesenheit(
 			: [];
 
 		return {
-			neu: u.ergebnis.neu,
+			neu: eingetroffen,
 			name: ziel.name,
 			parteiId: ziel.parteiId,
 			snapshotPartyId: ziel.snapshotPartyId,
@@ -860,7 +865,8 @@ export async function lasseEinMitVertretungen(
 			weg,
 			erfasstDurch: handelnder.label
 		});
-		if (u.ergebnis.neu) {
+		const eingetroffen = u.ergebnis.neu || u.ergebnis.nunSelbst;
+		if (eingetroffen) {
 			await schreibeEreignis(
 				tx,
 				handelnder.operatorId,
@@ -892,7 +898,7 @@ export async function lasseEinMitVertretungen(
 		);
 
 		return {
-			neu: u.ergebnis.neu,
+			neu: eingetroffen,
 			name: ziel.name,
 			parteiId: ziel.parteiId,
 			snapshotPartyId: ziel.snapshotPartyId,

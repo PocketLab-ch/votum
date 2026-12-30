@@ -229,6 +229,16 @@ Rückkommensantrags. Abhilfe: das Traktandum vorweg sperren, wie
 `haltStichentscheidFest`; Nachweis gesteuert mit `tests/db/rennen.ts`
 (Auftrag Abschluss C2, 16.10.2026).
 
+**Auch im Entwurf gilt Traktandum vor Versammlung.** Freigabe und Rücknahme
+sperren alle Traktanden nach Kennung und dann die Versammlung
+(`sperreMitTraktanden`); wer ein einzelnes Traktandum schreibt, sperrt es und
+danach die Versammlung mit `FOR SHARE` (`sperreTraktandum`, `nurImEntwurf`). Der
+gemeinsame Abend ruft vor jedem Schreiben `sperreOffeneHaeuser`
+(`src/lib/server/geschaeft.ts`): alle Traktanden seiner offenen Versammlungen in
+einem Befehl, dann diese Versammlungen. Wer den Zustand prüft und danach
+schreibt, liest ihn unter dieser Sperre. Nachweis: `tests/db/angekuendigtes.test.ts`
+(30.12.2026).
+
 **Vor allen Zeilensperren steht die Reihe der Anwesenheit**
 (`reiheAnwesenheitEin`, `src/lib/server/anwesenheitsereignisse.ts`): Wer
 Eintreffen, Weggang oder Vollmacht schreibt oder die Versammlung schliesst, ruft

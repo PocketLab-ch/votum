@@ -29,7 +29,7 @@ export async function namenDerGemeinschaft(operatorId: Id, stwegId: Id): Promise
 		const zeilen = await tx<{ id: string; name: string }[]>`
 			WITH RECURSIVE abwaerts AS (
 				SELECT id FROM stweg WHERE id = ${stwegId}
-				UNION ALL
+				UNION
 				SELECT k.id FROM stweg k JOIN abwaerts a ON k.parent_stweg_id = a.id
 			)
 			SELECT p.id::text, p.display_name AS name

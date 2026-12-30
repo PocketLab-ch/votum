@@ -770,18 +770,23 @@ export async function bestaetigeInTx(
 		if (soll) await kennzeichneVerwaltungInTx(tx, handelnder, meetingId, id, true);
 	}
 
-	await tx`
-		UPDATE proxy SET state = 'bestaetigt', confirmed_at = now(),
-		                 confirmed_by = ${handelnder.userId},
-		                 confirmed_by_label = ${handelnder.label}
-		WHERE id = ${id} AND meeting_id = ${meetingId}
-	`;
 	/*
 	 * Ein noch offener Ausgabecode ging an die Partei selbst. Nach dem
 	 * Bestätigen eingelöst, sähe er aus wie der der dritten Person
 	 * (`ausuebung.ts` vergleicht mit dem Einlösen, nicht mit dem Ausgeben).
+	 *
+	 * **Zuerst verwerfen, dann bestätigen, und zwar mit der Uhr von jetzt.**
+	 * `now()` ist der Beginn der Transaktion, und davor liegt das Warten in
+	 * `reiheAnwesenheitEin`. Was die Partei in dieser Zeit selbst einlöst, muss
+	 * vor dem Bestätigen liegen.
 	 */
 	if (!v.bevollmaechtigtId) await verwirfOffenenCode(tx, meetingId, v.vertreteneId);
+	await tx`
+		UPDATE proxy SET state = 'bestaetigt', confirmed_at = clock_timestamp(),
+		                 confirmed_by = ${handelnder.userId},
+		                 confirmed_by_label = ${handelnder.label}
+		WHERE id = ${id} AND meeting_id = ${meetingId}
+	`;
 	await schreibeVerlauf(tx, handelnder, [
 		ereignis(EREIGNISARTEN.vollmachtBestaetigt, { art: 'proxy', id }, {
 			vollmacht: bezeichnung(v),
@@ -1102,7 +1107,8 @@ async function beende(
 	if (!vorher) throw new FachlicherFehler('unbekannt', 'Diese Vollmacht gibt es nicht.', 'id');
 
 	await tx`
-		UPDATE proxy SET state = ${zustand}, ended_at = now(), ended_reason = ${grund},
+		-- Die Uhr von jetzt, wie beim Bestätigen: Das Ende liegt nie davor.
+		UPDATE proxy SET state = ${zustand}, ended_at = clock_timestamp(), ended_reason = ${grund},
 		                 ended_by = ${handelnder.userId}, ended_by_label = ${handelnder.label}
 		WHERE id = ${id} AND meeting_id = ${meetingId}
 	`;

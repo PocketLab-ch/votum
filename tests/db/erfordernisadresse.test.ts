@@ -139,3 +139,17 @@ describe('Das Traktandum muss zur Versammlung der Adresse gehören', () => {
 		expect(gesetzt?.knoten.erfordernis?.knotenId).toBe('k-baulich-nuetzlich');
 	});
 });
+
+describe('Von Hand gesetzt, ohne den Fragebaum', () => {
+	it('verlangt die Begründung auch auf dem Server', async () => {
+		const { eines } = await zweiHaeuser();
+		for (const begruendung of ['', '  ', 'ab']) {
+			expect(await rufe('setzen', eines.v.id, eines.t.id, { typ: 'einfaches_mehr', begruendung })).toBe(400);
+		}
+		const vorher = (await holeTraktanden(betreiber, eines.v.id)).find((x) => x.knoten.id === eines.t.id);
+		expect(vorher?.knoten.erfordernis).toBeFalsy();
+		expect(
+			await rufe('setzen', eines.v.id, eines.t.id, { typ: 'einfaches_mehr', begruendung: 'Beschluss vom Vorjahr' })
+		).toBe(303);
+	});
+});

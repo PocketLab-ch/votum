@@ -22,7 +22,7 @@ import {
 	type Weisungsquelle
 } from '#lib/server/weisungsquellen.js';
 import type { Actions, PageServerLoad } from './$types';
-import type { Haltung, Weisungsherkunft } from '#lib/domain/weisung.js';
+import type { Haltung } from '#lib/domain/weisung.js';
 
 /**
  * Die Weisungen der Mitgliedsgemeinschaften (Stories 7.3 und 7.4).
@@ -224,7 +224,21 @@ export const actions: Actions = {
 				return { hinweis: 'Die Weisung ist aus dem Beschluss des Hauses abgeleitet.' };
 			}
 
-			const herkunft = text(daten.get('herkunft')) as Weisungsherkunft;
+			/*
+			 * **Nur, was die Leitung von Hand angeben kann.** `beschluss` geht über
+			 * die Ableitung oben, `auffangregel` setzt allein Votum selbst
+			 * (`trageOhneBeschlussEin`): Der Wert sagt, dass niemand sie erteilt hat.
+			 */
+			const herkunft = text(daten.get('herkunft'));
+			if (herkunft !== 'erklaerung' && herkunft !== 'frei') {
+				return fail(400, {
+					fehler: {
+						nachricht:
+							'Wählen Sie bei «Herkunft» entweder «schriftlich erklärt» oder «nach freiem Ermessen».',
+						feld: 'herkunft'
+					}
+				});
+			}
 			await halteWeisungFest(handelnder(locals), params.id, {
 				traktandumId: text(daten.get('traktandum')),
 				parteiId: text(daten.get('partei')),

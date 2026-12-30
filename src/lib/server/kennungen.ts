@@ -29,8 +29,12 @@ export function istKennung(wert: string): boolean {
 /**
  * Die Kennung oder `null`: für die Wege, auf denen ein unbrauchbarer Wert
  * still übergegangen wird (etwa eine Herkunft in der Adresszeile).
+ *
+ * **Immer klein geschrieben**, wie `uuid::text` in der Datenbank. Wo eine
+ * Kennung als Text verglichen wird (`audit_entry.subject_id`), meinten zwei
+ * Schreibweisen sonst zweierlei.
  */
 export function alsKennung(wert: string | null | undefined): string | null {
 	const w = wert?.trim();
-	return w && KENNUNG.test(w) ? w : null;
+	return w && KENNUNG.test(w) ? w.toLowerCase() : null;
 }

@@ -11,9 +11,8 @@
  * Gerät ist daran zu erkennen, dass es über einen Ausgabecode kam, und zwar
  * erst nach dem Bestätigen: Ein früherer Code ging an die Partei selbst.
  *
- * **Massgebend ist die Vollmacht, nicht der Weg der Anwesenheit.** Wer nach
- * seiner Vertretung selbst eintrifft, behält im Ereignis den Weg «vertretung»;
- * danach gefragt, stünde er im Saal und dürfte nicht stimmen.
+ * **Massgebend ist die Vollmacht, nicht der Weg der Anwesenheit.** Der Weg
+ * sagt, wie jemand hereinkam; wer stimmen darf, sagt die geltende Vollmacht.
  */
 import type postgres from 'postgres';
 import { FachlicherFehler } from '#lib/domain/fehler.js';

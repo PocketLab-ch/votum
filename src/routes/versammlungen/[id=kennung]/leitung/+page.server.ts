@@ -28,6 +28,7 @@ import {
 	massgebenderDerSache,
 	teilentschiedenSatz
 } from '#lib/domain/abstimmung.js';
+import { NACH_FREIGABE_HINWEIS, nachFreigabeDazugekommen } from '#lib/domain/angekuendigt.js';
 import { naechsterPunkt } from '#lib/domain/traktandenbaum.js';
 import {
 	feststellungssatz,
@@ -1278,6 +1279,13 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 			// Quorum einer ersten, vor jeder Abstimmung.
 			const l16 = aktuelles?.art === 'abstimmung' ? l16SaalHinweis(versammlung, ersteErreicht) : null;
 			if (l16) neu.push(l16);
+			// Nach der Freigabe dazugekommen (Entscheid 0094): sperrt nicht, die Leitung entscheidet.
+			if (
+				aktuelles?.art === 'abstimmung' &&
+				nachFreigabeDazugekommen(versammlung.zustand, traktanden.map((t) => t.knoten)).has(aktuelles.id)
+			) {
+				neu.unshift(NACH_FREIGABE_HINWEIS);
+			}
 			// L7 (Migration 183): vor dem Eröffnen, auch ohne gesetztes
 			// Erfordernis; nur wo die Beschlussfähigkeit an den Personen im
 			// Ausstand hängt (`ausstandsbefund`).

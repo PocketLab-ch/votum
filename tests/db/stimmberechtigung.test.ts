@@ -10,7 +10,7 @@ vi.mock('$app/env', () => ({ building: false, browser: false, dev: true, version
 import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
 import { erstelleEinheit } from '#lib/server/einheiten.js';
 import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
-import { eroeffneVersammlung, erstelleVersammlung, stelleAufTraktandum } from '#lib/server/versammlungen.js';
+import { eroeffneVersammlung, schliesseVersammlung, erstelleVersammlung, stelleAufTraktandum } from '#lib/server/versammlungen.js';
 import { gibVersammlungFrei } from '#lib/server/freigabe.js';
 import { erstelleTraktandum, haltErfordernisAmTraktandumFest } from '#lib/server/traktanden.js';
 import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
@@ -41,7 +41,7 @@ import {
 } from '#lib/server/vollmacht.js';
 import { erklaere, widerrufeEigene } from '#lib/server/selbstvollmacht.js';
 import { erzeugeZugaenge } from '#lib/server/zugaenge.js';
-import { gibCodeAus, loeseCodeEin, loeseSitzungAuf } from '#lib/server/zugangssitzung.js';
+import { gibCodeAus, loeseCodeEin, loeseSitzungAuf, widerrufeSitzungen } from '#lib/server/zugangssitzung.js';
 import { vollmachtsschluessel } from '#lib/domain/vollmacht.js';
 import { waehleErfordernis, type Erfordernis } from '#lib/domain/entscheidbaum.js';
 import { holeRegelwerk } from '#lib/rules/index.js';
@@ -50,6 +50,9 @@ import { actions as anwesenheitsseite } from '../../src/routes/versammlungen/[id
 import { actions as abendvollmachten } from '../../src/routes/tage/[id=kennung]/vollmachten/+page.server';
 import { actions as vollmachtenseite } from '../../src/routes/versammlungen/[id=kennung]/vollmachten/+page.server';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
+import { reiheAnwesenheitEin } from '#lib/server/anwesenheitsereignisse.js';
+import { alsBetreiber } from '#lib/server/db.js';
+import { leseUniversallage, leseVertreterBis } from '#lib/server/universal.js';
 import { halteSperre, warteAufWartende } from './rennen';
 
 let betreiber: string;
@@ -532,5 +535,203 @@ describe('Vollmachten über den persönlichen Zugang', () => {
 		const l = await lage('Grenze', { grenze: 1 });
 		await vollmacht(l, 'Aebi', { dritte: 'Kurt Beispiel' });
 		await expect(vollmacht(l, 'Bucher', { dritte: 'Kurt Bei\u200bspiel' })).rejects.toThrow();
+	});
+});
+
+describe('Wer nach einer Vertretung selbst kommt, ist ab dann persönlich da', () => {
+	/** Aebi zuerst durch Bucher vertreten, danach selbst eingelesen. */
+	async function vertretenDannSelbst(name: string) {
+		const l = await lage(name);
+		await vollmacht(l, 'Aebi', 'Bucher');
+		await bestaetigeAnwesenheit(h(), l.id, l.p.Bucher.parteiId, 'gescannt');
+		const vertreten = new Date().toISOString();
+		await new Promise((r) => setTimeout(r, 20));
+		// Am Eingang ist es ein Eintreffen, kein «war schon da».
+		expect((await bestaetigeAnwesenheit(h(), l.id, l.p.Aebi.parteiId, 'gescannt')).neu).toBe(true);
+		return { l, vertreten };
+	}
+
+	it('ab dem eigenen Eintreffen, nicht rückwirkend und nicht erst nach einem Weggang', async () => {
+		const { l, vertreten } = await vertretenDannSelbst('Persönlich da');
+		const [vertreter, jetzt] = await alsBetreiber(betreiber, async (tx) => [
+			await leseVertreterBis(tx, l.id, vertreten),
+			(await leseUniversallage(tx, l.id))!.parteien
+		] as const);
+		expect(vertreter.get(l.p.Aebi.parteiId)).toBe('Bucher');
+		expect(jetzt.find((p) => p.name === 'Aebi')).toMatchObject({ anwesend: true, mitVollmacht: false });
+	});
+
+	it('bleibt in der Beschlussfähigkeit durchgehend dabei und steht mit beiden Zeitpunkten im Verlauf', async () => {
+		const { l } = await vertretenDannSelbst('Durchgehend da');
+		const u = (await holeUebersicht(betreiber, l.id))!;
+		const stand = u.staende.find((s) => s.name === 'Aebi')!;
+		expect(u.anzahlAnwesend).toBe(2);
+		expect(stand).toMatchObject({ zustand: 'anwesend', weg: 'gescannt' });
+		const ereignisse = await admin<{ kind: string; channel: string; occurred_at: Date }[]>`
+			SELECT kind, channel, occurred_at FROM attendance_event
+			 WHERE meeting_id = ${l.id} AND snapshot_party_id = ${l.p.Aebi.id} ORDER BY occurred_at
+		`;
+		expect(ereignisse.map((e) => [e.kind, e.channel])).toEqual([
+			['eingetroffen', 'vertretung'],
+			['eingetroffen', 'gescannt']
+		]);
+		// «Seit» bleibt der Beginn der Anwesenheit.
+		expect(stand.seit).toBe(ereignisse[0].occurred_at.toISOString());
+		const verlauf = await admin<{ detail: Record<string, unknown> }[]>`
+			SELECT detail FROM audit_entry WHERE subject_id = ${l.id} AND event_type = 'attendance.confirmed'
+			   AND detail->>'partei' = 'Aebi'
+		`;
+		expect(verlauf.map((v) => v.detail)).toEqual([
+			expect.objectContaining({ weg: 'gescannt', bisherVertreten: true })
+		]);
+	});
+
+	it('ein weiteres Einlesen derselben Karte ist kein neues Ereignis', async () => {
+		const { l } = await vertretenDannSelbst('Doppelt gelesen');
+		expect((await bestaetigeAnwesenheit(h(), l.id, l.p.Aebi.parteiId, 'gescannt')).neu).toBe(false);
+		const [{ n }] = await admin<{ n: number }[]>`
+			SELECT count(*)::int AS n FROM attendance_event
+			 WHERE meeting_id = ${l.id} AND snapshot_party_id = ${l.p.Aebi.id}
+		`;
+		expect(n).toBe(2);
+	});
+
+	it('auch über den Einlass mit Vollmachten', async () => {
+		const l = await lage('Persönlich am Einlass');
+		await vollmacht(l, 'Aebi', 'Bucher');
+		await bestaetigeAnwesenheit(h(), l.id, l.p.Bucher.parteiId, 'gescannt');
+		await lasseEinMitVertretungen(h(), l.id, l.p.Aebi.parteiId, {
+			vertritt: [l.p.Christen.id], nachweisVorgelegt: true
+		});
+		const stand = (await holeUebersicht(betreiber, l.id))!.staende.find((s) => s.name === 'Aebi')!;
+		expect(stand.weg).toBe('von_hand');
+	});
+
+	it('eine spätere Vollmacht ist nicht möglich, solange die Person da ist', async () => {
+		const { l } = await vertretenDannSelbst('Spätere Vollmacht');
+		await expect(vollmacht(l, 'Aebi', 'Christen')).rejects.toMatchObject({ kennung: 'bereits_anwesend' });
+		expect((await holeUebersicht(betreiber, l.id))!.staende.find((s) => s.name === 'Aebi')!.zustand).toBe('anwesend');
+	});
+
+	it('bleibt anwesend, auch wenn eine daneben bestehende Vollmacht endet', async () => {
+		const { l } = await vertretenDannSelbst('Vollmacht endet');
+		// Am Weg der Anwendung vorbei: Der Bestand kann eine solche Zeile tragen.
+		const [v] = await admin<{ id: string }[]>`
+			INSERT INTO proxy (operator_id, meeting_id, represented_id, holder_id, state, proof_shown,
+			                   confirmed_at, confirmed_by_label)
+			VALUES (${betreiber}, ${l.id}, ${l.p.Aebi.id}, ${l.p.Christen.id}, 'bestaetigt', true, now(), 'Prüflauf')
+			RETURNING id
+		`;
+		await widerrufeVollmacht(h(), l.id, v.id, 'Prüflauf');
+		expect((await holeUebersicht(betreiber, l.id))!.staende.find((s) => s.name === 'Aebi')!.zustand).toBe('anwesend');
+	});
+});
+
+describe('Der Zeitpunkt des Bestätigens', () => {
+	it('liegt nach allem, was die Partei bis dahin selbst eingelöst hat', async () => {
+		const l = await lage('Bestätigt nach dem Warten');
+		const code = (await gibCodeAus(h(), l.id, l.p.Aebi.parteiId)).code;
+		const v = await erfasseVollmacht(h(), l.id, {
+			vertreteneId: l.p.Aebi.id, bevollmaechtigtName: 'Ruth Kunz'
+		});
+		await vermerkeVorlage(h(), l.id, v.id);
+		const sperre = await halteSperre((tx) => reiheAnwesenheitEin(tx, l.id));
+		const bestaetigt = bestaetigeVollmacht(h(), l.id, v.id);
+		await warteAufWartende(1);
+		const eigenes = (await loeseCodeEin(code)).merkmal!;
+		await sperre.loesen();
+		await bestaetigt;
+		await lasseDurchDritteEin(h(), l.id, {
+			bevollmaechtigtName: 'Ruth Kunz', vertritt: [l.p.Aebi.id], nachweisVorgelegt: true
+		});
+		await erfasseListe(h(), l.id, [l.p.Bucher.parteiId, l.p.Christen.parteiId]);
+		const runde = await eroeffneRunde(l);
+		expect((await amGeraet('stimmen', eigenes, { durchgang: runde, wahl: 'no' })).status).toBe(400);
+	});
+
+	it('nimmt dem offenen Code die Wirkung, auch wenn er mitten im Bestätigen eingelöst wird', async () => {
+		const l = await lage('Code während des Bestätigens');
+		const code = (await gibCodeAus(h(), l.id, l.p.Aebi.parteiId)).code;
+		const v = await erfasseVollmacht(h(), l.id, {
+			vertreteneId: l.p.Aebi.id, bevollmaechtigtName: 'Ruth Kunz'
+		});
+		await vermerkeVorlage(h(), l.id, v.id);
+		// Das Bestätigen ist geschrieben und wartet an der Zeile der handelnden Person.
+		const sperre = await halteSperre((tx) => tx`SELECT 1 FROM app_user WHERE id = ${benutzer} FOR UPDATE`);
+		const bestaetigt = bestaetigeVollmacht(h(), l.id, v.id);
+		await warteAufWartende(1);
+		const einloesen = loeseCodeEin(code);
+		await warteAufWartende(2);
+		await sperre.loesen();
+		await bestaetigt;
+		expect(await einloesen).toMatchObject({ gelungen: false, ausgang: 'unbekannt' });
+	});
+
+	it('verklemmt sich nicht, wenn das Einlösen mit Widerruf, Schliessen oder Abmelden zusammenfällt', async () => {
+		const wege: [string, (l: Lage) => Promise<unknown>][] = [
+			['Widerruf', async (l) => widerrufeVollmacht(h(), l.id, (await offene(l, 'Aebi'))[0].id, 'Prüflauf')],
+			['Schliessen', (l) => schliesseVersammlung(h(), l.id)],
+			['Abmelden', (l) => widerrufeSitzungen(h(), l.id, l.p.Aebi.parteiId)]
+		];
+		for (const [name, weg] of wege) {
+			for (const einloesenZuerst of [true, false]) {
+				const l = await lage(`Einlösen neben ${name} ${einloesenZuerst}`);
+				await lasseDurchDritteEin(h(), l.id, {
+					bevollmaechtigtName: 'Ruth Kunz', vertritt: [l.p.Aebi.id], nachweisVorgelegt: true
+				});
+				await l.ausgabecode('Aebi');
+				const code = (await gibCodeAus(h(), l.id, l.p.Aebi.parteiId)).code;
+				// Beide kommen an der Sitzung des angemeldeten Geräts vorbei.
+				const sperre = await halteSperre((tx) => tx`
+					SELECT 1 FROM access_session s JOIN meeting_access a ON a.id = s.meeting_access_id
+					 WHERE a.meeting_id = ${l.id} AND s.revoked_at IS NULL FOR UPDATE OF s`);
+				const folge = [() => loeseCodeEin(code), () => weg(l)];
+				if (!einloesenZuerst) folge.reverse();
+				const erster = folge[0]();
+				await warteAufWartende(1);
+				const zweiter = folge[1]();
+				await warteAufWartende(2);
+				await sperre.loesen();
+				const e = await Promise.allSettled([erster, zweiter]);
+				expect(e.map((x) => (x.status === 'rejected' ? String(x.reason) : 'gut')), name).toEqual(['gut', 'gut']);
+				// Nach dem Schliessen kommt niemand mehr herein, wer immer zuerst da war.
+				if (name === 'Schliessen') {
+					const [einloesen] = einloesenZuerst ? e : [...e].reverse();
+					const { merkmal } = (einloesen as PromiseFulfilledResult<{ merkmal?: string }>).value;
+					expect((await loeseSitzungAuf(merkmal ?? '')).gueltig).toBe(false);
+				}
+			}
+		}
+	});
+
+	it('gibt bei zwei Geräten mit demselben Code zugleich nur einem den Zugang', async () => {
+		const l = await lage('Zwei Geräte');
+		const code = (await gibCodeAus(h(), l.id, l.p.Aebi.parteiId)).code;
+		const sperre = await halteSperre((tx) => tx`
+			SELECT 1 FROM meeting_access WHERE meeting_id = ${l.id} AND snapshot_party_id = ${l.p.Aebi.id} FOR UPDATE`);
+		const laeufe = [loeseCodeEin(code), loeseCodeEin(code)];
+		await warteAufWartende(2);
+		await sperre.loesen();
+		const e = await Promise.all(laeufe);
+		expect(e.map((x) => x.gelungen).sort()).toEqual([false, true]);
+	});
+
+	it('liegt nie nach dem Ende der Vollmacht', async () => {
+		const l = await lage('Bestätigt und widerrufen');
+		const v = await erfasseVollmacht(h(), l.id, {
+			vertreteneId: l.p.Aebi.id, bevollmaechtigtId: l.p.Bucher.id
+		});
+		await vermerkeVorlage(h(), l.id, v.id);
+		const sperre = await halteSperre((tx) => reiheAnwesenheitEin(tx, l.id));
+		const bestaetigt = bestaetigeVollmacht(h(), l.id, v.id);
+		await warteAufWartende(1);
+		const widerruf = widerrufeVollmacht(h(), l.id, v.id, 'Prüflauf');
+		await warteAufWartende(2);
+		await sperre.loesen();
+		await Promise.all([bestaetigt, widerruf]);
+		const [z] = await admin<{ folge: boolean }[]>`
+			SELECT ended_at >= confirmed_at AS folge FROM proxy WHERE id = ${v.id}
+		`;
+		expect(z.folge).toBe(true);
 	});
 });

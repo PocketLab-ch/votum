@@ -25,6 +25,7 @@ import {
 	karteImMiteigentum,
 	laufe,
 	REGLEMENTSBRUCHHINWEIS,
+	pruefeBegruendung,
 	setzeErfordernis,
 	uebersteuere,
 	urheberschaft,
@@ -651,6 +652,12 @@ export const actions: Actions = {
 				kopfbasis: (text(daten.get('kopfbasis')) || undefined) as never,
 				quotenbasis: (text(daten.get('quotenbasis')) || undefined) as never
 			};
+			/*
+			 * **Ohne Baum braucht es die Begründung ebenso**, wie die Seite sie
+			 * verlangt. Hier und nicht in `setzeErfordernis`: Das Handbuch zum
+			 * Quorum (`/quorum`) setzt ohne Traktandum und darf darauf verzichten.
+			 */
+			if (!astId) pruefeBegruendung(begruendung);
 			const vorschlag = astId
 				? await regelanwendungAmTraktandum(
 						locals.benutzer.operatorId,

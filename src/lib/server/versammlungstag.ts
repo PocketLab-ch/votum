@@ -28,6 +28,7 @@ import {
 	schliesseVersammlung
 } from './versammlungen';
 import { vereinheitlicheListe } from './geschaeft';
+import { sperreMitTraktanden } from './traktandensperre';
 import { holeAuswertung } from './auswertung';
 import { holeTraktanden } from './traktanden';
 import { durchFolgeantraegeEntschieden, holeFolgeantragslagen } from './protokoll';
@@ -595,6 +596,19 @@ export async function nimmInTagAuf(
 	}
 
 	await alsBetreiber(handelnder.operatorId, async (tx) => {
+		await sperreMitTraktanden(tx, meetingId);
+		/*
+		 * **Kommt sie von einem anderen Abend, endet die Bindung an dessen Liste**,
+		 * wie beim Lösen (`nimmAusTag`). Sonst schriebe der alte Abend weiter in
+		 * ein Haus, das dort nicht mehr tagt. Eine versiegelte behält sie: Ihre
+		 * Traktanden ändert niemand mehr, auch der alte Abend nicht.
+		 */
+		await tx`
+			UPDATE agenda_item a SET business_id = NULL, manual_number = NULL, business_position = NULL
+			  FROM business b, meeting m
+			 WHERE a.meeting_id = ${meetingId} AND b.id = a.business_id AND b.meeting_day_id <> ${tagId}
+			   AND m.id = a.meeting_id AND m.state <> 'versiegelt'
+		`;
 		await tx`
 			UPDATE meeting SET meeting_day_id = ${tagId}, day_position = ${stelle}
 			WHERE id = ${meetingId}
@@ -647,6 +661,8 @@ export async function nimmAusTag(
 	meetingId: Id
 ): Promise<{ tagId: Id | null; stelle: number }> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		// Traktanden vor der Versammlung, wie jeder Weg am Abend (`sperreMitTraktanden`).
+		await sperreMitTraktanden(tx, meetingId);
 		const [vorher] = await tx<{ meeting_day_id: string | null; day_position: number | null }[]>`
 			SELECT meeting_day_id, day_position FROM meeting WHERE id = ${meetingId}
 		`;
@@ -679,7 +695,7 @@ export async function nimmAusTag(
 		 * über den Titel wieder ein.
 		 */
 		await tx`
-			UPDATE agenda_item SET business_id = NULL, manual_number = NULL
+			UPDATE agenda_item SET business_id = NULL, manual_number = NULL, business_position = NULL
 			 WHERE meeting_id = ${meetingId} AND business_id IS NOT NULL
 		`;
 		await schreibeVerlauf(

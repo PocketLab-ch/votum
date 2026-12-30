@@ -1290,6 +1290,24 @@ export function verlangeZustand(
 }
 
 /**
+ * Das Netz unter den Zustandsprüfungen von Freigabe, Rücknahme und Bearbeiten
+ * (Befund D6).
+ *
+ * Diese Wege sperren die Zeile, bevor sie den Zustand lesen, und jedes andere
+ * `UPDATE meeting` wartet auf diese Sperre. Ein `UPDATE`, das am alten Zustand
+ * nichts mehr findet, kommt deshalb nur vor, wenn einer davon umgebaut wird und
+ * die Sperre wegfällt oder hinter das Lesen rutscht. Dann soll der Satz die Lage
+ * nennen, statt dass still ein Zustand überschrieben wird.
+ */
+export function zustandGewechselt(): FachlicherFehler {
+	return new FachlicherFehler(
+		'zustand_unpassend',
+		'Die Versammlung hat inzwischen ihren Zustand gewechselt. Laden Sie die Seite neu.',
+		'zustand'
+	);
+}
+
+/**
  * Eröffnet die Versammlung.
  *
  * Ab hier zählt die Anwesenheit, und ab hier ist die Momentaufnahme

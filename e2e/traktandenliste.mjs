@@ -254,7 +254,7 @@ try {
 			/3 Gemeinschaften, je eine Ziffer/.test(erste),
 			`Kein Hinweis auf die drei Ziffern: «${erste}»`
 		);
-		behaupte(/ohne Beschluss/.test(erste), `Keine Marke «ohne Beschluss»: «${erste}»`);
+		behaupte(/Beschluss je Gemeinschaft/.test(erste), `Keine Marke «Beschluss je Gemeinschaft»: «${erste}»`);
 		const leiste = await seite.locator('nav li', { hasText: 'Traktanden' }).count();
 		behaupte(leiste > 0, 'In der Ablaufleiste fehlt der Schritt «Traktanden»');
 		return l.length + ' Punkte, keine Doppelzählung';

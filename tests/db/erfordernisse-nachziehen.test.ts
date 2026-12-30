@@ -43,7 +43,7 @@ import { wendeReglementAn } from '#lib/domain/reglement.js';
 import { holeRegelwerk } from '#lib/rules/index.js';
 import { erstelleEinheit } from '#lib/server/einheiten.js';
 import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
-import { gibVersammlungFrei } from '#lib/server/freigabe.js';
+import { erhebeFreigabelage, gibVersammlungFrei } from '#lib/server/freigabe.js';
 import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
 import { uebernimmTraktanden } from '#lib/server/vorlagen.js';
@@ -860,5 +860,28 @@ describe('Ein Rückkommen am angenommenen Ziel', () => {
 		);
 		expect(kopien, 'nichts wurde kopiert').toEqual([]);
 		await expect(veralteteErfordernisse(betreiber, eigenerStweg)).resolves.toEqual([]);
+	});
+});
+
+describe('Ein von Hand gesetztes Mehr ohne Begründung', () => {
+	it('gilt als nicht aus dem Regelwerk hergeleitet und hält die Seite nicht auf', async () => {
+		const { id: eigene } = await erstelleVersammlung(handelnder(betreiber), {
+			stwegId: stweg, datum: '2027-05-04', uhrzeit: '19:00', ort: 'Prüfsaal',
+			art: 'ordentlich', stufe: 'erste', betriebsart: 'gefuehrt'
+		});
+		const t = await erstelleTraktandum(handelnder(betreiber), {
+			meetingId: eigene,
+			titel: 'Von Hand ohne Begründung',
+			art: 'abstimmung',
+			antragswortlaut: 'Von Hand ohne Begründung wird beschlossen.',
+			antragstellerart: 'bewirtschaftung'
+		});
+		const e = setzeErfordernis(holeRegelwerk(), 'einfaches_mehr').ergebnis;
+		await haltErfordernisAmTraktandumFest(handelnder(betreiber), eigene, t.id, e);
+		const offen = await veralteteErfordernisse(betreiber, stweg);
+		expect(offen.map((o) => o.titel)).not.toContain('Von Hand ohne Begründung');
+		await erfordernisseNachziehen(handelnder(betreiber), stweg);
+		const lage = await erhebeFreigabelage(betreiber, eigene);
+		expect(JSON.stringify(lage.befund)).not.toMatch(/Von Hand ohne Begründung/);
 	});
 });

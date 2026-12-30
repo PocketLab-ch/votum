@@ -372,6 +372,16 @@ const QUOTENBASIS_VERLAUF: Woerterbuch = {
 	keine: 'kein Mehr nach Wertquoten verlangt'
 };
 
+/** Der Stichentscheid (`Stichentscheid` in `domain/types.ts`), wie das Formular der Gemeinschaft ihn nennt. */
+const STICHENTSCHEIDE_VERLAUF: Woerterbuch = {
+	keiner: 'kein Stichentscheid',
+	wertquote: 'die Wertquoten entscheiden',
+	verwalter: 'der Verwalter entscheidet',
+	vorsitz: 'die Person im Vorsitz entscheidet',
+	wertquote_verwalter: 'zuerst die Wertquoten, dann der Verwalter',
+	wertquote_vorsitz: 'zuerst die Wertquoten, dann die Person im Vorsitz'
+};
+
 /** Der Grenzfall unter `typ`, `gewaehlt` und `vorschlag`. */
 const GRENZFALL_VERLAUF: Woerterbuch = {
 	grenzfall: 'Grenzfall (es steht kein Erfordernis fest; abgestimmt wird erst nach einer Wahl von Hand)'
@@ -388,6 +398,10 @@ const GRENZFALL_VERLAUF: Woerterbuch = {
  */
 const JE_SCHLUESSEL: Readonly<Record<string, Woerterbuch>> = {
 	zaehlweise: ZAEHLWEISEN,
+	// Als Feld einer Änderung an der Gemeinschaft heisst sie wie die Spalte.
+	headCountMode: ZAEHLWEISEN,
+	tieBreak: STICHENTSCHEIDE_VERLAUF,
+	aiDisabledFunctions: KI_FUNKTIONSNAMEN,
 	// Beim Anlegen und als Feld einer Änderung (dort über `vorher`/`nachher`).
 	traegerschaft: TRAEGERSCHAFT_IN_WORTEN,
 	// Entscheid 0066, Migration 199: beim Anlegen und als geändertes Feld.

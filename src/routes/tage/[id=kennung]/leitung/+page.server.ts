@@ -177,6 +177,7 @@ import {
 	neuAnZweiterHinweis,
 	zirkularbeschlusshinweis
 } from '#lib/domain/mehrhinweise.js';
+import { NACH_FREIGABE_HINWEIS, nachFreigabeDazugekommen } from '#lib/domain/angekuendigt.js';
 import { kiEingerichtet } from '#lib/server/ki.js';
 import {
 	gibVerwaltungsangabe,
@@ -1216,6 +1217,13 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 						]
 					: [];
 			if (l16DesHauses && jetztTraktandum?.knoten.art === 'abstimmung') neu.push(l16DesHauses);
+			// Nach der Freigabe dazugekommen (Entscheid 0094), wie in der Leitung des Hauses.
+			if (
+				jetztTraktandum?.knoten.art === 'abstimmung' &&
+				nachFreigabeDazugekommen('laufend', traktandenDesHauses.map((x) => x.knoten)).has(jetztTraktandum.knoten.id)
+			) {
+				neu.unshift(NACH_FREIGABE_HINWEIS);
+			}
 			// L7 (Migration 183), wie in der Leitung des Hauses.
 			const ausstand = ausstandssaetzeVorDemEroeffnen(ohneAusstandDesHauses);
 			// L8 (Migration 184): der Satz zur Einstellung, je Wahl aus

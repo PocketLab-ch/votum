@@ -9,6 +9,7 @@
  */
 import type postgres from 'postgres';
 import type { Ereignis, Uebergang } from '#lib/domain/verlauf.js';
+import { alsKennung } from './kennungen';
 
 export interface Handelnder {
 	operatorId: string | null;
@@ -47,7 +48,7 @@ export async function schreibeVerlauf(
 				${handelnder.label},
 				${e.art},
 				${e.gegenstandArt ?? null},
-				${e.gegenstandId ?? null},
+				${/* Eine Kennung klein, so wie `verlaufsabfrage.ts` sie sucht. */ alsKennung(e.gegenstandId) ?? e.gegenstandId ?? null},
 				${tx.json((e.angaben ?? {}) as never)},
 				${quelle}
 			)

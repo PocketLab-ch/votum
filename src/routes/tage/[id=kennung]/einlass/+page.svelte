@@ -404,8 +404,8 @@
 					/>
 					<span class="hilfe">
 						Eine Anmeldung für alle Häuser, in denen die Person stimmberechtigt ist. Wo sie
-						schon steht, entsteht kein zweiter Eintrag; war sie dort vertreten, endet die
-						Vollmacht.
+						schon selbst da ist, entsteht kein zweiter Eintrag; war sie dort vertreten, endet
+						die Vollmacht, und sie gilt ab jetzt als selbst da.
 					</span>
 				</label>
 				{#if data.papierfrageIrgendwo}
@@ -447,8 +447,8 @@
 					gewicht="haupt"
 					frage={gewaehltePerson ? `${gewaehltePerson.name} einlassen?` : 'Person einlassen?'}
 					folge={gewaehltePerson
-						? `Anmeldung in ${gewaehltePerson.gemeinschaften.join(', ')} — wo die Person schon anwesend ist, entsteht kein zweiter Eintrag. War sie dort vertreten, endet die Vollmacht.`
-						: 'Wo die Person schon anwesend ist, entsteht kein zweiter Eintrag. War sie dort vertreten, endet die Vollmacht.'}
+						? `Anmeldung in ${gewaehltePerson.gemeinschaften.join(', ')} — wo die Person schon selbst da ist, entsteht kein zweiter Eintrag. War sie dort vertreten, endet die Vollmacht, und sie gilt ab jetzt als selbst da.`
+						: 'Wo die Person schon selbst da ist, entsteht kein zweiter Eintrag. War sie dort vertreten, endet die Vollmacht, und sie gilt ab jetzt als selbst da.'}
 					bestaetigen="Einlassen"
 				/>
 			</form>

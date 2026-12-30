@@ -16,7 +16,8 @@ import {
 	type Uebernahmebefund,
 	type Uebernahmequelle
 } from '#lib/domain/traktandenvorlage.js';
-import { zieheOrdnungNach } from './geschaeft';
+import { erfordernisGesetzt } from '#lib/domain/traktanden.js';
+import { sperreOffeneHaeuser, traktandumDesAbendsAngelegt, zieheOrdnungNach } from './geschaeft';
 import { holeFassungsabdruckIn } from './protokoll';
 import { datumLang, kalendertag } from '#lib/domain/datum.js';
 import {
@@ -223,7 +224,7 @@ export async function uebernimmMuster(
 	handelnder: Handelnder & { operatorId: string },
 	tagId: Id,
 	schluessel: string[]
-): Promise<{ traktanden: number; haeuser: number; titel: string[] }> {
+): Promise<{ traktanden: number; haeuser: number; titel: string[]; nachFreigabe: string[] }> {
 	const { fehlen } = await fehlendeMuster(handelnder.operatorId, tagId);
 	const gewaehlt = fehlen.filter((v) => schluessel.includes(v.schluessel));
 	if (gewaehlt.length === 0) {
@@ -237,8 +238,9 @@ export async function uebernimmMuster(
 	const ergebnis = await alsBetreiber(handelnder.operatorId, async (tx) => {
 		// Nur was noch nicht eröffnet ist — dieselbe Schranke wie beim Anlegen
 		// eines Geschäfts von Hand.
-		const haeuser = await tx<{ id: string; stweg_id: string }[]>`
-			SELECT m.id, m.stweg_id FROM meeting m
+		await sperreOffeneHaeuser(tx, tagId);
+		const haeuser = await tx<{ id: string; stweg_id: string; state: string; name: string }[]>`
+			SELECT m.id, m.stweg_id, m.state, s.name FROM meeting m JOIN stweg s ON s.id = m.stweg_id
 			 WHERE m.meeting_day_id = ${tagId} AND m.state IN ('entwurf', 'freigegeben')
 			 ORDER BY m.day_position NULLS LAST
 		`;
@@ -341,6 +343,14 @@ export async function uebernimmMuster(
 					await holeLesartenIn(tx, { meetingId: h.id })
 				);
 				if (e) await schreibeErfordernisIn(tx, handelnder, id, e);
+				await schreibeVerlauf(
+					tx,
+					handelnder,
+					traktandumDesAbendsAngelegt({
+						id, meetingId: h.id, zustand: h.state, titel: w.titel, art: w.art, antragsteller: w.antragstellerart
+					})
+				);
+				if (e) await schreibeVerlauf(tx, handelnder, erfordernisGesetzt({ id, titel: w.titel }, e));
 				traktanden++;
 			}
 		}
@@ -359,7 +369,12 @@ export async function uebernimmMuster(
 			)
 		);
 
-		return { traktanden, haeuser: haeuser.length, titel: gewaehlt.map((v) => v.titel) };
+		return {
+			traktanden,
+			haeuser: haeuser.length,
+			titel: gewaehlt.map((v) => v.titel),
+			nachFreigabe: haeuser.filter((h) => h.state !== 'entwurf').map((h) => h.name)
+		};
 	});
 
 	await zieheOrdnungNach(handelnder, tagId);
@@ -385,7 +400,7 @@ export interface Uebernahmeangebot {
  * **Spontanes steht nicht im Angebot** (Produktentscheid 02.10.2026, «Ja,
  * weglassen»): Ein Rückkommen oder ein Folgeantrag gehört zum Ablauf der
  * Versammlung, in der er entstanden ist, und ein übernommenes Rückkommen trüge
- * den leeren Knoten, an dem die Reglementseite wirft. Wer den Punkt wieder
+ * den leeren Knoten, zu dem das Regelwerk keinen Fall kennt. Wer den Punkt wieder
  * will, legt ihn neu an. Dasselbe gilt für die Übernahme selbst, und dort als
  * Absage.
  */
@@ -450,7 +465,7 @@ export async function holeUebernahmeangebote(
 				  -- Kein Spontanes anbieten (Produktentscheid 02.10.2026 «Ja,
 				  -- weglassen»): Was im Saal entstanden ist, gehört zum
 				  -- Ablauf jener Versammlung, und ein so übernommenes Rückkommen
-				  -- trägt den leeren Knoten, an dem die Reglementseite wirft.
+				  -- trägt den leeren Knoten, zu dem das Regelwerk keinen Fall kennt.
 				  AND a.is_spontaneous = false
 				ORDER BY a.position
 			`;
@@ -626,7 +641,7 @@ async function kopiereTraktandumIn(
  * **Spontanes wird abgewiesen** (Produktentscheid 02.10.2026, «Ja, weglassen»),
  * mit eigener Absage statt stillem Auslassen: Ein im Saal entstandener Punkt
  * gehört zum Ablauf jener Versammlung, und ein übernommenes Rückkommen trüge
- * den leeren Knoten, an dem die Reglementseite wirft.
+ * den leeren Knoten, zu dem das Regelwerk keinen Fall kennt.
  *
  * bindung: traktandumIds — `if (q.stweg_id !== ziel.stweg_id) throw` weist
  *   jede Quelle ab, die nicht zur Gemeinschaft der Zielversammlung gehört;
@@ -642,7 +657,7 @@ export async function uebernimmTraktanden(
 
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		const [ziel] = await tx<{ state: string; stweg_id: string }[]>`
-			SELECT state, stweg_id FROM meeting WHERE id = ${meetingId}
+			SELECT state, stweg_id FROM meeting WHERE id = ${meetingId} FOR SHARE
 		`;
 		if (!ziel) throw new FachlicherFehler('unbekannt', 'Versammlung nicht gefunden.', 'id');
 		verlangeZustand({ zustand: ziel.state as never }, ['entwurf'], 'in den Traktanden ändern');

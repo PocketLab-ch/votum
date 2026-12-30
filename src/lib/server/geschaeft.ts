@@ -21,6 +21,8 @@ import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
+import { angekuendigtBleibt } from '#lib/domain/angekuendigt.js';
+import { erfordernisGesetzt } from '#lib/domain/traktanden.js';
 import {
 	fasseZusammen,
 	gemeinsameListe,
@@ -132,6 +134,137 @@ export interface GeschaeftEingabe {
 	erfordernis?: string | null;
 }
 
+/** Eine Versammlung des Abends, unter Sperre gelesen. */
+interface OffenesHaus {
+	id: string;
+	state: 'entwurf' | 'freigegeben' | 'laufend';
+}
+
+/**
+ * Sperrt die Traktanden des Abends und danach seine Versammlungen, soweit sie
+ * noch offen sind, und gibt diese mit ihrem Zustand zurück.
+ *
+ * **Wer am Abend an Traktanden schreibt, ruft das zuerst.** Freigeben, Eröffnen
+ * und Schliessen warten dann, bis der Abend fertig ist, und umgekehrt; der
+ * Zustand, nach dem hier entschieden wird, gilt bis zum Festschreiben.
+ *
+ * **Sperrfolge** wie `schliesseVersammlung`: alle Traktanden in einem Befehl
+ * nach Kennung, danach die Versammlungen (`docs/agents/entwicklung.md`).
+ * Geschlossene und versiegelte Versammlungen bleiben unberührt: Der Abend
+ * ändert an ihnen nichts mehr und wartet auch nicht auf ihr Siegel.
+ */
+export async function sperreOffeneHaeuser(
+	tx: postgres.TransactionSql,
+	tagId: Id
+): Promise<OffenesHaus[]> {
+	await tx`
+		SELECT 1 FROM agenda_item a JOIN meeting m ON m.id = a.meeting_id
+		 WHERE m.meeting_day_id = ${tagId} AND m.state IN ('entwurf', 'freigegeben', 'laufend')
+		 ORDER BY a.id FOR NO KEY UPDATE OF a
+	`;
+	return tx<OffenesHaus[]>`
+		SELECT id, state FROM meeting
+		 WHERE meeting_day_id = ${tagId} AND state IN ('entwurf', 'freigegeben', 'laufend')
+		 ORDER BY id FOR NO KEY UPDATE
+	`;
+}
+
+/** Ein Traktandum eines Geschäfts mit seinem Haus, für die Entscheide unten. */
+interface Hauszeile {
+	id: string;
+	meeting_id: string;
+	title: string;
+	motion_text: string | null;
+	item_kind: 'abstimmung' | 'kenntnisnahme';
+	from_template: boolean;
+	stweg_name: string;
+	state: string;
+	/** Stand auf der Einladung: freigegeben und dabei nummeriert. */
+	angekuendigt: boolean;
+	/** Im Saal aufgenommen. */
+	spontan: boolean;
+}
+
+/**
+ * Die Traktanden eines Geschäfts. Nach `sperreOffeneHaeuser` aufrufen.
+ *
+ * **Angekündigt** ist, was bei der Freigabe eine feste Nummer bekam
+ * (`released_number`, Migration 072). Was danach dazukam, trägt keine. Hat in
+ * einer freigegebenen Versammlung kein Traktandum eine, stammt die Freigabe aus
+ * der Zeit davor, und alle gelten als angekündigt.
+ */
+const leseHaeuser = (tx: postgres.TransactionSql, geschaeftId: Id): Promise<Hauszeile[]> =>
+	leseHaeuserVon(tx, [geschaeftId]);
+
+async function leseHaeuserVon(tx: postgres.TransactionSql, geschaeftIds: Id[]): Promise<Hauszeile[]> {
+	return tx<Hauszeile[]>`
+		SELECT a.id, a.meeting_id, a.title, a.motion_text, a.item_kind, a.from_template,
+		       s.name AS stweg_name, m.state,
+		       m.state <> 'entwurf' AND (a.released_number IS NOT NULL OR NOT EXISTS (
+		         SELECT 1 FROM agenda_item x
+		          WHERE x.meeting_id = a.meeting_id AND x.released_number IS NOT NULL
+		       )) AS angekuendigt,
+		       a.is_spontaneous AS spontan
+		  FROM agenda_item a
+		  JOIN meeting m ON m.id = a.meeting_id
+		  JOIN stweg s   ON s.id = m.stweg_id
+		 WHERE a.business_id = ANY(${geschaeftIds}::uuid[])
+		 ORDER BY m.day_position NULLS LAST, s.name, a.id
+	`;
+}
+
+/**
+ * Was an diesem Abend angekündigt ist und was erst nach der Freigabe dazukam,
+ * je Traktandum. Für die Liste: Sie bietet nur an, was der Server zulässt.
+ */
+export async function holeAnkuendigungslage(
+	operatorId: Id,
+	tagId: Id
+): Promise<{ angekuendigt: Set<string>; dazugekommen: Set<string> }> {
+	return alsBetreiber(operatorId, async (tx) => {
+		const geschaefte = await tx<{ id: string }[]>`SELECT id FROM business WHERE meeting_day_id = ${tagId}`;
+		const zeilen = await leseHaeuserVon(tx, geschaefte.map((g) => g.id));
+		return {
+			angekuendigt: new Set(zeilen.filter((z) => z.angekuendigt).map((z) => z.id)),
+			dazugekommen: new Set(
+				zeilen.filter((z) => z.state !== 'entwurf' && !z.angekuendigt && !z.spontan).map((z) => z.id)
+			)
+		};
+	});
+}
+
+const namen = (haeuser: { stweg_name: string }[]): string[] => [
+	...new Set(haeuser.map((h) => h.stweg_name))
+];
+
+/**
+ * Der Eintrag zu einem Traktandum, das der Abend in einem Haus anlegt.
+ *
+ * **Am Traktandum, nicht nur am Abend:** Nur so steht er im Verlauf der
+ * Versammlung und damit im Abschlusspaket. `nachFreigabe` sagt, dass es bei der
+ * Freigabe noch nicht auf der Liste stand (Produktentscheid 30.12.2026).
+ */
+export function traktandumDesAbendsAngelegt(t: {
+	id: Id;
+	meetingId: Id;
+	zustand: string;
+	titel: string;
+	art: 'abstimmung' | 'kenntnisnahme';
+	antragsteller: string;
+}) {
+	return ereignis(
+		EREIGNISARTEN.traktandumAngelegt,
+		{ art: 'agenda_item', id: t.id },
+		{
+			versammlung: t.meetingId,
+			titel: t.titel,
+			traktandumart: t.art,
+			antragsteller: t.antragsteller,
+			...(t.zustand === 'entwurf' ? {} : { nachFreigabe: true })
+		}
+	);
+}
+
 /**
  * Was Art und Antragswortlaut voneinander verlangen.
  *
@@ -172,7 +305,7 @@ export async function erstelleGeschaeft(
 	handelnder: Handelnder & { operatorId: string },
 	tagId: Id,
 	eingabe: GeschaeftEingabe
-): Promise<Geschaeft> {
+): Promise<Geschaeft & { nachFreigabe: string[] }> {
 	const titel = eingabe.titel?.trim() ?? '';
 	if (zeichenzahl(titel) < 3) {
 		throw new FachlicherFehler('titel_zu_kurz', 'Der Titel fehlt oder ist zu kurz.', 'titel');
@@ -192,6 +325,7 @@ export async function erstelleGeschaeft(
 	}
 
 	const angelegt = await alsBetreiber(handelnder.operatorId, async (tx) => {
+		await sperreOffeneHaeuser(tx, tagId);
 		// Nur Versammlungen dieses Abends, und nur solche, die noch offen für
 		// Traktanden sind. Eine bereits eröffnete Versammlung nachträglich zu
 		// ergänzen wäre ein Spontantraktandum und läuft über den dafür
@@ -255,6 +389,13 @@ export async function erstelleGeschaeft(
 				        ${titel}, ${art}, ${wortlaut},
 				        ${eingabe.inhalt?.trim() || null}, 'gemeinschaft', ${g.id})
 			`;
+			await schreibeVerlauf(
+				tx,
+				handelnder,
+				traktandumDesAbendsAngelegt({
+					id: traktandumId, meetingId: m.id, zustand: m.state, titel, art, antragsteller: 'gemeinschaft'
+				})
+			);
 
 			/*
 			 * Das Erfordernis **je Gemeinschaft** herleiten, nicht einmal für den
@@ -267,16 +408,13 @@ export async function erstelleGeschaeft(
 				const enthaltung = await holeEnthaltungseinstellungIn(tx, m.stweg_id);
 				const lesarten = await holeLesartenIn(tx, { meetingId: m.id });
 				const gewaehlt = waehleErfordernis(holeRegelwerk(), erfordernis).ergebnis;
-				await schreibeErfordernisIn(
-					tx,
-					handelnder,
-					traktandumId,
-					wendeReglementAn(gewaehlt, regeln, enthaltung, lesarten).erfordernis
-				);
+				const e = wendeReglementAn(gewaehlt, regeln, enthaltung, lesarten).erfordernis;
+				await schreibeErfordernisIn(tx, handelnder, traktandumId, e);
+				await schreibeVerlauf(tx, handelnder, erfordernisGesetzt({ id: traktandumId, titel }, e));
 			}
 		}
 
-		await ordneHaeuser(tx, tagId);
+		await ordneHaeuser(tx, handelnder, tagId);
 
 		await schreibeVerlauf(
 			tx,
@@ -289,7 +427,10 @@ export async function erstelleGeschaeft(
 		);
 
 		const alle = await holeGeschaefteIn(tx, tagId);
-		return alle.find((x) => x.id === g.id)!;
+		return {
+			...alle.find((x) => x.id === g.id)!,
+			nachFreigabe: namen(erlaubt.filter((m) => m.state !== 'entwurf'))
+		};
 	});
 
 	/*
@@ -434,6 +575,17 @@ export async function schreibeNummern(
 	 */
 	const paare = [...nummern.entries()];
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		// Meist stimmt alles schon: Dann nimmt das Öffnen der Liste keine Sperre.
+		const [{ offen }] = await tx<{ offen: boolean }[]>`
+			SELECT EXISTS (
+				SELECT 1 FROM (VALUES ${tx(paare.map(([id, nr]) => [id, nr]))}) AS v(id, nummer)
+				  JOIN agenda_item a ON a.id = v.id::uuid
+				  JOIN meeting m ON m.id = a.meeting_id
+				 WHERE a.manual_number IS DISTINCT FROM v.nummer AND m.state = 'entwurf'
+			) AS offen
+		`;
+		if (!offen) return 0;
+		await sperreOffeneHaeuser(tx, tagId);
 		/*
 		 * **Nur solange nicht eingeladen ist** (21.08.2026).
 		 *
@@ -499,15 +651,16 @@ async function leseGeschaeftAn(
  * Abend alle überschreiben, wäre die Anpassung je Haus jedes Mal verloren — und
  * niemand bemerkte es, weil die Liste danach einheitlich aussähe.
  *
- * Mitgezogen wird deshalb nur, was vorher wörtlich dem Geschäft entsprach. Die
- * Rückgabe sagt beides, damit die Meldung es nennen kann.
+ * Mitgezogen wird deshalb nur, was vorher wörtlich dem Geschäft entsprach, und
+ * nur, wo die Einladung es noch nicht angekündigt hat. Die Rückgabe sagt alles
+ * drei, damit die Meldung es nennen kann.
  */
 export async function bearbeiteGeschaeft(
 	handelnder: Handelnder & { operatorId: string },
 	tagId: Id,
 	geschaeftId: Id,
 	eingabe: { titel: string; antragswortlaut: string | null; art: 'abstimmung' | 'kenntnisnahme' }
-): Promise<{ mitgezogen: number; geblieben: number }> {
+): Promise<{ mitgezogen: number; geblieben: number; angekuendigt: string[] }> {
 	const titel = eingabe.titel?.trim() ?? '';
 	if (zeichenzahl(titel) < 3) {
 		throw new FachlicherFehler('titel_zu_kurz', 'Der Titel fehlt oder ist zu kurz.', 'titel');
@@ -516,23 +669,31 @@ export async function bearbeiteGeschaeft(
 	pruefeInhalt(eingabe.art, wortlaut);
 
 	const ergebnis = await alsBetreiber(handelnder.operatorId, async (tx) => {
+		await sperreOffeneHaeuser(tx, tagId);
 		const alt = await leseGeschaeftAn(tx, tagId, geschaeftId);
+		const haeuser = await leseHaeuser(tx, geschaeftId);
 
 		// Nur solange keine der beteiligten Versammlungen eröffnet ist: Ab der
 		// Eröffnung ist die Liste das, worüber die Versammlung befunden hat.
-		const eroeffnet = await tx<{ name: string }[]>`
-			SELECT DISTINCT s.name FROM agenda_item a
-			  JOIN meeting m ON m.id = a.meeting_id
-			  JOIN stweg s   ON s.id = m.stweg_id
-			 WHERE a.business_id = ${geschaeftId} AND m.state NOT IN ('entwurf', 'freigegeben')
-		`;
+		const eroeffnet = haeuser.filter((h) => !['entwurf', 'freigegeben'].includes(h.state));
 		if (eroeffnet.length > 0) {
 			throw new FachlicherFehler(
 				'schon_eroeffnet',
-				`Diese Versammlungen sind bereits eröffnet: ${eroeffnet.map((e) => e.name).join(', ')}. ` +
+				`Diese Versammlungen sind bereits eröffnet: ${namen(eroeffnet).join(', ')}. ` +
 					'Eine eröffnete Versammlung lässt ihre Geschäfte nicht mehr ändern.',
 				'id'
 			);
+		}
+
+		/*
+		 * **Angekündigtes bleibt, wie es auf der Einladung steht** (Produktentscheid
+		 * 30.12.2026), wie `nurImEntwurf` beim einzelnen Traktandum. Mitgezogen
+		 * werden die übrigen Häuser; steht es überall schon auf einer Einladung,
+		 * gibt es nichts zu ändern, und das sagt die Absage.
+		 */
+		const fest = haeuser.filter((h) => h.angekuendigt);
+		if (haeuser.length > 0 && fest.length === haeuser.length) {
+			throw angekuendigtBleibt('aendern', namen(fest));
 		}
 
 		await tx`
@@ -540,26 +701,58 @@ export async function bearbeiteGeschaeft(
 			 WHERE id = ${geschaeftId}
 		`;
 
-		const mit = await tx<{ id: string }[]>`
-			UPDATE agenda_item SET title = ${titel}, motion_text = ${wortlaut}, item_kind = ${eingabe.art}
-			 WHERE business_id = ${geschaeftId}
-			   AND btrim(title) = ${alt.title.trim()}
-			   AND coalesce(btrim(motion_text), '') = ${(alt.motion_text ?? '').trim()}
-			   AND item_kind = ${alt.item_kind}
-			RETURNING id
+		const mit = haeuser.filter(
+			(h) =>
+				!h.angekuendigt &&
+				h.title.trim() === alt.title.trim() &&
+				(h.motion_text ?? '').trim() === (alt.motion_text ?? '').trim() &&
+				h.item_kind === alt.item_kind
+		);
+		await tx`
+			UPDATE agenda_item SET title = ${titel}, motion_text = ${wortlaut}, item_kind = ${eingabe.art},
+			       -- Über eine Kenntnisnahme wird nicht beschlossen: ohne Erfordernis, wie in bearbeiteTraktandum.
+			       requirement_type = CASE WHEN ${eingabe.art} = 'kenntnisnahme' THEN NULL ELSE requirement_type END,
+			       requirement_reading = CASE WHEN ${eingabe.art} = 'kenntnisnahme' THEN NULL ELSE requirement_reading END,
+			       requirement_statutory = CASE WHEN ${eingabe.art} = 'kenntnisnahme' THEN NULL ELSE requirement_statutory END,
+			       requirement_reading_reconsidered = CASE WHEN ${eingabe.art} = 'kenntnisnahme' THEN NULL ELSE requirement_reading_reconsidered END,
+			       requirement_rule_secured = CASE WHEN ${eingabe.art} = 'kenntnisnahme' THEN NULL ELSE requirement_rule_secured END
+			 WHERE id = ANY(${mit.map((h) => h.id)}::uuid[])
 		`;
+		/*
+		 * **Je Traktandum ein Eintrag mit vorher und nachher**, wie beim einzelnen
+		 * Bearbeiten: Der Eintrag am Abend unten gehört zu keiner Versammlung und
+		 * steht deshalb in keinem Abschlusspaket.
+		 */
+		const neu = { titel, antragswortlaut: wortlaut, art: eingabe.art };
+		await schreibeVerlauf(
+			tx,
+			handelnder,
+			mit.flatMap((h) => {
+				const bisher = { titel: h.title, antragswortlaut: h.motion_text, art: h.item_kind };
+				const felder = Object.fromEntries(
+					(['titel', 'antragswortlaut', 'art'] as const)
+						.filter((f) => bisher[f] !== neu[f])
+						.map((f) => [f, { vorher: bisher[f], nachher: neu[f] }])
+				);
+				return Object.keys(felder).length === 0
+					? []
+					: [ereignis(EREIGNISARTEN.traktandumGeaendert, { art: 'agenda_item', id: h.id }, { felder })];
+			})
+		);
 		// Ein neuer Wortlaut nimmt die Vorab-Zustimmungen mit, wie im
 		// Traktandenformular (Fachprüfung A2, V1-1; Code-Review A2b, Befund 4).
-		// Dieser Weg schreibt auch in freigegebene Versammlungen, wo sich eine
-		// Vorab-Zustimmung bereits vermerken lässt.
+		// Vermerkt wird ab der Freigabe; nach deren Rücknahme oder an einem
+		// Traktandum, das danach dazukam, kann ein Vermerk hier noch stehen.
 		if ((wortlaut ?? '').trim() !== (alt.motion_text ?? '').trim()) {
 			for (const t of mit) {
 				await loescheVorabvermerkeNachNeuemWortlaut(tx, handelnder, t.id, titel);
 			}
 		}
-		const [{ alle }] = await tx<{ alle: number }[]>`
-			SELECT count(*)::int AS alle FROM agenda_item WHERE business_id = ${geschaeftId}
-		`;
+		const befund = {
+			mitgezogen: mit.length,
+			geblieben: haeuser.length - mit.length - fest.length,
+			angekuendigt: namen(fest)
+		};
 
 		await schreibeVerlauf(
 			tx,
@@ -567,17 +760,21 @@ export async function bearbeiteGeschaeft(
 			ereignis(
 				EREIGNISARTEN.geschaeftGeaendert,
 				{ art: 'meeting_day', id: alt.meeting_day_id },
-				{ geschaeft: geschaeftId, titel, mitgezogen: mit.count, geblieben: Number(alle) - mit.count }
+				{ geschaeft: geschaeftId, titel, ...befund }
 			)
 		);
 
-		return { mitgezogen: mit.count, geblieben: Number(alle) - mit.count, tagId: alt.meeting_day_id };
+		return { ...befund, tagId: alt.meeting_day_id };
 	});
 
 	// Die Art kann die Gliederung verschoben haben — abweichende Häuser erzeugen
 	// jetzt einen Sammelpunkt, und der ändert die Nummern darunter.
 	await schreibeNummern(handelnder, ergebnis.tagId);
-	return { mitgezogen: ergebnis.mitgezogen, geblieben: ergebnis.geblieben };
+	return {
+		mitgezogen: ergebnis.mitgezogen,
+		geblieben: ergebnis.geblieben,
+		angekuendigt: ergebnis.angekuendigt
+	};
 }
 
 /**
@@ -594,23 +791,22 @@ export async function loescheGeschaeft(
 	geschaeftId: Id
 ): Promise<{ titel: string; haeuser: number }> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		await sperreOffeneHaeuser(tx, tagId);
 		const g = await leseGeschaeftAn(tx, tagId, geschaeftId);
 
-		const eroeffnet = await tx<{ name: string }[]>`
-			SELECT DISTINCT s.name FROM agenda_item a
-			  JOIN meeting m ON m.id = a.meeting_id
-			  JOIN stweg s   ON s.id = m.stweg_id
-			 WHERE a.business_id = ${geschaeftId} AND m.state NOT IN ('entwurf', 'freigegeben')
-		`;
+		const haeuser = await leseHaeuser(tx, geschaeftId);
+		const eroeffnet = haeuser.filter((h) => !['entwurf', 'freigegeben'].includes(h.state));
 		if (eroeffnet.length > 0) {
 			throw new FachlicherFehler(
 				'schon_eroeffnet',
-				`Diese Versammlungen sind bereits eröffnet: ${eroeffnet.map((e) => e.name).join(', ')}. ` +
+				`Diese Versammlungen sind bereits eröffnet: ${namen(eroeffnet).join(', ')}. ` +
 					'Aus einer eröffneten Versammlung wird ein Traktandum nicht entfernt, sondern ' +
 					'zurückgezogen — das bleibt im Protokoll sichtbar.',
 				'id'
 			);
 		}
+		const fest = haeuser.filter((h) => h.angekuendigt);
+		if (fest.length > 0) throw angekuendigtBleibt('entfernen', namen(fest));
 
 		// Untertraktanden hängen an ihrem Elternteil und blockieren das Löschen.
 		// Sie wortlos mitzulöschen hiesse, Anträge zu entfernen, die niemand
@@ -704,17 +900,23 @@ export async function loescheGeschaeft(
  *
  * Nur die oberste Ebene: Untertraktanden hängen an ihrem Elternteil und werden
  * dort mitgezählt (`domain/traktandenbaum.ts`).
+ *
+ * **Nur offene Versammlungen.** In einer geschlossenen ist die Folge der
+ * Traktanden die des Abends, wie er verlaufen ist. Der Aufrufer hält die
+ * offenen mit `sperreOffeneHaeuser` fest.
  */
 async function ordneHaeuser(
 	tx: Parameters<Parameters<typeof alsBetreiber>[1]>[0],
+	handelnder: Handelnder,
 	tagId: Id
 ): Promise<void> {
-	const zeilen = await tx<{ id: string; meeting_id: string }[]>`
-		SELECT a.id, a.meeting_id
+	const zeilen = await tx<{ id: string; meeting_id: string; state: string; position: number }[]>`
+		SELECT a.id, a.meeting_id, m.state, a.position
 		  FROM agenda_item a
 		  JOIN meeting m ON m.id = a.meeting_id
 		  LEFT JOIN business b ON b.id = a.business_id
 		 WHERE m.meeting_day_id = ${tagId} AND a.parent_id IS NULL
+		   AND m.state IN ('entwurf', 'freigegeben', 'laufend')
 		 ORDER BY a.meeting_id, b.position NULLS LAST, a.position, a.id
 	`;
 
@@ -732,6 +934,30 @@ async function ordneHaeuser(
 		const nr = (stand.get(z.meeting_id) ?? 0) + 1;
 		stand.set(z.meeting_id, nr);
 		await tx`UPDATE agenda_item SET position = ${nr} WHERE id = ${z.id} AND position <> ${nr}`;
+	}
+
+	/*
+	 * **Hat sich die Folge in einer eingeladenen oder laufenden Versammlung
+	 * geändert, steht das an ihr**, wie beim einzelnen Verschieben: Der Eintrag am
+	 * Abend gehört zu keiner Versammlung. Im Entwurf ist sie noch nicht angekündigt.
+	 */
+	const jeHaus = Map.groupBy(
+		zeilen.filter((z) => z.state !== 'entwurf'),
+		(z) => z.meeting_id
+	);
+	for (const [meetingId, neu] of jeHaus) {
+		const vorher = [...neu].sort((a, b) => Number(a.position) - Number(b.position) || (a.id < b.id ? -1 : 1));
+		const anders = neu.filter((z, i) => z.id !== vorher[i].id).length;
+		if (anders === 0) continue;
+		await schreibeVerlauf(
+			tx,
+			handelnder,
+			ereignis(
+				EREIGNISARTEN.traktandenbaumGeordnet,
+				{ art: 'meeting', id: meetingId },
+				{ betroffeneZeilen: anders, grund: 'In der gemeinsamen Liste des Abends umgeordnet.' }
+			)
+		);
 	}
 }
 
@@ -838,6 +1064,7 @@ export async function setzeErfordernisAmGeschaeft(
 	}
 
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		await sperreOffeneHaeuser(tx, tagId);
 		// Der Rahmen zuerst: Sonst setzte diese Handlung das Erfordernis an einem
 		// Geschäft eines fremden Abends, und der Fehlschlag wäre still — die
 		// Abfrage darunter fände dessen Häuser ja. Die Zeile wird gleich
@@ -923,6 +1150,7 @@ export async function setzeErfordernisAmGeschaeft(
 			).erfordernis;
 			try {
 				await tx.savepoint((sp) => schreibeErfordernisIn(sp, handelnder, h.id, e));
+				await schreibeVerlauf(tx, handelnder, erfordernisGesetzt({ id: h.id, titel: h.title }, e));
 			} catch (f) {
 				// Gesammelt werden nur die Absagen zum Mehr der Einladung; der Vorsatz
 				// «weist das mildere Mehr ab» stimmte für andere nicht.
@@ -974,26 +1202,12 @@ export async function setzeBeteiligte(
 	tagId: Id,
 	geschaeftId: Id,
 	meetingIds: Id[]
-): Promise<{ dazu: string[]; weg: string[] }> {
+): Promise<{ dazu: string[]; weg: string[]; nachFreigabe: string[] }> {
 	const ergebnis = await alsBetreiber(handelnder.operatorId, async (tx) => {
+		await sperreOffeneHaeuser(tx, tagId);
 		const g = await leseGeschaeftAn(tx, tagId, geschaeftId);
 
-		const jetzt = await tx<
-			{
-				id: string;
-				meeting_id: string;
-				title: string;
-				from_template: boolean;
-				stweg_name: string;
-				state: string;
-			}[]
-		>`
-			SELECT a.id, a.meeting_id, a.title, a.from_template, s.name AS stweg_name, m.state
-			  FROM agenda_item a
-			  JOIN meeting m ON m.id = a.meeting_id
-			  JOIN stweg s   ON s.id = m.stweg_id
-			 WHERE a.business_id = ${geschaeftId}
-		`;
+		const jetzt = await leseHaeuser(tx, geschaeftId);
 		const habe = new Set(jetzt.map((z) => z.meeting_id));
 		const soll = new Set(meetingIds);
 
@@ -1044,6 +1258,9 @@ export async function setzeBeteiligte(
 				'meetings'
 			);
 		}
+
+		const fest = streichen.filter((z) => z.angekuendigt);
+		if (fest.length > 0) throw angekuendigtBleibt('herausnehmen', namen(fest));
 
 		// Was schon entschieden oder untergliedert ist, bleibt.
 		for (const z of streichen) {
@@ -1109,6 +1326,13 @@ export async function setzeBeteiligte(
 				VALUES (${id}, ${handelnder.operatorId}, ${m.id}, NULL, ${Number(pos)}, ${g.title},
 				        ${g.item_kind}, ${g.motion_text}, ${g.body}, 'gemeinschaft', ${geschaeftId})
 			`;
+			await schreibeVerlauf(
+				tx,
+				handelnder,
+				traktandumDesAbendsAngelegt({
+					id, meetingId: m.id, zustand: m.state, titel: g.title, art: g.item_kind, antragsteller: 'gemeinschaft'
+				})
+			);
 		}
 
 		await schreibeVerlauf(
@@ -1129,12 +1353,13 @@ export async function setzeBeteiligte(
 		return {
 			dazu: erlaubt.map((m) => m.stweg_name),
 			weg: streichen.map((z) => z.stweg_name),
+			nachFreigabe: namen(erlaubt.filter((m) => m.state !== 'entwurf')),
 			tagId: g.meeting_day_id
 		};
 	});
 
 	await zieheOrdnungNach(handelnder, ergebnis.tagId);
-	return { dazu: ergebnis.dazu, weg: ergebnis.weg };
+	return { dazu: ergebnis.dazu, weg: ergebnis.weg, nachFreigabe: ergebnis.nachFreigabe };
 }
 
 /**
@@ -1167,13 +1392,13 @@ export async function verschiebeInGeschaeft(
 		 * aus dem Rahmen. Damit liess sich die Ziffernfolge eines fremden Abends
 		 * umstellen, samt Verlaufseintrag dort.
 		 */
+		await sperreOffeneHaeuser(tx, tagId);
 		await leseGeschaeftAn(tx, tagId, geschaeftId);
-		const zeilen = await tx<{ id: string; stelle: number; meeting_day_id: string }[]>`
-			SELECT a.id,
-			       coalesce(a.business_position, m.day_position, 0) AS stelle,
-			       m.meeting_day_id
+		const zeilen = await tx<{ id: string; stweg_name: string; state: string }[]>`
+			SELECT a.id, s.name AS stweg_name, m.state
 			  FROM agenda_item a
 			  JOIN meeting m ON m.id = a.meeting_id
+			  JOIN stweg s ON s.id = m.stweg_id
 			 WHERE a.business_id = ${geschaeftId}
 			 ORDER BY a.business_position NULLS LAST, m.day_position NULLS LAST, a.id
 		`;
@@ -1193,6 +1418,16 @@ export async function verschiebeInGeschaeft(
 		}
 		if (vorId && !hier.has(vorId)) {
 			throw new FachlicherFehler('unbekannt', 'Die Zielstelle gehört nicht zu diesem Traktandum.', 'vor');
+		}
+		// Die Ziffern sind eine gemeinsame Folge: Steht eine davon fest, stehen alle.
+		const zu = zeilen.filter((z) => !['entwurf', 'freigegeben', 'laufend'].includes(z.state));
+		if (zu.length > 0) {
+			throw new FachlicherFehler(
+				'schon_geschlossen',
+				`Bereits geschlossen: ${namen(zu).join(', ')}. Die Reihenfolge der Gemeinschaften in diesem ` +
+					'Traktandum lässt sich deshalb nicht mehr ändern.',
+				'traktandum'
+			);
 		}
 
 		// Die gelesenen Stellen können Gleichstände enthalten (alle NULL, also die
@@ -1236,7 +1471,10 @@ export async function zieheOrdnungNach(
 	handelnder: Handelnder & { operatorId: string },
 	tagId: Id
 ): Promise<void> {
-	await alsBetreiber(handelnder.operatorId, (tx) => ordneHaeuser(tx, tagId));
+	await alsBetreiber(handelnder.operatorId, async (tx) => {
+		await sperreOffeneHaeuser(tx, tagId);
+		await ordneHaeuser(tx, handelnder, tagId);
+	});
 	await schreibeNummern(handelnder, tagId);
 }
 
@@ -1262,7 +1500,12 @@ export async function vereinheitlicheListe(
 	tagId: Id
 ): Promise<number> {
 	const eingesammelt = await alsBetreiber(handelnder.operatorId, async (tx) => {
-		const lose = await tx<
+		/*
+		 * **Nur aus offenen Versammlungen**: Das Öffnen der Liste ändert an einer
+		 * geschlossenen nichts, und an einer versiegelten wiese die Datenbank es
+		 * für den ganzen Abend ab.
+		 */
+		const leseLose = () => tx<
 			{
 				id: string;
 				meeting_id: string;
@@ -1276,9 +1519,14 @@ export async function vereinheitlicheListe(
 			  FROM agenda_item a
 			  JOIN meeting m ON m.id = a.meeting_id
 			 WHERE m.meeting_day_id = ${tagId}
+			   AND m.state IN ('entwurf', 'freigegeben', 'laufend')
 			   AND a.business_id IS NULL
 			   AND a.parent_id IS NULL
 		`;
+		// Meist ist nichts lose: Dann nimmt das Öffnen der Liste keine Sperre.
+		if ((await leseLose()).length === 0) return 0;
+		await sperreOffeneHaeuser(tx, tagId);
+		const lose = await leseLose();
 		if (lose.length === 0) return 0;
 
 		// Was der Abend schon führt — dort schliessen die losen zuerst an.
@@ -1345,7 +1593,7 @@ export async function vereinheitlicheListe(
 			await tx`UPDATE business SET position = ${i} WHERE id = ${s.id} AND position <> ${i}`;
 		}
 
-		await ordneHaeuser(tx, tagId);
+		await ordneHaeuser(tx, handelnder, tagId);
 
 		await schreibeVerlauf(
 			tx,
@@ -1401,6 +1649,7 @@ export async function verschiebeGeschaeft(
 		 */
 		const [tag] = await tx`SELECT 1 FROM meeting_day WHERE id = ${tagId}`;
 		if (!tag) throw new FachlicherFehler('unbekannt', 'Gemeinsame Versammlung nicht gefunden.', 'tagId');
+		await sperreOffeneHaeuser(tx, tagId);
 		const zeilen = await tx<{ id: string; position: number }[]>`
 			SELECT id, position FROM business WHERE meeting_day_id = ${tagId} ORDER BY position
 		`;
@@ -1427,7 +1676,7 @@ export async function verschiebeGeschaeft(
 		}
 		// Die Häuser ziehen mit: Die Nummer allein genügt nicht, sortiert wird dort
 		// nach der Position.
-		await ordneHaeuser(tx, tagId);
+		await ordneHaeuser(tx, handelnder, tagId);
 		await schreibeVerlauf(
 			tx,
 			handelnder,

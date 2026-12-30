@@ -5,6 +5,7 @@
  * schreibt sein Ergebnis samt Ereignissen in einer Transaktion (AD-1).
  */
 import postgres from 'postgres';
+import { erfordernisGesetzt } from '#lib/domain/traktanden.js';
 import { FASSUNGEN, holeRegelwerk, knotenDerFassung } from '#lib/rules/index.js';
 import { alsBetreiber } from './db';
 import { fremdeGemeinschaft } from '#lib/domain/fehler.js';
@@ -1141,7 +1142,8 @@ async function veralteteErfordernisseIn(
 		 WHERE m.stweg_id = ${stwegId}
 		   AND m.state IN ('entwurf', 'freigegeben')
 		   AND a.item_kind = 'abstimmung'
-		   AND a.requirement_node IS NOT NULL
+		   -- Leer heisst: von Hand gesetzt, nicht aus dem Regelwerk hergeleitet.
+		   AND a.requirement_node <> ''
 		   AND a.requirement_reason IS NULL
 		 ORDER BY a.position
 	`;
@@ -1241,12 +1243,9 @@ async function veralteteErfordernisseIn(
 		 * Eine echte Fassung mit einem Knoten, den die geltende nicht kennt,
 		 * soll weiter laut werfen.
 		 *
-		 * **Nicht gedeckt ist der leere Knoten an echter Fassung** (Codeprüfung
-		 * 01.10.2026): `setzeErfordernis` schreibt `knotenId: ''`, und das
-		 * Rückkommen am angenommenen Ziel übernimmt ihn ohne Begründung. Ein
-		 * solches Traktandum wirft hier weiter. Offen im Plan
-		 * `docs/plan-beschluss-von-hand-2026-09-30.md`, «Offen aus Block 2»,
-		 * Punkt 8.
+		 * **Der leere Knoten an echter Fassung kommt hier nicht an.** Er heisst
+		 * «von Hand gesetzt» (`setzeErfordernis`); daraus lässt sich nichts neu
+		 * herleiten, und die Abfrage oben lässt ihn aus.
 		 */
 		if (!z.requirement_version || !Object.hasOwn(FASSUNGEN, z.requirement_version)) continue;
 
@@ -1554,6 +1553,12 @@ export async function erfordernisseNachziehen(
 	stwegId: Id
 ): Promise<{ nachgezogen: number; uebersprungen: string[] }> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		// Traktanden vor den Versammlungen und in einem Befehl, wie Freigabe und Abend.
+		await tx`
+			SELECT 1 FROM agenda_item a JOIN meeting m ON m.id = a.meeting_id
+			 WHERE m.stweg_id = ${stwegId} AND m.state IN ('entwurf', 'freigegeben')
+			 ORDER BY a.id FOR UPDATE OF a
+		`;
 		const offen = await veralteteErfordernisseIn(tx, stwegId);
 		if (offen.length === 0) return { nachgezogen: 0, uebersprungen: [] };
 
@@ -1565,6 +1570,7 @@ export async function erfordernisseNachziehen(
 				{
 					id: string;
 					meeting_id: string;
+					title: string;
 					requirement_node: string;
 					requirement_source: string | null;
 					requirement_reference: string | null;
@@ -1572,7 +1578,7 @@ export async function erfordernisseNachziehen(
 					meeting_state: string;
 				}[]
 			>`
-				SELECT a.id, a.meeting_id, a.requirement_node, a.requirement_source,
+				SELECT a.id, a.meeting_id, a.title, a.requirement_node, a.requirement_source,
 				       a.requirement_reference, a.requirement_rule_secured, m.state AS meeting_state
 				  FROM agenda_item a
 				  JOIN meeting m ON m.id = a.meeting_id
@@ -1602,6 +1608,7 @@ export async function erfordernisseNachziehen(
 			).erfordernis;
 			try {
 				await tx.savepoint((sp) => schreibeErfordernisIn(sp, handelnder, z.id, e));
+				await schreibeVerlauf(tx, handelnder, erfordernisGesetzt({ id: z.id, titel: z.title }, e));
 				geschriebeneIds.add(z.id);
 			} catch (f) {
 				if (!(f instanceof FachlicherFehler)) throw f;

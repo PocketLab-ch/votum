@@ -13,7 +13,7 @@ import { AUSSCHLUSSKLAGE_KNOTEN, EINSPRACHE_KNOTEN, type Erfordernis } from './e
 import type { Id } from './types';
 import type { Ausnahmegrund } from './ausnahmen';
 import type { Verwaltungsangabe } from './verwaltungsangabe';
-import { EREIGNISARTEN, ereignis, uebergang, type Uebergang } from './verlauf';
+import { EREIGNISARTEN, ereignis, uebergang, type Ereignis, type Uebergang } from './verlauf';
 import { zeichenzahl } from './zeichenzahl';
 
 /**
@@ -743,17 +743,27 @@ export function setzeTraktandumErfordernis(
 
 	return uebergang(
 		{ ...t, erfordernis: e, uebernommenAus: null },
-		ereignis(
-			EREIGNISARTEN.erfordernisGesetzt,
-			{ art: 'agenda_item', id: t.id },
-			{
-				traktandum: t.titel,
-				typ: e.typ,
-				fassung: e.fassung,
-				knoten: e.knotenId,
-				quelle: e.quelle,
-				risiko: e.risiko ?? false
-			}
-		)
+		erfordernisGesetzt(t, e)
+	);
+}
+
+/**
+ * Der Eintrag zum Mehr an einem Traktandum, für jeden Weg derselbe.
+ *
+ * **Am Traktandum**, auch wenn der Weg über den Abend oder die Gemeinschaft
+ * führt: Nur so steht er im Verlauf der Versammlung und im Abschlusspaket.
+ */
+export function erfordernisGesetzt(t: Pick<Traktandum, 'id' | 'titel'>, e: Erfordernis): Ereignis {
+	return ereignis(
+		EREIGNISARTEN.erfordernisGesetzt,
+		{ art: 'agenda_item', id: t.id },
+		{
+			traktandum: t.titel,
+			typ: e.typ,
+			fassung: e.fassung,
+			knoten: e.knotenId,
+			quelle: e.quelle,
+			risiko: e.risiko ?? false
+		}
 	);
 }

@@ -862,9 +862,10 @@ mit einem Glied gliedert nichts.
 **Wer mitmacht, lässt sich nachträglich ändern.** Im Aufklapper «Ändern» steht
 die Liste aller mittagenden Gemeinschaften zum Ankreuzen. Wer dazukommt, bekommt
 das Traktandum mit dem Wortlaut des Punktes; wer herausfällt, verliert es. Nicht
-herausnehmen lässt sich eine Gemeinschaft, bei der schon etwas daran hängt — eine
-Abstimmung oder ein Untertraktandum: Ein Beschluss ohne Traktandum wäre im
-Protokoll nicht mehr zuzuordnen.
+herausnehmen lässt sich eine Gemeinschaft, deren freigegebene Einladung das
+Traktandum schon ankündigt (unten, «Nach der Freigabe»), oder bei der schon etwas
+daran hängt — eine Abstimmung oder ein Untertraktandum: Ein Beschluss ohne
+Traktandum wäre im Protokoll nicht mehr zuzuordnen.
 
 **Die Reihenfolge der Ziffern folgt dem Ablauf des Abends** — derselben Ordnung
 wie Einlass und Tafel. Sie lässt sich je Traktandum davon abweichend ziehen: Muss
@@ -997,6 +998,34 @@ denselben Wortlaut trugen. Wer einen eigenen hat, behält ihn. Die Meldung nennt
 beide Zahlen — sonst wäre die Anpassung je Gemeinschaft bei jeder Korrektur
 still verloren.
 
+### Nach der Freigabe
+
+**Was auf einer freigegebenen Einladung steht, bleibt, wie es ist**: Titel,
+Wortlaut, Art und Nummer, und es lässt sich nicht von der Liste nehmen. Ändern
+Sie den Punkt in der gemeinsamen Liste, ändert er sich nur in den Gemeinschaften,
+deren Einladung noch nicht freigegeben ist, und die Meldung nennt die übrigen.
+Steht er überall schon auf einer Einladung, lässt sich der Text nicht mehr
+ändern.
+
+**Ist ein angekündigtes Traktandum falsch oder überholt**, rufen Sie es an der
+Versammlung auf. Zieht die Person, die den Antrag gestellt hat, ihn nicht zurück,
+entscheidet die Versammlung, ob sie ihn verschiebt oder darüber abstimmt; ein
+anderer Betrag oder Wortlaut geht als Folgeantrag. Halten Sie das Ergebnis fest,
+dann steht es im Protokoll. Stattdessen können Sie die Freigabe zurücknehmen, das
+Traktandum ändern und neu einladen, solange keine Vollmacht erfasst ist und die
+neue Einladung noch innert der Einladungsfrist bei allen ankommt.
+
+**Ein neues Traktandum nimmt Votum auch jetzt noch auf.** In der Liste trägt es
+die Marke «nach der Freigabe dazu», und Verlauf und Abschlusspaket halten es
+fest. Melden Sie es allen Eigentümern dieser Gemeinschaft innert der
+Einladungsfrist nach. Vor der Abstimmung steht bei der Sitzungsleitung ein
+Hinweis: Was nicht rechtzeitig angekündigt war, wird in der Regel nicht
+beschlossen, ausser das Reglement gestattet es ausdrücklich oder alle Eigentümer
+dieser Gemeinschaft sind da und niemand widerspricht (Universalversammlung).
+Fehlt beides, lässt sich ein Beschluss anfechten. Votum prüft und sperrt hier
+nicht; der Entscheid liegt bei der Sitzungsleitung, und eine Ausnahme gehört ins
+Protokoll.
+
 ### Mustertraktanden nachtragen
 
 Fehlt ein Punkt, der zu einer ordentlichen Versammlung gehört — versehentlich
@@ -1037,7 +1066,8 @@ falsch stehen, ist im Saal schlimmer als eine, die sich nicht verschieben lässt
 **Nur bis zur Freigabe.** Ist ein Haus freigegeben, behält es seine Nummern, auch
 wenn der Abend umgeordnet wird: Ab da steht auf der Einladung, was gilt.
 Die Reihenfolge zieht weiterhin mit — sie ist ein
-Ordnungsentscheid, die Nummer ist eine Ankündigung.
+Ordnungsentscheid, die Nummer ist eine Ankündigung. Ist die Versammlung eines
+Hauses geschlossen, bleibt dort auch die Reihenfolge, wie sie am Abend war.
 
 Innerhalb eines Sammelpunkts richtet sich die Reihenfolge nach dem Ablauf des
 Abends, also nach derselben Ordnung wie Einlass und Tafel.

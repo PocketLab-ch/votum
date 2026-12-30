@@ -17,6 +17,7 @@ import {
 	aendereGemeinschaft,
 	FachlicherFehler,
 	legeGemeinschaftAn,
+	vollmachtseinstellungen,
 	type AngelegteGemeinschaft,
 	type GemeinschaftEingabe,
 	type Gemeinschaftsart,
@@ -148,13 +149,22 @@ function ausDb(z: DbZeile): AngelegteGemeinschaft {
 /**
  * Die Kette der Vorfahren einer Gemeinschaft, von ihr aufwärts, ohne sie selbst.
  * Der Kern braucht sie, um einen Ring zu erkennen, bevor er entsteht.
+ *
+ * **Unter derselben Sperre wie der Auslöser** (`stweg_ringschutz`, Migration
+ * 208): Zwei Unterstellungen zugleich laufen nacheinander, und die zweite
+ * bekommt den Satz des Kerns statt der Schranke der Datenbank. `UNION` endet
+ * auch an einer Kette, die in sich zurückläuft.
  */
 async function vorfahren(tx: postgres.TransactionSql, id: Id | null): Promise<Id[]> {
 	if (!id) return [];
+	await tx`
+		SELECT pg_advisory_xact_lock(
+			hashtextextended('stweg-baum:' || current_setting('versammlung.operator_id'), 0))
+	`;
 	const zeilen = await tx<{ id: string }[]>`
 		WITH RECURSIVE aufwaerts AS (
 			SELECT id, parent_stweg_id FROM stweg WHERE id = ${id}
-			UNION ALL
+			UNION
 			SELECT s.id, s.parent_stweg_id
 			FROM stweg s JOIN aufwaerts a ON s.id = a.parent_stweg_id
 		)
@@ -447,6 +457,35 @@ export async function bearbeiteGemeinschaft(
 			SELECT reading_l9, reading_l13 FROM stweg WHERE id = ${id}
 		`;
 		const zuMiteigentum = neueArt === 'miteigentum';
+
+		/*
+		 * **Einstellungen zu Vollmachten wirken sofort, auch auf eine schon
+		 * eingeladene Versammlung** (Produktentscheid 30.12.2026: «Änderbar, mit
+		 * Spur im Paket»). Der Eintrag an der Gemeinschaft gehört zu keiner
+		 * Versammlung; deshalb bekommt jede betroffene ihren eigenen. Gesperrt,
+		 * damit eine Freigabe nicht zwischen Lesen und Festschreiben fällt.
+		 */
+		const zuVollmachten = vollmachtseinstellungen(u.ereignisse);
+		if (zuVollmachten) {
+			const betroffene = await tx<{ id: string; state: string }[]>`
+				SELECT id, state FROM meeting
+				 WHERE stweg_id = ${id} AND state IN ('entwurf', 'freigegeben', 'laufend')
+				 ORDER BY id FOR KEY SHARE
+			`;
+			await schreibeVerlauf(
+				tx,
+				handelnder,
+				betroffene
+					.filter((m) => m.state !== 'entwurf')
+					.map((m) =>
+						ereignis(
+							EREIGNISARTEN.vollmachtseinstellungGeaendert,
+							{ art: 'meeting', id: m.id },
+							{ felder: zuVollmachten }
+						)
+					)
+			);
+		}
 
 		await tx`
 			UPDATE stweg SET

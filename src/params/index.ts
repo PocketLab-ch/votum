@@ -13,5 +13,6 @@ import { defineParams } from '@sveltejs/kit/params';
 import { match as istKennung } from './kennung.ts';
 
 export const params = defineParams({
-	kennung: (wert: string) => (istKennung(wert) ? wert : undefined)
+	// Klein, wie die Datenbank sie führt: Der Verlauf vergleicht Kennungen als Text.
+	kennung: (wert: string) => (istKennung(wert) ? wert.toLowerCase() : undefined)
 });

@@ -123,5 +123,5 @@ export async function schreibeEreignis(
  * Deshalb steht sie auch als Erstes in der Transaktion, vor jeder Zeilensperre.
  */
 export async function reiheAnwesenheitEin(tx: postgres.TransactionSql, meetingId: Id): Promise<void> {
-	await tx`SELECT pg_advisory_xact_lock(hashtextextended(${`anwesenheit:${meetingId}`}, 0))`;
+	await tx`SELECT pg_advisory_xact_lock(hashtextextended('anwesenheit:' || ${meetingId}::uuid::text, 0))`;
 }

@@ -436,11 +436,19 @@ export type Eintreffen = Omit<Erfassung, 'weg'> & {
 export function bestaetigeEintreffen(
 	bisher: Anwesenheitsereignis[],
 	e: Eintreffen
-): Uebergang<{ neu: boolean; weg: Erfassungsweg }> {
+): Uebergang<{ neu: boolean; nunSelbst: boolean; weg: Erfassungsweg }> {
 	const stand = standVon(bisher);
-	if (stand?.zustand === 'anwesend') {
+	/*
+	 * **Wer vertreten da war und selbst kommt, ist ab jetzt persönlich da**
+	 * (Produktentscheid 30.12.2026: «Ab dem eigenen Eintreffen»). Die Partei
+	 * zählt schon, `neu` bleibt deshalb falsch; aber der Weg wechselt, und das
+	 * ist ein eigenes Ereignis mit eigenem Zeitpunkt. Beginn der Anwesenheit
+	 * und Beschlussfähigkeit bleiben, wie sie waren (`standVon` behält `seit`).
+	 */
+	const nunSelbst = stand?.zustand === 'anwesend' && stand.weg === 'vertretung';
+	if (stand?.zustand === 'anwesend' && !nunSelbst) {
 		// Kein zweites Ereignis; der Weg bleibt der des ersten Eintreffens.
-		return uebergang({ neu: false, weg: stand.weg ?? 'von_hand' });
+		return uebergang({ neu: false, nunSelbst: false, weg: stand.weg ?? 'von_hand' });
 	}
 
 	/*
@@ -452,7 +460,7 @@ export function bestaetigeEintreffen(
 	const weg = e.weg ?? ausAnmeldung ?? 'von_hand';
 
 	return uebergang(
-		{ neu: true, weg },
+		{ neu: !nunSelbst, nunSelbst, weg },
 		ereignis(
 			EREIGNISARTEN.anwesenheitBestaetigt,
 			{ art: 'meeting', id: e.meetingId },
@@ -469,6 +477,7 @@ export function bestaetigeEintreffen(
 				 * selbst: eine Aufzählung, bei der ein Fall vergessen ging.
 				 */
 				durchSitzungsleitung: !SELBSTWEGE.includes(weg),
+				...(nunSelbst ? { bisherVertreten: true } : {}),
 				bemerkung: e.bemerkung ?? null
 			}
 		)

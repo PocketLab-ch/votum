@@ -1,5 +1,6 @@
 import { lesartKartensatz } from '#lib/domain/auszaehlung.js';
 import { error, fail } from '@sveltejs/kit';
+import { NACH_FREIGABE_HINWEIS, nachFreigabeDazugekommen } from '#lib/domain/angekuendigt.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	ANTRAGSTELLERARTEN,
@@ -240,6 +241,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		traktanden.map((n) => n.knoten.antragstellerId).filter((id): id is string => Boolean(id))
 	);
 
+	const dazugekommen = nachFreigabeDazugekommen(versammlung.zustand, traktanden.map((n) => n.knoten));
+
 	return {
 		versammlung,
 		aenderbar: istImEntwurf(versammlung),
@@ -322,6 +325,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 			// einer zweiten Versammlung, auch ohne gesetztes Erfordernis.
 			// L5 je Wahl, vor der Freigabe die der Gemeinschaft (Migration 174).
 			neuAnZweiter: neueAnZweiter.has(n.knoten.id) ? neuAnZweiterHinweis(lesarten.L5, false) : null,
+			// Nach der Freigabe dazugekommen (Entscheid 0094), wie auf den Leitungsseiten.
+			nachFreigabe:
+				n.knoten.art === 'abstimmung' && dazugekommen.has(n.knoten.id) ? NACH_FREIGABE_HINWEIS : null,
 			ausstand: (ausstandJeTraktandum.get(n.knoten.id) ?? []).map((a) => ({
 				id: a.id,
 				kennung: a.parteiId,

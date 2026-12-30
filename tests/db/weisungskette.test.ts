@@ -22,7 +22,9 @@ import { gibVersammlungFrei } from '#lib/server/freigabe.js';
 import { bestaetigeAnwesenheit } from '#lib/server/anwesenheit.js';
 import { haltErfordernisAmTraktandumFest, holeTraktanden } from '#lib/server/traktanden.js';
 import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
+import { actions } from '../../src/routes/versammlungen/[id=kennung]/weisungen/+page.server';
 import {
+	halteWeisungFest,
 	holeWeisungsstand,
 	leiteWeisungenAbSammel,
 	setzeWeisungsbindung,
@@ -359,5 +361,47 @@ describe('Die Weisungskette', () => {
 		expect(befund.gelungen).toHaveLength(1);
 		expect(befund.offen.map((o) => o.name)).toEqual(['Kettenhaus A']);
 		expect(befund.offen[0].grund).toContain('keine Weisungsregel');
+	});
+});
+
+describe('Eine Weisung von Hand', () => {
+	const rampe = async () =>
+		(await holeTraktanden(betreiber, megVersammlung)).find((x) => x.knoten.titel === 'Rampe beim Hintereingang')!
+			.knoten.id;
+	const partei = async () => {
+		const [p] = await imKontext(betreiber, (tx) =>
+			tx<{ id: string }[]>`SELECT id FROM party WHERE stweg_id = ${megId} ORDER BY display_name LIMIT 1`
+		);
+		return p.id;
+	};
+	const sende = async (felder: Record<string, string>) => {
+		const daten = new FormData();
+		for (const [k, w] of Object.entries(felder)) daten.set(k, w);
+		return (await actions.erfassen({
+			request: new Request('http://pruefung.example/', { method: 'POST', body: daten }),
+			locals: { benutzer: { id: benutzer, operatorId: betreiber, displayName: 'Prüferin', role: 'admin' } },
+			params: { id: megVersammlung }
+		} as never)) as { status?: number; hinweis?: string };
+	};
+
+	it('nimmt nur die Herkunft an, die eine Person angeben kann', async () => {
+		const felder = { traktandum: await rampe(), partei: await partei(), haltung: 'nein', bemerkung: 'Brief vom 3. Mai' };
+		for (const herkunft of ['auffangregel', 'beschluss', '', 'anderes']) {
+			expect((await sende({ ...felder, herkunft })).status, herkunft).toBe(400);
+		}
+		expect((await sende({ ...felder, herkunft: 'erklaerung' })).hinweis).toBe('Die Weisung ist festgehalten.');
+	});
+
+	it('nennt das Traktandum im Verlauf so, wie die Datenbank es führt', async () => {
+		const id = await rampe();
+		await halteWeisungFest(wer(), megVersammlung, {
+			traktandumId: id.toUpperCase(), parteiId: await partei(), haltung: 'ja', herkunft: 'erklaerung',
+			bemerkung: 'Brief vom 4. Mai'
+		});
+		const [z] = await imKontext(betreiber, (tx) => tx<{ traktandum: string }[]>`
+			SELECT detail->>'traktandumId' AS traktandum FROM audit_entry
+			 WHERE subject_id = ${megVersammlung} AND event_type LIKE 'instruction%' ORDER BY id DESC LIMIT 1
+		`);
+		expect(z.traktandum).toBe(id);
 	});
 });

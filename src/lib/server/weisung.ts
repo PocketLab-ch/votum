@@ -345,7 +345,7 @@ export async function halteWeisungFest(
 				{
 					traktandum: t.title,
 					// Für das Siegelpaket: Ein Titel lässt sich ändern und wieder verwenden.
-					traktandumId: eingabe.traktandumId,
+					traktandumId: z.agenda_item_id,
 					haus: partei.display_name,
 					haltung: eingabe.haltung,
 					herkunft: eingabe.herkunft,

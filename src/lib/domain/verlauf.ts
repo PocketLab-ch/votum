@@ -351,6 +351,12 @@ export const EREIGNISARTEN = {
 	 */
 	versammlungGeloescht: 'meeting.deleted',
 	betriebsartGewechselt: 'meeting.mode.changed',
+	/**
+	 * Höchstzahl der Vollmachten oder Vollmacht über den Zugang an der
+	 * Gemeinschaft geändert, während diese Versammlung schon eingeladen war oder
+	 * lief. Am Gegenstand Versammlung, damit es im Abschlusspaket steht.
+	 */
+	vollmachtseinstellungGeaendert: 'meeting.proxy.settings.changed',
 
 	traktandumAngelegt: 'agenda.item.created',
 	traktandumGeaendert: 'agenda.item.updated',
@@ -978,6 +984,7 @@ const BESCHRIFTUNGEN: Record<string, string> = {
 	'business.deleted': 'Traktandum von der gemeinsamen Liste genommen',
 	'meeting.created': 'Versammlung angelegt',
 	'meeting.updated': 'Versammlung geändert',
+	'meeting.proxy.settings.changed': 'Einstellung zu Vollmachten nach der Freigabe geändert',
 	'meeting.deleted': 'Versammlung gelöscht',
 	'meeting.mode.changed': 'Betriebsart gewechselt',
 	'stweg.removed': 'Gemeinschaft entfernt',
@@ -1132,10 +1139,13 @@ export const ANGABEN_WOERTER: Record<string, string> = {
 	address: 'Adresse',
 	adresse: 'Adresse',
 	adresse_gewechselt: 'Adresse gewechselt',
+	aiDisabledFunctions: 'Ausgenommene KI-Funktionen',
+	aiEnabled: 'KI-Unterstützung zugelassen',
 	aktion: 'Aktion',
 	alleSeiten: 'Alle Seiten',
 	am: 'Am',
 	angeheftet: 'Angeheftet',
+	angekuendigt: 'Unverändert, weil schon angekündigt',
 	angelegt: 'Angelegt',
 	angenommen: 'Angenommen',
 	angeschlossen: 'Angeschlossen',
@@ -1157,6 +1167,7 @@ export const ANGABEN_WOERTER: Record<string, string> = {
 	aus_person: 'Bisherige Person',
 	ausstaende: 'Ebenfalls entfallene Ausstände',
 	begruendung: 'Begründung',
+	bisherVertreten: 'Bis dahin vertreten',
 	einwand: 'Eingewendete Bestimmung',
 	// Ob der Ersatzdienst den Zeitstempel bezeugt hat (13.11.2026, an
 	// `meeting.sealed` und `meeting.seal.timestamped`).
@@ -1203,6 +1214,18 @@ export const ANGABEN_WOERTER: Record<string, string> = {
 	andereNein: 'Nein, zweite Zählung',
 	andereEnthaltung: 'Enthaltung, zweite Zählung',
 	entscheid: 'Entscheid',
+	headCountMode: 'Zählweise der Kopfstimmen',
+	headCountRuleSource: 'Fundstelle zur Zählweise',
+	nachFreigabe: 'Nach der Freigabe der Einladung dazugekommen',
+	parentStwegId: 'Übergeordnete Gemeinschaft',
+	parkingCountsAsHead: 'Nebenobjekte zählen als Kopfstimme',
+	proxyByAccess: 'Vollmacht über den persönlichen Zugang',
+	proxyByAccessSource: 'Fundstelle zur Vollmacht über den Zugang',
+	proxyLimit: 'Höchstzahl der Vollmachten je Person',
+	proxyLimitRuleSource: 'Fundstelle zur Höchstzahl der Vollmachten',
+	qualifiedPerUnit: 'Qualifiziertes Mehr je Einheit gezählt',
+	tieBreak: 'Stichentscheid bei Gleichstand',
+	tieBreakRuleSource: 'Fundstelle zum Stichentscheid',
 	zweiteStimme: 'Person im Vorsitz selbst Eigentümerin oder Eigentümer',
 	entwertete_sitzungen: 'Beendete Anmeldungen',
 	erfasstDurch: 'Erfasst durch',
@@ -1622,7 +1645,9 @@ const VERMERK_SCHLUESSEL: ReadonlySet<string> = new Set([
 	'konsultativNachL5',
 	// Vom Ersatzdienst bezeugt (13.11.2026): nur zeigen, wenn es zutrifft.
 	// Sonst trüge jedes Siegel, auch eines ohne Zeitstempeldienst, «nein».
-	'ersatz'
+	'ersatz',
+	'nachFreigabe',
+	'bisherVertreten'
 ]);
 
 /**

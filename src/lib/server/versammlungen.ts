@@ -11,6 +11,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type postgres from 'postgres';
 import { reiheAnwesenheitEin } from './anwesenheitsereignisse';
 import { alsBetreiber, sql } from './db';
+import { sperreMitTraktanden } from './traktandensperre';
 import { schreibeUebergang, schreibeVerlauf, type Handelnder } from './audit';
 import { holeLesartenIn } from './lesarten';
 import { legePflichttraktandenAn, uebertrageOffeneTraktanden } from './vorlagen';
@@ -34,6 +35,7 @@ import {
 	setzeAktuellesTraktandum,
 	verlangeZustand,
 	wechsleBetriebsart,
+	zustandGewechselt,
 	type Betriebsart,
 	type Versammlung,
 	type Zweitversammlungsfrist,
@@ -463,6 +465,7 @@ async function schreibeAbhaengigeVermerke(
 ): Promise<void> {
 	const abhaengige = await tx<{ id: string; meeting_date: Date; state: Versammlungszustand }[]>`
 		SELECT id, meeting_date, state FROM meeting WHERE previous_meeting_id = ${id}
+		 ORDER BY id FOR NO KEY UPDATE
 	`;
 	for (const a of abhaengige) {
 		const ihrDatum = tag(a.meeting_date);
@@ -574,7 +577,12 @@ export async function bearbeiteVersammlung(
 	eingabe: VersammlungEingabe
 ): Promise<Versammlung> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
-		const [z] = await tx<MeetingZeile[]>`SELECT * FROM meeting WHERE id = ${id}`;
+		/*
+		 * **Unter Sperre gelesen**: Datum, Stufe und Vorgängerin stehen ab der
+		 * Freigabe fest. Eine Freigabe wartet, bis hier gespeichert ist, oder sie
+		 * war vorher da, und `aendereVersammlung` sagt ab.
+		 */
+		const [z] = await tx<MeetingZeile[]>`SELECT * FROM meeting WHERE id = ${id} FOR NO KEY UPDATE`;
 		if (!z) throw new Error('Versammlung nicht gefunden');
 
 		const vorgaengerDatum = await datumVon(tx, eingabe.vorgaengerId);
@@ -582,7 +590,7 @@ export async function bearbeiteVersammlung(
 		const u = aendereVersammlung(ausDb(z), { ...eingabe, vorgaengerDatum }, reglementsfrist);
 		const v = u.ergebnis;
 
-		await tx`
+		const gespeichert = await tx`
 			UPDATE meeting SET
 				meeting_date = ${v.datum},
 				start_time = ${v.uhrzeit},
@@ -595,8 +603,10 @@ export async function bearbeiteVersammlung(
 				tier_by_reading = ${v.stufeNachLesart === true},
 				interval_note = ${v.fristvermerk ?? null},
 				operation_mode = ${v.betriebsart}
-			WHERE id = ${id}
+			-- An den Zustand gebunden: hält auch, wenn ein künftiger Weg die Sperre vergisst.
+			WHERE id = ${id} AND state = ${z.state}
 		`;
+		if (gespeichert.count !== 1) throw zustandGewechselt();
 
 		// Erst nach dem UPDATE: Die abhängigen Vermerke sollen auf dem **neuen**
 		// Datum stehen, nicht auf dem alten.
@@ -631,6 +641,8 @@ export async function loescheVersammlung(
 	bestaetigt = false
 ): Promise<{ traktanden: number; dateien: number; bezeichnung: string }> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		// Eine Freigabe zugleich ist vorher fertig, dann sagt die Prüfung unten ab, oder sie wartet.
+		await sperreMitTraktanden(tx, id);
 		const [z] = await tx<
 			{
 				state: Versammlungszustand;
@@ -722,7 +734,8 @@ export async function setzeBetriebsart(
 	grund?: string
 ): Promise<Versammlung> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
-		const [z] = await tx<MeetingZeile[]>`SELECT * FROM meeting WHERE id = ${id}`;
+		// Unter Sperre: Ab dem Eröffnen steht die Betriebsart fest.
+		const [z] = await tx<MeetingZeile[]>`SELECT * FROM meeting WHERE id = ${id} FOR NO KEY UPDATE`;
 		if (!z) throw new Error('Versammlung nicht gefunden');
 
 		const u = wechsleBetriebsart(ausDb(z), neue, grund);
@@ -968,7 +981,9 @@ export async function eroeffneVersammlung(
 		// Verlaufseintrag unten und den Zustandswechsel und stünde im Saal ohne
 		// Eintrag und ohne Warnung. Bis 07.10.2026 hiess es «zwischen das
 		// Zurückstellen und den Zustandswechsel»; den Rückfall gibt es nicht mehr.
-		const [z] = await tx<MeetingZeile[]>`SELECT * FROM meeting WHERE id = ${id} FOR UPDATE`;
+		// Die Traktanden zuerst: `regleEinladungsmehrBeimEroeffnen` schreibt an ihnen.
+		await sperreMitTraktanden(tx, id);
+		const [z] = await tx<MeetingZeile[]>`SELECT * FROM meeting WHERE id = ${id}`;
 		if (!z) throw new Error('Versammlung nicht gefunden');
 
 		const u = eroeffne(ausDb(z));
@@ -1192,11 +1207,8 @@ export async function schliesseVersammlung(
 		 * der Schluss wartet dort und sieht ihn danach unter READ COMMITTED in
 		 * `schliesseOffeneAbstimmungen`.
 		 *
-		 * **Hingenommen:** Wege, die zuerst die Versammlung sperren und danach
-		 * ein Traktandum schreiben (`eroeffneVersammlung`), prüfen vorher den
-		 * Zustand und schreiben in einer laufenden Versammlung kein Traktandum.
-		 * Täte es einer, bräche PostgreSQL einen der zwei Läufe mit 40P01 ab,
-		 * ohne dass etwas geschrieben wäre.
+		 * **Eröffnen, Freigabe und der gemeinsame Abend** sperren in derselben
+		 * Folge (`sperreMitTraktanden`, `sperreOffeneHaeuser`).
 		 */
 		await tx`
 			SELECT 1 FROM agenda_item WHERE meeting_id = ${id} ORDER BY id FOR NO KEY UPDATE

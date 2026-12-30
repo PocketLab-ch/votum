@@ -8,6 +8,7 @@
  */
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
+import { sperreMitTraktanden } from './traktandensperre';
 import { schreibeUebergang, type Handelnder } from './audit';
 import {
 	gibFrei,
@@ -22,7 +23,7 @@ import {
 import { STAMMQUOTE } from '#lib/domain/einheiten.js';
 import { brauchtReglementsbeleg, FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import type { HeadCountMode, Id, Snapshot, SnapshotParty, Stichentscheid, UnitKind } from '#lib/domain/types.js';
-import type { Versammlung } from '#lib/domain/versammlung.js';
+import { zustandGewechselt, type Versammlung } from '#lib/domain/versammlung.js';
 import { AUSNAHMEN_VORGABE, type Universalvariante } from '#lib/domain/ausnahmen.js';
 import {
 	LESARTEN_VORGABE,
@@ -411,7 +412,7 @@ async function veralteteLesartenIn(
 		   -- ab, das der Kasten nicht zeigt, gäbe es keinen Weg hinaus
 		   -- (Codeprüfung Lesarten, Teil 1).
 		   AND item_kind = 'abstimmung' AND requirement_type IS NOT NULL
-		   AND requirement_node IS NOT NULL AND requirement_reason IS NULL
+		   AND requirement_node <> '' AND requirement_reason IS NULL
 		 ORDER BY position
 	`;
 	/*
@@ -564,23 +565,6 @@ async function veralteteLesartenIn(
 		});
 }
 
-/**
- * Das Netz unter den Zustandsprüfungen von Freigabe und Rücknahme (Befund D6).
- *
- * Beide Wege sperren die Zeile, bevor sie den Zustand lesen, und jedes andere
- * `UPDATE meeting` wartet auf diese Sperre. Ein `UPDATE`, das am alten Zustand
- * nichts mehr findet, kommt deshalb nur vor, wenn dieser Weg selbst umgebaut
- * wird und die Sperre wegfällt oder hinter das Lesen rutscht. Dann soll der
- * Satz die Lage nennen, statt dass still ein Zustand überschrieben wird.
- */
-function zustandGewechselt(): FachlicherFehler {
-	return new FachlicherFehler(
-		'zustand_unpassend',
-		'Die Versammlung hat inzwischen ihren Zustand gewechselt. Laden Sie die Seite neu.',
-		'zustand'
-	);
-}
-
 export async function gibVersammlungFrei(
 	handelnder: Handelnder & { operatorId: string },
 	meetingId: Id
@@ -598,13 +582,13 @@ export async function gibVersammlungFrei(
 		 * nach der Untergrenze landet, die hier festgehalten wird
 		 * (`achteEinladungsmehr` sperrt dieselbe Zeile). Die Lage liest auf
 		 * dieser Transaktion, nicht auf einer zweiten Verbindung (`db.ts`,
-		 * `alsBetreiber`). Den Zustand hält die Sperre fest, weil jeder
-		 * Zustandswechsel diese Zeile ebenfalls sperrt, den Rest der Lage nicht:
-		 * Ein Traktandum, das im Entwurf zugleich bearbeitet wird, und die
-		 * Stammdaten der Gemeinschaft liest jede Abfrage in ihrem eigenen
-		 * Augenblick (`READ COMMITTED`; Codeprüfung H5).
+		 * `alsBetreiber`). Die Sperre hält den Zustand fest, dazu Datum, Stufe und
+		 * Traktanden: Wer sie im Entwurf ändert, sperrt die Versammlung ebenfalls
+		 * (`bearbeiteVersammlung`, `nurImEntwurf`). Die Stammdaten der Gemeinschaft
+		 * nicht; sie liest jede Abfrage in ihrem eigenen Augenblick (`READ
+		 * COMMITTED`; Codeprüfung H5).
 		 */
-		await tx`SELECT id FROM meeting WHERE id = ${meetingId} FOR UPDATE`;
+		await sperreMitTraktanden(tx, meetingId);
 		const { versammlung, befund } = await erhebeFreigabelageIn(tx, meetingId);
 
 		/*
@@ -793,7 +777,7 @@ export async function nimmVersammlungsfreigabeZurueck(
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		// Erst sperren, dann lesen (Befund D6, wie bei der Freigabe): Sonst prüfte
 		// der Kern einen Stand von vor einem gleichzeitigen Eröffnen.
-		await tx`SELECT id FROM meeting WHERE id = ${meetingId} FOR UPDATE`;
+		await sperreMitTraktanden(tx, meetingId);
 		const versammlung = await holeVersammlungIn(tx, meetingId);
 		if (!versammlung) throw new FachlicherFehler('unbekannt', 'Versammlung nicht gefunden.', 'id');
 

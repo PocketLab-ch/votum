@@ -536,7 +536,7 @@ describe('Trägerschaft gemäss Grundbuch', () => {
 		const u = aendereGemeinschaft(bisher, mit({ traegerschaft: 'personen' }), [], 0, true);
 		expect(u.ergebnis.traegerschaft).toBe('personen');
 		expect(u.ereignisse[0].angaben).toMatchObject({
-			felder: { traegerschaft: { vorher: undefined, nachher: 'personen' } }
+			felder: { traegerschaft: { vorher: null, nachher: 'personen' } }
 		});
 	});
 

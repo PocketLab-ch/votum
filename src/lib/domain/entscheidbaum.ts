@@ -1284,7 +1284,7 @@ function pruefeWaehlbar(typ: Ergebnistyp): void {
 	}
 }
 
-function pruefeBegruendung(begruendung: string): string {
+export function pruefeBegruendung(begruendung: string): string {
 	const text = begruendung?.trim() ?? '';
 	if (zeichenzahl(text) < 3) {
 		throw new FachlicherFehler(

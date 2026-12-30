@@ -74,6 +74,7 @@ import { angehoerigenlesartWirkt, erfordernisSteht, l3Wirkt } from '#lib/domain/
 import { holeAnhaengeDerVersammlungIn } from './anhaenge';
 import { holeRuegenListeIn } from './ruege';
 import { leseVerlaufIn, type Verlaufszeile } from './verlaufsabfrage';
+import { alsKennung } from './kennungen';
 import type { HeadCountMode, Id, Zeitpunkt } from '#lib/domain/types.js';
 
 function sha256(inhalt: Uint8Array | string): string {
@@ -362,7 +363,7 @@ async function trageZusammen(
 		if (!istWeisung || geheimeTraktanden.size === 0) return z;
 		// Einträge von vor dem 29.12.2026 nennen nur den Titel, und der kann inzwischen zu
 		// einem anderen Traktandum gehören. Sie gelten hier als vertraulich.
-		const kennung = z.angaben.traktandumId;
+		const kennung = alsKennung(String(z.angaben.traktandumId ?? '')) ?? undefined;
 		if (typeof kennung === 'string' && !geheimeTraktanden.has(kennung)) return z;
 		geheimeEintraege.push(z);
 		return {
@@ -1336,7 +1337,7 @@ export async function versiegle(
 	 */
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		const [frei] = await tx<{ ja: boolean }[]>`
-			SELECT pg_try_advisory_xact_lock(hashtextextended(${`siegel:${meetingId}`}, 0)) AS ja
+			SELECT pg_try_advisory_xact_lock(hashtextextended('siegel:' || ${meetingId}::uuid::text, 0)) AS ja
 		`;
 		if (!frei.ja) {
 			throw new FachlicherFehler(
@@ -1345,8 +1346,9 @@ export async function versiegle(
 				'zustand'
 			);
 		}
-		await tx`SELECT 1 FROM meeting WHERE id = ${meetingId} FOR UPDATE`;
-		return versiegleUnterSperre(tx, handelnder, meetingId, jetzt);
+		const [z] = await tx<{ id: string }[]>`SELECT id FROM meeting WHERE id = ${meetingId} FOR UPDATE`;
+		// Die Kennung aus der Zeile: Sie steht im Manifest und wählt den Verlauf.
+		return versiegleUnterSperre(tx, handelnder, z?.id ?? meetingId, jetzt);
 	});
 }
 

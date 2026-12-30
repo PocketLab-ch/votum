@@ -3378,6 +3378,10 @@ Erfassen, bei einer Wohnung mit mehreren Eigentümern immer. Verlangt Ihre
 Gemeinschaft für die Universalversammlung, dass alle persönlich da sind, zählt
 die Person so dafür nicht.
 
+Wer zuerst vertreten war und später selbst kommt, gilt ab dem Erfassen am Eingang
+als persönlich da. Für die Zeit davor bleibt es bei der Vertretung; der Verlauf
+nennt beide Zeitpunkte. Bei der Beschlussfähigkeit zählt die Person durchgehend.
+
 **Solange die Vollmacht gilt, stimmt nur die bevollmächtigte Person.** Wer eine
 bestätigte Vollmacht erteilt hat, kann daneben nicht am eigenen Telefon stimmen
 und dort auch nicht als Betroffene zustimmen. Das Telefon zeigt, wer für sie
@@ -3402,6 +3406,14 @@ Vollmachten eine Person übernehmen darf, tragen Sie sie bei der Gemeinschaft ei
 (mit Fundstelle). Die Anwendung **weist die überzählige Vollmacht dann ab**, und
 zwar schon beim Erfassen. Ohne eingetragene Zahl wird nichts geprüft: Das Gesetz
 kennt keine Schranke, sie kommt allein aus Ihrem Reglement.
+
+**Die Zahl lässt sich auch nach der Freigabe der Einladung berichtigen**, ebenso
+der Schalter für die Vollmacht über den persönlichen Zugang. Massgebend bleibt
+Ihr Reglement. Die Änderung gilt sofort, aber nur für neue Vollmachten: Schon
+erfasste bleiben und zählen mit. Haben Sie die Zahl gesenkt, sehen Sie auf der
+Vollmachtenseite nach, ob dort eine Warnung steht, und beenden Sie überzählige.
+Der Verlauf der Gemeinschaft und jeder eingeladenen oder laufenden Versammlung
+nennt den alten und den neuen Wert, also auch das Abschlusspaket.
 
 **Warum hier gesperrt wird und sonst empfohlen.** Eine überzählige Vollmacht
 bleibt nicht als Schönheitsfehler neben der Abstimmung stehen: Sie **zählt

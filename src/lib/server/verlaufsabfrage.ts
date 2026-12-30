@@ -234,7 +234,7 @@ export async function leseVerlaufIn(
 
 	const art = optionen.art?.trim() || null;
 	const bereich = optionen.bereich?.trim() || null;
-	const gegenstand = optionen.gegenstand?.trim() || null;
+	const gegenstand = alsKennung(optionen.gegenstand) ?? (optionen.gegenstand?.trim() || null);
 	const versammlung = alsKennung(optionen.versammlung);
 	const gemeinschaft = alsKennung(optionen.gemeinschaft);
 	const abend = alsKennung(optionen.abend);
@@ -312,7 +312,7 @@ export async function holeBereiche(
 	operatorId: string,
 	optionen: Verlaufsfilter & Sicht = {}
 ): Promise<{ bereich: string; anzahl: number }[]> {
-	const gegenstand = optionen.gegenstand?.trim() || null;
+	const gegenstand = alsKennung(optionen.gegenstand) ?? (optionen.gegenstand?.trim() || null);
 	const versammlung = alsKennung(optionen.versammlung);
 	const gemeinschaft = alsKennung(optionen.gemeinschaft);
 	const abend = alsKennung(optionen.abend);
@@ -389,6 +389,7 @@ export async function holeVorgaengeFuerProtokollIn(
 	// Die Liste steht im Kern, damit der Wächter sie gegen `ABWEICHUNGSARTEN`
 	// halten kann: Eine Abweichung der Leitung geht nie ins Protokoll.
 	const ARTEN = [...PROTOKOLLVORGANGSARTEN];
+	const versammlung = alsKennung(meetingId);
 
 	/*
 	 * **Zwei Wege zur Versammlung**, weil die Ereignisse verschieden hängen:
@@ -438,12 +439,12 @@ export async function holeVorgaengeFuerProtokollIn(
 		  FROM audit_entry a
 		 WHERE a.event_type = ANY(${ARTEN})
 		   AND (
-		         (a.subject_type = 'meeting' AND a.subject_id = ${meetingId})
+		         (a.subject_type = 'meeting' AND a.subject_id = ${versammlung})
 		      OR (a.subject_type = 'agenda_item' AND a.subject_id IN (
-		            SELECT id::text FROM agenda_item WHERE meeting_id = ${meetingId}
+		            SELECT id::text FROM agenda_item WHERE meeting_id = ${versammlung}
 		         ))
 		      OR (a.subject_type = 'agenda_item' AND a.subject_id IN (
-		            ${entfernteTraktanden(tx, meetingId)}
+		            ${entfernteTraktanden(tx, versammlung)}
 		         ))
 		   )
 		 ORDER BY a.occurred_at

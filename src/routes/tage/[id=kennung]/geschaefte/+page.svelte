@@ -71,6 +71,8 @@
 	 * als kein Knopf — die Traktandenseite eines einzelnen Hauses zeigt an
 	 * derselben Stelle deshalb einen Satz statt eines Knopfes.
 	 *
+	 * Dasselbe, sobald eine freigegebene Einladung den Punkt ankündigt.
+	 *
 	 * **Was sie nicht abdeckt:** Untertraktanden. Die stehen nicht in dieser
 	 * Liste, und die Anwendung weist deswegen weiterhin ab. Der Satz im Fenster
 	 * sagt das.
@@ -78,10 +80,27 @@
 	const offeneHaeuser = $derived(
 		new Set(data.alleHaeuser.filter((h) => h.offen).map((h) => h.meetingId))
 	);
+	const angekuendigt = $derived(new Set(data.angekuendigt));
+	const dazugekommen = $derived(new Set(data.dazugekommen));
+	const ziffern = (geschaeftId: string) =>
+		data.liste.filter((z) => z.geschaeftId === geschaeftId && z.meetingId);
 	function entfernbar(geschaeftId: string): boolean {
-		const beteiligte = data.liste.filter((z) => z.geschaeftId === geschaeftId && z.meetingId);
-		return beteiligte.length > 0 && beteiligte.every((z) => offeneHaeuser.has(z.meetingId!));
+		const beteiligte = ziffern(geschaeftId);
+		return beteiligte.every(
+			(z) => offeneHaeuser.has(z.meetingId!) && !angekuendigt.has(z.traktandumId ?? '')
+		);
 	}
+	/** Ob der Text noch irgendwo änderbar ist: Angekündigtes bleibt, Eröffnetes auch. */
+	const textAenderbar = (geschaeftId: string) => {
+		const beteiligte = ziffern(geschaeftId);
+		return (
+			beteiligte.length === 0 ||
+			(nurAngekuendigt(geschaeftId) && beteiligte.some((z) => !angekuendigt.has(z.traktandumId ?? '')))
+		);
+	};
+	/** Ob der Grund die Einladung ist und noch keine beteiligte Versammlung eröffnet. */
+	const nurAngekuendigt = (geschaeftId: string) =>
+		ziffern(geschaeftId).every((z) => offeneHaeuser.has(z.meetingId!));
 
 	/**
 	 * Ziehen mit Zeigerereignissen, nicht mit HTML5-Drag-and-Drop.
@@ -367,6 +386,9 @@
 						-->
 						<span class="marke leise">Beschluss je Gemeinschaft</span>
 					{/if}
+					{#if z.traktandumId && dazugekommen.has(z.traktandumId)}
+						<span class="marke abweichend">nach der Freigabe dazu</span>
+					{/if}
 					{#if z.abweichend}
 						<span class="marke abweichend" title="Der Wortlaut ist gegenüber dem Anlegen geändert">
 							angepasst
@@ -428,6 +450,7 @@
 							Titel
 							<input
 								name="titel"
+								readonly={!textAenderbar(z.geschaeftId)}
 								required
 								minlength="3"
 								maxlength="300"
@@ -436,7 +459,7 @@
 						</label>
 						<label>
 							Art
-							<select name="art">
+							<select name="art" disabled={!textAenderbar(z.geschaeftId)}>
 								<option value="abstimmung" selected={art !== 'kenntnisnahme'}>Abstimmung</option>
 								<option value="kenntnisnahme" selected={art === 'kenntnisnahme'}>
 									Kenntnisnahme
@@ -447,11 +470,15 @@
 							Antragswortlaut
 							<input
 								name="antragswortlaut"
+								readonly={!textAenderbar(z.geschaeftId)}
 								maxlength="2000"
 								{...anfangswert(rueck ? rueck.antragswortlaut : (z.antragswortlaut ?? ''))}
 							/>
 							<span class="hilfe">
-								{#if z.haeuser > 1}
+								{#if !textAenderbar(z.geschaeftId)}
+									Titel, Art und Wortlaut lassen sich nicht mehr ändern: Das Traktandum steht schon
+									auf einer freigegebenen Einladung, oder eine Versammlung ist eröffnet.
+								{:else if z.haeuser > 1}
 									Wird in die Gemeinschaften übernommen, die bisher denselben Wortlaut hatten. Wer
 									einen eigenen trägt, behält ihn.
 								{:else}
@@ -492,17 +519,26 @@
 						<fieldset>
 							<legend>In welchen Gemeinschaften?</legend>
 							{#each data.alleHaeuser as h (h.meetingId)}
+								{@const fest =
+									h.offen &&
+									haeuserZeilen.some((t) => t.meetingId === h.meetingId && angekuendigt.has(t.traktandumId))}
 								<label class="kasten">
+									<!-- Ein gesperrtes Häkchen schickt der Browser nicht mit; das Feld daneben schon. -->
+									{#if fest}<input type="hidden" name="meetings" value={h.meetingId} />{/if}
 									<input
 										type="checkbox"
-										name="meetings"
+										name={fest ? undefined : 'meetings'}
 										value={h.meetingId}
-										disabled={!h.offen}
+										disabled={!h.offen || fest}
 										{...angekreuzt(haeuserZeilen.some((t) => t.meetingId === h.meetingId))}
 									/>
 									<span>
 										{h.gemeinschaft}
-										{#if !h.offen}<span class="hilfe">bereits eröffnet</span>{/if}
+										{#if !h.offen}
+											<span class="hilfe">bereits eröffnet</span>
+										{:else if fest}
+											<span class="hilfe">steht auf der freigegebenen Einladung</span>
+										{/if}
 									</span>
 								</label>
 							{/each}
@@ -563,7 +599,9 @@
 					</details>
 
 					<div class="knoepfe">
-						<button type="submit" form="aendern-{z.geschaeftId}">Text speichern</button>
+						{#if textAenderbar(z.geschaeftId)}
+							<button type="submit" form="aendern-{z.geschaeftId}">Text speichern</button>
+						{/if}
 						{#if z.art !== 'kenntnisnahme'}
 							<button type="submit" form="quorum-{z.geschaeftId}" class="leise">
 								Mehrheit speichern
@@ -599,13 +637,23 @@
 									zeichen="kreuz"
 									frage="«{z.titel}» aus dem ganzen Abend nehmen?"
 									folge={`Das Traktandum verschwindet ${
-										z.haeuser === 1
+										z.haeuser === 0
+											? 'aus der Liste'
+											: z.haeuser === 1
 											? 'in der einen beteiligten Gemeinschaft'
 											: `in allen ${z.haeuser} beteiligten Gemeinschaften zugleich`
 									}, mit Wortlaut, Mehrheitserfordernis und angehängten Unterlagen. Stehen darunter Untertraktanden, weist die Anwendung das Entfernen ab — die sind zuerst in ihrer Gemeinschaft zu entfernen.`}
 									bestaetigen="Aus dem Abend nehmen"
 								/>
 							</form>
+						{:else if nurAngekuendigt(z.geschaeftId)}
+							<p class="nichtmehr">
+								Von der Liste nehmen geht nicht mehr: Es steht schon auf einer freigegebenen
+								Einladung. Ist es falsch oder überholt, rufen Sie es an der Versammlung auf und
+								halten Sie dort fest, was damit geschieht. Solange keine Vollmacht erfasst ist und
+								die Einladungsfrist noch reicht, können Sie stattdessen die Freigabe zurücknehmen und
+								neu einladen.
+							</p>
 						{:else}
 							<p class="nichtmehr">
 								Von der Liste nehmen geht nicht mehr: Mindestens eine beteiligte Versammlung ist

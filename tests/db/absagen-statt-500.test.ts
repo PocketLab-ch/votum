@@ -475,7 +475,8 @@ const faelle: Fall[] = [
 		aktionen: weisungenAktionen as Aktionen,
 		aktion: 'erfassen',
 		wurzel: 'versammlung',
-		felder: ['traktandum', 'partei']
+		felder: ['traktandum', 'partei'],
+		zusatz: () => ({ herkunft: 'frei' })
 	},
 
 	// ── Aus der Codeprüfung vom 16.10.2026 ──────────────────────────────────

@@ -830,6 +830,9 @@
 								Zeile hätte Befund 9 dort unverändert weitergegolten, und die
 								Änderung darüber wäre eine für den Entwurf gewesen.
 							-->
+							{#if t.nachFreigabe}
+								<p class="meldung warnung">{t.nachFreigabe}</p>
+							{/if}
 							{#if t.neuAnZweiter}
 								<p class="meldung warnung">{t.neuAnZweiter}</p>
 							{/if}

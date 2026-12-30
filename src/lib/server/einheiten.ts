@@ -374,7 +374,7 @@ export async function pruefeGemeinschaftSaldenIn(
 	const ebenenZeilen = await tx<{ id: string; name: string; parent_stweg_id: string | null }[]>`
 		WITH RECURSIVE baum AS (
 			SELECT id, name, parent_stweg_id FROM stweg WHERE id = ${wurzelId}
-			UNION ALL
+			UNION
 			SELECT s.id, s.name, s.parent_stweg_id
 			FROM stweg s JOIN baum b ON s.parent_stweg_id = b.id
 		)

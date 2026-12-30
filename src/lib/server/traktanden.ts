@@ -451,11 +451,33 @@ export async function loescheFreigabenummern(
 	`;
 }
 
-/** Verlangt, dass die Versammlung noch im Entwurf ist — Traktanden sind ab der Freigabe gesperrt. */
-async function nurImEntwurf(tx: postgres.TransactionSql, meetingId: Id): Promise<void> {
-	const [m] = await tx<{ state: string }[]>`SELECT state FROM meeting WHERE id = ${meetingId}`;
+/**
+ * Verlangt, dass die Versammlung noch im Entwurf ist — Traktanden sind ab der Freigabe gesperrt.
+ *
+ * **Und hält sie bis zum Festschreiben darin**: Eine Freigabe wartet, bis dieser
+ * Schreibweg fertig ist, oder sie war vorher da, und die Prüfung hier sieht sie.
+ * Wer ein bestehendes Traktandum schreibt, sperrt es vorher
+ * (`sperreTraktandum`); die Folge ist Traktandum, dann Versammlung.
+ *
+ * `schreibt`: Wer danach die Versammlung selbst ändert, nimmt gleich die stärkere
+ * Sperre. Zwei solche Läufe mit `FOR SHARE` warteten sonst aufeinander.
+ */
+async function nurImEntwurf(
+	tx: postgres.TransactionSql,
+	meetingId: Id,
+	schreibt: 'traktanden' | 'versammlung' = 'traktanden'
+): Promise<void> {
+	const [m] = await tx<{ state: string }[]>`
+		SELECT state FROM meeting WHERE id = ${meetingId}
+		   ${schreibt === 'versammlung' ? tx`FOR NO KEY UPDATE` : tx`FOR SHARE`}
+	`;
 	if (!m) throw new FachlicherFehler('unbekannt', 'Versammlung nicht gefunden.', 'meetingId');
 	verlangeZustand({ zustand: m.state as never }, ['entwurf'], 'in den Traktanden ändern');
+}
+
+/** Sperrt ein Traktandum vor der Versammlung, siehe `nurImEntwurf`. */
+async function sperreTraktandum(tx: postgres.TransactionSql, meetingId: Id, id: Id): Promise<void> {
+	await tx`SELECT 1 FROM agenda_item WHERE id = ${id} AND meeting_id = ${meetingId} FOR UPDATE`;
 }
 
 async function naechstePosition(
@@ -754,6 +776,7 @@ export async function bearbeiteTraktandum(
 		 * Formularwert, und nichts würde rot. Als Parameter erzwingt ihn der Typ
 		 * bei jedem künftigen Weg, wie bei den fünf Nachbarn.
 		 */
+		await sperreTraktandum(tx, meetingId, id);
 		const bisher = await leseEines(tx, meetingId, id);
 		await nurImEntwurf(tx, bisher.meetingId);
 		const stand = await versammlungsstand(tx, bisher.meetingId);
@@ -821,6 +844,7 @@ export async function loescheTraktandum(
 	id: Id
 ): Promise<void> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		await sperreTraktandum(tx, meetingId, id);
 		const t = await leseEines(tx, meetingId, id);
 		await nurImEntwurf(tx, t.meetingId);
 
@@ -856,6 +880,7 @@ export async function setzeNummer(
 	nummer: string
 ): Promise<void> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		await sperreTraktandum(tx, meetingId, id);
 		const t = await leseEines(tx, meetingId, id);
 		await nurImEntwurf(tx, t.meetingId);
 		const geprueft = pruefeNummer(nummer);
@@ -894,6 +919,17 @@ export async function verschiebeTraktandum(
 		// ändern ist ein Ordnungsentscheid der Versammlung, und der gehört in den
 		// Verlauf, nicht in eine Sperre. Wer ihn verbietet, zwingt die
 		// Sitzungsleitung dazu, ihn ohne Spur zu treffen.
+		/*
+		 * **Erst alle Traktanden sperren, dann den Baum lesen.** Die Prüfung auf
+		 * einen Ring rechnet auf dem gelesenen Stand; eine zweite Verschiebung
+		 * wartet hier und rechnet auf dem Ergebnis der ersten. In einem Befehl nach
+		 * Kennung und vor der Versammlung, wie `schliesseVersammlung`. Der Zustand
+		 * darunter gilt bis zum Festschreiben: Der Schluss wartet an denselben
+		 * Zeilen.
+		 */
+		await tx`
+			SELECT 1 FROM agenda_item WHERE meeting_id = ${meetingId} ORDER BY id FOR NO KEY UPDATE
+		`;
 		const [m] = await tx<{ state: string }[]>`SELECT state FROM meeting WHERE id = ${meetingId}`;
 		if (!m) throw new FachlicherFehler('unbekannt', 'Versammlung nicht gefunden.', 'meetingId');
 		verlangeZustand(
@@ -1236,7 +1272,7 @@ export async function bestaetigeTraktandenliste(
 	meetingId: Id
 ): Promise<void> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
-		await nurImEntwurf(tx, meetingId);
+		await nurImEntwurf(tx, meetingId, 'versammlung');
 
 		const [{ anzahl }] = await tx<{ anzahl: number }[]>`
 			SELECT count(*)::int AS anzahl FROM agenda_item WHERE meeting_id = ${meetingId}
@@ -1265,7 +1301,7 @@ export async function oeffneTraktandenlisteWieder(
 	meetingId: Id
 ): Promise<void> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
-		await nurImEntwurf(tx, meetingId);
+		await nurImEntwurf(tx, meetingId, 'versammlung');
 		await tx`UPDATE meeting SET agenda_confirmed_at = NULL WHERE id = ${meetingId}`;
 		await schreibeVerlauf(
 			tx,
