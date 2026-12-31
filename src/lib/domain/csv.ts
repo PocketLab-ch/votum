@@ -25,6 +25,39 @@ export interface CsvErgebnis {
 
 const KANDIDATEN = [';', ',', '\t'];
 
+/** Eine Tabelle, die sich nicht übernehmen lässt; der Satz geht an den Benutzer. */
+export class TabellenFehler extends Error {}
+
+/**
+ * Wie gross eine Tabelle sein darf. Die Vorlagen führen rund zwanzig Spalten,
+ * dazu je Wertquote eine; Excel führt bis 16 384. Gerechnet wird mit Spalten mal
+ * Zeilen, weil jede Zeile alle Spalten des Kopfes bekommt.
+ */
+export const HOECHSTE_SPALTEN = 500;
+export const HOECHSTE_ZELLEN = 2_000_000;
+
+export function pruefeSpalten(anzahl: number): void {
+	if (anzahl <= HOECHSTE_SPALTEN) return;
+	throw new TabellenFehler(
+		`Die Tabelle hat mehr als ${HOECHSTE_SPALTEN} Spalten. Löschen Sie die überzähligen, und laden Sie sie noch einmal.`
+	);
+}
+
+/** Zeichen über alle Zellen; eine Zeichenkette zählt so oft, wie sie vorkommt. */
+export const HOECHSTE_ZEICHEN = 20_000_000;
+
+export function pruefeZeichen(anzahl: number): void {
+	if (anzahl <= HOECHSTE_ZEICHEN) return;
+	throw new TabellenFehler('Die Tabelle enthält zu viel Text. Teilen Sie sie auf.');
+}
+
+export function pruefeZellen(anzahl: number): void {
+	if (anzahl <= HOECHSTE_ZELLEN) return;
+	throw new TabellenFehler(
+		'Die Tabelle hat zu viele Zellen (Zeilen mal Spalten). Löschen Sie, was nicht dazugehört, oder teilen Sie sie auf.'
+	);
+}
+
 /**
  * Errät das Trennzeichen aus der Kopfzeile.
  *
@@ -72,6 +105,14 @@ export function zerlege(text: string, trennzeichen?: string): CsvErgebnis {
 	let feld = '';
 	let inAnfuehrung = false;
 
+	let zellen = 0;
+	const naechstesFeld = () => {
+		aktuelleZeile.push(feld);
+		feld = '';
+		pruefeSpalten(aktuelleZeile.length);
+		pruefeZellen(++zellen);
+	};
+
 	for (let i = 0; i < inhalt.length; i++) {
 		const zeichen = inhalt[i];
 
@@ -92,14 +133,12 @@ export function zerlege(text: string, trennzeichen?: string): CsvErgebnis {
 		if (zeichen === '"') {
 			inAnfuehrung = true;
 		} else if (zeichen === trenner) {
-			aktuelleZeile.push(feld);
-			feld = '';
+			naechstesFeld();
 		} else if (zeichen === '\n' || zeichen === '\r') {
 			if (zeichen === '\r' && inhalt[i + 1] === '\n') i++;
-			aktuelleZeile.push(feld);
+			naechstesFeld();
 			felder.push(aktuelleZeile);
 			aktuelleZeile = [];
-			feld = '';
 		} else {
 			feld += zeichen;
 		}
@@ -107,7 +146,7 @@ export function zerlege(text: string, trennzeichen?: string): CsvErgebnis {
 
 	// Letztes Feld, falls die Datei nicht mit einem Zeilenumbruch endet.
 	if (feld !== '' || aktuelleZeile.length > 0) {
-		aktuelleZeile.push(feld);
+		naechstesFeld();
 		felder.push(aktuelleZeile);
 	}
 
@@ -132,6 +171,7 @@ export function ausFeldern(felder: readonly (readonly string[])[], trennzeichen:
 		return { spalten: [], zeilen: [], trennzeichen };
 	}
 
+	pruefeSpalten(felder[0].length);
 	const spalten = felder[0].map((s) => s.trim().toLowerCase());
 	const zeilen: CsvZeile[] = [];
 
@@ -145,6 +185,7 @@ export function ausFeldern(felder: readonly (readonly string[])[], trennzeichen:
 			werte[spalten[s]] = (felder[i][s] ?? '').trim();
 		}
 		zeilen.push({ nummer: i + 1, werte });
+		pruefeZellen(spalten.length * zeilen.length);
 	}
 
 	return { spalten, zeilen, trennzeichen };

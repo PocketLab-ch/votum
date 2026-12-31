@@ -2,13 +2,13 @@
  * Wie viele Nachweise ein Absenden mitnehmen darf, für Server und Oberfläche.
  *
  * **Woher die Zahl kommt** (Produktentscheid 16.10.2026, Auftrag Abschluss,
- * B3). Der Betrieb nimmt Anfragen bis `BODY_SIZE_LIMIT` 52M an
- * (`compose.prod.yml`), eine Datei darf bis 10 MB gross sein. Fünf volle
- * Dateien sind 50 MB; die zwei übrigen tragen den Rest des Formulars (der
- * Wächter verlangt davon mindestens 1 MB).
+ * B3). Eine Datei darf bis 10 MB gross sein; fünf volle sind 50 MB, und die
+ * fasst `BODY_SIZE_LIMIT` (`compose.prod.yml`) samt dem Rest des Formulars.
+ * Wie viel alle Dateien einer Versammlung zusammen belegen, begrenzt
+ * `paketgrenze.ts`.
  * `tests/domain/anfragegrenze.test.ts` wird rot, wenn das nicht mehr aufgeht.
  *
- * **Warum die Oberfläche es vorher sagen muss.** Was über 52M geht, weist
+ * **Warum die Oberfläche es vorher sagen muss.** Was über `BODY_SIZE_LIMIT` geht, weist
  * adapter-node mit der nackten 413-Seite ab, **bevor** die Aktion läuft. Die
  * Prüfung im Server greift also nur unterhalb der Grenze, etwa bei sechs
  * kleinen Fotos. Bei sechs grossen Scans hilft nur die Prüfung im Browser,
@@ -59,8 +59,8 @@ export function grenzverstoss(dateien: ArrayLike<{ size: number; name: string }>
  * Hält das Absenden an, solange die Auswahl die Grenze überschreitet.
  *
  * Über die eingebaute Gültigkeit des Felds (`setCustomValidity`): Der Browser
- * lässt ein Formular mit ungültigem Feld nicht abgehen und zeigt den Satz am
- * Feld, auch ohne `use:enhance`.
+ * lässt ein Formular mit ungültigem Feld nicht abgehen, auch ohne
+ * `use:enhance`. Den Satz zeigt `pflichtfelder.ts` unter dem Feld.
  *
  * ```svelte
  * <input type="file" name="nachweis" multiple {@attach nachweisgrenze} />

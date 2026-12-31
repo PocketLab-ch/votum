@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { laengengrenze } from '#lib/laengengrenze.js';
+	import { WEISUNGSBEMERKUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
 	/**
 	 * Die Weisungen der Mitgliedsgemeinschaften (Stories 7.3 und 7.4).
 	 *
@@ -205,7 +207,7 @@
 									</label>
 									<label class="breit">
 										Bemerkung
-										<input name="bemerkung" placeholder="Zirkularbeschluss vom 3. Mai" />
+										<input name="bemerkung" {@attach laengengrenze(WEISUNGSBEMERKUNG_HOECHSTENS, 'Die Bemerkung')} placeholder="Zirkularbeschluss vom 3. Mai" />
 									</label>
 									<button type="submit" class="leise">Festhalten</button>
 								</form>

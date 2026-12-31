@@ -519,7 +519,7 @@
 		</section>
 	{/each}
 
-	<form method="POST" action="?/uebernehmen" class="bestaetigen">
+	<form method="POST" action="?/uebernehmen" enctype="multipart/form-data" class="bestaetigen">
 		<!--
 			Die Reihenfolge trägt: Eigentümer zuerst, dann die Einheiten, die über
 			`owner_voter_ref` auf sie verweisen. Umgekehrt fände die Zuordnung

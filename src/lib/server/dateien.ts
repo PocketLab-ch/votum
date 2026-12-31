@@ -16,6 +16,7 @@
  */
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, open, readFile, rename, unlink } from 'node:fs/promises';
+import { Readable } from 'node:stream';
 import { dirname, join } from 'node:path';
 import { VERSAMMLUNG_DATEIEN } from '$app/env/private';
 import { beschreibeAbgelehntes, erkenneArt, ZUGELASSENE_ARTEN } from '#lib/domain/dateiart.js';
@@ -162,6 +163,11 @@ async function schreibeAtomar(datei: string, inhalt: Uint8Array): Promise<void> 
 	}
 }
 
+/** Die Prüfsumme, unter der dieser Inhalt liegt oder liegen wird. */
+export function pruefsummeVon(inhalt: Uint8Array): string {
+	return createHash('sha256').update(inhalt).digest('hex');
+}
+
 export async function legeAb(
 	inhalt: Uint8Array,
 	name: string,
@@ -182,7 +188,7 @@ export async function legeAb(
 		throw new DateiFehler('art_nicht_erlaubt', beschreibeAbgelehntes(inhalt, art));
 	}
 
-	const pruefsumme = createHash('sha256').update(inhalt).digest('hex');
+	const pruefsumme = pruefsummeVon(inhalt);
 	const { ordner, datei } = pfadZu(pruefsumme);
 
 	await mkdir(ordner, { recursive: true });
@@ -207,21 +213,48 @@ export async function legeInternAb(inhalt: Uint8Array): Promise<{ pruefsumme: st
 	if (inhalt.byteLength === 0) {
 		throw new DateiFehler('leer', 'Der Inhalt ist leer.');
 	}
-	const pruefsumme = createHash('sha256').update(inhalt).digest('hex');
+	const pruefsumme = pruefsummeVon(inhalt);
 	const { ordner, datei } = pfadZu(pruefsumme);
 	await mkdir(ordner, { recursive: true });
 	await schreibeAtomar(datei, inhalt);
 	return { pruefsumme, groesse: inhalt.byteLength };
 }
 
-export async function lies(pruefsumme: string): Promise<Uint8Array> {
-	// Nur Hexadezimalzeichen: Alles andere wäre ein Versuch, aus der Ablage
-	// herauszukommen.
+/** Der Ort in der Ablage. Nur Hexadezimalzeichen: Alles andere wiese aus ihr hinaus. */
+function ortVon(pruefsumme: string): string {
 	if (!/^[0-9a-f]{64}$/.test(pruefsumme)) {
 		throw new DateiFehler('kennung_ungueltig', 'Ungültige Dateikennung.');
 	}
-	const { datei } = pfadZu(pruefsumme);
-	return readFile(datei);
+	return pfadZu(pruefsumme).datei;
+}
+
+export async function lies(pruefsumme: string): Promise<Uint8Array> {
+	return readFile(ortVon(pruefsumme));
+}
+
+/**
+ * Eine abgelegte Datei zum Herunterladen, als Strom: Im Speicher liegt nur das
+ * Stück, das gerade hinausgeht, auch wenn der Empfänger langsam liest. Geöffnet
+ * wird vor der Rückgabe, damit eine fehlende Datei hier wirft und nicht
+ * mitten in der Antwort.
+ */
+export async function oeffne(
+	pruefsumme: string
+): Promise<{ strom: ReadableStream<Uint8Array>; groesse: number }> {
+	const griff = await open(ortVon(pruefsumme), 'r');
+	const { size } = await griff.stat();
+	return {
+		strom: Readable.toWeb(griff.createReadStream()) as unknown as ReadableStream<Uint8Array>,
+		groesse: size
+	};
+}
+
+/** Ob unter diesem Namen noch der Inhalt liegt, dessen Prüfsumme er ist. */
+export async function istUnveraendert(pruefsumme: string): Promise<boolean> {
+	const griff = await open(ortVon(pruefsumme), 'r');
+	const summe = createHash('sha256');
+	for await (const stueck of griff.createReadStream()) summe.update(stueck as Uint8Array);
+	return summe.digest('hex') === pruefsumme;
 }
 
 /**

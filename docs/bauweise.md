@@ -740,11 +740,11 @@ Entwicklungsserver.
 ```bash
 IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $(docker compose ps -q app))
 docker compose exec -T app npm run build
-docker compose exec -T -d app sh -c "PORT=3101 ORIGIN=http://$IP:3101 BODY_SIZE_LIMIT=52M node build"
+docker compose exec -T -d app sh -c "PORT=3101 ORIGIN=http://$IP:3101 BODY_SIZE_LIMIT=102M node build"
 ZIEL=http://$IP:3101 node e2e/netzunterbruch.mjs
 ```
 
-`BODY_SIZE_LIMIT=52M` wie im Betrieb; ohne die Angabe weist adapter-node jeden Rumpf über 512 KB mit 413 ab
+`BODY_SIZE_LIMIT=102M` wie im Betrieb; ohne die Angabe weist adapter-node jeden Rumpf über 512 KB mit 413 ab
 (`docs/agents/entwicklung.md`, «Durchstiche gegen den gebauten Stand»). Am 24.11.2026 brach `durchspielen.mjs`
 nach diesem Snippet bei Schritt 142 so ab.
 
@@ -3019,7 +3019,8 @@ ganz, wenn dazu abgestimmt wurde und der Durchgang gilt.
 
 Ausschliesslich Zustände und Summen (AD-11): Versammlungszustand, Zahl der
 Anwesenden, Kopfstimmen, Wertquoten, Kennung des aufgerufenen Traktandums. Nie
-ein Name, nie ein Stimmverhalten. Der Typ `Stromnachricht` ist ausdrücklich
+ein Name, nie ein Stimmverhalten, auch nicht im Ergebnissatz (Entscheid 0100). Das Telefon bekommt nur die vier
+Marken, an denen es eine Änderung erkennt (`/z/strom`); den Inhalt holt es über `load`. Der Typ `Stromnachricht` ist ausdrücklich
 getippt und nicht offen — sonst rutschte irgendwann ein Name durch, ohne dass es
 der Stelle anzusehen wäre.
 

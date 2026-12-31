@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { laengengrenze } from '#lib/laengengrenze.js';
 	/**
 	 * Ein Textfeld, das sich selbst sichert (FR-46).
 	 *
@@ -45,6 +46,8 @@
 		zeilen = 3,
 		platzhalter = '',
 		beschriftung = '',
+		/** Zeichen des Protokolltexts; darüber hält das Feld an, und der Server sagt ab. */
+		hoechstens = undefined,
 		/**
 		 * Nach jedem Sichern, das der Server angenommen hat, mit dem gesicherten
 		 * Text. Für Seiten, auf denen am Text etwas hängt, das der Server beim
@@ -62,6 +65,7 @@
 		zeilen?: number;
 		platzhalter?: string;
 		beschriftung?: string;
+		hoechstens?: number;
 		nachSichern?: (text: string) => void;
 	} = $props();
 
@@ -334,6 +338,7 @@
 	{name}
 	rows={zeilen}
 	placeholder={platzhalter}
+	{@attach hoechstens ? laengengrenze(hoechstens, 'Das Protokoll') : undefined}
 	bind:this={feldElement}
 	oninput={getippt}
 	onfocus={() => (imFeld = true)}

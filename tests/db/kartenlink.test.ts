@@ -283,11 +283,9 @@ describe('GET /z/<code> löst den Code nicht mehr ein', () => {
 		} as never);
 
 		/*
-		 * Der Scan wechselt den Zugang, wie der bisherige Weg über `/z/<code>`
-		 * es tat. Ohne dieses Kennzeichen bliebe er wirkungslos, und wer die
-		 * Karte eines anderen Hauses scannt, sähe weiter die alte Sitzung. Die
-		 * alte Sitzung wird dafür gar nicht erst aufgelöst (Code-Review
-		 * 12.11.2026): `load` nimmt den Zweig ohne Anmeldung.
+		 * Ohne dieses Kennzeichen bliebe der Scan wirkungslos, und wer die Karte
+		 * eines anderen Hauses scannt, sähe weiter die alte Sitzung. Die Seite
+		 * fragt vor dem Wechsel (`zugang-saal.test.ts`).
 		 */
 		expect(daten).toMatchObject({ angemeldet: false, kartewartet: true });
 		expect(JSON.stringify(daten)).not.toContain('ABCDEFGHJKMNPQRSTWXY');

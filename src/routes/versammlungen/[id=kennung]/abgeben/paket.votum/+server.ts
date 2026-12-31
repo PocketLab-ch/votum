@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { holeOffeneAbgabe } from '#lib/server/abgabe.js';
 import { holeVersammlung } from '#lib/server/versammlungen.js';
-import { lies } from '#lib/server/dateien.js';
+import { oeffne } from '#lib/server/dateien.js';
 import type { RequestHandler } from './$types';
 
 /**
@@ -24,11 +24,12 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 	const abgabe = await holeOffeneAbgabe(locals.benutzer.operatorId, params.id);
 	if (!abgabe) error(404, 'Diese Versammlung ist nicht abgegeben.');
 
-	const bytes = await lies(abgabe.paketPruefsumme).catch(() => null);
-	if (!bytes) error(404, 'Das Vorbereitungspaket ist nicht auffindbar.');
+	const datei = await oeffne(abgabe.paketPruefsumme).catch(() => null);
+	if (!datei) error(404, 'Das Vorbereitungspaket ist nicht auffindbar.');
 
-	return new Response(bytes as BodyInit, {
+	return new Response(datei.strom, {
 		headers: {
+			'content-length': String(datei.groesse),
 			'content-type': 'application/octet-stream',
 			'content-disposition': `attachment; filename="Vorbereitung-${versammlung.datum}.votum"`,
 			/*

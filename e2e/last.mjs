@@ -241,6 +241,7 @@ class Telefon {
 		this.nachrichten = [];
 		this.gestorben = null;
 		this.abbruch = new AbortController();
+		this.strompfad = '/z/strom';
 	}
 
 	get bezeichnung() {
@@ -336,7 +337,7 @@ class Telefon {
 	 * tote Verbindung im Saal ist ein Telefon, das nichts mehr sieht.
 	 */
 	async stromOeffnen() {
-		const antwort = await fetch(`${ZIEL}/z/strom`, {
+		const antwort = await fetch(`${ZIEL}${this.strompfad}`, {
 			headers: { cookie: this.keks, accept: 'text/event-stream' },
 			signal: this.abbruch.signal
 		});
@@ -357,6 +358,8 @@ class Telefon {
 					const bloecke = rest.split('\n\n');
 					rest = bloecke.pop();
 					for (const block of bloecke) {
+						// Der Herzschlag trägt auch eine `data:`-Zeile, ist aber kein Stand.
+						if (block.startsWith('event: ')) continue;
 						const daten = block
 							.split('\n')
 							.filter((z) => z.startsWith('data: '))
@@ -399,11 +402,26 @@ class Telefon {
 	}
 }
 
-/** Wartet bei allen Telefonen auf dieselbe Nachricht und misst ab `t0`. */
-async function fanIn(telefone, bedingung, t0, frist = 15000) {
-	const treffer = await Promise.all(telefone.map((t) => t.warteAuf(bedingung, frist)));
-	return treffer.map((n) => n.empfangen - t0);
+/**
+ * Der Strom der Leinwand, mit der Anmeldung der Leitung.
+ *
+ * Das Telefon bekommt nur vier Marken (Entscheid 0101); Zahlen, Traktandum und
+ * Ergebnis stehen im Strom der Versammlung.
+ */
+class Saalstrom extends Telefon {
+	constructor(versammlungId, keks) {
+		super(0, null);
+		this.keks = keks;
+		this.strompfad = `/versammlungen/${versammlungId}/strom`;
+	}
+
+	get bezeichnung() {
+		return 'Saalstrom';
+	}
 }
+
+/** Wie viele Nachrichten jedes Gerät schon hat: die Schranke für `warteAuf`. */
+const lagenVon = (telefone) => telefone.map((t) => t.nachrichten.length);
 
 // ── Der Lauf ────────────────────────────────────────────────────────────────
 
@@ -421,6 +439,7 @@ async function main() {
 
 	const messungen = {};
 	const telefone = [];
+	let saal = null;
 	const rennTraktanden = {};
 	let stimmende = [];
 	let gemeinschaftId;
@@ -661,6 +680,10 @@ async function main() {
 			// Der erste Stand kommt beim Verbinden — er beweist, dass die Verbindung
 			// steht und nicht nur der Aufruf zurückkam.
 			await Promise.all(telefone.map((t) => t.warteAuf(() => true)));
+			const kekse = await leitungKontext.cookies(ZIEL);
+			saal = new Saalstrom(versammlungId, kekse.map((k) => `${k.name}=${k.value}`).join('; '));
+			await saal.stromOeffnen();
+			await saal.warteAuf(() => true);
 			return `${telefone.length} offene Verbindungen`;
 		});
 
@@ -672,9 +695,12 @@ async function main() {
 				`form[action="?/aufrufen"]:has(input[value="${traktandumId}"]) button[type="submit"]`
 			);
 			behaupte(await knopf.count(), 'Kein Knopf zum Aufrufen des Traktandums');
+			const lagen = lagenVon(telefone);
 			const t0 = await abschicken(leitung, knopf.first());
-			const dauern = await fanIn(telefone, (s) => s.aktuellesTraktandumId === traktandumId, t0);
-			messungen.aufruf = kennzahlen(dauern);
+			await saal.warteAuf((s) => s.aktuellesTraktandumId === traktandumId);
+			// Jeder neue Stand geht an alle; das Telefon erfährt, dass sich etwas geändert hat.
+			const treffer = await Promise.all(telefone.map((t, i) => t.warteAuf(() => true, 15000, lagen[i])));
+			messungen.aufruf = kennzahlen(treffer.map((n) => n.empfangen - t0));
 			return `bei allen ${telefone.length}`;
 		});
 
@@ -691,14 +717,19 @@ async function main() {
 			messungen.eroeffnen = kennzahlen(treffer.map((n) => n.empfangen - t0));
 			durchgangId = treffer[0].stand.abstimmung.durchgangId;
 
-			// Die Frage muss mitkommen, nicht nur die Kennung: Ein Telefon, das
-			// «es läuft eine Abstimmung» weiss, aber nicht worüber, ist wertlos.
-			for (const n of treffer) {
-				behaupte(
-					n.stand.abstimmung.frage.includes('Ruhezeit'),
-					'Der Strom trägt die Frage nicht mit'
-				);
-			}
+			// Die Frage holt das Telefon danach über die Seite, alle zugleich: Ein
+			// Telefon, das «es läuft eine Abstimmung» weiss, aber nicht worüber, ist wertlos.
+			const seiten = await Promise.all(
+				telefone.map(async (t) => {
+					const text = await (await fetch(`${ZIEL}/z`, { headers: { cookie: t.keks } })).text();
+					return { text, dauer: Date.now() - t0 };
+				})
+			);
+			messungen.frage = kennzahlen(seiten.map((s) => s.dauer));
+			behaupte(
+				seiten.every((s) => s.text.includes('Ruhezeit')),
+				'Nicht jedes Telefon zeigt die Frage'
+			);
 			return durchgangId.slice(0, 8);
 		});
 
@@ -728,11 +759,9 @@ async function main() {
 			// Über den Ereignisstrom, nicht über die Seite: Wenn die Zahl dort
 			// stimmt, hat jede einzelne Stimme den Weg bis in den Zwischenstand
 			// gefunden — und genau daran scheitert eine verlorene Stimme.
-			const treffer = await Promise.all(
-				telefone.map((t) => t.warteAuf((s) => s.abstimmung?.abgegeben === stimmende.length))
-			);
+			const n = await saal.warteAuf((s) => s.abstimmung?.abgegeben === stimmende.length);
 			behaupte(
-				treffer.every((n) => n.stand.abstimmung.stimmberechtigt === TELEFONE),
+				n.stand.abstimmung.stimmberechtigt === TELEFONE,
 				'Der Strom nennt eine andere Zahl Stimmberechtigter'
 			);
 			return `${stimmende.length} von ${TELEFONE}`;
@@ -760,10 +789,10 @@ async function main() {
 			);
 
 			const treffer = await Promise.all(
-				telefone.map((t) => t.warteAuf((s) => s.abstimmung?.ergebnis != null))
+				telefone.map((t) => t.warteAuf((s) => s.abstimmung?.zustand === 'geschlossen'))
 			);
 			messungen.ergebnis = kennzahlen(treffer.map((n) => Math.max(0, n.empfangen - t0)));
-			const ergebnis = treffer[0].stand.abstimmung.ergebnis;
+			const { ergebnis } = (await saal.warteAuf((s) => s.abstimmung?.ergebnis != null)).stand.abstimmung;
 			behaupte(
 				ergebnis.koepfe.ja === stimmende.length,
 				`Das Ergebnis zählt ${ergebnis.koepfe.ja} statt ${stimmende.length} Ja-Kopfstimmen`
@@ -772,9 +801,12 @@ async function main() {
 				ergebnis.koepfe.ohneAbgabe === 1,
 				`Das schweigende Gerät steht mit ${ergebnis.koepfe.ohneAbgabe} statt 1 ohne Abgabe`
 			);
+			const seiten = await Promise.all(
+				telefone.map(async (t) => (await fetch(`${ZIEL}/z`, { headers: { cookie: t.keks } })).text())
+			);
 			behaupte(
-				treffer.every((n) => n.stand.abstimmung.ergebnis.satz === ergebnis.satz),
-				'Nicht alle Telefone sehen dasselbe Ergebnis'
+				seiten.every((s) => s.includes(ergebnis.satz)),
+				'Nicht alle Telefone zeigen dasselbe Ergebnis'
 			);
 			return ergebnis.satz;
 		});
@@ -905,14 +937,11 @@ async function main() {
 
 		/** Aufrufen, eröffnen, warten bis alle Geräte die offene Runde sehen. */
 		async function rennRunde(traktandumId) {
-			const lagen = telefone.map((t) => t.nachrichten.length);
+			const lagen = lagenVon(telefone);
+			const ab = saal.nachrichten.length;
 			const auf = await leitungPost('aufrufen', { traktandum: traktandumId });
 			pruefeAntwort(auf, 'aufrufen');
-			await Promise.all(
-				telefone.map((t, i) =>
-					t.warteAuf((s) => s.aktuellesTraktandumId === traktandumId, 20000, lagen[i])
-				)
-			);
+			await saal.warteAuf((s) => s.aktuellesTraktandumId === traktandumId, 20000, ab);
 			const oeff = await leitungPost('oeffnen', { traktandum: traktandumId });
 			pruefeAntwort(oeff, 'oeffnen');
 			const treffer = await Promise.all(
@@ -921,9 +950,9 @@ async function main() {
 			return treffer[0].stand.abstimmung.durchgangId;
 		}
 
-		/** Das verkündete Ergebnis ab dem Zeitpunkt `ab`, vom ersten Gerät gelesen. */
+		/** Das verkündete Ergebnis ab der Nachricht `ab` im Saalstrom. */
 		async function rennErgebnis(ab) {
-			const n = await telefone[0].warteAuf(
+			const n = await saal.warteAuf(
 				(s) => s.abstimmung?.ergebnis != null,
 				20000,
 				ab
@@ -936,7 +965,7 @@ async function main() {
 
 		await rennschritt('S1: Eine Stimme im Rennen mit dem Schliessen', async () => {
 			const durchgang = await rennRunde(t2);
-			const ab = telefone[0].nachrichten.length;
+			const ab = saal.nachrichten.length;
 			const [stimme, zu] = await Promise.all([
 				telefone[0].formular('stimmen', { durchgang, wahl: 'yes' }),
 				leitungPost('schliessen')
@@ -969,7 +998,7 @@ async function main() {
 
 		await rennschritt('S2: Zwei Schliessvorgänge im Rennen', async () => {
 			await rennRunde(t3);
-			const ab = telefone[0].nachrichten.length;
+			const ab = saal.nachrichten.length;
 			const [a, b] = await Promise.all([leitungPost('schliessen'), leitungPost('schliessen')]);
 			pruefeAntwort(a, 'schliessen A');
 			pruefeAntwort(b, 'schliessen B');
@@ -1066,7 +1095,7 @@ async function main() {
 		});
 
 		await rennschritt('S5: Geschlossen wird mit dem Stand, der beim Zählen galt', async () => {
-			const ab = telefone[0].nachrichten.length;
+			const ab = saal.nachrichten.length;
 			if (summenGewann) {
 				const spaet = await telefone[4].formular('stimmen', {
 					durchgang: durchgangS3,
@@ -1101,8 +1130,7 @@ async function main() {
 			if (telefone.length % 2) return `übersprungen: ${telefone.length} Geräte, kein Gleichstand möglich`;
 			const haelfte = telefone.length / 2;
 			const durchgang = await rennRunde(t5);
-			const lagen = telefone.map((t) => t.nachrichten.length);
-			const ab = lagen[0];
+			const ab = saal.nachrichten.length;
 			const stimmen = await Promise.all(
 				telefone.map((t, i) => t.formular('stimmen', { durchgang, wahl: i < haelfte ? 'yes' : 'no' }))
 			);
@@ -1111,9 +1139,7 @@ async function main() {
 				abgewiesen.length === 0,
 				`${abgewiesen.length} Stimmen abgewiesen, erste: ${abgewiesen[0]?.inhalt.replace(/\s+/g, ' ').slice(0, 120)}`
 			);
-			await Promise.all(
-				telefone.map((t, i) => t.warteAuf((s) => s.abstimmung?.abgegeben === telefone.length, 20000, lagen[i]))
-			);
+			await saal.warteAuf((s) => s.abstimmung?.abgegeben === telefone.length, 20000, ab);
 			const zu = await leitungPost('schliessen');
 			pruefeAntwort(zu, 'schliessen beim Gleichstand');
 			behaupte(zu.status < 400, `Das Schliessen beim Gleichstand scheiterte: HTTP ${zu.status}`);
@@ -1139,6 +1165,7 @@ async function main() {
 		});
 	} finally {
 		for (const t of telefone) t.schliessen();
+		saal?.schliessen();
 		await browser.close().catch(() => {});
 	}
 
@@ -1148,12 +1175,14 @@ async function main() {
 	console.log(zeile('Selbstanmeldung', messungen.anmelden, 5000));
 	console.log(zeile('Traktandenaufruf bis Gerät', messungen.aufruf));
 	console.log(zeile('Abstimmung eröffnen bis Gerät', messungen.eroeffnen));
+	console.log(zeile('Frage auf allen Geräten geladen', messungen.frage));
 	console.log(zeile('Stimmabgabe (Hin und Rück)', messungen.stimmen, 5000));
 	console.log(zeile('Ergebnis bis Gerät', messungen.ergebnis));
 
 	const ueberzogen = [
 		['Traktandenaufruf', messungen.aufruf],
 		['Abstimmung eröffnen', messungen.eroeffnen],
+		['Frage geladen', messungen.frage],
 		['Ergebnis', messungen.ergebnis]
 	].filter(([, k]) => k && k.langsamste > ZUSAGE_MS);
 

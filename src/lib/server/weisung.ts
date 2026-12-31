@@ -25,6 +25,7 @@ import { holeWeisungsregel } from './reglement';
 import { haltungOhneBeschluss } from '#lib/domain/weisungsregel.js';
 import type { Id } from '#lib/domain/types.js';
 import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { verlangeHoechstens, WEISUNGSBEMERKUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
 
 interface Zeile {
 	id: string;
@@ -256,6 +257,7 @@ export async function halteWeisungFest(
 			'bemerkung'
 		);
 	}
+	verlangeHoechstens(eingabe.bemerkung?.trim(), WEISUNGSBEMERKUNG_HOECHSTENS, 'Die Bemerkung', 'bemerkung');
 
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		const t = await leseTraktandumIn(tx, meetingId, eingabe.traktandumId);
@@ -304,12 +306,22 @@ export async function halteWeisungFest(
 		}
 
 		// Die bisherige geltende Weisung, falls es eine gibt.
-		const [bisher] = await tx<{ id: string }[]>`
-			SELECT id FROM instruction
+		const [bisher] = await tx<Zeile[]>`
+			SELECT * FROM instruction
 			WHERE agenda_item_id = ${eingabe.traktandumId}
 			  AND party_id = ${eingabe.parteiId}
 			  AND superseded_by IS NULL
 		`;
+		// Dieselbe Weisung mit demselben Beleg gilt schon; es gibt nichts zu berichtigen.
+		if (
+			bisher &&
+			bisher.stance === eingabe.haltung &&
+			bisher.source_kind === eingabe.herkunft &&
+			bisher.source_voting_round_id === (eingabe.quelleDurchgangId ?? null) &&
+			bisher.note === (eingabe.bemerkung?.trim() || null)
+		) {
+			return ausDb(bisher);
+		}
 
 		// Erst die neue Zeile, dann die alte als überholt kennzeichnen: Der
 		// Eindeutigkeitsindex greift auf die nicht überholten, also muss die alte
@@ -687,7 +699,7 @@ export async function trageOhneBeschlussEin(
 				// (Produktentscheid 08.10.2026): Erklärt hat niemand etwas; im
 				// Paket heisst die Herkunft «nach der Auffangregel der Anwendung».
 				herkunft: 'auffangregel',
-				bemerkung: `Ohne Beschluss des Hauses; ${regel.fundstelle}`
+				bemerkung: ohneBeschluss(regel.fundstelle)
 			});
 			gelungen.push(`${pflichtiger.name} (${haltungOhneBeschluss(regel)})`);
 		} catch (fehler) {
@@ -700,6 +712,13 @@ export async function trageOhneBeschlussEin(
 	}
 
 	return { gelungen, offen };
+}
+
+/** Der Beleg nach der Auffangregel. Eine sehr lange Fundstelle endet mit «…»; ganz steht sie am Reglement. */
+function ohneBeschluss(fundstelle: string): string {
+	const satz = `Ohne Beschluss des Hauses; ${fundstelle}`;
+	if (zeichenzahl(satz) <= WEISUNGSBEMERKUNG_HOECHSTENS) return satz;
+	return `${[...satz].slice(0, WEISUNGSBEMERKUNG_HOECHSTENS - 1).join('')}…`;
 }
 
 /** Auf welche Gemeinschaft eine weisungspflichtige Partei lautet. */

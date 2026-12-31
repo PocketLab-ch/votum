@@ -31,7 +31,7 @@ import { entpacke } from '#lib/server/paketpruefung.js';
 import {
 	holeBeschluesse,
 	holeEingespielte,
-	holePaketdatei,
+	oeffnePaketdatei,
 	nimmAuf,
 	vorschau
 } from '#lib/server/einspielen.js';
@@ -240,7 +240,7 @@ describe('Ein Paket von aussen', () => {
 		}));
 		const { id } = await nimmAuf(handelnder(betreiber), fremd.bytes, quelle.gemeinschaft, null, null);
 
-		const zurueck = await holePaketdatei(betreiber, id);
+		const zurueck = new Uint8Array(await new Response((await oeffnePaketdatei(betreiber, id))!.strom).arrayBuffer());
 		expect(zurueck).not.toBeNull();
 		expect(Buffer.from(zurueck!).equals(Buffer.from(fremd.bytes))).toBe(true);
 	});

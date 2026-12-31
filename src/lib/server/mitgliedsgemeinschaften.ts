@@ -24,6 +24,7 @@
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { erstelleEinheitIn, holeQuotenarten } from './einheiten';
 import { erstelleEigentuemerIn, schreibeEigentumszuordnung } from './eigentuemer';
+import { begrenzteAuswahl } from '#lib/domain/auswahlliste.js';
 import { alsBetreiber } from './db';
 import { listeGemeinschaften } from './gemeinschaften';
 import type { Handelnder } from './audit';
@@ -151,13 +152,10 @@ export function aufnahmesatz(b: Aufnahmebefund): string {
  * `quote:<id>` und `vertretung:<id>`. Ein gemeinsamer Leser hält sie gleich.
  */
 export function mitgliederAusFormular(daten: FormData): Mitgliedseingabe[] {
-	return daten
-		.getAll('mitglied')
-		.map(String)
-		.filter(Boolean)
-		.map((id) => ({
-			stwegId: id,
-			quote: Number(String(daten.get(`quote:${id}`) ?? '').trim() || '0'),
-			vertretung: String(daten.get(`vertretung:${id}`) ?? '').trim()
-		}));
+	const gewaehlt = daten.getAll('mitglied').map(String).filter(Boolean);
+	return begrenzteAuswahl(gewaehlt, 'mitglied').map((id) => ({
+		stwegId: id,
+		quote: Number(String(daten.get(`quote:${id}`) ?? '').trim() || '0'),
+		vertretung: String(daten.get(`vertretung:${id}`) ?? '').trim()
+	}));
 }

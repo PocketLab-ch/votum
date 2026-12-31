@@ -3,6 +3,7 @@
  */
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
+import { leseBehandelte } from './behandelte';
 import { schreibeUebergang, schreibeVerlauf, type Handelnder } from './audit';
 import { EREIGNISARTEN, ereignis, type Ereignis } from '#lib/domain/verlauf.js';
 import { offeneFolgeantraege, type Antragsknoten } from '#lib/domain/folgeantrag.js';
@@ -978,22 +979,7 @@ export async function verschiebeTraktandum(
 		 * die Abfrage wäre umsonst.
 		 */
 		if (m.state === 'laufend') {
-			const behandelt = new Set(
-				(
-					// Auch ein über einen Folgeantrag ersetzter Beschluss (Migration 133).
-					await tx<{ agenda_item_id: string }[]>`
-						SELECT DISTINCT agenda_item_id FROM voting_round
-						 WHERE meeting_id = ${meetingId} AND superseded_at IS NULL
-						UNION
-						SELECT id FROM agenda_item
-						 WHERE meeting_id = ${meetingId} AND durch_anderes_traktandum_ersetzt(id)
-					`
-				).map((z) => z.agenda_item_id)
-			);
-			const [aktuell] = await tx<{ current_agenda_item_id: string | null }[]>`
-				SELECT current_agenda_item_id FROM meeting WHERE id = ${meetingId}
-			`;
-			const laufend = aktuell?.current_agenda_item_id ?? null;
+			const { behandelt, aufgerufen: laufend } = await leseBehandelte(tx, meetingId);
 
 			const lage = (id: Id) => ({
 				id,

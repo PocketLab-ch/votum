@@ -25,7 +25,6 @@ const PUFFERN = /\.arrayBuffer\s*\(|\.(text|bytes|stream)\s*\(\s*\)/;
 
 const AUSNAHMEN: Record<string, string> = {
 	'src/lib/server/dateien.ts': '`liesHochgeladene` selbst, prüft `size` davor',
-	'src/lib/server/zeitstempel.ts': 'Antwort des Zeitstempeldienstes, kein Upload',
 	'src/routes/gemeinschaften/[id=kennung]/einspielen/+page.server.ts':
 		'Abschlusspaket mit eigener Grenze, `alsBytes` prüft `size` davor',
 	'src/routes/gemeinschaften/[id=kennung]/uebernahme/+page.server.ts':

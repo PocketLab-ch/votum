@@ -15,6 +15,8 @@ vi.mock('$app/env/private', () => ({ VERSAMMLUNG_DATEIEN: undefined, DATABASE_UR
 
 import { HOECHSTGROESSE as ABLAGE_HOECHSTGROESSE } from '#lib/server/dateien.js';
 import { PAKET_HOECHSTGROESSE } from '#lib/server/paketpruefung.js';
+import { RUMPF_HOECHSTENS } from '#lib/server/rumpfgrenze.js';
+import { DATEIEN_ZUSAMMEN_HOECHSTENS, UNTERLAGEN_HOECHSTENS } from '#lib/paketgrenze.js';
 import { grenzverstoss, HOECHSTZAHL_JE_ABSENDEN, ZU_VIELE } from '#lib/nachweisgrenze.js';
 
 /** Wie adapter-node die Angabe liest: Zahl mit K, M oder G, Faktor 1024. */
@@ -38,6 +40,11 @@ describe('Anfragegrenze im Betrieb', () => {
 		expect(grenzeImBetrieb()).toBeGreaterThan(PAKET_HOECHSTGROESSE + 1024 * 1024);
 	});
 
+	it('lässt im Paket Platz für das, was Votum selbst dazulegt, und am Einlass für Nachweise', () => {
+		expect(PAKET_HOECHSTGROESSE - DATEIEN_ZUSAMMEN_HOECHSTENS).toBeGreaterThanOrEqual(10 * 1024 * 1024);
+		expect(DATEIEN_ZUSAMMEN_HOECHSTENS - UNTERLAGEN_HOECHSTENS).toBeGreaterThanOrEqual(ABLAGE_HOECHSTGROESSE);
+	});
+
 	it('fasst die grösste Datei der Ablage', () => {
 		expect(grenzeImBetrieb()).toBeGreaterThan(ABLAGE_HOECHSTGROESSE);
 	});
@@ -46,7 +53,7 @@ describe('Anfragegrenze im Betrieb', () => {
 		// Produktentscheid 16.10.2026: Sonst käme die nackte 413-Seite, bevor die
 		// Absage der Aktion greifen kann. Mindestens 1 MB für die übrigen Felder und
 		// die Hülle; bei 52M bleiben 2 MB.
-		expect(grenzeImBetrieb()).toBeGreaterThan(
+		expect(Math.min(grenzeImBetrieb(), RUMPF_HOECHSTENS)).toBeGreaterThan(
 			HOECHSTZAHL_JE_ABSENDEN * ABLAGE_HOECHSTGROESSE + 1024 * 1024
 		);
 	});

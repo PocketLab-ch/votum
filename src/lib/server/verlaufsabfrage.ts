@@ -219,10 +219,13 @@ export async function leseVerlauf(
 	return alsBetreiber(operatorId, (tx) => leseVerlaufIn(tx, optionen));
 }
 
-/** Wie `leseVerlauf`, in einer schon offenen Transaktion. */
+/**
+ * Wie `leseVerlauf`, in einer schon offenen Transaktion. `seitengroesse` gibt das
+ * Siegelpaket an, das den ganzen Verlauf braucht.
+ */
 export async function leseVerlaufIn(
 	tx: postgres.TransactionSql,
-	optionen: Verlaufsfilter & Sicht & { seite?: number } = {}
+	optionen: Verlaufsfilter & Sicht & { seite?: number; seitengroesse?: number } = {}
 ): Promise<{ zeilen: Verlaufszeile[]; weitere: boolean; gesamt: number }> {
 	// Nur ganze Seiten (Codeprüfung B2, 16.10.2026): `?seite=0.01` oder `1e20`
 	// liefen als Bruch oder Exponent in `OFFSET`, PostgreSQL wies das mit 22P02
@@ -230,7 +233,8 @@ export async function leseVerlaufIn(
 	const seite = Number.isSafeInteger(optionen.seite) && optionen.seite! > 0 ? optionen.seite! : 0;
 	// Eine Zeile über die Seitengrösse hinaus, um ohne zweite Abfrage zu wissen,
 	// ob es weitergeht.
-	const grenze = SEITENGROESSE + 1;
+	const seitengroesse = optionen.seitengroesse ?? SEITENGROESSE;
+	const grenze = seitengroesse + 1;
 
 	const art = optionen.art?.trim() || null;
 	const bereich = optionen.bereich?.trim() || null;
@@ -274,17 +278,17 @@ export async function leseVerlaufIn(
 		       OR coalesce(subject_id::text, '') ILIKE ${muster}
 		       OR detail::text ILIKE ${muster})
 		ORDER BY occurred_at DESC, id DESC
-		LIMIT ${grenze} OFFSET ${seite * SEITENGROESSE}
+		LIMIT ${grenze} OFFSET ${seite * seitengroesse}
 	`;
 
-	const weitere = zeilen.length > SEITENGROESSE;
+	const weitere = zeilen.length > seitengroesse;
 
 	return {
 		weitere,
 		// Ohne Treffer gibt es keine Zeile und damit kein Fenster, aus dem die
 		// Gesamtzahl käme — dann sind es null.
 		gesamt: zeilen.length > 0 ? Number(zeilen[0].gesamt) : 0,
-		zeilen: zeilen.slice(0, SEITENGROESSE).map((z) => ({
+		zeilen: zeilen.slice(0, seitengroesse).map((z) => ({
 			id: String(z.id),
 			art: z.event_type,
 			gegenstandArt: z.subject_type,

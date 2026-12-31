@@ -119,8 +119,10 @@ let zugangskeks;
 let traktanden = [];
 /** Das Traktandum, das vor dem Lauf aufgerufen war — es wird am Ende zurückgestellt. */
 let vorher = null;
-/** Auf welches Traktandum der Strom zuletzt gezeigt hat. */
-let standTraktandum = null;
+/** Ob der erste Stand nach dem Verbinden da ist. */
+let anfangsstand = false;
+/** Ob der Telefonstrom Inhalt trägt, der dort nicht hingehört. */
+let zuviel = false;
 /** Auf welches Traktandum gewartet wird, und seit wann es da ist. */
 let erwartet = null;
 let angekommen = null;
@@ -240,13 +242,13 @@ const bereit = await schritt('Ein Gerät anmelden und seinen Strom öffnen', asy
 					} catch {
 						continue;
 					}
-					standTraktandum = stand.aktuellesTraktandumId ?? null;
-					// **Der Stand mit genau diesem Traktandum**, nicht irgendeine
-					// Änderung: Auf der geteilten Datenbank meldet der Strom auch,
-					// was eine andere Sitzung tut.
-					if (erwartet && standTraktandum === erwartet && angekommen === null) {
-						angekommen = Date.now();
-					}
+					// Das Telefon bekommt nur Marken, nicht das Traktandum (Entscheid
+					// 0101). Gemessen wird deshalb der erste Stand nach dem Aufruf;
+					// tut an dieser Versammlung gerade jemand anderes etwas, zählt
+					// auch dessen Stand.
+					if ('aktuellesTraktandumId' in stand) zuviel = true;
+					anfangsstand = true;
+					if (erwartet && angekommen === null) angekommen = Date.now();
 				}
 			}
 		} catch {
@@ -255,13 +257,19 @@ const bereit = await schritt('Ein Gerät anmelden und seinen Strom öffnen', asy
 	})();
 
 	const bis = Date.now() + 10_000;
-	while (standTraktandum === undefined && Date.now() < bis) {
+	while (!anfangsstand && Date.now() < bis) {
 		await new Promise((r) => setTimeout(r, 50));
 	}
-	// Der Anfangsstand kommt beim Verbinden; er sagt zugleich, worauf die
-	// Versammlung gerade steht — das wird am Ende zurückgestellt.
+	behaupte(anfangsstand, 'Der Anfangsstand blieb aus');
+	behaupte(!zuviel, 'Der Telefonstrom trägt mehr als die Marken');
 	await new Promise((r) => setTimeout(r, 500));
-	vorher = standTraktandum;
+	// Worauf die Versammlung gerade steht, sagt ihr eigener Strom; das wird am
+	// Ende zurückgestellt.
+	const saal = await fetch(`${ZIEL}/versammlungen/${versammlung}/strom`, { headers: { cookie: leitung } });
+	const saalleser = saal.body.getReader();
+	const ersterBlock = await saalleser.read();
+	await saalleser.cancel();
+	vorher = JSON.parse(kodierung.decode(ersterBlock.value).split('\n\n')[0].replace(/^data: /, '')).aktuellesTraktandumId ?? null;
 	stromSteht = true;
 	return `Code ${code}, Anfangsstand steht (aufgerufen: ${vorher ? vorher.slice(0, 8) : 'keines'})`;
 });

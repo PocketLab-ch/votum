@@ -846,6 +846,7 @@ function kennungenB(b) {
 		partei: b.party_id[0],
 		standPartei: b.stand_partei[0],
 		traktandum: b.agenda_item_id[0],
+		weisungstraktandum: b.agenda_item_id[0],
 		haus: b.meeting_id[0]
 	};
 }
@@ -927,6 +928,8 @@ async function zugangslageA(operator) {
 		meeting: randomUUID(),
 		tag: randomUUID(),
 		traktandum: randomUUID(),
+		// Ohne Durchgang: Zu einem Traktandum in Abstimmung nimmt Votum keine Weisung an.
+		weisungstraktandum: randomUUID(),
 		durchgang: randomUUID(),
 		saalmerkmal: randomBytes(32).toString('base64url'),
 		abendmerkmal: randomBytes(32).toString('base64url'),
@@ -963,7 +966,9 @@ async function zugangslageA(operator) {
 		        'ordentlich', 'gefuehrt', now(), now(), '${z.tag}', '${z.saalmerkmal}');
 		INSERT INTO agenda_item (id, operator_id, meeting_id, position, title, item_kind, proposer_kind, motion_text, body)
 		VALUES ('${z.traktandum}', '${operator}', '${z.meeting}', 1, 'E2E Eigentraktandum ${A_ZEICHEN}', 'abstimmung',
-		        'gemeinschaft', 'Eigener Antragstext.', 'Eigener Antragstext.');
+		        'gemeinschaft', 'Eigener Antragstext.', 'Eigener Antragstext.'),
+		       ('${z.weisungstraktandum}', '${operator}', '${z.meeting}', 9, 'E2E Eigenweisung ${A_ZEICHEN}', 'abstimmung',
+		        'gemeinschaft', 'Eigener Weisungsantrag.', 'Eigener Weisungsantrag.');
 		INSERT INTO snapshot (meeting_id, operator_id, as_of_date, head_count_mode, parking_counts_as_head, total_quota)
 		VALUES ('${z.meeting}', '${operator}', current_date, 'per_owner', false, 1000);
 		INSERT INTO snapshot_party (id, operator_id, meeting_id, party_id, display_name) VALUES
@@ -999,6 +1004,7 @@ function kennungenA(a) {
 		partei: a.zugang.partei.stimme,
 		standPartei: a.zugang.stand.vertreter,
 		traktandum: a.zugang.traktandum,
+		weisungstraktandum: a.zugang.weisungstraktandum,
 		haus: a.zugang.meeting,
 		abendmerkmal: a.zugang.abendmerkmal,
 		saalmerkmal: a.zugang.saalmerkmal

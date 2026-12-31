@@ -350,3 +350,63 @@ describe('Eine Arbeitsmappe lesen', () => {
 		expect(() => zeilenAusMappe(ohneBlatt)).toThrow(/\.xlsx/);
 	});
 });
+
+describe('Grösse und Aufbau halten den Leser nicht auf', () => {
+	const bytes = (t: string) => new TextEncoder().encode(t);
+	const blatt = (zeilen: string) =>
+		new Map([['xl/worksheets/sheet1.xml', bytes(`<worksheet><sheetData>${zeilen}</sheetData></worksheet>`)]]);
+	const unterEinerSekunde = (tun: () => unknown) => {
+		const beginn = performance.now();
+		tun();
+		expect(performance.now() - beginn).toBeLessThan(1000);
+	};
+
+	it('liest ein Mappenverzeichnis mit vielen offenen Marken in einem Durchgang', () => {
+		const dateien = new Map([
+			...blatt('<row r="1"><c r="A1" t="inlineStr"><is><t>gelesen</t></is></c></row>'),
+			['xl/workbook.xml', bytes('<sheet '.repeat(20_000))] as const,
+			['xl/_rels/workbook.xml.rels', bytes('<Relationships/>')] as const
+		]);
+		unterEinerSekunde(() => expect(zeilenAusMappe(dateien)[0][0]).toBe('gelesen'));
+	});
+
+	it('nimmt das Blatt des ersten Reiters, auch mit anderen Merkmalen davor', () => {
+		const dateien = new Map([
+			...blatt('<row r="1"><c r="A1"><v>1</v></c></row>'),
+			['xl/worksheets/sheet2.xml', bytes('<row r="1"><c r="A1"><v>2</v></c></row>')] as const,
+			['xl/workbook.xml', bytes('<sheets><sheet name="Eins" sheetId="7" r:id="b"/><sheet r:id="a"/></sheets>')] as const,
+			['xl/_rels/workbook.xml.rels', bytes('<Relationship Id="a" Target="worksheets/sheet1.xml"/><Relationship Id="b" Target="worksheets/sheet2.xml"/>')] as const
+		]);
+		expect(zeilenAusMappe(dateien)[0][0]).toBe('2');
+	});
+
+	it('weist ein übergrosses Mappenverzeichnis ab', () => {
+		const dateien = new Map([...blatt(''), ['xl/workbook.xml', bytes(' '.repeat(1_100_000))] as const,
+			['xl/_rels/workbook.xml.rels', bytes('')] as const]);
+		expect(() => zeilenAusMappe(dateien)).toThrow(MappenFehler);
+	});
+
+	it('weist Zellen weit rechts ab, und nennt die Spalte', () => {
+		const zeilen = Array.from({ length: 5000 }, (_, i) => `<row r="${i + 1}"><c r="XFD${i + 1}"><v>1</v></c></row>`);
+		unterEinerSekunde(() => expect(() => zeilenAusMappe(blatt(zeilen.join('')))).toThrow(/Spalte.*XFD/s));
+	});
+
+	it('eine leere, nur formatierte Zelle weit rechts stört nicht', () => {
+		const zeile = '<row r="1"><c r="A1"><v>1</v></c><c r="XFD1" s="4"/></row>';
+		expect(zeilenAusMappe(blatt(zeile))[0]).toEqual(['1']);
+	});
+
+	it('zählt einen gemeinsamen Text so oft, wie er vorkommt', () => {
+		const zeilen = Array.from({ length: 400 }, (_, i) => `<row r="${i + 1}"><c r="A${i + 1}" t="s"><v>0</v></c></row>`);
+		const dateien = new Map([
+			...blatt(zeilen.join('')),
+			['xl/sharedStrings.xml', bytes(`<sst><si><t>${'x'.repeat(100_000)}</t></si></sst>`)] as const
+		]);
+		unterEinerSekunde(() => expect(() => zeilenAusMappe(dateien)).toThrow(/zu viel Text/));
+	});
+
+	it('weist zu viele Zellen insgesamt ab', () => {
+		const zeilen = Array.from({ length: 5000 }, (_, i) => `<row r="${i + 1}"><c r="SF${i + 1}"><v>1</v></c></row>`);
+		unterEinerSekunde(() => expect(() => zeilenAusMappe(blatt(zeilen.join('')))).toThrow(/Zellen/));
+	});
+});

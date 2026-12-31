@@ -9,6 +9,7 @@ import { legeAb, liesHochgeladene } from './dateien';
 import { legeNutzniessungAn, type Nutzniessung, type NutzniessungEingabe } from '#lib/domain/nutzniessung.js';
 import type { Id } from '#lib/domain/types.js';
 import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { einzeilig } from '#lib/domain/einzeilig.js';
 import { datumLang, istKalendertag } from '#lib/domain/datum.js';
 
 export interface NutzniessungMitEinheit extends Nutzniessung {
@@ -137,7 +138,7 @@ export async function berichtigeNutzniesser(
 	nutzniessungId: Id,
 	name: string
 ): Promise<{ vorher: string; nachher: string }> {
-	const neu = name.trim();
+	const neu = einzeilig(name.trim());
 	if (zeichenzahl(neu) < 2) {
 		throw new FachlicherFehler(
 			'name_zu_kurz',

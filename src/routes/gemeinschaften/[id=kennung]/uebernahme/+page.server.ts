@@ -5,7 +5,15 @@ import {
 	quotenschluessel,
 	vorschauAusTabelle
 } from '#lib/server/uebernahme.js';
-import { ausFeldern, zerlege, type CsvErgebnis } from '#lib/domain/csv.js';
+import {
+	ausFeldern,
+	pruefeSpalten,
+	pruefeZeichen,
+	pruefeZellen,
+	TabellenFehler,
+	zerlege,
+	type CsvErgebnis
+} from '#lib/domain/csv.js';
 import {
 	erkenneArt,
 	kennungenAusVorschau,
@@ -119,7 +127,7 @@ async function leseTabelle(datei: File): Promise<CsvErgebnis> {
 			 * einen `RangeError`. Für den Benutzer ist das alles dasselbe: Die
 			 * Datei lässt sich nicht lesen.
 			 */
-			if (fehler instanceof MappenFehler) throw fehler;
+			if (fehler instanceof TabellenFehler) throw fehler;
 			throw new MappenFehler(
 				'Die Datei lässt sich nicht öffnen. Vielleicht ist sie beim Herunterladen ' +
 					'abgebrochen — laden Sie sie noch einmal, oder speichern Sie sie in Excel neu.'
@@ -185,10 +193,13 @@ function fuersFeld(t: CsvErgebnis): string {
  * versteht.
  */
 function alsTabelle(inhalt: string): CsvErgebnis {
+	// Als JSON trägt eine Tabelle zu ihrem Text noch Anführungszeichen und Kommas.
+	pruefeZeichen(inhalt.length / 2);
 	if (inhalt.trimStart().startsWith('{')) {
 		try {
 			return geprueft(JSON.parse(inhalt));
-		} catch {
+		} catch (fehler) {
+			if (fehler instanceof TabellenFehler) throw fehler;
 			// Kein JSON oder keine Tabelle — dann eben als CSV.
 		}
 	}
@@ -219,6 +230,8 @@ function geprueft(roh: unknown): CsvErgebnis {
 	if (!Array.isArray(o.z)) throw new Error('keine Zeilen');
 
 	const spalten = o.s as string[];
+	pruefeSpalten(spalten.length);
+	pruefeZellen(spalten.length * o.z.length);
 	const zeilen = o.z.map((z, i) => {
 		if (!Array.isArray(z)) throw new Error('Zeile ist keine Liste');
 		const [nummer, ...werte] = z;
@@ -302,6 +315,9 @@ async function fremdeAbsage(operatorId: string, stwegId: string) {
 
 /** Zwei genügen; etwas Luft für aufgeteilte Listen. */
 const DATEIEN_HOECHSTENS = 4;
+const ZU_VIELE_DATEIEN =
+	`Höchstens ${DATEIEN_HOECHSTENS} Dateien auf einmal: eine für die Eigentümer, eine für die ` +
+	'Einheiten. Übernehmen Sie weitere danach.';
 
 export const actions: Actions = {
 	/** Erster Schritt: zeigen, was geschehen würde. */
@@ -326,13 +342,7 @@ export const actions: Actions = {
 		}
 
 		if (dateien.length > DATEIEN_HOECHSTENS) {
-			return fail(400, {
-				fehler: {
-					nachricht:
-						`Höchstens ${DATEIEN_HOECHSTENS} Dateien auf einmal: eine für die Eigentümer, eine für die ` +
-						'Einheiten. Übernehmen Sie weitere danach.'
-				}
-			});
+			return fail(400, { fehler: { nachricht: ZU_VIELE_DATEIEN } });
 		}
 
 		try {
@@ -405,7 +415,7 @@ export const actions: Actions = {
 			}
 			// Eine unlesbare Arbeitsmappe ist eine Absage an den Benutzer, kein
 			// Serverfehler — die Meldung sagt, was er tun kann.
-			if (fehler instanceof MappenFehler) {
+			if (fehler instanceof TabellenFehler) {
 				return fail(400, { fehler: { nachricht: fehler.message } });
 			}
 			throw fehler;
@@ -475,7 +485,7 @@ export const actions: Actions = {
 				stichtag
 			};
 		} catch (fehler) {
-			if (fehler instanceof ImmotoolFehler) {
+			if (fehler instanceof ImmotoolFehler || fehler instanceof TabellenFehler) {
 				return fail(502, { fehler: { nachricht: fehler.message } });
 			}
 			if (fehler instanceof Error && fehler.name === 'TimeoutError') {
@@ -507,6 +517,9 @@ export const actions: Actions = {
 		const ausDatei = jaNein(daten.get('ausDatei'));
 		const hinweise = daten.getAll('hinweis').map((w) => String(w));
 
+		if (inhalte.length > DATEIEN_HOECHSTENS) {
+			return fail(400, { fehler: { nachricht: ZU_VIELE_DATEIEN } });
+		}
 		if (inhalte.length === 0 || inhalte.every((i) => !i)) {
 			return fail(400, { fehler: { nachricht: 'Kein Inhalt zum Übernehmen.' } });
 		}
@@ -527,7 +540,15 @@ export const actions: Actions = {
 			throw fehler;
 		}
 
-		const tabellen = inhalte.map(alsTabelle);
+		let tabellen: CsvErgebnis[];
+		try {
+			tabellen = inhalte.map(alsTabelle);
+		} catch (fehler) {
+			if (fehler instanceof TabellenFehler) {
+				return fail(400, { fehler: { nachricht: fehler.message } });
+			}
+			throw fehler;
+		}
 		const plaene = await plaeneFuerAuswahl(
 			locals.benutzer.operatorId,
 			params.id,

@@ -25,6 +25,7 @@ import type postgres from 'postgres';
 import { createHash, createVerify, randomBytes, X509Certificate } from 'node:crypto';
 import { alsBetreiber } from './db';
 import { legeInternAb, lies } from './dateien';
+import { AntwortZuGross, liesAntwort } from './fremdantwort';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import {
@@ -542,7 +543,7 @@ async function einVersuch(
 			throw new Abgelehnt(`Der Dienst antwortete mit ${antwort.status} ${antwort.statusText}.`);
 		}
 
-		const roh = new Uint8Array(await antwort.arrayBuffer());
+		const roh = await liesAntwort(antwort, STEMPEL_HOECHSTGROESSE);
 		const befund = leseAntwort(roh);
 		if (!befund.angenommen || !befund.token) {
 			throw new Endgueltig(
@@ -568,7 +569,8 @@ async function einVersuch(
 		// zählt: «ausstehend» heisst nachholen, «gescheitert» heisst hinschauen.
 		// Eine abgewiesene, unlesbare oder falsche Antwort ist das Zweite — sie
 		// geht nicht von selbst weg.
-		const beanstandet = fehler instanceof Abgelehnt || fehler instanceof DerFehler;
+		const beanstandet =
+			fehler instanceof Abgelehnt || fehler instanceof DerFehler || fehler instanceof AntwortZuGross;
 		const text = beanstandet
 			? `${(fehler as Error).message}${fehler instanceof DerFehler ? ` (Antwort von ${d.name} nicht lesbar)` : ''}`
 			: fehler instanceof Error && fehler.name === 'TimeoutError'
@@ -751,7 +753,8 @@ export interface Zeitstempelbeurteilung {
 
 /**
  * Eine Antwort nach RFC 3161 misst wenige Kilobyte; ein Megabyte lässt jeder
- * echten Raum. Gilt für die hochgeladene Datei wie für die im Paket.
+ * echten Raum. Gilt für die hochgeladene Datei, die im Paket und die Antwort des
+ * Dienstes.
  */
 export const STEMPEL_HOECHSTGROESSE = 1024 * 1024;
 

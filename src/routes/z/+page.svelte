@@ -14,6 +14,7 @@
 	import { nachziehen } from '#lib/nachziehen.js';
 	import { anfangswert, angekreuzt } from '#lib/felder.js';
 	import { VERWALTUNG_HAKEN_HILFE_EIGENTUEMER } from '#lib/domain/mehrhinweise.js';
+	import { WEISUNG_BLEIBT } from '#lib/domain/empfehlung.js';
 	import { VERTRETERNAME_HOECHSTENS } from '#lib/domain/vollmacht.js';
 	import Meldung from '#lib/components/Meldung.svelte';
 	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
@@ -44,6 +45,20 @@
 	 */
 	let anstossformular = $state<HTMLFormElement>();
 
+	/** Ein Kartenformular ist unterwegs: Ein zweites träfe den eben eingelösten Code. */
+	let karteLaeuft = $state(false);
+	const mitKarte: typeof anOrt = async (e) => {
+		karteLaeuft = true;
+		const danach = await anOrt(e);
+		return async (ergebnis) => {
+			try {
+				await danach?.(ergebnis);
+			} finally {
+				karteLaeuft = false;
+			}
+		};
+	};
+
 	onMount(() => {
 		if (!data.kartewartet) return;
 		anstossformular?.requestSubmit();
@@ -57,6 +72,12 @@
 	 */
 	const tippen = $derived(
 		form && typeof form === 'object' && 'tippen' in form ? Boolean(form.tippen) : false
+	);
+
+	/** Ob die gescannte Karte eine bestehende Anmeldung an diesem Gerät ablösen würde. */
+	const wechsel = $derived(
+		Boolean(data.kartewartet && data.angemeldetAls) ||
+			(form && typeof form === 'object' && 'wechsel' in form ? Boolean(form.wechsel) : false)
 	);
 
 	/**
@@ -239,8 +260,8 @@
 		const anfangsmarke = untrack(() =>
 			[
 				data.versammlung.zustand,
-				data.abstimmung?.durchgangId ?? '-',
-				data.abstimmung ? 'offen' : '-',
+				data.offenerDurchgang ?? '-',
+				data.offenerDurchgang ? 'offen' : '-',
 				// Der Strom trägt nur den Zeitpunkt der Unterbrechung, nicht ihren
 				// Wortlaut (AD-11) — der Anfangswert muss dieselbe Form haben, sonst
 				// zieht die Seite beim ersten Herzschlag einmal grundlos nach.
@@ -485,8 +506,9 @@
 		`httpOnly`-Keks; die Aktion liest ihn dort. Mit JavaScript schickt
 		`onMount` das Formular von selbst ab, ohne JavaScript steht der Knopf da
 		und sendet klassisch. Die Verzweigung steht vor beiden Sichten: Ein
-		vorgemerkter Code gilt auch, wenn dieses Gerät schon angemeldet ist; der
-		Scan wechselt dann den Zugang, wie es der bisherige Weg tat.
+		vorgemerkter Code gilt auch, wenn dieses Gerät schon angemeldet ist. Dann
+		fragt die Seite, denn den Link kann auch jemand anderes geschickt haben
+		(30.12.2026).
 
 		**Zwei Formulare, ein Ziel** (FP-1b, 12.11.2026). Das erste trägt das
 		Kennzeichen `auto` und keinen Knopf: Nur `onMount` schickt es ab, und
@@ -505,17 +527,28 @@
 			dass der Knopf gedrückt werden muss.
 		-->
 		<p class="hilfe" aria-live="polite">
-			{#if tippen}
+			{#if wechsel}
+				An diesem Gerät ist {data.angemeldetAls ?? 'schon jemand'} angemeldet. Möchten Sie zum
+				Zugang der eben geöffneten Karte wechseln? Danach stimmen Sie an diesem Gerät mit der
+				anderen Karte ab, nicht mehr mit der bisherigen. Ist die andere Karte nicht für Sie
+				bestimmt oder sind Sie unsicher, tippen Sie auf «Angemeldet bleiben».
+			{:else if tippen}
 				Ihre Karte ist bereit. Tippen Sie auf «Anmelden».
 			{:else}
 				Ihre Karte ist bereit.
 			{/if}
 		</p>
-		<form method="POST" action="?/karte" use:enhance={anOrt} bind:this={anstossformular}>
+		<form method="POST" action="?/karte" use:enhance={mitKarte} bind:this={anstossformular}>
 			<input type="hidden" name="auto" value="1" />
 		</form>
-		<form method="POST" action="?/karte" use:enhance={anOrt}>
-			<button type="submit">Anmelden</button>
+		{#if wechsel}
+			<form method="POST" action="?/bleiben" use:enhance={mitKarte}>
+				<button type="submit" disabled={karteLaeuft}>Angemeldet bleiben</button>
+			</form>
+		{/if}
+		<form method="POST" action="?/karte" use:enhance={mitKarte}>
+			{#if wechsel}<input type="hidden" name="wechsel" value="1" />{/if}
+			<button type="submit" disabled={karteLaeuft} class={{ leise: wechsel }}>{wechsel ? 'Zugang wechseln' : 'Anmelden'}</button>
 		</form>
 	</section>
 {:else if !data.angemeldet}
@@ -1731,20 +1764,25 @@
 								{#each data.selbstvollmacht.weisungen as w (w.traktandumId)}
 									<fieldset>
 										<legend>{w.nummer} {w.titel}</legend>
-										<p class="wortlaut">{w.wortlaut}</p>
-										<div class="auswahl">
-											{#each [['', 'keine Weisung'], ['ja', 'Ja'], ['nein', 'Nein'], ['enthaltung', 'Enthaltung']] as [wert, text] (wert)}
-												<label>
-													<input
-														type="radio"
-														name="weisung:{w.traktandumId}"
-														value={wert}
-														{...angekreuzt((w.wahl ?? '') === wert)}
-													/>
-													<span>{text}</span>
-												</label>
-											{/each}
-										</div>
+										{#if w.inAbstimmung}
+											<p class="klein">Darüber wird gerade abgestimmt. Eine Weisung dazu lässt sich jetzt nicht ändern.</p>
+											<input type="hidden" name="weisung:{w.traktandumId}" value={WEISUNG_BLEIBT} />
+										{:else}
+											<p class="wortlaut">{w.wortlaut}</p>
+											<div class="auswahl">
+												{#each [['', 'keine Weisung'], ['ja', 'Ja'], ['nein', 'Nein'], ['enthaltung', 'Enthaltung']] as [wert, text] (wert)}
+													<label>
+														<input
+															type="radio"
+															name="weisung:{w.traktandumId}"
+															value={wert}
+															{...angekreuzt((w.wahl ?? '') === wert)}
+														/>
+														<span>{text}</span>
+													</label>
+												{/each}
+											</div>
+										{/if}
 									</fieldset>
 								{/each}
 								<button type="submit">Weisungen speichern</button>
@@ -1803,20 +1841,25 @@
 							{#each data.selbstvollmacht.weisungen as w (w.traktandumId)}
 								<fieldset>
 									<legend>{w.nummer} {w.titel}</legend>
-									<p class="wortlaut">{w.wortlaut}</p>
-									<div class="auswahl">
-										{#each [['', 'keine Weisung'], ['ja', 'Ja'], ['nein', 'Nein'], ['enthaltung', 'Enthaltung']] as [wert, text] (wert)}
-											<label class="klein">
-												<input
-													type="radio"
-													name="weisung:{w.traktandumId}"
-													value={wert}
-													{...angekreuzt(wert === '')}
-												/>
-												<span>{text}</span>
-											</label>
-										{/each}
-									</div>
+									{#if w.inAbstimmung}
+										<p class="klein">Darüber wird gerade abgestimmt. Eine Weisung dazu lässt sich jetzt nicht ändern.</p>
+										<input type="hidden" name="weisung:{w.traktandumId}" value={WEISUNG_BLEIBT} />
+									{:else}
+										<p class="wortlaut">{w.wortlaut}</p>
+										<div class="auswahl">
+											{#each [['', 'keine Weisung'], ['ja', 'Ja'], ['nein', 'Nein'], ['enthaltung', 'Enthaltung']] as [wert, text] (wert)}
+												<label class="klein">
+													<input
+														type="radio"
+														name="weisung:{w.traktandumId}"
+														value={wert}
+														{...angekreuzt(wert === '')}
+													/>
+													<span>{text}</span>
+												</label>
+											{/each}
+										</div>
+									{/if}
 								</fieldset>
 							{/each}
 						{/if}

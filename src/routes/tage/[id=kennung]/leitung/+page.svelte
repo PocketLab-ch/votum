@@ -1081,6 +1081,7 @@
 								summenvermerk={data.summenvermerk}
 								handzaehlung={data.handzaehlung}
 								einspracheZaehlung={data.einspracheZaehlung}
+								geheim={data.erfassungGeheim}
 								offen
 							/>
 						{/key}

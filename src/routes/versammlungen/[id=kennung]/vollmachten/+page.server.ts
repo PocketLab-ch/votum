@@ -6,6 +6,7 @@ import { begrenzeNachweise, DateiFehler } from '#lib/server/dateien.js';
 import {
 	ZUSTANDSNAMEN,
 	nachweisInWorten,
+	nichtNachgefuehrtSatz,
 	uebersicht,
 	ueberschreitungen,
 	type Vertretungsgrund
@@ -307,7 +308,7 @@ export const actions: Actions = {
 					(nachgezogen.length > 0
 						? ` ${nachgezogen.join(', ')} gilt damit als anwesend — die bevollmächtigte Person ist im Saal.`
 						: belegt
-							? ' Die Anwesenheit liess sich gerade nicht nachführen, weil etwas anderes gespeichert wurde. Prüfen Sie sie unter «Anwesenheit».'
+							? nichtNachgefuehrtSatz(v)
 							: ' Trifft die bevollmächtigte Person ein, wird die Partei als anwesend geführt.') +
 					mitberechtigte
 			};

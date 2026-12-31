@@ -2,7 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import { keksSicher } from '#lib/server/keks.js';
 import { merkmalStimmt } from '#lib/domain/anmeldewege.js';
 import { holePerson, PRUEFER_COOKIE, ZUSTAND_COOKIE } from '#lib/server/authentik.js';
-import { loeseAuthentikEin, setzeKeks } from '#lib/server/zugangssitzung.js';
+import { beendeBisherigeSitzung, loeseAuthentikEin, setzeKeks } from '#lib/server/zugangssitzung.js';
 import { herkunft } from '#lib/server/herkunft.js';
 import type { RequestHandler } from './$types';
 
@@ -82,6 +82,7 @@ export const GET: RequestHandler = async ({ cookies, request, url }) => {
 		redirect(303, einloesung.ausgang === 'belegt' ? '/z?stand=belegt' : '/z?stand=kein_zugang');
 	}
 
+	await beendeBisherigeSitzung(cookies);
 	setzeKeks(cookies, einloesung.merkmal, keksSicher());
 
 	/*

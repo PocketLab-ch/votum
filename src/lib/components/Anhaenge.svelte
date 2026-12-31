@@ -130,7 +130,7 @@
 				versetzt lägen.
 			-->
 			<p class="klein">
-				PDF und Bilder, höchstens 10 MB. Massgebend ist der Inhalt der Datei, nicht ihre Endung: Ein
+				PDF und Bilder, je höchstens 10 MB, alle Unterlagen der Versammlung zusammen 75 MB. Massgebend ist der Inhalt der Datei, nicht ihre Endung: Ein
 				umbenanntes Office-Dokument wird erkannt und abgewiesen.
 			</p>
 		{/if}

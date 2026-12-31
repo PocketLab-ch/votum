@@ -33,15 +33,7 @@
  */
 import { packe, type Dosstempel } from './archiv';
 import { zerlegeInBausteine, type Baustein } from './protokollauszeichnung';
-
-/** Was XML nicht wörtlich nehmen darf. */
-function xml(text: string): string {
-	return text
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
-}
+import { xml } from './xmltext';
 
 const KOPFZEILE = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 

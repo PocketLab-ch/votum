@@ -90,8 +90,9 @@ services:
   app:
     image: ${VERSAMMLUNG_ABBILD:-versammlung}:${VERSAMMLUNG_TAG:?VERSAMMLUNG_TAG fehlt — siehe scripts/abbild-bauen.sh}
     restart: unless-stopped
-    # Speicherdeckel: Jede gleichzeitige Anfrage bis BODY_SIZE_LIMIT hält
-    # einige Dutzend MiB. Ohne Deckel könnten viele grosse Anfragen dem ganzen
+    # Speicherdeckel: Jede gleichzeitige grosse Anfrage hält einige Dutzend MiB,
+    # ein Abschlusspaket ein Mehrfaches davon; Pakete liest die Anwendung deshalb
+    # höchstens zu zweit (`src/lib/server/reihe.ts`). Ohne Deckel könnten viele grosse Anfragen dem ganzen
     # Host den Speicher nehmen; mit ihm trifft es nur diesen Container, und er
     # kommt über `restart` zurück. `memswap_limit` gleich hoch, sonst setzt
     # Docker das Doppelte, und der Container lagert erst in den Swap des Hosts
@@ -117,15 +118,15 @@ services:
       # von adapter-node, 512 KB, und dann scheiterte am Betrieb jedes
       # Abschlusspaket am Prüfwerkzeug mit 413, ebenso jede Ablage über 512 KB
       # (gefunden 15.10.2026, Auftrag F2, `durchspielen` Schritt 136). Der
-      # Entwicklungsserver kennt die Grenze nicht. 52M fasst das grösste
-      # Abschlusspaket (`PAKET_HOECHSTGROESSE`, 50 MB), den Zeitstempel daneben
+      # Entwicklungsserver kennt die Grenze nicht. 102M fasst das grösste
+      # Abschlusspaket (`PAKET_HOECHSTGROESSE`, 100 MB), den Zeitstempel daneben
       # (1 MB) und die Hülle des Formulars; `tests/domain/anfragegrenze.test.ts`
       # wird rot, wenn die Grenze das Paket oder eine Ablagedatei nicht mehr
       # fasst. Mehrere Nachweise in einer Anfrage (Einlass, Vollmachten) sind
       # auf fünf je Absenden begrenzt, je bis 10 MB (`src/lib/nachweisgrenze.ts`,
       # seit 16.10.2026); der Browser hält mehr vor dem Absenden an, und
       # derselbe Test wird rot, wenn fünf volle Dateien nicht mehr hineinpassen.
-      BODY_SIZE_LIMIT: 52M
+      BODY_SIZE_LIMIT: 102M
       # Der Zeitgeber im Dienst (stuendlich, Erinnerung an den
       # Einladungsversand). `docs/dienste.md` verspricht seit dem 01.09.2026,
       # er lasse sich mit `VERSAMMLUNG_ERINNERUNG=aus` abschalten, «ohne

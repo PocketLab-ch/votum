@@ -13,9 +13,12 @@ import type { RequestHandler } from './$types';
  * Telefonen dreissig Anfragen je Sekunde — mehr Last als hundert offene
  * Verbindungen, die still daliegen.
  *
- * Berechtigt über die Gerätesitzung, nicht über eine Anmeldung. Übertragen
- * werden Zahlen und Zustände (AD-11): Wer mitliest, erfährt, wie viele
- * abgestimmt haben — nie, wer wie.
+ * Berechtigt über die Gerätesitzung, nicht über eine Anmeldung.
+ *
+ * **Nur die vier Marken, an denen das Telefon eine Änderung erkennt.** Den
+ * Inhalt holt es danach über `load`, und dort entscheidet sich, was dieses
+ * Gerät sehen darf: Die Sitzung besteht auch, solange jemand wartet oder
+ * abgelehnt ist.
  */
 export const GET: RequestHandler = async ({ cookies }) => {
 	const merkmal = leseKeks(cookies);
@@ -33,5 +36,12 @@ export const GET: RequestHandler = async ({ cookies }) => {
 		// Gibt die Sitzungsleitung den Zugang frei, endet auch die offene
 		// Verbindung, nicht erst die nächste Formularaktion (20.08.2026).
 		gilt: async () => (await loeseSitzungAuf(merkmal)).gueltig
-	});
+	}, (stand) => ({
+		zustand: stand.zustand,
+		pause: stand.pause,
+		abstimmung: stand.abstimmung && {
+			durchgangId: stand.abstimmung.durchgangId,
+			zustand: stand.abstimmung.zustand
+		}
+	}));
 };

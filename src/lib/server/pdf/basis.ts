@@ -72,9 +72,29 @@ export async function neuesBlatt(): Promise<Blatt> {
 	return { dokument, schriften: { normal, fett } };
 }
 
+/**
+ * Schon gemessene Breiten je Schrift, für Grösse 1. Derselbe Text wird mehrmals
+ * gemessen: für die Höhe, für den Umbruch und beim Zeichnen. Die Schrift gehört
+ * zu einem Dokument, die Liste endet mit ihm; begrenzt ist sie trotzdem, weil
+ * ein Dokument lang sein kann.
+ */
+const breiten = new WeakMap<PDFFont, Map<string, number>>();
+const BREITEN_HOECHSTENS = 20_000;
+
 /** Eine Messfunktion für den Umbruch im Kern. */
 export function messer(schrift: PDFFont, groesse: number): Messer {
-	return (text) => schrift.widthOfTextAtSize(text, groesse);
+	let bekannte = breiten.get(schrift);
+	if (!bekannte) breiten.set(schrift, (bekannte = new Map()));
+	const liste = bekannte;
+	return (text) => {
+		let breite = liste.get(text);
+		if (breite === undefined) {
+			breite = schrift.widthOfTextAtSize(text, 1);
+			if (liste.size >= BREITEN_HOECHSTENS) liste.clear();
+			liste.set(text, breite);
+		}
+		return breite * groesse;
+	};
 }
 
 export const SCHWARZ = rgb(0.1, 0.1, 0.12);

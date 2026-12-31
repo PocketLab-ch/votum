@@ -46,7 +46,10 @@ import {
 	STOCKWERKEIGENTUM_GRUNDLAGE
 } from './miteigentum';
 import { datumLang, istKalendertag, uhrzeit as uhrzeitAusZeitpunkt } from './datum';
-import { mitQuelle } from './gemeinschaft';
+import { FachlicherFehler, mitQuelle } from './gemeinschaft';
+import { PROTOKOLL_HOECHSTENS, verlangeHoechstens } from './textgrenzen';
+import { zeichenzahl } from './zeichenzahl';
+import { allesEinzeilig } from './einzeilig';
 import { ausstandsbefund, beteiligungDerAnwesenden, type Anwesenheitszustand } from './anwesenheit';
 import {
 	stelleBeschlussfaehigkeitFest,
@@ -1815,7 +1818,21 @@ export function hinweisVorDemVersiegeln(titel: string[]): string | null {
 	);
 }
 
-export function protokollentwurf(e: Protokolleingabe): string {
+/**
+ * Die Texte, die im Protokoll Absätze haben dürfen. Alles andere, vor allem
+ * jeder Name, steht auf einer Zeile: Die Auszeichnung liest zeilenweise, und
+ * ein Umbruch in einem gespeicherten Namen ergäbe eine eigene Zeile.
+ */
+export const MIT_ABSAETZEN: ReadonlySet<string> = new Set([
+	'antragswortlaut',
+	'kurzfassung',
+	'notiz',
+	'beschlusstext',
+	'text'
+]);
+
+export function protokollentwurf(eingabe: Protokolleingabe): string {
+	const e = allesEinzeilig(eingabe, MIT_ABSAETZEN);
 	const z: string[] = [];
 
 	/*
@@ -2776,7 +2793,9 @@ export function darfLeerSein(feld: 'notiz' | 'body'): boolean {
  * Prüft den bearbeiteten Text, bevor er gespeichert wird.
  *
  * Bewusst sehr wenig: Das Protokoll gehört der Sitzungsleitung, nicht der
- * Anwendung. Verhindert wird nur das Leere — ein Protokoll ohne Inhalt ist
+ * Anwendung. Verhindert wird, was länger ist als jedes Protokoll
+ * (`PROTOKOLL_HOECHSTENS`; eine festgehaltene Fassung nimmt niemand mehr weg),
+ * und das Leere — ein Protokoll ohne Inhalt ist
  * keines, und ein versehentlich geleertes Feld wäre der teuerste Klick des
  * Abends.
  *
@@ -2786,10 +2805,15 @@ export function darfLeerSein(feld: 'notiz' | 'body'): boolean {
  * JavaScript sendet dasselbe Formular weiterhin klassisch, und wer den
  * Endpunkt von Hand anspricht, kommt ohnehin hier vorbei.
  */
-export function pruefeProtokolltext(text: string): string {
+export function pruefeProtokolltext(text: string, bisherigeLaenge = 0): string {
 	const wortlaut = (text ?? '').trim();
 	if (wortlaut.length === 0) {
-		throw new Error(LEERES_PROTOKOLL);
+		throw new FachlicherFehler('leer', LEERES_PROTOKOLL, 'body');
+	}
+	// Einen längeren Entwurf hat Votum selbst gesetzt; kürzen lässt er sich in Schritten.
+	// Ohne JavaScript kommt jeder Zeilenumbruch als zwei Zeichen an.
+	if (zeichenzahl(wortlaut.replaceAll('\r\n', '\n')) > bisherigeLaenge) {
+		verlangeHoechstens(wortlaut, PROTOKOLL_HOECHSTENS, 'Das Protokoll', 'body', 'Kürzen Sie es.');
 	}
 	return wortlaut;
 }

@@ -25,6 +25,7 @@
 // hielte den Nachbarn im selben Kern für Aussenwelt (AD-1, gemessen 22.09.2026).
 import { istKalendertag } from './datum';
 import { zeichenzahl } from './zeichenzahl';
+import { allesEinzeilig, einzeilig } from './einzeilig';
 import { anwendungInWorten } from './version';
 import { L16_SIEGELZEILE } from './lesarten';
 
@@ -166,7 +167,8 @@ export function manifestAlsJson(m: Manifest): string {
 function umbrich(text: string, breite: number): string[] {
 	const zeilen: string[] = [];
 	let zeile = '';
-	for (const wort of text.split(' ')) {
+	// Jeder Zwischenraum trennt, auch ein Umbruch in einem Namen: Die Zeilen setzt nur diese Funktion.
+	for (const wort of einzeilig(text).split(' ')) {
 		if (zeile === '') zeile = wort;
 		/*
 		 * **`zeichenzahl` statt `.length`**, und hier ausnahmsweise nicht wegen
@@ -207,7 +209,8 @@ function groesse(bytes: number): string {
  * Bestandteil enthält. Wer es im Streitfall in die Hand bekommt, soll ohne
  * Rückfrage weiterkommen.
  */
-export function manifestInWorten(m: Manifest, siegel: string): string {
+export function manifestInWorten(manifest: Manifest, siegel: string): string {
+	const m = allesEinzeilig(manifest, new Set());
 	const z: string[] = [];
 	z.push('ABSCHLUSSPAKET EINER STOCKWERKEIGENTÜMER-VERSAMMLUNG');
 	z.push('='.repeat(56));

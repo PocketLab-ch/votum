@@ -192,6 +192,23 @@
 		<code>daten/geheime-stimmen.json</code> und <code>daten/geheime-weisungen.json</code>. Wer das
 		ganze Paket weitergibt, gibt sie mit.
 	</p>
+	<p>
+		Freie Texte und hochgeladene Blätter prüft Votum nicht. An drei Stellen im offenen Teil kann
+		deshalb stehen, wie jemand geheim stimmen wollte oder gestimmt hat. Sehen Sie sie durch,
+		bevor Sie das Paket weitergeben, und nehmen Sie eine solche Datei vorher heraus. Die übrigen
+		lassen sich weiter einzeln prüfen.
+	</p>
+	<ul>
+		<li>die hochgeladenen Vollmachten unter <code>vollmachten/</code></li>
+		<li>
+			die Bemerkung zu einer Vollmacht und der Grund, warum sie zurückgewiesen oder beendet wurde,
+			in <code>daten/vollmachten.json</code>
+		</li>
+		<li>
+			die Begründung, wenn die Sitzungsleitung eine Stimme erfasst hat, im PDF des Verlaufs und
+			in <code>daten/verlauf.json</code>. Sie steht auch im Protokoll.
+		</li>
+	</ul>
 
 	<p>
 		Jeder Bestandteil bekommt eine <strong>Prüfsumme</strong> — eine Zeichenfolge aus 64

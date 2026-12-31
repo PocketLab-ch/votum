@@ -17,6 +17,7 @@
  * **Zeitlimit an jedem Aufruf** (AD-9). Ohne eines hinge die Übernahmeseite,
  * bis das Betriebssystem aufgibt.
  */
+import { AntwortZuGross, liesJson } from './fremdantwort';
 import { VERSAMMLUNG_IMMOTOOL_TOKEN, VERSAMMLUNG_IMMOTOOL_URL } from '$app/env/private';
 import { ERREICHBARKEIT_ZEITLIMIT_MS, type Erreichbarkeit } from '#lib/domain/anmeldewege.js';
 import type { ImmotoolStammdaten } from '#lib/domain/immotool.js';
@@ -37,6 +38,9 @@ export function einstellungen(): ImmotoolEinstellungen | null {
 export function istEingerichtet(): boolean {
 	return einstellungen() !== null;
 }
+
+/** Die Stammdaten einer ganzen Liegenschaft; so viel wie eine Datei der Übernahme. */
+const BESTAND_HOECHSTENS = 10 * 1024 * 1024;
 
 /**
  * Ein Aufruf gegen immotool, mit Zeitlimit und Schlüssel im Kopf.
@@ -70,7 +74,12 @@ async function frage<T>(pfad: string, zeitlimit: number): Promise<T> {
 		throw new ImmotoolFehler(`immotool antwortet mit ${antwort.status}.`);
 	}
 
-	return (await antwort.json()) as T;
+	try {
+		return await liesJson<T>(antwort, BESTAND_HOECHSTENS);
+	} catch (fehler) {
+		if (fehler instanceof AntwortZuGross) throw new ImmotoolFehler(fehler.message);
+		throw fehler;
+	}
 }
 
 /** Was schiefgehen kann, in Worten, die auf der Seite stehen dürfen. */

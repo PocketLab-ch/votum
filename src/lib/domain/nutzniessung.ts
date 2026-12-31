@@ -25,6 +25,7 @@ import type { Geschaeftsart } from './regelwerk';
 import { FachlicherFehler } from './gemeinschaft';
 import { EREIGNISARTEN, ereignis, uebergang, type Uebergang } from './verlauf';
 import { zeichenzahl } from './zeichenzahl';
+import { einzeilig } from './einzeilig';
 import { istKalendertag } from './datum';
 
 /**
@@ -379,7 +380,7 @@ export interface Nutzniessung extends NutzniessungEingabe {
 }
 
 export function pruefeNutzniessung(eingabe: NutzniessungEingabe): NutzniessungEingabe {
-	const holderName = eingabe.holderName?.trim() ?? '';
+	const holderName = einzeilig(eingabe.holderName?.trim() ?? '');
 	if (zeichenzahl(holderName) < 2) {
 		throw new FachlicherFehler(
 			'berechtigter_fehlt',

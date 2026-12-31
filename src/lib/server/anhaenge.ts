@@ -11,7 +11,8 @@
  */
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
-import { legeAb, liesHochgeladene } from './dateien';
+import { legeAb, liesHochgeladene, pruefsummeVon } from './dateien';
+import { verlangePlatz } from './anhangsplatz';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { istImEntwurf } from '#lib/domain/versammlung.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
@@ -126,6 +127,10 @@ export async function haengeAn(
 
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		const bezug = await bezugPruefen(tx, meetingId, gegenstandArt, gegenstandId);
+		await verlangePlatz(tx, meetingId, 'unterlage', {
+			pruefsumme: pruefsummeVon(inhalt),
+			groesse: inhalt.byteLength
+		});
 		const abgelegt = await legeAb(inhalt, datei.name, datei.type);
 
 		const [zeile] = await tx<AnhangZeile[]>`

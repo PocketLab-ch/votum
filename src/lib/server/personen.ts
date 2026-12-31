@@ -23,6 +23,7 @@ import type { Id } from '#lib/domain/types.js';
 import type { Sicht } from '#lib/domain/archivieren.js';
 import { vergleichsname } from '#lib/domain/personenabgleich.js';
 import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { einzeilig } from '#lib/domain/einzeilig.js';
 
 export interface Person {
 	id: Id;
@@ -156,7 +157,7 @@ export async function schreibePerson(
 	handelnder: Handelnder & { operatorId: string },
 	eingabe: PersonEingabe
 ): Promise<Person> {
-	const name = eingabe.name?.trim() ?? '';
+	const name = einzeilig(eingabe.name?.trim() ?? '');
 	if (zeichenzahl(name) < 2) {
 		throw new FachlicherFehler('name_zu_kurz', 'Der Name fehlt oder ist zu kurz.', 'name');
 	}
@@ -861,7 +862,7 @@ export async function aenderePerson(
 	personId: Id,
 	eingabe: Omit<PersonEingabe, 'art'>
 ): Promise<Person> {
-	const name = eingabe.name?.trim() ?? '';
+	const name = einzeilig(eingabe.name?.trim() ?? '');
 	if (zeichenzahl(name) < 2) {
 		throw new FachlicherFehler('name_zu_kurz', 'Der Name fehlt oder ist zu kurz.', 'name');
 	}

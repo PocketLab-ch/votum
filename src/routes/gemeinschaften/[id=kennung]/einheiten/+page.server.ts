@@ -1,4 +1,5 @@
 import { error, fail } from '@sveltejs/kit';
+import { begrenzteAuswahl } from '#lib/domain/auswahlliste.js';
 import { hatFreigegebeneVersammlung } from '#lib/server/versammlungen.js';
 import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
 import {
@@ -86,6 +87,9 @@ function quotenAus(daten: FormData, praefix: string, schluessel: string[]): Reco
 	}
 	return quotas;
 }
+
+/** Weit über jeder Gemeinschaft; geschrieben wird jede Einheit einmal. */
+const EINHEITEN_JE_SPEICHERN = 5_000;
 
 export const actions: Actions = {
 	/**
@@ -207,6 +211,7 @@ export const actions: Actions = {
 		const ids = daten.getAll('einheitId').map(String);
 
 		try {
+			const eindeutige = begrenzteAuswahl(ids, 'einheitId', EINHEITEN_JE_SPEICHERN);
 			/*
 			 * **Jede Kennung muss zu DIESER Gemeinschaft gehören** (26.08.2026, aus
 			 * der Sicherheitsprüfung). Die Liste kommt aus verborgenen Feldern, also
@@ -235,7 +240,7 @@ export const actions: Actions = {
 			 * weiterhin erst dort. Es nimmt aber die Fälle heraus, die der Kern
 			 * kennt, und das sind die, die im Alltag vorkommen.
 			 */
-			const eingaben = ids.map((id) => ({
+			const eingaben = eindeutige.map((id) => ({
 				stwegId: params.id,
 				kind: (text(daten.get(`kind.${id}`)) || 'unit') as UnitKind,
 				label: text(daten.get(`label.${id}`)),
@@ -247,10 +252,10 @@ export const actions: Actions = {
 			}));
 			for (const eingabe of eingaben) pruefeEinheit(eingabe, arten);
 
-			for (const [i, id] of ids.entries()) {
+			for (const [i, id] of eindeutige.entries()) {
 				await bearbeiteEinheit(handelnder(locals.benutzer), id, eingaben[i]);
 			}
-			return { gespeichert: ids.length };
+			return { gespeichert: eindeutige.length };
 		} catch (fehler) {
 			if (fehler instanceof FachlicherFehler) {
 				return fail(400, { fehler: { nachricht: fehler.message, feld: fehler.feld } });

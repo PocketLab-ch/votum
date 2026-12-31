@@ -31,9 +31,11 @@ import { createHash } from 'node:crypto';
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { lies } from './dateien';
+import { paketBauen } from './reihe';
 import { dosZeitstempel, packe } from '#lib/domain/archiv.js';
 import { verschluessleFuerGeraet } from './saalgeraet';
 import { FachlicherFehler } from '#lib/domain/fehler.js';
+import { PAKET_HOECHSTGROESSE } from '#lib/paketgrenze.js';
 import type { Id } from '#lib/domain/types.js';
 
 /** Ein Bestandteil des Pakets, wie beim Abschlusspaket. */
@@ -105,7 +107,7 @@ async function trageZusammen(
 	tx: postgres.TransactionSql,
 	stwegId: Id,
 	meetingId: Id
-): Promise<{ bestandteile: Bestandteil[]; anhaenge: { pruefsumme: string; name: string }[] }> {
+): Promise<{ bestandteile: Bestandteil[]; anhaenge: { pruefsumme: string; name: string; groesse: number }[] }> {
 	/*
 	 * `readonly unknown[]`, weil postgres.js keine gewöhnliche Liste liefert,
 	 * sondern eine mit Zusatzangaben. Hier wird ohnehin nur gezählt und
@@ -162,7 +164,7 @@ async function trageZusammen(
 	 * Saal gebraucht wird, wenn jemand eine Nutzniessung bestreitet.
 	 */
 	const anhangzeilen = await tx<
-		{ id: string; checksum: string; original_name: string }[]
+		{ id: string; checksum: string; original_name: string; size_bytes: number }[]
 	>`
 		SELECT * FROM attachment
 		 WHERE (subject_type = 'meeting'     AND subject_id = ${meetingId})
@@ -210,7 +212,7 @@ async function trageZusammen(
 
 	return {
 		bestandteile,
-		anhaenge: anhangzeilen.map((a) => ({ pruefsumme: a.checksum, name: a.original_name }))
+		anhaenge: anhangzeilen.map((a) => ({ pruefsumme: a.checksum, name: a.original_name, groesse: a.size_bytes }))
 	};
 }
 
@@ -255,7 +257,7 @@ export async function erzeugeVorbereitungspaket(
 	 * darin wäre sie also immer zu spät. Für einen reinen Leser kostet die Stufe
 	 * nichts: Es gibt keine Schreibkonflikte, die zu einem Neuversuch zwängen.
 	 */
-	return alsBetreiber(operatorId, async (tx) => {
+	return paketBauen(() => alsBetreiber(operatorId, async (tx) => {
 		const [versammlung] = await tx<
 			{
 				id: string;
@@ -274,6 +276,21 @@ export async function erzeugeVorbereitungspaket(
 		`;
 
 		const { bestandteile, anhaenge } = await trageZusammen(tx, versammlung.stweg_id, meetingId);
+
+		/*
+		 * **Gerechnet vor dem Lesen:** Danach liegen die Dateien mehrfach im Speicher.
+		 * Was an der Versammlung hängt, begrenzt schon das Anhängen; die Verträge der
+		 * Nutzniessung gehören der Gemeinschaft und kommen hier dazu.
+		 */
+		const groessen = new Map(anhaenge.map((a) => [a.pruefsumme, a.groesse]));
+		if ([...groessen.values()].reduce((summe, g) => summe + g, 0) > PAKET_HOECHSTGROESSE) {
+			throw new FachlicherFehler(
+				'zu_gross',
+				'Die Unterlagen, Nachweise und Nutzniessungsverträge sind für die Abgabe zu gross: ' +
+					`zusammen über ${PAKET_HOECHSTGROESSE / 1024 / 1024} MB. Führen Sie die Versammlung ohne Abgabe an das Notebook.`,
+				'abgabe'
+			);
+		}
 
 		/*
 		 * **Die Dateien im Original**, unter ihrer Prüfsumme (AD-17). Der Name aus
@@ -322,5 +339,5 @@ export async function erzeugeVorbereitungspaket(
 		);
 
 		return { inhalt: verschluessleFuerGeraet(archiv, angaben.geraetSchluessel), manifest };
-	}, 'repeatable read');
+	}, 'repeatable read'));
 }

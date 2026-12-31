@@ -10,6 +10,7 @@
  * sondern im Streitfall ein Gericht; die Anwendung hält nur fest, dass sie
  * erhoben wurde.
  */
+import { einzeilig } from './einzeilig';
 import { FachlicherFehler } from './fehler';
 import { zeichenzahl } from './zeichenzahl';
 
@@ -143,10 +144,6 @@ export function ruegeSatz(r: Ruegeangabe, optionen: { ohneName?: boolean } = {})
 	const vorgehen = r.entscheid ? ` Vorgehen des Vorsitzes: ${mitPunkt(einzeilig(r.entscheid))}` : '';
 	const wer = optionen.ohneName ? '' : `, ${einzeilig(r.wer)}`;
 	return `${r.uhrzeit} Uhr${wer}: ${mitPunkt(einzeilig(r.wortlaut))}${vorgehen}`;
-}
-
-function einzeilig(text: string): string {
-	return text.replace(/\s*\n\s*/g, ' ').trim();
 }
 
 /** Ein Satz endet mit einem Satzzeichen, sonst läuft der nächste in ihn hinein. */

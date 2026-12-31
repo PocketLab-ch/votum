@@ -52,10 +52,12 @@
  * Spalte als Text.
  */
 
+import { HOECHSTE_SPALTEN, pruefeZeichen, pruefeZellen, TabellenFehler } from './csv';
+
 /** Was `entpacke()` liefert: Pfad im Archiv → Inhalt. */
 export type Archivinhalt = ReadonlyMap<string, Uint8Array>;
 
-export class MappenFehler extends Error {
+export class MappenFehler extends TabellenFehler {
 	constructor(nachricht: string) {
 		super(nachricht);
 		this.name = 'MappenFehler';
@@ -68,6 +70,8 @@ const HOECHSTE_SPALTE = 16_384;
 /** Und eine Grenze für das, was hier verarbeitet wird: 200 000 Zeilen sind viel. */
 const HOECHSTE_ZEILEN = 200_000;
 const HOECHSTES_XML = 20_000_000;
+/** Die beiden Verzeichnisse der Mappe nennen nur ihre Blätter. */
+const HOECHSTES_VERZEICHNIS = 1_000_000;
 
 const TEXT = new TextDecoder('utf-8');
 
@@ -190,7 +194,14 @@ function erstesBlatt(dateien: Archivinhalt): string | null {
 	const mappe = dateien.get('xl/workbook.xml');
 	const bezuege = dateien.get('xl/_rels/workbook.xml.rels');
 	if (mappe && bezuege) {
-		const ersteId = TEXT.decode(mappe).match(/<sheet\b[^>]*r:id="([^"]+)"/)?.[1];
+		if (mappe.length > HOECHSTES_VERZEICHNIS || bezuege.length > HOECHSTES_VERZEICHNIS) {
+			throw new MappenFehler('Die Datei ist zu gross.');
+		}
+		let ersteId: string | undefined;
+		for (const reiter of elemente(TEXT.decode(mappe), 'sheet')) {
+			ersteId = reiter.merkmale.match(/\br:id="([^"]+)"/)?.[1];
+			if (ersteId) break;
+		}
 		if (ersteId) {
 			/*
 			 * **Kein Ausdruck aus Dateiinhalt** (25.08.2026). Die erste Fassung
@@ -244,6 +255,8 @@ export function zeilenAusMappe(dateien: Archivinhalt): string[][] {
 	const xml = TEXT.decode(roh);
 
 	const raster: string[][] = [];
+	let zellen = 0;
+	let zeichen = 0;
 
 	for (const zeile of elemente(xml, 'row')) {
 		const nummer = Number(zeile.merkmale.match(/\br="(\d+)"/)?.[1] ?? NaN);
@@ -278,10 +291,22 @@ export function zeilenAusMappe(dateien: Archivinhalt): string[][] {
 				wert = entwerte(zelle.inhalt.match(/<v>([^<]*)<\/v>/)?.[1] ?? '');
 			}
 
+			if (spalte > HOECHSTE_SPALTEN) {
+				// Formatierte Leerzellen reichen oft weit nach rechts; sie sagen nichts.
+				if (wert.trim() === '') continue;
+				throw new MappenFehler(
+					`In Spalte ${adresse ?? spalte} steht etwas, weit rechts der Tabelle: Gelesen werden ` +
+						`höchstens ${HOECHSTE_SPALTEN} Spalten. Löschen Sie die Zelle, und laden Sie die Datei noch einmal.`
+				);
+			}
+			zeichen += wert.length;
+			pruefeZeichen(zeichen);
 			while (felder.length < spalte - 1) felder.push('');
 			felder[spalte - 1] = wert;
 		}
 
+		zellen += felder.length;
+		pruefeZellen(zellen);
 		while (raster.length < stelle - 1) raster.push([]);
 		raster[stelle - 1] = felder;
 	}

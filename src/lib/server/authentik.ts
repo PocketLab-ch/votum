@@ -13,6 +13,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { AUTHENTIK_CLIENT_ID, AUTHENTIK_CLIENT_SECRET, AUTHENTIK_ISSUER } from '$app/env/private';
 import { alsBetreiber, sql } from './db';
+import { liesJson } from './fremdantwort';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { ERREICHBARKEIT_ZEITLIMIT_MS, type Erreichbarkeit } from '#lib/domain/anmeldewege.js';
@@ -121,7 +122,7 @@ async function konfiguration(e: AuthentikEinstellungen): Promise<Konfiguration> 
 		signal: AbortSignal.timeout(ERREICHBARKEIT_ZEITLIMIT_MS * 2)
 	});
 	if (!antwort.ok) throw new Error(`Authentik antwortet mit ${antwort.status}`);
-	return antwort.json() as Promise<Konfiguration>;
+	return liesJson<Konfiguration>(antwort);
 }
 
 export interface Anlauf {
@@ -223,7 +224,7 @@ export async function holePerson(
 	if (!antwort.ok) {
 		throw new Error(`Der Tausch des Codes scheiterte (${antwort.status}).`);
 	}
-	const marken = (await antwort.json()) as { access_token?: string };
+	const marken = await liesJson<{ access_token?: string }>(antwort);
 	if (!marken.access_token) throw new Error('Authentik lieferte keine Zugriffsmarke.');
 
 	const person = await fetch(k.userinfo_endpoint, {
@@ -232,12 +233,12 @@ export async function holePerson(
 	});
 	if (!person.ok) throw new Error(`Die Angaben zur Person fehlen (${person.status}).`);
 
-	const p = (await person.json()) as {
+	const p = await liesJson<{
 		sub?: string;
 		preferred_username?: string;
 		name?: string;
 		email?: string;
-	};
+	}>(person);
 	if (!p.sub) throw new Error('Authentik lieferte keine Kennung der Person.');
 
 	return {

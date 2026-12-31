@@ -62,6 +62,8 @@
 		 * Tabelle nimmt den Blick auf alles andere.
 		 */
 		offen?: boolean;
+		/** Geheime Abstimmung: Die Begründung darf die Wahl nicht nennen. */
+		geheim?: boolean;
 		/**
 		 * Warum eine Handzählung hier nicht genügt — oder `null`, wenn sie geht.
 		 *
@@ -109,11 +111,16 @@
 		sperren = [],
 		versammlungId = null,
 		offen = false,
+		geheim = false,
 		summenhindernis = null,
 		summenvermerk = null,
 		handzaehlung = null,
 		einspracheZaehlung = null
 	}: Eigenschaften = $props();
+
+	const GEHEIM_OHNE_WAHL =
+		'Schreiben Sie hier nicht, wie gestimmt wurde: Die Abstimmung ist geheim, und Ihre Begründung ' +
+		'steht im Protokoll und im offenen Teil des Abschlusspakets.';
 
 	/**
 	 * Welche Zeilen die Sitzungsleitung zum Ändern geöffnet hat.
@@ -424,6 +431,7 @@
 					: 'Telefon ausgefallen, Stimme im Saal mündlich abgegeben'}
 				autocomplete="off"
 			/>
+			{#if geheim}<span class="klein">{GEHEIM_OHNE_WAHL}</span>{/if}
 		</label>
 		<span class="knoepfe">
 			<button
@@ -503,6 +511,7 @@
 					: 'WLAN im Saal ausgefallen, im Saal von Hand abgestimmt'}
 				autocomplete="off"
 			/>
+			{#if geheim}<span class="klein">{GEHEIM_OHNE_WAHL}</span>{/if}
 		</label>
 		{@render erfassungstabelle()}
 	</form>

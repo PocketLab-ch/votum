@@ -24,6 +24,7 @@
  * Ein Zeitpunkt, dem niemand trauen kann, gehört markiert, nicht verschwiegen.
  */
 import { A4, mm, umbrich as umbrecheText } from '#lib/domain/textsatz.js';
+import { allesEinzeilig } from '#lib/domain/einzeilig.js';
 import { GRAU, LINIE, hoeheVon, messer, neuesBlatt, zeichneText, type Textstil } from './basis';
 import { datumKurz, datumLang, uhrzeitGenau } from '#lib/domain/datum.js';
 import type { PDFPage } from 'pdf-lib';
@@ -194,7 +195,10 @@ export async function erzeugeVerlauf(a: Verlaufsangaben): Promise<Uint8Array> {
 		});
 	}
 
-	for (const z of a.zeilen) {
+	// Jede Angabe eines Eintrags ist eine Zeile; umbrochen wird nur an der Blattbreite.
+	for (const [nr, z] of allesEinzeilig(a.zeilen, new Set()).entries()) {
+		// Luft für die übrigen Versammlungen: Ein langer Verlauf setzt sonst Sekunden am Stück.
+		if (nr % 100 === 99) await new Promise((weiter) => setImmediate(weiter));
 		const eineZeile = `${datumKurz(z.zeitpunkt)}, ${uhrzeitGenau(z.zeitpunkt)} · ${z.eintrag}`;
 		/*
 		 * **Was die Warnung für die Zeit heisst** (Laienprüfung 01.10.2026,

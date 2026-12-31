@@ -7,7 +7,12 @@ import { adresseAusKopfzeile } from '#lib/domain/anmeldeschutz.js';
 import { EINGABE_MIT_NUL, enthaeltNul } from '#lib/domain/steuerzeichen.js';
 import { absageantwort, anmeldeantwort, antwortform } from '#lib/server/absageantwort.js';
 import { sperreNulImRumpf } from '#lib/server/nulsperre.js';
-import { mitBegrenztemRumpf, OFFENER_RUMPF_HOECHSTENS, RUMPF_ZU_GROSS } from '#lib/server/rumpfgrenze.js';
+import {
+	mitBegrenztemRumpf,
+	OFFENER_RUMPF_HOECHSTENS,
+	RUMPF_ZU_GROSS,
+	ueberDerRumpfgrenze
+} from '#lib/server/rumpfgrenze.js';
 import { beschriftet } from '#lib/server/sicherheitskopfzeilen.js';
 import { warneBeimStart } from '#lib/server/startwarnung.js';
 import { starteZeitgeber } from '#lib/server/zeitgeber.js';
@@ -33,8 +38,8 @@ warneBeimStart();
  * scannt, ist nicht angemeldet und soll es auch nicht werden müssen. Der Schutz
  * liegt dort nicht am Wächter, sondern am Code selbst — 97 Bit Zufall, nur als
  * Prüfwert gespeichert, mit dem Schliessen der Versammlung wertlos. Die Seite
- * zeigt ausschliesslich die eigenen Angaben und keine Inhalte der Versammlung,
- * bis die Sitzungsleitung bestätigt hat.
+ * zeigt die eigenen Angaben, wo die Versammlung steht und was sie verkündet hat;
+ * die offene Frage erst, wenn die Sitzungsleitung bestätigt hat (Entscheid 0101).
  *
  * `/e` ist der Einstieg über den QR-Code auf der Leinwand. Er ist für alle
  * derselbe und deshalb kein Zugangsmerkmal: Er führt zu einem Formular, nicht in
@@ -141,6 +146,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 		const ziel = pfad === '/' ? '' : `?weiter=${encodeURIComponent(pfad)}`;
 		return beschriftet(
 			anmeldeantwort(`/anmelden${ziel}`, antwortform(event.request.headers)),
+			event.url
+		);
+	}
+
+	if (!istOffen && ueberDerRumpfgrenze(event.request, event.route?.id)) {
+		return beschriftet(
+			absageantwort(RUMPF_ZU_GROSS, antwortform(event.request.headers), 413),
 			event.url
 		);
 	}

@@ -13,7 +13,7 @@ import {
 	widerrufeVollmacht
 } from '#lib/server/vollmacht.js';
 import { verkuendeStand } from '#lib/server/versammlungsstand.js';
-import type { Vollmacht } from '#lib/domain/vollmacht.js';
+import { nichtNachgefuehrtSatz, type Vollmacht } from '#lib/domain/vollmacht.js';
 import type { Actions, PageServerLoad } from './$types';
 
 function handelnder(locals: App.Locals) {
@@ -187,7 +187,7 @@ export const actions: Actions = {
 				if (!(fehler instanceof FachlicherFehler)) throw fehler;
 				// Sonst läuft die Versammlung noch nicht; dann gibt es nichts nachzuziehen.
 				return fehler.kennung === 'gerade_belegt'
-					? ' Die Anwesenheit liess sich gerade nicht nachführen, weil etwas anderes gespeichert wurde. Prüfen Sie sie am Einlass.'
+					? nichtNachgefuehrtSatz(v, true)
 					: '';
 			}
 		},

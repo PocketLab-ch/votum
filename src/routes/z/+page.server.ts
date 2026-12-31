@@ -27,8 +27,8 @@ import { holeMehrheitsvorschau, holeErgebnisse,
 	type Stimmsperre
 } from '#lib/server/abstimmung.js';
 import { vertretenInWorten } from '#lib/server/ausuebung.js';
-import { holeAusuebbare, holeVertretenDurch } from '#lib/server/vollmacht.js';
-import { holeVeto, erfasseVeto } from '#lib/server/veto.js';
+import { holeAusuebbare, holeParteien, holeVertretenDurch } from '#lib/server/vollmacht.js';
+import { holeVeto, erfasseVeto, type VetoStand } from '#lib/server/veto.js';
 import {
 	erhebeLage,
 	erklaere,
@@ -39,6 +39,7 @@ import {
 import { empfehlungsstand } from '#lib/domain/empfehlung.js';
 import { ermittleStand, verkuendeStand } from '#lib/server/versammlungsstand.js';
 import {
+	beendeBisherigeSitzung,
 	beendeEigeneSitzung,
 	lageDesKartencodes,
 	leseKartenscan,
@@ -132,6 +133,39 @@ function grundZuStand(stand: string | null): string | undefined {
 	}
 }
 
+/** Was auf der angemeldeten Seite steht, wenn ein Weg herein eben endete. */
+function hinweisZuStand(stand: string | null): string | null {
+	if (stand === 'uebernommen') return UEBERNOMMEN_MELDUNG;
+	const bleibt = 'Sie sind hier weiter angemeldet wie bisher.';
+	if (stand === 'unbekannt') return `Der gescannte Code ist nicht gültig. ${bleibt}`;
+	if (stand === 'abgelaufen') {
+		return `Der Zugang wurde nicht gewechselt, die Zeit dafür ist abgelaufen. ${bleibt} Möchten Sie wechseln, scannen Sie die andere Karte nochmals.`;
+	}
+	if (stand === 'belegt') return `Mit dem gescannten Code ist schon ein anderes Gerät angemeldet. ${bleibt}`;
+	return null;
+}
+
+/** Der Name zur laufenden Anmeldung dieses Geräts, sonst `null`. */
+async function werIstAngemeldet(merkmal: string): Promise<string | null> {
+	try {
+		const b = await loeseSitzungAuf(merkmal);
+		if (!b.gueltig) return null;
+		const parteien = await holeParteien(b.operatorId as string, b.meetingId as string);
+		return parteien.find((p) => p.parteiId === b.parteiId)?.name ?? null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Der Veto-Stand, soweit das Telefon ihn zeigt: ob ein Vermerk besteht, nicht
+ * sein Wortlaut, und nicht, wer bei der Leitung erfasst hat.
+ */
+function vetoFuersTelefon(v: VetoStand | undefined) {
+	if (!v) return null;
+	return { vorab: v.vorab !== null, entscheid: v.entscheid, weg: v.weg, durchVertretung: v.durchVertretung };
+}
+
 /**
  * Was an diesem Abend schon beschlossen wurde.
  *
@@ -196,13 +230,12 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 	/*
 	 * **Ein vorgemerkter Scan geht vor, auch vor einer bestehenden Sitzung**
 	 * (FP-1, Code-Review 12.11.2026). Die Seite zeigt dann nur das wartende
-	 * Formular; die alte Sitzung muss dafür nicht aufgelöst werden. Liefe sie
-	 * durch und würfe dabei, erschiene das Formular nie, und der neue Code
-	 * bliebe bis zum Ablauf des Kekses liegen. Wer im einen Haus angemeldet ist
-	 * und die Karte eines anderen scannt, wechselt so den Zugang, wie es der
-	 * frühere Weg über `/z/<code>` tat.
+	 * Formular. Besteht eine Anmeldung, nennt sie deren Namen und fragt vor dem
+	 * Wechsel (30.12.2026); lässt der sich nicht lesen, erscheint das Formular
+	 * trotzdem, und die Aktion `karte` fragt.
 	 */
 	if (!merkmal || kartenwartet) {
+		const angemeldetAls = merkmal && kartenwartet ? await werIstAngemeldet(merkmal) : null;
 		// Die Aktion `karte` (und im Zweig der Sitzungsleitung `/z/<code>`) leitet
 		// hierher weiter und gibt den Grund mit, wenn der Code nicht griff. Ohne
 		// ihn stünde nach dem Abscannen wortlos ein leeres Eingabefeld da.
@@ -214,6 +247,8 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 			 * Formular ab, und die Aktion liest den Code aus dem Keks.
 			 */
 			kartewartet: kartenwartet,
+			/** Wer an diesem Gerät schon angemeldet ist, während eine Karte wartet. */
+			angemeldetAls,
 			grund: grundZuStand(stand),
 			belegt: stand === 'belegt',
 			/*
@@ -377,7 +412,15 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 	// den Kasten «Sie sind erkannt als»; wer als betroffen ausgenommen ist,
 	// stimmt nicht mit und soll dort keine Kopfstimmenzahl sehen.
 	let sperreDerEigenen: Stimmsperre | null = null;
-	if (offen) {
+	/*
+	 * **Nur für Anwesende** (30.12.2026). Die Sitzung besteht auch, solange
+	 * jemand wartet oder abgelehnt ist; die Frage, die bisherige Stimme und eine
+	 * Weisung bekommt das Gerät erst mit der Anwesenheit. Ablauf und verkündete
+	 * Beschlüsse sehen alle (Entscheid 0101).
+	 */
+	const sperrliste = offen ? await holeStimmsperren(operatorId, meetingId, offen.traktandumId) : [];
+	sperreDerEigenen = sperrliste.find((s) => s.parteiId === befund.parteiId) ?? null;
+	if (offen && stand?.zustand === 'anwesend') {
 		const t = traktandumVon(offen.traktandumId);
 
 		/*
@@ -399,9 +442,7 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 		 * hier steht es, damit das Telefon nicht drei Knöpfe anbietet, die alle in
 		 * dieselbe Absage laufen.
 		 */
-		const sperrliste = await holeStimmsperren(operatorId, meetingId, offen.traktandumId);
 		const sperren = new Map(sperrliste.map((s) => [s.parteiId, sperreInWorten(s)]));
-		sperreDerEigenen = sperrliste.find((s) => s.parteiId === befund.parteiId) ?? null;
 
 		/*
 		 * **Das Veto der Betroffenen im Ausstand** (26.09.2026). Wer bei
@@ -455,7 +496,7 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 				 * lässt ein Veto zu — dann zeigt der Block die Veto-Knöpfe
 				 * statt der gesperrten Stimme.
 				 */
-				veto: vetos.get(a.parteiId) ?? null,
+				veto: vetoFuersTelefon(vetos.get(a.parteiId)),
 				// Was für diese Partei bisher gestimmt wurde, je Einheit. Eine
 				// Berichtigung bis zum Schliessen ist ausdrücklich vorgesehen (AD-5).
 				bisher: await holeEigeneStimmen(operatorId, offen.id, a.parteiId)
@@ -757,7 +798,7 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 		 * für die Gründe darüber greift dort nicht mehr. Ohne diese Zeile wäre die
 		 * Übernahme genau das, was sie nicht sein darf: lautlos.
 		 */
-		hinweis: url.searchParams.get('stand') === 'uebernommen' ? UEBERNOMMEN_MELDUNG : null,
+		hinweis: hinweisZuStand(url.searchParams.get('stand')),
 		/**
 		 * Ob für diese Partei «stimmt von Hand» vermerkt ist.
 		 *
@@ -770,6 +811,8 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 		vertretenDurch,
 		aufPapier: papierabgaben.some((p) => p.parteiId === befund.parteiId),
 		abstimmung,
+		/** Der offene Durchgang als Marke für den Strom, auch ohne die Frage dazu. */
+		offenerDurchgang: offen?.id ?? null,
 		ergebnis,
 		dreischritt,
 		verlauf,
@@ -838,7 +881,8 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 };
 
 /**
- * Ob dieser POST der automatische Anstoss der Seite ist.
+ * Ob dieser POST der automatische Anstoss der Seite ist (`auto`) und ob er
+ * einen Wechsel des Zugangs bestätigt (`wechsel`).
  *
  * **Das Kennzeichen `auto` setzt allein das Skript** (FP-1b, 12.11.2026): Es
  * steht an einem eigenen Formular ohne Knopf, das `onMount` abschickt. Der
@@ -851,13 +895,13 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
  * ihn vorher mit 415 ab. Die Prüfung der Kopfzeile bleibt als Schutz, falls
  * sich das ändert; dann gälte der Aufruf als Tipp, also als bisheriger Weg.
  */
-async function istAnstoss(request: Request): Promise<boolean> {
+async function leseKartenformular(request: Request): Promise<{ auto: boolean; wechsel: boolean }> {
 	const kopf = request.headers.get('content-type') ?? '';
 	const formular =
 		kopf.startsWith('application/x-www-form-urlencoded') || kopf.startsWith('multipart/form-data');
-	if (!formular) return false;
+	if (!formular) return { auto: false, wechsel: false };
 	const daten = await request.formData();
-	return text(daten.get('auto')) === '1';
+	return { auto: text(daten.get('auto')) === '1', wechsel: text(daten.get('wechsel')) === '1' };
 }
 
 export const actions: Actions = {
@@ -886,15 +930,26 @@ export const actions: Actions = {
 	 * Code bekommt dieselbe Antwort wie eine gültige Karte vor Beginn; erst der
 	 * Tipp sagt `?stand=…`.
 	 *
+	 * **Ist dieses Gerät schon angemeldet, wechselt nur eine Bestätigung**
+	 * (30.12.2026): Einen Link kann auch jemand anderes schicken. Ohne das Feld
+	 * `wechsel` bleibt die Anmeldung, und die Seite fragt; das gilt für jede Art
+	 * von Code und auch ohne JavaScript. Die eigene Karte nochmals zu scannen,
+	 * fragt nichts. Beim Ankommen bleibt es bei der Regel darüber.
+	 *
 	 * **Der Keks wird immer gelöscht**, ausser die Nachschau endet mit «bitte
 	 * tippen»: Dann gehört er zu der Karte, die auf ihren Tipp wartet. Sonst
 	 * schickte die Seite denselben toten Code beim nächsten Laden wieder ab.
 	 */
 	karte: async ({ cookies, request }) => {
-		const auto = await istAnstoss(request);
+		const { auto, wechsel } = await leseKartenformular(request);
 		const code = leseKartenscan(cookies);
+		const merkmal = leseKeks(cookies);
+		const bisher = code !== null && merkmal ? await loeseSitzungAuf(merkmal) : null;
+		const angemeldet = bisher?.gueltig === true;
+		const frage = angemeldet ? { tippen: true, wechsel: true } : { tippen: true };
 
-		if (auto && code !== null) {
+		// Die eigene Karte nochmals: nichts zu wechseln, auch nicht nach einem Tipp.
+		if (code !== null && (angemeldet || auto)) {
 			let istKarte: boolean;
 			try {
 				istKarte = pruefeIrgendeinenCode(code).art === 'karte';
@@ -904,22 +959,30 @@ export const actions: Actions = {
 				// Versuch (Audit B-05), und sie bekommt dieselbe Antwort wie
 				// jeder Code, der vor Beginn nicht einlöst.
 				await haltCodeversuchFest('zugangscode', false);
-				return { tippen: true };
+				if (!wechsel) return frage;
+				istKarte = false;
 			}
 
-			if (istKarte && (await lageDesKartencodes(code)) !== 'laufend') {
-				return { tippen: true };
-			}
+			const karte = istKarte ? await lageDesKartencodes(code) : null;
+			if (angemeldet) {
+				if (karte?.meetingId === bisher.meetingId && karte?.parteiId === bisher.parteiId) {
+					loescheKartenscan(cookies, keksSicher());
+					redirect(303, '/z');
+				}
+				if (!wechsel) return frage;
+			} else if (istKarte && karte?.zustand !== 'laufend') return frage;
 		}
 
 		loescheKartenscan(cookies, keksSicher());
 		// `null` heisst «kein Keks». Ein leerer Wert (etwa `/z/----`) geht dagegen
 		// durch `loeseCodeEin`: Er wird gezählt und endet mit Grund auf `?stand=`,
 		// wie früher der Abruf (Featureprüfung 12.11.2026).
-		if (code === null) redirect(303, '/z');
+		// Nach der Frage «Zugang wechseln?» kann der Keks abgelaufen sein; dann sagt es die Seite.
+		if (code === null) redirect(303, wechsel ? '/z?stand=abgelaufen' : '/z');
 
 		const einloesung = await loeseCodeEin(code, request.headers.get('user-agent') ?? '');
 		if (einloesung.gelungen && einloesung.merkmal) {
+			await beendeBisherigeSitzung(cookies);
 			setzeKeks(cookies, einloesung.merkmal, keksSicher());
 			/*
 			 * **Und gleich in die Warteschlange** (Auftraggeber, 24.08.2026: «Wenn
@@ -938,6 +1001,12 @@ export const actions: Actions = {
 
 		// Wie bisher: Der Grund steht als Kennwort in der Adresse, der Code nicht.
 		redirect(303, `/z?stand=${einloesung.ausgang}`);
+	},
+
+	/** Angemeldet bleiben: den gescannten Code verwerfen, ohne ihn einzulösen. */
+	bleiben: async ({ cookies }) => {
+		loescheKartenscan(cookies, keksSicher());
+		redirect(303, '/z');
 	},
 
 	/**
@@ -969,6 +1038,7 @@ export const actions: Actions = {
 			});
 		}
 
+		await beendeBisherigeSitzung(cookies);
 		setzeKeks(cookies, einloesung.merkmal, keksSicher());
 		// Dieselbe Folge wie beim Scannen: Wer einlöst, während die Versammlung
 		// läuft, steht damit in der Warteschlange. Zwei Wege zum selben Code
@@ -1303,7 +1373,8 @@ export const actions: Actions = {
 			return {
 				hinweis:
 					'Die Vollmacht ist erklärt. Die Sitzungsleitung prüft sie noch — bis dahin überträgt ' +
-					'sie keine Stimme.'
+					'sie keine Stimme.' +
+					(await weisungWaehrendAbstimmung(befund))
 			};
 		} catch (fehler) {
 			if (fehler instanceof FachlicherFehler) {
@@ -1326,11 +1397,17 @@ export const actions: Actions = {
 				befund.parteiId,
 				weisungenAus(daten)
 			);
+			const laufende = await weisungWaehrendAbstimmung(befund);
+			// Was das Formular nicht zeigte, steht weiter.
+			const lage = await erhebeLage(befund.operatorId, befund.meetingId, befund.parteiId);
+			const nochDa = lage.weisungen.some((w) => w.wahl !== null);
 			return {
 				hinweis:
-					gesetzt === 0
-						? 'Alle Weisungen zurückgenommen. Ihre bevollmächtigte Person entscheidet frei.'
-						: `${gesetzt} ${gesetzt === 1 ? 'Weisung' : 'Weisungen'} gespeichert.`
+					(gesetzt > 0
+						? `${gesetzt} ${gesetzt === 1 ? 'Weisung' : 'Weisungen'} gespeichert.`
+						: nochDa
+							? 'Die übrigen Weisungen sind zurückgenommen.'
+							: 'Alle Weisungen zurückgenommen. Ihre bevollmächtigte Person entscheidet frei.') + laufende
 			};
 		} catch (fehler) {
 			if (fehler instanceof FachlicherFehler) {
@@ -1411,6 +1488,19 @@ async function sitzung(
 		meetingId: befund.meetingId as string,
 		parteiId: befund.parteiId as string
 	};
+}
+
+/** Der Zusatz zur Meldung, solange über ein Traktandum abgestimmt wird: Was dort gilt. */
+async function weisungWaehrendAbstimmung(b: {
+	operatorId: string;
+	meetingId: string;
+	parteiId: string;
+}): Promise<string> {
+	const offen = (await erhebeLage(b.operatorId, b.meetingId, b.parteiId)).weisungen.find((w) => w.inAbstimmung);
+	if (!offen) return '';
+	return offen.wahl
+		? ` Über Traktandum ${offen.nummer} wird gerade abgestimmt; dort gilt weiter Ihre bisherige Weisung.`
+		: ` Über Traktandum ${offen.nummer} wird gerade abgestimmt; eine Weisung dazu ist jetzt nicht möglich.`;
 }
 
 /**

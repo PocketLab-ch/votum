@@ -78,6 +78,7 @@ import {
 import type { Betriebsart } from '#lib/domain/versammlung.js';
 import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { verlangeAenderbar } from '#lib/domain/aenderungsgrenze.js';
 import {
 	stelleBeschlussfaehigkeitFest,
 	verlangeBeschlussfaehigkeit,
@@ -5718,7 +5719,22 @@ export async function gibStimmenAb(
 			gesperrt = await papierSperren(tx, meetingId, gesperrt);
 		}
 
+		/*
+		 * **Wer dieselbe Partei erfasst, kommt nacheinander**, Gerät und
+		 * Sitzungsleitung gleich: Der Vergleich mit der letzten Stimme gilt nur,
+		 * wenn keine andere unterwegs ist. In fester Folge, weil ein Stapel mehrere
+		 * Parteien anfasst.
+		 */
+		if (z) {
+			const schluessel = abgaben.map((a) => `stimme:${z.id}:${a.parteiId.toLowerCase()}`).sort();
+			for (const s of new Set(schluessel)) {
+				await tx`SELECT pg_advisory_xact_lock(hashtextextended(${s}, 0))`;
+			}
+		}
+
+		// Einheiten, deren Stimme jetzt so gilt, und wie viele davon neu gespeichert sind.
 		let zeilen = 0;
+		let geschrieben = 0;
 		for (const abgabe of abgaben) {
 			pruefeStimmabgabe({
 				durchgangszustand: z?.state ?? null,
@@ -5793,20 +5809,76 @@ export async function gibStimmenAb(
 				);
 			}
 
+			/*
+			 * **Dieselbe Angabe nochmals ist keine neue Stimme** (Entscheid 0098).
+			 * Verglichen wird alles, was die Zeile aussagt: Bestätigt jemand am
+			 * eigenen Gerät, was die Sitzungsleitung erfasst hat, ist das neu. Und
+			 * gezählt wird je ausübende Partei: Was eine andere Partei als Vertretung
+			 * geändert hat, nimmt der vertretenen nichts.
+			 *
+			 * **Seither darf sich an ihrer Anwesenheit nichts geändert haben.** Bei
+			 * nicht Angekündigtem zählt, ob die Partei im Augenblick der Stimme als da
+			 * galt (`leseGueltigAbgestimmt`): Nach Weggang, Rückkehr, einer Vollmacht
+			 * oder einem anderen Häkchen «Leitung» sagt dieselbe Wahl etwas Neues.
+			 */
+			const ausgeuebtVon =
+				abgabe.ausgeuebtVon && abgabe.ausgeuebtVon !== partei.id ? abgabe.ausgeuebtVon : null;
+			const erfasser = durchSitzungsleitung ? handelnder.userId : null;
+			const letzte = await tx<{ einheit: string; gleich: boolean; am_geraet: number; zuletzt: string }[]>`
+				WITH seither AS (
+					SELECT greatest(
+						(SELECT max(occurred_at) FROM attendance_event WHERE snapshot_party_id = ${partei.id}),
+						(SELECT max(greatest(confirmed_at, ended_at)) FROM proxy WHERE represented_id = ${partei.id}),
+						(SELECT max(greatest(created_at, ended_at)) FROM meeting_chair_holder
+						  WHERE meeting_id = ${meetingId})
+					) AS am
+				)
+				SELECT DISTINCT ON (snapshot_unit_id) snapshot_unit_id AS einheit, cast_at::text AS zuletzt,
+				       (choice = ${abgabe.wahl} AND recorded_by_chair = ${durchSitzungsleitung}
+				         AND recorded_by IS NOT DISTINCT FROM ${erfasser}::uuid
+				         AND cast_by_party_id IS NOT DISTINCT FROM ${ausgeuebtVon}::uuid
+				         AND chair_reason IS NOT DISTINCT FROM ${grund}::text
+				         AND cast_at > coalesce((SELECT am FROM seither), '-infinity')) AS gleich,
+				       (count(*) FILTER (WHERE NOT recorded_by_chair
+				                           AND cast_by_party_id IS NOT DISTINCT FROM ${ausgeuebtVon}::uuid)
+				         OVER (PARTITION BY snapshot_unit_id))::int AS am_geraet
+				  FROM vote WHERE round_id = ${z.id} AND snapshot_party_id = ${partei.id}
+				 ORDER BY snapshot_unit_id, cast_at DESC, id DESC
+			`;
+			const bisherige = new Map(letzte.map((b) => [b.einheit, b]));
+
 			for (const e of einheiten) {
+				zeilen++;
+				const bisher = bisherige.get(e.id);
+				if (bisher?.gleich) continue;
+				if (!durchSitzungsleitung) {
+					verlangeAenderbar(
+						bisher?.am_geraet ?? 0,
+						'diese Stimme',
+						'Soll sie anders lauten, wenden Sie sich an die Sitzungsleitung.'
+					);
+				}
+				geschrieben++;
+				/*
+				 * **Nie vor der letzten Stimme derselben Einheit.** Gezählt wird die mit
+				 * dem spätesten Zeitpunkt, und der ist der Beginn der Transaktion: Wer
+				 * früher begann und an der Sperre oben wartete, speichert später. Nicht
+				 * die Uhr von jetzt: Die Anwesenheit trägt ebenfalls den Beginn ihrer
+				 * Transaktion, und eine Stimme von eben läge sonst hinter einem Weggang,
+				 * der erst nach ihr gespeichert wird (`leseGueltigAbgestimmt`). Über `text`, denn
+				 * der Treiber kürzte einen Zeitpunkt auf Millisekunden.
+				 */
 				await tx`
 					INSERT INTO vote (operator_id, round_id, snapshot_party_id, snapshot_unit_id, choice,
-					                  recorded_by_chair, recorded_by, cast_by_party_id, chair_reason)
+					                  recorded_by_chair, recorded_by, cast_by_party_id, chair_reason, cast_at)
 					VALUES (${handelnder.operatorId}, ${z.id}, ${partei.id}, ${e.id}, ${abgabe.wahl},
-					        ${durchSitzungsleitung}, ${durchSitzungsleitung ? handelnder.userId : null},
-					        ${abgabe.ausgeuebtVon && abgabe.ausgeuebtVon !== partei.id ? abgabe.ausgeuebtVon : null},
-					        ${grund})
+					        ${durchSitzungsleitung}, ${erfasser}, ${ausgeuebtVon}, ${grund},
+					        greatest(now(), ${bisher?.zuletzt ?? null}::text::timestamptz + interval '1 microsecond'))
 				`;
-				zeilen++;
 			}
 		}
 
-		if (durchSitzungsleitung && zeilen > 0) {
+		if (durchSitzungsleitung && geschrieben > 0) {
 			await schreibeVerlauf(
 				tx,
 				handelnder,

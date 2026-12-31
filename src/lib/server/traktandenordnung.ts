@@ -53,6 +53,13 @@ export async function speichereTraktandenordnung(
 	schluessel: string[]
 ): Promise<void> {
 	const erlaubt = new Set(vorlagenFuer('ordentlich').map((v) => v.schluessel));
+	if (schluessel.length > erlaubt.size) {
+		throw new FachlicherFehler(
+			'zu_viele',
+			`Die Liste hat mehr Einträge (${schluessel.length}), als es Standardtraktanden gibt (${erlaubt.size}). Laden Sie die Seite neu.`,
+			'ordnung'
+		);
+	}
 	const doppelte = schluessel.filter((s, i) => schluessel.indexOf(s) !== i);
 	if (doppelte.length > 0) {
 		throw new FachlicherFehler(

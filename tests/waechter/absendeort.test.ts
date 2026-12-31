@@ -67,7 +67,9 @@ const EIGENE = [
 	'src/routes/versammlungen/[id=kennung]/einlass/+page.svelte: nachPruefung',
 	'src/routes/versammlungen/[id=kennung]/protokoll/+page.svelte: Rückruf',
 	'src/routes/versammlungen/[id=kennung]/traktanden/[traktandumId]/erfordernis/+page.svelte: Rückruf',
-	'src/routes/versammlungen/[id=kennung]/vorbereitung/+page.svelte: Rückruf'
+	'src/routes/versammlungen/[id=kennung]/vorbereitung/+page.svelte: Rückruf',
+	// Reicht an `anOrt` durch und sperrt nur die Knöpfe (30.12.2026).
+	...Array(3).fill('src/routes/z/+page.svelte: mitKarte')
 ];
 
 /**

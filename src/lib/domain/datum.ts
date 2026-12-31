@@ -96,6 +96,18 @@ export function uhrzeit(iso: string | null | undefined): string {
 }
 
 /**
+ * Ein Format, einmal aufgebaut und wiederverwendet. Der Aufbau kostet ein
+ * Vielfaches des Formatierens, und der Verlauf braucht es je Eintrag. Ein
+ * unlesbarer Zeitpunkt kommt als «Invalid Date» heraus, wie bei `toLocaleString`.
+ */
+function format(angaben: Intl.DateTimeFormatOptions): (zeitpunkt: Date) => string {
+	const aufgebaut = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', ...angaben });
+	return (z) => (Number.isNaN(z.getTime()) ? String(z) : aufgebaut.format(z));
+}
+const genaueZeit = format({ hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const kurzerTag = format({ day: '2-digit', month: '2-digit', year: 'numeric' });
+
+/**
  * «21:14:07» — die Uhrzeit eines Zeitpunkts mit Sekunden, in Schweizer Zeit.
  *
  * **Warum es die genaue Form braucht.** Der Verlauf ist die Belegkette eines
@@ -107,12 +119,7 @@ export function uhrzeit(iso: string | null | undefined): string {
  */
 export function uhrzeitGenau(iso: string | null | undefined): string {
 	if (!iso) return '—';
-	return new Date(iso).toLocaleTimeString('de-CH', {
-		timeZone: 'Europe/Zurich',
-		hour: '2-digit',
-		minute: '2-digit',
-		second: '2-digit'
-	});
+	return genaueZeit(new Date(iso));
 }
 
 /**
@@ -173,12 +180,7 @@ export function datumKurz(iso: string | null | undefined): string {
 	 * Spalten mit «05.01.2026». Der Kommentar zu `suchtextPaket` auf der
 	 * Betreiberseite hält diese Uneinheitlichkeit ausdrücklich als Fehler fest.
 	 */
-	return new Date(iso).toLocaleDateString('de-CH', {
-		timeZone: 'Europe/Zurich',
-		day: '2-digit',
-		month: '2-digit',
-		year: 'numeric'
-	});
+	return kurzerTag(new Date(iso));
 }
 
 /**

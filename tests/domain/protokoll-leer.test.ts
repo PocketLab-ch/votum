@@ -24,5 +24,10 @@ describe('Der leere Text', () => {
 
 	it('lässt einen echten Text durch und beschneidet ihn', () => {
 		expect(pruefeProtokolltext('  # Protokoll\n\nText.  ')).toBe('# Protokoll\n\nText.');
+		// Ein längerer Entwurf lässt sich unverändert speichern und in Schritten kürzen.
+		const lang = 'a\n'.repeat(300_000) + 'x';
+		expect(() => pruefeProtokolltext(lang)).toThrow(/500 000 Zeichen/);
+		expect(pruefeProtokolltext(lang, 600_001)).toBe(lang);
+		expect(() => pruefeProtokolltext(lang.slice(2).replaceAll('\n', '\r\n'), 600_001)).not.toThrow();
 	});
 });

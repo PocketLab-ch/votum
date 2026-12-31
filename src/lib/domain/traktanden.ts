@@ -15,6 +15,7 @@ import type { Ausnahmegrund } from './ausnahmen';
 import type { Verwaltungsangabe } from './verwaltungsangabe';
 import { EREIGNISARTEN, ereignis, uebergang, type Ereignis, type Uebergang } from './verlauf';
 import { zeichenzahl } from './zeichenzahl';
+import { pruefeAntragstexte } from './textgrenzen';
 
 /**
  * Wird abgestimmt oder nur zur Kenntnis genommen?
@@ -410,9 +411,6 @@ export function pruefeTraktandum(eingabe: TraktandumEingabe): GepruefteTraktandu
 			'titel'
 		);
 	}
-	if (zeichenzahl(titel) > 300) {
-		throw new FachlicherFehler('titel_zu_lang', 'Der Titel ist länger als 300 Zeichen.', 'titel');
-	}
 
 	if (eingabe.art !== 'abstimmung' && eingabe.art !== 'kenntnisnahme') {
 		throw new FachlicherFehler(
@@ -479,6 +477,13 @@ export function pruefeTraktandum(eingabe: TraktandumEingabe): GepruefteTraktandu
 			'antragstellerName'
 		);
 	}
+
+	pruefeAntragstexte({
+		titel,
+		antragswortlaut: wortlaut,
+		inhalt: eingabe.inhalt?.trim(),
+		kurzfassung: eingabe.kurzfassung?.trim()
+	});
 
 	return {
 		meetingId: eingabe.meetingId,

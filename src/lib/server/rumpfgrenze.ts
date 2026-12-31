@@ -1,7 +1,7 @@
 /**
  * Wie gross eine Anfrage an eine Seite ohne Anmeldung sein darf.
  *
- * **Warum eine zweite Grenze neben `BODY_SIZE_LIMIT`.** Die 52M in
+ * **Warum eine zweite Grenze neben `BODY_SIZE_LIMIT`.** Die 102M in
  * `compose.prod.yml` gelten für den ganzen Dienst, gebraucht werden sie nur von
  * den Hochladewegen, und die verlangen alle eine Anmeldung. Die offenen Seiten
  * nehmen Namen, Codes und kurze Texte entgegen. Die Grenze steht in der
@@ -17,6 +17,26 @@
  * `tests/waechter/rumpfgrenze.test.ts` hält das fest.
  */
 export const OFFENER_RUMPF_HOECHSTENS = 64 * 1024;
+
+/**
+ * Mit Anmeldung, ausser an den Seiten, die ein ganzes Abschlusspaket annehmen:
+ * fünf Nachweise zu 10 MB (`nachweisgrenze.ts`) und das Formular darum herum.
+ */
+export const RUMPF_HOECHSTENS = 52 * 1024 * 1024;
+const PAKETROUTEN = new Set(['/pruefen', '/gemeinschaften/[id=kennung]/einspielen']);
+
+/**
+ * Ob eine angemeldete Anfrage mehr mitbringt, als ihre Seite braucht.
+ *
+ * Nach der angekündigten Grösse; ein Browser nennt sie bei jedem Formular. Ein
+ * Rumpf ohne Angabe wird abgewiesen, denn gelesen würde er bis `BODY_SIZE_LIMIT`.
+ * Die Route und nicht der Pfad: Sie lässt sich nicht kodieren.
+ */
+export function ueberDerRumpfgrenze(anfrage: Request, route: string | null | undefined): boolean {
+	if (!anfrage.body || PAKETROUTEN.has(route ?? '')) return false;
+	const angabe = anfrage.headers.get('content-length');
+	return angabe === null || Number(angabe) > RUMPF_HOECHSTENS;
+}
 
 export const RUMPF_ZU_GROSS = 'Die Eingabe ist zu gross. Bitte kürzen Sie sie und senden Sie sie noch einmal.';
 

@@ -2964,7 +2964,14 @@ async function main() {
 			const art = leitung.locator('form[action="?/anlegen"] select[name="art"]');
 			if (await art.count()) await art.selectOption('abstimmung');
 			const wortlaut = leitung.locator('form[action="?/anlegen"] [name="antragswortlaut"]');
-			if (await wortlaut.count()) await wortlaut.fill('Der Spielplatz wird erneuert.');
+			// Zu lang: Der ganze Text bleibt stehen, und das Feld nennt Grenze und Länge.
+			await wortlaut.fill('x'.repeat(5001));
+			await anlegen
+				.locator('.feldfehler', { hasText: 'Der Antragswortlaut ist länger als 5000 Zeichen (5001).' })
+				.waitFor({ timeout: 8000 });
+			behaupte((await wortlaut.inputValue()).length === 5001, 'Der zu lange Text wurde gekürzt');
+			await wortlaut.fill('Der Spielplatz wird erneuert.');
+			behaupte(!(await anlegen.locator('.feldfehler').count()), 'Die Meldung bleibt am passenden Text stehen');
 			await abschicken(leitung, anlegen.locator('button[type="submit"]').first());
 			await behaupteText(leitung, 'Spielplatz', 'Der zweite Antrag erscheint nicht in der Liste');
 
@@ -4895,6 +4902,34 @@ async function main() {
 		});
 
 		/*
+		 * **Eine zweite Karte am angemeldeten Telefon** (30.12.2026). Die Seite
+		 * fragt vor dem Wechsel, im Browser mit dem Anstoss aus `onMount`. Der Code
+		 * ist erfunden: Gefragt wird, bevor ihn jemand prüft.
+		 */
+		await schritt('Eine andere Karte wechselt den Zugang nur mit Bestätigung', async () => {
+			aktuelleSeite = telefon;
+			const frage = telefon.locator('form[action="?/bleiben"] button');
+			const andereKarte = async () => {
+				await telefon.goto(`${ZIEL}/z/ABCD-EFGH-JKMN-PQRS-TWXY`, { waitUntil: 'domcontentloaded' });
+				await telefon.locator('form[action="?/bleiben"] button:enabled').waitFor({ timeout: 15000 });
+				await behaupteText(telefon, 'An diesem Gerät ist', 'Die Seite nennt nicht, wer angemeldet ist');
+			};
+			await andereKarte();
+			// Kein `abschicken`: Beide Knöpfe enden mit einer Umleitung, und die gälte dort als Absage.
+			await frage.click();
+			await frage.waitFor({ state: 'detached', timeout: 15000 });
+			await behaupteText(telefon, 'Angemeldet', '«Angemeldet bleiben» hat abgemeldet');
+
+			await andereKarte();
+			await telefon.locator('button', { hasText: 'Zugang wechseln' }).click();
+			await behaupteText(telefon, 'weiter angemeldet wie bisher', 'Eine ungültige Karte sagt nicht, was gilt');
+			await gehe(telefon, '/z');
+			await behaupteText(telefon, 'Angemeldet', 'Eine ungültige Karte hat die Anmeldung gekostet');
+			aktuelleSeite = leitung;
+			return 'gefragt, geblieben, ungültige Karte ohne Folge';
+		});
+
+		/*
 		 * **Vollmacht vom eigenen Telefon aus** (Zusatzblock). Der Fall: Jemand
 		 * hat die Einladung, merkt aber, dass er nicht kommen kann.
 		 *
@@ -5702,7 +5737,8 @@ async function main() {
 			 */
 			await eintrag.locator('input[type="file"]').setInputFiles([
 				{ name: 'vollmacht.png', mimeType: 'image/png', buffer: EIN_PIXEL },
-				{ name: 'weisung.png', mimeType: 'image/png', buffer: EIN_PIXEL }
+				// Andere Bytes: Dieselbe Datei hängt an einer Vollmacht nur einmal.
+				{ name: 'weisung.png', mimeType: 'image/png', buffer: Buffer.concat([EIN_PIXEL, Buffer.from([0])]) }
 			]);
 			// Auf die Anzeige warten, nicht sofort messen: Svelte zeichnet nach dem
 			// Ereignis neu, und `setInputFiles` kehrt vorher zurück.

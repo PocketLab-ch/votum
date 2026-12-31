@@ -295,7 +295,7 @@ den Fehler dann sucht, sucht ihn am Container und findet dort nichts.
 ### Ein Reverse-Proxy davor
 
 Die Anwendung spricht HTTP auf Port 3000 im Container. Setzen Sie einen Proxy
-mit TLS davor. Vier Punkte:
+mit TLS davor. Fünf Punkte:
 
 - **Server-Sent-Events dürfen nicht gepuffert werden.** Beamer und Telefone
   bekommen ihren Stand über einen offenen Datenstrom. Puffert der Proxy, sieht
@@ -312,7 +312,12 @@ mit TLS davor. Vier Punkte:
   im Container Speicher; `compose.prod.yml` setzt einen Speicherdeckel, damit es
   im schlimmsten Fall nur diesen Container trifft. Eine Grenze der Verbindungen
   je Herkunft (in nginx `limit_conn`) fängt eine Flut vorher ab.
-  Seiten ohne Anmeldung nehmen von sich aus höchstens 64 KB je Anfrage an.
+  Seiten ohne Anmeldung nehmen von sich aus höchstens 64 KB je Anfrage an, die
+  übrigen 52 MB, nur Prüfseite und Einspielen 100 MB. Pakete liest die Anwendung
+  höchstens zu zweit, die übrigen warten.
+- **Der Proxy muss 102 MB durchlassen**, so viel wie `BODY_SIZE_LIMIT` in
+  `compose.prod.yml` (in nginx `client_max_body_size 102m;`). Mit weniger weist er
+  ein grosses Abschlusspaket ab, bevor die Prüfseite es sieht.
 - **Die Adresse der Besucher muss ankommen.** Tragen Sie
   `VERSAMMLUNG_ADRESSKOPFZEILE=x-forwarded-for` ein, wenn genau ein Proxy davor
   steht und die Zeile setzt. Ohne Eintrag sieht die Anwendung nur den Proxy, und

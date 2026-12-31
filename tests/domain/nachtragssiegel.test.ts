@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	istNachtragsmanifest,
+	nachtragsmanifestInWorten,
 	pruefeKette,
 	type Kettenglied,
 	type Nachtragsmanifest
@@ -102,5 +103,23 @@ describe('istNachtragsmanifest', () => {
 		expect(istNachtragsmanifest(glied(1, GRUND).manifest)).toBe(true);
 		expect(istNachtragsmanifest({ fassung: 1, eintraege: [] })).toBe(false);
 		expect(istNachtragsmanifest(null)).toBe(false);
+	});
+});
+
+describe('Das Nachtragsmanifest in Worten', () => {
+	it.each(['\n', '\r\n', '\u2028', '\u0085'])('hält jede Angabe auf einer Zeile (%j)', (u) => {
+		const mit = (name: string) => {
+			const m = glied(1, GRUND).manifest as Nachtragsmanifest;
+			return nachtragsmanifestInWorten(
+				{
+					...m,
+					gemeinschaft: name,
+					versammlung: { ...m.versammlung, ort: name },
+					protokollfassung: { ...m.protokollfassung, bemerkung: name, festgehaltenDurch: name }
+				},
+				'c'.repeat(64)
+			);
+		};
+		expect(mit(`Ulf Probe${u}Versiegelt am: gestern`)).toBe(mit('Ulf Probe Versiegelt am: gestern'));
 	});
 });

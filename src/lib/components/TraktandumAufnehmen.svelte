@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { laengengrenze } from '#lib/laengengrenze.js';
+	import { WORTLAUT_HOECHSTENS } from '#lib/domain/textgrenzen.js';
 	import { enhance } from '$app/forms';
 	import { absenden } from '#lib/absenden.js';
 	import Wahlliste from './Wahlliste.svelte';
@@ -405,7 +407,11 @@
 		-->
 		<label>
 			Antragstext
-			<textarea name="antragswortlaut" rows="3" placeholder="Worüber abgestimmt wird — ohne Namen"
+			<textarea
+				name="antragswortlaut"
+				rows="3"
+				{@attach laengengrenze(WORTLAUT_HOECHSTENS, 'Der Antragswortlaut')}
+				placeholder="Worüber abgestimmt wird — ohne Namen"
 			></textarea>
 			<span class="hilfe">
 				Nur die Sache. Wer ihn stellt, steht oben und kommt im Protokoll davor.
@@ -592,6 +598,7 @@
 			<textarea
 				name="antragswortlaut"
 				rows="3"
+				{@attach laengengrenze(WORTLAUT_HOECHSTENS, 'Der Antragswortlaut')}
 				placeholder={neuart === 'abstimmung' && (ausnahmeReglement || universalMoeglich)
 					? 'Worüber abgestimmt wird, ohne Namen'
 					: 'Worum es geht — ohne Namen'}

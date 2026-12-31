@@ -23,7 +23,8 @@ import { NEU_AN_ZWEITER_VERSAMMLUNG_PROTOKOLL } from '#lib/domain/mehrhinweise.j
 import postgres from 'postgres';
 import { createHash } from 'node:crypto';
 import { alsBetreiber } from './db';
-import { legeInternAb, lies } from './dateien';
+import { legeInternAb, lies, oeffne } from './dateien';
+import { paketBauen, paketLesen } from './reihe';
 import { schreibeVerlauf, zeitquelle, type Handelnder } from './audit';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
@@ -104,8 +105,7 @@ function alsJson(wert: unknown): Uint8Array {
 function dateinamensform(name: string): string {
 	// Die Steuerzeichen sind hier der Gegenstand, nicht ein Versehen: Genau sie
 	// zerreissen Pfade und sollen weg.
-	// eslint-disable-next-line no-control-regex
-	const gangbar = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_');
+	const gangbar = name.replace(/[\\/:*?"<>|\p{Cc}\u2028\u2029]/gu, '_');
 	// Nach Zeichen gekürzt: Ein halbiertes Bildzeichen stünde im Archiv anders als im Manifest.
 	return [...gangbar].slice(0, 120).join('');
 }
@@ -305,9 +305,10 @@ async function trageZusammen(
 	 */
 	const verlauf: Verlaufszeile[] = [];
 	let erwartet = 0;
-	for (let seite = 0; seite < 200; seite++) {
+	for (let seite = 0; ; seite++) {
 		const { zeilen, weitere, gesamt } = await leseVerlaufIn(tx, {
 			seite,
+			seitengroesse: 2000,
 			versammlung: meetingId
 		});
 		verlauf.push(...zeilen);
@@ -316,12 +317,10 @@ async function trageZusammen(
 	}
 	/*
 	 * **Ein abgeschnittener Verlauf wird nicht versiegelt** (Abnahme Block 3,
-	 * 01.10.2026). Die Schleife endet nach 200 Seiten ohne Meldung, und gelesen
-	 * wird absteigend: Abgeschnitten würde der Anfang des Abends, das Siegel
-	 * hielte, und das PDF nennte die gekürzte Zahl als Zahl der Einträge. Mit
-	 * dem weiten Filter kommen deutlich mehr Zeilen zusammen als vorher. Die
-	 * Abfrage zählt ohnehin mit; stimmen Zahl und Liste nicht überein, entsteht
-	 * kein Paket.
+	 * 01.10.2026). Gelesen wird bis zum Ende, seitenweise und absteigend. Fehlte
+	 * etwas, wäre es der Anfang des Abends; das Siegel hielte, und das PDF nennte
+	 * die gekürzte Zahl als Zahl der Einträge. Die Abfrage zählt ohnehin mit;
+	 * stimmen Zahl und Liste nicht überein, entsteht kein Paket.
 	 */
 	if (verlauf.length !== erwartet) {
 		throw new FachlicherFehler(
@@ -549,14 +548,25 @@ async function trageZusammen(
 						id: gemeinschaft.id,
 						name: gemeinschaft.name,
 						quotaDenominator: gemeinschaft.quotaDenominator,
-						headCountMode: gemeinschaft.headCountMode,
-						headCountRuleSource: gemeinschaft.headCountRuleSource,
-						tieBreak: gemeinschaft.tieBreak,
-						tieBreakRuleSource: gemeinschaft.tieBreakRuleSource
+						// Wie bei der Freigabe festgehalten, gleich wie in daten/stimmberechtigte.json:
+						// Die Einstellung von heute kann eine andere sein.
+						headCountMode: momentaufnahme?.headCountMode ?? gemeinschaft.headCountMode,
+						headCountRuleSource: momentaufnahme
+							? momentaufnahme.headCountRuleSource
+							: gemeinschaft.headCountRuleSource,
+						tieBreak: momentaufnahme?.tieBreak ?? gemeinschaft.tieBreak,
+						// Diese Fundstelle hält die Freigabe nicht fest. Sie gilt nur, solange der
+						// Stichentscheid derselbe ist.
+						tieBreakRuleSource:
+							momentaufnahme && momentaufnahme.tieBreak !== gemeinschaft.tieBreak
+								? null
+								: gemeinschaft.tieBreakRuleSource
 					}
 				: null
 		}),
-		beschreibung: 'Die Versammlung mit Datum, Ort, Art und die Angaben der Gemeinschaft.'
+		beschreibung:
+			'Die Versammlung mit Datum, Ort, Art und die Angaben der Gemeinschaft; Zählweise und Stichentscheid ' +
+			'wie bei der Freigabe festgehalten.'
 	});
 
 	bestandteile.push({
@@ -1024,18 +1034,30 @@ async function trageZusammen(
 		});
 	}
 
-	const vollmachtsnamen = new Set<string>();
+	/*
+	 * **Ein Blatt für mehrere Vollmachten liegt einmal bei** (Entscheid 0097), und
+	 * die Beschreibung nennt alle, für die es gilt. `verlangePlatz` zählt beim
+	 * Anhängen gleich.
+	 */
+	const blaetter = new Map<string, { name: string; fuer: Set<string> }>();
 	for (const [vollmachtId, dateien] of nachweise) {
 		const v = vollmachten.find((x) => x.id === vollmachtId);
 		for (const d of dateien) {
-			bestandteile.push({
-				pfad: `vollmachten/${eindeutig(dateinamensform(d.name), vollmachtsnamen)}`,
-				inhalt: await lies(d.pruefsumme),
-				beschreibung: v
-					? `Nachweis zur Vollmacht: ${v.bevollmaechtigtName} für ${v.vertreteneName}.`
-					: 'Nachweis zu einer Vollmacht.'
-			});
+			const blatt = blaetter.get(d.pruefsumme) ?? { name: d.name, fuer: new Set() };
+			if (v) blatt.fuer.add(`${v.bevollmaechtigtName} für ${v.vertreteneName}`);
+			blaetter.set(d.pruefsumme, blatt);
 		}
+	}
+	const vollmachtsnamen = new Set<string>();
+	for (const [pruefsumme, { name, fuer }] of blaetter) {
+		bestandteile.push({
+			pfad: `vollmachten/${eindeutig(dateinamensform(name), vollmachtsnamen)}`,
+			inhalt: await lies(pruefsumme),
+			beschreibung:
+				fuer.size === 0
+					? 'Nachweis zu einer Vollmacht.'
+					: `Nachweis ${fuer.size === 1 ? 'zur Vollmacht' : 'zu den Vollmachten'}: ${[...fuer].join(', ')}.`
+		});
 	}
 
 	return { bestandteile, gemeinschaft: gemeinschaft?.name ?? '', versammlung };
@@ -1334,8 +1356,11 @@ export async function versiegle(
 	 * **Untätig ist die Transaktion dabei lange**, bis zu den 43 Sekunden oben.
 	 * Wer die Geduld mit dem Zeitstempeldienst erhöht, prüft
 	 * `idle_in_transaction_session_timeout` in `migrate.ts` mit.
+	 *
+	 * **Angestellt wird vor der Transaktion** (`paketBauen`): Wer wartet, hält weder
+	 * Verbindung noch Sperre.
 	 */
-	return alsBetreiber(handelnder.operatorId, async (tx) => {
+	return paketBauen(() => alsBetreiber(handelnder.operatorId, async (tx) => {
 		const [frei] = await tx<{ ja: boolean }[]>`
 			SELECT pg_try_advisory_xact_lock(hashtextextended('siegel:' || ${meetingId}::uuid::text, 0)) AS ja
 		`;
@@ -1349,7 +1374,7 @@ export async function versiegle(
 		const [z] = await tx<{ id: string }[]>`SELECT id FROM meeting WHERE id = ${meetingId} FOR UPDATE`;
 		// Die Kennung aus der Zeile: Sie steht im Manifest und wählt den Verlauf.
 		return versiegleUnterSperre(tx, handelnder, z?.id ?? meetingId, jetzt);
-	});
+	}));
 }
 
 async function versiegleUnterSperre(
@@ -1551,9 +1576,9 @@ async function versiegleUnterSperre(
  * falschen Stelle. `folge` ist der Teil nach dem Semikolon und sagt, was der
  * Aufrufer nicht mehr tun kann.
  */
-async function liesPaket(paketPruefsumme: string, folge: string): Promise<Uint8Array> {
+async function ausDerAblage<T>(folge: string, zugriff: () => Promise<T>): Promise<T> {
 	try {
-		return await lies(paketPruefsumme);
+		return await zugriff();
 	} catch (fehler) {
 		if ((fehler as NodeJS.ErrnoException).code !== 'ENOENT') throw fehler;
 		throw new PaketFehler(
@@ -1562,14 +1587,19 @@ async function liesPaket(paketPruefsumme: string, folge: string): Promise<Uint8A
 	}
 }
 
-/** Das Paket selbst — zum Herunterladen und zum Prüfen. */
+const NICHT_HERUNTERZULADEN =
+	'es lässt sich nicht herunterladen. Prüfen Sie die Ablage, bevor Sie etwas weitergeben.';
+
+/** Das ganze Paket im Speicher, für die Prüfläufe; heruntergeladen wird über `oeffnePaket`. */
 export async function holePaket(operatorId: Id, meetingId: Id): Promise<Uint8Array | null> {
 	const siegel = await holeSiegel(operatorId, meetingId);
 	if (!siegel) return null;
-	return liesPaket(
-		siegel.paketPruefsumme,
-		'es lässt sich nicht herunterladen. Prüfen Sie die Ablage, bevor Sie etwas weitergeben.'
-	);
+	return ausDerAblage(NICHT_HERUNTERZULADEN, () => lies(siegel.paketPruefsumme));
+}
+
+/** Das Paket zum Herunterladen, als Strom. */
+export async function oeffnePaket(siegel: Siegel): ReturnType<typeof oeffne> {
+	return ausDerAblage(NICHT_HERUNTERZULADEN, () => oeffne(siegel.paketPruefsumme));
 }
 
 /** Ein einzelnes Blatt aus dem versiegelten Paket, mit seiner Prüfsumme. */
@@ -1598,7 +1628,19 @@ export interface Stimmnachweisblatt {
  * Inhalt hier; zwei Fassungen derselben Prüfung liefen auseinander, und die
  * zweite wäre die schwächere.
  */
-async function leseGeprueftenBestandteil(
+function leseGeprueftenBestandteil(
+	siegel: Siegel,
+	pfad: string,
+	beschaedigt: { kennung: string; satz: string }
+): Promise<{ inhalt: Uint8Array; pruefsumme: string } | null> {
+	return paketLesen(async () => {
+		const teil = await leseBestandteil(siegel, pfad, beschaedigt);
+		// Eine Kopie, damit das ganze Paket nicht im Speicher bleibt, bis das Blatt ausgeliefert ist.
+		return teil && { ...teil, inhalt: teil.inhalt.slice() };
+	});
+}
+
+async function leseBestandteil(
 	siegel: Siegel,
 	pfad: string,
 	beschaedigt: { kennung: string; satz: string }
@@ -1620,12 +1662,12 @@ async function leseGeprueftenBestandteil(
 	 * Kennung; der Satz ist für den Betrieb, der das Log liest.
 	 *
 	 * **Dieselbe Übersetzung wie beim Paket-Download** (B4c, 03.10.2026): Die
-	 * Regel steht in `liesPaket`, eine zweite Abschrift gäbe es sonst.
+	 * Regel steht in `ausDerAblage`, eine zweite Abschrift gäbe es sonst.
 	 */
-	const bytes = await liesPaket(
-		siegel.paketPruefsumme,
+	const bytes = await ausDerAblage(
 		`der Bestandteil «${pfad}» lässt sich nicht herausgeben. Prüfen Sie die Ablage, bevor Sie ` +
-			'etwas weitergeben.'
+			'etwas weitergeben.',
+		() => lies(siegel.paketPruefsumme)
 	);
 
 	const { entpacke } = await import('./paketpruefung');

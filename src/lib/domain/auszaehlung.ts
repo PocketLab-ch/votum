@@ -8555,6 +8555,9 @@ export function ergebnisInWorten(
 		 * Abends, und die Telefone unter `/z`): am Beschluss von Hand mit dem Grund «Eingewendete
 		 * Bestimmung» der Satz `EINWAND_WAND_SATZ` (Nr 53). Auswertung und Protokoll nennen die Bestimmung
 		 * selbst; dort sagte der Satz «nennt das Protokoll» neben ihr (Codeprüfung K5 G6, M1; K5G6-L-12).
+		 *
+		 * Fehlt die Zustimmung Betroffener, sagt der Saal nur das, nicht wie sich jemand geäussert hat
+		 * (Entscheid 0100): Bei einer einzigen Betroffenen weiss auch ohne Namen jeder, wer gemeint ist.
 		 */
 		anDerWand?: boolean;
 	} = { namentlich: true }
@@ -8669,8 +8672,8 @@ export function ergebnisInWorten(
 		 * zurückgenommen. Wer die Ergebniskarte liest, muss den Unterschied
 		 * sehen (SVIT-Kommentar 2023, Art. 712g Rz. 209).
 		 */
-		const widerrufen = a.betroffene.fehlend.filter((f) => f.grund === 'widerrufen');
-		const uebrige = a.betroffene.fehlend.filter((f) => f.grund !== 'widerrufen');
+		const widerrufen = art.anDerWand ? [] : a.betroffene.fehlend.filter((f) => f.grund === 'widerrufen');
+		const uebrige = a.betroffene.fehlend.filter((f) => !widerrufen.includes(f));
 		if (widerrufen.length > 0) {
 			/*
 			 * **Die jüngste Äusserung gilt** (Anhang S4; SVIT-Kommentar 2023,

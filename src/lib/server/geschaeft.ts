@@ -44,9 +44,12 @@ import {
 import { bezeichnung } from './einladungsmehr';
 import { loescheVorabvermerkeNachNeuemWortlaut } from './betroffene';
 import { raeumeTraktandenAb } from './traktandenreste';
+import { leseBehandelte } from './behandelte';
+import { behaltBehandeltes, versetze, verletztBehandeltes } from '#lib/domain/traktandenbaum.js';
 import { holeLesartenIn } from './lesarten';
 import type { Id } from '#lib/domain/types.js';
 import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { pruefeAntragstexte } from '#lib/domain/textgrenzen.js';
 
 export interface Geschaeft {
 	id: Id;
@@ -192,6 +195,9 @@ interface Hauszeile {
  * (`released_number`, Migration 072). Was danach dazukam, trägt keine. Hat in
  * einer freigegebenen Versammlung kein Traktandum eine, stammt die Freigabe aus
  * der Zeit davor, und alle gelten als angekündigt.
+ *
+ * **Nur Häuser, die an diesem Abend tagen.** Eine versiegelte Versammlung behält
+ * nach einem Umzug ihre Bindung (`nimmInTagAuf`); hier zählt sie nicht mehr mit.
  */
 const leseHaeuser = (tx: postgres.TransactionSql, geschaeftId: Id): Promise<Hauszeile[]> =>
 	leseHaeuserVon(tx, [geschaeftId]);
@@ -206,7 +212,8 @@ async function leseHaeuserVon(tx: postgres.TransactionSql, geschaeftIds: Id[]): 
 		       )) AS angekuendigt,
 		       a.is_spontaneous AS spontan
 		  FROM agenda_item a
-		  JOIN meeting m ON m.id = a.meeting_id
+		  JOIN business b ON b.id = a.business_id
+		  JOIN meeting m ON m.id = a.meeting_id AND m.meeting_day_id = b.meeting_day_id
 		  JOIN stweg s   ON s.id = m.stweg_id
 		 WHERE a.business_id = ANY(${geschaeftIds}::uuid[])
 		 ORDER BY m.day_position NULLS LAST, s.name, a.id
@@ -272,7 +279,13 @@ export function traktandumDesAbendsAngelegt(t: {
  * sagt, was zu tun ist. Steht an einer Stelle, weil Anlegen und Ändern sonst
  * auseinanderliefen.
  */
-function pruefeInhalt(art: 'abstimmung' | 'kenntnisnahme', wortlaut: string | null): void {
+function pruefeInhalt(
+	titel: string,
+	art: 'abstimmung' | 'kenntnisnahme',
+	wortlaut: string | null,
+	inhalt?: string | null
+): void {
+	pruefeAntragstexte({ titel, antragswortlaut: wortlaut, inhalt: inhalt?.trim() });
 	// Über eine Kenntnisnahme wird nicht beschlossen, über eine Abstimmung schon
 	// — und dann muss dastehen, worüber.
 	if (art === 'abstimmung' && zeichenzahl(wortlaut ?? '') < 3) {
@@ -313,7 +326,7 @@ export async function erstelleGeschaeft(
 	const art = eingabe.art ?? 'abstimmung';
 	const wortlaut = eingabe.antragswortlaut?.trim() || null;
 	const erfordernis = eingabe.erfordernis?.trim() || null;
-	pruefeInhalt(art, wortlaut);
+	pruefeInhalt(titel, art, wortlaut, eingabe.inhalt);
 
 	if (eingabe.meetingIds.length === 0) {
 		throw new FachlicherFehler(
@@ -666,7 +679,7 @@ export async function bearbeiteGeschaeft(
 		throw new FachlicherFehler('titel_zu_kurz', 'Der Titel fehlt oder ist zu kurz.', 'titel');
 	}
 	const wortlaut = eingabe.antragswortlaut?.trim() || null;
-	pruefeInhalt(eingabe.art, wortlaut);
+	pruefeInhalt(titel, eingabe.art, wortlaut);
 
 	const ergebnis = await alsBetreiber(handelnder.operatorId, async (tx) => {
 		await sperreOffeneHaeuser(tx, tagId);
@@ -807,6 +820,19 @@ export async function loescheGeschaeft(
 		}
 		const fest = haeuser.filter((h) => h.angekuendigt);
 		if (fest.length > 0) throw angekuendigtBleibt('entfernen', namen(fest));
+		const umgezogen = await tx<{ stweg_name: string }[]>`
+			SELECT s.name AS stweg_name FROM agenda_item a
+			  JOIN meeting m ON m.id = a.meeting_id JOIN stweg s ON s.id = m.stweg_id
+			 WHERE a.business_id = ${geschaeftId} AND m.meeting_day_id IS DISTINCT FROM ${tagId}
+		`;
+		if (umgezogen.length > 0) {
+			throw new FachlicherFehler(
+				'umgezogen',
+				`An diesem Traktandum hängt noch eine Versammlung, die inzwischen zu einer anderen gemeinsamen ` +
+					`Versammlung gehört: ${namen(umgezogen).join(', ')}. Es lässt sich deshalb nicht von der Liste nehmen.`,
+				'id'
+			);
+		}
 
 		// Untertraktanden hängen an ihrem Elternteil und blockieren das Löschen.
 		// Sie wortlos mitzulöschen hiesse, Anträge zu entfernen, die niemand
@@ -904,21 +930,34 @@ export async function loescheGeschaeft(
  * **Nur offene Versammlungen.** In einer geschlossenen ist die Folge der
  * Traktanden die des Abends, wie er verlaufen ist. Der Aufrufer hält die
  * offenen mit `sperreOffeneHaeuser` fest.
+ *
+ * **In einer laufenden bleibt stehen, was behandelt oder aufgerufen ist**, wie
+ * beim einzelnen Verschieben. Will `bewegt` daran vorbei, sagt der Weg für alle
+ * Häuser ab; wo der Abend nur nachzieht, behält das Haus seinen Anfang.
  */
 async function ordneHaeuser(
 	tx: Parameters<Parameters<typeof alsBetreiber>[1]>[0],
 	handelnder: Handelnder,
-	tagId: Id
+	tagId: Id,
+	/** Das Geschäft, das jemand gerade verschiebt. */
+	bewegt: Id | null = null
 ): Promise<void> {
-	const zeilen = await tx<{ id: string; meeting_id: string; state: string; position: number }[]>`
-		SELECT a.id, a.meeting_id, m.state, a.position
+	const gelesen = await tx<
+		{ id: string; meeting_id: string; state: string; position: number; business_id: string | null; title: string; haus: string }[]
+	>`
+		SELECT a.id, a.meeting_id, m.state, a.position, a.business_id, a.title, s.name AS haus
 		  FROM agenda_item a
 		  JOIN meeting m ON m.id = a.meeting_id
+		  JOIN stweg s ON s.id = m.stweg_id
 		  LEFT JOIN business b ON b.id = a.business_id
 		 WHERE m.meeting_day_id = ${tagId} AND a.parent_id IS NULL
 		   AND m.state IN ('entwurf', 'freigegeben', 'laufend')
 		 ORDER BY a.meeting_id, b.position NULLS LAST, a.position, a.id
 	`;
+	const zeilen: (typeof gelesen)[number][] = [];
+	for (const [meetingId, neu] of Map.groupBy(gelesen, (z) => z.meeting_id)) {
+		zeilen.push(...(neu[0].state === 'laufend' ? await ordneLaufendes(tx, meetingId, neu, bewegt) : neu));
+	}
 
 	/*
 	 * Beim Umsortieren durchläuft die Liste zwangsläufig Zwischenstände, in denen
@@ -946,7 +985,7 @@ async function ordneHaeuser(
 		(z) => z.meeting_id
 	);
 	for (const [meetingId, neu] of jeHaus) {
-		const vorher = [...neu].sort((a, b) => Number(a.position) - Number(b.position) || (a.id < b.id ? -1 : 1));
+		const vorher = nachStelle(neu);
 		const anders = neu.filter((z, i) => z.id !== vorher[i].id).length;
 		if (anders === 0) continue;
 		await schreibeVerlauf(
@@ -959,6 +998,71 @@ async function ordneHaeuser(
 			)
 		);
 	}
+}
+
+const nachStelle = <T extends { id: string; position: number }>(zeilen: readonly T[]): T[] =>
+	[...zeilen].sort((a, b) => Number(a.position) - Number(b.position) || (a.id < b.id ? -1 : 1));
+
+/**
+ * Die Folge einer laufenden Versammlung.
+ *
+ * **Wird ein Geschäft verschoben, bewegt sich im Haus nur dieses.** Das Haus kann
+ * eine eigene Folge haben, weil sich auch dort umordnen lässt; die übrigen
+ * Traktanden behalten sie, und geprüft wird allein, was die Verschiebung ändert.
+ * Zieht der Abend nur nach, gilt seine Folge, soweit sie Behandeltes nicht berührt.
+ */
+async function ordneLaufendes<
+	T extends { id: string; position: number; business_id: string | null; title: string; haus: string }
+>(tx: postgres.TransactionSql, meetingId: Id, neu: T[], bewegt: Id | null): Promise<T[]> {
+	const { behandelt, aufgerufen } = await leseBehandelte(tx, meetingId);
+	if (aufgerufen) behandelt.add(aufgerufen);
+	// Ein behandeltes Untertraktandum hält auch den Punkt, unter dem es steht.
+	const eltern = new Map(
+		(await tx<{ id: string; parent_id: string | null }[]>`
+			SELECT id, parent_id FROM agenda_item WHERE meeting_id = ${meetingId}
+		`).map((z) => [z.id, z.parent_id])
+	);
+	const fest = new Set<string>();
+	for (let id of behandelt) {
+		for (let e = eltern.get(id); e; e = eltern.get(id)) id = e;
+		fest.add(id);
+	}
+
+	const jeId = new Map(neu.map((z) => [z.id, z]));
+	const alt = nachStelle(neu).map((z) => z.id);
+	const abend = neu.map((z) => z.id);
+	const inFolge = (ids: string[]) => ids.map((id) => jeId.get(id)!);
+	if (bewegt === null) {
+		return verletztBehandeltes(alt, abend, fest) ? inFolge(behaltBehandeltes(alt, abend, fest)) : neu;
+	}
+
+	const eigenes = neu.find((z) => z.business_id === bewegt);
+	if (!eigenes) return inFolge(alt);
+	// Was der Abend nicht führt, steht in seiner Folge immer zuletzt; danach richtet sich die Stelle nicht.
+	const gefuehrt = neu.filter((z) => z.business_id !== null).map((z) => z.id);
+	const folge = versetze(alt, gefuehrt, eigenes.id);
+	const davor = (liste: string[]) => liste.slice(0, liste.indexOf(eigenes.id)).sort().join();
+	if (fest.has(eigenes.id) && davor(alt) !== davor(folge)) {
+		throw new FachlicherFehler(
+			'schon_behandelt',
+			`In «${eigenes.haus}» ist «${eigenes.title}» ` +
+				(eigenes.id === aufgerufen
+					? 'gerade aufgerufen und lässt sich nicht verschieben.'
+					: 'schon behandelt und bleibt an seiner Stelle.'),
+			'geschaeft'
+		);
+	}
+	const verstoss = verletztBehandeltes(alt, folge, fest);
+	if (verstoss) {
+		const steht = jeId.get(verstoss.fest)!;
+		throw new FachlicherFehler(
+			'hinter_behandeltes',
+			`In «${steht.haus}» ist «${steht.title}» ` +
+				`${steht.id === aufgerufen ? 'gerade aufgerufen' : 'schon behandelt'}. Davor lässt sich nichts mehr einschieben.`,
+			'vor'
+		);
+	}
+	return inFolge(folge);
 }
 
 /** Die Absagen aus `achteEinladungsmehr`, die am Abend je Haus gesammelt werden. */
@@ -1092,7 +1196,7 @@ export async function setzeErfordernisAmGeschaeft(
 			  FROM agenda_item a
 			  JOIN meeting m ON m.id = a.meeting_id
 			  JOIN stweg s   ON s.id = m.stweg_id
-			 WHERE a.business_id = ${geschaeftId}
+			 WHERE a.business_id = ${geschaeftId} AND m.meeting_day_id = ${tagId}
 			 ORDER BY a.business_position NULLS LAST, m.day_position NULLS LAST, s.name, a.id
 		`;
 		if (haeuser.length === 0) {
@@ -1399,7 +1503,7 @@ export async function verschiebeInGeschaeft(
 			  FROM agenda_item a
 			  JOIN meeting m ON m.id = a.meeting_id
 			  JOIN stweg s ON s.id = m.stweg_id
-			 WHERE a.business_id = ${geschaeftId}
+			 WHERE a.business_id = ${geschaeftId} AND m.meeting_day_id = ${tagId}
 			 ORDER BY a.business_position NULLS LAST, m.day_position NULLS LAST, a.id
 		`;
 		if (zeilen.length === 0) {
@@ -1582,11 +1686,12 @@ export async function vereinheitlicheListe(
 		 * darf nicht bei jedem Seitenaufruf zurückspringen.
 		 */
 		const stellen = await tx<{ id: string; schluessel: number }[]>`
-			SELECT b.id, coalesce(min(a.position), 0) AS schluessel
+			SELECT b.id, coalesce(min(a.position), b.position) AS schluessel
 			  FROM business b
-			  LEFT JOIN agenda_item a ON a.business_id = b.id
+			  LEFT JOIN (agenda_item a JOIN meeting m ON m.id = a.meeting_id AND m.meeting_day_id = ${tagId})
+			    ON a.business_id = b.id
 			 WHERE b.meeting_day_id = ${tagId}
-			 GROUP BY b.id
+			 GROUP BY b.id, b.position
 			 ORDER BY schluessel, b.position, b.id
 		`;
 		for (const [i, s] of stellen.entries()) {
@@ -1676,7 +1781,7 @@ export async function verschiebeGeschaeft(
 		}
 		// Die Häuser ziehen mit: Die Nummer allein genügt nicht, sortiert wird dort
 		// nach der Position.
-		await ordneHaeuser(tx, handelnder, tagId);
+		await ordneHaeuser(tx, handelnder, tagId, bewegt);
 		await schreibeVerlauf(
 			tx,
 			handelnder,

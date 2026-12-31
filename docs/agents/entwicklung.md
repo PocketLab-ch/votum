@@ -139,7 +139,7 @@ Aufsetzen, die Adresse kommt aus dem Container:
 IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' \
      $(docker compose ps -q app))
 docker compose exec -T app npm run build
-docker compose exec -T -d app sh -c "PORT=3101 ORIGIN=http://$IP:3101 BODY_SIZE_LIMIT=52M node build > /tmp/build.log 2>&1"
+docker compose exec -T -d app sh -c "PORT=3101 ORIGIN=http://$IP:3101 BODY_SIZE_LIMIT=102M node build > /tmp/build.log 2>&1"
 
 ZIEL=http://$IP:3101 node e2e/herkunft.mjs        # V4: Herkunftssperre, mit Gegenhälfte
 ZIEL=http://$IP:3101 node e2e/rollenumgehung.mjs  # V5: Rollentrennung über kodierte Pfade
@@ -158,7 +158,7 @@ Anbieter (`check:baustart`, `scripts/baustart-pruefen.mjs`: Bau, Start von
 `node build`, `/anmelden`, eine statische Datei, beide Anmeldewege); der
 Durchstich prüft den echten Anbieter samt Discovery.
 
-**`BODY_SIZE_LIMIT=52M` wie im Betrieb** (`compose.prod.yml`). Ohne die Angabe
+**`BODY_SIZE_LIMIT=102M` wie im Betrieb** (`compose.prod.yml`). Ohne die Angabe
 weist adapter-node jeden Rumpf über 512 KB mit 413 ab; `durchspielen.mjs`
 brach am 12.11.2026 deshalb bei Schritt 136 ab (Abschlusspaket von 579 kB an
 das Prüfwerkzeug), ohne dass am Code etwas fehlte.

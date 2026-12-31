@@ -80,6 +80,13 @@ export function empfehlungsstand(
 }
 
 /**
+ * Statt einer Wahl: Das Formular zeigte zu diesem Traktandum keine Auswahl,
+ * weil darüber abgestimmt wurde. Die Weisung bleibt, auch wenn die Abstimmung
+ * beim Absenden schon geschlossen ist; ein fehlendes Feld hiesse «zurückgenommen».
+ */
+export const WEISUNG_BLEIBT = 'bleibt';
+
+/**
  * Was die vertretene Person beim Erteilen sieht, je Traktandum.
  *
  * Nur Anträge, über die abgestimmt wird: Eine Kenntnisnahme kennt kein Ja und
@@ -89,8 +96,11 @@ export interface Weisungsposten {
 	traktandumId: string;
 	nummer: string;
 	titel: string;
+	/** Leer, solange darüber abgestimmt wird (`inAbstimmung`). */
 	wortlaut: string;
 	wahl: Empfehlungswahl | null;
+	/** Die Abstimmung läuft: Die Weisung bleibt, wie sie ist (Entscheid 0101). */
+	inAbstimmung?: boolean;
 }
 
 export function offeneWeisungen(posten: Weisungsposten[]): number {

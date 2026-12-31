@@ -29,9 +29,12 @@
 import postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
+import { alsKennung } from './kennungen';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { verlangeAenderbar } from '#lib/domain/aenderungsgrenze.js';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import {
+	WEISUNG_BLEIBT,
 	istEmpfehlungswahl,
 	type Empfehlungswahl,
 	type Weisungsposten
@@ -86,13 +89,16 @@ export interface Selbstvollmachtslage {
 	widerrufbar: boolean;
 	/** Warum nicht mehr widerrufbar — wenn es so ist. */
 	widerrufGrund: string | null;
-	/** Die eigene, noch offene oder wirksame Vollmacht. */
-	eigene: Vollmacht | null;
+	/** Die eigene, noch offene oder wirksame Vollmacht: was das Telefon zeigt, ohne Vermerke der Leitung. */
+	eigene: Pick<Vollmacht, 'bevollmaechtigtName' | 'zustand'> | null;
 	/** Wen man bevollmächtigen kann — ohne sich selbst. */
 	waehlbare: Wahlpartei[];
 	/** Die Anträge, zu denen sich eine Weisung erteilen lässt. */
 	weisungen: Weisungsposten[];
 }
+
+const KEIN_ANTRAG =
+	'Zu diesem Traktandum lässt sich keine Weisung erteilen: Es steht kein Antrag zur Abstimmung.';
 
 interface Lagezeile {
 	state: string;
@@ -164,7 +170,7 @@ export async function erhebeLage(
 			widerrufGrund: widerrufbar
 				? null
 				: 'Die Versammlung läuft. Kommen Sie selbst — damit endet die Vertretung — oder wenden Sie sich an die Sitzungsleitung.',
-			eigene,
+			eigene: eigene && { bevollmaechtigtName: eigene.bevollmaechtigtName, zustand: eigene.zustand },
 			waehlbare: aenderbar
 				? (await holeParteienIn(tx, meetingId)).filter((p) => p.id !== ich.id)
 				: [],
@@ -180,6 +186,7 @@ async function leseWeisungen(
 ): Promise<Weisungsposten[]> {
 	const traktanden = await leseTraktanden(tx, meetingId);
 	const bisher = eigene ? await leseEmpfehlungenInTx(tx, eigene.id) : new Map();
+	const inAbstimmung = await traktandumInAbstimmung(tx, meetingId);
 
 	return traktanden
 		.filter((t) => t.knoten.art === 'abstimmung' && (t.knoten.antragswortlaut ?? '').trim() !== '')
@@ -187,9 +194,24 @@ async function leseWeisungen(
 			traktandumId: t.knoten.id,
 			nummer: t.nummer,
 			titel: t.knoten.titel,
-			wortlaut: t.knoten.antragswortlaut as string,
-			wahl: (bisher.get(t.knoten.id)?.wahl as Empfehlungswahl) ?? null
+			wortlaut: t.knoten.id === inAbstimmung ? '' : (t.knoten.antragswortlaut as string),
+			wahl: (bisher.get(t.knoten.id)?.wahl as Empfehlungswahl) ?? null,
+			inAbstimmung: t.knoten.id === inAbstimmung
 		}));
+}
+
+/**
+ * Das Traktandum, über das gerade abgestimmt wird, oder `null`.
+ *
+ * Diesen Weg nutzt, wer nicht als anwesend gilt. Die offene Frage bekommt das
+ * Gerät dann nicht (Entscheid 0101), und eine Weisung dazu ändert sich nicht:
+ * Sie bezieht sich auf einen Wortlaut, den die Person gerade nicht sieht.
+ */
+async function traktandumInAbstimmung(tx: postgres.TransactionSql, meetingId: Id): Promise<Id | null> {
+	const [z] = await tx<{ agenda_item_id: string }[]>`
+		SELECT agenda_item_id FROM voting_round WHERE meeting_id = ${meetingId} AND state = 'offen'
+	`;
+	return z?.agenda_item_id ?? null;
 }
 
 export interface Empfehlung {
@@ -264,6 +286,16 @@ export async function erklaere(
 			userId: null,
 			label: handelnderName(ich.display_name)
 		};
+		await reiheZugangEin(tx, ich.id);
+		const [{ erteilt }] = await tx<{ erteilt: number }[]>`
+			SELECT count(*)::int AS erteilt FROM proxy
+			 WHERE represented_id = ${ich.id} AND declared_via = 'zugang'
+		`;
+		verlangeAenderbar(
+			erteilt,
+			'Ihre Vollmacht',
+			'Möchten Sie etwas anderes, wenden Sie sich an die Bewirtschaftung.'
+		);
 
 		/*
 		 * **Kein Vertretungsgrund auf diesem Weg** (Ä-28, 24.09.2026). Hier
@@ -293,7 +325,8 @@ export async function erklaere(
 			operatorId,
 			meetingId,
 			v.id,
-			eingabe.weisungen ?? []
+			jeTraktandum(eingabe.weisungen ?? []),
+			[await traktandumInAbstimmung(tx, meetingId)].filter((id) => id !== null)
 		);
 		if (gesetzt > 0) {
 			await schreibeVerlauf(tx, handelnder, [
@@ -308,13 +341,26 @@ export async function erklaere(
 	});
 }
 
+/** Je Traktandum eine Weisung, die letzte gilt; die Kennung in der Schreibweise der Datenbank. */
+function jeTraktandum(eingereicht: { traktandumId: Id; wahl: string }[]): { traktandumId: Id; wahl: string }[] {
+	const je = new Map<Id, string>();
+	for (const w of eingereicht) {
+		const id = alsKennung(w.traktandumId);
+		if (!id) throw new FachlicherFehler('kein_antrag', KEIN_ANTRAG, 'weisungen');
+		je.set(id, w.wahl);
+	}
+	return [...je].map(([traktandumId, wahl]) => ({ traktandumId, wahl }));
+}
+
 /** Die Weisungen einer bestehenden eigenen Vollmacht ändern. */
 export async function setzeWeisungen(
 	operatorId: Id,
 	meetingId: Id,
 	parteiId: Id,
-	weisungen: { traktandumId: Id; wahl: string }[]
+	/** `wahl` ist `WEISUNG_BLEIBT`, wo das Formular keine Auswahl zeigte. */
+	eingereicht: { traktandumId: Id; wahl: string }[]
 ): Promise<number> {
+	const letzte = jeTraktandum(eingereicht);
 	return alsBetreiber(operatorId, async (tx) => {
 		await verlangeFreigeschaltet(tx, meetingId);
 		await verlangeOffeneVersammlung(tx, meetingId);
@@ -324,6 +370,7 @@ export async function setzeWeisungen(
 			userId: null,
 			label: handelnderName(ich.display_name)
 		};
+		await reiheZugangEin(tx, ich.id);
 		const eigene = await leseEigene(tx, meetingId, ich.id);
 		if (!eigene) {
 			throw new FachlicherFehler(
@@ -332,7 +379,23 @@ export async function setzeWeisungen(
 				'zustand'
 			);
 		}
-		const gesetzt = await schreibeEmpfehlungen(tx, operatorId, meetingId, eigene.id, weisungen);
+		const inAbstimmung = await traktandumInAbstimmung(tx, meetingId);
+		const fest = letzte.filter((w) => w.wahl === WEISUNG_BLEIBT).map((w) => w.traktandumId);
+		if (inAbstimmung) fest.push(inAbstimmung);
+		const weisungen = letzte.filter((w) => !fest.includes(w.traktandumId));
+		if (await sindDieseWeisungen(tx, eigene.id, weisungen, fest)) return weisungen.length;
+		const [{ bisher }] = await tx<{ bisher: number }[]>`
+			SELECT count(*)::int AS bisher FROM audit_entry
+			 WHERE subject_type = 'proxy' AND event_type = ${EREIGNISARTEN.weisungenErteilt}
+			   AND subject_id = ${eigene.id}
+		`;
+		verlangeAenderbar(
+			bisher,
+			'die Weisungen zu dieser Vollmacht',
+			'Vor der Versammlung können Sie die Vollmacht zurücknehmen und mit neuen Weisungen erteilen; ' +
+				'während der Versammlung kommen Sie selbst und stimmen selbst ab.'
+		);
+		const gesetzt = await schreibeEmpfehlungen(tx, operatorId, meetingId, eigene.id, weisungen, fest);
 		await schreibeVerlauf(tx, handelnder, [
 			ereignis(EREIGNISARTEN.weisungenErteilt, { art: 'proxy', id: eigene.id }, {
 				anzahl: gesetzt,
@@ -342,6 +405,31 @@ export async function setzeWeisungen(
 		]);
 		return gesetzt;
 	});
+}
+
+/** Zwei Anfragen derselben Person nacheinander, damit die Zahl der Änderungen stimmt. */
+async function reiheZugangEin(tx: postgres.TransactionSql, momentzeileId: Id): Promise<void> {
+	await tx`SELECT pg_advisory_xact_lock(hashtextextended('zugang:' || ${momentzeileId}::uuid::text, 0))`;
+}
+
+/**
+ * Ob genau diese Weisungen schon gelten, zum heutigen Wortlaut der Anträge. Hat
+ * sich ein Antrag geändert, ist dieselbe Wahl eine neue Weisung.
+ */
+async function sindDieseWeisungen(
+	tx: postgres.TransactionSql,
+	proxyId: Id,
+	weisungen: { traktandumId: Id; wahl: string }[],
+	fest: Id[]
+): Promise<boolean> {
+	const gesetzt = await tx<{ agenda_item_id: string; choice: string; gilt: boolean }[]>`
+		SELECT r.agenda_item_id, r.choice, r.wording = a.motion_text AS gilt
+		  FROM proxy_recommendation r JOIN agenda_item a ON a.id = r.agenda_item_id
+		 WHERE r.proxy_id = ${proxyId} AND r.agenda_item_id <> ALL(${fest}::uuid[])
+	`;
+	if (gesetzt.length !== weisungen.length) return false;
+	const wahlen = new Map(gesetzt.filter((g) => g.gilt).map((g) => [g.agenda_item_id, g.choice]));
+	return weisungen.every((w) => wahlen.get(w.traktandumId) === w.wahl);
 }
 
 /**
@@ -358,13 +446,17 @@ async function schreibeEmpfehlungen(
 	operatorId: Id,
 	meetingId: Id,
 	proxyId: Id,
-	weisungen: { traktandumId: Id; wahl: string }[]
+	weisungen: { traktandumId: Id; wahl: string }[],
+	/** Diese bleiben, wie sie sind. */
+	fest: Id[]
 ): Promise<number> {
-	await tx`DELETE FROM proxy_recommendation WHERE proxy_id = ${proxyId}`;
+	await tx`
+		DELETE FROM proxy_recommendation WHERE proxy_id = ${proxyId} AND agenda_item_id <> ALL(${fest}::uuid[])
+	`;
 
 	let gesetzt = 0;
 	for (const w of weisungen) {
-		if (!istEmpfehlungswahl(w.wahl)) continue;
+		if (!istEmpfehlungswahl(w.wahl) || fest.includes(w.traktandumId)) continue;
 
 		// Der Wortlaut kommt aus der Datenbank, nicht aus dem Formular: Sonst
 		// bestimmte der Absender selbst, worauf sich seine Weisung angeblich bezog.
@@ -375,7 +467,7 @@ async function schreibeEmpfehlungen(
 		if (!t || t.item_kind !== 'abstimmung' || !t.motion_text?.trim()) {
 			throw new FachlicherFehler(
 				'kein_antrag',
-				'Zu diesem Traktandum lässt sich keine Weisung erteilen: Es steht kein Antrag zur Abstimmung.',
+				KEIN_ANTRAG,
 				'weisungen'
 			);
 		}

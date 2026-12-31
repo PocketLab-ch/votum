@@ -424,6 +424,27 @@ describe('Das Abschlusspaket', () => {
 		expect(daten.widersprueche[0].name).toBeTruthy();
 	});
 
+	it('nennt Zählweise und Stichentscheid in beiden Dateien wie bei der Freigabe', async () => {
+		const { versammlung } = await abgeschlossen('Siegelweg Einstellungen', '2026-12-11');
+		await admin`
+			UPDATE stweg SET head_count_mode = 'per_unit', head_count_rule_source = 'Art. 9 Reglement',
+			                 tie_break = 'verwalter', tie_break_rule_source = 'Art. 10 Reglement'
+			 WHERE id = (SELECT stweg_id FROM meeting WHERE id = ${versammlung})
+		`;
+		await versiegle(handelnder(betreiber), versammlung, '2026-12-11 21:30:00');
+		const { entpacke } = await import('./zip');
+		const dateien = entpacke((await holePaket(betreiber, versammlung)) as Uint8Array);
+		const lies = (pfad: string) => JSON.parse(new TextDecoder().decode(dateien.get(pfad) as Uint8Array));
+		const eingefroren = lies('daten/stimmberechtigte.json');
+		expect(eingefroren.headCountMode).toBe('per_owner');
+		expect(lies('daten/versammlung.json').gemeinschaft).toMatchObject({
+			headCountMode: eingefroren.headCountMode,
+			headCountRuleSource: eingefroren.headCountRuleSource,
+			tieBreak: eingefroren.tieBreak,
+			tieBreakRuleSource: null
+		});
+	});
+
 	it('trägt auf dem Blatt die Namen, die die Auswertung nicht trägt (NFR-17)', async () => {
 		/*
 		 * Die beiden Dokumente unterscheiden sich genau hierin, und der

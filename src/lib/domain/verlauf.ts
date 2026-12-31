@@ -1252,6 +1252,8 @@ export const ANGABEN_WOERTER: Record<string, string> = {
 	fundstelle: 'Fundstelle',
 	fondsgrenzenart: 'Art der Bestimmung zum Erneuerungsfonds',
 	fondsgrenzenartVorher: 'Art vorher',
+	fundstelleVorher: 'Fundstelle vorher',
+	wortlautVorher: 'Wortlaut vorher',
 	funktion: 'Funktion',
 	geaendert: 'Geändert',
 	geblieben: 'Geblieben',

@@ -1557,13 +1557,7 @@ export async function speichereProtokoll(
 	/** Der zuletzt bekannte Text — siehe `setzeProtokollnotiz`. */
 	bisher?: string
 ): Promise<Protokoll> {
-	let wortlaut: string;
-	try {
-		wortlaut = pruefeProtokolltext(text);
-	} catch (fehler) {
-		throw new FachlicherFehler('leer', (fehler as Error).message, 'body');
-	}
-
+	pruefeProtokolltext(text, Infinity);
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		const bestehend = await leseProtokoll(tx, meetingId, true);
 		if (!bestehend) {
@@ -1573,6 +1567,7 @@ export async function speichereProtokoll(
 				'protokoll'
 			);
 		}
+		const wortlaut = pruefeProtokolltext(text, zeichenzahl(bestehend.body));
 		if (veralteteFelder({ body: bestehend.body }, { body: bisher }, { body: wortlaut }).length > 0) {
 			throw new Schreibkonflikt(
 				{ body: bestehend.body }

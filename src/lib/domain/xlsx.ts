@@ -42,15 +42,7 @@
  * unbelegt: Der Fall, gegen den es steht, tritt in Calc nicht ein (siehe dort).
  */
 import { packe, type Dosstempel } from './archiv';
-
-/** Was XML nicht wörtlich nehmen darf. */
-function xml(text: string): string {
-	return text
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
-}
+import { xml } from './xmltext';
 
 /**
  * Die Gestalten, die es hier gibt — bewusst wenige.

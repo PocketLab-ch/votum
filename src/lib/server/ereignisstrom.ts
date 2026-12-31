@@ -129,10 +129,10 @@ export interface Stromnachricht {
 	/**
 	 * Die laufende oder zuletzt geschlossene Abstimmung.
 	 *
-	 * Die Frage **im Wortlaut** fliesst mit: Sie steht ohnehin auf der Leinwand
-	 * und auf jedem Teilnehmergerät, und ohne sie müsste jedes Gerät die Seite
-	 * neu laden, sobald eine Abstimmung öffnet — im Saal-WLAN gleichzeitig für
-	 * hundert Telefone.
+	 * Die Frage **im Wortlaut** fliesst mit: Sie steht ohnehin auf der Leinwand.
+	 * Ans Telefon geht dieser Stand nicht; `/z/strom` schickt nur die Marken einer
+	 * Änderung, und die Frage holt das Gerät einer anwesenden Partei über die Seite
+	 * (Entscheid 0101).
 	 *
 	 * Der **Fortschritt** trägt nur zwei Zahlen, nie die Verteilung (FR-37): Wer
 	 * während der offenen Abstimmung den Zwischenstand kennt, kann den Zeitpunkt

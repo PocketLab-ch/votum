@@ -62,6 +62,7 @@ import { schreibeVerlauf, type Handelnder } from './audit';
 import { verlangeZustand } from '#lib/domain/versammlung.js';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { verlangeAenderbar } from '#lib/domain/aenderungsgrenze.js';
 import { fremdesTraktandum } from '#lib/domain/fehler.js';
 import { betroffenenlage } from '#lib/domain/entscheidbaum.js';
 import type { Betroffenenzustimmung } from '#lib/domain/regelwerk.js';
@@ -393,6 +394,39 @@ export async function erfasseVeto(
 			});
 		}
 
+		const durchVertretung = Boolean(eingabe.ausgeuebtVonId);
+		const stand = (erfasstAm: Date): VetoStand => ({
+			parteiId,
+			name: partei.display_name,
+			entscheid: eingabe.entscheid,
+			weg: eingabe.weg,
+			erfasstAm: new Date(erfasstAm).toISOString(),
+			erfasstDurch: wer,
+			durchVertretung,
+			vorab: betroffen.vorab_vermerk
+		});
+
+		// Derselbe Entscheid auf demselben Weg ist kein neuer (Entscheid 0098).
+		// Gerät und Sitzungsleitung nacheinander, sonst vergliche einer mit einem überholten Stand.
+		await tx`SELECT pg_advisory_xact_lock(hashtextextended(${`veto:${durchgang.id}:${partei.id}`}, 0))`;
+		const bisher = await tx<{ gleich: boolean; mitgezaehlt: boolean; erfasst_am: Date }[]>`
+			SELECT (entscheid = ${eingabe.entscheid} AND weg = ${eingabe.weg} AND erfasst_durch = ${wer}
+			         AND cast_by_party_id IS NOT DISTINCT FROM ${eingabe.ausgeuebtVonId ?? null}::uuid) AS gleich,
+			       (weg = 'telefon'
+			         AND cast_by_party_id IS NOT DISTINCT FROM ${eingabe.ausgeuebtVonId ?? null}::uuid) AS mitgezaehlt,
+			       erfasst_am
+			  FROM veto WHERE round_id = ${durchgang.id} AND snapshot_party_id = ${partei.id}
+			 ORDER BY erfasst_am DESC, id DESC
+		`;
+		if (bisher[0]?.gleich) return stand(bisher[0].erfasst_am);
+		if (eingabe.weg === 'telefon') {
+			verlangeAenderbar(
+				bisher.filter((b) => b.mitgezaehlt).length,
+				'diesen Entscheid',
+				'Soll er anders lauten, wenden Sie sich an die Sitzungsleitung.'
+			);
+		}
+
 		const [zeile] = await tx<{ erfasst_am: Date }[]>`
 			INSERT INTO veto (operator_id, round_id, snapshot_party_id, entscheid, weg,
 			                  erfasst_durch, cast_by_party_id)
@@ -407,7 +441,6 @@ export async function erfasseVeto(
 					SELECT display_name FROM snapshot_party WHERE id = ${eingabe.ausgeuebtVonId}
 				`
 			: [];
-		const durchVertretung = Boolean(eingabe.ausgeuebtVonId);
 		await schreibeVerlauf(
 			tx,
 			handelnder,
@@ -433,16 +466,7 @@ export async function erfasseVeto(
 			)
 		);
 
-		return {
-			parteiId,
-			name: partei.display_name,
-			entscheid: eingabe.entscheid,
-			weg: eingabe.weg,
-			erfasstAm: new Date(zeile.erfasst_am).toISOString(),
-			erfasstDurch: wer,
-			durchVertretung,
-			vorab: betroffen.vorab_vermerk
-		};
+		return stand(zeile.erfasst_am);
 	});
 }
 

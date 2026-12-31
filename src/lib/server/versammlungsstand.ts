@@ -181,7 +181,7 @@ async function abstimmungsstand(
 	if (!e.auszaehlung || !massgebend.erfordernis) return stand;
 	if (e.auszaehlung.stichentscheidOffen) {
 		// Was aussteht, gehört an die Wand, nicht ein Ergebnis (B4).
-		stand.wartesatz = ergebnisInWorten(e.auszaehlung, massgebend.erfordernis);
+		stand.wartesatz = ergebnisInWorten(e.auszaehlung, massgebend.erfordernis, { namentlich: false, anDerWand: true });
 		return stand;
 	}
 
@@ -195,8 +195,8 @@ async function abstimmungsstand(
 	}
 
 	/*
-	 * **Geheim heisst blind, nicht leer.** Der Strom geht auch an die Telefone im
-	 * Saal; bei einer geheimen Abstimmung trägt er die Zahlen deshalb gar nicht
+	 * **Geheim heisst blind, nicht leer.** Den Strom liest jeder, der die Leinwand
+	 * öffnen kann; bei einer geheimen Abstimmung trägt er die Zahlen deshalb gar nicht
 	 * erst (Produktentscheid 28.09.2026). Die Spiegel werden auf Nullen gestellt
 	 * und nie gezeichnet (`geheim`); so bleibt die Nutzlast an einer Stelle
 	 * dieselbe und keine Sicht kann versehentlich rechnen.
@@ -239,7 +239,8 @@ async function abstimmungsstand(
 					schwelle: e.auszaehlung.quoten.schwelle
 				},
 		// An der Wand der Grund «Eingewendete Bestimmung» (Nr 53, K5 Gruppe 6).
-		satz: ergebnisInWorten(e.auszaehlung, massgebend.erfordernis, { namentlich: true, anDerWand: true }),
+		// Nie ein Name an Wand und Telefon (Entscheid 0100); Leitung und Protokoll bilden ihren Satz selbst.
+		satz: ergebnisInWorten(e.auszaehlung, massgebend.erfordernis, { namentlich: false, anDerWand: true }),
 		nachRueckkommen: await (async () => {
 			// Nach einem Rückkommen über einen Folgeantrag (Soll 6): am Folgeantrag,
 			// woran er ersetzt oder dass es ohne Beschluss beim alten bleibt.
@@ -420,7 +421,9 @@ export async function verkuendeStand(operatorId: Id, meetingId: Id): Promise<voi
 export function oeffneVersammlungsstrom(
 	operatorId: Id,
 	meetingId: Id,
-	angaben: Omit<Stromaufbau, 'beginne'>
+	angaben: Omit<Stromaufbau, 'beginne'>,
+	/** Was von einem Stand hinausgeht; ohne Angabe der ganze. */
+	auswahl: (stand: Stromnachricht) => unknown = (stand) => stand
 ): Response {
 	return oeffneStrom({
 		...angaben,
@@ -429,12 +432,12 @@ export function oeffneVersammlungsstrom(
 			// bleibt, bis sich zufällig etwas ändert.
 			const stand = await ermittleStand(operatorId, meetingId);
 			if (stand) {
-				strom.schicke(stand);
+				strom.schicke(auswahl(stand));
 				// Auch ins Gedächtnis: Sonst bliebe dort ein älterer Stand stehen und
 				// ginge beim nächsten Hinzukommenden als der gültige durch.
 				merke(meetingId, stand);
 			}
-			strom.hoere(meetingId, (n) => strom.schicke(n));
+			strom.hoere(meetingId, (n) => strom.schicke(auswahl(n)));
 		}
 	});
 }

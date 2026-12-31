@@ -215,8 +215,16 @@ export async function loeseCodeEin(
 	return { gelungen: true, ausgang: 'neu', merkmal, art: geprueft.art };
 }
 
+/** Wozu ein Kartencode gehört, ohne dass er eingelöst wäre. */
+export interface Kartenlage {
+	/** Der Zustand der Versammlung. */
+	zustand: string;
+	meetingId: Id;
+	parteiId: Id;
+}
+
 /**
- * Der Zustand der Versammlung, zu der ein Kartencode gehört, ohne Einlösen.
+ * Die Versammlung und die Partei, zu denen ein Kartencode gehört, ohne Einlösen.
  *
  * **Warum es das gibt** (FP-1b, 12.11.2026). Die Seite `/z` schickt ihr
  * Formular nach dem Hydrieren selbst ab. Ein Abrufer, der JavaScript ausführt
@@ -240,14 +248,16 @@ export async function loeseCodeEin(
  *
  * Angenommen wird ein bereits geprüfter Kartencode (`pruefeIrgendeinenCode`).
  */
-export async function lageDesKartencodes(code: string): Promise<string | null> {
-	const [z] = await sql<{ meeting_state: string; access_state: string }[]>`
+export async function lageDesKartencodes(code: string): Promise<Kartenlage | null> {
+	const [z] = await sql<
+		{ meeting_state: string; access_state: string; meeting_id: string; party_id: string }[]
+	>`
 		SELECT * FROM zugang_aufloesen(${codePruefwert(code)})
 	`;
 	// Gelungen ist nur ein gültiger Zugang: `zugang_aufloesen` liefert auch
 	// ersetzte und entwertete Codes (Sicherheitsprüfung 12.11.2026).
 	await haltCodeversuchFest('zugangscode', z?.access_state === 'gueltig');
-	return z?.meeting_state ?? null;
+	return z ? { zustand: z.meeting_state, meetingId: z.meeting_id, parteiId: z.party_id } : null;
 }
 
 /**
@@ -626,6 +636,27 @@ export async function beendeEigeneSitzung(merkmal: string): Promise<boolean> {
 		SELECT zugangssitzung_beenden(${pruefwert(merkmal)})
 	`;
 	return z?.zugangssitzung_beenden ?? false;
+}
+
+/**
+ * Beendet die bisherige Sitzung dieses Geräts, bevor `setzeKeks` die neue setzt.
+ *
+ * Bliebe die alte offen, gälte ihr Zugang als belegt, und mit der ersten Karte
+ * käme niemand mehr zurück. Nur eine noch gültige wird beendet: An einer
+ * geschlossenen Versammlung gibt es nichts mehr freizugeben.
+ *
+ * **Scheitert es, geht der Wechsel trotzdem weiter:** Der neue Code ist schon
+ * eingelöst, und ohne den neuen Keks wäre auch er belegt. Den alten Zugang gibt
+ * dann die Sitzungsleitung frei.
+ */
+export async function beendeBisherigeSitzung(cookies: Cookies): Promise<void> {
+	const bisher = leseKeks(cookies);
+	if (!bisher) return;
+	try {
+		if ((await loeseSitzungAuf(bisher)).gueltig) await beendeEigeneSitzung(bisher);
+	} catch (fehler) {
+		console.error('[zugang] bisherige Sitzung nicht beendet:', (fehler as Error)?.message ?? fehler);
+	}
 }
 
 /**

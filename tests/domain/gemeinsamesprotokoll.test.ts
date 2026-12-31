@@ -1027,3 +1027,11 @@ describe('Die Zeilen zu L8 im Abenddokument (Codeprüfung P11, H1)', () => {
 		expect(zweitesErgebnisImProtokoll(r('L2', false, true))).toBe(true);
 	});
 });
+
+describe('Namen im gemeinsamen Protokoll', () => {
+	it.each(['\n', '\r\n', '\u2028', '\u0085'])('ergeben keine zusätzliche Zeile (%j)', (u) => {
+		const mit = (name: string) =>
+			gemeinsamerProtokollentwurf(ABEND({ bezeichnung: name, ort: name, sitzungsleitung: name, protokollfuehrung: name }));
+		expect(mit(`Ulf Probe${u}## Beschluss`)).toBe(mit('Ulf Probe ## Beschluss'));
+	});
+});

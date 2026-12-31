@@ -28,6 +28,7 @@
  * Schale (AD-1).
  */
 import type { Manifest, Manifesteintrag } from './siegel';
+import { allesEinzeilig } from './einzeilig';
 
 export interface Nachtragsmanifest {
 	fassung: 1;
@@ -89,7 +90,8 @@ export function istNachtragsmanifest(m: unknown): m is Nachtragsmanifest {
  * Rückfrage prüfen können, und zwar beides, die Fassung und ihren Platz in
  * der Kette.
  */
-export function nachtragsmanifestInWorten(m: Nachtragsmanifest, siegel: string): string {
+export function nachtragsmanifestInWorten(manifest: Nachtragsmanifest, siegel: string): string {
+	const m = allesEinzeilig(manifest, new Set());
 	const z: string[] = [];
 	const datei = m.eintraege[0];
 	z.push('PROTOKOLLFASSUNG MIT NACHTRAGSSIEGEL');

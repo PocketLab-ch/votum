@@ -441,8 +441,8 @@ export async function speichereEinberufungsfrist(
 	const operatorId = handelnder.operatorId as string;
 
 	await alsBetreiber(operatorId, async (tx) => {
-		const [vorher] = await tx<{ invitation_lead_days: number | null }[]>`
-			SELECT invitation_lead_days FROM stweg WHERE id = ${stwegId}
+		const [vorher] = await tx<{ invitation_lead_days: number | null; invitation_lead_source: string | null }[]>`
+			SELECT invitation_lead_days, invitation_lead_source FROM stweg WHERE id = ${stwegId}
 		`;
 		if (!vorher) {
 			throw new FachlicherFehler('unbekannt', 'Gemeinschaft nicht gefunden.', 'stwegId');
@@ -466,6 +466,7 @@ export async function speichereEinberufungsfrist(
 					// Zeit der Einberufung galt, und die vorherige beantwortet das für
 					// alles, was davor hinausging.
 					vorher: vorher.invitation_lead_days,
+					fundstelleVorher: vorher.invitation_lead_source,
 					tage: geprueft.tage,
 					fundstelle: geprueft.fundstelle
 				}
@@ -493,8 +494,8 @@ export async function speichereFondsgrenze(
 	const operatorId = handelnder.operatorId as string;
 
 	await alsBetreiber(operatorId, async (tx) => {
-		const [vorher] = await tx<{ renewal_fund_limit_kind: Fondsgrenzenart | null }[]>`
-			SELECT renewal_fund_limit_kind FROM stweg WHERE id = ${stwegId}
+		const [vorher] = await tx<{ renewal_fund_limit_kind: Fondsgrenzenart | null; renewal_fund_limit_text: string | null; renewal_fund_limit_source: string | null }[]>`
+			SELECT renewal_fund_limit_kind, renewal_fund_limit_text, renewal_fund_limit_source FROM stweg WHERE id = ${stwegId}
 		`;
 		if (!vorher) {
 			throw new FachlicherFehler('unbekannt', 'Gemeinschaft nicht gefunden.', 'stwegId');
@@ -516,6 +517,8 @@ export async function speichereFondsgrenze(
 				{ art: 'stweg', id: stwegId },
 				{
 					fondsgrenzenartVorher: vorher.renewal_fund_limit_kind,
+					wortlautVorher: vorher.renewal_fund_limit_text,
+					fundstelleVorher: vorher.renewal_fund_limit_source,
 					fondsgrenzenart: geprueft?.art ?? null,
 					wortlaut: geprueft?.wortlaut ?? null,
 					fundstelle: geprueft?.fundstelle ?? null
@@ -572,8 +575,8 @@ export async function speichereZweitversammlungsfrist(
 	const operatorId = handelnder.operatorId as string;
 
 	await alsBetreiber(operatorId, async (tx) => {
-		const [vorher] = await tx<{ second_meeting_interval_days: number | null }[]>`
-			SELECT second_meeting_interval_days FROM stweg WHERE id = ${stwegId}
+		const [vorher] = await tx<{ second_meeting_interval_days: number | null; second_meeting_interval_source: string | null }[]>`
+			SELECT second_meeting_interval_days, second_meeting_interval_source FROM stweg WHERE id = ${stwegId}
 		`;
 		if (!vorher) {
 			throw new FachlicherFehler('unbekannt', 'Gemeinschaft nicht gefunden.', 'stwegId');
@@ -597,6 +600,7 @@ export async function speichereZweitversammlungsfrist(
 					// Einberufungsfrist: Im Anfechtungsfall zählt, welche Frist zur Zeit
 					// der Einberufung galt.
 					vorher: vorher.second_meeting_interval_days,
+					fundstelleVorher: vorher.second_meeting_interval_source,
 					tage: geprueft.tage,
 					fundstelle: geprueft.fundstelle
 				}
@@ -626,8 +630,8 @@ export async function speichereAenderungsschranke(
 	const operatorId = handelnder.operatorId as string;
 
 	await alsBetreiber(operatorId, async (tx) => {
-		const [vorher] = await tx<{ bylaw_amendment_unanimous: boolean }[]>`
-			SELECT bylaw_amendment_unanimous FROM stweg WHERE id = ${stwegId}
+		const [vorher] = await tx<{ bylaw_amendment_unanimous: boolean; bylaw_amendment_source: string | null }[]>`
+			SELECT bylaw_amendment_unanimous, bylaw_amendment_source FROM stweg WHERE id = ${stwegId}
 		`;
 		if (!vorher) {
 			throw new FachlicherFehler('unbekannt', 'Gemeinschaft nicht gefunden.', 'stwegId');
@@ -650,6 +654,7 @@ export async function speichereAenderungsschranke(
 					// Beides: Im Anfechtungsfall zählt, welche Schranke zur Zeit des
 					// Beschlusses galt.
 					vorher: vorher.bylaw_amendment_unanimous,
+					fundstelleVorher: vorher.bylaw_amendment_source,
 					einstimmig: geprueft.einstimmig,
 					fundstelle: geprueft.fundstelle
 				}

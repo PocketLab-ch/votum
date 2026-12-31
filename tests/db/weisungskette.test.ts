@@ -403,5 +403,18 @@ describe('Eine Weisung von Hand', () => {
 			 WHERE subject_id = ${megVersammlung} AND event_type LIKE 'instruction%' ORDER BY id DESC LIMIT 1
 		`);
 		expect(z.traktandum).toBe(id);
+
+		// Dieselbe Weisung nochmals: keine Zeile, kein Eintrag.
+		const zahl = () =>
+			imKontext(betreiber, (tx) => tx<{ weisungen: string; eintraege: string }[]>`
+				SELECT (SELECT count(*) FROM instruction) AS weisungen,
+				       (SELECT count(*) FROM audit_entry WHERE event_type LIKE 'instruction%') AS eintraege
+			`);
+		const vorher = await zahl();
+		await halteWeisungFest(wer(), megVersammlung, {
+			traktandumId: id, parteiId: await partei(), haltung: 'ja', herkunft: 'erklaerung',
+			bemerkung: ' Brief vom 4. Mai '
+		});
+		expect(await zahl()).toEqual(vorher);
 	});
 });

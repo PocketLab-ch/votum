@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PROTOKOLL_HOECHSTENS } from '#lib/domain/textgrenzen.js';
 	/**
 	 * Das Protokoll — Notizen, Entwurf, Fassungen.
 	 *
@@ -483,6 +484,7 @@
 			name="body"
 			wert={data.protokoll.body}
 			zeilen={24}
+			hoechstens={PROTOKOLL_HOECHSTENS}
 		/>
 		<div class="knopfreihe">
 			<button type="submit" class="haupt">Speichern</button>

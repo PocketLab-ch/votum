@@ -47,6 +47,7 @@ import { anwendungsversion } from './version';
 import { pruefeKetteDerVersammlung } from './nachtragssiegel';
 import type { Id } from '#lib/domain/types.js';
 import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { PAKET_HOECHSTGROESSE } from '#lib/paketgrenze.js';
 
 function u16(b: Uint8Array, i: number): number {
 	return b[i] | (b[i + 1] << 8);
@@ -59,14 +60,12 @@ function u32(b: Uint8Array, i: number): number {
 /**
  * Grösstes Abschlusspaket, das Prüfseite und Einspielen annehmen.
  *
- * **50 MB** (Produktentscheid 15.10.2026: «25 pro Dokument sollte eigentlich
- * ausreichen … und wenn man spassig ist 50 MB pro Datei»). Vorher 200 MB, je
- * Seite eine eigene Zahl; im Betrieb kam davon nie etwas an, weil adapter-node
- * ohne `BODY_SIZE_LIMIT` alles über 512 KB mit 413 abwies. Die Grenze dort
- * steht in `compose.prod.yml` und muss diese hier plus den Zeitstempel
- * fassen; `tests/domain/anfragegrenze.test.ts` hält beide beieinander.
+ * **100 MB** (Entscheid 0097), damit jedes Paket hineinpasst, das Votum selbst
+ * versiegelt; die Zahl steht in `paketgrenze.ts` neben denen fürs Anhängen.
+ * `BODY_SIZE_LIMIT` in `compose.prod.yml` muss sie plus den Zeitstempel fassen;
+ * `tests/domain/anfragegrenze.test.ts` hält beide beieinander.
  */
-export const PAKET_HOECHSTGROESSE = 50 * 1024 * 1024;
+export { PAKET_HOECHSTGROESSE };
 
 export class PaketFehler extends Error {
 	constructor(nachricht: string) {
@@ -88,6 +87,10 @@ export class PaketFehler extends Error {
 const HOECHSTE_ENTPACKTE_GROESSE = 64 * 1024 * 1024;
 /** Ein Inhaltsverzeichnis mit tausend Einträgen misst rund 400 kB. */
 const MANIFEST_HOECHSTGROESSE = 2 * 1024 * 1024;
+
+function entpacktZuGross(hoechstens: number): PaketFehler {
+	return new PaketFehler(`Das Archiv ist zu gross: entpackt über ${hoechstens / 1024 / 1024} MB.`);
+}
 
 function findeAbschluss(archiv: Uint8Array): number {
 	for (let i = archiv.length - 22; i >= 0; i--) {
@@ -122,8 +125,9 @@ export function entpackePaket(archiv: Uint8Array): Map<string, Uint8Array> {
 		const roh = archiv.subarray(d.beginn, d.beginn + d.gepackt);
 		let inhalt = roh;
 		if (d.verfahren === 8) {
-			const uebrig = HOECHSTE_ENTPACKTE_GROESSE - entpackt;
-			if (d.groesse > uebrig) throw new PaketFehler('Das Archiv ist zu gross — entpackt über 64 MB.');
+			// Neu gepackt ist ein Paket kleiner, entpackt aber so gross wie vorher.
+			const uebrig = PAKET_HOECHSTGROESSE - entpackt;
+			if (d.groesse > uebrig) throw entpacktZuGross(PAKET_HOECHSTGROESSE);
 			let gelesen: number;
 			try {
 				// Mit `info` kommt neben dem Inhalt heraus, wie viel gelesen wurde; die Typen kennen das nicht.
@@ -160,7 +164,7 @@ export function entpackePaket(archiv: Uint8Array): Map<string, Uint8Array> {
 	return aus;
 }
 
-export function entpacke(archiv: Uint8Array): Map<string, Uint8Array> {
+export function entpacke(archiv: Uint8Array, hoechstens = HOECHSTE_ENTPACKTE_GROESSE): Map<string, Uint8Array> {
 	const ende = findeAbschluss(archiv);
 	const anzahl = u16(archiv, ende + 10);
 	if (anzahl > HOECHSTE_EINTRAEGE) {
@@ -223,7 +227,7 @@ export function entpacke(archiv: Uint8Array): Map<string, Uint8Array> {
 				 * Der `catch` fängt den Rest — ein verdorbener Verdichtungsstrom
 				 * wirft ebenfalls, und auch das ist eine Absage, kein Serverfehler.
 				 */
-			const uebrig = HOECHSTE_ENTPACKTE_GROESSE - gesamt;
+			const uebrig = hoechstens - gesamt;
 			let teil: Uint8Array;
 			try {
 				teil = new Uint8Array(
@@ -233,13 +237,13 @@ export function entpacke(archiv: Uint8Array): Map<string, Uint8Array> {
 				);
 			} catch (fehler) {
 				if (fehler instanceof RangeError) {
-					throw new PaketFehler('Das Archiv ist zu gross — entpackt über 64 MB.');
+					throw entpacktZuGross(hoechstens);
 				}
 				throw new PaketFehler('Ein Eintrag des Archivs lässt sich nicht entpacken.');
 			}
 			gesamt += teil.length;
-			if (gesamt > HOECHSTE_ENTPACKTE_GROESSE) {
-				throw new PaketFehler('Das Archiv ist zu gross — entpackt über 64 MB.');
+			if (gesamt > hoechstens) {
+				throw entpacktZuGross(hoechstens);
 			}
 			aus.set(name, teil);
 		} else {

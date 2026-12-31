@@ -997,7 +997,7 @@ export const OFFENE_WEGE = {
 				// Ein zweiter Zugang: Nach der eigenen Hälfte oben ist der erste schon
 				// vertreten, und die Absage käme vor der Weisung.
 				zugang: 'erklaeren2',
-				formular: (k, z) => ({ bevollmaechtigtName: `E2E Vertretung EZ-${z}`, [`weisung:${k.traktandum}`]: 'ja' }),
+				formular: (k, z) => ({ bevollmaechtigtName: `E2E Vertretung EZ-${z}`, [`weisung:${k.weisungstraktandum}`]: 'ja' }),
 				fremd: { status: [400], satz: /Zu diesem Traktandum lässt sich keine Weisung erteilen/ },
 				eigen: { status: [200], satz: /Die Vollmacht ist erklärt/ }
 			}
@@ -1008,7 +1008,7 @@ export const OFFENE_WEGE = {
 			{
 				feld: 'weisung:',
 				zugang: 'weisen',
-				formular: (k) => ({ [`weisung:${k.traktandum}`]: 'ja' }),
+				formular: (k) => ({ [`weisung:${k.weisungstraktandum}`]: 'ja' }),
 				fremd: { status: [400], satz: /Zu diesem Traktandum lässt sich keine Weisung erteilen/ },
 				eigen: { status: [200], satz: /1 Weisung gespeichert/ }
 			}
@@ -1019,8 +1019,9 @@ export const OFFENE_WEGE = {
 	'POST /z?/vergessen': { ohne: 'löscht den eigenen Keks, liest kein Feld' },
 	'POST /z?/karte': {
 		ohne:
-			'löst den vorgemerkten Code aus dem eigenen Keks ein; `auto` kennzeichnet nur den Anstoss der Seite und trägt keine Kennung'
+			'löst den vorgemerkten Code aus dem eigenen Keks ein und beendet danach die bisherige Sitzung aus dem eigenen Keks; `auto` kennzeichnet den Anstoss der Seite, `wechsel` die Bestätigung, beide tragen keine Kennung'
 	},
+	'POST /z?/bleiben': { ohne: 'verwirft den vorgemerkten Code aus dem eigenen Keks, liest kein Feld' },
 	'GET /z/[code]': { ohne: 'merkt den Code aus der Adresse in einem Keks vor, löst ihn nicht ein' },
 	'GET /z/authentik': { ohne: 'beginnt die Anmeldung bei Authentik; «anderes» ist ein Schalter' },
 	'GET /z/authentik/zurueck': {

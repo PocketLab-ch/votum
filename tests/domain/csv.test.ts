@@ -156,3 +156,27 @@ describe('schreibe', () => {
 		expect(gelesen.zeilen.map((z) => z.werte['partei'])).toEqual(['Kunz; Erben', 'Meier "Hans"']);
 	});
 });
+
+describe('Grösse einer Tabelle', () => {
+	it('weist zu viele Spalten ab, bevor die Zeilen aufgebaut werden', () => {
+		const kopf = Array.from({ length: 501 }, (_, i) => `s${i}`).join(';');
+		expect(() => zerlege(`${kopf}\na`)).toThrow(/Spalten/);
+		expect(zerlege(`${kopf.slice(0, kopf.lastIndexOf(';'))}\na`).spalten).toHaveLength(500);
+	});
+
+	it('zählt die Zellen aus Zeilen mal Spalten des Kopfes', () => {
+		const kopf = Array.from({ length: 500 }, (_, i) => `s${i}`).join(';');
+		expect(() => zerlege(`${kopf}\n${'a\n'.repeat(4001)}`)).toThrow(/Zellen/);
+	});
+
+	it('rechnet leere Zeilen nicht mit', () => {
+		const kopf = Array.from({ length: 20 }, (_, i) => `s${i}`).join(';');
+		expect(zerlege(`${kopf}\n${'\n'.repeat(120_000)}letzte`).zeilen).toHaveLength(1);
+	});
+
+	it('hört bei lauter Trennzeichen früh auf', () => {
+		const beginn = performance.now();
+		expect(() => zerlege(';'.repeat(5_000_000))).toThrow(/Spalten/);
+		expect(performance.now() - beginn).toBeLessThan(1000);
+	});
+});

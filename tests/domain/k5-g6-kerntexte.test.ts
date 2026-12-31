@@ -78,7 +78,7 @@ describe('Nr 53: die Wand nennt den Grund «Eingewendete Bestimmung»', () => {
 		}
 	});
 
-	const WAND = { namentlich: true, anDerWand: true };
+	const WAND = { namentlich: false, anDerWand: true };
 
 	it('sagt an der Wand am Ergebnis von Hand «Abgelehnt» und den Grund, wenn der Einwand der Grund ist', () => {
 		const a = vonHand(zaehleAus(saal(EINFACH)), true);
@@ -99,7 +99,7 @@ describe('Nr 53: die Wand nennt den Grund «Eingewendete Bestimmung»', () => {
 		expect(ergebnisInWorten(a, EINFACH)).not.toContain(EINWAND_WAND_SATZ);
 		expect(ergebnisInWorten(a, EINFACH, { namentlich: false })).not.toContain(EINWAND_WAND_SATZ);
 		const quelle = readFileSync('src/lib/server/versammlungsstand.ts', 'utf-8');
-		expect(quelle).toContain('satz: ergebnisInWorten(e.auszaehlung, massgebend.erfordernis, { namentlich: true, anDerWand: true }),');
+		expect(quelle).toContain('satz: ergebnisInWorten(e.auszaehlung, massgebend.erfordernis, { namentlich: false, anDerWand: true }),');
 		for (const datei of ['src/lib/server/auswertung.ts', 'src/lib/server/gemeinsamesprotokoll.ts', 'src/lib/server/protokoll.ts'])
 			expect(readFileSync(datei, 'utf-8'), datei).not.toContain('anDerWand');
 	});

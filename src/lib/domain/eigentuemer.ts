@@ -11,6 +11,7 @@ import type { HeadCountMode, Id, PartyKind, UnitKind } from './types';
 import { FachlicherFehler } from './gemeinschaft';
 import { EREIGNISARTEN, ereignis, uebergang, type Uebergang } from './verlauf';
 import { zeichenzahl } from './zeichenzahl';
+import { einzeilig } from './einzeilig';
 
 export const PERSONENARTEN: PartyKind[] = ['natural', 'legal', 'gemeinschaft'];
 
@@ -80,7 +81,8 @@ export function eigentuemerfelder(
 }
 
 export function pruefeEigentuemer(eingabe: EigentuemerEingabe): EigentuemerEingabe {
-	const displayName = eingabe.displayName?.trim() ?? '';
+	// Auch aus einer Tabelle übernommen: Ein Umbruch in der Zelle wird ein Leerzeichen.
+	const displayName = einzeilig(eingabe.displayName?.trim() ?? '');
 	if (zeichenzahl(displayName) < 2) {
 		throw new FachlicherFehler('name_zu_kurz', 'Der Name fehlt oder ist zu kurz.', 'displayName');
 	}
@@ -92,7 +94,7 @@ export function pruefeEigentuemer(eingabe: EigentuemerEingabe): EigentuemerEinga
 		throw new FachlicherFehler('art_unbekannt', `Unbekannte Personenart: ${eingabe.kind}.`, 'kind');
 	}
 
-	const vertreter = eingabe.representativeName?.trim() || null;
+	const vertreter = einzeilig(eingabe.representativeName?.trim() ?? '') || null;
 
 	/*
 	 * **Bei gemeinschaftlichem Eigentum ist die Vertretung freiwillig**

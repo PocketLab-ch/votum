@@ -23,7 +23,7 @@ import {
 	OHNE_NACHWEIS_DER_MITBERECHTIGUNG,
 	SELBST_ERSCHIENEN,
 	verlangeEinGrundEinePartei,
-	verlangeVertreternameKurz,
+	verlangeVertretername,
 	vollmachtsschluessel,
 	type Vertretungsgrund
 } from '#lib/domain/vollmacht.js';
@@ -1136,7 +1136,7 @@ export async function lasseDurchDritteEin(
 	// Hier und nicht erst in `pruefeEingabe`: Besteht die Vollmacht schon, führt
 	// kein Weg dorthin, und der Name steht trotzdem in Ereignis und Verlauf. Und
 	// vor der Ablage der Nachweise, wie die Absage darüber.
-	verlangeVertreternameKurz(name);
+	verlangeVertretername(name);
 	if (vertritt.length === 0) {
 		throw new FachlicherFehler(
 			'ohne_vertretene',

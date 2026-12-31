@@ -25,6 +25,7 @@ import type { Id, Zeitpunkt } from './types';
 import type { Versammlungsstufe } from './beschlussfaehigkeit';
 import { EREIGNISARTEN, ereignis, uebergang, type Uebergang } from './verlauf';
 import { zeichenzahl } from './zeichenzahl';
+import { verlangeEinzeiligenNamen } from './einzeilig';
 import { datumLang, istKalendertag } from './datum';
 import { L16_FOLGE, type Vertagungswahl } from './lesarten';
 
@@ -386,13 +387,7 @@ export function pruefeLeitungsnamen(angaben: {
 		 * gilt für einen Zeilenumbruch: Er stünde im Protokollkopf als eigene
 		 * Zeile und könnte dort eine Überschrift vortäuschen.
 		 */
-		if (/\p{Cc}/u.test(wert)) {
-			throw new FachlicherFehler(
-				'name_ungueltig',
-				'Der Name enthält Steuerzeichen oder Zeilenumbrüche. Schreiben Sie ihn auf eine Zeile.',
-				feld
-			);
-		}
+		verlangeEinzeiligenNamen(wert, feld);
 
 		const zeichen = zeichenzahl(wert);
 		if (zeichen < 2) {

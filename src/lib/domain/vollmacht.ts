@@ -35,6 +35,7 @@ import { FachlicherFehler } from './gemeinschaft';
 import type { Stimmfuehrungswahl } from './lesarten';
 import type { Id, Zeitpunkt } from './types';
 import { zeichenzahl } from './zeichenzahl';
+import { verlangeEinzeiligenNamen } from './einzeilig';
 
 /** Obergrenzen in Zeichen; dieselben stehen an der Tabelle (Migration 205). */
 export const VERTRETERNAME_HOECHSTENS = 200;
@@ -538,8 +539,32 @@ export interface GepruefteEingabe {
 	istVerwaltung: boolean;
 }
 
-/** Weist einen Namen über der Obergrenze mit einem Satz ab. */
-export function verlangeVertreternameKurz(name: string): void {
+/**
+ * Der Zusatz, wenn beim Bestätigen das Nachführen der Anwesenheit nicht an die
+ * Reihe kam. Er nennt den Handgriff: Nur ein nochmaliges Einlesen der
+ * bevollmächtigten Person zieht die Vertretenen nach; «Von Hand erfassen» bei
+ * der vertretenen Partei hiesse, sie sei selbst da, und beendete die Vollmacht.
+ */
+export function nichtNachgefuehrtSatz(
+	v: { bevollmaechtigtName: string | null; vertreteneName: string },
+	/** Am gemeinsamen Abend erfasst schon das Einlesen; im Haus braucht es den Knopf auf der Karte. */
+	einlesenErfasst = false
+): string {
+	const wer = v.bevollmaechtigtName;
+	return (
+		' Die Vollmacht ist gespeichert, aber die Anwesenheit liess sich nicht nachführen, weil gleichzeitig etwas ' +
+		`anderes gespeichert wurde. Ist ${wer} schon im Saal, lesen Sie die Zugangskarte von ${wer} nochmals ein` +
+		(einlesenErfasst
+			? '. '
+			: ' und erfassen Sie sie erneut, auch wenn dort «Bereits als anwesend erfasst» steht. ') +
+		`Dann gilt auch ${v.vertreteneName} als anwesend. Erfassen Sie ${v.vertreteneName} nicht von Hand: Das hiesse ` +
+		'«selbst anwesend», und die Vollmacht endet.'
+	);
+}
+
+/** Weist einen zu langen oder mehrzeiligen Namen mit einem Satz ab. */
+export function verlangeVertretername(name: string): void {
+	verlangeEinzeiligenNamen(name, 'bevollmaechtigtName');
 	if (zeichenzahl(name) > VERTRETERNAME_HOECHSTENS) {
 		throw new FachlicherFehler(
 			'name_zu_lang',
@@ -584,7 +609,7 @@ export function pruefeEingabe(e: Vollmachtseingabe): GepruefteEingabe {
 			'bevollmaechtigtName'
 		);
 	}
-	if (bevollmaechtigtName) verlangeVertreternameKurz(bevollmaechtigtName);
+	if (bevollmaechtigtName) verlangeVertretername(bevollmaechtigtName);
 	const bemerkung = e.bemerkung?.trim() || null;
 	if (bemerkung && zeichenzahl(bemerkung) > VOLLMACHTBEMERKUNG_HOECHSTENS) {
 		throw new FachlicherFehler(

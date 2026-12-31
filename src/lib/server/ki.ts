@@ -26,6 +26,7 @@
  * sie gibt zurück, dass es nicht ging.
  */
 import { alsBetreiber } from './db';
+import { liesJson } from './fremdantwort';
 import { entschluessele } from './tresor';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
@@ -264,9 +265,7 @@ async function einVersuch(
 		throw new Error(`antwortete mit ${antwort.status} ${antwort.statusText}`);
 	}
 
-	const d = (await antwort.json()) as {
-		choices?: { message?: { content?: string | null } }[];
-	};
+	const d = await liesJson<{ choices?: { message?: { content?: string | null } }[] }>(antwort);
 	const text = d.choices?.[0]?.message?.content;
 	if (typeof text !== 'string' || text.trim() === '') {
 		// Kommt vor: Reasoning-Modelle legen den Text in ein anderes Feld und

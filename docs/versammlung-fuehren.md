@@ -3176,6 +3176,18 @@ wenn seine Stimme nicht mehr zählt. «Erstes Gerät gewinnt» kostet
 schlimmstenfalls eine Handbewegung von Ihnen; «letztes Gerät gewinnt» kostet
 schlimmstenfalls eine Stimme, und niemand bemerkt es.
 
+**Zwei Karten am selben Telefon.** Öffnet ein schon angemeldetes Telefon den Link
+einer anderen Karte, fragt die Seite zuerst: «Angemeldet bleiben» oder «Zugang
+wechseln». Beim Wechsel wird der erste Zugang frei; mit der ersten Karte kommt die
+Person jederzeit zurück. Wer zum ersten Mal scannt, wird während der Versammlung
+weiterhin ohne Rückfrage angemeldet.
+
+**Was das Telefon vor dem Einlass zeigt.** Wer noch wartet oder abgelehnt ist, sieht,
+bei welchem Traktandum die Versammlung steht und was schon beschlossen ist. Die Frage
+einer laufenden Abstimmung erscheint erst, wenn Sie die Person als anwesend erfasst
+haben. Wer über den Zugang eine Vollmacht mit Weisungen erteilt, liest dort die Anträge,
+ausser dem, über den gerade abgestimmt wird; eine Weisung dazu bleibt, wie sie ist.
+
 **Anwesenheit ist eine Folge, kein Kennzeichen.** Wer um 20:15 geht, war um
 20:00 anwesend, und das Ergebnis von 20:00 ändert sich um 20:15 nicht. Jede
 Ankunft und jeder Weggang bekommt einen Zeitpunkt; jede Auswertung nimmt einen
@@ -3242,7 +3254,9 @@ Vollmachten entstehen dabei:
    tippen Sie einen Namensteil und kreuzen Sie an, für wen die Vollmacht gilt —
    auch mehrere.
 3. **«Das Original liegt mir vor»** ist vorbelegt, weil Sie es in der Hand
-   halten. Wahlweise fotografieren Sie es gleich dazu.
+   halten. Wahlweise fotografieren Sie es gleich dazu. Alle Dateien einer
+   Versammlung dürfen zusammen 90 MB gross sein; ist kein Platz mehr, genügt das
+   Original.
 4. **Einlassen.** Anwesenheit, Vollmachten, Nachweis und Bestätigung entstehen in
    **einem** Vorgang. Bricht etwas ab, entsteht nichts — kein halber Einlass.
 
@@ -4068,6 +4082,11 @@ ein, was gilt. Die frühere Zeile bleibt stehen, für das Ergebnis zählt die
 letzte — und das Abschicken rührt keine Zeile an, in der Sie nichts angekreuzt
 haben.
 
+Am Telefon lässt sich eine Stimme je Abstimmung zwanzigmal ändern, ebenso die
+Zustimmung einer betroffenen Person. Danach gilt die letzte Angabe, und Sie tragen ein,
+was sich noch ändert. Eine Vollmacht lässt sich über den persönlichen Zugang
+zwanzigmal neu erteilen, ihre Weisungen lassen sich zwanzigmal ändern.
+
 **Die Tabelle zieht von selbst nach.** Stimmt jemand am Telefon ab oder ändert
 seine Stimme, erscheint das ohne Ihr Zutun. Sie müssen die Seite nicht neu
 laden.
@@ -4480,6 +4499,10 @@ Protokoll nur die Zahl der Zustimmungen, die Namen stehen in der Auswertung
 der Gemeinschaft; das Blatt zeigt zusätzlich, wer zugestimmt hat. Bei den
 Wertquoten ersetzt ein solches Blatt die Unterschrift auf der Urkunde nicht.
 
+**Leinwand und Telefone nennen keine Namen.** Fehlt die Zustimmung einer
+Betroffenen, steht dort nur, dass sie fehlt. Wer es ist, sehen Sie auf der
+Sitzungsleitung, und es steht im Protokoll.
+
 **Beim Schliessen festgehalten.** Was danach an den Betroffenen geändert wird,
 wirkt auf den geschlossenen Durchgang nicht mehr. Läuft die Abstimmung noch,
 brechen Sie sie ohne Ergebnis ab, ordnen die Betroffenen und geben neu frei
@@ -4521,7 +4544,9 @@ Abberufung das Mehr für einen anderen Vorsitz nicht zustande, siehe
 **Reihenfolge ändern** bleibt möglich, **Titel und Wortlaut ändern** nicht. Die
 Texte stehen in versandten Einladungen; die Reihenfolge steht dort als Vorschlag.
 Sie zu ändern ist ein Ordnungsentscheid und gehört in den Verlauf, nicht in eine
-Sperre.
+Sperre. In einer
+laufenden Versammlung bleibt dabei stehen, was behandelt oder gerade aufgerufen ist: Davor lässt sich
+nichts mehr einschieben, auch nicht über die Liste des gemeinsamen Abends.
 
 **Geheime Abstimmung.** Zuerst stimmt die Versammlung offen darüber ab, ob geheim
 abgestimmt wird: ein Ordnungsantrag mit einfachem Mehr (SVIT-Kommentar Rz. 161 ad
@@ -7195,9 +7220,15 @@ Einzelstimmen in `daten/geheime-stimmen.json` und, falls es Weisungen dazu gab,
 diese in `daten/geheime-weisungen.json`, aus Vollmachten wie von
 Mitgliedsgemeinschaften. Ebenso vertraulich ist der Stimmnachweis
 zu diesem Traktandum. Geben Sie das Paket an Eigentümer weiter, nehmen Sie diese
-Dateien vorher heraus; die übrigen lassen sich weiter einzeln prüfen. Hochgeladene
-Vollmachten unter `vollmachten/` kann Votum nicht durchsehen: Steht darauf eine
-Weisung, gehört auch diese Datei nicht zu den offenen.
+Dateien vorher heraus; die übrigen lassen sich weiter einzeln prüfen. Freie Texte
+und hochgeladene Blätter prüft Votum nicht. An drei Stellen kann deshalb im offenen
+Teil stehen, wie jemand geheim stimmen wollte oder gestimmt hat: auf den
+Vollmachten unter `vollmachten/`, in der **Bemerkung** zu einer Vollmacht
+oder im Grund, warum sie zurückgewiesen oder beendet wurde (`daten/vollmachten.json`), und in der **Begründung**, wenn Sie eine Stimme erfasst
+haben (`daten/verlauf.json`, das PDF des Verlaufs und das **Protokoll**). Schreiben Sie dort keine
+Weisung und keine Wahl hin, und sehen Sie die drei Stellen durch, bevor Sie das
+Paket weitergeben: Eine Datei, in der doch eine steht, gehört nicht zu den offenen.
+Nehmen Sie sie wie die vertraulichen heraus.
 
 > **Der Zeitstempel darf fehlen.** Ein unabhängiger Zeitstempel belegt, *wann*
 > das Siegel entstand. Ist der Dienst gerade nicht erreichbar — im

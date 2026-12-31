@@ -31,7 +31,8 @@
  * dort — ein Netzweg für etwas, das im Feld steht.
  *
  * **Keine eigene Gültigkeitsregel.** Was gültig ist, entscheiden weiterhin
- * `required`, `type`, `min`, `max`, `pattern` und der Kern. Dieses Modul liest
+ * `required`, `type`, `min`, `max`, `pattern`, die beiden Grenzen in
+ * `laengengrenze.ts` und `nachweisgrenze.ts` und der Kern. Dieses Modul liest
  * nur ab, woran es lag.
  */
 
@@ -41,7 +42,11 @@ import { rolleInsBild } from './sichtfeld';
 const MELDUNGEN = new WeakMap<HTMLElement, HTMLElement>();
 
 /** Ein Feld, das eine Gültigkeit hat. */
-type Pruefbar = HTMLElement & { validity?: ValidityState; form?: HTMLFormElement | null };
+type Pruefbar = HTMLElement & {
+	validity?: ValidityState;
+	validationMessage?: string;
+	form?: HTMLFormElement | null;
+};
 
 /**
  * Woran es lag, auf Deutsch.
@@ -53,8 +58,13 @@ type Pruefbar = HTMLElement & { validity?: ValidityState; form?: HTMLFormElement
  * Der Rückfallwert nennt bewusst keine Ursache. «Diese Eingabe passt nicht»
  * ist wenig, aber es behauptet nichts Falsches — und die Fälle, die hier
  * landen, sind selten und uneinheitlich zwischen den Browsern.
+ *
+ * `eigenerSatz` ist die `validationMessage` des Felds. Sie gilt nur bei
+ * `customError`: Dann hat Votum sie selbst gesetzt (`laengengrenze.ts`,
+ * `nachweisgrenze.ts`); sonst stammt sie vom Browser, in dessen Sprache.
  */
-export function grundInWorten(v: ValidityState, feldtyp = ''): string {
+export function grundInWorten(v: ValidityState, feldtyp = '', eigenerSatz = ''): string {
+	if (v.customError && eigenerSatz) return eigenerSatz;
 	if (v.valueMissing) {
 		if (feldtyp === 'checkbox' || feldtyp === 'radio') return 'Bitte treffen Sie hier eine Wahl.';
 		if (feldtyp === 'file') return 'Bitte wählen Sie eine Datei.';
@@ -73,6 +83,12 @@ export function grundInWorten(v: ValidityState, feldtyp = ''): string {
 	if (v.stepMismatch) return 'Diese Zahl ist in dieser Schrittweite nicht vorgesehen.';
 	if (v.badInput) return 'Diese Eingabe lässt sich nicht als Zahl lesen.';
 	return 'Diese Eingabe passt nicht.';
+}
+
+/** Der Satz zu einem Feld, wie es gerade dasteht. */
+function meldungstext(feld: Pruefbar): string {
+	if (!feld.validity) return '';
+	return grundInWorten(feld.validity, (feld as HTMLInputElement).type ?? '', feld.validationMessage);
 }
 
 /** Der Absatz unter dem Feld, angelegt oder wiederverwendet. */
@@ -131,7 +147,7 @@ function fuehreNach(feld: Pruefbar): void {
 
 	if (!feld.validity.valid) {
 		const p = MELDUNGEN.get(feld);
-		if (p?.isConnected) p.textContent = grundInWorten(feld.validity, (feld as HTMLInputElement).type ?? '');
+		if (p?.isConnected) p.textContent = meldungstext(feld);
 		return;
 	}
 
@@ -178,9 +194,8 @@ export function deutschePflichtfelder(): () => void {
 		// Die Sprechblase des Browsers unterdrücken — nur sie, nicht die Prüfung.
 		ereignis.preventDefault();
 
-		const typ = (feld as HTMLInputElement).type ?? '';
 		const p = meldungFuer(feld);
-		p.textContent = grundInWorten(feld.validity, typ);
+		p.textContent = meldungstext(feld);
 
 		if (!p.id) p.id = `feldfehler-${++zaehler}`;
 		feld.setAttribute('aria-invalid', 'true');

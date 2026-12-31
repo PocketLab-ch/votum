@@ -8,7 +8,7 @@ import { EINGABE_MIT_NUL, enthaeltNul } from '#lib/domain/steuerzeichen.js';
  * **Warum die Lesewege ersetzt werden, statt den Rumpf vorweg zu lesen.** Die
  * 265 Aktionen lesen ihr Formular selbst. Ein Wächter, der vorher eine Kopie
  * liest (`request.clone()`), hielte den Rumpf zweimal im Speicher, bei einer
- * Datei bis 52M, und genau dieser Speicher ist schon ohne Grenze
+ * Datei bis 102M, und genau dieser Speicher ist schon ohne Grenze
  * gleichzeitiger Anfragen (`docs/pendenzen-sicherheit.md`, K1); der
  * Speicherdeckel des Containers fängt nur die Summe ab. So wird jeder Rumpf einmal gelesen,
  * von dem, der ihn ohnehin liest.

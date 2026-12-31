@@ -247,6 +247,50 @@ export function verlangeVorwaertsgerichtet(lage: {
 }
 
 /**
+ * Was eine neue Reihenfolge am schon Behandelten verletzt, oder `null`.
+ *
+ * Dieselbe Regel wie `verlangeVorwaertsgerichtet`, für eine ganze Liste auf
+ * einmal: Vor einem festen Eintrag (behandelt oder aufgerufen) darf nichts
+ * stehen, was vorher dahinter stand. Damit behalten auch die festen
+ * untereinander ihre Folge. Was von vorn nach hinten rückt, stört nicht.
+ */
+export function verletztBehandeltes(
+	alt: readonly string[],
+	neu: readonly string[],
+	fest: ReadonlySet<string>
+): { fest: string; davor: string } | null {
+	const war = new Map(alt.map((id, i) => [id, i]));
+	for (const [i, id] of neu.entries()) {
+		if (!fest.has(id)) continue;
+		const davor = neu.slice(0, i).find((x) => (war.get(x) ?? Infinity) > (war.get(id) ?? Infinity));
+		if (davor) return { fest: id, davor };
+	}
+	return null;
+}
+
+/**
+ * Versetzt nur `id`: vor den Eintrag, der ihm in `vorbild` als nächster folgt,
+ * sonst ans Ende. Die übrigen behalten ihre Folge aus `alt`.
+ */
+export function versetze(alt: readonly string[], vorbild: readonly string[], id: string): string[] {
+	const rest = alt.filter((x) => x !== id);
+	const danach = vorbild.slice(vorbild.indexOf(id) + 1).find((x) => rest.includes(x));
+	const stelle = danach === undefined ? rest.length : rest.indexOf(danach);
+	return [...rest.slice(0, stelle), id, ...rest.slice(stelle)];
+}
+
+/** Die neue Reihenfolge, aber alles bis zum letzten festen Eintrag bleibt, wie es war. */
+export function behaltBehandeltes(
+	alt: readonly string[],
+	neu: readonly string[],
+	fest: ReadonlySet<string>
+): string[] {
+	const bis = alt.findLastIndex((id) => fest.has(id));
+	const vorn = alt.slice(0, bis + 1);
+	return [...vorn, ...neu.filter((id) => !vorn.includes(id))];
+}
+
+/**
  * Was als Nächstes drankommt — die Stelle, an der die Versammlung weitergeht.
  *
  * **Warum nicht einfach der nächste Listeneintrag** (Bedienbarkeitsprüfung

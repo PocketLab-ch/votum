@@ -10,10 +10,11 @@
  * Dateiname ist die Prüfsumme des Inhalts). In der Datenbank steht der
  * Nachweis, dass es geprüft wurde und zu welcher Gemeinschaft es gehört.
  */
-import { createHash } from 'node:crypto';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
-import { legeInternAb, lies } from './dateien';
+import { istUnveraendert, legeInternAb, lies, oeffne } from './dateien';
+import { paketLesen } from './reihe';
+import { PAKET_HOECHSTGROESSE } from '#lib/paketgrenze.js';
 import { alsKennung } from './kennungen';
 import { entpacke, entpackePaket, PaketFehler, pruefeEntpackt, type Paketbefund } from './paketpruefung';
 import {
@@ -287,27 +288,24 @@ export async function holeBeschluesse(
 	const eintrag = await holeEingespielte1(operatorId, id);
 	if (!eintrag) return null;
 
-	const archiv = await lies(eintrag.pruefsumme);
-	const dateien = entpacke(archiv);
-	return {
-		eintrag,
-		beschluesse: beschluesseAus(
-			datenAus(dateien, ABSTIMMUNGEN),
-			datenAus(dateien, TRAKTANDEN)
-		)
-	};
+	const beschluesse = await paketLesen(async () => {
+		const dateien = entpacke(await lies(eintrag.pruefsumme), PAKET_HOECHSTGROESSE);
+		return beschluesseAus(datenAus(dateien, ABSTIMMUNGEN), datenAus(dateien, TRAKTANDEN));
+	});
+	return { eintrag, beschluesse };
 }
 
 /** Das Paket selbst, zum Herunterladen und Weitergeben. */
-export async function holePaketdatei(operatorId: Id, id: Id): Promise<Uint8Array | null> {
+export async function oeffnePaketdatei(
+	operatorId: Id,
+	id: Id
+): Promise<Awaited<ReturnType<typeof oeffne>> | null> {
 	const eintrag = await holeEingespielte1(operatorId, id);
 	if (!eintrag) return null;
-	const bytes = await lies(eintrag.pruefsumme);
 	// Nachgerechnet statt geglaubt: Die Ablage ist inhaltsadressiert, aber
 	// geprüft wird trotzdem — sonst hinge der Nachweis daran, dass niemand die
 	// Datei ausgetauscht hat.
-	const ist = createHash('sha256').update(bytes).digest('hex');
-	if (ist !== eintrag.pruefsumme) {
+	if (!(await istUnveraendert(eintrag.pruefsumme))) {
 		throw new FachlicherFehler(
 			'paket_veraendert',
 			'Das abgelegte Paket stimmt nicht mehr mit seiner Prüfsumme überein. Es wurde in der ' +
@@ -315,5 +313,5 @@ export async function holePaketdatei(operatorId: Id, id: Id): Promise<Uint8Array
 			'paket'
 		);
 	}
-	return bytes;
+	return oeffne(eintrag.pruefsumme);
 }

@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { holePaket, holeSiegel } from '#lib/server/siegel.js';
+import { holeSiegel, oeffnePaket } from '#lib/server/siegel.js';
 import { holeVersammlung } from '#lib/server/versammlungen.js';
 import type { RequestHandler } from './$types';
 
@@ -19,11 +19,11 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 	const siegel = await holeSiegel(locals.benutzer.operatorId, params.id);
 	if (!siegel) error(404, 'Diese Versammlung ist noch nicht versiegelt.');
 
-	const bytes = await holePaket(locals.benutzer.operatorId, params.id);
-	if (!bytes) error(404, 'Das Abschlusspaket ist nicht auffindbar.');
+	const { strom, groesse } = await oeffnePaket(siegel);
 
-	return new Response(bytes as BodyInit, {
+	return new Response(strom, {
 		headers: {
+			'content-length': String(groesse),
 			'content-type': 'application/zip',
 			'content-disposition': `attachment; filename="Abschlusspaket-${versammlung.datum}.zip"`,
 			/*

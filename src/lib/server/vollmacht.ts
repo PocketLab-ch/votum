@@ -11,7 +11,8 @@
  */
 import postgres from 'postgres';
 import { alsBetreiber } from './db';
-import { legeAb, liesHochgeladene } from './dateien';
+import { legeAb, liesHochgeladene, pruefsummeVon } from './dateien';
+import { verlangePlatz } from './anhangsplatz';
 import {
 	leseEreignisseJeMomentpartei,
 	reiheAnwesenheitEin,
@@ -448,9 +449,13 @@ export async function erfasseInTx(
 			// kann für niemanden die Hand heben.
 			throw new FachlicherFehler(
 				'selbst_vertreten',
-				`${ueberDieAusuebende.vertreteneName} wird selbst durch ` +
-					`${ueberDieAusuebende.bevollmaechtigtName} vertreten und kann deshalb keine Vollmacht ` +
-					'ausüben.',
+				// Über den Zugang ohne Namen, wie bei der Höchstzahl (`verlangeVollmachtsgrenze`).
+				geprueft.herkunft === 'zugang'
+					? 'Die gewählte Person kann keine Vollmacht ausüben. Wählen Sie jemand anderen oder ' +
+						'wenden Sie sich an die Bewirtschaftung.'
+					: `${ueberDieAusuebende.vertreteneName} wird selbst durch ` +
+						`${ueberDieAusuebende.bevollmaechtigtName} vertreten und kann deshalb keine Vollmacht ` +
+						'ausüben.',
 				'bevollmaechtigtId'
 			);
 		}
@@ -1003,13 +1008,19 @@ export async function haengeAbgelegtenNachweisAn(
 	 * Nebenbei fällt damit die Annahme weg, die Versammlung existiere — bisher
 	 * las die Zeile `m.stweg_id` ohne jede Rückfrage.
 	 */
-	const [m] = await tx<{ stweg_id: string }[]>`
-		SELECT m.stweg_id
+	const [m] = await tx<{ stweg_id: string; schon: boolean }[]>`
+		SELECT m.stweg_id, EXISTS (
+		         SELECT 1 FROM attachment a WHERE a.subject_type = 'proxy' AND a.subject_id = p.id
+		            AND a.checksum = ${abgelegt.pruefsumme}
+		       ) AS schon
 		FROM meeting m
 		JOIN proxy p ON p.meeting_id = m.id AND p.id = ${vollmachtId}
 		WHERE m.id = ${meetingId}
 	`;
 	if (!m) throw new FachlicherFehler('unbekannt', 'Diese Vollmacht gibt es nicht.', 'id');
+	// Dieselbe Datei hängt schon an dieser Vollmacht: Es gibt nichts nachzureichen.
+	if (m.schon) return;
+	await verlangePlatz(tx, meetingId, 'einlass', abgelegt);
 	await tx`
 		INSERT INTO attachment (operator_id, stweg_id, subject_type, subject_id,
 		                        checksum, original_name, content_type, size_bytes, uploaded_by)
@@ -1375,6 +1386,15 @@ export async function haengeNachweisAn(
 		 * dieselbe Ausnahme wie bisher, aber nur noch für den Fall, dass die
 		 * Prüfungen durch sind.
 		 */
+		const pruefsumme = pruefsummeVon(inhalt);
+		const schon = (await holeNachweiseIn(tx, meetingId))
+			.get(vollmachtId)
+			?.find((n) => n.pruefsumme === pruefsumme);
+		if (schon) return schon;
+		await verlangePlatz(tx, meetingId, 'nachreichen', {
+			pruefsumme,
+			groesse: inhalt.byteLength
+		});
 		const abgelegt = await legeAb(inhalt, datei.name, datei.type);
 
 		const [m] = await tx<{ stweg_id: string }[]>`

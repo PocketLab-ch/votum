@@ -30,8 +30,17 @@ export function umbrich(text: string, breite: number, misst: Messer): string[] {
 			continue;
 		}
 
+		// Passt der Absatz auf eine Zeile, genügt eine Messung statt einer je Wort.
+		// Im Verlauf ist das fast jede Zeile, und Messen ist das Teure am Satz.
+		const woerter = absatz.split(/\s+/).filter(Boolean);
+		const einzeilig = woerter.join(' ');
+		if (misst(einzeilig) <= breite) {
+			zeilen.push(einzeilig);
+			continue;
+		}
+
 		let aktuell = '';
-		for (const wort of absatz.split(/\s+/).filter(Boolean)) {
+		for (const wort of woerter) {
 			const versuch = aktuell === '' ? wort : `${aktuell} ${wort}`;
 			if (misst(versuch) <= breite) {
 				aktuell = versuch;

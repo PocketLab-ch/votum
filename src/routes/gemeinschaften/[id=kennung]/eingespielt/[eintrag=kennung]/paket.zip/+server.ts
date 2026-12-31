@@ -1,6 +1,6 @@
 import { istKalendertag } from '#lib/domain/datum.js';
 import { error } from '@sveltejs/kit';
-import { holeEingespielte1, holePaketdatei } from '#lib/server/einspielen.js';
+import { holeEingespielte1, oeffnePaketdatei } from '#lib/server/einspielen.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import type { RequestHandler } from './$types';
 
@@ -18,9 +18,9 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 	const eintrag = await holeEingespielte1(locals.benutzer.operatorId, params.eintrag);
 	if (!eintrag || eintrag.stwegId !== params.id) error(404, 'Nicht gefunden');
 
-	let bytes: Uint8Array | null;
+	let datei: Awaited<ReturnType<typeof oeffnePaketdatei>>;
 	try {
-		bytes = await holePaketdatei(locals.benutzer.operatorId, params.eintrag);
+		datei = await oeffnePaketdatei(locals.benutzer.operatorId, params.eintrag);
 	} catch (fehler) {
 		// Die Prüfsumme stimmt nicht mehr: Das ist kein Fehler der Anfrage,
 		// sondern ein Befund über die Ablage — und er gehört gesagt, nicht als
@@ -28,12 +28,13 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 		if (fehler instanceof FachlicherFehler) error(409, fehler.message);
 		throw fehler;
 	}
-	if (!bytes) error(404, 'Nicht gefunden');
+	if (!datei) error(404, 'Nicht gefunden');
 
 	const datum = String(eintrag.manifest.versammlung?.datum);
 	const name = istKalendertag(datum) ? `Abschlusspaket-${datum}.zip` : 'Abschlusspaket.zip';
-	return new Response(bytes as BodyInit, {
+	return new Response(datei.strom, {
 		headers: {
+			'content-length': String(datei.groesse),
 			'content-type': 'application/zip',
 			'content-disposition': `attachment; filename="${name}"`,
 			'cache-control': 'no-store'

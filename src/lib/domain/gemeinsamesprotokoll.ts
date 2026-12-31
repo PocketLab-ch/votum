@@ -72,8 +72,10 @@ import {
 	rueckkommenNichtGenutztSatz,
 	rueckkommenOhneDurchgangSatz,
 	teileEntschiedenSatz,
-	zeigtBeschluss
+	zeigtBeschluss,
+	MIT_ABSAETZEN
 } from './protokoll';
+import { allesEinzeilig } from './einzeilig';
 import {
 	MISCHFORM_ERKLAERUNG,
 	MISCHFORM_MEHRERE_HAEUSER,
@@ -600,7 +602,8 @@ function amAntrag(satz: string, folgeantrag: Abendfolgeantrag | null): string {
  * legt, soll dieselbe Bauart sehen — und dieselbe Ausgabe in Word und PDF
  * verwenden können.
  */
-export function gemeinsamerProtokollentwurf(e: GemeinsamesProtokoll): string {
+export function gemeinsamerProtokollentwurf(eingabe: GemeinsamesProtokoll): string {
+	const e = allesEinzeilig(eingabe, MIT_ABSAETZEN);
 	const z: string[] = [];
 
 	const entwurf = Boolean(e.luecke);

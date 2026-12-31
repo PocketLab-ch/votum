@@ -17,6 +17,7 @@ import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import type { Id, Zeitpunkt } from '#lib/domain/types.js';
 import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { verlangeEinzeiligenNamen } from '#lib/domain/einzeilig.js';
 import { kalendertag } from '#lib/domain/datum.js';
 
 /** Merkmal in einer Länge, die als QR-Code auf zehn Meter noch lesbar bleibt. */
@@ -303,6 +304,7 @@ export async function meldeUeberSaal(
 	if (zeichenzahl(gekuerzt) > 200) {
 		throw new FachlicherFehler('name_zu_lang', 'Der Name ist zu lang.', 'name');
 	}
+	verlangeEinzeiligenNamen(gekuerzt, 'name');
 	// Bis zum 15.10.2026 begrenzte nur das Eingabefeld die Bemerkung; dieselbe
 	// Grenze steht jetzt auch in der Datenbank (Migration 162).
 	if (zeichenzahl((bemerkung ?? '').trim()) > 200) {

@@ -663,8 +663,8 @@ export async function nimmAusTag(
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		// Traktanden vor der Versammlung, wie jeder Weg am Abend (`sperreMitTraktanden`).
 		await sperreMitTraktanden(tx, meetingId);
-		const [vorher] = await tx<{ meeting_day_id: string | null; day_position: number | null }[]>`
-			SELECT meeting_day_id, day_position FROM meeting WHERE id = ${meetingId}
+		const [vorher] = await tx<{ meeting_day_id: string | null; day_position: number | null; state: string }[]>`
+			SELECT meeting_day_id, day_position, state FROM meeting WHERE id = ${meetingId}
 		`;
 		/*
 		 * **Ohne Treffer kein Verlauf.** Eine fremde Versammlung findet die
@@ -682,6 +682,14 @@ export async function nimmAusTag(
 		 * gewünschte Ergebnis besteht schon.
 		 */
 		if (vorher.meeting_day_id === null) return { tagId: null, stelle: 0 };
+		if (vorher.state === 'versiegelt') {
+			throw new FachlicherFehler(
+				'versiegelt',
+				'Diese Versammlung ist versiegelt. Ihre Traktanden und deren Nummern stehen fest, deshalb bleibt ' +
+					'sie in der gemeinsamen Versammlung.',
+				'id'
+			);
+		}
 		await tx`
 			UPDATE meeting SET meeting_day_id = NULL, day_position = NULL WHERE id = ${meetingId}
 		`;

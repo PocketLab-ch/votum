@@ -1454,6 +1454,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		folgeantragHinweis,
 		erfassung: erfassungsstand.zeilen,
 		erfassungssperren: erfassungsstand.sperren,
+		erfassungGeheim: offenerDurchgang?.geheim ?? false,
 		handzaehlung: offenerDurchgang?.handzaehlung ?? null,
 		einspracheZaehlung:
 			einHaus && offenerDurchgang
