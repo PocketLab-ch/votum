@@ -5,7 +5,7 @@
  * Geprüft wird an den Routen selbst, mit den Kopfzeilen, die ein Browser schickt.
  * Dass Browser sie so schicken, ist gemessen (`src/lib/server/eigenerabruf.ts`).
  */
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
@@ -31,7 +31,8 @@ import { alsGeraetecode, erzeugeGeraeteschluessel } from '#lib/server/saalgeraet
 import { erstelleTraktandum, setzeGewaehltesErfordernis, ziehAntragZurueck } from '#lib/server/traktanden.js';
 import { gibStimmenAb, oeffneAbstimmung, schliesseAbstimmung } from '#lib/server/abstimmung.js';
 import { erzeugeProtokollentwurf, halteFassungFest } from '#lib/server/protokoll.js';
-import { versiegle } from '#lib/server/siegel.js';
+import { holeSiegel, versiegle } from '#lib/server/siegel.js';
+import { beschriftung } from '#lib/domain/verlauf.js';
 import { holeUebersicht } from '#lib/server/uebersicht.js';
 import { erstellePerson } from '#lib/server/personen.js';
 import type { Manifest } from '#lib/domain/siegel.js';
@@ -44,6 +45,7 @@ import * as protokollPdf from '../../src/routes/versammlungen/[id=kennung]/proto
 import * as unterschriften from '../../src/routes/versammlungen/[id=kennung]/unterschriftenliste.pdf/+server';
 import * as stimmzettel from '../../src/routes/versammlungen/[id=kennung]/stimmzettel.pdf/+server';
 import * as auszaehlung from '../../src/routes/versammlungen/[id=kennung]/auszaehlung.xlsx/+server';
+import * as abschlusspaket from '../../src/routes/versammlungen/[id=kennung]/abschlusspaket.zip/+server';
 import * as stimmnachweis from '../../src/routes/versammlungen/[id=kennung]/stimmnachweis/[datei]/+server';
 import { load as ladeBetreiber } from '../../src/routes/betreiber/+page.server';
 import { load as ladePersonen } from '../../src/routes/personen/+page.server';
@@ -185,6 +187,59 @@ describe('Ein Stimmnachweis', () => {
 		);
 		expect(antwort.headers.get('content-type')).toBe('application/pdf');
 		expect(await eintraege(versammlung)).toBe(vorher + 1);
+	});
+});
+
+describe('Das Abschlusspaket', () => {
+	const hole = (id: string, mehr: Record<string, unknown> = {}) =>
+		(abschlusspaket as unknown as { POST: Weg }).POST(
+			anfrage(`/versammlungen/${id}/abschlusspaket.zip`, { id }, 'same-origin', mehr)
+		);
+	const summe = (b: ArrayBuffer) => createHash('sha256').update(new Uint8Array(b)).digest('hex');
+	let id: string;
+	let gesiegelt: Awaited<ReturnType<typeof versiegle>>;
+	beforeAll(async () => {
+		id = (await haus('Paketweg 7', 'geschlossen')).versammlung;
+		gesiegelt = await versiegle(h(), id, '2027-03-11 21:30:00');
+	});
+
+	it('geht nur als Handlung hinaus: ein blosser Aufruf hat keinen Weg', () => {
+		expect('GET' in abschlusspaket).toBe(false);
+		expect('POST' in abschlusspaket).toBe(true);
+	});
+
+	it('steht je Herunterladen einmal im Verlauf, mit Prüfsumme und ohne Namen, und bleibt nach zehnmal dasselbe', async () => {
+		const vorher = await eintraege(id);
+		for (let i = 0; i < 10; i++) {
+			const antwort = await hole(id);
+			expect(antwort.headers.get('content-type')).toBe('application/zip');
+			expect(summe(await antwort.arrayBuffer())).toBe(gesiegelt.paketPruefsumme);
+		}
+		expect(await eintraege(id)).toBe(vorher + 10);
+		const nachher = await holeSiegel(betreiber, id);
+		expect([nachher?.siegel, nachher?.manifest, nachher?.paketPruefsumme]).toEqual([
+			gesiegelt.siegel, gesiegelt.manifest, gesiegelt.paketPruefsumme
+		]);
+		const [zeile] = await admin<{ event_type: string; detail: unknown }[]>`
+			SELECT event_type, detail FROM audit_entry WHERE subject_id = ${id} ORDER BY id DESC LIMIT 1`;
+		expect(beschriftung(zeile.event_type)).toBe('Abschlusspaket heruntergeladen');
+		expect(zeile.detail).toEqual({ pruefsumme: gesiegelt.paketPruefsumme });
+	});
+
+	it('kommt nicht, wenn sich der Eintrag nicht schreiben lässt', async () => {
+		const vorher = await eintraege(id);
+		// Ein Konto, das es nicht gibt: Der Fremdschlüssel weist den Eintrag ab.
+		await expect(
+			hole(id, { locals: { benutzer: { operatorId: betreiber, id: randomUUID(), displayName: 'Niemand', role: 'admin', username: 'x' } } })
+		).rejects.toThrow();
+		expect(await eintraege(id)).toBe(vorher);
+	});
+
+	it('hinterlässt keinen Eintrag, wenn es noch keines gibt', async () => {
+		const offen = (await haus('Paketweg 8', 'geschlossen')).versammlung;
+		const vorher = await eintraege(offen);
+		await expect(hole(offen)).rejects.toMatchObject({ status: 404 });
+		expect(await eintraege(offen)).toBe(vorher);
 	});
 });
 

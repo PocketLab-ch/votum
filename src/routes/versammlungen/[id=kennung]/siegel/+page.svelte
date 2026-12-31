@@ -85,13 +85,11 @@
 
 	<p class="knopfreihe">
 		<!--
-			`knopfartig haupt` statt `knopf haupt` (Auftrag V2, 06.10.2026): `knopf`
-			hat auf dieser Seite keine Regel, und der Hauptweg stand als
-			unterstrichener Textlink da.
+			Ein Knopf und kein Verweis (Entscheid 0111): Das Herunterladen steht im
+			Verlauf. Das Formular steht unter der Reihe, weil in einem Absatz keines
+			stehen darf.
 		-->
-		<a class="knopfartig haupt" href="/versammlungen/{v.id}/abschlusspaket.zip" data-sveltekit-reload>
-			Abschlusspaket herunterladen
-		</a>
+		<button type="submit" form="paket-holen" class="haupt">Abschlusspaket herunterladen</button>
 		{#if data.verlaufspdf}
 			<!--
 				Der Verlauf liegt auch als Daten im Paket; diese Fassung ist die
@@ -109,6 +107,8 @@
 		{/if}
 		<a class="knopf" href="/pruefen">Paket prüfen</a>
 	</p>
+	<form id="paket-holen" method="POST" action="/versammlungen/{v.id}/abschlusspaket.zip"></form>
+	<p class="hilfe">Jedes Herunterladen des Abschlusspakets wird im Verlauf festgehalten.</p>
 
 	{#if s.zeitstempel !== 'vorhanden'}
 		<div class="kasten">

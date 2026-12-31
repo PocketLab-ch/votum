@@ -3351,8 +3351,7 @@ export interface GespeichertesMehr {
  * (`k-zustaendigkeit-gewoehnlich` 2026-08-16, 09-21, 09-22;
  * `k-prozessfuehrung` 2026-07-30, 08-05, 08-15); dort antwortet die Funktion
  * anders als der Code bis Block A, der solche Traktanden fälschlich als
- * Vorgabe nahm (Test `lesart-am-knoten`; auf Dev und Prod am 13.11.2026 kein
- * solches Traktandum).
+ * Vorgabe nahm (Test `lesart-am-knoten`).
  *
  * `undefined`, wenn sich keine Wahl bestimmen lässt. Beide Aufrufer behandeln
  * das wie eine andere Wahl als die der Gemeinschaft: Das Traktandum erscheint

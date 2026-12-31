@@ -7,6 +7,7 @@ import { adresseAusKopfzeile } from '#lib/domain/anmeldeschutz.js';
 import { EINGABE_MIT_NUL, enthaeltNul } from '#lib/domain/steuerzeichen.js';
 import { absageantwort, anmeldeantwort, antwortform } from '#lib/server/absageantwort.js';
 import { sperreNulImRumpf } from '#lib/server/nulsperre.js';
+import { rueckkehrziel } from '#lib/server/rueckkehrziel.js';
 import {
 	mitBegrenztemRumpf,
 	OFFENER_RUMPF_HOECHSTENS,
@@ -143,7 +144,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	 */
 	if (!istOffen && !event.locals.benutzer) {
 		// Ziel merken, damit die Anmeldung dorthin zurückführt.
-		const ziel = pfad === '/' ? '' : `?weiter=${encodeURIComponent(pfad)}`;
+		const zurueck = rueckkehrziel(event.request, event.url);
+		const ziel = zurueck === '/' ? '' : `?weiter=${encodeURIComponent(zurueck)}`;
 		return beschriftet(
 			anmeldeantwort(`/anmelden${ziel}`, antwortform(event.request.headers)),
 			event.url

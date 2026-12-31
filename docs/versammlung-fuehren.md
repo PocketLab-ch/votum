@@ -7202,6 +7202,10 @@ Namen. Im Streit ist «wer hat das wann bekommen» sonst nicht mehr zu
 beantworten. Festgehalten wird, was die Anwendung getan hat, also dass das Blatt
 abgeschickt wurde.
 
+**Auch das Herunterladen des ganzen Pakets steht im Verlauf**, mit Zeitpunkt,
+Konto und Prüfsumme des Pakets, denn es enthält alle diese Blätter. Das Paket
+selbst und sein Siegel ändern sich dadurch nicht.
+
 Über jeden Bestandteil wird eine Prüfsumme gebildet. Die Prüfsummen stehen im
 **Inhaltsverzeichnis** des Pakets. Es liegt zweimal bei: als `manifest.json`
 für die Maschine und als `MANIFEST.txt` in Worten. Die Prüfsumme über
@@ -7426,7 +7430,8 @@ ihm entfernen kann.
 
 Was im Paket steht — Beschlüsse, Auswertung, Anwesenheit, Verlauf — wird beim
 Anzeigen daraus gelesen. Das Paket selbst lässt sich jederzeit herunterladen und
-auf der Prüfseite nachrechnen.
+auf der Prüfseite nachrechnen. Im Verlauf steht dieses Herunterladen nicht, anders
+als bei einer hier geführten Versammlung.
 
 **Der Weg:** Datei wählen → prüfen → sehen, was aufgenommen würde → aufnehmen.
 Geschrieben wird nichts, bevor Sie bestätigt haben, und geprüft wird beim

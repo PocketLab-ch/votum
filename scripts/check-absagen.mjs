@@ -117,8 +117,8 @@ const BEHANDELT = {
 		'Ausfallsicherung steht erst ab der Freigabe offen, und bis dahin ist die ' +
 		'Traktandenliste bestätigt — ohne Abstimmung gibt es dort nichts zu holen.',
 	'abschlusspaket.zip':
-		'Der Weg steht nur auf der Siegelseite einer versiegelten Versammlung; vorher ' +
-		'zeigt sie den Versiegeln-Knopf statt des Downloads.',
+		'Der Knopf steht nur bei einer versiegelten Versammlung, auf der Siegelseite und ' +
+		'auf der Löschseite; vorher zeigt die eine den Versiegeln-Knopf, die andere nur das Protokoll.',
 	'zeitstempel.tsr':
 		'Der Knopf erscheint erst, wenn ein Zeitstempel vorliegt — sonst steht dort ' +
 		'«Zeitstempel ausstehend» mit dem Weg zum Nachholen.',

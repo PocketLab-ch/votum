@@ -601,6 +601,13 @@ export const EREIGNISARTEN = {
 	 */
 	stimmnachweisHerausgegeben: 'meeting.voteproof.released',
 	/**
+	 * Das ganze Abschlusspaket wurde heruntergeladen (Entscheid 0111).
+	 *
+	 * Es enthält alle Stimmblätter; deshalb gilt dasselbe wie für das einzelne.
+	 * Der Eintrag trägt die Prüfsumme des Pakets und keine Namen daraus.
+	 */
+	abschlusspaketHeruntergeladen: 'meeting.package.downloaded',
+	/**
 	 * Aufbewahrung und Löschung (FR-57). Beide Einträge sind Pflicht: Eine
 	 * Löschung ohne Spur wäre von einer Datenpanne nicht zu unterscheiden.
 	 */
@@ -1046,6 +1053,7 @@ const BESCHRIFTUNGEN: Record<string, string> = {
 	'device.revoked': 'Saalgerät widerrufen',
 	'meeting.package.imported': 'Abschlusspaket eingespielt',
 	'meeting.voteproof.released': 'Stimmnachweis herausgegeben',
+	'meeting.package.downloaded': 'Abschlusspaket heruntergeladen',
 	'meeting.operational.purged': 'Betriebsdaten gelöscht',
 	'meeting.purged': 'Versammlung nach Ablauf der Anfechtungsfrist gelöscht',
 	'operator.retention.changed': 'Aufbewahrungsfrist geändert',

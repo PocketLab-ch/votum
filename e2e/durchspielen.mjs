@@ -4299,6 +4299,14 @@ async function main() {
 			await leitung.goto(`${ZIEL}/verlauf?gegenstand=${versammlungId}`, { waitUntil: 'domcontentloaded' });
 			return haupttext(leitung);
 		};
+		/** Das Paket geht nur als Handlung hinaus (Entscheid 0111). */
+		const holePaketantwort = () =>
+			leitung.request.post(`${ZIEL}/versammlungen/${versammlungId}/abschlusspaket.zip`, { headers: { origin: ZIEL } });
+		const holePaket = async () => {
+			const antwort = await holePaketantwort();
+			behaupte(antwort.ok(), `Das Paket antwortete mit ${antwort.status()}`);
+			return antwort.body();
+		};
 		/** Öffnet die Wege von einer fremden Seite aus: Die Unterlage kommt, der Verlauf bleibt. */
 		const fremdGeoeffnet = async (wege) => {
 			if (!nenntHerkunft(ZIEL)) return 'nicht geprüft: Über http:// an eine fremde Adresse nennt der Browser keine Herkunft';
@@ -10081,13 +10089,54 @@ async function main() {
 				`Kein Siegel auf der Seite: ${text.slice(0, 200)}`
 			);
 
-			const antwort = await leitung.request.get(
-				`${ZIEL}/versammlungen/${versammlungId}/abschlusspaket.zip`
-			);
-			behaupte(antwort.ok(), `Das Paket antwortete mit ${antwort.status()}`);
-			paket = await antwort.body();
+			paket = await holePaket();
 			behaupte(paket.length > 2000, `Das Paket ist mit ${paket.length} Byte zu klein`);
 			return `Paket ${Math.round(paket.length / 1024)} kB`;
+		});
+
+		await schritt('Das Paket geht nur über den Knopf hinaus, auch ohne JavaScript, und jedes Mal steht es im Verlauf', async () => {
+			const { createHash } = await import('node:crypto');
+			const summe = (b) => createHash('sha256').update(b).digest('hex');
+			const adresse = `/versammlungen/${versammlungId}/abschlusspaket.zip`;
+			const zahl = async () => (await verlaufsstand()).split('Abschlusspaket heruntergeladen').length - 1;
+
+			const vorher = await zahl();
+			const aufruf = await leitung.request.get(`${ZIEL}${adresse}`);
+			behaupte(aufruf.status() === 405, `Ein blosser Aufruf gab das Paket heraus (${aufruf.status()})`);
+			behaupte((await zahl()) === vorher, 'Ein blosser Aufruf steht im Verlauf');
+			// Abgelaufene Sitzung: Die Anmeldung führt auf die Seite mit dem Knopf, nicht auf die Adresse ohne Seite.
+			const abgelaufen = await fetch(`${ZIEL}${adresse}`, {
+				method: 'POST',
+				redirect: 'manual',
+				headers: { origin: ZIEL, referer: `${ZIEL}/versammlungen/${versammlungId}/siegel` }
+			});
+			const zurueck = decodeURIComponent(abgelaufen.headers.get('location') ?? '');
+			behaupte(zurueck === `/anmelden?weiter=/versammlungen/${versammlungId}/siegel`, `Nach der Anmeldung geht es auf «${zurueck}»`);
+
+			const ohneJs = await browser.newContext({ javaScriptEnabled: false, storageState: await leitungCtx.storageState() });
+			try {
+				const seiten = [
+					[leitung, `/versammlungen/${versammlungId}/siegel`],
+					[await ohneJs.newPage(), `/versammlungen/${versammlungId}/siegel`],
+					[leitung, `/betreiber/loeschen/${versammlungId}`]
+				];
+				for (const [blatt, pfad] of seiten) {
+					await blatt.goto(`${ZIEL}${pfad}`, { waitUntil: 'domcontentloaded' });
+					const knopf = blatt.getByRole('button', { name: 'Abschlusspaket herunterladen' });
+					behaupte((await knopf.count()) === 1, `${pfad}: Der Knopf fehlt`);
+					const geladen = blatt.waitForEvent('download');
+					await knopf.click();
+					const datei = await geladen;
+					behaupte(/^Abschlusspaket-.*\.zip$/.test(datei.suggestedFilename()), `${pfad}: lädt «${datei.suggestedFilename()}»`);
+					const { readFile } = await import('node:fs/promises');
+					behaupte(summe(await readFile(await datei.path())) === summe(paket), `${pfad}: Das Paket hat andere Bytes`);
+				}
+			} finally {
+				await ohneJs.close();
+			}
+			behaupte((await zahl()) === vorher + 3, `Drei Downloads, aber ${(await zahl()) - vorher} Einträge`);
+			behaupte((await verlaufsstand()).includes(summe(paket)), 'Der Verlauf nennt die Prüfsumme des Pakets nicht');
+			return 'Aufruf 405, drei Knöpfe laden dieselben Bytes, drei Einträge mit Prüfsumme';
 		});
 
 		/*
@@ -10581,8 +10630,11 @@ async function main() {
 			];
 			const gefunden = [];
 			for (const [name, weg] of wege) {
-				const antwort = await leitung.request.get(`${ZIEL}${weg}`);
-				if (!antwort.ok()) continue;
+				// Das Paket geht nur als Handlung hinaus (Entscheid 0111).
+				const antwort = weg.endsWith('/abschlusspaket.zip')
+					? await holePaketantwort()
+					: await leitung.request.get(`${ZIEL}${weg}`);
+				behaupte(antwort.ok(), `${name} antwortete mit ${antwort.status()}, die Probe läse nichts`);
 				const roh = (await antwort.body()).toString('latin1');
 				if (roh.includes(BEMERKUNGSWORT)) gefunden.push(name);
 			}
@@ -10876,9 +10928,7 @@ async function main() {
 
 			// Das Paket ist danach unverändert abrufbar — die Aufbewahrungsfrist
 			// läuft, und die Löschung hat sie nicht angetastet.
-			const nachher = await leitung.request.get(
-				`${ZIEL}/versammlungen/${versammlungId}/abschlusspaket.zip`
-			);
+			const nachher = await holePaketantwort();
 			behaupte(nachher.ok(), `Das Paket antwortete nach der Löschung mit ${nachher.status()}`);
 			behaupte(
 				(await nachher.body()).length === paket.length,
@@ -10964,9 +11014,7 @@ async function main() {
 				`Der Server sagte nicht wegen der fehlenden Genehmigung ab: ${antwort.status()} ${roh.slice(0, 300)}`
 			);
 
-			const nachher = await leitung.request.get(
-				`${ZIEL}/versammlungen/${versammlungId}/abschlusspaket.zip`
-			);
+			const nachher = await holePaketantwort();
 			behaupte(nachher.ok(), `Das Paket antwortete nach der Absage mit ${nachher.status()}`);
 			return 'Tabelle «nach Genehmigung», Sperre mit Weg zum Protokoll, Absage vom Server, nichts gelöscht';
 		});

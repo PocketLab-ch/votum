@@ -15,8 +15,9 @@ Die gewählte Möglichkeit lautete: «Antrag 5000 Zeichen, Inhalt 20 000, Protok
 
 ## Anlass
 
-Diese Texte stehen auf der Einladung, an der Wand, im Protokoll und im Abschlusspaket. Der längste Antrag auf Dev hatte
-539 Zeichen, das längste Protokoll 22 502.
+Diese Texte stehen auf der Einladung, an der Wand, im Protokoll und im Abschlusspaket. Ohne Grenze
+macht ein einziger übergrosser Text jedes davon unlesbar oder langsam. Die Zahlen liegen weit über dem, was ein
+gewöhnlicher Antrag und ein gewöhnliches Protokoll brauchen.
 
 ## Was gilt
 

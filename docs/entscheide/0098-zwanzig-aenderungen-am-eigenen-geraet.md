@@ -14,7 +14,7 @@ Zustimmung als Betroffene. Gewählt:
 ## Anlass
 
 Jede Änderung bleibt als eigene Zeile stehen, damit später belegbar ist, was wann galt. Zu klären war, ob es dafür eine
-Obergrenze braucht. Auf Dev waren es höchstens vier Stimmen je Einheit und Durchgang.
+Obergrenze braucht. Gewöhnlich reichen wenige Änderungen.
 
 ## Was gilt
 

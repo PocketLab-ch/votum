@@ -73,13 +73,15 @@
 						{#if v.siegel}
 							<span class="hilfe siegelwert">Siegel: {v.siegel}</span>
 						{/if}
-						<span class="wege">
+						<div class="wege">
 							{#if v.versiegelt}
-								<a href="/versammlungen/{v.id}/abschlusspaket.zip">Abschlusspaket herunterladen</a>
-								·
+								<!-- Ein Knopf und kein Verweis: Das Herunterladen steht im Verlauf (Entscheid 0111). -->
+								<form method="POST" action="/versammlungen/{v.id}/abschlusspaket.zip">
+									<button type="submit" class="leise">Abschlusspaket herunterladen</button>
+								</form>
 							{/if}
 							<a href="/versammlungen/{v.id}/protokoll">Protokoll</a>
-						</span>
+						</div>
 					</li>
 				{/each}
 			</ul>
@@ -301,7 +303,10 @@
 	}
 
 	.wege {
-		display: block;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.3rem 0.8rem;
 		font-size: 0.9rem;
 	}
 

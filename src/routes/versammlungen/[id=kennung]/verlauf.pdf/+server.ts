@@ -19,9 +19,9 @@ import type { RequestHandler } from './$types';
  *
  * **Und ohne eigenen Verlaufseintrag** (bewusster Entscheid, Codeprüfung
  * 01.10.2026). Der Stimmnachweis daneben wird bei jeder Herausgabe quittiert;
- * das Verlaufs-PDF ist dagegen Teil des Abschlusspakets und wird wie dieses
- * selbst herausgegeben. Der Paket-Download schreibt ebenfalls keine Spur.
- * Wollte man eine, wäre das ein eigener Entscheid samt Ereignisart.
+ * seit Entscheid 0111 auch das ganze Paket, weil es alle Stimmblätter enthält.
+ * Für das Verlaufs-PDF allein gilt der Entscheid nicht. Wollte man auch hier
+ * eine Spur, wäre das ein eigener Entscheid samt Ereignisart.
  */
 export const GET: RequestHandler = async ({ locals, params }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');

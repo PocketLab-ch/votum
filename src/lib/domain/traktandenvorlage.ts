@@ -117,9 +117,8 @@ export const FESTE_TRAKTANDEN: Traktandumvorlage[] = [
  * Reglementsseite schickt immer alle Schlüssel mit, auch wenn niemand etwas
  * verschoben hat. Eine gespeicherte Ordnung ist deshalb nicht zwingend eine
  * Entscheidung — sie kann auch ein Knopfdruck ohne Änderung gewesen sein, und
- * dann bekommt die Gemeinschaft diese Verbesserung hier nicht mit. Auf Dev und
- * Prod ist `agenda_template_order` leer (01.09.2026 nachgezählt: null Zeilen),
- * es ist also niemand betroffen. Der Knopf sagt seither, was er tut.
+ * dann bekommt die Gemeinschaft diese Verbesserung hier nicht mit.
+ * Der Knopf sagt seither, was er tut.
  */
 export const JAHRESGESCHAEFTE: Traktandumvorlage[] = [
 	{

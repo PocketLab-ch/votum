@@ -234,8 +234,9 @@ try {
 
 		// Über die Anfrage statt über einen Klick: Der Download landet damit
 		// unmittelbar als Bytes hier, ohne Umweg über den Ladeordner des Browsers.
-		const antwort = await seite.request.get(
-			`${ZIEL}/versammlungen/${versammlung}/abschlusspaket.zip`
+		const antwort = await seite.request.post(
+			`${ZIEL}/versammlungen/${versammlung}/abschlusspaket.zip`,
+			{ headers: { origin: ZIEL } }
 		);
 		behaupte(antwort.ok(), `Das Paket antwortete mit ${antwort.status()}`);
 		const bytes = await antwort.body();

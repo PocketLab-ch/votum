@@ -17,7 +17,7 @@
  *     Vorbereitung erledigen.
  *
  * Für Handlungen genügt das nicht: Was ohne Eintrag nicht geschehen darf, ist ein POST
- * (`stimmnachweis/[datei]`). Dass kein GET am Vermerk vorbeischreibt, prüft
+ * (`stimmnachweis/[datei]`, `abschlusspaket.zip`). Dass kein GET am Vermerk vorbeischreibt, prüft
  * `tests/waechter/abrufe.test.ts`.
  */
 export function istEigenerAbruf(anfrage: Request): boolean {
