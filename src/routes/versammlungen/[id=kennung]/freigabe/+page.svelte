@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
 	import { zustandsname } from '#lib/domain/versammlung.js';
 	import { EINBERUFUNGSZUSTAENDIGKEIT, HINWEIS_QUALIFIZIERT_JE_EIGENTUEMER } from '#lib/domain/freigabe.js';
 	import Meldung from '#lib/components/Meldung.svelte';
@@ -232,7 +234,7 @@
 					Anwendung geht nur an die Eigentümer.
 				</p>
 				<form method="POST" action="?/zuruecknehmen" class="zeile">
-					<input name="grund" placeholder="Grund (freiwillig)" maxlength="300" />
+					<input name="grund" placeholder="Grund (freiwillig)" {@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Der Grund')} />
 					<button type="submit" class="leise">Freigabe zurücknehmen</button>
 				</form>
 			{/if}

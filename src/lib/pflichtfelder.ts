@@ -41,6 +41,11 @@ import { rolleInsBild } from './sichtfeld';
 /** Die Zuordnung eines Feldes zu seiner Meldung — je Feld genau eine. */
 const MELDUNGEN = new WeakMap<HTMLElement, HTMLElement>();
 
+/** Nachgeführte Sätze, die noch auf eine Pause beim Tippen warten. */
+const WARTEND = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
+/** So lange ruht die Tastatur, bis ein geänderter Satz dasteht. */
+const PAUSE_MS = 900;
+
 /** Ein Feld, das eine Gültigkeit hat. */
 type Pruefbar = HTMLElement & {
 	validity?: ValidityState;
@@ -141,13 +146,25 @@ function gruppe(feld: Pruefbar): Pruefbar[] {
  * Weg ist sie erst, wenn die Eingabe stimmt. Wer ein Pflichtfeld leert und
  * weiterschreibt, behält den Hinweis, bis er ihn erledigt hat; sonst blinkt er
  * beim Tippen.
+ *
+ * **Der geänderte Satz wartet auf eine Pause.** Die Meldung ist ein `alert`, und der
+ * Bildschirmleser sagt jede Änderung sofort an. Ein Satz mit der Länge darin («5440»,
+ * «5439») käme sonst bei jedem Anschlag. Verschwinden tut sie ohne Warten.
  */
 function fuehreNach(feld: Pruefbar): void {
 	if (!feld.validity) return;
 
+	clearTimeout(WARTEND.get(feld));
 	if (!feld.validity.valid) {
-		const p = MELDUNGEN.get(feld);
-		if (p?.isConnected) p.textContent = meldungstext(feld);
+		if (!MELDUNGEN.get(feld)?.isConnected) return;
+		WARTEND.set(
+			feld,
+			setTimeout(() => {
+				const p = MELDUNGEN.get(feld);
+				const satz = meldungstext(feld);
+				if (p?.isConnected && !feld.validity?.valid && p.textContent !== satz) p.textContent = satz;
+			}, PAUSE_MS)
+		);
 		return;
 	}
 
@@ -194,6 +211,7 @@ export function deutschePflichtfelder(): () => void {
 		// Die Sprechblase des Browsers unterdrücken — nur sie, nicht die Prüfung.
 		ereignis.preventDefault();
 
+		clearTimeout(WARTEND.get(feld));
 		const p = meldungFuer(feld);
 		p.textContent = meldungstext(feld);
 

@@ -10,15 +10,18 @@
  * unangemeldete Aufrufe. Eine Zeile je Versuch machte aus zwei reinen Lesewegen
  * Schreibwege, die jeder von aussen betätigen kann — gemessen 700 Anfragen je
  * Sekunde, rund 6 GB am Tag, in einer Tabelle, die niemand aufräumt. Der Zähler
- * je Art, Stunde und Ausgang beantwortet dieselbe Frage in höchstens vier Zeilen
+ * je Art, Stunde und Ausgang beantwortet dieselbe Frage in wenigen Zeilen
  * je Stunde.
  *
  * **Ohne Mandantenkontext**, und das muss so sein: Ein Code, der nicht greift,
  * gehört zu keinem Betreiber.
+ *
+ * **Auch die Anmeldung mit einem Namen, den es nicht gibt** (`auth.ts`), zählt
+ * hier: `benutzername`, ebenfalls ohne die Eingabe.
  */
 import { sql } from './db';
 
-export type Codeart = 'zugangscode' | 'anzeigecode';
+export type Codeart = 'zugangscode' | 'anzeigecode' | 'benutzername';
 
 /**
  * Zählt einen Versuch mit.
@@ -42,6 +45,8 @@ export async function haltCodeversuchFest(art: Codeart, gelungen: boolean): Prom
 export interface Codeversuchslage {
 	vergeblichZugang: number;
 	vergeblichAnzeige: number;
+	/** Anmeldungen mit einem Benutzernamen, den es nicht gibt. */
+	unbekannteNamen: number;
 	seitStunden: number;
 }
 
@@ -58,6 +63,7 @@ export async function holeCodeversuche(stunden = 24): Promise<Codeversuchslage> 
 	return {
 		vergeblichZugang: zahl('zugangscode'),
 		vergeblichAnzeige: zahl('anzeigecode'),
+		unbekannteNamen: zahl('benutzername'),
 		seitStunden: stunden
 	};
 }

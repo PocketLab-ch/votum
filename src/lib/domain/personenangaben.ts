@@ -101,6 +101,9 @@ export function leereZeile(kennung: string): Beteiligter {
 	return { kennung, name: '', email: '', telefon: '', adresse: '', wahl: 'neu', personId: '' };
 }
 
+/** Wie viele Personen eine gemeinschaftliche Zeile auf einmal aufnimmt. */
+export const PERSONEN_HOECHSTENS = 100;
+
 /**
  * Die Personenliste einer gemeinschaftlichen Zeile aus dem Formular.
  *
@@ -111,8 +114,9 @@ export function leereZeile(kennung: string): Beteiligter {
  * Fülllöcher verschöbe sich alles um eins, sobald eine Zeile den Zweig
  * wechselt, und die zweite Person bekäme die Anschrift der ersten.
  *
- * `gleichlang` ist die Antwort darauf, ob das noch stimmt. Von der Maske stimmt
- * es immer; von aussen ist eine Absage die richtige Antwort.
+ * `hindernis` ist der Satz, mit dem abzusagen ist, wenn das nicht mehr stimmt oder
+ * die Liste länger ist als `PERSONEN_HOECHSTENS`. Von der Maske stimmt die Länge
+ * der Reihen immer; jede Person kostet ihre Abfragen in derselben Transaktion.
  *
  * **Die Felder werden in der Aktion gelesen, nicht hier drin.** Sonst sähe
  * `scripts/check-kennungen.mjs` sie nicht mehr: Er liest die `daten.get`-Aufrufe
@@ -127,7 +131,7 @@ export function personenliste(reihen: {
 	adressen: string[];
 	wahlen: string[];
 	personIds: string[];
-}): { kennungen: string[]; beteiligte: Beteiligtenwahl[]; gleichlang: boolean } {
+}): { kennungen: string[]; beteiligte: Beteiligtenwahl[]; hindernis: string | null } {
 	const { kennungen, namen, emails, telefone, adressen, wahlen, personIds } = reihen;
 
 	const beteiligte: Beteiligtenwahl[] = namen.map((name, i) => ({
@@ -142,7 +146,15 @@ export function personenliste(reihen: {
 	const gleichlang = [kennungen, emails, telefone, adressen, wahlen, personIds].every(
 		(reihe) => reihe.length === namen.length
 	);
-	return { kennungen, beteiligte, gleichlang };
+	return {
+		kennungen,
+		beteiligte,
+		hindernis: !gleichlang
+			? 'Die Angaben zu den Personen passen nicht zusammen. Laden Sie die Seite neu.'
+			: namen.length > PERSONEN_HOECHSTENS
+				? `Höchstens ${PERSONEN_HOECHSTENS} Personen auf einmal. Erfassen Sie die übrigen in einem zweiten Schritt.`
+				: null
+	};
 }
 
 /**

@@ -6,6 +6,8 @@
 		verknuepfungsstand,
 		type Verknuepfungsstand
 	} from '#lib/domain/kontoverknuepfung.js';
+	import Bestaetigung from '#lib/components/Bestaetigung.svelte';
+	import { bestaetigungsstand } from '#lib/bestaetigungsstand.svelte.js';
 	import Meldung from '#lib/components/Meldung.svelte';
 	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
 
@@ -38,6 +40,10 @@
 	const hinweis = $derived(form && 'hinweis' in form ? form.hinweis : null);
 	const einmalcode = $derived(form && 'einmalcode' in form ? form.einmalcode : null);
 
+	/** Was Zugang gibt, ist gesperrt, bis die angemeldete Person sich bestätigt hat. */
+	const stand = bestaetigungsstand(() => data.bestaetigung.bis);
+	const bestaetigt = $derived(stand.gilt);
+
 	/** Welches Konto gerade bearbeitet wird — höchstens eines. */
 	let offen = $state<string | null>(null);
 
@@ -53,6 +59,15 @@
 		<Meldung ton="gut" marke={form}>{hinweis}</Meldung>
 	{:else if fehler}
 		<Meldung ton="fehler" marke={form}>{fehler.nachricht}</Meldung>
+	{/if}
+
+	{#if !bestaetigt}
+		<Bestaetigung lage={data.bestaetigung} seite="/betreiber/benutzer">
+			Bevor Sie ein Konto anlegen, ein Kennwort setzen, Rolle oder Adresse ändern, eine erste
+			Anmeldung öffnen oder ein Konto wieder in Dienst stellen, bestätigen Sie sich. Das gilt
+			danach {data.bestaetigung.minuten} Minuten an diesem Gerät. Ein Konto ausser Dienst stellen
+			können Sie jederzeit.
+		</Bestaetigung>
 	{/if}
 
 	{#if einmalcode}
@@ -168,7 +183,7 @@
 									</label>
 									<label>
 										E-Mail-Adresse
-										<input type="email" name="email" {...anfangswert(k.email)} />
+										<input type="email" name="email" readonly={!bestaetigt} {...anfangswert(k.email)} />
 									</label>
 									<details class="erklaerung">
 										<summary>Was heisst das?</summary>
@@ -264,7 +279,7 @@
 													Code verloren, schliessen und öffnen Sie die erste Anmeldung neu.
 												</p>
 											</details>
-											<button type="submit" class="leise">
+											<button type="submit" class="leise" disabled={!bestaetigt && zustand !== 'offen'}>
 												{zustand === 'offen'
 													? 'Erste Anmeldung schliessen'
 													: 'Erste Anmeldung öffnen'}
@@ -309,7 +324,7 @@
 											/>
 										</label>
 										<p class="hilfe">Alle Geräte dieses Kontos werden dabei abgemeldet.</p>
-										<button type="submit" class="leise">Kennwort setzen</button>
+										<button type="submit" class="leise" disabled={!bestaetigt}>Kennwort setzen</button>
 									</form>
 								{/if}
 							</section>
@@ -330,7 +345,7 @@
 										wert={k.role}
 										eintraege={data.rollen.map((r) => ({ wert: r.wert, text: r.name }))}
 									/>
-									<button type="submit" class="leise">Rolle ändern</button>
+									<button type="submit" class="leise" disabled={!bestaetigt}>Rolle ändern</button>
 								</form>
 							</section>
 
@@ -386,7 +401,7 @@
 							<form method="POST" action="?/dienst">
 								<input type="hidden" name="konto" value={k.id} />
 								<input type="hidden" name="ausserDienst" value="nein" />
-								<button type="submit" class="leise">Wieder in Dienst</button>
+								<button type="submit" class="leise" disabled={!bestaetigt}>Wieder in Dienst</button>
 							</form>
 						</div>
 					</li>
@@ -451,7 +466,7 @@
 				Kennwort wiederholen
 				<input type="password" name="wiederholung" required minlength={data.mindestlaenge} autocomplete="new-password" />
 			</label>
-			<button type="submit" class="haupt">Konto anlegen</button>
+			<button type="submit" class="haupt" disabled={!bestaetigt}>Konto anlegen</button>
 		</form>
 	</section>
 

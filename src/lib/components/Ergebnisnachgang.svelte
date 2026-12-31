@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { absenden } from '#lib/absenden.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
 	import { gefuehrteWahl } from '#lib/felder.js';
 	// S10, F4a (E5): dieselben Sätze wie im Hinweis zum Stichentscheid. Ab (c2) alle drei, beim Verwalter wie beim
 	// Vorsitz (Fachfrage K5 G6 B, Nebenbefund): Die Leitungsseite hatte sie, der Eintrag nicht.
@@ -262,7 +264,7 @@
 				{gewaehlt === 'excluded' && !inEigenerSache
 					? 'Worum es bei der Verwaltung geht (Pflicht, weil das Häkchen am Traktandum fehlt)'
 					: 'Begründung (freiwillig)'}
-				<textarea name="begruendung" rows="2" required={gewaehlt === 'excluded' && !inEigenerSache}></textarea>
+				<textarea name="begruendung" rows="2" {@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Die Begründung')} required={gewaehlt === 'excluded' && !inEigenerSache}></textarea>
 				{#if mitVersammlungId}
 					<!-- Sie steht im Protokoll des Abends, das an alle Gemeinschaften geht (Erhebung N11). -->
 					<span class="klein">{STICHENTSCHEID_BEGRUENDUNG_AM_ABEND}</span>
@@ -370,6 +372,7 @@
 			Begründung (steht im Protokoll und im Verlauf)
 			<textarea
 				name="begruendung"
+				{@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Die Begründung')}
 				rows="2"
 				required
 				minlength="10"

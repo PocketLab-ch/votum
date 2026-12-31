@@ -1,3 +1,4 @@
+import { merkeAbmeldung } from '#lib/server/abmeldekekse.js';
 import { KONSULTATIV_OFFEN, KONSULTATIV_OFFEN_NEU } from '#lib/domain/konsultativ.js';
 import { kopfstimmenAn } from '#lib/domain/auszaehlung.js';
 import { zaehlweiseFuer } from '#lib/domain/entscheidbaum.js';
@@ -49,6 +50,7 @@ import {
 	loeseCodeEin,
 	loeseSitzungAuf,
 	meldeNachEinloesungAn,
+	NICHT_GUELTIG,
 	setzeKeks
 } from '#lib/server/zugangssitzung.js';
 import { pruefeIrgendeinenCode } from '#lib/domain/zugang.js';
@@ -113,6 +115,10 @@ function grundZuStand(stand: string | null): string | undefined {
 			return BELEGT_MELDUNG;
 		case 'uebernommen':
 			return UEBERNOMMEN_MELDUNG;
+		case 'unbekannt':
+			return NICHT_GUELTIG;
+		case 'abgelaufen':
+			return 'Die Frage ist abgelaufen. Scannen Sie Ihre Zugangskarte noch einmal, oder tippen Sie den Code ein.';
 		case 'kein_zugang':
 			return (
 				'Zu Ihrem Konto ist gerade keine offene Versammlung eingetragen. Wenden Sie sich an ' +
@@ -122,6 +128,11 @@ function grundZuStand(stand: string | null): string | undefined {
 			return (
 				'Die Anmeldung über Ihr Konto ist gerade nicht möglich. Der Code auf Ihrer ' +
 				'Zugangskarte führt Sie unabhängig davon herein.'
+			);
+		case 'nicht_neu':
+			return (
+				'An diesem Gerät hat sich jemand abgemeldet. Geben Sie bei der Anmeldung Ihr Kennwort neu ein. ' +
+				'Fragt sie nicht danach, melden Sie sich zuerst dort ab, oder nehmen Sie den Code Ihrer Zugangskarte.'
 			);
 		case 'abgelehnt':
 			return 'Die Anmeldung wurde abgebrochen oder abgelehnt.';
@@ -1446,6 +1457,7 @@ export const actions: Actions = {
 		const merkmal = leseKeks(cookies);
 		if (merkmal) await beendeEigeneSitzung(merkmal);
 		loescheKeks(cookies, keksSicher());
+		merkeAbmeldung(cookies);
 		redirect(303, '/z');
 	},
 

@@ -39,7 +39,8 @@ export default defineConfig({
 			// Ersatz lenkt DATABASE_URL zwingend auf die Prüfdatenbank um, sonst liefen
 			// die Tests gegen die Entwicklungsdatenbank (belegt in
 			// tests/db/umlenkung.test.ts).
-			'$app/env/private': new URL('./tests/db/env-ersatz.ts', import.meta.url).pathname
+			'$app/env/private': new URL('./tests/db/env-ersatz.ts', import.meta.url).pathname,
+			'$app/env': new URL('./tests/db/app-env-ersatz.ts', import.meta.url).pathname
 		}
 	}
 });

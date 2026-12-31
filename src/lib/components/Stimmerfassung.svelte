@@ -24,6 +24,8 @@
 	 * Schritt ist dort ein Traktandum in einem Haus, also dieselbe Lage wie in der
 	 * Leitung einer einzelnen Versammlung.
 	 */
+	import { laengengrenze } from '#lib/laengengrenze.js';
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { absenden } from '#lib/absenden.js';
@@ -120,7 +122,7 @@
 
 	const GEHEIM_OHNE_WAHL =
 		'Schreiben Sie hier nicht, wie gestimmt wurde: Die Abstimmung ist geheim, und Ihre Begründung ' +
-		'steht im Protokoll und im offenen Teil des Abschlusspakets.';
+		'steht im Verlauf und im offenen Teil des Abschlusspakets, nicht aber im Protokoll.';
 
 	/**
 	 * Welche Zeilen die Sitzungsleitung zum Ändern geöffnet hat.
@@ -376,7 +378,7 @@
 			{:else}
 				Nur, wenn die Partei <strong>anwesend</strong> ist und selbst nicht abstimmen kann —
 				ausgefallenes Telefon, leerer Akku, kein Empfang. Der Grund steht danach im
-				Protokoll und im Verlauf.
+				Verlauf{geheim ? '' : ' und im Protokoll'}.
 			{/if}
 		</p>
 		<!--
@@ -424,6 +426,7 @@
 			-->
 			<input
 				name="begruendung"
+				{@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Die Begründung')}
 				required={betriebsart === 'gefuehrt'}
 				minlength="10"
 				placeholder={betriebsart === 'einfach'
@@ -504,6 +507,7 @@
 			-->
 			<input
 				name="begruendung"
+				{@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Die Begründung')}
 				required={betriebsart === 'gefuehrt'}
 				minlength="10"
 				placeholder={betriebsart === 'einfach'
@@ -670,7 +674,7 @@
 				Wie gezählt wurde
 				<input
 					name="vermerk"
-					maxlength="200"
+					{@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Der Vermerk')}
 					minlength={summenvermerk ? SUMMENVERMERK_MINDESTLAENGE : undefined}
 					required={Boolean(summenvermerk)}
 					placeholder={summenvermerk

@@ -6,6 +6,7 @@
  */
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
+import { entferneWaisen } from './waisen';
 import { leseAnwesenheitsregeln } from './reglement';
 import { pruefeErschwerung } from '#lib/domain/beschlussfaehigkeit.js';
 import { schreibeUebergang, schreibeVerlauf, type Handelnder } from './audit';
@@ -609,7 +610,7 @@ export async function entferneGemeinschaft(
 	handelnder: Handelnder & { operatorId: string },
 	id: Id
 ): Promise<void> {
-	return alsBetreiber(handelnder.operatorId, async (tx) => {
+	const dateien = await alsBetreiber(handelnder.operatorId, async (tx) => {
 		const [g] = await tx<{ name: string }[]>`SELECT name FROM stweg WHERE id = ${id}`;
 		if (!g) throw new FachlicherFehler('unbekannt', 'Gemeinschaft nicht gefunden.', 'id');
 
@@ -657,10 +658,12 @@ export async function entferneGemeinschaft(
 		/*
 		 * **Anhänge gehören dazu** (01.09.2026, aus dem Code-Review). `attachment`
 		 * hat keinen Fremdschlüssel auf die Gemeinschaft und blieb deshalb still
-		 * als Waise liegen, samt Datei in der Ablage. Im Aufräumskript stand die
-		 * Zeile längst.
+		 * als Waise liegen. Im Aufräumskript stand die Zeile längst. Die Dateien
+		 * folgen nach der Transaktion, soweit sie niemand sonst braucht.
 		 */
-		await tx`DELETE FROM attachment WHERE stweg_id = ${id}`;
+		const anhaenge = await tx<{ checksum: string }[]>`
+			DELETE FROM attachment WHERE stweg_id = ${id} RETURNING checksum
+		`;
 		await tx`DELETE FROM agenda_item_affected WHERE stweg_id = ${id}`;
 		await tx`DELETE FROM stweg WHERE id = ${id}`;
 
@@ -669,5 +672,7 @@ export async function entferneGemeinschaft(
 			handelnder,
 			ereignis(EREIGNISARTEN.gemeinschaftEntfernt, { art: 'stweg', id }, { name: g.name })
 		);
+		return anhaenge.map((a) => a.checksum);
 	});
+	await entferneWaisen(dateien);
 }

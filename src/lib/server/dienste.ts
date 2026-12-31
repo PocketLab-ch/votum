@@ -18,6 +18,7 @@
  */
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
+	gleicherAnbieter,
 	pruefeStufe,
 	pruefeZeitstempeleingabe,
 	type Feldfehler,
@@ -195,10 +196,28 @@ export async function aendereKistufe(
 	const abgelegt = neuerSchluessel === '' ? null : verschluesselePruefend(neuerSchluessel);
 
 	await alsBetreiber(handelnder.operatorId, async (tx) => {
-		const [vorher] = await tx<{ position: number; name: string }[]>`
-			SELECT position, name FROM ai_stage WHERE id = ${stufenId}
+		const [vorher] = await tx<{ position: number; name: string; url: string; mit_schluessel: boolean }[]>`
+			SELECT position, name, url, (api_key_enc IS NOT NULL) AS mit_schluessel
+			FROM ai_stage WHERE id = ${stufenId}
+			FOR UPDATE
 		`;
 		if (!vorher) throw new FachlicherFehler('stufe_weg', 'Diese Stufe gibt es nicht mehr.');
+
+		// Der Schlüssel gilt für den Anbieter, für den er eingetragen wurde. Ein
+		// anderer bekommt ihn nicht, auch nicht derselbe ohne Verschlüsselung.
+		if (
+			vorher.mit_schluessel &&
+			abgelegt === null &&
+			!felder.schluesselEntfernen &&
+			!gleicherAnbieter(vorher.url, felder.url)
+		) {
+			throw new FachlicherFehler(
+				'schluessel_neu_eintragen',
+				'Die Adresse führt zu einem anderen Server als bisher oder über eine andere Verbindung (http, https, ' +
+					'Port). Tragen Sie den Zugangsschlüssel dafür ein, oder entfernen Sie den bisherigen.',
+				'schluessel'
+			);
+		}
 
 		// Drei Fälle, und sie sind verschieden: neuer Schlüssel, Schlüssel weg,
 		// Schlüssel unangetastet. Ein leeres Feld darf nie das Dritte mit dem

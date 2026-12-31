@@ -12,6 +12,7 @@
  * ist eine leere Versammlung freigegeben und der Stimmberechtigtenstand
  * eingefroren.
  */
+import { pruefeGrund } from './textgrenzen';
 import {
 	MITEIGENTUM_FRISTFOLGE,
 	MITEIGENTUM_NEUE_ERSTE_FRIST,
@@ -1228,6 +1229,7 @@ export function wechsleBetriebsart(
 	neue: Betriebsart,
 	grund?: string
 ): Uebergang<Versammlung> {
+	pruefeGrund(grund);
 	verlangeZustand(v, ['entwurf', 'freigegeben'], 'die Betriebsart wechseln');
 	if (v.betriebsart === neue) return uebergang(v);
 

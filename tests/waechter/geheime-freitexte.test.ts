@@ -15,14 +15,14 @@ describe('Freitexte bei geheimer Abstimmung', () => {
 		expect(feld.match(/\{#if geheim\}<span class="klein">\{GEHEIM_OHNE_WAHL\}/g)).toHaveLength(
 			feld.match(/name="begruendung"/g)!.length
 		);
-		expect(feld).toContain('Protokoll und im offenen Teil des Abschlusspakets');
+		expect(feld).toContain('Verlauf und im offenen Teil des Abschlusspakets');
 		expect(lies('routes/versammlungen/[id=kennung]/leitung/+page.svelte')).toContain('geheim={data.offen.geheim}');
 		expect(lies('routes/tage/[id=kennung]/leitung/+page.svelte')).toContain('geheim={data.erfassungGeheim}');
 	});
 
 	it('die Siegelseite nennt die Stellen', () => {
 		const seite = lies('routes/versammlungen/[id=kennung]/siegel/+page.svelte');
-		for (const stelle of ['hochgeladenen Vollmachten', 'Bemerkung zu einer Vollmacht', 'die Begründung, wenn', 'auch im Protokoll'])
+		for (const stelle of ['hochgeladenen Vollmachten', 'Bemerkung zu einer Vollmacht', 'die Begründung, wenn', 'nur, dass sie die Stimme erfasst hat'])
 			expect(seite).toContain(stelle);
 	});
 

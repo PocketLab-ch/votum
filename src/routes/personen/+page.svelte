@@ -180,7 +180,7 @@
 	Blick.
 -->
 {#if data.geloescht}
-	<p class="meldung gut" role="status">{data.geloescht} wurde gelöscht.</p>
+	<p class="meldung gut" role="status">{data.geloescht}</p>
 {/if}
 
 <!--

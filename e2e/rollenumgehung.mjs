@@ -40,6 +40,7 @@ import { playwrightPfad } from './playwright-pfad.mjs';
 import { createRequire } from 'node:module';
 
 import { zugang } from './zugang.mjs';
+import { ausweisen } from './ausweisen.mjs';
 import { haupttext } from './haupttext.mjs';
 const PLAYWRIGHT_PFAD = playwrightPfad();
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
@@ -126,6 +127,7 @@ try {
 
 	await schritt('Als Verwaltung anmelden', async () => {
 		behaupte(await anmelden(admin, BENUTZER, KENNWORT), 'Anmeldung nicht durchgekommen');
+		await ausweisen(admin, ZIEL, KENNWORT);
 		return `als ${BENUTZER}`;
 	});
 

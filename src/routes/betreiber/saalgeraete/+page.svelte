@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
 	/**
 	 * Saalgeräte.
 	 *
@@ -9,12 +11,16 @@
 	 * geht.
 	 */
 	import { zeitpunktKurz } from '#lib/domain/datum.js';
+	import Bestaetigung from '#lib/components/Bestaetigung.svelte';
+	import { bestaetigungsstand } from '#lib/bestaetigungsstand.svelte.js';
 	import Meldung from '#lib/components/Meldung.svelte';
 	import { fingerabdruckInGruppen } from '#lib/domain/abgabe.js';
 	import { begrenzt, brauchtSuchfeld, filtereNach } from '#lib/domain/listensuche.js';
 	import { anfangswert } from '#lib/felder.js';
 
 	let { data, form } = $props();
+
+	const stand = bestaetigungsstand(() => data.bestaetigung.bis);
 
 	/*
 	 * **Die Liste wird gekürzt, nach dem Filtern** (UI-Durchgang 06.10.2026).
@@ -188,7 +194,7 @@
 							<input type="hidden" name="id" value={g.id} />
 							<label>
 								Widerrufen, weil
-								<input type="text" name="grund" required minlength="5" placeholder="verloren gegangen" />
+								<input type="text" name="grund" required minlength="5" {@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Der Grund')} placeholder="verloren gegangen" />
 							</label>
 							<button type="submit">Widerrufen</button>
 						</form>
@@ -207,6 +213,13 @@
 	{/if}
 
 	<h3>Gerät eintragen</h3>
+	{#if !stand.gilt}
+		<Bestaetigung lage={data.bestaetigung} seite="/betreiber/saalgeraete" stufe={4}>
+			An ein eingetragenes Gerät lässt sich eine ganze Versammlung samt Eigentümerliste abgeben.
+			Bevor Sie eines eintragen, bestätigen Sie sich. Das gilt danach {data.bestaetigung.minuten}
+			Minuten an diesem Gerät. Widerrufen können Sie jederzeit.
+		</Bestaetigung>
+	{/if}
 	<form method="POST" action="?/eintragen" class="felder">
 		<label>
 			Name
@@ -216,7 +229,7 @@
 			Gerätecode
 			<textarea name="code" required rows="3" placeholder="Der Code von der anderen Anwendung, unter «Dieses Gerät»"></textarea>
 		</label>
-		<button type="submit" class="haupt">Eintragen</button>
+		<button type="submit" class="haupt" disabled={!stand.gilt}>Eintragen</button>
 	</form>
 </section>
 

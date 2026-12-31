@@ -45,7 +45,7 @@ export interface Pruefauftrag {
 export const PLATZHALTERHINWEIS =
 	'Personen erscheinen als Platzhalter in eckigen Klammern: [Person 1] ist eine bestimmte ' +
 	'Person, [Person 1b] dieselbe Person in anderer Schreibweise, [Name 1] jemand, der sich ' +
-	'nicht eindeutig zuordnen liess. Das ist Absicht und kein Mangel des Textes — bemängle die ' +
+	'nicht eindeutig zuordnen liess. [Name 1] und [Name 2] können dieselbe Person sein. Das ist Absicht und kein Mangel des Textes — bemängle die ' +
 	'Platzhalter nicht. Gib sie IMMER unverändert wieder und erfinde keine neuen.';
 
 /**

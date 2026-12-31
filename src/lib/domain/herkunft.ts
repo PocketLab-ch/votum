@@ -14,6 +14,7 @@
  * Angabe hier nicht nur eine Härtung, sondern die einzige Fassung, die für
  * Papier taugt.
  */
+import { ohneSchluss } from './textgrenzen';
 
 /**
  * Die feste Angabe, wenn es eine gibt — sonst die Herkunft der Anfrage.
@@ -26,5 +27,5 @@
 export function oeffentlicheHerkunft(gesetzt: string | undefined | null, ausAnfrage: string): string {
 	const fest = (gesetzt ?? '').trim();
 	// Ein Schrägstrich am Ende ergäbe sonst `https://haus.ch//e/xyz`.
-	return fest === '' ? ausAnfrage : fest.replace(/\/+$/, '');
+	return fest === '' ? ausAnfrage : ohneSchluss(fest, /\//);
 }

@@ -1,3 +1,4 @@
+import { nimmMeldung } from '#lib/server/einmalmeldung.js';
 import { error, fail } from '@sveltejs/kit';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { ganzzahl, jaNein, text } from '#lib/server/formular.js';
@@ -32,7 +33,7 @@ import type { Actions, PageServerLoad } from './$types';
  * Kommentar in `+layout.svelte` behauptete ohnehin schon, hierher komme sie
  * nie.
  */
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load: PageServerLoad = async ({ locals, cookies }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 	if (!darfStammdatenAendern(locals.benutzer.role)) error(403, VERWALTUNG_VORBEHALTEN);
 	const betreiber = await holeBetreiber(locals.benutzer.operatorId);
@@ -49,7 +50,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		mailausgangEingerichtet: istEingerichtet(),
 		// Nach dem Löschen einer Versammlung kommt man hierher zurück, und die
 		// Meldung sagt, was weg ist (dasselbe Muster wie `/versammlungen`).
-		geloescht: url.searchParams.get('geloescht')
+		geloescht: nimmMeldung(cookies, '/betreiber')
 	};
 };
 

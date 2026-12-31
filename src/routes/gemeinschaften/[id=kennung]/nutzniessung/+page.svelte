@@ -115,7 +115,7 @@
 									zeichen="kreuz"
 									ton="warnung"
 									frage="Diese Nutzniessung tilgen?"
-									folge="Sie wird entfernt, als hätte es sie nie gegeben — kein Ende im Protokoll. Hat die Einheit schon an einer freigegebenen Versammlung teilgenommen, weist die Anwendung das ab."
+									folge="Sie wird entfernt, als hätte es sie nie gegeben — kein Ende im Protokoll. Ein hinterlegter Vertrag wird mit gelöscht; laden Sie ihn vorher herunter, wenn Sie ihn noch brauchen. Hat die Einheit schon an einer freigegebenen Versammlung teilgenommen, weist die Anwendung das ab."
 									bestaetigen="Tilgen"
 								/>
 							</form>

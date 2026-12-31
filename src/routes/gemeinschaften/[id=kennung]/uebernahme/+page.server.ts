@@ -21,11 +21,12 @@ import {
 } from '#lib/domain/uebernahme.js';
 import { zeilenAusMappe, MappenFehler } from '#lib/domain/xlsxlesen.js';
 import { entpacke } from '#lib/server/paketpruefung.js';
+import { darfStammdatenAendern } from '#lib/domain/rollen.js';
 import {
+	gehoertBetreiber,
 	holeLiegenschaften,
 	holeStammdaten,
-	ImmotoolFehler,
-	istEingerichtet
+	ImmotoolFehler
 } from '#lib/server/immotool.js';
 import { alsUebernahmedateien } from '#lib/domain/immotool.js';
 import { DateiFehler, HOECHSTGROESSE } from '#lib/server/dateien.js';
@@ -72,10 +73,16 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	 * Sonst stünde die Wahl als leere Liste da und füllte sich erst nach einem
 	 * Abschicken. Antwortet immotool nicht, bleibt die Liste leer und der Weg
 	 * verschwindet — die Datei und die Erfassung von Hand bleiben.
+	 *
+	 * **Nur für die Verwaltung des Betreibers, dem die Anbindung gehört.** Die
+	 * Liste nennt Liegenschaften, die hier vielleicht noch gar nicht geführt
+	 * werden; übernehmen kann ohnehin nur die Verwaltung.
 	 */
+	const eingerichtet =
+		darfStammdatenAendern(locals.benutzer.role) && (await gehoertBetreiber(locals.benutzer.operatorId));
 	let liegenschaften: Awaited<ReturnType<typeof holeLiegenschaften>> = [];
 	let immotoolFehler: string | null = null;
-	if (istEingerichtet()) {
+	if (eingerichtet) {
 		try {
 			liegenschaften = await holeLiegenschaften();
 		} catch (fehler) {
@@ -87,7 +94,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	return {
 		gemeinschaft,
 		heute: heute(),
-		immotool: { eingerichtet: istEingerichtet(), liegenschaften, fehler: immotoolFehler }
+		immotool: { eingerichtet, liegenschaften, fehler: immotoolFehler }
 	};
 };
 
@@ -443,6 +450,9 @@ export const actions: Actions = {
 		const daten = await request.formData();
 		const liegenschaft = text(daten.get('liegenschaft'));
 
+		if (!(await gehoertBetreiber(locals.benutzer.operatorId))) {
+			return fail(400, { fehler: { nachricht: 'Die Übernahme aus immotool ist hier nicht eingerichtet.' } });
+		}
 		if (!liegenschaft) {
 			return fail(400, { fehler: { nachricht: 'Keine Liegenschaft gewählt.' } });
 		}

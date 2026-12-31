@@ -507,7 +507,7 @@ describe('Wenn jemand heiratet', () => {
 			'admin'
 		);
 
-		await setzeAngaben(wer(), id, 'Prüflauf Ehename', 'heirat@example.ch');
+		await setzeAngaben(wer(), id, 'Prüflauf Ehename', 'heirat@example.ch', true);
 
 		expect((await standVon(id)).display_name).toBe('Prüflauf Ehename');
 
@@ -521,7 +521,7 @@ describe('Wenn jemand heiratet', () => {
 	it('nimmt die Adresse nicht zwei Konten gleichzeitig', async () => {
 		const a = await konto({ username: 'prueflauf-a', email: 'a@example.ch', offenBis: null });
 		await konto({ username: 'prueflauf-b', email: 'b@example.ch', offenBis: null });
-		await expect(setzeAngaben(wer(), a, 'Prüflauf A', 'b@example.ch')).rejects.toThrow(
+		await expect(setzeAngaben(wer(), a, 'Prüflauf A', 'b@example.ch', true)).rejects.toThrow(
 			FachlicherFehler
 		);
 	});
@@ -541,7 +541,7 @@ describe('Wenn jemand heiratet', () => {
 			email: 'tippfehler@example.ch',
 			offenBis: fensterEnde(new Date())
 		});
-		await setzeAngaben(wer(), id, 'Prüflauf Korrektur', 'richtig@example.ch');
+		await setzeAngaben(wer(), id, 'Prüflauf Korrektur', 'richtig@example.ch', true);
 		expect((await standVon(id)).oidc_link_until).toBeNull();
 	});
 
@@ -552,7 +552,7 @@ describe('Wenn jemand heiratet', () => {
 			email: 'nurname@example.ch',
 			offenBis: bis
 		});
-		await setzeAngaben(wer(), id, 'Prüflauf Neuer Name', 'nurname@example.ch');
+		await setzeAngaben(wer(), id, 'Prüflauf Neuer Name', 'nurname@example.ch', true);
 		expect((await standVon(id)).oidc_link_until?.toISOString()).toBe(bis.toISOString());
 	});
 });
@@ -869,7 +869,7 @@ describe('Der Einmalcode zur ersten Anmeldung', () => {
 		expect(await findeBenutzer(wert, k.einmalcode)).toBeNull();
 
 		await setzeVerknuepfungsfenster(wer(), k.id, false);
-		await setzeAngaben(wer(), k.id, 'Prüflauf Code', `neu.${k.email}`);
+		await setzeAngaben(wer(), k.id, 'Prüflauf Code', `neu.${k.email}`, true);
 		const [{ hash }] = await admin<{ hash: string | null }[]>`
 			SELECT oidc_link_code_hash AS hash FROM app_user WHERE id = ${k.id}
 		`;

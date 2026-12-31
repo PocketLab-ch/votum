@@ -9,6 +9,7 @@ import { holeTraktanden } from '#lib/server/traktanden.js';
 import { erzeugeTraktandenliste } from '#lib/server/pdf/traktandenliste.js';
 import { holeAnwesenheitsregeln } from '#lib/server/reglement.js';
 import { vermerkeEinladung } from '#lib/server/unterlagenvermerk.js';
+import { istEigenerAbruf } from '#lib/server/eigenerabruf.js';
 import type { RequestHandler } from './$types';
 
 /**
@@ -24,7 +25,7 @@ import type { RequestHandler } from './$types';
  * gespeichert: Ein gespeichertes PDF ginge nach der nächsten Änderung als
  * aktuell durch, obwohl es das nicht mehr wäre.
  */
-export const GET: RequestHandler = async ({ locals, params, url }) => {
+export const GET: RequestHandler = async ({ locals, params, url, request }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 
 	const versammlung = await holeVersammlung(locals.benutzer.operatorId, params.id);
@@ -113,7 +114,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 	 * nicht die Einladung im Sinne des Ablaufs; der Schritt «Einladung erzeugt»
 	 * bleibt offen, bis die freigegebene Fassung geholt wird.
 	 */
-	if (!provisorisch) {
+	if (!provisorisch && istEigenerAbruf(request)) {
 		await vermerkeEinladung(
 			{
 				operatorId: locals.benutzer.operatorId,

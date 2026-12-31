@@ -1,4 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
+import { BESTAETIGUNG_MINUTEN } from '#lib/domain/bestaetigung.js';
+import { SITZUNGS_COOKIE } from '#lib/server/auth.js';
+import { bestaetigeMitKennwort, holeBestaetigungslage, verlangeBestaetigung } from '#lib/server/bestaetigung.js';
 import { FachlicherFehler } from '#lib/domain/fehler.js';
 import { VERWALTUNG_VORBEHALTEN, darfStammdatenAendern } from '#lib/domain/rollen.js';
 import { GEHEIMNIS_ERZEUGEN, GEHEIMNIS_VARIABLE, TresorFehler, tresorBereit } from '#lib/server/tresor.js';
@@ -23,13 +26,18 @@ import type { Actions, PageServerLoad } from './$types';
  * den äusseren Diensten: Hier steht, wohin eine ganze Versammlung samt
  * Eigentümerliste gehen darf.
  */
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, cookies, url }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 	if (!darfStammdatenAendern(locals.benutzer.role)) error(403, VERWALTUNG_VORBEHALTEN);
 
 	return {
 		eigenes: await holeEigenesGeraet(),
 		geraete: await holeGeraete(locals.benutzer.operatorId),
+		bestaetigung: await holeBestaetigungslage(
+			locals.benutzer,
+			cookies.get(SITZUNGS_COOKIE),
+			url.searchParams.get('bestaetigung')
+		),
 		/*
 		 * Ohne Geheimnis in der Umgebung lässt sich der geheime Teil nicht ablegen.
 		 * Die Seite sagt das **vor** dem Ausfüllen, nicht beim Speichern: Ein
@@ -49,6 +57,19 @@ function handelnderAus(benutzer: App.Locals['benutzer']) {
 }
 
 export const actions: Actions = {
+	ausweisen: async ({ request, locals, cookies }) => {
+		if (!locals.benutzer) error(401, 'Nicht angemeldet');
+		if (!darfStammdatenAendern(locals.benutzer.role)) error(403, VERWALTUNG_VORBEHALTEN);
+		const formular = await request.formData();
+		try {
+			await bestaetigeMitKennwort(locals.benutzer, String(formular.get('eigenes') ?? ''), cookies.get(SITZUNGS_COOKIE));
+			return { hinweis: `Bestätigt. Sie können jetzt ${BESTAETIGUNG_MINUTEN} Minuten lang Geräte eintragen.` };
+		} catch (fehler) {
+			if (fehler instanceof FachlicherFehler) return fail(400, { fehler: fehler.message, feld: fehler.feld });
+			throw fehler;
+		}
+	},
+
 	einrichten: async ({ locals, request }) => {
 		if (!locals.benutzer) error(401, 'Nicht angemeldet');
 		if (!darfStammdatenAendern(locals.benutzer.role)) error(403, VERWALTUNG_VORBEHALTEN);
@@ -70,12 +91,14 @@ export const actions: Actions = {
 		}
 	},
 
-	eintragen: async ({ locals, request }) => {
+	/** Mit Bestätigung (Entscheid 0109): Der Eintrag bestimmt, wohin eine Versammlung gehen kann. */
+	eintragen: async ({ locals, request, cookies }) => {
 		if (!locals.benutzer) error(401, 'Nicht angemeldet');
 		if (!darfStammdatenAendern(locals.benutzer.role)) error(403, VERWALTUNG_VORBEHALTEN);
 
 		const formular = await request.formData();
 		try {
+			await verlangeBestaetigung(locals.benutzer, cookies.get(SITZUNGS_COOKIE));
 			const geraet = await registriereGeraet(
 				handelnderAus(locals.benutzer),
 				String(formular.get('name') ?? ''),

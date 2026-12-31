@@ -19,6 +19,7 @@
  * in `../+page.server.ts`; zwei Abschriften desselben Ablaufs liefen
  * auseinander, sobald eine davon etwas mehr tut.
  */
+import { hinterlasseMeldung } from '#lib/server/einmalmeldung.js';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
 import { hatFreigegebeneVersammlung } from '#lib/server/versammlungen.js';
@@ -303,12 +304,7 @@ export const actions: Actions = {
 				await pruefeEinheitGehoert(locals.benutzer.operatorId, params.id, unitId);
 			}
 
-			if (!roh.gleichlang) {
-				return absage(
-					'Die Angaben zu den Personen passen nicht zusammen. Laden Sie die Seite neu.',
-					'mitberechtigte'
-				);
-			}
+			if (roh.hindernis) return absage(roh.hindernis, 'mitberechtigte');
 			const ohneWahl = beteiligte.findIndex((b) => b.wahl === 'bestehend' && !b.personId);
 			if (ohneWahl >= 0) {
 				return absage(
@@ -685,7 +681,7 @@ export const actions: Actions = {
 	 * im Kern (`entferneEigentuemer`) — hier wird nur der Name zurückgemeldet,
 	 * damit die Bestätigung sagen kann, wen es getroffen hat.
 	 */
-	eigentuemerTilgen: async ({ request, locals, params }) => {
+	eigentuemerTilgen: async ({ request, locals, params, cookies }) => {
 		if (!locals.benutzer) error(401, 'Nicht angemeldet');
 		const daten = await request.formData();
 		const parteiId = text(daten.get('parteiId'));
@@ -698,8 +694,8 @@ export const actions: Actions = {
 			/*
 			 * **Zurück zur Liste** (27.08.2026, mit dem Umzug auf diese Seite). Die
 			 * Zeile, deren Seite das hier ist, gibt es danach nicht mehr; ein
-			 * Verbleib endete beim nächsten Laden in einem 404. Der Name reist als
-			 * Abfrageteil mit, damit die Liste sagen kann, wen es getroffen hat.
+			 * Verbleib endete beim nächsten Laden in einem 404. Die Meldung reist
+			 * mit (`einmalmeldung.ts`), damit die Liste sagen kann, wen es getroffen hat.
 			 */
 			getilgt = name;
 		} catch (fehler) {
@@ -710,6 +706,7 @@ export const actions: Actions = {
 		}
 		// Ausserhalb des `try`: Ein `redirect` wirft, und der `catch` darüber
 		// hielte ihn für einen Fehler.
-		redirect(303, `/gemeinschaften/${params.id}/eigentuemer?getilgt=${encodeURIComponent(getilgt)}`);
+		hinterlasseMeldung(cookies, `/gemeinschaften/${params.id}/eigentuemer`, `«${getilgt}» ist getilgt.`);
+		redirect(303, `/gemeinschaften/${params.id}/eigentuemer`);
 	},
 };

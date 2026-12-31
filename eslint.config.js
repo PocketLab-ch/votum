@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import globals from 'globals';
 import ts from 'typescript-eslint';
+import regexp from 'eslint-plugin-regexp';
 import svelte from 'eslint-plugin-svelte';
 import svelteParser from 'svelte-eslint-parser';
 import felder from './scripts/eslint/felder.mjs';
@@ -36,6 +37,22 @@ export default ts.config(
 		]
 	},
 	js.configs.recommended,
+
+	/*
+	 * **Ausdrücke, deren Dauer schneller wächst als der Text** (Entscheid 0107).
+	 * Die Dauer soll im Verhältnis zur Länge wachsen. Aus dem Zusatz sind nur
+	 * diese zwei Regeln eingeschaltet; Ersatz sind `ohneSchluss` (`textgrenzen.ts`)
+	 * und `klammerstuecke` (`klammern.ts`). Eine Ausnahme nennt, warum der Text
+	 * dort kurz ist.
+	 */
+	{
+		files: ['src/**/*.{ts,svelte}'],
+		plugins: { regexp },
+		rules: {
+			'regexp/no-super-linear-backtracking': ['error', { report: 'potential' }],
+			'regexp/no-super-linear-move': ['error', { report: 'potential' }]
+		}
+	},
 
 	/*
 	 * **Zwei Regeln aus `recommended`, die hier im guten Zustand rot werden.**

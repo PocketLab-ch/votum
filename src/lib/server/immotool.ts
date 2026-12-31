@@ -18,8 +18,15 @@
  * bis das Betriebssystem aufgibt.
  */
 import { AntwortZuGross, liesJson } from './fremdantwort';
-import { VERSAMMLUNG_IMMOTOOL_TOKEN, VERSAMMLUNG_IMMOTOOL_URL } from '$app/env/private';
+import { sql } from './db';
+import { erreichbarkeitsfrage, PRUEFUNG_HOECHSTENS_MS } from './erreichbarkeit';
+import {
+	VERSAMMLUNG_IMMOTOOL_BETREIBER,
+	VERSAMMLUNG_IMMOTOOL_TOKEN,
+	VERSAMMLUNG_IMMOTOOL_URL
+} from '$app/env/private';
 import { ERREICHBARKEIT_ZEITLIMIT_MS, type Erreichbarkeit } from '#lib/domain/anmeldewege.js';
+import { ohneSchluss } from '#lib/domain/textgrenzen.js';
 import type { ImmotoolStammdaten } from '#lib/domain/immotool.js';
 
 export interface ImmotoolEinstellungen {
@@ -29,7 +36,7 @@ export interface ImmotoolEinstellungen {
 }
 
 export function einstellungen(): ImmotoolEinstellungen | null {
-	const basis = VERSAMMLUNG_IMMOTOOL_URL?.replace(/\/+$/, '');
+	const basis = ohneSchluss(VERSAMMLUNG_IMMOTOOL_URL ?? '', /\//);
 	const token = VERSAMMLUNG_IMMOTOOL_TOKEN;
 	if (!basis || !token) return null;
 	return { basis, token };
@@ -93,23 +100,30 @@ export class ImmotoolFehler extends Error {}
  * sagte «antwortet» und verschwiege, dass jeder Abruf danach an der Anmeldung
  * scheitert.
  */
-let gemerkt: { bis: number; wert: Erreichbarkeit } | null = null;
+const antwortet = erreichbarkeitsfrage(async () => {
+	await frage<unknown>('/api/integration/versammlung/liegenschaften', PRUEFUNG_HOECHSTENS_MS);
+	return true;
+});
 
 export async function pruefeErreichbarkeit(): Promise<Erreichbarkeit> {
 	if (!istEingerichtet()) return 'nicht_eingerichtet';
-	if (gemerkt && Date.now() < gemerkt.bis) return gemerkt.wert;
+	return (await antwortet()) ? 'erreichbar' : 'nicht_erreichbar';
+}
 
-	let wert: Erreichbarkeit = 'nicht_erreichbar';
-	try {
-		await frage<unknown>('/api/integration/versammlung/liegenschaften', ERREICHBARKEIT_ZEITLIMIT_MS);
-		wert = 'erreichbar';
-	} catch {
-		wert = 'nicht_erreichbar';
-	}
-
-	// Wie bei Authentik: erreichbar länger gemerkt als nicht erreichbar.
-	gemerkt = { wert, bis: Date.now() + (wert === 'erreichbar' ? 60_000 : 15_000) };
-	return wert;
+/**
+ * Ob dieser Betreiber die Anbindung benutzt.
+ *
+ * Der Zugang gilt für die ganze Installation, und immotool kennt die Betreiber
+ * hier nicht. Gibt es nur einen, gehört er ihm. Bei mehreren nennt
+ * `VERSAMMLUNG_IMMOTOOL_BETREIBER` die Kennung; fehlt sie, benutzt ihn niemand
+ * (Entscheid 0108).
+ */
+export async function gehoertBetreiber(operatorId: string): Promise<boolean> {
+	if (!istEingerichtet()) return false;
+	const genannt = VERSAMMLUNG_IMMOTOOL_BETREIBER?.trim().toLowerCase();
+	if (genannt) return genannt === operatorId.toLowerCase();
+	const [z] = await sql<{ einzig: boolean }[]>`SELECT ist_einziger_betreiber(${operatorId}) AS einzig`;
+	return z.einzig;
 }
 
 export interface ImmotoolLiegenschaft {

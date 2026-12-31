@@ -12,10 +12,10 @@
  * Für die Frage, was gerade zur Verfügung steht, ist sie ohne Bedeutung.
  */
 import { bewerteBetrieb, type Betriebszustand, type Dienst } from '#lib/domain/betrieb.js';
-import { ERREICHBARKEIT_ZEITLIMIT_MS } from '#lib/domain/anmeldewege.js';
 import { istEingerichtet, pruefeErreichbarkeit } from './authentik';
+import { erreichbarkeitsfrage, PRUEFUNG_HOECHSTENS_MS } from './erreichbarkeit';
 import {
-	istEingerichtet as immotoolEingerichtet,
+	gehoertBetreiber as immotoolGehoert,
 	pruefeErreichbarkeit as immotoolErreichbar
 } from './immotool';
 import {
@@ -50,10 +50,10 @@ export async function holeDatenbanklage(): Promise<Datenbanklage> {
  * nacheinander stünde die Seite im Saal ohne Netz mit jedem weiteren Dienst
  * länger still.
  *
- * **KI und Zeitstempel kamen am 14.08.2026 dazu.** Sie hängen an einem
- * Betreiber, deshalb der Parameter — ohne ihn (angemeldet ist niemand) bleiben
- * sie aussen vor, statt eine Meldung über einen Dienst zu machen, von dem noch
- * gar nicht feststeht, wessen er ist.
+ * **Ohne Betreiber (angemeldet ist niemand) wird nur Authentik gefragt.** KI,
+ * Zeitstempel und immotool hängen an einem Betreiber, und wer nicht angemeldet
+ * ist, verschickt keine Einladungen: Für die Anmeldeseite, das Telefon und die
+ * Wand zählt allein, ob die zentrale Anmeldung antwortet.
  *
  * **Geprüft wird, ob das Haus antwortet — nicht, ob der Schlüssel gilt.** Ein
  * echter Modellaufruf bei jedem Seitenaufbau kostete Geld und Sekunden; ein
@@ -62,10 +62,11 @@ export async function holeDatenbanklage(): Promise<Datenbanklage> {
  * die richtige Stelle dafür: Man drückt ihn, wenn man etwas geändert hat.
  */
 export async function holeBetriebszustand(operatorId?: string): Promise<Betriebszustand> {
+	const mitImmotool = operatorId ? await immotoolGehoert(operatorId) : false;
 	const [authentik, immotool, mail, ki, tsa, warnungen] = await Promise.all([
 		pruefeErreichbarkeit(),
-		immotoolErreichbar(),
-		mailErreichbar(),
+		mitImmotool ? immotoolErreichbar() : null,
+		operatorId ? mailErreichbar() : null,
 		operatorId ? kiLage(operatorId) : null,
 		operatorId ? zeitstempelLage(operatorId) : null,
 		operatorId ? ersatzwarnungen(operatorId) : []
@@ -80,7 +81,11 @@ export async function holeBetriebszustand(operatorId?: string): Promise<Betriebs
 			ohneIhn:
 				'Die Anmeldung über Authentik steht nicht zur Verfügung; die lokale Anmeldung mit ' +
 				'Benutzername und Kennwort funktioniert unverändert.'
-		},
+		}
+	];
+	if (!operatorId) return bewerteBetrieb(dienste, warnungen);
+
+	dienste.push(
 		{
 			kennung: 'mail',
 			name: 'Mailausgang',
@@ -96,7 +101,7 @@ export async function holeBetriebszustand(operatorId?: string): Promise<Betriebs
 		{
 			kennung: 'immotool',
 			name: 'immotool',
-			eingerichtet: immotoolEingerichtet(),
+			eingerichtet: mitImmotool,
 			erreichbar: immotool === 'erreichbar',
 			// FR-7, dritte Konsequenz: «Ist immotool nicht erreichbar, ist
 			// ausschliesslich der Import betroffen.» Genau das steht hier — und nur
@@ -106,7 +111,7 @@ export async function holeBetriebszustand(operatorId?: string): Promise<Betriebs
 				'CSV-Datei und die Erfassung von Hand funktionieren unverändert; eine laufende ' +
 				'Versammlung ist nicht betroffen.'
 		}
-	];
+	);
 
 	if (ki) {
 		dienste.push({
@@ -198,8 +203,6 @@ async function ersatzwarnungen(operatorId: string): Promise<string[]> {
  * antwortet, ist da. Alles andere hiesse, eine falsche Zugangsangabe als
  * Netzstörung zu melden.
  */
-const gemerkteHaeuser = new Map<string, { wert: boolean; bis: number }>();
-
 /**
  * **Zwei Sekunden, nicht die Geduld der Stufe.** Der erste Entwurf nahm
  * `geduldMs` — bei einer KI-Stufe sind das zwölf. Diese Prüfung läuft aber im
@@ -210,24 +213,11 @@ const gemerkteHaeuser = new Map<string, { wert: boolean; bis: number }>();
  * Die Geduld gehört an den echten Anruf — dort wartet jemand auf eine Antwort,
  * die er braucht. Hier wartet er auf eine Anzeige.
  */
-async function antwortet(url: string): Promise<boolean> {
-	const gemerkt = gemerkteHaeuser.get(url);
-	if (gemerkt && Date.now() < gemerkt.bis) return gemerkt.wert;
-
-	let wert = false;
-	try {
-		// HEAD, nicht POST: Ein POST an ein Modell wäre eine Anfrage mit Kosten.
-		await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(ERREICHBARKEIT_ZEITLIMIT_MS) });
-		wert = true;
-	} catch {
-		wert = false;
-	}
-
-	// Dieselbe Staffelung wie bei Authentik: Erreichbares wird länger gemerkt,
-	// damit ein wiederkehrendes Netz rasch auffällt.
-	gemerkteHaeuser.set(url, { wert, bis: Date.now() + (wert ? 60_000 : 15_000) });
-	return wert;
-}
+const antwortet = erreichbarkeitsfrage(async (url) => {
+	// HEAD, nicht POST: Ein POST an ein Modell wäre eine Anfrage mit Kosten.
+	await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(PRUEFUNG_HOECHSTENS_MS) });
+	return true;
+});
 
 async function kiLage(operatorId: string) {
 	const kette = await stufen(operatorId);

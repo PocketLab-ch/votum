@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
 	import Hilfetext from '#lib/components/Hilfetext.svelte';
 	import HinterlegtAnDerFrage from '#lib/components/HinterlegtAnDerFrage.svelte';
 	import { PASST_ZUR_BESTIMMUNG, passtZurBestimmung } from '#lib/domain/fondsgrenze.js';
@@ -560,7 +562,7 @@
 
 				<label class="breit">
 					Begründung
-					<textarea name="begruendung" rows="2" required minlength="3"></textarea>
+					<textarea name="begruendung" rows="2" required minlength="3" {@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Die Begründung')}></textarea>
 				</label>
 				<button type="submit">Setzen</button>
 			</form>
@@ -714,7 +716,7 @@
 
 					<label class="breit">
 						Begründung
-						<textarea name="begruendung" rows="2" required minlength="3"></textarea>
+						<textarea name="begruendung" rows="2" required minlength="3" {@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Die Begründung')}></textarea>
 					</label>
 					<button type="submit">Setzen</button>
 				</form>

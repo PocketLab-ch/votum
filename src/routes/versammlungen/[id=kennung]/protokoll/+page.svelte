@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { PROTOKOLL_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
+	import { BEGRUENDUNG_HOECHSTENS, PROTOKOLL_HOECHSTENS } from '#lib/domain/textgrenzen.js';
 	/**
 	 * Das Protokoll — Notizen, Entwurf, Fassungen.
 	 *
@@ -648,7 +649,7 @@
 	</label>
 	<label class="breit">
 		Bemerkung (freiwillig)
-		<input name="bemerkung" placeholder="etwa: an alle Eigentümer per Post" />
+		<input name="bemerkung" {@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Die Bemerkung')} placeholder="etwa: an alle Eigentümer per Post" />
 	</label>
 	<button type="submit">Jetzige Fassung festhalten</button>
 </form>

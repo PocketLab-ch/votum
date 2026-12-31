@@ -513,6 +513,14 @@
 			-->
 		</p>
 	{/if}
+
+	{#if (data.codeversuche?.unbekannteNamen ?? 0) > 0}
+		<p class="hinweis">
+			Anmeldungen mit einem Benutzernamen, den es nicht gibt, letzte {data.codeversuche?.seitStunden}
+			Stunden: <strong>{data.codeversuche?.unbekannteNamen}</strong>. Ein paar davon sind Tippfehler. Viele
+			auf einmal heissen, dass jemand Namen durchprobiert.
+		</p>
+	{/if}
 </section>
 
 <style>

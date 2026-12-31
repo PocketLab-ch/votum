@@ -141,9 +141,13 @@
 	>
 		{#snippet inhalt()}
 			<p>
-				{form?.einheitRueckfrage?.zuordnungen === 0 && form?.einheitRueckfrage?.quoten === 0
+				{form?.einheitRueckfrage?.zuordnungen === 0 && form?.einheitRueckfrage?.quoten === 0 && form?.einheitRueckfrage?.nutzniessungen === 0
 					? 'An dieser Einheit hängt nichts weiter.'
-					: `Mit ihr gehen ${form?.einheitRueckfrage?.zuordnungen} Eigentumszuordnung${form?.einheitRueckfrage?.zuordnungen === 1 ? '' : 'en'} und ${form?.einheitRueckfrage?.quoten} Quotenwert${form?.einheitRueckfrage?.quoten === 1 ? '' : 'e'} verloren, dazu allfällige Nutzniessungen.`}
+					: `Mit ihr gehen ${form?.einheitRueckfrage?.zuordnungen} Eigentumszuordnung${form?.einheitRueckfrage?.zuordnungen === 1 ? '' : 'en'} und ${form?.einheitRueckfrage?.quoten} Quotenwert${form?.einheitRueckfrage?.quoten === 1 ? '' : 'e'} verloren.`}
+				{#if form?.einheitRueckfrage?.nutzniessungen}
+					Dazu {form.einheitRueckfrage.nutzniessungen === 1 ? 'eine Nutzniessung' : `${form.einheitRueckfrage.nutzniessungen} Nutzniessungen`}
+					samt hinterlegten Verträgen. Laden Sie die Verträge vorher herunter, wenn Sie sie noch brauchen.
+				{/if}
 			</p>
 			<p>
 				Das lässt sich nicht rückgängig machen. Eine Einheit, die schon an einer freigegebenen

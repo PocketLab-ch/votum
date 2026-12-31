@@ -10,6 +10,7 @@
  * Fortschreibung gäbe es nicht — sie wäre ein Zwitter, bei dem niemand sagen
  * könnte, welcher Stand gilt. Bei erneuter Freigabe entsteht sie neu.
  */
+import { pruefeGrund } from './textgrenzen';
 import { FachlicherFehler } from './gemeinschaft';
 import { stimmkraftliste } from './stimmkraft';
 import { qualifiziertJeEigentuemer, type Erfordernis } from './entscheidbaum';
@@ -384,6 +385,7 @@ export function gibFrei(
  */
 export function nimmFreigabeZurueck(v: Versammlung, grund?: string): Uebergang<Versammlung> {
 	verlangeZustand(v, ['freigegeben'], 'die Freigabe zurücknehmen');
+	pruefeGrund(grund);
 
 	return uebergang(
 		{ ...v, zustand: 'entwurf' },

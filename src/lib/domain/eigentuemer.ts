@@ -12,6 +12,7 @@ import { FachlicherFehler } from './gemeinschaft';
 import { EREIGNISARTEN, ereignis, uebergang, type Uebergang } from './verlauf';
 import { zeichenzahl } from './zeichenzahl';
 import { einzeilig } from './einzeilig';
+import { istAdresse } from './kontoverknuepfung';
 
 export const PERSONENARTEN: PartyKind[] = ['natural', 'legal', 'gemeinschaft'];
 
@@ -160,8 +161,8 @@ export function pruefeEigentuemer(eingabe: EigentuemerEingabe): EigentuemerEinga
 	}
 
 	const email = eingabe.email?.trim() || undefined;
-	if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-		throw new FachlicherFehler('email_ungueltig', 'Die E-Mail-Adresse ist unvollständig.', 'email');
+	if (email && !istAdresse(email)) {
+		throw new FachlicherFehler('email_ungueltig', 'Das ist keine vollständige E-Mail-Adresse, oder sie ist länger als 254 Zeichen.', 'email');
 	}
 
 	return {

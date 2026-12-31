@@ -1,3 +1,4 @@
+import { nimmMeldung } from '#lib/server/einmalmeldung.js';
 import { error, fail } from '@sveltejs/kit';
 import { hatFreigegebeneVersammlung } from '#lib/server/versammlungen.js';
 import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
@@ -55,7 +56,7 @@ function heute(): string {
  * gemeinsame Fang `mitAbsage` machen daraus die Absage «Der Stichtag ist kein
  * gültiges Datum.».
  */
-export const load: PageServerLoad = mitAbsage(async ({ locals, params, url }) => {
+export const load: PageServerLoad = mitAbsage(async ({ locals, params, url, cookies }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 
 	const gemeinschaft = await holeGemeinschaft(locals.benutzer.operatorId, params.id);
@@ -66,12 +67,12 @@ export const load: PageServerLoad = mitAbsage(async ({ locals, params, url }) =>
 	const stichtag = url.searchParams.get('stichtag') || heute();
 
 	/*
-	 * **Der Name der getilgten Zeile reist im Abfrageteil mit** (27.08.2026).
+	 * **Die Meldung über die getilgte Zeile reist mit** (`einmalmeldung.ts`).
 	 * Getilgt wird auf der Seite der Zeile; danach gibt es sie nicht mehr, und
 	 * ein Verbleib dort endete beim nächsten Laden in einem 404. Der Weg zurück
 	 * führt hierher, und die Meldung muss sagen, wen es getroffen hat.
 	 */
-	const getilgt = url.searchParams.get('getilgt') || null;
+	const getilgt = nimmMeldung(cookies, `/gemeinschaften/${params.id}/eigentuemer`);
 
 	const [
 		eigentuemer,
@@ -296,10 +297,10 @@ export const actions: Actions = {
 				 * Längen nicht zusammen, wäre jede Zuordnung geraten. Erreichbar ist
 				 * das nur von aussen — dann ist eine Absage die richtige Antwort.
 				 */
-				if (!roh.gleichlang) {
+				if (roh.hindernis) {
 					return fail(400, {
 						fehler: {
-							nachricht: 'Die Angaben zu den Personen passen nicht zusammen. Laden Sie die Seite neu.',
+							nachricht: roh.hindernis,
 							feld: 'mitberechtigte'
 						},
 						quelle: 'anlegen',

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
 	import { VERTAGUNGSGRUND_GESETZ } from '#lib/domain/miteigentum.js';
 	import { tick, untrack } from 'svelte';
 	import { enhance } from '$app/forms';
@@ -1401,6 +1403,7 @@
 													-->
 													<input
 														name="begruendung"
+														{@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Die Begründung')}
 														autocomplete="off"
 														placeholder="Warum geht die Partei?"
 													/>

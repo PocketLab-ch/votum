@@ -224,3 +224,12 @@ export interface Zeitstempelprobe {
 	ausstellerGueltigVon: string | null;
 	ausstellerGueltigBis: string | null;
 }
+
+/** Ob zwei Adressen zum selben Anbieter führen: Protokoll, Name und Port gleich, der Pfad darf wechseln. */
+export function gleicherAnbieter(eine: string, andere: string): boolean {
+	try {
+		return new URL(eine.trim()).origin === new URL(andere.trim()).origin;
+	} catch {
+		return false;
+	}
+}

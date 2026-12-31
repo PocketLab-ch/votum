@@ -18,6 +18,9 @@
 				Klappt es wieder nicht, fragen Sie bei der Verwaltung nach.
 			{:else if data.fehlerAusOidc === 'nicht_erreichbar'}
 				Die zentrale Anmeldung war nicht erreichbar. Melden Sie sich lokal an.
+			{:else if data.fehlerAusOidc === 'nicht_neu'}
+				An diesem Gerät hat sich jemand abgemeldet. Geben Sie bei der zentralen Anmeldung Ihr
+				Kennwort neu ein. Fragt sie nicht danach, melden Sie sich zuerst dort ab.
 			{:else if data.fehlerAusOidc === 'abgelehnt'}
 				Die zentrale Anmeldung hat den Zugang abgelehnt.
 			{:else}

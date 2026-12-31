@@ -188,30 +188,26 @@ describe('Die Herkunft einer Anmeldung', () => {
 });
 
 describe('Überlange Angaben an der Anmeldung', () => {
-	// Jede Ableitung geht durch `argon2`; gezählt wird dort.
-	async function ohneAbleitung(name: string, kennwort: string) {
+	// Jede Ableitung geht durch `argon2`; gezählt wird dort. Ein überlanger Versuch
+	// kostet dieselbe eine wie jeder andere, abgeleitet wird aber nicht die Eingabe.
+	async function mitFesterAbleitung(name: string, kennwort: string, ableitungen: number) {
 		const vorher = [ableiten.mock.calls.length, vergleichen.mock.calls.length];
 		const ergebnis = await anmelden(name, kennwort, Date.now(), null);
-		expect([ableiten.mock.calls.length, vergleichen.mock.calls.length]).toEqual(vorher);
+		expect([ableiten.mock.calls.length, vergleichen.mock.calls.length]).toEqual([vorher[0] + ableitungen, vorher[1]]);
+		if (ableitungen > 0) expect(ableiten.mock.calls.at(-1)?.[0]).toBe(UEBERLANGER_BENUTZERNAME);
 		return ergebnis.art;
 	}
 
 	it('zählt wechselnde überlange Namen zusammen und sperrt nach fünf', async () => {
-		const verlauf = async () =>
-			(await admin<{ n: number }[]>`
-				SELECT count(*)::int AS n FROM audit_entry WHERE actor_label = ${UEBERLANGER_BENUTZERNAME}
-			`)[0].n;
-		const davor = await verlauf();
 		for (let i = 0; i < 5; i++) {
-			expect(await ohneAbleitung(randomBytes(4000).toString('hex'), 'irgendein kennwort')).toBe('abgelehnt');
+			expect(await mitFesterAbleitung(randomBytes(4000).toString('hex'), 'irgendein kennwort', 1)).toBe('abgelehnt');
 		}
-		expect(await ohneAbleitung(randomBytes(4000).toString('hex'), 'irgendein kennwort')).toBe('gesperrt');
-		expect(await verlauf()).toBe(davor + 5);
+		expect(await mitFesterAbleitung(randomBytes(4000).toString('hex'), 'irgendein kennwort', 0)).toBe('gesperrt');
 	});
 
 	it('zählt ein überlanges Kennwort beim Konto, ohne es abzuleiten', async () => {
 		await konto('ueberlang1');
-		expect(await ohneAbleitung('ueberlang1', 'k'.repeat(HOECHSTLAENGE + 1))).toBe('abgelehnt');
+		expect(await mitFesterAbleitung('ueberlang1', 'k'.repeat(HOECHSTLAENGE + 1), 1)).toBe('abgelehnt');
 		const [z] = await admin<{ n: number }[]>`
 			SELECT count(*)::int AS n FROM login_attempt WHERE username = 'ueberlang1' AND succeeded = false
 		`;

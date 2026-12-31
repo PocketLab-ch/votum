@@ -94,9 +94,9 @@ export function art(text: string): Zeilenart {
 
 /** Überschriftenstufe und Wortlaut, oder `null` für alles andere. */
 export function ueberschrift(text: string): { stufe: number; text: string } | null {
-	const treffer = /^(#{1,6})\s+(.*)$/.exec(text);
+	const treffer = /^(#{1,6})\s(.*)$/.exec(text);
 	if (!treffer) return null;
-	return { stufe: treffer[1].length, text: treffer[2] };
+	return { stufe: treffer[1].length, text: treffer[2].trimStart() };
 }
 
 // ── Der Zerleger für die Bürodokumente ──────────────────────────────────────

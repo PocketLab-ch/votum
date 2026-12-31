@@ -17,6 +17,7 @@
  * Gestalt des Codes, prüft sie und rechnet den Prüfwert **nicht**: Auch das
  * gehört in die Schale, weil eine Streufunktion aus `node:crypto` kommt.
  */
+import { ohneSchluss } from './textgrenzen';
 import { FachlicherFehler } from './gemeinschaft';
 import { zeichenzahl } from './zeichenzahl';
 
@@ -284,7 +285,7 @@ export function pruefeAnzeigecode(eingabe: string): string {
 
 /** Der Verweis auf die Präsentationssicht, wie ihn die Sitzungsleitung weitergibt. */
 export function anzeigeLink(basis: string, code: string): string {
-	return `${basis.replace(/\/+$/, '')}/p/${normalisiere(code)}`;
+	return `${ohneSchluss(basis, /\//)}/p/${normalisiere(code)}`;
 }
 
 /** Zustand eines Zugangs. */
@@ -309,7 +310,7 @@ export interface Zugang {
  * mit dem Schliessen der Versammlung wertlos wird.
  */
 export function zugangsLink(basis: string, code: string): string {
-	const stamm = basis.replace(/\/+$/, '');
+	const stamm = ohneSchluss(basis, /\//);
 	return `${stamm}/z/${normalisiere(code)}`;
 }
 

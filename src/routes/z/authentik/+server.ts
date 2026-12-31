@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import { keksSicher } from '#lib/server/keks.js';
-import { beginneAnmeldung, istEingerichtet, PRUEFER_COOKIE, ZUSTAND_COOKIE, anbieterUrsprung } from '#lib/server/authentik.js';
+import { ABGEMELDET_ZUGANG_COOKIE, beginneAnmeldung, istEingerichtet, PRUEFER_COOKIE, ZUSTAND_COOKIE, anbieterUrsprung } from '#lib/server/authentik.js';
 import { herkunft } from '#lib/server/herkunft.js';
 import type { RequestHandler } from './$types';
 
@@ -37,7 +37,10 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
 	 */
 	let anlauf;
 	try {
-		anlauf = await beginneAnmeldung(rueckweg, { erneut: url.searchParams.has('anderes') });
+		anlauf = await beginneAnmeldung(rueckweg, {
+			// Auch nach einem Abmelden an diesem Gerät (Entscheid 0105).
+			erneut: url.searchParams.has('anderes') || cookies.get(ABGEMELDET_ZUGANG_COOKIE) !== undefined
+		});
 	} catch {
 		// AD-9: Ein äusserer Dienst hält die Versammlung nicht auf. Wer vor dem
 		// Saal steht, braucht einen Weg hinein — hier die Karte oder den Code der

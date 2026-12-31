@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
 	/**
 	 * «Was jetzt geht» — die Eingriffe am aufgerufenen Traktandum, an einem Ort.
 	 *
@@ -418,6 +420,7 @@
 							name="grund"
 							required
 							minlength="3"
+							{@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Der Grund')}
 							placeholder="Der Auftrag geht an seine eigene Firma"
 						/>
 						<span class="hilfe">
@@ -515,6 +518,7 @@
 												name="vermerk"
 												required
 												minlength="3"
+												{@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Der Vermerk')}
 												autocomplete="off"
 												placeholder="Schreiben vom 12.09.2026"
 											/>
@@ -639,6 +643,7 @@
 							name="grund"
 							required
 							minlength="3"
+							{@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Der Grund')}
 							placeholder="z. B. Die Antragstellerin zieht zurück, die Offerte fehlt noch"
 						/>
 					</label>

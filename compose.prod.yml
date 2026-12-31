@@ -169,6 +169,8 @@ services:
       # erreichbar, und die Übernahme geschieht vorher.
       VERSAMMLUNG_IMMOTOOL_URL: ${VERSAMMLUNG_IMMOTOOL_URL:-}
       VERSAMMLUNG_IMMOTOOL_TOKEN: ${VERSAMMLUNG_IMMOTOOL_TOKEN:-}
+      # Nur bei mehreren Betreibern: die Kennung dessen, dem die Anbindung gehört.
+      VERSAMMLUNG_IMMOTOOL_BETREIBER: ${VERSAMMLUNG_IMMOTOOL_BETREIBER:-}
       # Mailausgang (PRD §13). Ohne Eintrag erscheint der Versandknopf nicht;
       # das Versandpaket und die Karten entstehen unverändert.
       VERSAMMLUNG_SMTP_HOST: ${VERSAMMLUNG_SMTP_HOST:-}

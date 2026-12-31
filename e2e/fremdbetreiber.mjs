@@ -1301,6 +1301,14 @@ async function anmelden() {
 		.find((c) => c.startsWith('versammlung_sitzung='))
 		?.split(';')[0];
 	behaupte(keks, `Kein Sitzungskeks (HTTP ${antwort.status})`);
+	// Ohne sie sagten die Kontenaktionen schon wegen der Bestätigung ab, und die
+	// fremde Kennung käme gar nicht zur Prüfung (Entscheid 0103).
+	const bestaetigt = await fetch(`${ZIEL}/betreiber/benutzer?/ausweisen`, {
+		method: 'POST',
+		headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'text/html', origin: ZIEL, cookie: keks },
+		body: new URLSearchParams({ eigenes: KENNWORT }).toString()
+	});
+	behaupte(/Sie können Konten jetzt/.test(await bestaetigt.text()), `Keine Bestätigung (HTTP ${bestaetigt.status})`);
 	return keks;
 }
 

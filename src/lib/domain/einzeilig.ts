@@ -11,14 +11,22 @@
  *
  * Als Umbruch gelten alle Steuerzeichen (`\p{Cc}`, darunter U+0085) und die
  * Trennzeichen U+2028 und U+2029. Dieselbe Menge prüft Migration 211.
+ *
+ * **Dazu die Zeichen, die die Leserichtung umstellen** (U+202A bis U+202E, U+2066
+ * bis U+2069): Mit ihnen zeigt eine Zeile ihre Wörter in anderer Folge, als sie
+ * gespeichert sind. Hebräische und arabische Namen brauchen sie nicht, deren
+ * Richtung steckt in den Buchstaben; die Verbinder persischer Namen (U+200C,
+ * U+200D) bleiben. Dieselbe Menge prüft Migration 212.
  */
 import { FachlicherFehler } from './fehler';
 
 const STEUERZEICHEN = /[\p{Cc}\u2028\u2029]/u;
+const RICHTUNGSZEICHEN = /[\u202A-\u202E\u2066-\u2069]/u;
+const RICHTUNGSZEICHEN_ALLE = /[\u202A-\u202E\u2066-\u2069]/gu;
 /** Ein Zwischenraum am Stück: So bleibt die Dauer auch bei langen Texten im Verhältnis zur Länge. */
 const ZWISCHENRAUM = /[\s\p{Cc}\u2028\u2029]+/gu;
 
-/** Weist einen Namen mit Steuerzeichen oder Zeilenumbruch mit einem Satz ab. */
+/** Weist einen Namen mit Steuerzeichen, Zeilenumbruch oder Richtungszeichen mit einem Satz ab. */
 export function verlangeEinzeiligenNamen(name: string, feld: string): void {
 	if (STEUERZEICHEN.test(name)) {
 		throw new FachlicherFehler(
@@ -27,12 +35,21 @@ export function verlangeEinzeiligenNamen(name: string, feld: string): void {
 			feld
 		);
 	}
+	if (RICHTUNGSZEICHEN.test(name)) {
+		throw new FachlicherFehler(
+			'name_ungueltig',
+			'Der Name enthält unsichtbare Zeichen, die die Leserichtung umstellen. Tippen Sie ihn neu, ' +
+				'statt ihn einzufügen.',
+			feld
+		);
+	}
 }
 
-/** Derselbe Text auf einer Zeile. Ohne Umbruch bleibt er, wie er ist. */
+/** Derselbe Text auf einer Zeile und ohne Richtungszeichen. Sonst bleibt er, wie er ist. */
 export function einzeilig(text: string): string {
-	if (!STEUERZEICHEN.test(text)) return text;
-	return text.replace(ZWISCHENRAUM, (z) => (STEUERZEICHEN.test(z) ? ' ' : z)).trim();
+	const gerade = RICHTUNGSZEICHEN.test(text) ? text.replace(RICHTUNGSZEICHEN_ALLE, '').trim() : text;
+	if (!STEUERZEICHEN.test(gerade)) return gerade;
+	return gerade.replace(ZWISCHENRAUM, (z) => (STEUERZEICHEN.test(z) ? ' ' : z)).trim();
 }
 
 /**

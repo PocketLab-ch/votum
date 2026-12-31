@@ -1,8 +1,8 @@
 /**
  * Namen unkenntlich machen, bevor Text das Haus verlässt (rein).
  *
- * **Die Namen sind bekannt.** Wer in einer Gemeinschaft vorkommt, steht in der
- * Momentaufnahme: Eigentümer, Vertretungen, Nutzniesser. Statt zu raten, welche
+ * **Die Namen sind bekannt.** Wer in einer Gemeinschaft vorkommt, steht in ihren
+ * Listen: Eigentümer, Vertretungen, Nutzniesser, Bevollmächtigte (`server/kinamen.ts`). Statt zu raten, welche
  * Wortfolge ein Name sein könnte, wird gegen diese Liste gesucht — mit den
  * Formen, in denen ein Name in freiem Text tatsächlich auftaucht: «Meier»,
  * «Anna Meier», «Familie Meier», «A. Meier», «Meiers Antrag», «Mueller» statt
@@ -37,7 +37,7 @@
  * der in keiner Liste steht — der Nachbar, der Handwerker, der Anwalt der
  * Gegenseite —, bleibt stehen. Deshalb bleibt der zweite Riegel bestehen: Es
  * geht ohnehin nur hinaus, was für die jeweilige Prüfung gebraucht wird, und
- * was hinausgeht, lässt sich vorher ansehen.
+ * was übermittelt wurde, steht danach wörtlich neben dem Ergebnis.
  */
 
 /** Eine Person, deren Name geschützt wird. */
@@ -46,6 +46,14 @@ export interface Namenstraeger {
 	id: string;
 	/** Der Name, wie die Gemeinschaft ihn führt. */
 	name: string;
+	/** Eine Bezeichnung statt einer Person: Gesucht wird sie nur als Ganzes. */
+	nurGanz?: boolean;
+	/**
+	 * Einzelne Wörter kommen zurück, wie sie dastanden, und werden keiner Person zugeordnet.
+	 * Für frei Getipptes, in dem ein Name von einem Ort nicht zu unterscheiden ist: Aus
+	 * «Fassade Süd» darf nicht «Fassade Dachwohnung Süd» werden.
+	 */
+	teileWoertlich?: boolean;
 }
 
 interface Form {
@@ -73,6 +81,9 @@ export interface Maskierung {
 	/** Wie oft ersetzt wurde — für die Anzeige «3 Namen geschützt». */
 	anzahl: number;
 }
+
+/** In der Schreibweise des Handels: «Maria de Sa» ist keine Firma. */
+const RECHTSFORMEN = new Set(['AG', 'SA', 'GmbH', 'GMBH', 'Sagl', 'Sàrl', 'Sarl', 'KG', 'Co', 'Genossenschaft']);
 
 /**
  * Wörter, die als Namensteil nichts taugen: Anreden, Rechtsformen, Bindewörter.
@@ -114,6 +125,127 @@ const KEINE_NAMENSTEILE = new Set([
 	'co',
 	'ch'
 ]);
+
+/**
+ * Zwei Buchstaben, die gross geschrieben meist etwas anderes sind als ein Name: Wörter am
+ * Satzanfang, Orte («in der Au»), Namenszusätze, Stockwerke, Abkürzungen, Wochentage. Heisst jemand so,
+ * greift der Schutz mit Anrede («Frau An») oder Vornamen.
+ */
+const KURZE_WOERTER = new Set([
+	'ab', 'am', 'an', 'au', 'da', 'eh', 'ei', 'er', 'es', 'im', 'in', 'ja', 'je', 'na', 'ob', 'oh', 'so', 'um', 'wo', 'zu',
+	'de', 'di', 'do', 'el', 'la', 'le', 'lo', 'st',
+	'dg', 'eg', 'og', 'ug', 'dr', 'nr', 'tv', 'wc', 'pc', 'ki', 'eu', 'be', 'zh', 'mo', 'mi', 'fr'
+]);
+
+/** Ein Namensteil aus zwei Buchstaben, der für sich allein als Name gelten darf. */
+function kurzerName(teil: string): boolean {
+	const k = teil.toLowerCase();
+	return /^\p{Lu}\p{L}$/u.test(teil) && !KURZE_WOERTER.has(k) && !KEINE_NAMENSTEILE.has(k);
+}
+
+/**
+ * Wörter, die eine Aufgabe oder ein Gremium bezeichnen und keine Person.
+ *
+ * Sie stehen in Firmennamen und in den Feldern, in die jemand «Bauausschuss» oder
+ * «Anna Muster, Verwaltung» schreibt. Im Text eines Traktandums sind es gewöhnliche
+ * Wörter, und zwar solche, auf die es ankommt: «Abberufung der Verwaltung».
+ */
+const AUFGABEN = new Set([
+	'verwaltung', 'verwalter', 'hausverwaltung', 'hausverwalter', 'liegenschaftsverwaltung', 'immobilienverwaltung',
+	'bewirtschaftung', 'bewirtschafter', 'revisor', 'vorsitz', 'vorsitzender', 'vorsitzende', 'sitzungsleitung',
+	'sitzungsleiter', 'protokollfuehrung', 'protokollfuehrer', 'leitung', 'leiter', 'fuehrung', 'fuehrer', 'geschaeftsfuehrer',
+	'praesident', 'aktuar', 'kassier', 'sekretariat', 'immobilien', 'treuhand', 'treuhaender', 'architekt', 'ingenieur',
+	'notariat', 'kanzlei', 'versicherung', 'hauswart', 'hauswartung', 'eigentuemer', 'stockwerkeigentuemer', 'mieter',
+	'nachbar', 'handwerker', 'bauherrschaft', 'partner', 'service', 'technik'
+]);
+const GREMIEN = new Set([
+	'arbeitsgruppe', 'baugruppe', 'projektgruppe', 'gruppe', 'ausschuss', 'bauausschuss', 'kommission', 'baukommission',
+	'fachstelle', 'geschaeftsstelle', 'revisionsstelle', 'stelle', 'revision', 'vorstand', 'beirat', 'verwaltungsrat',
+	'stiftungsrat', 'delegation', 'delegierte', 'versammlung', 'gemeinde', 'behoerde', 'umgebung', 'siedlung',
+	'liegenschaft', 'haus', 'whg', 'wohnung', 'einheit', 'block', 'attika', 'garage', 'einstellhalle'
+]);
+/** Darunter Wörter, die auch Familiennamen sind; im Zweifel zählen sie als solche. */
+const AUCH_FAMILIENNAMEN = new Set(['fuehrer', 'leiter', 'nachbar', 'partner', 'mieter', 'kassier', 'haus', 'block', 'revisor', 'gemeinde']);
+
+/** Ganze Wörter, auch gebeugt («Verwalterin», «Architekten»); ein Wortende genügt nicht, sonst träfe es Namen. */
+function istEinesVon(woerter: ReadonlySet<string>, wort: string): boolean {
+	const w = ohneAkzente(wort.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue')).replace(/\.$/, '');
+	return woerter.has(w) || woerter.has(w.replace(/(?:innen|en|in|es|s|n)$/, ''));
+}
+const istFunktionswort = (wort: string) => istEinesVon(AUFGABEN, wort) || istEinesVon(GREMIEN, wort);
+
+const woerterVon = (text: string) => text.split(/[^\p{L}\p{N}.]+/u).filter((t) => /\p{L}/u.test(t));
+const hatRechtsform = (woerter: readonly string[]) => woerter.some((t) => RECHTSFORMEN.has(t.replace(/\.$/, '')));
+
+/**
+ * «Anna Muster, Verwaltung und Rita Beispiel» in seine Stücke.
+ *
+ * Am «und» nur, wo auf beiden Seiten ein ganzer Name steht: «Anna und Peter Meier»
+ * bleibt beisammen, sonst käme aus «Anna Meier» der falsche Name zurück.
+ */
+function stuecke(name: string): string[] {
+	return name
+		.split(/[,;/()]|\s[–-]\s/)
+		.flatMap((t) => {
+			const teile = t.trim().split(/\s(?:und|oder)\s/);
+			return teile.every((x) => x.trim().split(/\s+/).length > 1) ? teile : [t];
+		})
+		.map((t) => t.trim())
+		.filter(Boolean);
+}
+
+/**
+ * Wer in einem Feld steht, in das eine **Person** gehört: Bevollmächtigte,
+ * bezeichnete Vertretung, Vertreter im Ausstand, Vorsitz und Protokollführung.
+ *
+ * Alles daran wird geschützt. Ausgelassen wird nur ein Stück, das allein aus
+ * Aufgaben oder Gremien besteht, und eine Aufgabe vor einem ganzen Namen.
+ */
+export function genanntePerson(id: string, name: string): Namenstraeger[] {
+	const nurAufgabe = (wort: string) => istFunktionswort(wort) && !istEinesVon(AUCH_FAMILIENNAMEN, wort);
+	const teile = stuecke(name);
+	// «Meier, Anna» und «Führer, Walter» sind je eine Person.
+	const verkehrt = /^[^\s,]+,\s*[^\s,]+$/.test(name.trim()) && !teile.some(nurAufgabe);
+	if (teile.length < 2 && !woerterVon(name).some(istFunktionswort)) return [{ id, name }];
+	if (verkehrt) return [{ id, name }];
+	return teile.flatMap((stueck, i): Namenstraeger[] => {
+		const woerter = woerterVon(stueck);
+		if (woerter.every(nurAufgabe)) return [];
+		// «Haus A» hinter einem Namen ist eine Ortsangabe.
+		if (i > 0 && istFunktionswort(woerter[0]) && woerter.slice(1).every((w) => !/\p{L}{2}/u.test(w)) && woerter.length > 1) return [];
+		let namensteile = stueck.split(/\s+/);
+		while (namensteile.length > 2 && nurAufgabe(namensteile[0])) namensteile = namensteile.slice(1);
+		return [{ id: `${id}:${i}`, name: namensteile.join(' ') }];
+	});
+}
+
+/**
+ * Wer in einem Feld steht, in das auch ein **Gremium oder ein Thema** gehört: der
+ * Antragsteller.
+ *
+ *   - Eine Person bleibt geschützt, ihre Aufgabe nicht: Aus «Hauswart Kunibert
+ *     Erfunden» wird «Kunibert Erfunden».
+ *   - Eine Firma nur als Ganzes, ihre Bestandteile sind gewöhnliche Wörter.
+ *   - Ein Gremium gar nicht. Was daneben steht, kann ein Name sein oder ein Thema
+ *     («Arbeitsgruppe Neue Haustüre»); geschützt wird es nur als Ganzes.
+ */
+export function genannterAntragsteller(id: string, name: string): Namenstraeger[] {
+	const alle = woerterVon(name);
+	if (!alle.some(istFunktionswort) && !hatRechtsform(alle)) return genanntePerson(id, name);
+	return stuecke(name).flatMap((stueck, i): Namenstraeger[] => {
+		const woerter = stueck.split(/\s+/).filter((t) => /\p{L}/u.test(t));
+		const kennung = `${id}:${i}`;
+		if (hatRechtsform(woerter)) return [{ id: kennung, name: stueck, nurGanz: true }];
+		const letztes = woerter.at(-1) ?? '';
+		const alsFamilienname = woerter.length === 2 && !istFunktionswort(woerter[0]) && istEinesVon(AUCH_FAMILIENNAMEN, letztes);
+		if (!woerter.some(istFunktionswort) || alsFamilienname) return [{ id: kennung, name: stueck, teileWoertlich: true }];
+		const rest = woerter.filter((t) => !istFunktionswort(t) && !KEINE_NAMENSTEILE.has(t.toLowerCase()));
+		const mitAufgabe = woerter.some((t) => istEinesVon(AUFGABEN, t));
+		// Ein Name hat ausgeschriebene Wörter; «Haus A» und «Whg. 3» sind keiner.
+		if (rest.length === 0 || (!mitAufgabe && rest.length < 2) || !rest.some((t) => /\p{L}{3}/u.test(t))) return [];
+		return [{ id: kennung, name: rest.join(' '), nurGanz: !mitAufgabe, teileWoertlich: true }];
+	});
+}
 
 /** Anreden und Sammelbezeichnungen, die einem Namen vorangestellt werden. */
 const VORSATZ = /^(familie|fam\.?|herrn?|frau|eheleute|ehepaar|erbengemeinschaft|erbengem\.?|erben)\s+/i;
@@ -171,6 +303,9 @@ export function namensformen(name: string): string[] {
 		aus.add(`${kommagetrennt[0]} ${kommagetrennt[1]}`);
 	}
 
+	// In einem Firmennamen sind «Verwaltung» oder «Immobilien» gewöhnliche Wörter; bei
+	// einer Person kann dasselbe Wort der Familienname sein.
+	const firma = hatRechtsform(woerterVon(sauber));
 	const ohneVorsatz = sauber.replace(VORSATZ, '').trim();
 	if (ohneVorsatz !== '' && ohneVorsatz !== sauber) aus.add(ohneVorsatz);
 
@@ -184,9 +319,20 @@ export function namensformen(name: string): string[] {
 	for (const teil of teile) {
 		const k = ohneAkzente(teil).toLowerCase().replace(/\.$/, '');
 		// zeichenzahl-frei: Namensabgleich, keine Eingabeschranke.
-		if (k.length < 3) continue;
-		if (KEINE_NAMENSTEILE.has(k)) continue;
+		if (k.length < 3 && (firma || !kurzerName(teil))) continue;
+		if (KEINE_NAMENSTEILE.has(k) || (firma && istFunktionswort(teil))) continue;
 		aus.add(teil);
+	}
+
+	// «Frau An»: Wo der kurze Familienname auch ein gewöhnliches Wort ist, nur mit Anrede.
+	const familienname = kommagetrennt.length === 2 ? kommagetrennt[0] : (teile.at(-1) ?? '');
+	if (!firma && /^\p{Lu}\p{L}$/u.test(familienname) && !kurzerName(familienname)) {
+		// Mit dem Zusatz davor: Wer «Rudolf von Au» heisst, ist im Text «Herr von Au».
+		const zusatz = /^(?:von|van|de|di)$/i.test(teile.at(-2) ?? '') ? `${teile.at(-2)} ` : '';
+		for (const anrede of ['Frau', 'Herr', 'Herrn', 'Familie']) {
+			aus.add(`${anrede} ${familienname}`);
+			if (zusatz) aus.add(`${anrede} ${zusatz}${familienname}`);
+		}
 	}
 
 	// «A. Meier» — die Form, die in Notizen am häufigsten vorkommt.
@@ -210,7 +356,7 @@ export function namensformen(name: string): string[] {
 	}
 
 	// zeichenzahl-frei: Namensabgleich, keine Eingabeschranke.
-	return [...aus].filter((f) => f.replace(/[^\p{L}\p{N}]/gu, '').length >= 3);
+	return [...aus].filter((f) => f.replace(/[^\p{L}\p{N}]/gu, '').length >= 3 || (!firma && kurzerName(f)));
 }
 
 /** Dieselbe Anrede wie im Suchausdruck, zum Abstreifen beim Nachschlagen. */
@@ -277,6 +423,8 @@ function stabileNummer(id: string): number {
 
 export function schild(traeger: readonly Namenstraeger[]): Schild {
 	const jeForm = new Map<string, Set<string>>();
+	/** Einzelne Wörter, die zurückkommen, wie sie dastanden (`teileWoertlich`). */
+	const woertlich = new Set<string>();
 	const nummern = new Map<string, number>();
 	const belegt = new Set<number>();
 
@@ -301,11 +449,13 @@ export function schild(traeger: readonly Namenstraeger[]): Schild {
 			nummern.set(t.id, n);
 		}
 		if (!namen.has(t.id)) namen.set(t.id, t.name.trim().replace(/\s+/g, ' '));
-		for (const form of namensformen(t.name)) {
+		const sauber = t.name.trim().replace(/\s+/g, ' ');
+		for (const form of t.nurGanz ? [sauber, ...umlautformen(sauber)] : namensformen(t.name)) {
 			const s = form.toLocaleLowerCase('de-CH');
 			const dazu = jeForm.get(s) ?? new Set<string>();
 			dazu.add(t.id);
 			jeForm.set(s, dazu);
+			if (t.teileWoertlich && form !== sauber && !/\s/.test(form)) woertlich.add(s);
 		}
 	}
 
@@ -313,7 +463,7 @@ export function schild(traeger: readonly Namenstraeger[]): Schild {
 		.map(([schluessel, ids]) => ({
 			schluessel,
 			// Passt eine Form auf mehrere, wird nicht zugeordnet.
-			traegerId: ids.size === 1 ? [...ids][0] : null
+			traegerId: ids.size === 1 && !woertlich.has(schluessel) ? [...ids][0] : null
 		}))
 		// Längste zuerst: «Anna Meier» soll gewinnen, nicht «Meier».
 		.sort((a, b) => b.schluessel.length - a.schluessel.length);
@@ -393,8 +543,8 @@ export function maskiere(s: Schild, text: string): Maskierung {
 	if (s.suche === null || text === '') return { text, rueckweg: {}, anzahl: 0 };
 
 	const rueckweg: Record<string, string> = {};
-	// Je Träger genau ein Platzhalter — und je mehrdeutiger Form einer, weil
-	// «Meier» bei zwei Meiers keine Person ist.
+	// Je Träger genau ein Platzhalter. Ohne Träger einer je Wortlaut, weil «Meier» bei
+	// zwei Meiers keine Person ist und jede Stelle so zurückkommen muss, wie sie dastand.
 	const vergeben = new Map<string, string>();
 	let unbestimmte = 0;
 	let anzahl = 0;
@@ -408,7 +558,9 @@ export function maskiere(s: Schild, text: string): Maskierung {
 		const traegerId = jeSchluessel.get(klein) ?? null;
 		// **Je Träger ein Merkmal**, nicht je Schreibweise: Alle Formen derselben
 		// Person landen auf demselben Platzhalter.
-		const merkmal = traegerId ?? `?|${klein}`;
+		// Ohne Träger der genaue Wortlaut samt Anrede: Zurück kommt, was an dieser Stelle stand,
+		// sonst würde aus «Frau Meier und Herr Meier» zweimal dieselbe Person.
+		const merkmal = traegerId ?? `?|${treffer}`;
 
 		let platz = vergeben.get(merkmal);
 		if (platz === undefined) {
@@ -419,8 +571,7 @@ export function maskiere(s: Schild, text: string): Maskierung {
 				rueckweg[platz] = s.namen.get(traegerId) ?? treffer;
 			} else {
 				platz = `[Name ${++unbestimmte}]`;
-				// Bei einer mehrdeutigen Form ist die Zeichenfolge selbst der
-				// richtige Rückweg — sie ist für alle Vorkommen dieselbe.
+				// Ohne Zuordnung ist die Zeichenfolge selbst der richtige Rückweg.
 				rueckweg[platz] = treffer;
 			}
 			vergeben.set(merkmal, platz);

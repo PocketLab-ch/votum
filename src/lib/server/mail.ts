@@ -20,7 +20,8 @@
  */
 import { createTransport, type Transporter } from 'nodemailer';
 import { VERSAMMLUNG_SMTP_ABSENDER, VERSAMMLUNG_SMTP_ABSENDERNAME, VERSAMMLUNG_SMTP_BENUTZER, VERSAMMLUNG_SMTP_HOST, VERSAMMLUNG_SMTP_KENNWORT, VERSAMMLUNG_SMTP_PORT } from '$app/env/private';
-import { ERREICHBARKEIT_ZEITLIMIT_MS, type Erreichbarkeit } from '#lib/domain/anmeldewege.js';
+import type { Erreichbarkeit } from '#lib/domain/anmeldewege.js';
+import { erreichbarkeitsfrage, PRUEFUNG_HOECHSTENS_MS } from './erreichbarkeit';
 import type { Nachricht, Versandergebnis } from '#lib/domain/mailversand.js';
 
 export interface Mailausgang {
@@ -57,7 +58,17 @@ export function istEingerichtet(): boolean {
 	return e !== null && e.absender !== '';
 }
 
-function verbindung(e: Mailausgang): Transporter {
+/** Zeitgrenzen einer Verbindung: für den Versand grosszügig, für die Frage nach der Erreichbarkeit knapp.
+ * Die Seite wartet auch darauf nicht: Nach dem Zeitlimit antwortet `erreichbarkeitsfrage`. */
+const FUER_DEN_VERSAND = { connectionTimeout: 15_000, greetingTimeout: 10_000, socketTimeout: 30_000 };
+const FUER_DIE_FRAGE = {
+	dnsTimeout: PRUEFUNG_HOECHSTENS_MS,
+	connectionTimeout: PRUEFUNG_HOECHSTENS_MS,
+	greetingTimeout: PRUEFUNG_HOECHSTENS_MS,
+	socketTimeout: PRUEFUNG_HOECHSTENS_MS
+};
+
+function verbindung(e: Mailausgang, zeitgrenzen: object = FUER_DEN_VERSAND): Transporter {
 	return createTransport({
 		host: e.host,
 		port: e.port,
@@ -67,9 +78,7 @@ function verbindung(e: Mailausgang): Transporter {
 		// nicht anbietet, bekommt keine Zugangscodes — das Kennwort ginge sonst
 		// im Klartext über die Leitung, und mit ihm die Anhänge.
 		requireTLS: !e.direktVerschluesselt,
-		connectionTimeout: 15_000,
-		greetingTimeout: 10_000,
-		socketTimeout: 30_000
+		...zeitgrenzen
 	});
 }
 
@@ -79,28 +88,21 @@ function verbindung(e: Mailausgang): Transporter {
  * `verify()` baut die Verbindung auf, handelt TLS aus und meldet sich an. Damit
  * ist beantwortet, was auf der Seite steht: Ob ein Versand jetzt gelänge.
  */
-let gemerkt: { bis: number; wert: Erreichbarkeit } | null = null;
-
-export async function pruefeErreichbarkeit(): Promise<Erreichbarkeit> {
+const frage = erreichbarkeitsfrage(async () => {
 	const e = einstellungen();
-	if (!e || !e.absender) return 'nicht_eingerichtet';
-	if (gemerkt && Date.now() < gemerkt.bis) return gemerkt.wert;
-
-	let wert: Erreichbarkeit = 'nicht_erreichbar';
-	const post = verbindung(e);
+	if (!e) return false;
+	const post = verbindung(e, FUER_DIE_FRAGE);
 	try {
 		await post.verify();
-		wert = 'erreichbar';
-	} catch {
-		wert = 'nicht_erreichbar';
+		return true;
 	} finally {
 		post.close();
 	}
+});
 
-	// Wie bei den übrigen Diensten: erreichbar länger gemerkt als nicht
-	// erreichbar.
-	gemerkt = { wert, bis: Date.now() + (wert === 'erreichbar' ? 60_000 : 15_000) };
-	return wert;
+export async function pruefeErreichbarkeit(): Promise<Erreichbarkeit> {
+	if (!istEingerichtet()) return 'nicht_eingerichtet';
+	return (await frage()) ? 'erreichbar' : 'nicht_erreichbar';
 }
 
 export class MailFehler extends Error {}
@@ -221,6 +223,3 @@ export async function verschickeNachricht(an: string, betreff: string, text: str
 		post.close();
 	}
 }
-
-/** Zeitlimit der Erreichbarkeitsprüfung, für die Anzeige auf der Seite. */
-export const PRUEFZEIT_MS = ERREICHBARKEIT_ZEITLIMIT_MS;

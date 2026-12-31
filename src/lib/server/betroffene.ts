@@ -37,6 +37,7 @@
  * soll sich vermerken lassen, sobald die Traktanden feststehen. Der Ausstand
  * steht in denselben Zuständen offen (`server/ausstand.ts`).
  */
+import { pruefeGrund } from '#lib/domain/textgrenzen.js';
 import postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
@@ -514,6 +515,7 @@ export async function vermerkeVorabZustimmung(
 			'vermerk'
 		);
 	}
+	pruefeGrund(vermerk, 'Der Vermerk', 'vermerk');
 	await alsBetreiber(handelnder.operatorId, async (tx) => {
 		const lage = await verlangeSchranken(
 			tx,

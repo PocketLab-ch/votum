@@ -268,9 +268,12 @@ async function holeRohzeilen(
 				-- Der Vermerk von Hand: «ist hinaus, nur nicht über die Anwendung»
 				-- (Migration 102). Eine Spalte, kein Ereignis — er ist umkehrbar.
 				(m.invitation_sent_marked_at IS NOT NULL) AS versand_vermerkt,
+				-- Erst die Auswertung nach dem Schluss: Was während der Sitzung geholt
+				-- wird, ist ein Zwischenstand.
 				EXISTS (SELECT 1 FROM audit_entry e
 				         WHERE e.subject_type = 'meeting' AND e.subject_id = m.id::text
-				           AND e.event_type = ${EREIGNISARTEN.auswertungErzeugt}) AS auswertung_erzeugt,
+				           AND e.event_type = ${EREIGNISARTEN.auswertungErzeugt}
+				           AND (m.closed_at IS NULL OR e.occurred_at >= m.closed_at)) AS auswertung_erzeugt,
 
 				-- WELCHE Unterlagen der Ausfallsicherung geholt wurden, nicht wie
 				-- viele: Zwei gleiche Zahlen können verschiedene Mengen sein, und

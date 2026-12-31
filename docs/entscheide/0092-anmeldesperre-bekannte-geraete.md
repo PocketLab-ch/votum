@@ -1,6 +1,6 @@
 # 0092: Die Anmeldesperre nach Anschluss nimmt bekannte Geräte aus
 
-- **Status:** gilt
+- **Status:** gilt, ergänzt durch 0102 (Fehlversuche von unbekannten Geräten zählen an einem bekannten nicht)
 - **Datum:** 2026-12-29
 - **Rolle:** Produktentscheid
 

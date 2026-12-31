@@ -28,58 +28,19 @@
  */
 import { relative, resolve } from 'node:path';
 import ts from 'typescript';
+import { istFunktion, leseQuelltext } from './aufrufe.mjs';
 
 const OEFFNER = ['alsBetreiber', 'ohneBindung', 'inTransaktion'];
-
-/** @param {any} n */
-const istFunktion = (n) =>
-	ts.isFunctionDeclaration(n) ||
-	ts.isFunctionExpression(n) ||
-	ts.isArrowFunction(n) ||
-	ts.isMethodDeclaration(n);
 
 /**
  * @param {string} wurzel Das Verzeichnis mit `src/` und `package.json`.
  * @returns {{ dateien: string[], oeffnungen: number, stellen: { datei: string, zeile: number, weg: string[] }[] }}
  */
 export function verschachtelteVerbindungen(wurzel) {
-	const basis = resolve(wurzel);
+	const { basis, dateien, programm, ziel, kommtAus, funktionZu } = leseQuelltext(wurzel);
 	const db = resolve(basis, 'src/lib/server/db.ts');
-	const dateien = ts.sys
-		.readDirectory(resolve(basis, 'src'), ['.ts'])
-		.map((d) => resolve(d))
-		.filter((d) => !d.endsWith('.d.ts'));
-	// Eigene Optionen statt der `tsconfig.json`: Die erbt von einer Datei, die
-	// erst `svelte-kit sync` erzeugt. `#lib/…` löst `package.json` auf.
-	const programm = ts.createProgram(dateien, {
-		target: ts.ScriptTarget.ESNext,
-		module: ts.ModuleKind.ESNext,
-		moduleResolution: ts.ModuleResolutionKind.Bundler,
-		allowImportingTsExtensions: true,
-		noEmit: true,
-		skipLibCheck: true,
-		types: []
-	});
-	const pruefer = programm.getTypeChecker();
-
-	/** @param {any} name */
-	const ziel = (name) => {
-		const s = pruefer.getSymbolAtLocation(name);
-		return s && s.flags & ts.SymbolFlags.Alias ? pruefer.getAliasedSymbol(s) : s;
-	};
 	/** @param {any} name @param {string} gesucht */
-	const ausDb = (name, gesucht) => {
-		const s = ziel(name);
-		return s?.name === gesucht && !!s.declarations?.some((d) => resolve(d.getSourceFile().fileName) === db);
-	};
-	/** @param {any} name @returns {any} */
-	const funktionZu = (name) => {
-		for (const d of ziel(name)?.declarations ?? []) {
-			if ((ts.isFunctionDeclaration(d) || ts.isMethodDeclaration(d)) && d.body) return d;
-			if (ts.isVariableDeclaration(d) && d.initializer && istFunktion(d.initializer)) return d.initializer;
-		}
-		return null;
-	};
+	const ausDb = (name, gesucht) => kommtAus(name, gesucht, db);
 	/** @param {any} aufruf */
 	const oeffner = (aufruf) => {
 		const e = aufruf.expression;

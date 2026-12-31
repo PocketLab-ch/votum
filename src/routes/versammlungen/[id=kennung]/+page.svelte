@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
 	import { page } from '$app/state';
 	import { aufgeklappt } from '#lib/felder.js';
 	import Anhaenge from '#lib/components/Anhaenge.svelte';
@@ -406,7 +408,7 @@
 							name="betriebsart"
 							value={v.betriebsart === 'gefuehrt' ? 'einfach' : 'gefuehrt'}
 						/>
-						<input name="grund" placeholder="Grund (freiwillig)" maxlength="200" />
+						<input name="grund" placeholder="Grund (freiwillig)" {@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Der Grund')} />
 						<button type="submit" class="leise">
 							Auf {v.betriebsart === 'gefuehrt' ? 'Papier' : 'Handy'} umstellen
 						</button>

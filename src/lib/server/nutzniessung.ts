@@ -1,11 +1,13 @@
 /**
  * Datenzugriff auf Nutzniessungen und ihre Nachweise (Story 1.7).
  */
+import type postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { schreibeUebergang, schreibeVerlauf, type Handelnder } from './audit';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { legeAb, liesHochgeladene } from './dateien';
+import { entferneWaisen } from './waisen';
 import { legeNutzniessungAn, type Nutzniessung, type NutzniessungEingabe } from '#lib/domain/nutzniessung.js';
 import type { Id } from '#lib/domain/types.js';
 import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
@@ -189,14 +191,15 @@ export async function berichtigeNutzniesser(
  *
  * Getilgt wird nur, was an keiner freigegebenen Versammlung teilgenommen hat —
  * sonst stünde in einem Protokoll ein Stimmrecht, dessen Grundlage es nicht
- * mehr gibt.
+ * mehr gibt. Der hinterlegte Vertrag geht mit; der Verlauf nennt seinen Namen und
+ * die Prüfsumme.
  */
 export async function beendeNutzniessung(
 	handelnder: Handelnder & { operatorId: string },
 	nutzniessungId: Id,
 	per: string | null
 ): Promise<{ getilgt: boolean; name: string }> {
-	return alsBetreiber(handelnder.operatorId, async (tx) => {
+	const { dateien, ...ergebnis } = await alsBetreiber(handelnder.operatorId, async (tx) => {
 		const [z] = await tx<{ holder_name: string; unit_id: string; beginn: string }[]>`
 			SELECT holder_name, unit_id, valid_from::text AS beginn FROM usufruct WHERE id = ${nutzniessungId}
 		`;
@@ -226,7 +229,7 @@ export async function beendeNutzniessung(
 					{ name: z.holder_name, per }
 				)
 			);
-			return { getilgt: false, name: z.holder_name };
+			return { getilgt: false, name: z.holder_name, dateien: [] };
 		}
 
 		const [{ anzahl }] = await tx<{ anzahl: number }[]>`
@@ -242,6 +245,7 @@ export async function beendeNutzniessung(
 			);
 		}
 
+		const vertraege = await loeseVertraege(tx, [nutzniessungId]);
 		await tx`DELETE FROM usufruct WHERE id = ${nutzniessungId}`;
 		await schreibeVerlauf(
 			tx,
@@ -249,9 +253,29 @@ export async function beendeNutzniessung(
 			ereignis(
 				EREIGNISARTEN.nutzniessungBeendet,
 				{ art: 'unit', id: z.unit_id },
-				{ name: z.holder_name, getilgt: true }
+				{ name: z.holder_name, getilgt: true, ...(vertraege.length > 0 ? { vertraege } : {}) }
 			)
 		);
-		return { getilgt: true, name: z.holder_name };
+		return { getilgt: true, name: z.holder_name, dateien: vertraege.map((v) => v.pruefsumme) };
 	});
+	await entferneWaisen(dateien);
+	return ergebnis;
+}
+
+/**
+ * Löst die Verträge von Nutzniessungen, die gleich wegfallen, und nennt sie für
+ * den Verlauf. `attachment` hat keinen Fremdschlüssel auf den Gegenstand, deshalb
+ * geht die Zeile nicht von selbst mit.
+ */
+export async function loeseVertraege(
+	tx: postgres.TransactionSql,
+	nutzniessungIds: readonly Id[]
+): Promise<{ name: string; pruefsumme: string }[]> {
+	if (nutzniessungIds.length === 0) return [];
+	const zeilen = await tx<{ original_name: string; checksum: string }[]>`
+		DELETE FROM attachment
+		WHERE subject_type = 'usufruct' AND subject_id = ANY(${[...nutzniessungIds]}::uuid[])
+		RETURNING original_name, checksum
+	`;
+	return zeilen.map((z) => ({ name: z.original_name, pruefsumme: z.checksum }));
 }

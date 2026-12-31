@@ -1,3 +1,4 @@
+import { nimmMeldung } from '#lib/server/einmalmeldung.js';
 import { error, fail } from '@sveltejs/kit';
 import { archiviereMehrere } from '#lib/server/archivieren.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
@@ -16,7 +17,7 @@ import type { Actions, PageServerLoad } from './$types';
  * läuft. Gruppiert und gefiltert wird im Kern (`domain/versammlungsliste`), hier
  * wird nur geholt.
  */
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load: PageServerLoad = async ({ locals, cookies }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 
 	const [versammlungen, tage, gemeinschaften] = await Promise.all([
@@ -61,9 +62,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		versammlungen: eintraege,
 		tage,
 		hatGemeinschaften: gemeinschaften.length > 0,
-		// Die Meldung nach dem Löschen reist über die Adresse hierher: Die
+		// Die Meldung nach dem Löschen reist im Keks hierher: Die
 		// gelöschte Versammlung hat keine Seite mehr, auf der sie stehen könnte.
-		geloescht: url.searchParams.get('geloescht')
+		geloescht: nimmMeldung(cookies, '/versammlungen')
 	};
 };
 

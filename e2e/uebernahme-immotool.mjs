@@ -19,7 +19,8 @@
  *
  * Voraussetzung: In der Umgebung stehen VERSAMMLUNG_IMMOTOOL_URL und
  * VERSAMMLUNG_IMMOTOOL_TOKEN, und `LIEGENSCHAFT` nennt eine Demo-Liegenschaft,
- * die immotool führt, so wie sie in der Auswahl steht. Fehlt beides, endet der Lauf mit einer Ansage statt
+ * die immotool führt, so wie sie in der Auswahl steht. Stehen mehrere Betreiber in
+ * der Datenbank, nennt VERSAMMLUNG_IMMOTOOL_BETREIBER den des Prüfkontos. Fehlt beides, endet der Lauf mit einer Ansage statt
  * mit Befunden — ein nicht eingerichteter Dienst ist kein Fehler.
  *
  * Aufruf: `node e2e/uebernahme-immotool.mjs`
@@ -175,7 +176,7 @@ try {
 		behaupte(
 			zahl === 2,
 			zahl === 0
-				? 'Keine Wahl der Quelle — ist VERSAMMLUNG_IMMOTOOL_URL/TOKEN gesetzt und immotool erreichbar?'
+				? 'Keine Wahl der Quelle — ist VERSAMMLUNG_IMMOTOOL_URL/TOKEN gesetzt, bei mehreren Betreibern auch VERSAMMLUNG_IMMOTOOL_BETREIBER, und immotool erreichbar?'
 				: `${zahl} statt zwei Möglichkeiten`
 		);
 		behaupte(

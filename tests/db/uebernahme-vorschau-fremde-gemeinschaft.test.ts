@@ -32,12 +32,13 @@ vi.mock('$app/env', () => ({
 	version: 'test'
 }));
 
-// Nur `holeStammdaten` ersetzt; `ImmotoolFehler` und `istEingerichtet` kommen
-// aus demselben Modul und bleiben echt. Im Prüflauf gibt es kein immotool.
+// Nur `holeStammdaten` und die Zuordnung zum Betreiber ersetzt; `ImmotoolFehler`
+// kommt aus demselben Modul und bleibt echt. Im Prüflauf gibt es kein immotool.
 vi.mock('#lib/server/immotool.js', async (importOriginal) => {
 	const echt = await importOriginal<typeof import('#lib/server/immotool.js')>();
 	return {
 		...echt,
+		gehoertBetreiber: async () => true,
 		holeStammdaten: vi.fn(async () => {
 			throw new echt.ImmotoolFehler('Im Prüflauf ist kein immotool angebunden.');
 		})

@@ -14,13 +14,12 @@
  * |---|---|---|---|
  * | Dauerhinweis | `data`, oder nichts | «Diese Versammlung gehört zu einem Abend» | nein, er steht immer |
  * | **Handlungsmeldung** | **`form`** | «Regel hinterlegt.» nach dem Absenden | **ja, 26 Stellen** |
- * | Adressgetragen | `?getilgt=…` in der Adresse | «‹Anna Muster› ist getilgt.» | nein, siehe unten |
+ * | Nach einem Seitenwechsel | `data`, aus dem Keks (`einmalmeldung.ts`) | «‹Anna Muster› ist getilgt.» | nein, siehe unten |
  *
- * **Warum eine adressgetragene Meldung hier nicht hingehört**, obwohl sie nach
- * einer Handlung erscheint: Der Baustein hängt am `marke`-Wert, und der ist bei
+ * **Warum eine Meldung nach einem Seitenwechsel hier nicht hingehört**, obwohl sie
+ * nach einer Handlung erscheint: Der Baustein hängt am `marke`-Wert, und der ist bei
  * ihr `form` — also dauerhaft `null`. Einmal weggedrückt bliebe auch die nächste
- * weg. Der Weg dafür ist `beimSchliessen`, das den Abfrageteil streicht; das ist
- * eine eigene Sache und keine Umstellung. Der Wächter fragt nach `form` und
+ * weg. Sie verschwindet beim nächsten Laden von selbst. Der Wächter fragt nach `form` und
  * erwischt sie deshalb von selbst nicht — solange die Bedingungen richtig
  * zugeordnet sind, siehe `mitBedingungen`.
  *

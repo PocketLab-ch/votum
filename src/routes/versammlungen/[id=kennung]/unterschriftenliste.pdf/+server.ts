@@ -7,6 +7,7 @@ import { holeMomentaufnahme } from '#lib/server/freigabe.js';
 import { holeAnwesenheitsereignisse } from '#lib/server/anwesenheit.js';
 import { erzeugeUnterschriftenliste } from '#lib/server/pdf/unterschriftenliste.js';
 import { vermerkeAusfallunterlage } from '#lib/server/ausfallsicherung.js';
+import { istEigenerAbruf } from '#lib/server/eigenerabruf.js';
 import type { RequestHandler } from './$types';
 
 /**
@@ -16,7 +17,7 @@ import type { RequestHandler } from './$types';
  * (AD-3). Eine Liste aus den lebenden Stammdaten könnte eine Partei enthalten,
  * die zum Versammlungsdatum gar nicht stimmberechtigt war.
  */
-export const GET: RequestHandler = async ({ locals, params }) => {
+export const GET: RequestHandler = async ({ locals, params, request }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 
 	const versammlung = await holeVersammlung(locals.benutzer.operatorId, params.id);
@@ -69,15 +70,17 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 	 * der Anwesenheit, der dann noch existiert. Der Vermerk steht **nach** dem
 	 * Erzeugen — was nicht entstanden ist, wurde auch nicht geholt.
 	 */
-	await vermerkeAusfallunterlage(
-		{
-			operatorId: locals.benutzer.operatorId,
-			userId: locals.benutzer.id,
-			label: locals.benutzer.displayName
-		},
-		params.id,
-		'unterschriften'
-	);
+	if (istEigenerAbruf(request)) {
+		await vermerkeAusfallunterlage(
+			{
+				operatorId: locals.benutzer.operatorId,
+				userId: locals.benutzer.id,
+				label: locals.benutzer.displayName
+			},
+			params.id,
+			'unterschriften'
+		);
+	}
 
 	return new Response(bytes as BodyInit, {
 		headers: {

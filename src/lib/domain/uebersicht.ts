@@ -34,7 +34,7 @@ export interface Uebersichtslage {
 	ohneZugaenge: { meetingId: string; bezeichnung: string }[];
 	/** Versammlungen mit Anträgen ohne bestimmtes Mehrheitserfordernis. */
 	ohneErfordernis: { meetingId: string; bezeichnung: string; anzahl: number }[];
-	/** Geschlossene Versammlungen, für die noch keine Auswertung erzeugt wurde. */
+	/** Geschlossene Versammlungen, für die seit dem Schluss keine Auswertung erzeugt wurde. */
 	ohneAuswertung: { meetingId: string; bezeichnung: string }[];
 	/**
 	 * Versiegelt, aber ohne Bezeugung von aussen (FR-53). Steht hier, weil ein
@@ -91,7 +91,7 @@ export function offenePunkte(lage: Uebersichtslage): OffenerPunkt[] {
 			stufe: 'aufgabe',
 			bezug: v.bezeichnung,
 			text:
-				'Die Versammlung ist geschlossen, die Auswertung aber noch nicht erzeugt. Sie ist die ' +
+				'Die Versammlung ist geschlossen, die Auswertung seit dem Schluss aber noch nicht erzeugt. Sie ist die ' +
 				'Grundlage des Protokolls.',
 			pfad: `/versammlungen/${v.meetingId}/auswertung`
 		});

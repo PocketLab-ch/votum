@@ -21,6 +21,7 @@ const WURZEL = join(process.cwd(), 'src');
  */
 const EIGENE_ZIELE: { ziel: RegExp; dateien: string[]; grund: string }[] = [
 	{ ziel: /^sicheresZiel\(/, dateien: [], grund: 'lässt nur Pfade der Anwendung durch (#lib/domain/anmeldewege)' },
+	{ ziel: /^bestaetigungsziel\(/, dateien: [], grund: 'wählt aus BESTAETIGUNGSSEITEN (#lib/domain/bestaetigung)' },
 	{ ziel: /^zurueckweg\(/, dateien: [], grund: 'baut einen Pfad unter /versammlungen/<id>/ (pruefeRueckweg)' },
 	{
 		ziel: /^ziel$/,

@@ -5,6 +5,7 @@ import { holeVersammlung } from '#lib/server/versammlungen.js';
 import { holeGemeinschaft } from '#lib/server/gemeinschaften.js';
 import { protokollfusszeile } from '#lib/domain/protokoll.js';
 import { holeProtokoll, vermerkeAusgabe } from '#lib/server/protokoll.js';
+import { istEigenerAbruf } from '#lib/server/eigenerabruf.js';
 import type { RequestHandler } from './$types';
 
 /**
@@ -21,7 +22,7 @@ import type { RequestHandler } from './$types';
  * steht im Verlauf (FR-49) — später soll sich sagen lassen, welche Fassung wann
  * und in welchem Format erzeugt wurde.
  */
-export const GET: RequestHandler = async ({ locals, params }) => {
+export const GET: RequestHandler = async ({ locals, params, request }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 
 	const versammlung = await holeVersammlung(locals.benutzer.operatorId, params.id);
@@ -49,16 +50,18 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 		})
 	);
 
-	await vermerkeAusgabe(
-		{
-			operatorId: locals.benutzer.operatorId,
-			userId: locals.benutzer.id,
-			label: locals.benutzer.displayName
-		},
-		params.id,
-		'odt',
-		protokoll.body.length
-	);
+	if (istEigenerAbruf(request)) {
+		await vermerkeAusgabe(
+			{
+				operatorId: locals.benutzer.operatorId,
+				userId: locals.benutzer.id,
+				label: locals.benutzer.displayName
+			},
+			params.id,
+			'odt',
+			protokoll.body.length
+		);
+	}
 
 	return new Response(bytes as BodyInit, {
 		headers: {

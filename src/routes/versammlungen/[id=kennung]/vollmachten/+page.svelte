@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
 	import { zeitpunktKurz } from '#lib/domain/datum.js';
 	import {
 		brauchtNachweis,
@@ -322,7 +324,7 @@
 						<label for="grund-{p.id}">
 							Begründung — sie steht im Verlauf und später im Protokoll
 						</label>
-						<input id="grund-{p.id}" name="grund" required minlength="3" />
+						<input id="grund-{p.id}" name="grund" required minlength="3" {@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Die Begründung')} />
 						<button type="submit">Zurückweisen</button>
 					</form>
 				{/if}
@@ -420,7 +422,7 @@
 					<form method="POST" action="?/widerrufen" class="begruendung" use:enhance={anOrt}>
 						<input type="hidden" name="id" value={p.id} />
 						<label for="ende-grund-{p.id}">Begründung</label>
-						<input id="ende-grund-{p.id}" name="grund" required minlength="3" />
+						<input id="ende-grund-{p.id}" name="grund" required minlength="3" {@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Die Begründung')} />
 						<button type="submit">Beenden</button>
 					</form>
 				{/if}

@@ -16,6 +16,7 @@
  *
  * Entwurf: `docs/plan-notebook-und-protokollzustellung-2026-09-18.md`.
  */
+import { pruefeGrund } from './textgrenzen';
 import { FachlicherFehler } from './fehler';
 import { verlangeZustand, type Versammlung } from './versammlung';
 import { zeichenzahl } from './zeichenzahl';
@@ -120,6 +121,7 @@ export function verlangeRuecknahmegrund(grund: string): string {
 			'grund'
 		);
 	}
+	pruefeGrund(sauber);
 	return sauber;
 }
 

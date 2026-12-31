@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
 	/**
 	 * Die Vollmachten des ganzen Abends (Auftraggeber, 23.08.2026): «Wie auch Vollmachten
 	 * […] muss über die Gruppe gehen.»
@@ -190,7 +192,7 @@
 								<form method="POST" action="?/zurueckweisen" class="mitGrund">
 									<input type="hidden" name="meeting" value={haus.meetingId} />
 									<input type="hidden" name="id" value={v.id} />
-									<input name="grund" placeholder="Grund" required minlength="3" />
+									<input name="grund" placeholder="Grund" required minlength="3" {@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Die Begründung')} />
 									<button type="submit">Zurückweisen</button>
 								</form>
 							</div>
@@ -218,7 +220,7 @@
 								<form method="POST" action="?/widerrufen" class="mitGrund">
 									<input type="hidden" name="meeting" value={haus.meetingId} />
 									<input type="hidden" name="id" value={v.id} />
-									<input name="grund" placeholder="Grund" required minlength="3" />
+									<input name="grund" placeholder="Grund" required minlength="3" {@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Die Begründung')} />
 									<Rueckfrage
 										beschriftung="Widerrufen"
 										zeichen="kreuz"

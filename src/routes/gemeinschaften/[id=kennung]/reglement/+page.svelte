@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
 	import { enhance } from '$app/forms';
 	import { absenden } from '#lib/absenden.js';
 	import { tick, untrack } from 'svelte';
@@ -366,7 +368,7 @@
 				<form method="POST" action="?/zuruecksetzen" class="felder">
 					<label class="breit">
 						Zurücksetzen, weil
-						<input name="grund" required minlength="3" placeholder="Reglement per 01.01.2027 geändert" />
+						<input name="grund" required minlength="3" {@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Der Grund')} placeholder="Reglement per 01.01.2027 geändert" />
 					</label>
 					<button type="submit" class="leise">Bestätigung zurücksetzen</button>
 				</form>

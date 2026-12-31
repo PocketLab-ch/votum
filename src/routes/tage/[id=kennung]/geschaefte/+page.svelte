@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { laengengrenze } from '#lib/laengengrenze.js';
-	import { WORTLAUT_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { ALS_UNTERLAGE, WORTLAUT_HOECHSTENS } from '#lib/domain/textgrenzen.js';
 	/**
 	 * Die Traktandenliste der gemeinsamen Versammlung.
 	 *
@@ -473,7 +473,7 @@
 							<input
 								name="antragswortlaut"
 								readonly={!textAenderbar(z.geschaeftId)}
-								{@attach laengengrenze(WORTLAUT_HOECHSTENS, 'Der Antragswortlaut')}
+								{@attach laengengrenze(WORTLAUT_HOECHSTENS, 'Der Antragswortlaut', ALS_UNTERLAGE)}
 								{...anfangswert(rueck ? rueck.antragswortlaut : (z.antragswortlaut ?? ''))}
 							/>
 							<span class="hilfe">
@@ -763,7 +763,7 @@
 					Antragswortlaut
 					<input
 						name="antragswortlaut"
-						{@attach laengengrenze(WORTLAUT_HOECHSTENS, 'Der Antragswortlaut')}
+						{@attach laengengrenze(WORTLAUT_HOECHSTENS, 'Der Antragswortlaut', ALS_UNTERLAGE)}
 						required={wortlautNoetig.art === 'abstimmung'}
 						placeholder="Das Budget 2027 sei zu genehmigen."
 						bind:value={neuWortlaut}

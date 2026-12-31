@@ -20,6 +20,7 @@
  * herein, auch die Uhrzeit. Damit lässt sich jeder Zweig mit einer Wertetabelle
  * belegen, ohne Datenbank und ohne Warten.
  */
+import { zeichenzahl } from './zeichenzahl';
 
 /**
  * Wie lange ein frisch geöffnetes Fenster offensteht.
@@ -137,6 +138,9 @@ export function normalisiereEmail(wert: string): string {
 	return wert.trim().toLowerCase();
 }
 
+/** Länger darf eine Adresse beim Versand nicht sein (RFC 5321). */
+export const ADRESSE_HOECHSTENS = 254;
+
 /**
  * Eine Prüfung, die Tippfehler abfängt, und mehr nicht.
  *
@@ -148,6 +152,7 @@ export function normalisiereEmail(wert: string): string {
  */
 export function istAdresse(wert: string): boolean {
 	const w = normalisiereEmail(wert);
+	if (zeichenzahl(w) > ADRESSE_HOECHSTENS) return false;
 	if (/\s/.test(w)) return false;
 	const teile = w.split('@');
 	if (teile.length !== 2) return false;
@@ -186,6 +191,14 @@ export function nachgezogeneAngaben(
 		displayName: [...name].length >= 2 ? name : bisher.displayName,
 		email: adresse && istAdresse(adresse) ? adresse : bisher.email
 	};
+}
+
+/** Zwei Namen, die sich beim Lesen nicht unterscheiden, haben denselben Schlüssel. */
+export function namensschluessel(name: string): string {
+	return name
+		.normalize('NFKC')
+		.replace(/[\s\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, '')
+		.toLocaleLowerCase('de-CH');
 }
 
 /** Warum eine bestehende Verknüpfung nicht gelöst werden kann. */

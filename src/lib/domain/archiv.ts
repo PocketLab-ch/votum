@@ -88,8 +88,8 @@ export function dateinamensform(text: string): string {
 	// geschrieben, weil diese Zeichen im Quelltext unsichtbar wären: Sie hängen
 	// sich an die eckige Klammer davor.
 	name = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-	name = name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-	return name.slice(0, NAMENSLAENGE).replace(/-+$/, '') || 'ohne-namen';
+	name = name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+	return name.slice(0, NAMENSLAENGE).replace(/-$/, '') || 'ohne-namen';
 }
 
 /**

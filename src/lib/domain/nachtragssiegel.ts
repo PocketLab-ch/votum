@@ -89,6 +89,12 @@ export function istNachtragsmanifest(m: unknown): m is Nachtragsmanifest {
  * Wie beim Abschlusspaket: Wer im Streitfall danach greift, soll ohne
  * Rückfrage prüfen können, und zwar beides, die Fassung und ihren Platz in
  * der Kette.
+ *
+ * **Den Wortlaut nicht ohne die Prüfseite ändern.** `paketpruefung.ts` vergleicht die
+ * Datei eines Pakets mit dem, was hier entsteht, und kennt für ein Nachtragssiegel
+ * keine frühere Fassung des Textes. Nach einer Umformulierung meldete `/pruefen`
+ * jedes ältere Paket als abweichend. Wer hier ändert, führt dort die bisherige
+ * Fassung als zweite zulässige.
  */
 export function nachtragsmanifestInWorten(manifest: Nachtragsmanifest, siegel: string): string {
 	const m = allesEinzeilig(manifest, new Set());

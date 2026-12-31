@@ -21,6 +21,7 @@ import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import type { Id } from '#lib/domain/types.js';
 import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { verlangeEinzeiligenNamen } from '#lib/domain/einzeilig.js';
 import { istKalendertag } from '#lib/domain/datum.js';
 
 export interface Vertretung {
@@ -123,6 +124,7 @@ export async function bezeichneVertreter(
 			'personName'
 		);
 	}
+	verlangeEinzeiligenNamen(name, 'personName');
 	if (!istKalendertag(eingabe.ab)) {
 		throw new FachlicherFehler('datum_ungueltig', 'Der Beginn fehlt.', 'ab');
 	}

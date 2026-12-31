@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { laengengrenze } from '#lib/laengengrenze.js';
-	import { WORTLAUT_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { ALS_UNTERLAGE, WORTLAUT_HOECHSTENS } from '#lib/domain/textgrenzen.js';
 	import { enhance } from '$app/forms';
 	import { absenden } from '#lib/absenden.js';
 	import Wahlliste from './Wahlliste.svelte';
@@ -410,7 +410,7 @@
 			<textarea
 				name="antragswortlaut"
 				rows="3"
-				{@attach laengengrenze(WORTLAUT_HOECHSTENS, 'Der Antragswortlaut')}
+				{@attach laengengrenze(WORTLAUT_HOECHSTENS, 'Der Antragswortlaut', ALS_UNTERLAGE)}
 				placeholder="Worüber abgestimmt wird — ohne Namen"
 			></textarea>
 			<span class="hilfe">
@@ -598,7 +598,7 @@
 			<textarea
 				name="antragswortlaut"
 				rows="3"
-				{@attach laengengrenze(WORTLAUT_HOECHSTENS, 'Der Antragswortlaut')}
+				{@attach laengengrenze(WORTLAUT_HOECHSTENS, 'Der Antragswortlaut', ALS_UNTERLAGE)}
 				placeholder={neuart === 'abstimmung' && (ausnahmeReglement || universalMoeglich)
 					? 'Worüber abgestimmt wird, ohne Namen'
 					: 'Worum es geht — ohne Namen'}

@@ -36,6 +36,7 @@
  * aus. Die Sitzungsleitung erklärt den Ausstand mit Begründung, und beides steht
  * im Verlauf und in der Auswertung.
  */
+import { pruefeGrund } from '#lib/domain/textgrenzen.js';
 import postgres from 'postgres';
 import { alsBetreiber } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
@@ -169,6 +170,7 @@ export async function erklaereAusstand(
 			'grund'
 		);
 	}
+	pruefeGrund(begruendung);
 
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		const [m] = await tx<{ state: string }[]>`SELECT state FROM meeting WHERE id = ${meetingId}`;

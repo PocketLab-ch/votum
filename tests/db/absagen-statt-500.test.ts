@@ -62,6 +62,14 @@ vi.mock('$app/env', () => ({
 	version: 'test'
 }));
 
+// Die Bestätigung gilt hier als gegeben: Sonst sagten die Kontenaktionen schon
+// ihretwegen ab, und das leere Feld käme nicht zur Prüfung.
+vi.mock('#lib/server/bestaetigung.js', async (original) => ({
+	...(await original<typeof import('#lib/server/bestaetigung.js')>()),
+	holeBestaetigung: async () => new Date(Date.now() + 60_000),
+	verlangeBestaetigung: async () => {}
+}));
+
 import { erstelleGemeinschaft } from '#lib/server/gemeinschaften.js';
 import { erstelleEinheit } from '#lib/server/einheiten.js';
 import { erstelleEigentuemer, ordneEigentumZu } from '#lib/server/eigentuemer.js';
@@ -569,6 +577,7 @@ async function fahre(fall: Fall): Promise<Ausgang> {
 
 	const ereignis = {
 		request: new Request('http://pruefung.example/aktion', { method: 'POST', body: daten }),
+		cookies: { get: () => undefined },
 		locals: {
 			benutzer: {
 				id: benutzer,

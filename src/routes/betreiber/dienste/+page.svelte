@@ -549,7 +549,8 @@
 												/>
 											</label>
 											<p class="hilfe">
-												Leer lassen heisst <strong>unverändert</strong>. Der hinterlegte Schlüssel wird
+												Leer lassen heisst <strong>unverändert</strong>, solange die Adresse beim selben
+												Server bleibt; für einen anderen braucht es den Schlüssel neu. Der hinterlegte Schlüssel wird
 												nie angezeigt — auch nicht als Punktereihe mit dem echten Wert dahinter.
 											</p>
 											{#if s.schluessel}

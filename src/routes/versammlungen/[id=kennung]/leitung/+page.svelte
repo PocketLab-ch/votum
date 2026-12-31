@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
 	import { VERTAGUNGSGRUND_GESETZ } from '#lib/domain/miteigentum.js';
 	import { andereLesartenVon, andereLesartInWorten } from '#lib/domain/auszaehlung.js';
 	import { VON_HAND_EINWAND_ZEIGER_ABEND, VON_HAND_EINWAND_ZEIGER_NUR_MILDER } from '#lib/domain/vonhand.js';
@@ -1386,6 +1388,7 @@
 											name="grund"
 											required
 											minlength="3"
+											{@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Der Grund')}
 											placeholder="z. B. Die Antragstellerin zieht zurück, die Offerte fehlt noch"
 										/>
 									</label>

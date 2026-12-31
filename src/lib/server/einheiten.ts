@@ -3,6 +3,8 @@
  */
 import type postgres from 'postgres';
 import { alsBetreiber } from './db';
+import { loeseVertraege } from './nutzniessung';
+import { entferneWaisen } from './waisen';
 import { schreibeUebergang, schreibeVerlauf, type Handelnder } from './audit';
 import {
 	aendereEinheit,
@@ -447,8 +449,8 @@ export async function pruefeGemeinschaftSaldenIn(
 export async function entferneEinheit(
 	handelnder: Handelnder & { operatorId: string },
 	eingabe: { stwegId: Id; einheitId: Id; bestaetigt: boolean }
-): Promise<{ rueckfrage: { bezeichnung: string; zuordnungen: number; quoten: number } | null }> {
-	return alsBetreiber(handelnder.operatorId, async (tx) => {
+): Promise<{ rueckfrage: { bezeichnung: string; zuordnungen: number; quoten: number; nutzniessungen: number } | null }> {
+	const { dateien, rueckfrage } = await alsBetreiber(handelnder.operatorId, async (tx) => {
 		const [einheit] = await tx<{ label: string }[]>`
 			SELECT label FROM unit WHERE id = ${eingabe.einheitId} AND stweg_id = ${eingabe.stwegId}
 		`;
@@ -474,12 +476,22 @@ export async function entferneEinheit(
 			SELECT count(*)::int AS anzahl FROM unit_quota WHERE unit_id = ${eingabe.einheitId}
 		`;
 
+		const nutzniessungen = await tx<{ id: string }[]>`
+			SELECT id FROM usufruct WHERE unit_id = ${eingabe.einheitId}
+		`;
+
 		if (!eingabe.bestaetigt) {
-			return { rueckfrage: { bezeichnung: einheit.label, zuordnungen, quoten } };
+			return {
+				rueckfrage: { bezeichnung: einheit.label, zuordnungen, quoten, nutzniessungen: nutzniessungen.length },
+				dateien: []
+			};
 		}
 
 		// Zuordnungen, Quoten und Nutzniessungen gehen über `ON DELETE CASCADE`
 		// mit — nachgesehen an den Fremdschlüsseln, nicht angenommen.
+		// Die Verträge der Nutzniessungen hängen an keinem Fremdschlüssel und gehen
+		// deshalb ausdrücklich mit.
+		const vertraege = await loeseVertraege(tx, nutzniessungen.map((n) => n.id));
 		await tx`DELETE FROM unit WHERE id = ${eingabe.einheitId}`;
 
 		await schreibeVerlauf(
@@ -488,9 +500,11 @@ export async function entferneEinheit(
 			ereignis(
 				EREIGNISARTEN.einheitEntfernt,
 				{ art: 'stweg', id: eingabe.stwegId },
-				{ bezeichnung: einheit.label, zuordnungen, quoten }
+				{ bezeichnung: einheit.label, zuordnungen, quoten, ...(vertraege.length > 0 ? { vertraege } : {}) }
 			)
 		);
-		return { rueckfrage: null };
+		return { rueckfrage: null, dateien: vertraege.map((v) => v.pruefsumme) };
 	});
+	await entferneWaisen(dateien);
+	return { rueckfrage };
 }

@@ -47,7 +47,7 @@ import {
 } from './miteigentum';
 import { datumLang, istKalendertag, uhrzeit as uhrzeitAusZeitpunkt } from './datum';
 import { FachlicherFehler, mitQuelle } from './gemeinschaft';
-import { PROTOKOLL_HOECHSTENS, verlangeHoechstens } from './textgrenzen';
+import { ohneSchluss, PROTOKOLL_HOECHSTENS, verlangeHoechstens } from './textgrenzen';
 import { zeichenzahl } from './zeichenzahl';
 import { allesEinzeilig } from './einzeilig';
 import { ausstandsbefund, beteiligungDerAnwesenden, type Anwesenheitszustand } from './anwesenheit';
@@ -2470,7 +2470,9 @@ export function protokollentwurf(eingabe: Protokolleingabe): string {
 				if (h.ort === 'ausgang') z.push(`- ${h.satz}`);
 			}
 			for (const v of t.stellvertretend) {
-				z.push(`- Für ${v.name} erfasste die Sitzungsleitung die Stimme: ${v.grund}`);
+				// Bei geheimer Abstimmung ohne die Begründung: Sie kann verraten, wie
+				// gestimmt wurde (Entscheid 0106). Im Verlauf steht sie weiter.
+				z.push(`- Für ${v.name} erfasste die Sitzungsleitung die Stimme${t.geheim ? '.' : `: ${v.grund}`}`);
 			}
 			z.push('');
 		} else if (t.ersetzung && !t.neuabstimmungOffen) {
@@ -2521,7 +2523,7 @@ export function protokollentwurf(eingabe: Protokolleingabe): string {
 			// las sich der Satz, als habe die Leitung ein Ergebnis verworfen. Nach
 			// einem Abbruch eigener Wortlaut: Angesetzt wurde dort nichts.
 			const grundOffen = n.begruendung
-				? ` (Begründung: ${n.begruendung.replace(/[.\s]+$/, '')})`
+				? ` (Begründung: ${ohneSchluss(n.begruendung, /[.\s]/)})`
 				: '';
 			if (n.abgebrochen) {
 				z.push(
@@ -2546,7 +2548,7 @@ export function protokollentwurf(eingabe: Protokolleingabe): string {
 							? '; es stand unentschieden, und der Stichentscheid wurde nicht festgestellt. Die ' +
 								'Sitzungsleitung hat eine Neuabstimmung '
 							: '; die Sitzungsleitung hat eine Neuabstimmung ') +
-						`angesetzt${n.begruendung ? ` (Begründung: ${n.begruendung.replace(/[.\s]+$/, '')})` : ''}. ` +
+						`angesetzt${n.begruendung ? ` (Begründung: ${ohneSchluss(n.begruendung, /[.\s]/)})` : ''}. ` +
 						'Ein Beschluss ist nicht gefasst worden.'
 				);
 				// Frühere Neuabstimmungen darunter, ohne massgebenden Durchgang; dann
@@ -2861,7 +2863,7 @@ function neuabstimmungssatz(
 	massgebend: number | null,
 	nachDemMassgebenden = false
 ): string {
-	const grund = n.begruendung ? ` (Begründung: ${n.begruendung.replace(/[.\s]+$/, '')})` : '';
+	const grund = n.begruendung ? ` (Begründung: ${ohneSchluss(n.begruendung, /[.\s]/)})` : '';
 	/*
 	 * **Der Abbruch** (H6, `brecheAbstimmungAb`): Es gab kein Ergebnis, das
 	 * überholt worden wäre, und keine Neuabstimmung, die angesetzt wurde. Der
@@ -3126,7 +3128,7 @@ export function fruehereDurchgaengeZeilen(
 			aus.push(
 				`- Auf dieses Traktandum wurde zurückgekommen; die Abstimmung im ${n.nummer}. ` +
 					'Durchgang hat die Sitzungsleitung ohne Ergebnis abgebrochen' +
-					`${n.begruendung ? ` (Begründung: ${n.begruendung.replace(/[.\s]+$/, '')})` : ''}, ` +
+					`${n.begruendung ? ` (Begründung: ${ohneSchluss(n.begruendung, /[.\s]/)})` : ''}, ` +
 					'und erneut abgestimmt wurde nicht mehr; die abgegebenen Stimmen bewirken ' +
 					`nichts, ihre Zahlen ${AUF_ANFRAGE}. ` +
 					`${bleibt}${naechsterSchritt(t)}`
@@ -3139,7 +3141,7 @@ export function fruehereDurchgaengeZeilen(
 						? '; es stand unentschieden, und der Stichentscheid wurde nicht festgestellt. '
 						: `${n.ergebnis ? ` (${n.ergebnis})` : ''}. `) +
 					'Die Sitzungsleitung hat danach eine Neuabstimmung angesetzt' +
-					`${n.begruendung ? ` (Begründung: ${n.begruendung.replace(/[.\s]+$/, '')})` : ''}; ` +
+					`${n.begruendung ? ` (Begründung: ${ohneSchluss(n.begruendung, /[.\s]/)})` : ''}; ` +
 					`zu ihr kam es nicht mehr. ${bleibt}${naechsterSchritt(t)}`
 			);
 		}
@@ -3419,7 +3421,7 @@ export const FRISTBEGINN = `Die Frist ${FRISTBEGINN_REST}`;
 
 /** Ohne Schlusspunkt im Zitat: Der Satz setzt seinen eigenen (Laienprüfung E2). */
 function ohneSchlusspunkt(t: string): string {
-	return t.trim().replace(/[.;,]+$/, '');
+	return ohneSchluss(t.trim(), /[.;,]/);
 }
 
 /** Der erste Satz zum Einwand, in Protokoll und Auswertung gleich. */

@@ -299,6 +299,7 @@ describe('Freie Texte haben eine Höchstlänge', () => {
 			business_wortlaut_hoechstens: 5000,
 			instruction_bemerkung_hoechstens: 500,
 			minutes_text_hoechstens: 2_000_000,
+			minutes_version_bemerkung_hoechstens: 500,
 			minutes_version_text_hoechstens: 2_000_000
 		});
 	});

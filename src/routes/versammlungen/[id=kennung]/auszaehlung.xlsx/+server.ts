@@ -21,6 +21,7 @@ import { holeMomentaufnahme } from '#lib/server/freigabe.js';
 import { holeNeueTraktandenDerZweiten, holeTraktanden } from '#lib/server/traktanden.js';
 import { holeAnwesenheitsregeln } from '#lib/server/reglement.js';
 import { vermerkeAusfallunterlage } from '#lib/server/ausfallsicherung.js';
+import { istEigenerAbruf } from '#lib/server/eigenerabruf.js';
 import type { RequestHandler } from './$types';
 
 /**
@@ -42,7 +43,7 @@ import type { RequestHandler } from './$types';
  * Stammdaten enthielte womöglich eine Partei, die am Versammlungstag gar nicht
  * stimmberechtigt war.
  */
-export const GET: RequestHandler = async ({ locals, params }) => {
+export const GET: RequestHandler = async ({ locals, params, request }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 
 	const versammlung = await holeVersammlung(locals.benutzer.operatorId, params.id);
@@ -178,11 +179,13 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 
 	// Der Ausweichplan gehört in die Vorbereitung: Die Leiste zeigt ihn erst
 	// als erledigt, wenn jede Unterlage geholt wurde.
-	await vermerkeAusfallunterlage(
-		{ operatorId: locals.benutzer.operatorId, userId: locals.benutzer.id, label: locals.benutzer.displayName },
-		params.id,
-		'auszaehlung'
-	);
+	if (istEigenerAbruf(request)) {
+		await vermerkeAusfallunterlage(
+			{ operatorId: locals.benutzer.operatorId, userId: locals.benutzer.id, label: locals.benutzer.displayName },
+			params.id,
+			'auszaehlung'
+		);
+	}
 
 	return new Response(bytes as BodyInit, {
 		headers: {

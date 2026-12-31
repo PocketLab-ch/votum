@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
 	import { untrack } from 'svelte';
 	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
 	import { enhance } from '$app/forms';
@@ -920,7 +922,7 @@
 									/>
 									<label>
 										Warum
-										<input name="grund" required minlength="3" placeholder="Es geht um ihre eigene Entschädigung" />
+										<input name="grund" required minlength="3" {@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Der Grund')} placeholder="Es geht um ihre eigene Entschädigung" />
 									</label>
 									<button type="submit" class="leise" data-fokus="ausstand:neu:{t.knoten.id}">
 										Ausstand erklären

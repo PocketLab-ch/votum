@@ -18,7 +18,8 @@
  * das ist bloss ein Stück Speicher. Die Begründung steht an `gibAb`.
  */
 import { alsBetreiber, istDoppelterSchluessel } from './db';
-import { entferneDatei, legeInternAb } from './dateien';
+import { legeInternAb } from './dateien';
+import { entferneWaisen } from './waisen';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { erzeugeVorbereitungspaket } from './vorbereitungspaket';
 import { holeGeraet, vermerkeVerwendung } from './geraete';
@@ -122,7 +123,7 @@ export interface Abgabebericht {
  *     und bekommt deren Satz (Sicherheitsdurchgang 09.10.2026, S8; vorher
  *     scheiterte er am eindeutigen Schlüssel als rohe 500). Der Schlüssel auf
  *     `meeting_handover` bleibt das Netz darunter. Sein schon abgelegtes Paket
- *     wird wieder entfernt, siehe `entferneWaise`.
+ *     wird wieder entfernt, siehe `entferneWaisen`.
  *   * **Jemand eröffnet, während das Paket entsteht** (18.09.2026, aus dem
  *     Code-Review). Der Zustand wird deshalb im Augenblick des Schreibens noch
  *     einmal gelesen, und zwar mit `FOR UPDATE`: Ab da wartet ein Eröffnen auf
@@ -322,7 +323,7 @@ export async function gibAb(
 		 * und um den Paketbau herum lässt sich keine Sperre halten, er liest über
 		 * eigene Verbindungen.
 		 */
-		await entferneWaise(handelnder.operatorId, abgelegt.pruefsumme);
+		await entferneWaisen([abgelegt.pruefsumme]);
 		if (istDoppelterSchluessel(fehler, 'meeting_handover_offen_idx')) {
 			verlangeAbgebbar(
 				{ zustand: 'freigegeben' },
@@ -431,33 +432,6 @@ export async function gibAb(
 	 * denselben Weg noch einmal: Es ist ohnehin nur für das eine Gerät lesbar.
 	 */
 	return { abgabe: endgueltig };
-}
-
-/**
- * Entfernt ein abgelegtes Paket, das kein Leihschein trägt.
- *
- * **Über die Verwendungsprüfung**, wie beim Löschen nach Frist
- * (`aufbewahrung.ts`): Derselbe Inhalt liegt nur einmal in der Ablage, und
- * erst `pruefsumme_verwendet` sieht über alle Betreiber, ob ihn noch jemand
- * braucht. Ein Fehler hier wird gemeldet und nicht geworfen: Er darf den Satz
- * an den Benutzer nicht durch eine 500 ersetzen, und zurück bleibt im
- * schlimmsten Fall die Waise, die es vorher immer gab.
- */
-async function entferneWaise(operatorId: Id, pruefsumme: string): Promise<void> {
-	try {
-		const verwendet = await alsBetreiber(operatorId, async (tx) => {
-			const [v] = await tx<{ verwendet: boolean }[]>`
-				SELECT pruefsumme_verwendet(${pruefsumme}) AS verwendet
-			`;
-			return v.verwendet;
-		});
-		if (!verwendet) await entferneDatei(pruefsumme);
-	} catch (fehler) {
-		console.error(
-			`[abgabe] Paket ohne Leihschein nicht entfernt (${pruefsumme}):`,
-			fehler instanceof Error ? fehler.message : String(fehler)
-		);
-	}
 }
 
 /**

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
 	/**
 	 * Eine Versammlung an das Gerät im Saal abgeben.
 	 *
@@ -81,6 +83,7 @@
 					name="grund"
 					required
 					minlength="5"
+					{@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Der Grund')}
 					placeholder="Notebook defekt, Versammlung wird hier geführt"
 				/>
 			</label>

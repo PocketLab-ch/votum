@@ -22,6 +22,7 @@ import type { Ersetzungsart } from './rueckkommen';
 import type { Betriebsart } from './versammlung';
 import type { Id, Zeitpunkt } from './types';
 import { zeichenzahl } from './zeichenzahl';
+import { pruefeBegruendung } from './textgrenzen';
 import {
 	NICHT_ANGEKUENDIGT_BEIM_EROEFFNEN,
 	NICHT_ANGEKUENDIGT_GRUNDSATZ,
@@ -599,6 +600,7 @@ export function ueberholeDurchgang(
 		);
 	}
 	const text = begruendung.trim();
+	pruefeBegruendung(text);
 	if (zeichenzahl(text) < KUERZESTE_BEGRUENDUNG) {
 		throw new FachlicherFehler(
 			'begruendung_fehlt',
@@ -658,6 +660,7 @@ export function brecheDurchgangAb(
 		);
 	}
 	const text = begruendung.trim();
+	pruefeBegruendung(text);
 	if (zeichenzahl(text) < KUERZESTE_BEGRUENDUNG) {
 		throw new FachlicherFehler(
 			'begruendung_fehlt',
@@ -921,6 +924,7 @@ export function pruefeStellvertretendeStimme(lage: {
 	begruendung: string | null;
 }): string | null {
 	const grund = (lage.begruendung ?? '').trim();
+	pruefeBegruendung(grund);
 
 	/*
 	 * **Die Betriebsart entscheidet allein** (Auftraggeber, 25.08.2026: «ich vermute
@@ -967,7 +971,7 @@ export function pruefeStellvertretendeStimme(lage: {
 		throw new FachlicherFehler(
 			'begruendung_fehlt',
 			'Wenn Sie für eine Partei stimmen, gehört der Grund dazu — er steht später im ' +
-				`Protokoll. Mindestens ${KUERZESTE_BEGRUENDUNG} Zeichen, etwa «Telefon ausgefallen, ` +
+				`Verlauf und bei offener Abstimmung im Protokoll. Mindestens ${KUERZESTE_BEGRUENDUNG} Zeichen, etwa «Telefon ausgefallen, ` +
 				'Stimme im Saal mündlich abgegeben».',
 			'begruendung'
 		);

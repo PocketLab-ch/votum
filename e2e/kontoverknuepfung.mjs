@@ -20,6 +20,7 @@ import { playwrightPfad } from './playwright-pfad.mjs';
 import { createRequire } from 'node:module';
 
 import { zugang } from './zugang.mjs';
+import { ausweisen } from './ausweisen.mjs';
 import { haupttext } from './haupttext.mjs';
 /** Das Repo dieses Drehbuchs; dort liegt die Compose-Datei des Dev-Stapels. */
 const REPO = fileURLToPath(new URL('..', import.meta.url));
@@ -177,6 +178,7 @@ try {
 
 	await schritt('Als Verwaltung anmelden', async () => {
 		behaupte(await anmelden(admin, BENUTZER, KENNWORT), 'Anmeldung nicht durchgekommen');
+		await ausweisen(admin, ZIEL, KENNWORT);
 		return `als ${BENUTZER}`;
 	});
 

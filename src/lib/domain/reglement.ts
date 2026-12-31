@@ -11,6 +11,7 @@
  * hinterlegt ist, und wird zur ausgewiesenen Anwendung, wo etwas hinterlegt ist.
  * Beides muss auf der Ergebniskarte unterscheidbar sein.
  */
+import { pruefeGrund } from './textgrenzen';
 import { MITEIGENTUM_RECHTSGRUNDLAGE } from './miteigentum';
 import { FachlicherFehler } from './gemeinschaft';
 import { anteilInWorten } from './beschlussfaehigkeit';
@@ -3783,6 +3784,7 @@ export function setzeReglementspruefungZurueck(stwegId: Id, grund: string): Uebe
 			'grund'
 		);
 	}
+	pruefeGrund(text);
 	return uebergang(
 		null,
 		ereignis(EREIGNISARTEN.reglementspruefungZurueckgesetzt, { art: 'stweg', id: stwegId }, { grund: text })

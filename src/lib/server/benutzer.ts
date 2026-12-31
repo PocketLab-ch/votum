@@ -34,6 +34,7 @@ import { alsBetreiber, inTransaktion, ohneBindung, sql } from './db';
 import { kennwortAbleiten, type AngemeldeterBenutzer } from './auth';
 import { beginneVersuch, gesperrtInWorten, versuchGelungen } from './anmeldeversuche';
 import { einmalcodePruefwert } from './authentik';
+import { sperreKonten } from './kontensperre';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
@@ -50,6 +51,7 @@ import {
 	istAdresse,
 	normalisiereEmail
 } from '#lib/domain/kontoverknuepfung.js';
+import { nichtBestaetigt } from '#lib/domain/bestaetigung.js';
 import { ROLLEN, type Rolle } from '#lib/domain/rollen.js';
 import type { Id } from '#lib/domain/types.js';
 import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
@@ -130,7 +132,9 @@ export async function holeKonten(operatorId: Id): Promise<Konto[]> {
  * übernehmen.
  *
  * **Und es zählt wie eine Anmeldung:** dieselbe Sperre nach Fehlversuchen,
- * dieselbe Zählung am Konto, ein Eintrag im Verlauf je falscher Angabe.
+ * dieselbe Zählung am Konto, ein Eintrag im Verlauf je falscher Angabe. Gerechnet
+ * wird sie für diese Sitzung: Fehlversuche von anderswo halten den Wechsel nicht
+ * auf (Entscheid 0102).
  */
 export async function aendereEigenesKennwort(
 	benutzer: AngemeldeterBenutzer,
@@ -167,7 +171,7 @@ export async function aendereEigenesKennwort(
 		userId: benutzer.id,
 		label: benutzer.displayName
 	};
-	const versuch = await beginneVersuch(benutzer.username, Date.now(), null, false);
+	const versuch = await beginneVersuch(benutzer.username, Date.now(), null, eigenesMerkmalPruefwert);
 	if (versuch.art === 'gesperrt') {
 		throw new FachlicherFehler('gesperrt', gesperrtInWorten(versuch.verbleibendSekunden), 'alt');
 	}
@@ -494,6 +498,7 @@ export async function aendereRolle(
 	}
 	await ohneBindung(async (tx) => {
 		await tx`SELECT set_config('versammlung.operator_id', ${handelnder.operatorId}, true)`;
+		await sperreKonten(tx, handelnder.operatorId);
 		const [konto] = await tx<{ id: string; username: string; role: Rolle }[]>`
 			SELECT id, username, role FROM app_user
 			WHERE id = ${kontoFeld} AND operator_id = ${handelnder.operatorId}
@@ -533,6 +538,7 @@ export async function setzeAusserDienst(
 ): Promise<{ entwertet: number }> {
 	return ohneBindung(async (tx) => {
 		await tx`SELECT set_config('versammlung.operator_id', ${handelnder.operatorId}, true)`;
+		await sperreKonten(tx, handelnder.operatorId);
 		const [konto] = await tx<{ id: string; username: string; role: Rolle }[]>`
 			SELECT id, username, role FROM app_user
 			WHERE id = ${kontoFeld} AND operator_id = ${handelnder.operatorId}
@@ -586,6 +592,9 @@ export async function setzeAusserDienst(
  * Ohne diese Prüfung liesse sich die Bewirtschaftung aus ihrer eigenen
  * Anwendung aussperren — hereinkommt sie danach nur noch über die
  * Kommandozeile, also genau über den Weg, den diese Datei ersetzen soll.
+ *
+ * Der Aufrufer hält `sperreKonten`; ohne sie zählten zwei gleichzeitige
+ * Änderungen je das Konto, das die andere gerade wegnimmt.
  */
 async function verlangeWeitereVerwaltung(
 	tx: postgres.TransactionSql,
@@ -673,7 +682,9 @@ export async function setzeAngaben(
 	handelnder: Handelnder & { operatorId: string },
 	kontoFeld: Id,
 	displayName: string,
-	emailRoh: string
+	emailRoh: string,
+	/** Ob die handelnde Person sich eben bestätigt hat; nur eine andere Adresse verlangt es (Entscheid 0103). */
+	bestaetigt: boolean
 ): Promise<void> {
 	const name = displayName.trim();
 	const email = emailRoh.trim() ? normalisiereEmail(emailRoh) : null;
@@ -718,6 +729,7 @@ export async function setzeAngaben(
 		if (email) await verlangeFreieAdresse(tx, handelnder.operatorId, email, kontoId);
 
 		const adresseGewechselt = konto.email !== email;
+		if (adresseGewechselt && !bestaetigt) throw nichtBestaetigt();
 		// Der gelesene Wert statt eines SQL-Fragments: Beides tut dasselbe, aber
 		// ein `sql`-Fragment mitten in einer `tx`-Abfrage mischt zwei Verbindungen
 		// und liest sich wie ein Versehen. Der Stand stammt aus derselben

@@ -17,6 +17,7 @@
  * fällt hier durch — im Protokoll wäre das eine erfundene Zahl, und die liest
  * später jemand als beschlossen.
  */
+import { klammerstuecke } from './klammern';
 
 /**
  * Alle Zahlen eines Textes, auf eine vergleichbare Form gebracht.
@@ -150,8 +151,8 @@ export function lesbarerAbsatz(roh: unknown, notiz: string): Absatzlage {
 	 * Protokoll stünde dann eine Klammer, wo ein Betrag hingehört, und niemand
 	 * sieht ihr an, dass die Angabe vorlag.
 	 */
-	const lueckentext = [...text.matchAll(/\[[^\]]*\]/g)]
-		.map((t) => t[0])
+	const lueckentext = klammerstuecke(text, '[', ']')
+		.map(({ von, bis }) => text.slice(von, bis))
 		.filter((t) => !/^\[(?:Person|Name) \d+\]$/.test(t));
 	if (lueckentext.length > 0) {
 		return {

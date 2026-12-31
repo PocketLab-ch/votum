@@ -800,22 +800,15 @@
 {:else if data.getilgt}
 	<!--
 		**Zuletzt in der Kette** (27.08.2026, aus dem Code-Review). Der Weg kommt
-		von der Seite der Zeile zurück; die Zeile gibt es nicht mehr, ihr Name
-		steht im Abfrageteil.
-
-		`?getilgt=…` bleibt in der Adresse stehen. Stünde die Meldung weiter oben,
-		verdeckte sie danach **jede** Absage und jede Quittung derselben Seite:
-		Wer als Nächstes einen Eigentümer erfasst und dabei scheitert, läse
-		weiterhin «… ist getilgt».
+		von der Seite der Zeile zurück, die es nicht mehr gibt. Jede Absage und jede
+		Quittung dieser Seite geht vor.
 
 		**Kein `<Meldung>`, und das ist gemessen** (02.09.2026). Der Baustein
 		hängt am `marke`-Wert: Weggedrückt bleibt weg, bis sich die Marke ändert.
-		Diese Meldung stammt aus der **Adresse**, nicht aus `form` — `form` bliebe
-		hier für immer `null`, und nach einem Wegdrücken käme auch die nächste
-		Tilgung nicht mehr an. Der Weg dafür wäre `beimSchliessen`, das den
-		Abfrageteil streicht; das ist eine eigene Sache und keine Umstellung.
+		Diese Meldung kommt nicht aus `form`; `form` bliebe hier für immer `null`, und
+		nach einem Wegdrücken käme auch die nächste Tilgung nicht mehr an.
 	-->
-	<p class="meldung gut" role="status">«{data.getilgt}» ist getilgt.</p>
+	<p class="meldung gut" role="status">{data.getilgt}</p>
 {/if}
 
 <!--

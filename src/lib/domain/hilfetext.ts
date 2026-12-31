@@ -103,6 +103,7 @@ function satzanfaenge(text: string): number[] {
 	const muster = /[.!?](\*\*|»|\))*\s+(?=[«*A-ZÄÖÜ])/g;
 	for (const treffer of text.matchAll(muster)) {
 		const ende = treffer.index!;
+		// eslint-disable-next-line regexp/no-super-linear-move -- nur die eigenen Hilfetexte
 		const wort = /([A-Za-zÄÖÜäöü]+)$/.exec(text.slice(0, ende))?.[1]?.toLowerCase();
 		if (wort && ABKUERZUNGEN.has(wort)) continue;
 		const naechster = ende + treffer[0].length;

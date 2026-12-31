@@ -11,6 +11,16 @@
 export const FEHLVERSUCHE_BIS_SPERRE = 5;
 
 /**
+ * Dasselbe über **alle** bekannten Geräte und Sitzungen eines Kontos zusammen.
+ *
+ * Jedes bekannte Gerät zählt für sich (Entscheid 0102). Ein neues Gerät oder eine
+ * neue Sitzung entsteht aber mit jeder Anmeldung, und die Zahl der Versuche soll
+ * nicht mit ihnen wachsen. Fremde Geräte zählen hier nicht mit, sie können ein
+ * bekanntes also weiterhin nicht aufhalten.
+ */
+export const FEHLVERSUCHE_BEKANNTE_GERAETE = 15;
+
+/**
  * Wartezeit in Sekunden, gestaffelt nach der Zahl der Fehlversuche.
  *
  * Bewusst nicht unbegrenzt wachsend: Eine Sperre von Stunden würde im
@@ -42,18 +52,19 @@ export const FENSTER_SEKUNDEN = 900;
 export function pruefeSperre(
 	fehlversuche: Fehlversuch[],
 	jetzt: number,
-	fensterSekunden: number = FENSTER_SEKUNDEN
+	fensterSekunden: number = FENSTER_SEKUNDEN,
+	abFehlversuchen: number = FEHLVERSUCHE_BIS_SPERRE
 ): Sperrzustand {
 	const fenstergrenze = jetzt - fensterSekunden * 1000;
 	const imFenster = fehlversuche
 		.filter((v) => v.zeitpunkt > fenstergrenze)
 		.sort((a, b) => a.zeitpunkt - b.zeitpunkt);
 
-	if (imFenster.length < FEHLVERSUCHE_BIS_SPERRE) {
+	if (imFenster.length < abFehlversuchen) {
 		return { gesperrt: false, verbleibendSekunden: null, beruecksichtigteVersuche: imFenster.length };
 	}
 
-	const ueberzaehlige = imFenster.length - FEHLVERSUCHE_BIS_SPERRE;
+	const ueberzaehlige = imFenster.length - abFehlversuchen;
 	const stufe = Math.min(ueberzaehlige, STAFFELUNG_SEKUNDEN.length - 1);
 	const wartezeit = STAFFELUNG_SEKUNDEN[stufe];
 

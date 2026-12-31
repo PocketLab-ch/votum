@@ -289,10 +289,7 @@ export const FELDWEGE = {
 	'GET /abmelden': { ohne: 'eine Seite ohne Load, nur die Aktion darunter' },
 	'POST /abmelden?/default': { ohne: 'beendet die eigene Sitzung, liest kein Feld' },
 
-	'GET /betreiber': {
-		keineKennung: { geloescht: 'Anzeigetext nach dem Löschen, keine Kennung' },
-		ohne: 'Einstellungen des eigenen Betreibers; «geloescht» ist ein Satz, keine Kennung'
-	},
+	'GET /betreiber': { ohne: 'Einstellungen des eigenen Betreibers, liest kein Feld' },
 	'POST /betreiber?/briefkopf': { ohne: 'Briefkopf des eigenen Betreibers (Datei, Höhe), keine Kennung' },
 	'POST /betreiber?/bezeichnung': { ohne: 'Name des eigenen Betreibers' },
 	'POST /betreiber?/kihinweise': { ohne: 'zwei Schalter des eigenen Betreibers' },
@@ -311,7 +308,8 @@ export const FELDWEGE = {
 		]
 	},
 
-	'GET /betreiber/benutzer': { ohne: 'Kontenliste des eigenen Betreibers, liest kein Feld' },
+	'GET /betreiber/benutzer': { ohne: 'Kontenliste des eigenen Betreibers, liest nur den Ausgang der Bestätigung' },
+	'POST /betreiber/benutzer?/ausweisen': { ohne: 'nimmt nur das eigene Kennwort, keine Kennung' },
 	'POST /betreiber/benutzer?/anlegen': { ohne: 'legt ein neues Konto an, nimmt keine bestehende Kennung' },
 	...Object.fromEntries(
 		[
@@ -415,7 +413,8 @@ export const FELDWEGE = {
 	},
 	'POST /betreiber/dienste?/uebernehmen': { ohne: 'übernimmt aus der Umgebung, liest kein Feld' },
 
-	'GET /betreiber/saalgeraete': { ohne: 'Geräteliste des eigenen Betreibers, liest kein Feld' },
+	'GET /betreiber/saalgeraete': { ohne: 'Geräteliste des eigenen Betreibers, liest nur den Ausgang der Bestätigung' },
+	'POST /betreiber/saalgeraete?/ausweisen': { ohne: 'nimmt nur das eigene Kennwort, keine Kennung' },
 	'POST /betreiber/saalgeraete?/einrichten': { ohne: 'richtet das eigene Gerät ein, nur ein Name' },
 	'POST /betreiber/saalgeraete?/eintragen': {
 		keineKennung: { code: 'Gerätecode zum Eintragen, verweist auf keine Zeile' },
@@ -495,10 +494,7 @@ export const FELDWEGE = {
 	'POST /konto?/verknuepfungLoesen': { ohne: 'das eigene Konto, liest kein Feld' },
 	'POST /konto?/kennwort': { ohne: 'das eigene Kennwort, keine Kennung' },
 
-	'GET /personen': {
-		keineKennung: { geloescht: 'Anzeigetext nach dem Löschen, keine Kennung' },
-		ohne: 'Liste des eigenen Betreibers'
-	},
+	'GET /personen': { ohne: 'Liste des eigenen Betreibers' },
 	'POST /personen?/anlegen': { ohne: 'legt eine neue Person an, nimmt keine bestehende Kennung' },
 	'POST /personen?/sammelArchivieren': {
 		versuche: [
@@ -599,10 +595,7 @@ export const FELDWEGE = {
 		}))
 	},
 
-	'GET /versammlungen': {
-		keineKennung: { geloescht: 'Anzeigetext nach dem Löschen, keine Kennung' },
-		ohne: 'Liste des eigenen Betreibers'
-	},
+	'GET /versammlungen': { ohne: 'Liste des eigenen Betreibers' },
 	'POST /versammlungen?/sammelArchivieren': {
 		versuche: [
 			{
@@ -879,7 +872,7 @@ export const OFFENE_WEGE = {
 	'POST /anmelden?/default': { ohne: 'Benutzername und Kennwort, keine Kennung' },
 	'GET /anmelden/erste': { ohne: 'Maske für den Einmalcode, liest nur den Keks der wartenden Person' },
 	'POST /anmelden/erste?/default': { ohne: 'nimmt den Einmalcode, keine Kennung' },
-	'GET /anmelden/authentik': { ohne: 'beginnt die Anmeldung bei Authentik, liest kein Feld' },
+	'GET /anmelden/authentik': { ohne: 'beginnt die Anmeldung bei Authentik; `weiter` ist ein Pfad der Anwendung, keine Kennung' },
 	'GET /anmelden/authentik/zurueck': {
 		ohne: 'Rückkehr von Authentik; `code` und `state` gehören dem Anmeldeablauf, keine Zeile'
 	},

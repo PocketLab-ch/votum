@@ -425,7 +425,8 @@ Kopfzeile, «Mein Konto». Das bisherige ist dabei anzugeben. Der Wechsel beende
 die übrigen angemeldeten Sitzungen, die eigene nicht.
 
 Ein **vergessenes** Kennwort setzt die Verwaltung unter «Betreiber → Konten
-führen» neu; dabei enden alle Sitzungen dieses Kontos. Für das eigene braucht es
+führen» neu; dabei enden alle Sitzungen dieses Kontos. Vorher bestätigt sie sich oben
+auf der Seite mit dem eigenen Kennwort oder über Authentik. Für das eigene braucht es
 ein anderes Verwaltungskonto. Beide Vorgänge stehen im
 Verlauf.
 
@@ -446,7 +447,7 @@ Es gibt **zwei Sperren**, gegen zwei verschiedene Angriffe:
 
 | Sperre | zählt | Schwelle | Staffelung |
 |---|---|---|---|
-| nach Benutzername | Fehlversuche auf dieses Konto | 5 in 15 Minuten | 30 s bis 5 Min. |
+| nach Benutzername | Fehlversuche auf dieses Konto, an einem bekannten Gerät die von dort | 5 in 15 Minuten, über alle bekannten Geräte zusammen 15 | 30 s bis 5 Min. |
 | nach Herkunft | **verschiedene Benutzernamen** von dieser Adresse | 8 in 15 Minuten | 1 bis 15 Min. |
 
 Die zweite zählt bewusst Namen und nicht Versuche: Im Versammlungsraum sitzen
@@ -454,12 +455,21 @@ Sitzungsleitung, Beamergerät und Notebook hinter einer Adresse. Wer sein eigene
 Kennwort zehnmal falsch tippt, bleibt dort unberührt. Über IPv6 zählt das Netz des
 Anschlusses (/64) als eine Adresse.
 
-**Bekannte Geräte hält die zweite Sperre nicht auf.** Hat sich jemand an einem
+**Bekannte Geräte halten fremde Fehlversuche nicht auf.** Hat sich jemand an einem
 Gerät schon einmal angemeldet, erkennt Votum es für dieses Konto wieder, 180 Tage
-lang. **Melden Sie sich deshalb vor der Versammlung einmal an dem Gerät an, das Sie
-im Saal benutzen.** Die Sperre nach Benutzername gilt auch dort.
+lang. Dort gilt die zweite Sperre nicht, und die erste rechnet nur mit den
+Fehlversuchen von diesem Gerät, dazu ab 15 mit denen aller bekannten Geräte des
+Kontos zusammen. **Melden Sie sich deshalb vor der Versammlung einmal
+an dem Gerät an, das Sie im Saal benutzen.**
 
-Auch das bisherige Kennwort unter «Mein Konto» zählt zur Sperre nach Benutzername.
+Auch das bisherige Kennwort unter «Mein Konto» und das eigene Kennwort beim Bestätigen
+in der Kontenliste zählen zur Sperre nach Benutzername, gerechnet für die laufende
+Anmeldung.
+
+Einen Benutzernamen, den es nicht gibt, schreibt Votum nirgends auf. In `login_attempt`
+stehen zu einem solchen Versuch Zeit, Adresse und ein Prüfwert, aus dem sich die Eingabe
+nach einem Neustart nicht mehr nachrechnen lässt; die Startseite nennt der Verwaltung,
+wie viele es in den letzten 24 Stunden waren.
 
 Beide Staffelungen sind absichtlich kurz: Eine Sperre von Stunden würde im
 Versammlungsraum die Sitzungsleitung aussperren und damit die Versammlung

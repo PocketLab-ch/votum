@@ -103,6 +103,12 @@ try {
 	if (!schritt(an.status === 303, `Verwaltung angemeldet (${an.status})`)) throw new Error('ohne Verwaltung kein Lauf');
 
 	const satz = `Pruef-Satz-${MARKE}-xZq`;
+	const vorher = await verwaltung('/betreiber/benutzer?/anlegen', {
+		displayName: PERSON.name, username: NAME, email: PERSON.email, rolle: 'chair', kennwort: satz, wiederholung: satz
+	});
+	schritt(vorher.status === 400 && /Bestätigen Sie zuerst/.test(vorher.text), `Ohne Bestätigung entsteht kein Konto (${vorher.status})`);
+	const bestaetigt = await verwaltung('/betreiber/benutzer?/ausweisen', { eigenes: KENNWORT });
+	schritt(bestaetigt.status === 200, `Die Verwaltung bestätigt sich mit ihrem Kennwort (${bestaetigt.status})`);
 	const neu = await verwaltung('/betreiber/benutzer?/anlegen', {
 		displayName: PERSON.name, username: NAME, email: PERSON.email, rolle: 'chair', kennwort: satz, wiederholung: satz
 	});
@@ -122,6 +128,14 @@ try {
 	const richtig = await person('/anmelden/erste', { code: code ?? '' });
 	schritt(richtig.status === 303 && richtig.ort === '/tage', `Der richtige führt ans Ziel (${richtig.status} ${richtig.ort})`);
 	schritt((await person('/konto')).status === 200, 'Danach besteht die Sitzung');
+
+	await person('/abmelden', {});
+	const nachAbmelden = await person('/anmelden/authentik');
+	schritt(new URL(nachAbmelden.ort).searchParams.get('prompt') === 'login', 'Nach dem Abmelden verlangt Authentik das Kennwort neu');
+	const wieder = await ueberAuthentik(person);
+	schritt(wieder.status === 303 && wieder.ort === '/tage', `Danach geht es wieder hinein (${wieder.ort})`);
+	const spaeter = await person('/anmelden/authentik');
+	schritt(!new URL(spaeter.ort).searchParams.has('prompt'), 'Und der nächste Anlauf verlangt es nicht mehr');
 
 	const verlauf = await person('/verlauf?bereich=user');
 	schritt(verlauf.status === 200 && !verlauf.text.includes(PERSON.email), 'Die Sitzungsleitung liest im Verlauf keine Kontoereignisse');

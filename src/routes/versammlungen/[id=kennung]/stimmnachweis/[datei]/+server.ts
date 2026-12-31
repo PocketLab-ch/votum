@@ -31,8 +31,12 @@ import type { RequestHandler } from './$types';
  * andere Richtung ist ausgeschlossen, und das ist die wichtigere: Schlägt das
  * Schreiben fehl, wirft es, und dann geht kein Blatt heraus. Kein Blatt ohne
  * Spur, eher eine Spur ohne Blatt.
+ *
+ * **Ein POST und kein Verweis**, wie bei den Zugangskarten: Herausgeben ist eine
+ * Handlung, und SvelteKit nimmt sie nur aus Votum selbst an. Die übrigen Unterlagen
+ * bleiben Verweise; dort darf der Vermerk fehlen (`server/eigenerabruf.ts`), hier nicht.
  */
-export const GET: RequestHandler = async ({ locals, params }) => {
+export const POST: RequestHandler = async ({ locals, params }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 
 	const versammlung = await holeVersammlung(locals.benutzer.operatorId, params.id);

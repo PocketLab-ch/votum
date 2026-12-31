@@ -12,7 +12,10 @@
  */
 import { createHash, randomBytes } from 'node:crypto';
 import { AUTHENTIK_CLIENT_ID, AUTHENTIK_CLIENT_SECRET, AUTHENTIK_ISSUER } from '$app/env/private';
+import type postgres from 'postgres';
 import { alsBetreiber, sql } from './db';
+import { erreichbarkeitsfrage, PRUEFUNG_HOECHSTENS_MS } from './erreichbarkeit';
+import { sperreKonten } from './kontensperre';
 import { liesJson } from './fremdantwort';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
@@ -20,9 +23,11 @@ import { ERREICHBARKEIT_ZEITLIMIT_MS, type Erreichbarkeit } from '#lib/domain/an
 import {
 	darfErstverknuepfen,
 	nachgezogeneAngaben,
+	namensschluessel,
 	normalisiereEmail
 } from '#lib/domain/kontoverknuepfung.js';
 import type { Rolle } from '#lib/domain/rollen.js';
+import { ohneSchluss } from '#lib/domain/textgrenzen.js';
 import { normalisiere } from '#lib/domain/zugang.js';
 import type { AngemeldeterBenutzer } from './auth';
 
@@ -36,6 +41,22 @@ import type { AngemeldeterBenutzer } from './auth';
 export const ZUSTAND_COOKIE = 'versammlung_oidc_zustand';
 export const PRUEFER_COOKIE = 'versammlung_oidc_pruefer';
 export const ZIEL_COOKIE = 'versammlung_oidc_ziel';
+/** Gesetzt, wenn der Anlauf eine Bestätigung ist und keine Anmeldung (`anlaufBestaetigung`). */
+export const BESTAETIGUNG_COOKIE = 'versammlung_oidc_bestaetigung';
+
+/**
+ * Steht an einem Gerät, an dem sich jemand abgemeldet hat, bis zur nächsten
+ * gelungenen Anmeldung über Authentik. So lange verlangt jeder Anlauf dort das
+ * Kennwort neu: Die Sitzung bei Authentik läuft weiter, und am Notebook im Saal
+ * sitzt vielleicht schon die nächste Person (Entscheid 0105).
+ */
+export const ABGEMELDET_COOKIE = 'votum_abgemeldet';
+/** Dasselbe für den Zugang der Eigentümer; ein Keks gilt nur unter seinem Pfad. */
+export const ABGEMELDET_ZUGANG_COOKIE = 'votum_abgemeldet_z';
+export const ABGEMELDET_SEKUNDEN = 90 * 24 * 3600;
+
+/** So alt darf eine Anmeldung bei Authentik höchstens sein, wenn eine neue verlangt ist. */
+const NEUANMELDUNG_HOECHSTALTER_SEKUNDEN = 30;
 
 /** Pfad, auf den die Anlaufkekse begrenzt sind. */
 export const OIDC_KEKSPFAD = '/anmelden';
@@ -47,7 +68,7 @@ export interface AuthentikEinstellungen {
 }
 
 export function einstellungen(): AuthentikEinstellungen | null {
-	const aussteller = AUTHENTIK_ISSUER?.replace(/\/+$/, '');
+	const aussteller = ohneSchluss(AUTHENTIK_ISSUER ?? '', /\//);
 	const clientId = AUTHENTIK_CLIENT_ID;
 	const clientSecret = AUTHENTIK_CLIENT_SECRET;
 	if (!aussteller || !clientId || !clientSecret) return null;
@@ -84,37 +105,24 @@ export function anbieterUrsprung(): string[] {
  * Telefonen zugleich geöffnet, und vierzehn Prüfungen mit je zwei Sekunden
  * Zeitlimit wären vierzehnmal dieselbe Auskunft.
  */
-let gemerkt: { bis: number; wert: Erreichbarkeit } | null = null;
+const antwortet = erreichbarkeitsfrage(async (aussteller) => {
+	const antwort = await fetch(`${aussteller}/.well-known/openid-configuration`, {
+		signal: AbortSignal.timeout(PRUEFUNG_HOECHSTENS_MS)
+	});
+	return antwort.ok;
+});
 
 export async function pruefeErreichbarkeit(): Promise<Erreichbarkeit> {
 	const e = einstellungen();
 	if (!e) return 'nicht_eingerichtet';
 
-	if (gemerkt && Date.now() < gemerkt.bis) return gemerkt.wert;
-
-	let wert: Erreichbarkeit = 'nicht_erreichbar';
-	try {
-		const antwort = await fetch(`${e.aussteller}/.well-known/openid-configuration`, {
-			signal: AbortSignal.timeout(ERREICHBARKEIT_ZEITLIMIT_MS)
-		});
-		wert = antwort.ok ? 'erreichbar' : 'nicht_erreichbar';
-	} catch {
-		// Zeitüberschreitung, DNS, kein Netz — für die Anmeldeseite dasselbe.
-		wert = 'nicht_erreichbar';
-	}
-
-	// Erreichbar wird länger gemerkt als nicht erreichbar: Kommt das Netz
-	// zurück, soll der bequeme Weg rasch wieder erscheinen; fällt es aus, soll
-	// die Seite nicht minutenlang einen Knopf zeigen, der ins Leere führt.
-	gemerkt = { wert, bis: Date.now() + (wert === 'erreichbar' ? 60_000 : 15_000) };
-	return wert;
+	return (await antwortet(e.aussteller)) ? 'erreichbar' : 'nicht_erreichbar';
 }
 
 interface Konfiguration {
 	authorization_endpoint: string;
 	token_endpoint: string;
 	userinfo_endpoint: string;
-	end_session_endpoint?: string;
 }
 
 async function konfiguration(e: AuthentikEinstellungen): Promise<Konfiguration> {
@@ -141,7 +149,7 @@ export interface Anlauf {
 /**
  * Beginnt einen Anmeldeanlauf.
  *
- * **`erneut` erzwingt die Anmeldemaske** (`prompt=login`). Ohne sie nimmt
+ * **`erneut` erzwingt die Anmeldemaske** (`prompt=login` und `max_age`). Ohne sie nimmt
  * Authentik stillschweigend die Sitzung, die im Browser schon offen ist — das
  * ist der Sinn einer einmaligen Anmeldung und im Regelfall richtig.
  *
@@ -185,7 +193,14 @@ export async function beginneAnmeldung(
 	// `login` und nicht `select_account`: Ersteres verlangen alle Anbieter
 	// gleichermassen, Letzteres kennt nicht jeder — und ein Anlauf, der an einem
 	// nicht unterstützten Wert scheitert, hilft niemandem weiter.
-	if (u.erneut) p.set('prompt', 'login');
+	if (u.erneut) {
+		p.set('prompt', 'login');
+		// Das Höchstalter dazu: Authentik beachtet `prompt=login` je Browsersitzung nur,
+		// bis sich dort einmal jemand neu angemeldet hat. `max_age` prüft es jedes Mal. Nicht
+		// kürzer: Der Rückweg von der Maske braucht selbst einige Sekunden, und eine dann
+		// schon wieder zu alte Anmeldung führte im Kreis.
+		p.set('max_age', String(NEUANMELDUNG_HOECHSTALTER_SEKUNDEN));
+	}
 
 	return { url: `${k.authorization_endpoint}?${p}`, zustand, pruefer };
 }
@@ -195,6 +210,25 @@ export interface AuthentikPerson {
 	benutzername: string;
 	anzeigename: string;
 	email: string | null;
+	/** Wann sich die Person bei Authentik angemeldet hat; `null`, wenn er es nicht sagt. */
+	angemeldetUm?: Date | null;
+}
+
+/**
+ * Der Zeitpunkt der Anmeldung (`auth_time`) aus dem Ausweis.
+ *
+ * **Ohne Prüfung der Unterschrift**, und das ist hier zulässig (OpenID Connect
+ * Core, 3.1.3.7, Ziffer 6): Der Ausweis kommt nicht über den Browser, sondern in
+ * der Antwort auf den eigenen, mit dem Geheimnis des Klienten bezeugten Aufruf.
+ */
+function anmeldezeit(ausweis: string | undefined): Date | null {
+	try {
+		const angaben = JSON.parse(Buffer.from(ausweis?.split('.')[1] ?? '', 'base64url').toString('utf8'));
+		const t = angaben.auth_time;
+		return typeof t === 'number' && Number.isFinite(t) ? new Date(t * 1000) : null;
+	} catch {
+		return null;
+	}
 }
 
 /** Tauscht den Code gegen die Angaben zur Person. */
@@ -224,7 +258,7 @@ export async function holePerson(
 	if (!antwort.ok) {
 		throw new Error(`Der Tausch des Codes scheiterte (${antwort.status}).`);
 	}
-	const marken = await liesJson<{ access_token?: string }>(antwort);
+	const marken = await liesJson<{ access_token?: string; id_token?: string }>(antwort);
 	if (!marken.access_token) throw new Error('Authentik lieferte keine Zugriffsmarke.');
 
 	const person = await fetch(k.userinfo_endpoint, {
@@ -245,7 +279,8 @@ export async function holePerson(
 		subject: p.sub,
 		benutzername: p.preferred_username ?? p.sub,
 		anzeigename: p.name ?? p.preferred_username ?? p.sub,
-		email: p.email ?? null
+		email: p.email ?? null,
+		angemeldetUm: anmeldezeit(marken.id_token)
 	};
 }
 
@@ -307,6 +342,28 @@ async function vermerkeAbweisung(
 }
 
 /**
+ * Ob schon ein anderes Konto dieses Betreibers so heisst.
+ *
+ * Der Name steht in Protokoll, Verlauf und Siegel für die Person, die gehandelt
+ * hat. Von aussen kommt deshalb keiner, den ein anderes Konto trägt; dann bleibt
+ * der bisherige. Heissen zwei Personen wirklich gleich, trägt es die Verwaltung
+ * in der Kontenliste ein. Verglichen wird ohne Rücksicht auf Gross und Klein,
+ * Leerzeichen und unsichtbare Zeichen.
+ */
+async function nameVergeben(
+	tx: postgres.TransactionSql,
+	operatorId: string,
+	kontoId: string,
+	name: string
+): Promise<boolean> {
+	const andere = await tx<{ display_name: string }[]>`
+		SELECT display_name FROM app_user WHERE operator_id = ${operatorId} AND id <> ${kontoId}
+	`;
+	const gesucht = namensschluessel(name);
+	return andere.some((k) => namensschluessel(k.display_name) === gesucht);
+}
+
+/**
  * Zieht Name und Adresse aus Authentik nach.
  *
  * **Authentik führt die Angaben zur Person** (ADR-0004). Wer dort heiratet und
@@ -338,7 +395,18 @@ async function zieheAngabenNach(
 		// **Unter dem gewöhnlichen Zeilenschutz**, nicht über eine Funktion mit
 		// erhöhten Rechten: Der Betreiber ist an dieser Stelle bekannt, also gibt
 		// es keinen Grund, die Regel zu umgehen.
-		await alsBetreiber(operatorId, async (tx) => {
+		return await alsBetreiber(operatorId, async (tx) => {
+			await sperreKonten(tx, operatorId);
+			if (
+				soll.displayName !== bisher.displayName &&
+				(await nameVergeben(tx, operatorId, benutzerId, soll.displayName))
+			) {
+				// Kein Eintrag im Verlauf: Es geschah nichts, und er stünde nach jeder
+				// Anmeldung wieder da.
+				console.warn('[anmelden/authentik] Name nicht übernommen: ein anderes Konto trägt ihn');
+				soll.displayName = bisher.displayName;
+			}
+			if (soll.displayName === bisher.displayName && soll.email === bisher.email) return bisher;
 			await tx`
 				UPDATE app_user
 				SET display_name = ${soll.displayName}, email = ${soll.email}
@@ -362,8 +430,8 @@ async function zieheAngabenNach(
 					}
 				)
 			);
+			return soll;
 		});
-		return soll;
 	} catch (fehler) {
 		/*
 		 * **Und die gemeldeten Angaben sind dann die alten** (Code-Review
@@ -577,6 +645,13 @@ export async function findeBenutzer(
 			{ anzeigename: person.anzeigename, email: person.email },
 			{ displayName: kandidat.display_name, email: kandidat.email }
 		);
+		await sperreKonten(tx, kandidat.operator_id);
+		if (
+			angaben.displayName !== kandidat.display_name &&
+			(await nameVergeben(tx, kandidat.operator_id, kandidat.id, angaben.displayName))
+		) {
+			angaben.displayName = kandidat.display_name;
+		}
 		const pruefwert = einmalcodePruefwert(einmalcode);
 		const [stand] = await tx<{ passt: boolean }[]>`
 			SELECT (oidc_link_code_hash IS NOT DISTINCT FROM ${pruefwert}) AS passt
@@ -698,20 +773,5 @@ export async function vermerkeRueckfall(handelnder: Handelnder): Promise<void> {
 		});
 	} catch (fehler) {
 		console.error('Rückfall-Vermerk nicht geschrieben:', fehler);
-	}
-}
-
-/** Die Adresse zum Abmelden bei Authentik, sofern sie bekannt ist. */
-export async function abmeldeUrl(): Promise<string | null> {
-	const e = einstellungen();
-	if (!e) return null;
-	try {
-		const k = await konfiguration(e);
-		return k.end_session_endpoint ?? null;
-	} catch {
-		// Nicht erreichbar: Die lokale Sitzung wird trotzdem beendet. Eine
-		// Abmeldung, die an einem unerreichbaren Dienst scheitert, liesse den
-		// Benutzer angemeldet zurück — das Gegenteil des Gewollten.
-		return null;
 	}
 }

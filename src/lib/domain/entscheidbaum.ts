@@ -10,6 +10,7 @@
  * Keine Rechtsregel steht hier im Code (AD-4). Diese Datei kennt die Gestalt des
  * Regelwerks, nicht seinen Inhalt.
  */
+import { pruefeGrund } from './textgrenzen';
 import { istKalendertag } from './datum';
 import { FachlicherFehler } from './gemeinschaft';
 import { ALLE, EINFACHE_MEHRHEIT, mehrheitsschwelle, nurNachWertquoten, quotenschwelle, type Schwelle } from './mehrheit';
@@ -966,11 +967,14 @@ export function verlangeBetroffeneAmMehr(
  * Wirft, wenn eine Antwort nicht zur erreichten Frage gehört. Das ist wichtiger,
  * als es aussieht: Kämen Antworten aus einer Adresszeile still durch, liesse
  * sich ein Ergebnis zusammenstellen, das der Baum nie hergibt.
+ *
+ * Die Absagen nennen den Wert nicht: Er kommt aus der Adresse, und was dort steht,
+ * spricht Votum nicht als eigene Meldung aus.
  */
 export function laufe(rw: Regelwerk, astId: string, antwortIds: string[] = []): Lauf {
 	const ast = rw.aeste.find((a) => a.id === astId);
 	if (!ast) {
-		throw new FachlicherFehler('ast_unbekannt', `Der Einstieg «${astId}» ist unbekannt.`, 'ast');
+		throw new FachlicherFehler('ast_unbekannt', 'Dieser Einstieg in den Entscheidbaum ist unbekannt.', 'ast');
 	}
 
 	const schritte: Schritt[] = [];
@@ -989,7 +993,7 @@ export function laufe(rw: Regelwerk, astId: string, antwortIds: string[] = []): 
 		if (!antwort) {
 			throw new FachlicherFehler(
 				'antwort_passt_nicht',
-				`Die Antwort «${antwortId}» gehört nicht zur Frage «${frage.id}».`,
+				'Eine der Antworten gehört nicht zur Frage, die der Entscheidbaum dort stellt.',
 				'pfad'
 			);
 		}
@@ -1293,6 +1297,7 @@ export function pruefeBegruendung(begruendung: string): string {
 			'begruendung'
 		);
 	}
+	pruefeGrund(text, 'Die Begründung', 'begruendung');
 	return text;
 }
 
@@ -1312,6 +1317,7 @@ export function setzeErfordernis(
 	pruefeWaehlbar(typ);
 	const def = typdefinition(rw, typ);
 	const text = begruendung?.trim() || undefined;
+	pruefeGrund(text, 'Die Begründung', 'begruendung');
 
 	/*
 	 * Die Bezugsgrösse ist wählbar, wo sie es sein darf. Der Typ sagt, **wie

@@ -9,6 +9,7 @@ import { holeTraktanden } from '#lib/server/traktanden.js';
 import { erzeugeTraktandenliste, type Ausprägung } from '#lib/server/pdf/traktandenliste.js';
 import { vermerkeAusfallunterlage } from '#lib/server/ausfallsicherung.js';
 import { vermerkeTraktandenliste } from '#lib/server/unterlagenvermerk.js';
+import { istEigenerAbruf } from '#lib/server/eigenerabruf.js';
 import type { RequestHandler } from './$types';
 
 /**
@@ -22,7 +23,7 @@ import type { RequestHandler } from './$types';
  * Mit der Freigabe ändert sich daran nichts, weil sich die Traktanden dann nicht
  * mehr ändern. Ins Abschlusspaket (Welle 2) kommt eine feste Fassung.
  */
-export const GET: RequestHandler = async ({ locals, params, url }) => {
+export const GET: RequestHandler = async ({ locals, params, url, request }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 
 	const versammlung = await holeVersammlung(locals.benutzer.operatorId, params.id);
@@ -73,11 +74,13 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 		userId: locals.benutzer.id,
 		label: locals.benutzer.displayName
 	};
-	await vermerkeTraktandenliste(handelnder, params.id);
+	if (istEigenerAbruf(request)) {
+		await vermerkeTraktandenliste(handelnder, params.id);
 
-	// Der Ausweichplan gehört in die Vorbereitung: Die Leiste zeigt ihn erst
-	// als erledigt, wenn jede Unterlage geholt wurde.
-	await vermerkeAusfallunterlage(handelnder, params.id, 'traktanden');
+		// Der Ausweichplan gehört in die Vorbereitung: Die Leiste zeigt ihn erst
+		// als erledigt, wenn jede Unterlage geholt wurde.
+		await vermerkeAusfallunterlage(handelnder, params.id, 'traktanden');
+	}
 
 	return new Response(bytes as BodyInit, { headers: kopfzeilen });
 };

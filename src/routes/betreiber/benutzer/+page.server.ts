@@ -1,4 +1,4 @@
-import { error, fail } from '@sveltejs/kit';
+import { error, fail, type Cookies } from '@sveltejs/kit';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import {
 	ROLLEN,
@@ -21,6 +21,9 @@ import {
 	loeseVerknuepfung
 } from '#lib/server/benutzer.js';
 import { istEingerichtet } from '#lib/server/authentik.js';
+import { SITZUNGS_COOKIE } from '#lib/server/auth.js';
+import { bestaetigeMitKennwort, holeBestaetigung, holeBestaetigungslage, verlangeBestaetigung } from '#lib/server/bestaetigung.js';
+import { BESTAETIGUNG_MINUTEN } from '#lib/domain/bestaetigung.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
@@ -40,12 +43,23 @@ import type { Actions, PageServerLoad } from './$types';
  *
  * Gefunden im Durchlauf vom 13.08.2026: Die Sitzungsleitung sah die ganze
  * Liste. Ändern konnte sie nichts — aber lesen genügt hier schon.
+ *
+ * **Was Zugang gibt, verlangt eine Bestätigung** (Entscheid 0103): Konto anlegen,
+ * Kennwort setzen, Rolle oder Adresse ändern, erste Anmeldung öffnen, wieder in
+ * Dienst stellen. Frei bleibt, was Zugang nimmt; ausser Dienst stellen soll
+ * sofort gehen. Jede Aktion prüft es selbst, die Seite zeigt es nur an.
  */
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, cookies, url }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 	if (!darfStammdatenAendern(locals.benutzer.role)) error(403, VERWALTUNG_VORBEHALTEN);
+	const konten = await holeKonten(locals.benutzer.operatorId);
 	return {
-		konten: await holeKonten(locals.benutzer.operatorId),
+		konten,
+		bestaetigung: await holeBestaetigungslage(
+			locals.benutzer,
+			cookies.get(SITZUNGS_COOKIE),
+			url.searchParams.get('bestaetigung')
+		),
 		eigenesKonto: locals.benutzer.id,
 		rollen: ROLLEN.map((r) => ({ wert: r, name: rolleInWorten(r) })),
 		mindestlaenge: MINDESTLAENGE,
@@ -60,6 +74,12 @@ function handelnder(locals: App.Locals) {
 		userId: locals.benutzer.id,
 		label: locals.benutzer.displayName
 	};
+}
+
+/** Sagt ab, wenn diese Sitzung nicht bestätigt ist; der erste Schritt jeder Aktion, die Zugang gibt. */
+async function bestaetigt({ locals, cookies }: { locals: App.Locals; cookies: Cookies }): Promise<void> {
+	if (!locals.benutzer) error(401, 'Nicht angemeldet');
+	await verlangeBestaetigung(locals.benutzer, cookies.get(SITZUNGS_COOKIE));
 }
 
 /** Ein fachlicher Fehler wird zur Meldung am Feld, nicht zu einem Absturz. */
@@ -82,18 +102,31 @@ async function versuche<T>(
 }
 
 export const actions: Actions = {
-	anlegen: async ({ request, locals }) => {
+	/** Nicht «bestaetigen»: So heisst im Haus der Einlass, und `papiereingang.test.ts` sucht danach. */
+	ausweisen: async ({ request, locals, cookies }) => {
+		if (!locals.benutzer) error(401, 'Nicht angemeldet');
+		const benutzer = locals.benutzer;
 		const d = await request.formData();
 		return versuche(
-			() =>
-				legeKontoAn(handelnder(locals), {
+			() => bestaetigeMitKennwort(benutzer, String(d.get('eigenes') ?? ''), cookies.get(SITZUNGS_COOKIE)),
+			() => ({ hinweis: `Bestätigt. Sie können Konten jetzt ${BESTAETIGUNG_MINUTEN} Minuten lang ändern.` })
+		);
+	},
+
+	anlegen: async ({ request, locals, cookies }) => {
+		const d = await request.formData();
+		return versuche(
+			async () => {
+				await bestaetigt({ locals, cookies });
+				return legeKontoAn(handelnder(locals), {
 					username: text(d.get('username')),
 					displayName: text(d.get('displayName')),
 					email: text(d.get('email')),
 					rolle: text(d.get('rolle')) as Rolle,
 					kennwort: String(d.get('kennwort') ?? ''),
 					wiederholung: String(d.get('wiederholung') ?? '')
-				}),
+				});
+			},
 			(konto) => ({
 				hinweis: `Konto «${konto.username}» ist angelegt.`,
 				einmalcode:
@@ -108,16 +141,18 @@ export const actions: Actions = {
 		);
 	},
 
-	kennwort: async ({ request, locals }) => {
+	kennwort: async ({ request, locals, cookies }) => {
 		const d = await request.formData();
 		return versuche(
-			() =>
-				setzeKennwort(
+			async () => {
+				await bestaetigt({ locals, cookies });
+				return setzeKennwort(
 					handelnder(locals),
 					text(d.get('konto')),
 					String(d.get('kennwort') ?? ''),
 					String(d.get('wiederholung') ?? '')
-				),
+				);
+			},
 			({ entwertet }) => ({
 				hinweis:
 					'Das Kennwort ist gesetzt.' +
@@ -128,15 +163,20 @@ export const actions: Actions = {
 		);
 	},
 
-	rolle: async ({ request, locals }) => {
+	rolle: async ({ request, locals, cookies }) => {
 		const d = await request.formData();
 		return versuche(
-			() => aendereRolle(handelnder(locals), text(d.get('konto')), text(d.get('rolle')) as Rolle),
+			async () => {
+				await bestaetigt({ locals, cookies });
+				return aendereRolle(handelnder(locals), text(d.get('konto')), text(d.get('rolle')) as Rolle);
+			},
 			() => ({ hinweis: 'Die Rolle ist geändert.' })
 		);
 	},
 
-	angaben: async ({ request, locals }) => {
+	angaben: async ({ request, locals, cookies }) => {
+		if (!locals.benutzer) error(401, 'Nicht angemeldet');
+		const bis = await holeBestaetigung(locals.benutzer, cookies.get(SITZUNGS_COOKIE));
 		const d = await request.formData();
 		return versuche(
 			() =>
@@ -144,7 +184,8 @@ export const actions: Actions = {
 					handelnder(locals),
 					text(d.get('konto')),
 					text(d.get('displayName')),
-					text(d.get('email'))
+					text(d.get('email')),
+					bis !== null
 				),
 			() => ({ hinweis: 'Name und Adresse sind gespeichert.' })
 		);
@@ -157,11 +198,14 @@ export const actions: Actions = {
 	 * öffnet, muss jemandem sagen können, bis wann er sich anmelden soll; eine
 	 * Meldung ohne die Frist zwänge dazu, sie in der Liste nachzuschlagen.
 	 */
-	verknuepfung: async ({ request, locals }) => {
+	verknuepfung: async ({ request, locals, cookies }) => {
 		const d = await request.formData();
 		const offen = text(d.get('offen')) === 'ja';
 		return versuche(
-			() => setzeVerknuepfungsfenster(handelnder(locals), text(d.get('konto')), offen),
+			async () => {
+				if (offen) await bestaetigt({ locals, cookies });
+				return setzeVerknuepfungsfenster(handelnder(locals), text(d.get('konto')), offen);
+			},
 			({ offenBis, einmalcode, username }) => ({
 				hinweis: offenBis
 					? `Die erste Anmeldung über Authentik steht bis zum ${datumLang(tagVon(offenBis))} offen.`
@@ -194,11 +238,14 @@ export const actions: Actions = {
 		);
 	},
 
-	dienst: async ({ request, locals }) => {
+	dienst: async ({ request, locals, cookies }) => {
 		const d = await request.formData();
 		const ausserDienst = text(d.get('ausserDienst')) === 'ja';
 		return versuche(
-			() => setzeAusserDienst(handelnder(locals), text(d.get('konto')), ausserDienst),
+			async () => {
+				if (!ausserDienst) await bestaetigt({ locals, cookies });
+				return setzeAusserDienst(handelnder(locals), text(d.get('konto')), ausserDienst);
+			},
 			({ entwertet }) => ({
 				hinweis: ausserDienst
 					? 'Das Konto steht ausser Dienst.' +

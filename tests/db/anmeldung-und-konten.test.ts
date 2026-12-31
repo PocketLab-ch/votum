@@ -252,8 +252,8 @@ describe('Zwei Verwaltungen, die einander ändern', () => {
 		const [a, b] = [await konto('einander-a', 'admin'), await konto('einander-b', 'admin')];
 		for (let i = 0; i < 15; i++) {
 			await Promise.all([
-				setzeAngaben(handelnder(a.id), b.id, `Beispiel B${i}`, ''),
-				setzeAngaben(handelnder(b.id), a.id, `Beispiel A${i}`, '')
+				setzeAngaben(handelnder(a.id), b.id, `Beispiel B${i}`, '', true),
+				setzeAngaben(handelnder(b.id), a.id, `Beispiel A${i}`, '', true)
 			]);
 		}
 	});

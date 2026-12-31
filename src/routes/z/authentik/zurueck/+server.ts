@@ -1,7 +1,8 @@
 import { redirect } from '@sveltejs/kit';
 import { keksSicher } from '#lib/server/keks.js';
 import { merkmalStimmt } from '#lib/domain/anmeldewege.js';
-import { holePerson, PRUEFER_COOKIE, ZUSTAND_COOKIE } from '#lib/server/authentik.js';
+import { vorDemAbmelden } from '#lib/domain/bestaetigung.js';
+import { ABGEMELDET_ZUGANG_COOKIE, holePerson, PRUEFER_COOKIE, ZUSTAND_COOKIE } from '#lib/server/authentik.js';
 import { beendeBisherigeSitzung, loeseAuthentikEin, setzeKeks } from '#lib/server/zugangssitzung.js';
 import { herkunft } from '#lib/server/herkunft.js';
 import type { RequestHandler } from './$types';
@@ -63,15 +64,23 @@ export const GET: RequestHandler = async ({ cookies, request, url }) => {
 	}
 
 	let kennung: string;
+	let nichtNeu = false;
 	try {
 		const person = await holePerson(code, pruefer, `${herkunft(url)}/z/authentik/zurueck`);
 		kennung = person.subject;
+		nichtNeu = vorDemAbmelden(person.angemeldetUm, Number(cookies.get(ABGEMELDET_ZUGANG_COOKIE)));
 	} catch (fehler) {
 		// Hier steht ausnahmsweise die Meldung des Dienstes dabei — sie nennt den
 		// Grund des Fehlschlags (Status, Zeitablauf) und keine Person.
 		halt(`Tausch beim Dienst: ${(fehler as Error)?.message ?? 'unbekannt'}`);
 		redirect(303, '/z?stand=authentik_aus');
 	}
+
+	if (nichtNeu) {
+		halt('Anmeldung von vor dem Abmelden');
+		redirect(303, '/z?stand=nicht_neu');
+	}
+	cookies.delete(ABGEMELDET_ZUGANG_COOKIE, { path: '/z', secure: keksSicher() });
 
 	const einloesung = await loeseAuthentikEin(kennung, request.headers.get('user-agent') ?? '');
 

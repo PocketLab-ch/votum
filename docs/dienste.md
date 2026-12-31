@@ -223,11 +223,35 @@ Protokolle und Verläufe bleiben unberührt:** `audit_entry.actor_label` und
 Handlung galt. Wer im März gehandelt hat, heisst dort weiterhin, wie er damals
 hiess — das ist bei einem Protokoll der Zweck und keine Nachlässigkeit.
 
+**Einen Namen, den schon ein anderes Konto trägt, übernimmt Votum nicht von dort.** Der
+bisherige bleibt. Folgt ein Name nicht nach, trägt ihn vielleicht schon ein anderes Konto,
+auch eines ausser Dienst, oder die neue Adresse gehört einem anderen Konto. Heissen zwei Personen wirklich gleich, trägt die Verwaltung den
+Namen in der Kontenliste ein.
+
 **Ein reines Authentik-Konto braucht kein Kennwort.** `benutzer-anlegen.mjs`
 verlangt zwar eines, aber es lässt sich danach entfernen
 (`UPDATE app_user SET password_hash = NULL WHERE username = …`). Die lokale
 Anmeldung weist ein solches Konto ab; hinein kommt es nur über Authentik. Das
 ist die sauberere Lage als ein Kennwort, das niemand kennt und niemand ändert.
+
+### Abmelden
+
+«Abmelden» gilt für Votum. Beim zentralen Dienst bleibt die Person für die übrigen
+Programme angemeldet, an diesem Gerät verlangt Votum bei «Mit Authentik anmelden»
+aber wieder das Kennwort. **Geben Sie ein gemeinsames Notebook weiter, melden Sie sich
+zusätzlich beim zentralen Dienst ab**, wenn dort andere Programme offen sind.
+
+### Bestätigen vor Änderungen an Konten und Saalgeräten
+
+Bevor die Verwaltung ein Konto anlegt, ein Kennwort setzt, Rolle oder Adresse ändert,
+eine erste Anmeldung öffnet oder ein Konto wieder in Dienst stellt, bestätigt sie sich
+in der Kontenliste: mit dem eigenen Kennwort oder mit einer neuen Anmeldung über
+Authentik. Das gilt 15 Minuten an diesem Gerät. «Ausser Dienst stellen» geht jederzeit.
+Dieselbe Bestätigung verlangt das Eintragen eines Saalgeräts, nicht das Widerrufen.
+
+Für die Bestätigung über Authentik muss der Dienst den Zeitpunkt der Anmeldung nennen
+(`auth_time` im Ausweis). Authentik führt die Angabe in seiner Beschreibung auf; probieren
+Sie die Bestätigung nach dem Einrichten einmal aus.
 
 ### Wenn Authentik nicht antwortet
 
@@ -656,7 +680,10 @@ Bezeichnung gesetzt. Das ist der verlässliche Teil.
 
 **Im Fliesstext wird zusätzlich gesucht.** «Sanierung Balkon Familie Meier» ist
 ein getippter Satz, und dort hilft keine Feldzuordnung. Gesucht wird gegen die
-Namen aus dem festgehaltenen Stand, in den Formen, in denen sie wirklich getippt
+Namen, die Votum zu dieser Gemeinschaft und den mit ihr verbundenen kennt:
+Eigentümer und ihre Vertretungen, Nutzniesser, Bevollmächtigte, Antragsteller,
+Vorsitz und Protokollführung. Steht als Antragsteller eine Firma, wird sie nur als Ganzes
+ersetzt, ein Gremium wie «Bauausschuss» gar nicht. Gesucht wird in den Formen, in denen sie wirklich getippt
 werden: «Meier», «Familie Meier», «A. Meier», «Meiers Antrag», «Mueller» ohne
 Umlaut. Was zurückkommt, ist wieder der Satz von vorher.
 
@@ -697,9 +724,10 @@ Deshalb die drei Riegel zusammen und nicht die Maskierung allein:
 
 1. Es geht nur hinaus, was die Prüfung **braucht** — keine Einheiten, keine
    Quoten, keine Zuordnung zu Personen.
-2. **Vor dem Senden lässt sich ansehen, was hinausgeht.** Wörtlich,
-   aufklappbar, jedes Mal — mit der Zahl der ersetzten Namen daneben. Wer dort
-   etwas stehen sieht, das nicht hinaus soll, ändert es im Traktandum.
+2. **Nach dem Senden lässt sich ansehen, was übermittelt wurde.** Wörtlich,
+   aufklappbar, jedes Mal, mit der Zahl der ersetzten Namen daneben. Vorher zeigt
+   Votum es nicht: Steht im Text ein Name, den es nicht kennt, gehört er vor dem
+   Klick heraus.
 3. Die Gemeinschaft entscheidet, ob überhaupt (Vorgabe: aus) — und der
    Betreiber, wohin. Bei einem Modell auf dem eigenen Rechner verlässt nichts
    davon das Haus.
@@ -775,6 +803,10 @@ auseinanderzuhalten. Ein **leeres** Schlüsselfeld heisst «unverändert», nich
 «löschen»: Sonst verlöre ein blosser Namenswechsel den Zugang, und bemerkt würde
 es erst im Saal. Zum Entfernen gibt es ein eigenes Häkchen.
 
+**Der Schlüssel gilt nur für den Anbieter, für den er eingetragen wurde.** Führt die
+neue Adresse zu einem anderen Server, verlangt Votum den Schlüssel dazu neu; ein anderer
+Pfad beim selben Anbieter behält ihn.
+
 ### Zwei Schalter beim Betreiber
 
 Unter **Betreiber** stehen zwei Angaben, die für die ganze Anlage gelten:
@@ -814,7 +846,15 @@ einsetzt, merkt von diesem Abschnitt nichts.
 ```bash
 VERSAMMLUNG_IMMOTOOL_URL=https://immotool.example.ch
 VERSAMMLUNG_IMMOTOOL_TOKEN=…
+# nur bei mehreren Betreibern in einer Installation:
+VERSAMMLUNG_IMMOTOOL_BETREIBER=<Kennung aus operator.id>
 ```
+
+**Die Anbindung gehört einem Betreiber.** Der Zugang gilt für die ganze Installation.
+Gibt es nur einen Betreiber, ist es seiner. Bei mehreren sieht sie nur der genannte;
+fehlt die Angabe, sieht sie keiner. Die Kennung nennt
+`SELECT id, name FROM operator` in der Datenbank. Die Liste der Liegenschaften sieht nur
+die Verwaltung, nicht die Sitzungsleitung.
 
 Der Schlüssel ist derselbe Wert, der in immotool als
 `IMMOTOOL_VERSAMMLUNG_EXPORT_TOKEN` steht. Erzeugen mit `openssl rand -hex 32`;

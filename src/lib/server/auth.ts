@@ -18,15 +18,18 @@ import { BENUTZERNAME_HOECHSTENS, HOECHSTLAENGE, UEBERLANGER_BENUTZERNAME } from
 import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
 import { SITZUNGSDAUER_SEKUNDEN } from '#lib/domain/anmeldeschutz.js';
 import { saalabsender } from '#lib/domain/saaldrossel.js';
-import { beginneVersuch, versuchGelungen } from './anmeldeversuche';
+import { beginneVersuch, versuchGelungen, zaehlname } from './anmeldeversuche';
+import { haltCodeversuchFest } from './codeversuche';
 
 export const SITZUNGS_COOKIE = 'versammlung_sitzung';
 
 /**
  * Das Merkmal eines Geräts, an dem sich jemand schon angemeldet hat.
  *
- * Es öffnet nichts. Es nimmt das Gerät für dieses Konto von der Sperre nach
- * Anschluss aus (Entscheid 0092), sonst nichts; die Sperre des Kontos gilt weiter.
+ * Es öffnet nichts. Für dieses Konto nimmt es das Gerät von der Sperre nach
+ * Anschluss aus (Entscheid 0092), und die Sperre des Kontos rechnet dort mit den
+ * Fehlversuchen von diesem Gerät, dazu mit höherer Schwelle mit denen aller bekannten
+ * Geräte (Entscheid 0102).
  * Deshalb überlebt es Abmelden und Kennwortwechsel.
  */
 export const GERAETE_COOKIE = 'votum_geraet';
@@ -101,16 +104,11 @@ export async function anmelden(
 	const anschluss = herkunft ? saalabsender(herkunft) : null;
 
 	// Über den Höchstlängen gibt es kein Konto und kein Kennwort
-	// (`domain/kennwort.ts`). Der Versuch läuft denselben Weg, zählt also als
-	// Fehlversuch, nur die Ableitung unten entfällt. Das verrät nichts: Es hängt
-	// allein an der Eingabe, nicht daran, ob es das Konto gibt.
+	// (`domain/kennwort.ts`). Der Versuch läuft denselben Weg und kostet dasselbe,
+	// abgeleitet wird unten aber ein fester Wert statt der langen Eingabe.
 	const nameZuLang = zeichenzahl(username) > BENUTZERNAME_HOECHSTENS;
 	const zuLang = nameZuLang || zeichenzahl(kennwort) > HOECHSTLAENGE;
 	if (nameZuLang) username = UEBERLANGER_BENUTZERNAME;
-
-	const bekannt = await pruefeGeraet(geraet, username);
-	const versuch = await beginneVersuch(username, jetzt, anschluss, bekannt.giltFuerNamen);
-	if (versuch.art === 'gesperrt') return versuch;
 
 	// Über eine eng umrissene Funktion mit SECURITY DEFINER, weil `app_user` dem
 	// Zeilenschutz unterliegt und der Betreiber beim Anmelden noch unbekannt ist
@@ -128,14 +126,22 @@ export async function anmelden(
 		}[]
 	>`SELECT * FROM anmeldedaten(${username})`;
 
-	const gueltig = zuLang
-		? false
-		: zeile?.password_hash && !zeile.disabled_at
+	const bekannt = await pruefeGeraet(geraet, username);
+	const versuch = await beginneVersuch(
+		zeile ? username : zaehlname(username),
+		jetzt,
+		anschluss,
+		bekannt.giltFuerNamen && geraet ? merkmalPruefwert(geraet) : null
+	);
+	if (versuch.art === 'gesperrt') return versuch;
+
+	const gueltig =
+		!zuLang && zeile?.password_hash && !zeile.disabled_at
 			? await argon2.verify(zeile.password_hash, kennwort).catch(() => false)
 			: await argon2
-					// Vergleichsableitung gegen einen festen Wert, damit die Antwortzeit
-					// bei unbekanntem Benutzer nicht auffällig kürzer ist.
-					.hash(kennwort, ARGON2_EINSTELLUNGEN)
+					// Vergleichsableitung, damit die Antwortzeit bei unbekanntem Benutzer
+					// nicht auffällig kürzer ist und jeder Versuch gleich viel kostet.
+					.hash(zuLang ? UEBERLANGER_BENUTZERNAME : kennwort, ARGON2_EINSTELLUNGEN)
 					.then(() => false)
 					.catch(() => false);
 
@@ -166,22 +172,21 @@ export async function anmelden(
 			: null;
 
 	if (!sitzung || !benutzer) {
-		/*
-		 * Bei unbekanntem Namen gibt es keinen Betreiber, und die Zeile steht
-		 * ohne ihn. Seit Migration 154 (Befund D9) liest sie kein Betreiber
-		 * mehr mit, nur noch der Betrieb über die privilegierte Rolle: Welche
-		 * Namen bei fremden Betreibern durchprobiert werden, geht keine
-		 * Sitzungsleitung etwas an.
-		 */
+		if (!zeile) {
+			/*
+			 * **Ohne Konto keine Zeile im Verlauf, nur ein Zähler je Stunde.** Den
+			 * Verlauf kann niemand kürzen, und ins Namensfeld gerät auch einmal ein
+			 * Kennwort. Einen Betreiber, der die Zeile lesen dürfte, gibt es nicht.
+			 */
+			await haltCodeversuchFest('benutzername', false);
+			return { art: 'abgelehnt' };
+		}
 		await inTransaktion(async (tx) => {
-			await tx`SELECT set_config('versammlung.operator_id', ${zeile?.operator_id ?? ''}, true)`;
+			await tx`SELECT set_config('versammlung.operator_id', ${zeile.operator_id}, true)`;
 			await schreibeVerlauf(
 				tx,
-				{ operatorId: zeile?.operator_id ?? null, userId: null, label: username },
-				ereignis(EREIGNISARTEN.anmeldungFehlgeschlagen, {
-					art: 'app_user',
-					id: zeile?.id ?? undefined
-				})
+				{ operatorId: zeile.operator_id, userId: null, label: zeile.username },
+				ereignis(EREIGNISARTEN.anmeldungFehlgeschlagen, { art: 'app_user', id: zeile.id })
 			);
 		});
 		return { art: 'abgelehnt' };

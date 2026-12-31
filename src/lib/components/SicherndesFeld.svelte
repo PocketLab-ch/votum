@@ -295,9 +295,19 @@
 		};
 	});
 
+	/**
+	 * Setzt einen Text ins Feld und meldet es. Längengrenze und Meldung unter dem Feld
+	 * hören auf `change`; ohne das Ereignis gälte ihr Urteil weiter dem alten Text.
+	 * Nicht `input`: Das hiesse «getippt» und sicherte gleich wieder.
+	 */
+	function setzeText(feld: HTMLTextAreaElement, text: string) {
+		feld.value = text;
+		feld.dispatchEvent(new Event('change', { bubbles: true }));
+	}
+
 	async function holeZurueck() {
 		if (wiederherstellbar === null || !feldElement) return;
-		feldElement.value = wiederherstellbar;
+		setzeText(feldElement, wiederherstellbar);
 		wiederherstellbar = null;
 		await tick();
 		await sichere();
@@ -310,7 +320,7 @@
 
 	async function uebernimmFremden() {
 		if (fremderText === null || !feldElement) return;
-		feldElement.value = fremderText;
+		setzeText(feldElement, fremderText);
 		gesichert = fremderText;
 		fremderText = null;
 		stand = 'gesichert';

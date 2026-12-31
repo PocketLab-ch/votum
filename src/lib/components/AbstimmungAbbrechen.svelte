@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { absenden } from '#lib/absenden.js';
+	import { laengengrenze } from '#lib/laengengrenze.js';
+	import { BEGRUENDUNG_HOECHSTENS } from '#lib/domain/textgrenzen.js';
 	/**
 	 * Die laufende Abstimmung ohne Ergebnis abbrechen (H6; Laien- und
 	 * Fachprüfung 14.10.2026, F-1). An **einer** Stelle gebaut, in beiden
@@ -43,6 +45,7 @@
 			Begründung (steht im Protokoll und im Verlauf)
 			<textarea
 				name="begruendung"
+				{@attach laengengrenze(BEGRUENDUNG_HOECHSTENS, 'Die Begründung')}
 				rows="2"
 				required
 				minlength="10"

@@ -115,7 +115,8 @@ async function versammlung(
 async function pdf(route: unknown, id: string): Promise<{ seiten: string[]; text: string }> {
 	const antwort = await (route as (e: unknown) => Promise<Response>)({
 		locals: { benutzer: { operatorId: betreiber, id: benutzer, displayName: 'Prüflauf' } },
-		params: { id }
+		params: { id },
+		request: new Request('https://votum.example/')
 	});
 	const bytes = new Uint8Array(await antwort.arrayBuffer());
 	const anzahl = (await PDFDocument.load(bytes)).getPageCount();

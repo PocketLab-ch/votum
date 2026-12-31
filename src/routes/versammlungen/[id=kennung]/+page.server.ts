@@ -1,3 +1,4 @@
+import { hinterlasseMeldung } from '#lib/server/einmalmeldung.js';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { anzeigeLink, gruppiere } from '#lib/domain/zugang.js';
@@ -331,7 +332,7 @@ export const actions: Actions = {
 		}
 	},
 
-	loeschen: async ({ request, locals, params }) => {
+	loeschen: async ({ request, locals, params, cookies }) => {
 		if (!locals.benutzer) error(401, 'Nicht angemeldet');
 		const daten = await request.formData();
 		let weg: { bezeichnung: string };
@@ -356,7 +357,8 @@ export const actions: Actions = {
 		}
 		// Ausserhalb des `try`: `redirect` wirft, und der Fänger oben hielte ihn
 		// sonst für einen Fehler.
-		redirect(303, `/versammlungen?geloescht=${encodeURIComponent(weg.bezeichnung)}`);
+		hinterlasseMeldung(cookies, '/versammlungen', `${weg.bezeichnung} wurde gelöscht.`);
+		redirect(303, '/versammlungen');
 	},
 
 	anhaengen: async ({ request, locals, params }) => {

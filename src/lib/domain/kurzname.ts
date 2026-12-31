@@ -17,10 +17,18 @@
  * die Zahlen des Nachbarhauses auf seine eigene Abstimmung an. Dann bleiben
  * alle Namen ungekürzt: lieber lang und richtig als kurz und verwechselbar.
  */
+import { klammerstuecke } from './klammern';
 
 /** Alles ab dem ersten Klammerzusatz weg, Leerraum getrimmt. */
 function ohneZusaetze(name: string): string {
-	const gekuerzt = name.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+	let ab = 0;
+	const ausserhalb: string[] = [];
+	for (const { von, bis } of klammerstuecke(name, '(', ')')) {
+		ausserhalb.push(name.slice(ab, von).trim());
+		ab = bis;
+	}
+	ausserhalb.push(name.slice(ab).trim());
+	const gekuerzt = ausserhalb.filter(Boolean).join(' ');
 	// Ein Name, der NUR aus Klammern besteht, verschwände sonst ganz.
 	return gekuerzt || name.trim();
 }

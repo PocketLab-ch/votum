@@ -1,6 +1,7 @@
 /**
  * Anwesenheit: Zugang prüfen, Ereignisse schreiben, Übersicht lesen (Epic 4).
  */
+import { pruefeGrund } from '#lib/domain/textgrenzen.js';
 import type postgres from 'postgres';
 import { alsBetreiber, sql } from './db';
 import { schreibeVerlauf, zeitquelle, type Handelnder } from './audit';
@@ -545,6 +546,7 @@ export async function lehneAnmeldungAb(
 	kennung: Id,
 	grund?: string
 ): Promise<void> {
+	pruefeGrund(grund);
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		await nurLaufend(tx, meetingId);
 		const ziel = await findeZiel(tx, meetingId, kennung);
@@ -584,6 +586,7 @@ export async function erfasseVerlassenDerVersammlung(
 	 */
 	begruendung?: string
 ): Promise<{ name: string; mitgenommen: string[] }> {
+	pruefeGrund(begruendung, 'Die Begründung', 'begruendung');
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		await reiheAnwesenheitEin(tx, meetingId);
 		await nurLaufend(tx, meetingId);

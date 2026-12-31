@@ -1064,8 +1064,10 @@
 				<span class="hilfe">
 					Vorgabe ist aus. Zugelassen werden damit Prüfungen und Entwürfe, bei denen der
 					<strong>Inhalt</strong> von Traktanden und Notizen an das eingerichtete Modell
-					übermittelt wird — Namen werden vorher ersetzt, und vor dem Senden lässt sich
-					ansehen, was hinausgeht. Wohin, steht in der Einrichtung; ohne eingerichtetes Modell
+					übermittelt wird. Namen, die Votum kennt, werden vorher ersetzt: Eigentümer,
+					Vertretungen, Bevollmächtigte, Nutzniesser und Antragsteller. <strong>Andere Namen</strong>,
+					etwa von Nachbarn, Handwerkern oder beigezogenen Firmen, gehen so hinaus, wie sie im Text stehen. Nach dem
+					Senden lässt sich ansehen, was übermittelt wurde. Wohin, steht in der Einrichtung; ohne eingerichtetes Modell
 					bleibt der Schalter wirkungslos. <strong>Die KI entscheidet nie</strong>, sie schlägt
 					vor.
 				</span>

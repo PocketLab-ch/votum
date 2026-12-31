@@ -30,12 +30,11 @@ import type { Actions, PageServerLoad } from './$types';
  * ZIP» an einer geschlossenen Versammlung, bekam `?absage=geschlossen` — und
  * die Seite zeigte **gar nichts**. Ein Klick, nach dem nichts geschieht, ist
  * schlimmer als der 400er, den das hier ersetzen sollte. Eine Liste ist immer
- * unvollständig; sie braucht deshalb einen Boden, der die Kennung wenigstens
- * nennt.
+ * unvollständig; sie braucht deshalb einen Boden.
  *
- * Die Kennung kommt aus der Adresse und damit von aussen: Sie wird nie als Text
- * ausgegeben, sondern nur nachgeschlagen — der Rückfall nennt sie in Anführung,
- * und Svelte maskiert sie beim Rendern.
+ * Die Kennung kommt aus der Adresse und damit von aussen: Sie wird nie
+ * ausgegeben, sondern nur nachgeschlagen. Eine unbekannte steht im Protokoll des
+ * Dienstes, sofern sie die Form einer Kennung hat.
  */
 function absageInWorten(kennung: string | null): string | null {
 	if (!kennung) return null;
@@ -72,10 +71,11 @@ function absageInWorten(kennung: string | null): string | null {
 			'An dieser Versammlung wird gerade etwas anderes gespeichert, deshalb ging es nicht weiter. ' +
 			'Laden Sie die Seite in einer Minute neu und sehen Sie nach, welche Zugänge schon da sind.'
 	};
+	if (Object.hasOwn(saetze, kennung)) return saetze[kennung];
+	if (/^[a-z][a-z0-9_]{0,59}$/.test(kennung)) console.warn(`Zugänge: Absage ohne eigenen Satz, Kennung ${kennung}.`);
 	return (
-		saetze[kennung] ??
-		`Der Vorgang wurde abgewiesen («${kennung}»). Diese Absage hat hier noch keinen ` +
-			'ausformulierten Satz — melden Sie sie bitte, damit sie einen bekommt.'
+		'Der Vorgang wurde abgewiesen, und für den Grund gibt es hier noch keinen Satz. ' +
+		'Melden Sie es bitte der Betreuung von Votum; der Grund steht im Protokoll des Dienstes.'
 	);
 }
 

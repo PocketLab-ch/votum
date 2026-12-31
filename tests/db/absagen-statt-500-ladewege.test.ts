@@ -196,6 +196,7 @@ type Ausgang =
 
 async function fahre(laden: Lader, adresse: string, params: Record<string, string>): Promise<Ausgang> {
 	const ereignis = {
+		cookies: { get: () => undefined, set: () => {}, delete: () => {} },
 		locals: {
 			benutzer: {
 				id: benutzer,

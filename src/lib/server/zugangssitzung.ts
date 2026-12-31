@@ -157,7 +157,7 @@ export interface Einloesung {
  * Ohne technische Angaben und ohne Hinweis darauf, ob er je gültig war — sonst
  * liesse sich durch Probieren herausfinden, welche Codes existieren.
  */
-const NICHT_GUELTIG =
+export const NICHT_GUELTIG =
 	'Dieser Code ist nicht gültig. Prüfen Sie, ob Sie ihn richtig abgetippt haben — ' +
 	'sonst wenden Sie sich an die Sitzungsleitung.';
 

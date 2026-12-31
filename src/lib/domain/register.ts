@@ -21,6 +21,7 @@
  * Rein: hinein gehen Weg und Häuser, heraus kommt die Leiste. Kein Zugriff auf
  * Datenbank oder Uhr (AD-1).
  */
+import { ohneSchluss } from './textgrenzen';
 import type { Schrittzustand } from './vorbereitung';
 import type { Versammlungszustand } from './versammlung';
 
@@ -84,7 +85,7 @@ export interface Registerleiste {
  * jedem Haus eine andere.
  */
 export function themaAusPfad(pfad: string): string | null {
-	const ohneAbfrage = pfad.split('?')[0].replace(/\/+$/, '');
+	const ohneAbfrage = ohneSchluss(pfad.split('?')[0], /\//);
 	const treffer = /^\/gemeinschaften\/[^/]+\/(.+)$/.exec(ohneAbfrage);
 	return treffer ? treffer[1] : null;
 }

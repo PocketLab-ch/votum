@@ -37,7 +37,7 @@ export function saalmeldungFrei(zeiten: readonly number[], jetzt: number): boole
  * aussetzen, sie bremst dann eben nach dem ganzen Text.
  */
 export function saalabsender(adresse: string): string {
-	const a = adresse.trim().toLowerCase().replace(/%.*$/, '');
+	const a = adresse.trim().toLowerCase().split('%')[0];
 	if (!a.includes(':')) return a;
 	const g = ipv6Gruppen(a);
 	if (!g) return a;

@@ -7,6 +7,7 @@
  * Antragswortlaut und kein Mehrheitserfordernis, und ein Ergebnis dazu wäre
  * eine Erfindung.
  */
+import { verlangeEinzeiligenNamen } from './einzeilig';
 import { FachlicherFehler } from './gemeinschaft';
 import { hindernisFuerRueckzug, type Antragsknoten } from './folgeantrag';
 import { AUSSCHLUSSKLAGE_KNOTEN, EINSPRACHE_KNOTEN, type Erfordernis } from './entscheidbaum';
@@ -15,7 +16,7 @@ import type { Ausnahmegrund } from './ausnahmen';
 import type { Verwaltungsangabe } from './verwaltungsangabe';
 import { EREIGNISARTEN, ereignis, uebergang, type Ereignis, type Uebergang } from './verlauf';
 import { zeichenzahl } from './zeichenzahl';
-import { pruefeAntragstexte } from './textgrenzen';
+import { pruefeGrund, pruefeAntragstexte } from './textgrenzen';
 
 /**
  * Wird abgestimmt oder nur zur Kenntnis genommen?
@@ -373,6 +374,7 @@ export function verlangeRueckzugsgrund(grund: string): string {
 			'grund'
 		);
 	}
+	pruefeGrund(wortlaut);
 	return wortlaut;
 }
 
@@ -412,6 +414,7 @@ export function pruefeTraktandum(eingabe: TraktandumEingabe): GepruefteTraktandu
 		);
 	}
 
+	verlangeEinzeiligenNamen(eingabe.antragstellerName ?? '', 'antragstellerName');
 	if (eingabe.art !== 'abstimmung' && eingabe.art !== 'kenntnisnahme') {
 		throw new FachlicherFehler(
 			'art_fehlt',

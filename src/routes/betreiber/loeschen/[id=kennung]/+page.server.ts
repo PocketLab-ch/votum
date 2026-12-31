@@ -1,3 +1,4 @@
+import { hinterlasseMeldung } from '#lib/server/einmalmeldung.js';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { darfStammdatenAendern, VERWALTUNG_VORBEHALTEN } from '#lib/domain/rollen.js';
@@ -45,7 +46,7 @@ function angabenAus(daten: FormData): Loeschangaben {
 }
 
 export const actions: Actions = {
-	loeschen: async ({ request, locals, params }) => {
+	loeschen: async ({ request, locals, params, cookies }) => {
 		if (!locals.benutzer) error(401, 'Nicht angemeldet');
 		if (!darfStammdatenAendern(locals.benutzer.role)) error(403, VERWALTUNG_VORBEHALTEN);
 
@@ -89,6 +90,7 @@ export const actions: Actions = {
 		}
 
 		// Ausserhalb des `try`: `redirect` wirft, und der Fänger oben hielte ihn fest.
-		redirect(303, `/betreiber?geloescht=${encodeURIComponent(meldung)}`);
+		hinterlasseMeldung(cookies, '/betreiber', meldung);
+		redirect(303, '/betreiber');
 	}
 };

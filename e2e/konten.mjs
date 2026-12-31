@@ -96,6 +96,15 @@ async function anmelden(benutzer, kennwort) {
 	return !seite.url().includes('/anmelden');
 }
 
+/** Bestätigt sich auf der Kontenliste durch die Maske, wie es eine Person tut. */
+async function bestaetigen() {
+	const form = seite.locator('form[action="?/ausweisen"]');
+	behaupte(await form.count(), 'Die Kontenliste fragt nicht nach dem eigenen Kennwort');
+	await form.locator('input[name="eigenes"]').fill(KENNWORT);
+	await abschicken(form.locator('button[type="submit"]'));
+	behaupte((await seite.locator('form[action="?/ausweisen"]').count()) === 0, 'Die Bestätigung blieb ohne Wirkung');
+}
+
 const NEU = `pruefkonto${LAUF}`;
 const ERST = 'brauner tisch am fenster';
 const ZWEIT = 'gelbes regal an der wand';
@@ -115,6 +124,14 @@ try {
 		await weg.first().click();
 		await seite.waitForURL(/\/betreiber\/benutzer/, { timeout: 15000 });
 		return 'über «Konten führen»';
+	});
+
+	await schritt('Vor der Bestätigung ist gesperrt, was Zugang gibt', async () => {
+		const anlegen = seite.locator('form[action="?/anlegen"] button[type="submit"]');
+		behaupte(await anlegen.isDisabled(), '«Konto anlegen» ist ohne Bestätigung offen');
+		await bestaetigen();
+		behaupte(await anlegen.isEnabled(), '«Konto anlegen» bleibt nach der Bestätigung gesperrt');
+		return 'offen nach dem eigenen Kennwort';
 	});
 
 	await schritt('Ein zu kurzes Kennwort wird abgewiesen — mit einer Anleitung', async () => {
@@ -310,6 +327,7 @@ try {
 	await schritt('Und wieder in Dienst', async () => {
 		behaupte(await anmelden(BENUTZER, KENNWORT), 'Rückkehr zur Verwaltung ging nicht');
 		await gehe('/betreiber/benutzer');
+		await bestaetigen();
 		const zeile = seite.locator('.konten li', { hasText: NEU }).first();
 		await abschicken(zeile.locator('form[action="?/dienst"] button[type="submit"]'));
 		behaupte(await anmelden(NEU, ZWEIT), 'Wieder in Dienst gestellt, kommt aber nicht herein');

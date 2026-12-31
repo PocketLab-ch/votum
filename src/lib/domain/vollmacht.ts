@@ -31,6 +31,7 @@
  * Vollmacht ausstellt, gibt sie für seine Beteiligung, nicht für eine Wohnung
  * davon.
  */
+import { pruefeGrund } from './textgrenzen';
 import { FachlicherFehler } from './gemeinschaft';
 import type { Stimmfuehrungswahl } from './lesarten';
 import type { Id, Zeitpunkt } from './types';
@@ -861,6 +862,7 @@ export function verlangeGrund(grund: string | null | undefined, feld = 'grund'):
 			feld
 		);
 	}
+	pruefeGrund(wortlaut, 'Die Begründung', feld);
 	return wortlaut;
 }
 

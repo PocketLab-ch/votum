@@ -51,6 +51,7 @@ import { umgebungsbefund } from './umgebung.mjs';
 import { messeKontrast } from './kontrast.mjs';
 
 import { zugang } from './zugang.mjs';
+import { nenntHerkunft, vonFremderSeite } from './fremde-seite.mjs';
 import { haupttext } from './haupttext.mjs';
 const PLAYWRIGHT_PFAD = playwrightPfad();
 const ZIEL = process.env.ZIEL ?? 'http://127.0.0.1:3100';
@@ -4293,6 +4294,35 @@ async function main() {
 		});
 
 
+		/** Alles, was der Verlauf zu dieser Versammlung zeigt; ein neuer Eintrag ändert es. */
+		const verlaufsstand = async () => {
+			await leitung.goto(`${ZIEL}/verlauf?gegenstand=${versammlungId}`, { waitUntil: 'domcontentloaded' });
+			return haupttext(leitung);
+		};
+		/** Öffnet die Wege von einer fremden Seite aus: Die Unterlage kommt, der Verlauf bleibt. */
+		const fremdGeoeffnet = async (wege) => {
+			if (!nenntHerkunft(ZIEL)) return 'nicht geprüft: Über http:// an eine fremde Adresse nennt der Browser keine Herkunft';
+			const vorher = await verlaufsstand();
+			for (const weg of wege) {
+				const r = await vonFremderSeite(leitungCtx, `${ZIEL}/versammlungen/${versammlungId}/${weg}`);
+				behaupte(r.herkunft === 'cross-site', `${weg}: Der Browser meldet «${r.herkunft}» statt cross-site`);
+				behaupte(r.status === 200, `${weg}: von fremder Seite kam ${r.status} statt der Unterlage`);
+				behaupte((await verlaufsstand()) === vorher, `${weg}: Der Aufruf von fremder Seite steht im Verlauf`);
+			}
+			return `${wege.length} Unterlagen geliefert, kein Eintrag`;
+		};
+
+		await schritt('Ein Verweis auf einer fremden Seite öffnet die Unterlagen und erledigt keinen Schritt', async () => {
+			// Vor dem ersten eigenen Abruf: Danach schriebe die Einladung ohnehin nicht mehr.
+			const befund = await fremdGeoeffnet(['einladung.pdf', 'traktandenliste.pdf', 'unterschriftenliste.pdf', 'stimmzettel.pdf', 'auszaehlung.xlsx']);
+			await leitung.goto(`${ZIEL}/versammlungen/${versammlungId}/vorbereitung`, { waitUntil: 'domcontentloaded' });
+			const einladung = leitung.locator('li.schritt').filter({ hasText: 'Einladung erzeugen' }).first();
+			behaupte(!(await einladung.getAttribute('class')).includes('erledigt'), 'Der Schritt «Einladung erzeugen» gilt als erledigt');
+			const ausfall = leitung.locator('li.schritt').filter({ hasText: 'Ausfallsicherung' }).first();
+			behaupte(!(await ausfall.getAttribute('class')).includes('erledigt'), 'Der Schritt zur Ausfallsicherung gilt als erledigt');
+			return befund;
+		});
+
 		await schritt('Die Einladung ist ein Brief, nicht die Traktandenliste', async () => {
 			/*
 			 * **Prüflauf I, B-14**: «Die Einladung ist heute identisch mit der
@@ -4459,6 +4489,17 @@ async function main() {
 			await gehe(leitung, '/betreiber/saalgeraete');
 			const formular = leitung.locator('form[action="?/eintragen"]');
 			behaupte(await formular.count(), 'Kein Formular zum Eintragen eines Geräts');
+			// Zuerst bestätigen (Entscheid 0109). Hat ein früherer Schritt es in den letzten
+			// 15 Minuten schon getan, steht der Kasten nicht da.
+			const ausweis = leitung.locator('form[action="?/ausweisen"]');
+			if (await ausweis.count()) {
+				behaupte(
+					await formular.locator('button[type="submit"]').isDisabled(),
+					'Ein Gerät liesse sich ohne Bestätigung eintragen'
+				);
+				await fuelle(leitung, 'form[action="?/ausweisen"] input[name="eigenes"]', KENNWORT);
+				await abschicken(leitung, ausweis.locator('button[type="submit"]'));
+			}
 			await fuelle(leitung, 'form[action="?/eintragen"] input[name="name"]', saalgeraetName);
 			await fuelle(leitung, 'form[action="?/eintragen"] textarea[name="code"]', saalgeraetCode);
 			await abschicken(leitung, formular.locator('button[type="submit"]'));
@@ -10070,14 +10111,23 @@ async function main() {
 			await leitung.goto(`${ZIEL}/versammlungen/${versammlungId}/siegel`, {
 				waitUntil: 'domcontentloaded'
 			});
-			const verweis = leitung.locator('a[href*="/stimmnachweis/"]').first();
+			// Ein Knopf und kein Verweis: Herausgeben ist eine Handlung.
+			const formular = leitung.locator('form[action*="/stimmnachweis/"]').first();
 			behaupte(
-				await verweis.count(),
-				'Auf der Siegelseite steht kein Verweis auf ein einzelnes Blatt'
+				await formular.count(),
+				'Auf der Siegelseite steht kein Knopf für ein einzelnes Blatt'
 			);
 
-			const adresse = await verweis.getAttribute('href');
-			const antwort = await leitung.request.get(`${ZIEL}${adresse}`);
+			const adresse = await formular.getAttribute('action');
+			const verweis = await leitung.request.get(`${ZIEL}${adresse}`);
+			behaupte(verweis.status() === 405, `Ein blosser Aufruf gab das Blatt heraus (${verweis.status()})`);
+			const geladen = leitung.waitForEvent('download');
+			await formular.locator('button').click();
+			behaupte(
+				/^Stimmnachweis-.*\.pdf$/.test((await geladen).suggestedFilename()),
+				'Der Knopf lädt kein Blatt herunter'
+			);
+			const antwort = await leitung.request.post(`${ZIEL}${adresse}`, { headers: { origin: ZIEL } });
 			behaupte(antwort.ok(), `Das Blatt antwortete mit ${antwort.status()}`);
 
 			const art = antwort.headers()['content-type'] ?? '';
@@ -10154,8 +10204,9 @@ async function main() {
 			 * liegt im Paket, nur eine Ebene höher. Nur dieser Fall prüft, dass
 			 * das feste Präfix trägt; Namen mit `/` scheitern schon vorher.
 			 */
-			const daneben = await leitung.request.get(
-				`${ZIEL}/versammlungen/${versammlungId}/stimmnachweis/Auswertung.pdf`
+			const daneben = await leitung.request.post(
+				`${ZIEL}/versammlungen/${versammlungId}/stimmnachweis/Auswertung.pdf`,
+				{ headers: { origin: ZIEL } }
 			);
 			behaupte(
 				daneben.status() === 404,
@@ -10163,6 +10214,18 @@ async function main() {
 			);
 
 			return `Blatt ${Math.round(blatt.length / 1024)} kB, Prüfsumme im Verzeichnis`;
+		});
+
+		await schritt('Auswertung und Protokoll: von fremder Seite kein Eintrag, aus Votum einer', async () => {
+			const befund = await fremdGeoeffnet(['auswertung.pdf', 'protokoll.docx', 'protokoll.odt', 'protokoll.pdf']);
+			const vorher = await verlaufsstand();
+			await leitung.goto(`${ZIEL}/versammlungen/${versammlungId}/auswertung`, { waitUntil: 'domcontentloaded' });
+			const antwort = leitungCtx.waitForEvent('response', (r) => r.url().endsWith('/auswertung.pdf'));
+			await leitung.locator('a[href$="/auswertung.pdf"]').click();
+			await antwort;
+			behaupte((await verlaufsstand()) !== vorher, 'Der Abruf aus Votum steht nicht im Verlauf');
+			for (const blatt of leitungCtx.pages()) if (blatt.url().endsWith('/auswertung.pdf')) await blatt.close();
+			return befund;
 		});
 
 		await schritt('Die Herausgabe steht im Verlauf, ohne Namen', async () => {

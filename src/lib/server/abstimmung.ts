@@ -139,6 +139,7 @@ import {
 import type { Id, Snapshot, Stichentscheid, Vote, VoteChoice, Zeitpunkt } from '#lib/domain/types.js';
 import type { Verwaltungsangabe } from '#lib/domain/verwaltungsangabe.js';
 import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
+import { pruefeGrund, pruefeBegruendung } from '#lib/domain/textgrenzen.js';
 import { ausFestschreibung, festschreibung } from '#lib/domain/festschreibung.js';
 import { leseBetroffeneIn, type BetroffeneImDurchgang } from './betroffene';
 import {
@@ -3706,6 +3707,7 @@ export async function haltStichentscheidFest(
 	if (eingabe.wahl !== 'yes' && eingabe.wahl !== 'no' && eingabe.wahl !== 'excluded') {
 		throw new FachlicherFehler('unbekannt', 'Unbekannter Entscheid.', 'wahl');
 	}
+	pruefeBegruendung(eingabe.begruendung);
 
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		/*
@@ -5470,6 +5472,7 @@ export async function erfasseSummen(
 		}
 
 		const vermerk = summe.vermerk?.trim() || null;
+		pruefeGrund(vermerk, 'Der Vermerk', 'vermerk');
 		const andere = andereDreizahlVon(summe);
 		const [neu] = await tx<Rundenzeile[]>`
 			UPDATE voting_round

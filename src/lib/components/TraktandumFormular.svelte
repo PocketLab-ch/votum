@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { laengengrenze } from '#lib/laengengrenze.js';
-	import { INHALT_HOECHSTENS, KURZFASSUNG_HOECHSTENS, WORTLAUT_HOECHSTENS } from '#lib/domain/textgrenzen.js';
+	import { ALS_UNTERLAGE, INHALT_HOECHSTENS, KURZFASSUNG_HOECHSTENS, WORTLAUT_HOECHSTENS } from '#lib/domain/textgrenzen.js';
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { absenden } from '#lib/absenden.js';
@@ -186,7 +186,7 @@
 				rows="3"
 				bind:value={wortlaut}
 				required
-				{@attach laengengrenze(WORTLAUT_HOECHSTENS, 'Der Antragswortlaut')}
+				{@attach laengengrenze(WORTLAUT_HOECHSTENS, 'Der Antragswortlaut', ALS_UNTERLAGE)}
 			></textarea>
 			<span class="hilfe">
 				Genau dieser Satz kommt zur Abstimmung und steht so im Protokoll.
@@ -290,7 +290,7 @@
 			rows="5"
 			{...anfangswert(inhalt)}
 			oninput={(e) => (inhalt = e.currentTarget.value)}
-			{@attach laengengrenze(INHALT_HOECHSTENS, 'Der Inhalt')}
+			{@attach laengengrenze(INHALT_HOECHSTENS, 'Der Inhalt', ALS_UNTERLAGE)}
 		></textarea>
 		<span class="hilfe">
 			Die ausführliche Darstellung. Sie steht auf der Traktandenliste (Einladung) und hier

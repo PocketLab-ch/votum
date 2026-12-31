@@ -22,7 +22,9 @@ const laengeAn = (text: string) => zeichenzahl(text.replaceAll('\n', '\r\n'));
 
 export function laengengrenze(
 	hoechstens: number,
-	was: string
+	was: string,
+	/** Was zu tun ist, wo es mehr gibt als Kürzen (`ALS_UNTERLAGE`). */
+	ausweg = ''
 ): Attachment<HTMLInputElement | HTMLTextAreaElement> {
 	return (feld) => {
 		const beimLaden = laengeAn(feld.value);
@@ -30,11 +32,15 @@ export function laengengrenze(
 			const laenge = laengeAn(feld.value);
 			const zuLang = laenge > hoechstens && laenge > beimLaden;
 			const vorher = feld.validationMessage;
-			feld.setCustomValidity(zuLang ? satzZuLang(was, hoechstens, laenge) : '');
+			feld.setCustomValidity(zuLang ? satzZuLang(was, hoechstens, laenge, ausweg) : '');
 			// Einmal zeigen, wenn es kippt, nicht bei jedem Anschlag.
 			if (zuLang && vorher === '') feld.reportValidity();
 		};
-		feld.addEventListener('input', pruefe);
-		return () => feld.removeEventListener('input', pruefe);
+		// `change` auch für einen Text, den die Seite selbst einsetzt (`SicherndesFeld`).
+		const anlaesse = ['input', 'change'];
+		for (const a of anlaesse) feld.addEventListener(a, pruefe);
+		return () => {
+			for (const a of anlaesse) feld.removeEventListener(a, pruefe);
+		};
 	};
 }

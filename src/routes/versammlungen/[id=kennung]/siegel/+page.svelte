@@ -52,7 +52,7 @@
 	<dl class="siegel">
 		<div>
 			<dt>Versiegelt</dt>
-			<dd>{zeitpunkt(s.versiegeltAm)}{#if s.versiegeltDurch} durch {s.versiegeltDurch}{/if}</dd>
+			<dd>{zeitpunkt(s.versiegeltAm)}{#if s.versiegeltDurch}{' '}durch {s.versiegeltDurch}{/if}</dd>
 		</div>
 		<div>
 			<dt>Siegel (Prüfsumme des Inhaltsverzeichnisses)</dt>
@@ -154,9 +154,12 @@
 		<ul class="blattliste">
 			{#each data.stimmnachweise as blatt (blatt.datei)}
 				<li>
-					<a href="/versammlungen/{data.versammlung.id}/stimmnachweis/{encodeURIComponent(blatt.datei)}"
-						data-sveltekit-reload>Traktandum {blatt.traktandum}</a
+					<form
+						method="POST"
+						action="/versammlungen/{data.versammlung.id}/stimmnachweis/{encodeURIComponent(blatt.datei)}"
 					>
+						<button type="submit" class="leise">Traktandum {blatt.traktandum}</button>
+					</form>
 				</li>
 			{/each}
 		</ul>
@@ -206,7 +209,7 @@
 		</li>
 		<li>
 			die Begründung, wenn die Sitzungsleitung eine Stimme erfasst hat, im PDF des Verlaufs und
-			in <code>daten/verlauf.json</code>. Sie steht auch im Protokoll.
+			in <code>daten/verlauf.json</code>. Im Protokoll steht bei geheimer Abstimmung nur, dass sie die Stimme erfasst hat.
 		</li>
 	</ul>
 
@@ -301,9 +304,15 @@
 {/if}
 
 <style>
-	.blattliste a {
-		font-weight: 600;
+	.blattliste {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
 	}
+
 	.laeuft {
 		margin-top: 0.5rem;
 		color: var(--akzent);

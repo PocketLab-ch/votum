@@ -278,6 +278,7 @@ async function fahre(
 
 	const ereignis = {
 		request: new Request('http://pruefung.example/aktion', { method: 'POST', body: daten }),
+		cookies: { get: () => undefined, set: () => {}, delete: () => {} },
 		locals: {
 			benutzer: {
 				id: benutzer,
@@ -669,7 +670,7 @@ describe('Tilgen trifft nur die eigene Zeile', () => {
 			parteiId: a.ohneVertreter
 		}).catch((f: unknown) => f);
 		expect((geworfen as { status?: number }).status).toBe(303);
-		expect((geworfen as { location?: string }).location).toContain('getilgt=');
+		expect((geworfen as { location?: string }).location).toMatch(/\/eigentuemer$/);
 
 		const parteien = await holeEigentuemer(betreiber, a.stweg, 'alle');
 		expect(parteien.map((p) => p.displayName)).not.toContain('A Ohne Vertreter');

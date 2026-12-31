@@ -12,6 +12,7 @@ import {
 	enthuelle,
 	maskiere,
 	maskiereFelder,
+	genannterAntragsteller,
 	namensformen,
 	schild,
 	type Namenstraeger
@@ -371,5 +372,53 @@ describe('Ohne bekannte Namen', () => {
 	it('bleibt der Text unverändert', () => {
 		const leer = schild([]);
 		expect(maskiere(leer, 'Ein Satz ohne Namen.').text).toBe('Ein Satz ohne Namen.');
+	});
+});
+
+describe('kurze Familiennamen', () => {
+	const s = schild([{ id: 'p1', name: 'Mei Li' }, { id: 'p2', name: 'Rosa An' }]);
+
+	it('werden auch ohne den Vornamen geschützt', () => {
+		for (const text of ['Frau Li beantragt es.', 'Li beantragt es.', 'Familie Li beantragt es.', 'Lis Antrag'])
+			expect(maskiere(s, text).text, text).not.toMatch(/\bLi/);
+	});
+
+	it('und wo der Name auch ein gewöhnliches Wort ist, nur mit Anrede', () => {
+		expect(maskiere(s, 'Frau An beantragt es.').text).not.toContain('An ');
+		expect(maskiere(schild([{ id: 'p', name: 'Rudolf von Au' }]), 'Herr von Au beantragt es.').text).not.toContain('Au');
+		const satz = 'An der Fassade liegt Lack.';
+		expect(maskiere(s, satz).text).toBe(satz);
+	});
+
+	it('kommen richtig zurück, auch wenn der Satz nur so klingt', () => {
+		const m = maskiere(s, 'Die Frau an der Tür und Herr Li.');
+		expect(enthuelle(m.rueckweg, m.text)).toBe('Die Frau an der Tür und Mei Li.');
+	});
+});
+
+describe('ein frei getippter Antragsteller mit Aufgabe', () => {
+	it('verlängert beim Zurücksetzen kein gewöhnliches Wort', () => {
+		const s = schild(genannterAntragsteller('a', 'Mieter Dachwohnung Süd'));
+		const satz = 'Die Fassade Süd und die Dachwohnung werden saniert.';
+		const m = maskiere(s, satz);
+		expect(enthuelle(m.rueckweg, m.text)).toBe(satz);
+	});
+
+	it('schützt den Familiennamen allein weiterhin', () => {
+		const s = schild(genannterAntragsteller('a', 'Hauswart Kunibert Erfunden'));
+		const m = maskiere(s, 'Herr Erfunden berichtet, Kunibert Erfunden zeigt Bilder.');
+		expect(m.text).not.toContain('Erfunden');
+	});
+});
+
+describe('was keiner Person zugeordnet ist', () => {
+	it.each([
+		['ein kurzer Name, der auch ein Wort ist', schild([{ id: 'p', name: 'Rosa An' }]), 'Frau An und Herr An beantragen es. Die Frau an der Tür wartet.'],
+		['ein Antragsteller mit Aufgabe', schild(genannterAntragsteller('a', 'Hauswart Kunibert Erfunden')), 'Herr Erfunden und Frau Erfunden berichten, ERFUNDEN sagt es auch.'],
+		['zwei Gleichnamige', schild([{ id: 'p', name: 'Anna Meier' }, { id: 'q', name: 'Beat Meier' }]), 'Herr Meier und Frau Meier, Familie Meier.'],
+		['ein Ort aus zwei Buchstaben', schild([{ id: 'p', name: 'Rudolf von Au' }]), 'Das Haus in der Au wird saniert.']
+	])('kommt an jeder Stelle zurück, wie es dastand: %s', (_was, s, satz) => {
+		const m = maskiere(s, satz);
+		expect(enthuelle(m.rueckweg, m.text)).toBe(satz);
 	});
 });

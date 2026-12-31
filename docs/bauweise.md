@@ -410,6 +410,7 @@ Skript — benutzt aber denselben Parser.
 | ESLint | `versammlung/anfangswert` | `value={…}`/`checked={…}` an einem Eingabefeld: Bei jedem Neuzeichnen wird überschrieben, was jemand getippt hat (30.07.2026 — niemand konnte sich anmelden) |
 | ESLint | `versammlung/keine-browserabfrage` | `confirm()` als Rückfrage: SvelteKit prüft `defaultPrevented` bei `use:enhance` nicht, «Abbrechen» bricht nicht ab |
 | ESLint | `versammlung/meldung-als-baustein` | Eine Meldung aus `form` als roher Absatz — sie bleibt bis zum Neuladen stehen, und im Saal lädt niemand neu |
+| ESLint | `regexp/no-super-linear-*` | Ein Ausdruck, dessen Dauer schneller wächst als der Text, etwa `/[.\s]+$/`; Ersatz ist `ohneSchluss` (Entscheid 0107) |
 | ESLint | `svelte/no-at-html-tags`, Grundsatz | Fremdes Markup, tote Zuweisungen, `case`-Durchfall |
 | Stylelint | `versammlung/dreieck-am-summary` | `display` an einem `<summary>`: Der Ausklapper verliert sein ▶ und sieht aus wie ein Satz |
 | Stylelint | Grundsatz | Kurzschreibweise überschreibt eine Einzelangabe, dieselbe Eigenschaft zweimal im Block, unbekannte Eigenschaft |
@@ -1397,7 +1398,27 @@ Lokales Konto mit Argon2id, Sitzungsmerkmal nur als Prüfwert gespeichert. Nach
 fünf Fehlversuchen innerhalb einer Viertelstunde wird gestaffelt gesperrt (30 s
 bis höchstens 5 min) — bewusst nicht länger, weil eine Sperre von Stunden im
 Versammlungsraum den Sitzungsleiter aussperren und damit die Versammlung
-anhalten würde.
+anhalten würde. An einem Gerät, an dem sich das Konto schon angemeldet hat, zählen
+die Fehlversuche von dort und ab 15 die aller bekannten Geräte, nie die von fremden
+(Entscheide 0092 und 0102).
+
+Was Zugang zu einem Konto gibt, verlangt eine Bestätigung aus den letzten 15 Minuten
+(`server/bestaetigung.ts`, Entscheid 0103). Jede Aktion der Kontenliste fragt sie
+selbst; eine neue, die Zugang gibt, gehört dazu und in `tests/db/konten-dienste.test.ts`.
+Dasselbe gilt für das Eintragen eines Saalgeräts (Entscheid 0109).
+
+**Aufrufen hält nichts fest, ausser es geschah in Votum.** Einladung, Traktandenliste,
+Ausfallunterlagen, Auswertung und Protokoll kommen auf jeden Aufruf, der Vermerk im
+Verlauf nur, wenn der Browser die eigene Herkunft meldet (`server/eigenerabruf.ts`).
+Fehlt die Angabe, wie im Saal über `http://`, zählt der Aufruf. Was ohne Eintrag nicht
+hinaus darf, ist kein Aufruf, sondern ein POST: die Zugangskarten und ein einzelner
+Stimmnachweis. `tests/waechter/abrufe.test.ts` findet jeden GET und jede Ladefunktion,
+die daran vorbei in den Verlauf schreiben.
+
+**Eine Meldung kommt nie aus der Adresse.** Was dort steht, kann jede fremde Seite
+hineinschreiben. Eine Meldung, die einen Seitenwechsel überdauert, reist in einem
+Keks, der beim Lesen verschwindet (`server/einmalmeldung.ts`). Ein Kürzel in der Adresse
+(`?absage=`, `?stand=`, `?fehler=`) wählt nur zwischen festen Sätzen.
 
 Die Anmeldung unterscheidet nie zwischen unbekanntem Benutzer und falschem
 Kennwort, und rechnet auch bei unbekanntem Benutzer eine Argon2-Ableitung, damit

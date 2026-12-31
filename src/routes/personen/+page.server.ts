@@ -1,3 +1,4 @@
+import { nimmMeldung } from '#lib/server/einmalmeldung.js';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { text } from '#lib/server/formular.js';
@@ -5,7 +6,7 @@ import { erstellePerson, holePersonen, holeUnverknuepfteParteien } from '#lib/se
 import { archiviereMehrere } from '#lib/server/archivieren.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load: PageServerLoad = async ({ locals, cookies }) => {
 	if (!locals.benutzer) error(401, 'Nicht angemeldet');
 	const [personen, unverknuepft] = await Promise.all([
 		// **Auch die archivierten** — die Seite filtert selbst, damit der Schalter
@@ -24,9 +25,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	return {
 		personen,
 		unverknuepft,
-		// Die Meldung nach dem Löschen reist über die Adresse hierher: Die
+		// Die Meldung nach dem Löschen reist im Keks hierher: Die
 		// gelöschte Person hat keine Seite mehr, auf der sie stehen könnte.
-		geloescht: url.searchParams.get('geloescht')
+		geloescht: nimmMeldung(cookies, '/personen')
 	};
 };
 

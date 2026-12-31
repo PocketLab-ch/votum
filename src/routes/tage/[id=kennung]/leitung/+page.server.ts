@@ -1912,7 +1912,7 @@ export const actions: Actions = {
 			return {
 				hinweis:
 					`Stimme erfasst (${e.zeilen} ${e.zeilen === 1 ? 'Einheit' : 'Einheiten'}). ` +
-					'Der Grund steht im Protokoll und im Verlauf.'
+					'Der Grund steht im Verlauf, bei offener Abstimmung auch im Protokoll.'
 			};
 		} catch (fehler) {
 			if (fehler instanceof FachlicherFehler) return fail(400, { fehler: fehler.message });

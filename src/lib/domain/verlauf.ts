@@ -36,6 +36,8 @@ export const EREIGNISARTEN = {
 	kennwortGeaendert: 'user.password.changed',
 	/** Unter «Mein Konto» war das bisherige Kennwort falsch (29.12.2026). */
 	kennwortwechselAbgewiesen: 'user.password.change.rejected',
+	/** Vor einem Schritt an Konten war das eigene Kennwort falsch (31.12.2026). */
+	bestaetigungAbgewiesen: 'user.confirmation.rejected',
 	kennwortGesetzt: 'user.password.set',
 	kontoAngelegt: 'user.created',
 	kontoRolleGeaendert: 'user.role.changed',
@@ -898,6 +900,7 @@ const BESCHRIFTUNGEN: Record<string, string> = {
 	'user.logout': 'Abgemeldet',
 	'user.password.changed': 'Eigenes Kennwort geändert',
 	'user.password.change.rejected': 'Kennwortwechsel abgewiesen: bisheriges Kennwort falsch',
+	'user.confirmation.rejected': 'Bestätigung abgewiesen: eigenes Kennwort falsch',
 	'user.password.set': 'Kennwort für ein Konto gesetzt',
 	'user.created': 'Konto angelegt',
 	'user.role.changed': 'Rolle geändert',
@@ -1337,6 +1340,7 @@ export const ANGABEN_WOERTER: Record<string, string> = {
 	nachweis: 'Nachweis',
 	name: 'Name',
 	name_nachher: 'Name nachher',
+	vertraege: 'Entfernte Verträge',
 	name_vorher: 'Name vorher',
 	nein: 'Nein',
 	nenner: 'Nenner',

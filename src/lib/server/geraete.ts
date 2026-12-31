@@ -10,6 +10,7 @@
  *
  * Die Krypto steht in `saalgeraet.ts`, hier steht der Weg zur Datenbank.
  */
+import { pruefeGrund } from '#lib/domain/textgrenzen.js';
 import { alsBetreiber, sql } from './db';
 import { schreibeVerlauf, type Handelnder } from './audit';
 import {
@@ -255,6 +256,7 @@ export async function widerrufeGeraet(
 			'grund'
 		);
 	}
+	pruefeGrund(sauber);
 
 	const geraet = await holeGeraet(handelnder.operatorId, id);
 	if (!geraet) {

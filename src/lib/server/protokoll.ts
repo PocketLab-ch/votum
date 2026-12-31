@@ -9,6 +9,7 @@
  * Deshalb ist die Arbeitsfassung frei änderbar — festgehalten wird, was
  * versandt oder genehmigt wurde, und das bleibt dann unverändert.
  */
+import { pruefeGrund } from '#lib/domain/textgrenzen.js';
 import { NOTWENDIGE_MASSNAHME_KNOTEN } from '#lib/domain/entscheidbaum.js';
 import { createHash } from 'node:crypto';
 import postgres from 'postgres';
@@ -1718,6 +1719,7 @@ export async function halteFassungFest(
 	bemerkung?: string | null,
 	wortlaut?: string
 ): Promise<Protokollfassung> {
+	pruefeGrund(bemerkung, 'Die Bemerkung', 'bemerkung');
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		/*
 		 * **Unter der Sperre der Versammlung** (Ä-39, H8 Teil B; Nachtrag aus

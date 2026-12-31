@@ -39,11 +39,19 @@ Wörterbuchliste.
 > nicht. Wer sein Kennwort wechselt, tut das im Zweifel, weil es jemand kennt —
 > dann hilft ein neues nichts, solange die alte Sitzung weiterläuft.
 
+**Abmelden** gilt für Votum. Geben Sie ein gemeinsames Notebook weiter, melden Sie sich
+auch bei der zentralen Anmeldung ab, wenn dort andere Programme offen sind.
+
 **Konten führen: Betreiber → «Konten führen».** Nur für die Verwaltung. Dort
 legen Sie Konten an, setzen ein vergessenes Kennwort neu, ändern die Rolle und
 stellen Konten ausser Dienst. Soll sich die Person über Authentik anmelden, zeigt
 Votum beim Anlegen einmal einen **Einmalcode**; geben Sie ihn ihr am Telefon oder
 von Hand weiter.
+
+**Bevor Sie dort etwas ändern, das Zugang gibt, bestätigen Sie sich** oben auf der
+Seite: mit Ihrem Kennwort oder über Authentik. Das gilt 15 Minuten an diesem Gerät.
+Ohne Bestätigung sind die Knöpfe dafür gesperrt; ein Konto ausser Dienst stellen
+können Sie immer.
 
 | Rolle | Was sie darf |
 |---|---|
@@ -72,9 +80,9 @@ angemeldet ist.
 eine, zwei, höchstens fünf Minuten. Die Sperre wächst bewusst nicht weiter — im
 Versammlungsraum stünde sonst die Versammlung. Wer sich an vielen verschiedenen
 Konten versucht, wird zusätzlich nach Herkunft gebremst; wer nur sein eigenes
-Kennwort mehrfach vertippt, bleibt davon unberührt. Ein Gerät, an dem Sie sich schon
-einmal angemeldet haben, trifft diese zweite Bremse nicht: Melden Sie sich deshalb
-vor dem Abend einmal am Gerät an, das im Saal steht.
+Kennwort mehrfach vertippt, bleibt davon unberührt. An einem Gerät, an dem Sie sich
+schon einmal angemeldet haben, halten Fehlversuche von fremden Geräten Sie nicht auf:
+Melden Sie sich deshalb vor dem Abend einmal am Gerät an, das im Saal steht.
 
 ## Abschnitt 1: Vorbereiten
 
@@ -1275,9 +1283,9 @@ lesen Sie es beim ersten Mal durch.
 
 > **Ein Name, den die Anwendung nicht kennt, bleibt stehen.** Der Handwerker,
 > der Nachbar, der Anwalt der Gegenseite — sie stehen in keiner Liste. Und gegen
-> «der Eigentümer der Attikawohnung» hilft keine Namensersetzung. Wer so etwas in
-> der Vorschau sieht, ändert es im Traktandum, bevor er ein zweites Mal prüfen
-> lässt.
+> «der Eigentümer der Attikawohnung» hilft keine Namensersetzung. Vor dem
+> Senden zeigt Votum den Text nicht; nehmen Sie solche Namen heraus, bevor Sie
+> prüfen lassen.
 
 ##### Der geprüfte Text bestimmt mit, was zurückkommt
 
@@ -2763,7 +2771,9 @@ einen Stick oder in ein Postfach**.
 **Sie stehen als eigener Vorbereitungsschritt in der Leiste:** *Ausgeben →
 Ausfallsicherung holen*. Dort liegen sie alle beieinander. Der Schritt gilt als
 erledigt, wenn jede Unterlage geholt wurde — nicht, wenn sie gedruckt ist; das
-kann die Anwendung nicht wissen.
+kann die Anwendung nicht wissen. Gezählt wird, was Sie in Votum anklicken. Über ein
+Lesezeichen, die Adresszeile oder einen Link in einer E-Mail öffnet sich die Unterlage
+auch, der Schritt bleibt dabei in der Regel offen. Dasselbe gilt für «Einladung erzeugen».
 
 | Blatt | Wozu |
 |---|---|
@@ -4035,7 +4045,8 @@ schreiben, steht danach
 - an **jeder** so erfassten Stimme in der Datenbank,
 - im **Verlauf**, der nur anfügbar ist,
 - und im **Protokoll**: «Für Anna Muster erfasste die Sitzungsleitung die
-  Stimme: Telefon ausgefallen, mündlich abgegeben».
+  Stimme: Telefon ausgefallen, mündlich abgegeben». Bei geheimer Abstimmung steht
+  dort nur, dass Sie die Stimme erfasst haben, ohne den Grund.
 
 Zwei Grenzen: Die Partei muss **anwesend** sein — wer nicht da ist, stimmt nicht,
 dafür gibt es die Vollmacht. Und wer bei diesem Traktandum **im Ausstand** steht,
@@ -4994,7 +5005,8 @@ zu erfinden.
 an, dass der Vertrag Ihnen vorliegt — er ist ohnehin die Grundlage dieser
 Erfassung und liegt längst bei Ihnen. Eine Kopie können Sie hinterlegen, müssen
 aber nicht; es ist dieselbe Ordnung wie bei der Vollmacht, wo «Original
-vorgelegen» vollwertig ist und die Datei ein Nachtrag.
+vorgelegen» vollwertig ist und die Datei ein Nachtrag. Tilgen Sie die Nutzniessung als
+Versehen oder entfernen Sie die Einheit, löscht Votum die Kopie mit.
 
 Steht zum Vertrag **gar nichts** — kein Vermerk und keine Kopie —, sagt es die
 Anwendung beim Traktandum. Eine Vereinbarung, die die gesetzliche Regel
@@ -7176,7 +7188,7 @@ nicht.
 
 **Deshalb lässt sich ein einzelnes Blatt herausgeben** (seit dem 22.09.2026).
 Auf der Siegelseite steht unter «Ein einzelnes Blatt herausgeben» je Traktandum
-ein Verweis. Fragt jemand nach einem Traktandum, geben Sie das Blatt dazu
+ein Knopf. Fragt jemand nach einem Traktandum, geben Sie das Blatt dazu
 heraus statt des ganzen Pakets: Seine Prüfsumme steht einzeln im
 Inhaltsverzeichnis, es lässt sich also prüfen, ohne dass die übrigen
 herausgehen.
@@ -7225,7 +7237,8 @@ und hochgeladene Blätter prüft Votum nicht. An drei Stellen kann deshalb im of
 Teil stehen, wie jemand geheim stimmen wollte oder gestimmt hat: auf den
 Vollmachten unter `vollmachten/`, in der **Bemerkung** zu einer Vollmacht
 oder im Grund, warum sie zurückgewiesen oder beendet wurde (`daten/vollmachten.json`), und in der **Begründung**, wenn Sie eine Stimme erfasst
-haben (`daten/verlauf.json`, das PDF des Verlaufs und das **Protokoll**). Schreiben Sie dort keine
+haben (`daten/verlauf.json` und das PDF des Verlaufs; im Protokoll steht bei geheimer Abstimmung
+nur, dass Sie sie erfasst haben). Schreiben Sie dort keine
 Weisung und keine Wahl hin, und sehen Sie die drei Stellen durch, bevor Sie das
 Paket weitergeben: Eine Datei, in der doch eine steht, gehört nicht zu den offenen.
 Nehmen Sie sie wie die vertraulichen heraus.
@@ -7358,7 +7371,8 @@ kommt danach mit ihrem Abschlusspaket zurück.
 
 **Zuerst das Gerät eintragen** (*Betreiber → Saalgeräte*). Das Notebook richtet
 sich dort selbst als Saalgerät ein und zeigt einen Code; den tragen Sie bei sich
-ein und vergleichen den Fingerabdruck. Danach wird jedes Paket für genau dieses
+ein und vergleichen den Fingerabdruck. Vor dem Eintragen bestätigen Sie sich wie bei
+den Konten, mit Ihrem Kennwort oder über Authentik. Danach wird jedes Paket für genau dieses
 Gerät verschlüsselt, und Sie müssen nie einen Schlüssel abtippen. Stimmen die
 Zeichen nicht überein, ist der Code unterwegs vertauscht worden.
 

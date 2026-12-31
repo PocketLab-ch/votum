@@ -1,3 +1,4 @@
+import { hinterlasseMeldung } from '#lib/server/einmalmeldung.js';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { text } from '#lib/server/formular.js';
@@ -140,10 +141,10 @@ export const actions: Actions = {
 	 * versehentlich doppelt erfasste Person blieb für immer im Bestand.
 	 *
 	 * Nach dem Löschen führt kein Weg mehr auf diese Seite — deshalb zurück zur
-	 * Liste, und die Meldung reist über die Adresse mit: Die gelöschte Person
+	 * Liste, und die Meldung reist mit (`einmalmeldung.ts`): Die gelöschte Person
 	 * hat keine Seite mehr, auf der sie stehen könnte.
 	 */
-	entfernen: async ({ locals, params }) => {
+	entfernen: async ({ locals, params, cookies }) => {
 		if (!locals.benutzer) error(401, 'Nicht angemeldet');
 		let name: string;
 		try {
@@ -157,7 +158,8 @@ export const actions: Actions = {
 			}
 			throw fehler;
 		}
-		redirect(303, `/personen?geloescht=${encodeURIComponent(name)}`);
+		hinterlasseMeldung(cookies, '/personen', `${name} wurde gelöscht.`);
+		redirect(303, '/personen');
 	},
 
 	aendern: async ({ request, locals, params }) => {
