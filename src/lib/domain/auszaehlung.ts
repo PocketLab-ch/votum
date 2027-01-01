@@ -341,11 +341,12 @@ export interface Auszaehlungslage {
  * «am eigenen Gerät» auch dann, wenn die Vertretung an ihrem Gerät entschieden
  * hatte, und der Nachweis sagte, die Betroffene habe selbst entschieden.
  */
-export function vetoWegInWorten(v: Pick<VetoEntscheid, 'weg' | 'durchVertretung'>): string {
+export function vetoWegInWorten(v: Pick<VetoEntscheid, 'weg' | 'durchVertretung' | 'vertretung'>): string {
 	// Nicht «über die Sitzungsleitung»: Das las sich im PDF, als habe die
 	// Leitung für sie zugestimmt (Laienprüfung Runde 9, Stelle 5).
 	if (v.weg === 'leitung') return 'mündlich, von der Sitzungsleitung erfasst';
-	return v.durchVertretung ? 'durch ihre Vertretung' : 'am eigenen Gerät';
+	if (!v.durchVertretung) return 'am eigenen Gerät';
+	return v.vertretung ? `durch ihre Vertretung ${v.vertretung}` : 'durch ihre Vertretung';
 }
 
 /**
@@ -368,6 +369,8 @@ export interface VetoEntscheid {
 	weg: 'telefon' | 'leitung';
 	/** Wahr, wenn die Vertretung das Veto ausgeübt hat. */
 	durchVertretung: boolean;
+	/** Wer sie war. Fehlt in Ergebnissen, die vor dem Feld festgeschrieben wurden. */
+	vertretung?: string;
 }
 
 /** Eine wirksame Vollmacht, auf die Kennungen der Stammdaten gebracht. */
@@ -1004,6 +1007,108 @@ export interface Auszaehlung {
 	 * keinen Protokollsatz (Entscheid 0023; Produktentscheid 30.09.2026).
 	 */
 	nachGesetzUndReglement?: ErgebnisNachAndererLesart | null;
+}
+
+/**
+ * Welche Felder einer Auszählung bei geheimer Abstimmung hinausgehen: `offen` in die
+ * Auswertung (Seite, PDF, `daten/abstimmungen.json`), `leitung` nur in die Seitendaten der
+ * Sitzungsleitung, `nie` in keine von beiden, weil es Namen mit Stimmverhalten verbindet.
+ * `ausgang` ist eine zweite Rechnung: In die Auswertung geht nur, was nach ihr gälte. Ihre
+ * Zahlen neben denen der ersten ergäben die Stimmen der Parteien, die sie anders zählt; sie
+ * stehen im vertraulichen Teil des Pakets (`gegenrechnungen`).
+ *
+ * **Eine Liste des Erlaubten, und der Typ verlangt jedes Feld:** Ein neues Feld von
+ * `Auszaehlung` lässt sich erst bauen, wenn hier steht, wohin es darf.
+ */
+const BEI_GEHEIMER_ABSTIMMUNG: Record<
+	keyof Required<Auszaehlung>,
+	'offen' | 'ausgang' | 'leitung' | 'nie'
+> = {
+	koepfe: 'offen',
+	quoten: 'offen',
+	beklagtenwohnungen: 'offen',
+	// Ohne die Zustimmung in der Form «nachher», siehe unten.
+	betroffene: 'offen',
+	ohneZustimmung: 'nie',
+	angenommen: 'offen',
+	durchStichentscheid: 'offen',
+	stichentscheidOffen: 'offen',
+	stichentscheidArt: 'offen',
+	ohneStichentscheid: 'offen',
+	stichentscheidInEigenerSache: 'offen',
+	wertquotenGleich: 'offen',
+	geheim: 'offen',
+	// Tragen Zahlen in Sätzen; bei geheimer Abstimmung ohne Namen mit Stimmverhalten.
+	hinweise: 'leitung',
+	protokollhinweise: 'offen',
+	ausstandswirkung: 'offen',
+	ausstandsquoten: 'offen',
+	quotenErhoben: 'offen',
+	keinBeschluss: 'offen',
+	// Ohne die Wahl je Partei, siehe unten.
+	vonHand: 'offen',
+	andereLesart: 'ausgang',
+	andereKopfzaehlweise: 'ausgang',
+	andereAusstandslesart: 'ausgang',
+	andereZaehlweise: 'ausgang',
+	andereZaehlbasis: 'ausgang',
+	andereAngehoerigenlesart: 'ausgang',
+	vertretungImAusstand: 'ausgang',
+	// Die Warnung an die Leitung nach Entscheid 0086.
+	ohneKopfstimme: 'leitung',
+	mitKopfImSaal: 'nie',
+	andereVerwaltungsvollmacht: 'ausgang',
+	nachGesetzUndReglement: 'ausgang'
+};
+
+/** Eine zweite Rechnung ohne Zahlen, samt den dritten darin; es bleibt, ob die Schwelle genommen ist. */
+function nurAusgang<T>(r: T): T {
+	if (Array.isArray(r)) return r.map(nurAusgang) as T;
+	if (r === null || typeof r !== 'object') return r;
+	return Object.fromEntries(
+		Object.entries(r).map(([feld, wert]) =>
+			(feld === 'koepfe' || feld === 'quoten') && wert
+				? [feld, { erreicht: (wert as Spiegelauszug).erreicht }]
+				: [feld, nurAusgang(wert)]
+		)
+	) as T;
+}
+
+/** Die zweiten Rechnungen einer Auszählung mit allen Zahlen und Namen, für den vertraulichen Teil des Pakets. */
+export function gegenrechnungen(a: Auszaehlung): Partial<Auszaehlung> | null {
+	const felder = Object.entries(a).filter(
+		([feld, wert]) =>
+			wert && (feld === 'ohneKopfstimme' || BEI_GEHEIMER_ABSTIMMUNG[feld as keyof Auszaehlung] === 'ausgang')
+	);
+	return felder.length > 0 ? (Object.fromEntries(felder) as Partial<Auszaehlung>) : null;
+}
+
+/**
+ * Eine Auszählung, wie sie hinausgehen darf. Eine offene bleibt, wie sie ist. Beim Ausgeben
+ * und nicht beim Rechnen, damit es auch für festgeschriebene Ergebnisse gilt.
+ */
+export function auszaehlungZurAusgabe(a: Auszaehlung, fuer: 'auswertung' | 'leitung'): Auszaehlung {
+	if (!a.geheim) return a;
+	const erlaubt = Object.fromEntries(
+		Object.entries(a).flatMap(([feld, wert]) => {
+			const wohin = BEI_GEHEIMER_ABSTIMMUNG[feld as keyof Auszaehlung];
+			if (wohin === 'offen' || (fuer === 'leitung' && (wohin === 'leitung' || wohin === 'ausgang'))) {
+				return [[feld, wert]];
+			}
+			return wohin === 'ausgang' ? [[feld, nurAusgang(wert)]] : [];
+		})
+	) as Partial<Auszaehlung>;
+	const ohneWahl = a.vonHand ? { ...a.vonHand } : undefined;
+	delete ohneWahl?.stimmen;
+	return {
+		...(erlaubt as Auszaehlung),
+		hinweise: erlaubt.hinweise ?? [],
+		ohneZustimmung: [],
+		// In der Form «nachher» steht hier, wer mit Ja stimmte; in den übrigen Formen sind es
+		// bei geheimer Abstimmung offene Erklärungen.
+		betroffene: a.betroffene.form === 'nachher' ? { ...a.betroffene, zugestimmt: [] } : a.betroffene,
+		...(ohneWahl ? { vonHand: ohneWahl } : {})
+	};
 }
 
 /** Die Ergebnisse nach einer anderen Lesart, die eine Auszählung trägt, für die Anzeigen. */
@@ -7610,9 +7715,11 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 				lege(koepfe, 'ohne_abgabe', gewicht);
 				if (wahl === 'uneinheitlich') {
 					hinweise.push(
-						`«${p.displayName}» hat je Einheit verschieden gestimmt. Bei der Zählung je ` +
-							'Eigentümer lässt sich daraus keine Kopfstimme bilden; die Wertquoten sind ' +
-							'aufgeteilt gezählt.'
+						lage.geheim === true
+							? UNEINHEITLICH_OHNE_NAMEN
+							: `«${p.displayName}» hat je Einheit verschieden gestimmt. Bei der Zählung je ` +
+									'Eigentümer lässt sich daraus keine Kopfstimme bilden; die Wertquoten sind ' +
+									'aufgeteilt gezählt.'
 					);
 					// Nicht bei geheimer Abstimmung: Der Satz sagt, wie die Partei
 					// gestimmt hat (Ä-38, Sicherheitsprüfung 16.10.2026).
@@ -7760,7 +7867,8 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 							name: p.displayName,
 							entscheid: veto.entscheid,
 							weg: veto.weg,
-							durchVertretung: veto.durchVertretung
+							durchVertretung: veto.durchVertretung,
+							...(veto.vertretung ? { vertretung: veto.vertretung } : {})
 						});
 					}
 					if (veto?.entscheid === 'ja') {
@@ -7824,7 +7932,7 @@ function zaehleOhneWirkung(lage: Auszaehlungslage): Auszaehlung {
 
 			if (betroffenenbefund.form === 'nachher') {
 				if (grund === null) betroffenenbefund.zugestimmt.push(p.partyId);
-				else if (grund === 'nein') {
+				else if (grund === 'nein' && lage.geheim !== true) {
 					/*
 					 * **Der Satz aus der Quellenprüfung** (Anhang S3): erst die
 					 * Ablehnung im Saal, dann die fehlende Unterschrift. Die
@@ -8780,11 +8888,12 @@ export function vonHandZahlen(
 /**
  * Der Satz für Leinwand und Telefon bei einem von Hand festgehaltenen
  * Beschluss: das Ergebnis und die Zahlen, soweit eingetragen. Kein
- * Erfordernis, keine Schwelle, kein Grund der Ablehnung.
+ * Erfordernis, keine Schwelle, kein Grund der Ablehnung. Nach einer geheimen
+ * Abstimmung ohne Zahlen (Entscheid 0113).
  */
 function vonHandInWorten(a: Auszaehlung, anDerWand: boolean): string {
-	const koepfe = vonHandZahlen(a.koepfe);
-	const quoten = a.quotenErhoben === false ? null : vonHandZahlen(a.quoten);
+	const koepfe = a.geheim ? null : vonHandZahlen(a.koepfe);
+	const quoten = a.geheim || a.quotenErhoben === false ? null : vonHandZahlen(a.quoten);
 	const teile = [
 		...(koepfe ? [`Kopfstimmen: ${koepfe}`] : []),
 		...(quoten ? [`Wertquoten: ${quoten}`] : [])

@@ -25,7 +25,7 @@
 	import Wahlliste from '#lib/components/Wahlliste.svelte';
 	import { eingriffssatz, moeglicheEingriffe, type Traktandumslage, type Eingriffsart } from '#lib/domain/eingriffe.js';
 	import { rueckkommensvorbehalt } from '#lib/domain/rueckkommen.js';
-	import { ausstandMitAngehoerigenergebnis, ausstandUndBetroffenHinweis } from '#lib/domain/auszaehlung.js';
+	import { ausstandMitAngehoerigenergebnis, ausstandUndBetroffenHinweis, vetoWegInWorten } from '#lib/domain/auszaehlung.js';
 	import type { Ergebnistyp } from '#lib/domain/regelwerk.js';
 
 	interface Eigenschaften {
@@ -155,6 +155,8 @@
 			weg: 'telefon' | 'leitung' | null;
 			/** Wahr, wenn die Vertretung am eigenen Gerät entschieden hat. */
 			durchVertretung?: boolean;
+			/** Wer sie war. */
+			vertretung?: string | null;
 			/** Die Angabe der vorab schriftlichen Zustimmung, oder null. */
 			vorab?: string | null;
 		}[];
@@ -577,11 +579,11 @@
 								<strong>{v.name}</strong>
 								{#if v.entscheid}
 									— {v.entscheid === 'ja' ? 'Zustimmung' : 'keine Zustimmung'}
-									({v.weg === 'leitung'
-										? 'mündlich, von der Sitzungsleitung erfasst'
-										: v.durchVertretung
-											? 'durch ihre Vertretung'
-											: 'am eigenen Gerät'})
+									({vetoWegInWorten({
+										weg: v.weg ?? 'telefon',
+										durchVertretung: v.durchVertretung === true,
+										vertretung: v.vertretung ?? undefined
+									})})
 								{:else}
 									— noch kein Entscheid in der Abstimmung
 								{/if}

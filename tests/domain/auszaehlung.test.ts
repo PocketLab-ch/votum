@@ -1348,6 +1348,16 @@ describe('Zustimmung Betroffener: die beiden Formen', () => {
 					'nicht, auch wenn die Versammlung die Änderung genehmigt hat ' +
 					'(ZGB Art. 712e Abs. 2).'
 			);
+			const geheim = zaehleAus(
+				lage({
+					momentaufnahme: m,
+					erfordernis: NACHHER,
+					betroffeneParteiIds: ['p3'],
+					stimmen: [...stimme(m, 'p1', 'yes'), ...stimme(m, 'p2', 'yes'), ...stimme(m, 'p3', 'no')],
+					geheim: true
+				})
+			);
+			expect(geheim.hinweise.join(' ')).not.toContain('Nein gesagt');
 		});
 
 		it('verschweigt neben dem Widerruf die übrigen Fehlenden nicht', () => {
@@ -5143,6 +5153,19 @@ describe('Protokollhinweise', () => {
 		const protokoll = satz(a, 'bezugsgroesse');
 		expect(protokoll).toContain('«Villa» hat je Einheit verschieden gestimmt');
 		expect(protokoll).toContain('die Wertquoten sind aufgeteilt gezählt');
+	});
+
+	it('bei geheimer Abstimmung liest auch die Leitung den Hinweis ohne Namen', () => {
+		const m = momentaufnahme([{ name: 'Villa', quoten: [400, 600] }], 'per_owner');
+		const a = zaehleAus(
+			lage({
+				momentaufnahme: m,
+				stimmen: [einheitsstimme('p1', 'p1-u1', 'yes'), einheitsstimme('p1', 'p1-u2', 'no')],
+				geheim: true
+			})
+		);
+		expect(a.hinweise.join(' ')).toContain('Eine Partei hat je Einheit verschieden gestimmt');
+		expect(a.hinweise.join(' ')).not.toContain('Villa');
 	});
 
 	it('Stichentscheid nach Wertquoten nennt die Zahlen im Protokoll', () => {

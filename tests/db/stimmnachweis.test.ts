@@ -68,6 +68,7 @@ function stimme(u: Partial<Stimmzeile> = {}): Stimmzeile {
 		wahl: 'yes',
 		gezaehlt: true,
 		durchSitzungsleitung: false,
+		ausgeuebtDurch: null,
 		zeitpunkt: '15.09.2026, 21:42',
 		erfasstIso: '2026-09-15T19:42:00.000Z',
 		...u

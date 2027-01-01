@@ -276,6 +276,7 @@ describe('Das Veto im Ausstand', () => {
 				erfasstAm: expect.any(String),
 				erfasstDurch: 'Prüflauf',
 				durchVertretung: false,
+				vertretung: null,
 				vorab: null
 			}
 		]);

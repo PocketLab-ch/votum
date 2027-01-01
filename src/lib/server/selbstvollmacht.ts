@@ -35,6 +35,7 @@ import { verlangeAenderbar } from '#lib/domain/aenderungsgrenze.js';
 import { EREIGNISARTEN, ereignis } from '#lib/domain/verlauf.js';
 import {
 	WEISUNG_BLEIBT,
+	empfehlungInWorten,
 	istEmpfehlungswahl,
 	type Empfehlungswahl,
 	type Weisungsposten
@@ -49,6 +50,8 @@ import {
 	widerrufeVollmacht,
 	type Wahlpartei
 } from './vollmacht';
+import { rueckkommenOffenIn } from './abstimmung';
+import { NUR_DIE_VERTRETENE, leseGeltendeVollmacht, verlangeEigenesGeraet } from './ausuebung';
 import { leseTraktanden } from './traktanden';
 import type { Id } from '#lib/domain/types.js';
 
@@ -108,7 +111,9 @@ interface Lagezeile {
 export async function erhebeLage(
 	operatorId: Id,
 	meetingId: Id,
-	parteiId: Id
+	parteiId: Id,
+	/** Der Prüfwert des Geräts (`Sitzungsbefund.geraet`): Das der dritten Person zeigt den Weg nicht. */
+	geraet: string | null
 ): Promise<Selbstvollmachtslage> {
 	return alsBetreiber(operatorId, async (tx) => {
 		const [z] = await tx<Lagezeile[]>`
@@ -140,6 +145,10 @@ export async function erhebeLage(
 					'freigeschaltet. Melden Sie sich bei der Bewirtschaftung — eine Vollmacht auf Papier ' +
 					'geht wie bisher.'
 			};
+		}
+
+		if ((await leseGeltendeVollmacht(tx, meetingId, ich.id, geraet))?.diesesGeraet) {
+			return { ...leer, grund: NUR_DIE_VERTRETENE };
 		}
 
 		const eigene = await leseEigene(tx, meetingId, ich.id);
@@ -187,6 +196,7 @@ async function leseWeisungen(
 	const traktanden = await leseTraktanden(tx, meetingId);
 	const bisher = eigene ? await leseEmpfehlungenInTx(tx, eigene.id) : new Map();
 	const inAbstimmung = await traktandumInAbstimmung(tx, meetingId);
+	const erledigt = await erledigteTraktanden(tx, meetingId);
 
 	return traktanden
 		.filter((t) => t.knoten.art === 'abstimmung' && (t.knoten.antragswortlaut ?? '').trim() !== '')
@@ -196,8 +206,84 @@ async function leseWeisungen(
 			titel: t.knoten.titel,
 			wortlaut: t.knoten.id === inAbstimmung ? '' : (t.knoten.antragswortlaut as string),
 			wahl: (bisher.get(t.knoten.id)?.wahl as Empfehlungswahl) ?? null,
-			inAbstimmung: t.knoten.id === inAbstimmung
+			inAbstimmung: t.knoten.id === inAbstimmung,
+			erledigt: t.knoten.id !== inAbstimmung && erledigt.has(t.knoten.id)
 		}));
+}
+
+/**
+ * Die Traktanden, über die abgestimmt ist: Ihre Weisung ist der Beleg dafür, womit die
+ * bevollmächtigte Person in die Abstimmung ging, und bleibt, wie sie dabei lautete.
+ *
+ * Frei ist sie, sobald neu abgestimmt wird: nach einer angesetzten Neuabstimmung (der
+ * Durchgang ist überholt), nach einem angenommenen Rückkommen und wo der Durchgang
+ * konsultativ war oder am Weggang scheiterte. Nach einem Widerspruch gegen die
+ * Universalversammlung wird nicht mehr abgestimmt, und sie bleibt; ebenso, wenn nach einem
+ * Rückkommen der Beschluss zu einem Folgeantrag an die Stelle trat (Migration 133), bis ein
+ * weiteres Rückkommen angenommen ist. Ein Rückkommen auf den Grundantrag macht auch die
+ * Folgeanträge frei, über die danach neu abgestimmt werden kann.
+ */
+async function erledigteTraktanden(tx: postgres.TransactionSql, meetingId: Id): Promise<Set<Id>> {
+	// zustand-nur-geschlossen: Zustand des Durchgangs, nicht der Versammlung.
+	const zeilen = await tx<{ id: string; rueckkommen_auf: string[] }[]>`
+		SELECT t.id,
+		       -- Nur wo es ein Rückkommen gibt, wird unten nachgesehen, ob es wartet.
+		       ARRAY(SELECT DISTINCT r.reconsiders_item_id FROM agenda_item r
+		              WHERE r.meeting_id = ${meetingId}
+		                AND (r.reconsiders_item_id = t.id
+		                     -- Dieselbe Bedingung wie in rueckkommenZuEroeffnen: Ein eigener Beschluss,
+		                     -- der nicht der zur Sache ist, schliesst die neue Abstimmung aus.
+		                     OR (t.spontaneous_kind = 'folgeantrag' AND r.reconsiders_item_id = t.parent_id
+		                         AND NOT EXISTS (
+		                           SELECT 1 FROM voting_round e
+		                            WHERE e.agenda_item_id = t.id AND e.superseded_at IS NULL
+		                              AND e.id IS DISTINCT FROM massgebender_durchgang(t.parent_id))))
+		       ) AS rueckkommen_auf
+		  FROM agenda_item t
+		 WHERE t.meeting_id = ${meetingId}
+		   AND (durch_anderes_traktandum_ersetzt(t.id)
+		        OR EXISTS (
+		          SELECT 1 FROM voting_round v
+		           WHERE v.agenda_item_id = t.id AND v.state = 'geschlossen' AND v.superseded_at IS NULL
+		             AND coalesce(v.result_json #>> '{auszaehlung,keinBeschluss,grund}', '')
+		                 NOT IN ('weggang', 'konsultativ')))
+	`;
+	const erledigt = new Set<Id>();
+	for (const z of zeilen) {
+		let wartet = false;
+		for (const ziel of z.rueckkommen_auf) wartet ||= await rueckkommenWartet(tx, meetingId, ziel);
+		if (!wartet) erledigt.add(z.id);
+	}
+	return erledigt;
+}
+
+/** Ob nach einem angenommenen Rückkommen neu abgestimmt wird; ein unlesbares Ergebnis heisst nein. */
+async function rueckkommenWartet(tx: postgres.TransactionSql, meetingId: Id, traktandumId: Id): Promise<boolean> {
+	try {
+		return await rueckkommenOffenIn(tx, meetingId, traktandumId);
+	} catch (fehler) {
+		if (fehler instanceof FachlicherFehler && fehler.kennung === 'festschreibung_unlesbar') return false;
+		throw fehler;
+	}
+}
+
+/** Die Traktanden, deren Weisung sich jetzt nicht ändert: in Abstimmung oder erledigt. */
+async function festeTraktanden(tx: postgres.TransactionSql, meetingId: Id): Promise<Id[]> {
+	const inAbstimmung = await traktandumInAbstimmung(tx, meetingId);
+	return [...(await erledigteTraktanden(tx, meetingId)), ...(inAbstimmung ? [inAbstimmung] : [])];
+}
+
+/** Die geltenden Weisungen für den Verlauf: welches Traktandum, welche Wahl. */
+async function weisungenFuerVerlauf(
+	tx: postgres.TransactionSql,
+	proxyId: Id
+): Promise<{ traktandumKennung: Id; traktandum: string; wahl: string }[]> {
+	const zeilen = await tx<{ id: string; title: string; choice: Empfehlungswahl }[]>`
+		SELECT a.id, a.title, r.choice
+		  FROM proxy_recommendation r JOIN agenda_item a ON a.id = r.agenda_item_id
+		 WHERE r.proxy_id = ${proxyId} ORDER BY a.position, a.id
+	`;
+	return zeilen.map((z) => ({ traktandumKennung: z.id, traktandum: z.title, wahl: empfehlungInWorten(z.choice) }));
 }
 
 /**
@@ -270,12 +356,15 @@ export async function erklaere(
 		bemerkung?: string | null;
 		istVerwaltung?: boolean;
 		weisungen?: { traktandumId: Id; wahl: string }[];
-	}
+	},
+	/** Der Prüfwert des Geräts, siehe `verlangeEigenesGeraet`. */
+	geraet: string | null
 ): Promise<Vollmacht> {
 	return alsBetreiber(operatorId, async (tx) => {
 		await verlangeFreigeschaltet(tx, meetingId);
 		await verlangeOffeneVersammlung(tx, meetingId);
 		const ich = await verlangeMomentzeile(tx, meetingId, parteiId);
+		await verlangeEigenesGeraet(tx, meetingId, ich.id, geraet);
 
 		// **Kein Benutzerkonto.** Hier handelt ein Eigentümer, kein Konto der
 		// Bewirtschaftung. `actor_user_id` bleibt leer, der Name kommt aus der
@@ -326,14 +415,16 @@ export async function erklaere(
 			meetingId,
 			v.id,
 			jeTraktandum(eingabe.weisungen ?? []),
-			[await traktandumInAbstimmung(tx, meetingId)].filter((id) => id !== null)
+			await festeTraktanden(tx, meetingId)
 		);
 		if (gesetzt > 0) {
+			const weisungen = await weisungenFuerVerlauf(tx, v.id);
 			await schreibeVerlauf(tx, handelnder, [
 				ereignis(EREIGNISARTEN.weisungenErteilt, { art: 'proxy', id: v.id }, {
-					anzahl: gesetzt,
+					anzahl: weisungen.length,
 					vertretene: v.vertreteneName,
-					vertreter: v.bevollmaechtigtName
+					vertreter: v.bevollmaechtigtName,
+					weisungen
 				})
 			]);
 		}
@@ -358,13 +449,16 @@ export async function setzeWeisungen(
 	meetingId: Id,
 	parteiId: Id,
 	/** `wahl` ist `WEISUNG_BLEIBT`, wo das Formular keine Auswahl zeigte. */
-	eingereicht: { traktandumId: Id; wahl: string }[]
+	eingereicht: { traktandumId: Id; wahl: string }[],
+	/** Der Prüfwert des Geräts, siehe `verlangeEigenesGeraet`. */
+	geraet: string | null
 ): Promise<number> {
 	const letzte = jeTraktandum(eingereicht);
 	return alsBetreiber(operatorId, async (tx) => {
 		await verlangeFreigeschaltet(tx, meetingId);
 		await verlangeOffeneVersammlung(tx, meetingId);
 		const ich = await verlangeMomentzeile(tx, meetingId, parteiId);
+		await verlangeEigenesGeraet(tx, meetingId, ich.id, geraet);
 		const handelnder: Handelnder & { operatorId: string } = {
 			operatorId,
 			userId: null,
@@ -379,9 +473,10 @@ export async function setzeWeisungen(
 				'zustand'
 			);
 		}
-		const inAbstimmung = await traktandumInAbstimmung(tx, meetingId);
-		const fest = letzte.filter((w) => w.wahl === WEISUNG_BLEIBT).map((w) => w.traktandumId);
-		if (inAbstimmung) fest.push(inAbstimmung);
+		const fest = [
+			...letzte.filter((w) => w.wahl === WEISUNG_BLEIBT).map((w) => w.traktandumId),
+			...(await festeTraktanden(tx, meetingId))
+		];
 		const weisungen = letzte.filter((w) => !fest.includes(w.traktandumId));
 		if (await sindDieseWeisungen(tx, eigene.id, weisungen, fest)) return weisungen.length;
 		const [{ bisher }] = await tx<{ bisher: number }[]>`
@@ -396,11 +491,13 @@ export async function setzeWeisungen(
 				'während der Versammlung kommen Sie selbst und stimmen selbst ab.'
 		);
 		const gesetzt = await schreibeEmpfehlungen(tx, operatorId, meetingId, eigene.id, weisungen, fest);
+		const geltende = await weisungenFuerVerlauf(tx, eigene.id);
 		await schreibeVerlauf(tx, handelnder, [
 			ereignis(EREIGNISARTEN.weisungenErteilt, { art: 'proxy', id: eigene.id }, {
-				anzahl: gesetzt,
+				anzahl: geltende.length,
 				vertretene: eigene.vertreteneName,
-				vertreter: eigene.bevollmaechtigtName
+				vertreter: eigene.bevollmaechtigtName,
+				weisungen: geltende
 			})
 		]);
 		return gesetzt;
@@ -494,12 +591,15 @@ async function schreibeEmpfehlungen(
 export async function widerrufeEigene(
 	operatorId: Id,
 	meetingId: Id,
-	parteiId: Id
+	parteiId: Id,
+	/** Der Prüfwert des Geräts, siehe `verlangeEigenesGeraet`. */
+	geraet: string | null
 ): Promise<void> {
 	const { eigene, name } = await alsBetreiber(operatorId, async (tx) => {
 		await verlangeFreigeschaltet(tx, meetingId);
 		await verlangeVorDerSitzung(tx, meetingId);
 		const ich = await verlangeMomentzeile(tx, meetingId, parteiId);
+		await verlangeEigenesGeraet(tx, meetingId, ich.id, geraet);
 		return { eigene: await leseEigene(tx, meetingId, ich.id), name: ich.display_name };
 	});
 	if (!eigene) {

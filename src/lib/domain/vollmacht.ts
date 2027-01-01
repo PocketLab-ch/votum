@@ -1077,6 +1077,20 @@ export function vollmachtsgrenzeSatz(l: {
 	);
 }
 
+/**
+ * Warum eine Partei hier keine Vollmacht erteilen kann, für die Auswahl am Einlass und auf
+ * der Vollmachtenseite; `null`, wo es geht. Der Server prüft dasselbe (`erfasseInTx`).
+ */
+export function sperrgrundVertretene(l: {
+	anwesend: boolean;
+	bevollmaechtigtAn: string | undefined;
+	vertritt: readonly string[];
+}): string | null {
+	if (l.anwesend) return 'bereits anwesend — übt selbst aus';
+	if (l.bevollmaechtigtAn !== undefined) return `bereits bevollmächtigt an ${l.bevollmaechtigtAn}`;
+	return l.vertritt.length > 0 ? `vertritt selbst ${l.vertritt.join(', ')}` : null;
+}
+
 export interface Ueberschreitung {
 	bevollmaechtigt: string;
 	anzahl: number;

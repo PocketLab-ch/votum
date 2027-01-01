@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	blockstand,
 	einheitlicheWahl,
 	ersterOffenerBlock,
 	stimmbare,
@@ -28,6 +29,17 @@ describe('Der Stand einer Partei', () => {
 		const bisher = { a: 'yes', b: 'abstain' };
 		expect(einheitlicheWahl(bisher)).toBeNull();
 		expect(stimmstand(bisher)).not.toBe('offen');
+	});
+});
+
+describe('Ein Block, dessen Stimme das Gerät nicht sieht', () => {
+	const verdeckt = { parteiId: 'vertretene', bisher: {}, schonGestimmt: true };
+
+	it('gilt als gestimmt, nicht als offen', () => {
+		expect(blockstand(verdeckt)).toBe('verdeckt');
+		expect(blockstand({ ...verdeckt, schonGestimmt: false })).toBe('offen');
+		expect(blockstand({ ...verdeckt, bisher: { a: 'yes' } })).toBe('einheitlich');
+		expect(ersterOffenerBlock([verdeckt, { parteiId: 'eigen', bisher: {} }])).toBe('eigen');
 	});
 });
 

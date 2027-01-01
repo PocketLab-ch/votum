@@ -1,4 +1,4 @@
-import { lesartKartensatz, stichentscheidGrenzeKartensatz, eigeneSacheKartensatz } from '#lib/domain/auszaehlung.js';
+import { auszaehlungZurAusgabe, lesartKartensatz, stichentscheidGrenzeKartensatz, eigeneSacheKartensatz } from '#lib/domain/auszaehlung.js';
 import { fondsgrenzeKartensatz } from '#lib/domain/fondsgrenze.js';
 import type { EinstimmigkeitImSaal } from '#lib/domain/entscheidbaum.js';
 import { error, fail } from '@sveltejs/kit';
@@ -634,6 +634,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				 * (`vonHandStandSatz`, Block 6). `null` ohne Momentaufnahme.
 				 */
 				stand: string | null;
+				/** Am Traktandum wurde schon geheim abgestimmt. */
+				geheim: boolean;
 				/**
 				 * Wo der Grund «Eingewendete Bestimmung» gilt, mit der Ausnahme der Zustimmung aller. `nurMilder`: an der
 				 * Zustimmung aller ab 2026-12-05 statt des Grundes nur der Hinweis, dass es beim Gesetz bleibt (Block c2).
@@ -671,6 +673,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				durchgangOffen: vorschau.ueberholt.some((u) => u.offen),
 				ergebnisSteht: vorschau.ueberholt.some((u) => !u.offen && !u.traktandumId),
 				stand: vorschau.stand ? vonHandStandSatz(vorschau.stand) : null,
+				geheim: vorschau.geheim,
 				// Wo der Grund «Eingewendete Bestimmung» gilt (Auftrag E2, `einwandLageAm`).
 				einwand: ((e) => {
 					const lage = e ? einwandLageDesErfordernisses(e) : null;
@@ -981,7 +984,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				const ers = lagen.get(t.id);
 				return ers ? ersetzungInKuerze(ers) : null;
 			})(),
-			auszaehlung: e?.auszaehlung ?? null,
+			auszaehlung: e?.auszaehlung ? auszaehlungZurAusgabe(e.auszaehlung, 'leitung') : null,
 			/*
 			 * **Am Geschäft, nicht am Durchgang** (Codeprüfung Block 4a, M-1). Nach
 			 * einem Weggang und einem Widerspruch vor dem Neueröffnen trägt der
@@ -2980,7 +2983,9 @@ export const actions: Actions = {
 				true,
 				// Ob ein Grund Pflicht ist, entscheidet die Betriebsart — die Regel
 				// steht im Kern (`pruefeStellvertretendeStimme`), nicht hier.
-				text(daten.get('begruendung'))
+				text(daten.get('begruendung')),
+				null,
+				text(daten.get('durchgang'))
 			);
 			await verkuendeStand(locals.benutzer.operatorId, params.id);
 			return {
@@ -3033,7 +3038,8 @@ export const actions: Actions = {
 							andereNein: andereZahl('andere_nein'),
 							andereEnthaltung: andereZahl('andere_enthaltung'),
 							vermerk: text(daten.get('vermerk'))
-						}
+						},
+				text(daten.get('durchgang'))
 			);
 			await verkuendeStand(locals.benutzer.operatorId, params.id);
 			return {
@@ -3081,7 +3087,9 @@ export const actions: Actions = {
 				params.id,
 				abgaben,
 				true,
-				text(daten.get('begruendung'))
+				text(daten.get('begruendung')),
+				null,
+				text(daten.get('durchgang'))
 			);
 			await verkuendeStand(locals.benutzer.operatorId, params.id);
 			return {

@@ -1461,6 +1461,8 @@ export const ANGABEN_WOERTER: Record<string, string> = {
 	vertretene: 'Vertretene',
 	vertreter: 'Vertreter',
 	vertretung: 'Vertretung',
+	wahl: 'Wahl',
+	weisungen: 'Weisungen',
 	vertretungsgrund: 'Vertretungsgrund',
 	// Das Häkchen an der Vollmacht (L8, Migration 184), wie die Maske es
 	// beschriftet; nur gesetzt, wenn es trägt.
@@ -1670,8 +1672,9 @@ const VERMERK_SCHLUESSEL: ReadonlySet<string> = new Set([
  * Mehr der Einladung davor als Erfordernis, gegen das die Warnung im Saal
  * rechnet (Produktentscheid 07.10.2026); in Worten steht es unter
  * `einladungDavor` (beim Eröffnen) oder `einladungNennt` (bei der Milderung). Roh angezeigt wäre es eine Klammer voller Feldnamen.
+ * `traktandumKennung` ordnet eine Weisung ihrem Traktandum zu; der Titel steht daneben.
  */
-const NUR_ZUM_RECHNEN: ReadonlySet<string> = new Set(['einladungDavorMass']);
+const NUR_ZUM_RECHNEN: ReadonlySet<string> = new Set(['einladungDavorMass', 'traktandumKennung']);
 
 /** Eine Kennung, die kein Leser auflöst: als solche benannt, gekürzt wie die Rückfallform. */
 function kennungNeutral(id: string): string {

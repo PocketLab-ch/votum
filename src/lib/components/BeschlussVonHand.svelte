@@ -69,6 +69,7 @@
 		VON_HAND_SUMMEN,
 		VON_HAND_TITEL,
 		VON_HAND_VERLAUF_HINWEIS,
+		VON_HAND_VERLAUF_HINWEIS_GEHEIM,
 		VON_HAND_WAEHLEN
 	} from '#lib/domain/vonhand.js';
 	import { einstimmigkeitImSaalSatz, type EinstimmigkeitImSaal } from '#lib/domain/entscheidbaum.js';
@@ -100,6 +101,8 @@
 					 * Momentaufnahme; dann steht die Zeile nicht.
 					 */
 					stand: string | null;
+					/** Am Traktandum wurde schon geheim abgestimmt. */
+					geheim: boolean;
 					parteien: Partei[];
 			  }
 			| { moeglich: false; satz: string };
@@ -259,7 +262,7 @@
 			</ul>
 		{/if}
 
-		<p class="hilfe">{VON_HAND_VERLAUF_HINWEIS}</p>
+		<p class="hilfe">{lage.geheim ? VON_HAND_VERLAUF_HINWEIS_GEHEIM : VON_HAND_VERLAUF_HINWEIS}</p>
 
 		<!-- Der Ausweg für «nicht abgestimmt», aus dem Kern eingebunden. Nicht
 		     bei offenem Durchgang: Dort riete er vom einzigen Weg ab, der den

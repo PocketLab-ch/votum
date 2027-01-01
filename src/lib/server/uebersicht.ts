@@ -271,7 +271,7 @@ async function holeRohzeilen(
 				-- Erst die Auswertung nach dem Schluss: Was während der Sitzung geholt
 				-- wird, ist ein Zwischenstand.
 				EXISTS (SELECT 1 FROM audit_entry e
-				         WHERE e.subject_type = 'meeting' AND e.subject_id = m.id::text
+				         WHERE e.subject_type = 'meeting' AND e.subject_id = k.kennung
 				           AND e.event_type = ${EREIGNISARTEN.auswertungErzeugt}
 				           AND (m.closed_at IS NULL OR e.occurred_at >= m.closed_at)) AS auswertung_erzeugt,
 
@@ -282,10 +282,13 @@ async function holeRohzeilen(
 				-- Abruf derselben Datei keinen zweiten Schritt bedeutet.
 				(SELECT coalesce(array_agg(DISTINCT e.detail->>'unterlage'), '{}')
 				   FROM audit_entry e
-				   WHERE e.subject_type = 'meeting' AND e.subject_id = m.id::text
+				   WHERE e.subject_type = 'meeting' AND e.subject_id = k.kennung
 				     AND e.event_type = ${EREIGNISARTEN.ausfallunterlageGeholt}) AS ausfallunterlagen
 
 			FROM meeting m
+			-- Die Kennung als Text in einer eigenen Spalte: Unter dem Zeilenschutz sucht der
+			-- Index auf dem Verlauf nach einer Spalte, nicht nach einer Umwandlung.
+			CROSS JOIN LATERAL (SELECT m.id::text AS kennung OFFSET 0) k
 			JOIN stweg s ON s.id = m.stweg_id
 			LEFT JOIN meeting_day d ON d.id = m.meeting_day_id
 			WHERE ${

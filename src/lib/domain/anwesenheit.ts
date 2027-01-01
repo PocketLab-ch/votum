@@ -117,7 +117,9 @@ export function standVon(
 	let weg: Erfassungsweg | null = null;
 
 	for (const e of bisHier) {
-		weg = e.weg;
+		// Eine Anmeldung oder Ablehnung ändert an einer Anwesenden nichts, auch nicht den Weg:
+		// Wer vertreten da ist, ist erst mit dem eigenen Eintreffen selbst da (Entscheid 0096).
+		if (zustand !== 'anwesend' || e.art === 'eingetroffen' || e.art === 'verlassen') weg = e.weg;
 		switch (e.art) {
 			case 'angemeldet':
 				// Nur wer noch nicht anwesend ist, wartet. Wer schon bestätigt ist und

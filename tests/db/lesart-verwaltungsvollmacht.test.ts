@@ -1530,7 +1530,7 @@ describe('Lauf 5, G-7: ergänzte Fälle', () => {
 		await eroeffneVersammlung(handelnder(betreiber), a.versammlung);
 		const v = await erklaere(betreiber, a.versammlung, a.parteien[1], {
 			bevollmaechtigtName: VERWALTUNG
-		});
+		}, null);
 		expect(v.herkunft).toBe('zugang');
 		expect(v.zustand).toBe('erfasst');
 		// Die Kennzeichnung geht auch an dieser erfassten Zeile: Die Knöpfe

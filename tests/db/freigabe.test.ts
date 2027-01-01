@@ -35,6 +35,8 @@ import {
 	zaehleVollmachten
 } from '#lib/server/vollmacht.js';
 import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
+import { tageSpaeter } from '#lib/domain/versammlung.js';
+import { hiesigerTag } from '#lib/server/versandvermerk.js';
 import { stimmkraftliste } from '#lib/domain/stimmkraft.js';
 import type { HeadCountMode } from '#lib/domain/types.js';
 import { imKontext, ohneKontext, pruefbetreiber, verbindungenSchliessen } from './helfer';
@@ -263,7 +265,7 @@ describe('Freigeben', () => {
 		const { versammlung, einheiten, gemeinschaft } = await aufbau(
 			betreiber,
 			'Stichtagweg 6',
-			'2027-06-01'
+			tageSpaeter(hiesigerTag(new Date()), 120)
 		);
 		const neu = await erstelleEigentuemer(handelnder(betreiber), {
 			stwegId: gemeinschaft,
@@ -272,8 +274,8 @@ describe('Freigeben', () => {
 			isCommunity: false,
 			representativeName: null
 		});
-		// Verkauf per 1. Januar 2027 — vor der Versammlung, aber nach heute.
-		await ordneEigentumZu(handelnder(betreiber), einheiten[0], neu.id, '2027-01-01');
+		// Verkauf vor der Versammlung, aber nach heute; beide Tage von heute aus gerechnet.
+		await ordneEigentumZu(handelnder(betreiber), einheiten[0], neu.id, tageSpaeter(hiesigerTag(new Date()), 60));
 
 		await gibVersammlungFrei(handelnder(betreiber), versammlung);
 		const m = await holeMomentaufnahme(betreiber, versammlung);

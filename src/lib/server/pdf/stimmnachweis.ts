@@ -54,6 +54,7 @@ import {
 	andereLesartenVon,
 	andereLesartInWorten,
 	ausstandswahlDesErgebnisses,
+	vonHandZahlen,
 	zweitesErgebnisImProtokoll
 } from '#lib/domain/auszaehlung.js';
 import { ausstandslesartSatz } from '#lib/domain/lesarten.js';
@@ -94,6 +95,8 @@ export interface Stimmzeile {
 	 * Betriebsart «einfach» trägt jede Stimme diesen Vermerk.
 	 */
 	durchSitzungsleitung: boolean;
+	/** Wer sie mit einer Vollmacht abgab, eine Partei oder eine dritte Person; `null` ohne Vertretung. */
+	ausgeuebtDurch: string | null;
 	/**
 	 * Wann die Stimme erfasst wurde, **fertig geschrieben**.
 	 *
@@ -234,6 +237,9 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 		return s;
 	}
 
+	/** In einer Tabelle: zeichnet den Spaltenkopf, auch wenn ein Name mitten im Umbruch steht. */
+	let spaltenkopf: (() => void) | null = null;
+
 	function umbrich(): number {
 		seite = neueSeite();
 		y = A4.hoehe - rand;
@@ -246,22 +252,41 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 			color: LINIE
 		});
 		y -= mm(6);
+		spaltenkopf?.();
 		return y;
 	}
 
 	const lauf = { seite: () => seite, unten: rand, umbrich };
 
 	/** Neue Seite, wenn unten kein Platz mehr ist. */
-	function raumFuer(hoehe: number): boolean {
-		if (y - hoehe > rand + mm(14)) return false;
-		umbrich();
-		return true;
+	function raumFuer(hoehe: number): void {
+		if (y - hoehe <= rand + mm(14)) umbrich();
 	}
 
 	/** Ein Absatz, der vorher nach Platz fragt. */
 	function absatz(text: string, stil: typeof normal, abstandDavor = 0): void {
 		raumFuer(hoeheVon(text, breite, stil) + abstandDavor);
 		y = fliesse(text, rand, y - abstandDavor, breite, stil, lauf);
+	}
+
+	/**
+	 * Wo keine Einzelstimmen erfasst sind: wo die Zahlen stehen. Bei einer geheimen Abstimmung
+	 * nennt der Ergebnissatz keine; dieses Blatt ist dann vertraulich und trägt sie hier.
+	 */
+	function summenStattEinzelstimmen(was: string, abstand: number): void {
+		const z = a.zeile.auszaehlung;
+		if (z?.geheim) {
+			const koepfe = vonHandZahlen(z.koepfe);
+			const quoten = z.quotenErhoben === false ? null : vonHandZahlen(z.quoten);
+			if (koepfe) absatz(`Kopfstimmen: ${koepfe}`, normal, mm(2));
+			if (quoten) absatz(`Wertquoten: ${quoten}`, normal, mm(1));
+		}
+		absatz(
+			(z?.geheim ? '' : `${was} stehen im Ergebnissatz oben. `) +
+				'Wer eine Auszählung bestreitet, findet hier keine Einzelstimmen, weil keine erfasst wurden.',
+			leise,
+			abstand
+		);
 	}
 
 	y = A4.hoehe - rand;
@@ -508,13 +533,14 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 		}
 
 		kopfzeile();
+		spaltenkopf = kopfzeile;
 
 		const sortiert = [...a.parteiwahlen].sort((x, z) =>
 			x.name.localeCompare(z.name, 'de-CH', { numeric: true })
 		);
 		for (const p of sortiert) {
 			const namenshoehe = hoeheVon(p.name, namensbreite, { ...normal, groesse: 10 });
-			if (raumFuer(Math.max(namenshoehe, mm(5)) + mm(5))) kopfzeile();
+			raumFuer(Math.max(namenshoehe, mm(5)) + mm(5));
 
 			// Auf der Oberkante zeichnen, wie in der Stimmtabelle: Ein
 			// umbrochener Name darf die Stimme nicht in die nächste Zeile
@@ -530,6 +556,7 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 			y = fliesse(p.name, spalte.name, oben, namensbreite, { schrift: blatt.schriften.normal, groesse: 10 }, lauf);
 			y -= mm(1);
 		}
+		spaltenkopf = null;
 	} else if (a.zeile.auszaehlung?.vonHand) {
 		/*
 		 * **Als Summen festgehalten.** Auch hier gibt es keine Einzelstimmen;
@@ -550,12 +577,7 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 			leise,
 			mm(2)
 		);
-		absatz(
-			'Die Zahlen stehen im Ergebnissatz oben. Wer eine Auszählung bestreitet, findet hier keine ' +
-				'Einzelstimmen, weil keine erfasst wurden.',
-			leise,
-			mm(2)
-		);
+		summenStattEinzelstimmen('Die Zahlen', mm(2));
 	} else if (a.zeile.handzaehlung) {
 		absatz('Von Hand gezählt, keine Einzelstimmen', {
 			schrift: blatt.schriften.fett,
@@ -569,11 +591,7 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 			leise,
 			mm(2)
 		);
-		absatz(
-			'Die Summen stehen im Ergebnissatz oben. Wer eine Auszählung bestreitet, findet hier keine Einzelstimmen, weil keine erfasst wurden.',
-			leise,
-			mm(1)
-		);
+		summenStattEinzelstimmen('Die Summen', mm(1));
 	} else if (a.stimmen.length === 0) {
 		absatz('Zu diesem Traktandum wurde keine Stimme erfasst.', {
 			schrift: blatt.schriften.fett,
@@ -614,6 +632,7 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 		}
 
 		kopfzeile();
+		spaltenkopf = kopfzeile;
 
 		/*
 		 * **Nach Einheit, dann nach Zeit.** Die Abfrage liefert in
@@ -632,7 +651,7 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 		for (const s of sortiert) {
 			const namenshoehe = hoeheVon(s.name, mm(48), { ...normal, groesse: 10 });
 			const einheitshoehe = hoeheVon(s.einheit, einheitsbreite, { ...normal, groesse: 10 });
-			if (raumFuer(Math.max(namenshoehe, einheitshoehe, mm(5)) + mm(5))) kopfzeile();
+			raumFuer(Math.max(namenshoehe, einheitshoehe, mm(5)) + mm(5));
 
 			const farbe = s.gezaehlt ? SCHWARZ : GRAU;
 			const zellenstil = { schrift: blatt.schriften.normal, groesse: 10, farbe };
@@ -660,6 +679,7 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 			const vermerke: string[] = [];
 			if (!s.gezaehlt) vermerke.push('berichtigt, hat nicht gezählt');
 			if (s.durchSitzungsleitung) vermerke.push('durch die Sitzungsleitung erfasst');
+			if (s.ausgeuebtDurch) vermerke.push(`mit Vollmacht abgegeben durch ${s.ausgeuebtDurch}`);
 			if (vermerke.length > 0) {
 				y = zeichneText(
 					seite,
@@ -673,6 +693,7 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 
 			y -= mm(1);
 		}
+		spaltenkopf = null;
 
 		const berichtigt = a.stimmen.filter((s) => !s.gezaehlt).length;
 		if (berichtigt > 0) {

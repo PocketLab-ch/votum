@@ -79,12 +79,12 @@ function knoten(u: Partial<Traktandum> = {}): NummerierterKnoten<Traktandum> {
 	};
 }
 
-const liste = async (art: Ausprägung) =>
+const liste = async (art: Ausprägung, traktanden?: NummerierterKnoten<Traktandum>[]) =>
 	(
 		await erzeugeTraktandenliste(art, {
 			versammlung,
 			gemeinschaftName: 'Erfundenweg 7',
-			traktanden: [knoten(), { ...knoten({ id: 't-2', titel: 'Zweites', inhalt: undefined, antragswortlaut: 'schluss' }), nummer: '2' }],
+			traktanden: traktanden ?? [knoten(), { ...knoten({ id: 't-2', titel: 'Zweites', inhalt: undefined, antragswortlaut: 'schluss' }), nummer: '2' }],
 			einladung: { absender: 'Erfundene Bewirtschaftung', datum: '2026-08-20' }
 		})
 	).bytes;
@@ -533,6 +533,19 @@ describe('Die Dauer des Setzens', () => {
 		expect(laengste / (performance.now() - beginn)).toBeLessThan(0.3);
 	}, 20_000);
 
+	it('gibt bei einer Traktandenliste mit vielen langen Inhalten zwischendurch Luft', async () => {
+		const umlaeufe = async (anzahl: number) => {
+			const luft = vi.spyOn(globalThis, 'setImmediate');
+			await liste('liste', Array.from({ length: anzahl }, (_, i) => knoten({ id: `t-${i}` })));
+			const n = luft.mock.calls.length;
+			luft.mockRestore();
+			return n;
+		};
+		const eines = await umlaeufe(1);
+		expect(eines).toBeGreaterThanOrEqual(1);
+		expect(await umlaeufe(6)).toBeGreaterThanOrEqual(6 * eines);
+	}, 20_000);
+
 	it('gibt auch innerhalb eines einzigen langen Absatzes Luft', async () => {
 		const luft = vi.spyOn(globalThis, 'setImmediate');
 		const seiten = await platzierungenAllerSeiten(await erzeugeProtokollPdf(text('p', 50_000), 'Fassung 1'));
@@ -542,4 +555,17 @@ describe('Die Dauer des Setzens', () => {
 		expect(zeilen).toBeGreaterThan(400);
 		expect(umlaeufe).toBeGreaterThanOrEqual(Math.floor(zeilen / 100));
 	});
+});
+
+describe('Der Spaltenkopf im Stimmnachweis', () => {
+	it.each(['langer Beschlusstext, lange Namen, viele Stimmen', 'Wahl je Partei, ein sehr langer Name'])(
+		'steht auf jeder Seite der Tabelle genau einmal: %s',
+		async (was) => {
+			const fall = FAELLE.find((f) => f.erzeuger === 'erzeugeStimmnachweis' && f.was === was)!;
+			const seiten = (await platzierungenAllerSeiten(await fall.bytes())).map((s) => s.map((p) => p.text));
+			const mitTabelle = seiten.filter((s) => s.some((t) => /^Partei ?\d+$|^n\d{4}/.test(t)));
+			expect(mitTabelle.length).toBeGreaterThan(2);
+			for (const s of mitTabelle) expect(s.filter((t) => t === 'Stimmpartei')).toHaveLength(1);
+		}
+	);
 });

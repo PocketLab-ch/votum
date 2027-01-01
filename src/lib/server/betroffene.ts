@@ -78,6 +78,8 @@ export interface VetoImDurchgang {
 	weg: 'telefon' | 'leitung';
 	/** Wahr, wenn die Vertretung das Veto ausgeübt hat. */
 	durchVertretung: boolean;
+	/** Wer sie war. Fehlt ohne Vertretung und in Ständen von vorher. */
+	vertretung?: string;
 }
 
 /**
@@ -121,17 +123,18 @@ export async function leseBetroffeneIn(
 			alle_eigentuemer_beklagt: boolean;
 			veto_entscheid: string | null;
 			veto_weg: string | null;
-			veto_vertretung: boolean | null;
+			veto_vertretung: string | null;
 		}[]
 	>`
 		SELECT a.party_id, a.vorab_vermerk, a.alle_eigentuemer_beklagt,
 		       w.entscheid AS veto_entscheid, w.weg AS veto_weg,
-		       (w.cast_by_party_id IS NOT NULL) AS veto_vertretung
+		       w.vertretung AS veto_vertretung
 		FROM agenda_item_affected a
 		LEFT JOIN LATERAL (
-			SELECT v.entscheid, v.weg, v.cast_by_party_id
+			SELECT v.entscheid, v.weg, coalesce(v.cast_by_name, c.display_name) AS vertretung
 			FROM veto v
 			JOIN snapshot_party s ON s.id = v.snapshot_party_id
+			LEFT JOIN snapshot_party c ON c.id = v.cast_by_party_id
 			WHERE v.round_id = ${roundId} AND s.party_id = a.party_id
 			ORDER BY v.erfasst_am DESC, v.id DESC
 			LIMIT 1
@@ -147,7 +150,8 @@ export async function leseBetroffeneIn(
 				? {
 						entscheid: z.veto_entscheid as 'ja' | 'nein',
 						weg: z.veto_weg as 'telefon' | 'leitung',
-						durchVertretung: z.veto_vertretung === true
+						durchVertretung: z.veto_vertretung !== null,
+						...(z.veto_vertretung !== null ? { vertretung: z.veto_vertretung } : {})
 					}
 				: null,
 		// Nur wenn gesetzt: Der Stand ohne Angabe bleibt derselbe JSON wie vor

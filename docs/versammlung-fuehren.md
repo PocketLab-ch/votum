@@ -3252,6 +3252,15 @@ Vier Dinge, die dabei gelten:
 > Weisung bezog sich auf einen anderen Wortlaut.» Wer nach einer überholten
 > Weisung abstimmt, stimmt gegen den Willen, den er zu vertreten meint.
 
+**Weisungen gibt nur, wer vertreten wird.** Hat sich eine dritte Person mit einem Ausgabecode
+angemeldet, zeigt ihr Telefon den Abschnitt «Ich kann nicht kommen» nicht. Ist über ein
+Traktandum abgestimmt, steht die Weisung dazu fest. Ändern lässt sie sich wieder, sobald
+neu abgestimmt wird: nach einer angesetzten Neuabstimmung, nach einem angenommenen Rückkommen,
+nach einer konsultativen Abstimmung oder wenn jemand während der Abstimmung ging und sie deshalb
+keinen Beschluss ergab. Trat nach dem Rückkommen ein Folgeantrag an die Stelle, bleibt die Weisung
+zum ursprünglichen Antrag fest, bis die Versammlung ein weiteres Rückkommen annimmt. Der Verlauf nennt zu
+jeder Änderung die geltenden Weisungen mit Traktandum und Wahl; wurde geheim abgestimmt, fehlt dort die Wahl.
+
 ### Der schnelle Weg: am Eingang, in einem Zug
 
 **Der Regelfall braucht die Vollmachtsseite gar nicht.** Wer mit Blättern in der
@@ -3405,6 +3414,15 @@ die Person so dafür nicht.
 Wer zuerst vertreten war und später selbst kommt, gilt ab dem Erfassen am Eingang
 als persönlich da. Für die Zeit davor bleibt es bei der Vertretung; der Verlauf
 nennt beide Zeitpunkte. Bei der Beschlussfähigkeit zählt die Person durchgehend.
+
+**Wer selbst jemanden vertritt, lässt sich nicht vertreten.** Hält eine Partei eine
+bestätigte Vollmacht und fällt selbst aus, beenden Sie zuerst diese Vollmacht oder
+erfassen Sie sie auf jemand anderen; danach lässt sich die Partei vertreten. Votum sagt
+es beim Erfassen und beim Bestätigen.
+
+**Stimmt eine dritte Person mit einer Vollmacht**, hält Votum ihren Namen an der Stimme
+fest (im Stimmnachweis und in den Stimmen des Abschlusspakets). Entscheidet sie für eine
+Betroffene im Ausstand, steht ihr Name auch im Verlauf und im Protokoll.
 
 **Solange die Vollmacht gilt, stimmt nur die bevollmächtigte Person.** Wer eine
 bestätigte Vollmacht erteilt hat, kann daneben nicht am eigenen Telefon stimmen
@@ -4570,7 +4588,12 @@ Beschluss wäre anfechtbar (Rz. 220). Ohne Grundlage eröffnet Votum nicht gehei
 Das Protokoll nennt, was angekreuzt war.
 Votum zählt wie immer, zeigt aber danach nur «erreicht» oder «nicht erreicht»: auf
 der Leinwand, auf den Telefonen, in der Auswertung und im Protokoll stehen keine
-Zahlen, aus denen sich eine Einheit zurückrechnen liesse. Wer wie gestimmt hat,
+Zahlen, aus denen sich eine Einheit zurückrechnen liesse. Das gilt auch für einen
+Beschluss, den Sie danach von Hand festhalten: Die Zahlen bleiben bei Ihnen und im
+Abschlusspaket. Wer jemanden
+vertritt, für den schon gestimmt wurde, liest am Telefon «schon gestimmt», nicht wie.
+Das Protokoll nennt weiter, wer im Ausstand war, aber nicht, wie viele Stimmen dadurch
+weniger zählten. Wer wie gestimmt hat,
 steht auf dem Stimmnachweisblatt im Abschlusspaket; lesen können es Verwaltung und
 Sitzungsleitung. Einer Partei geben Sie auf Verlangen nur ihre eigene Stimme heraus
 (DSG Art. 25), und zwar umgehend: Wer anficht, hat einen Monat Zeit (ZGB Art. 75).
@@ -5847,7 +5870,9 @@ wird überholt; an seine Stelle tritt der neue Eintrag.») und der Satz: «Was S
 festhalten und was Sie übergehen, steht danach unveränderlich im Verlauf; das
 Protokoll zeigt Ergebnis und Zahlen. Ist die Versammlung jetzt nicht
 beschlussfähig, steht das im Protokoll beim Beschluss, zusammen mit dem Hinweis,
-wie er sich anfechten lässt.» Nach einem angenommenen Rückkommen steht
+wie er sich anfechten lässt.» Wurde über das Traktandum schon geheim abgestimmt,
+sagt der Satz, dass Wand, Telefone und Protokoll das Ergebnis ohne Zahlen zeigen.
+Nach einem angenommenen Rückkommen steht
 dort stattdessen, dass der bisherige Beschluss ersetzt wird, weil die
 Versammlung das Rückkommen angenommen hat.
 
@@ -5914,7 +5939,8 @@ nicht, halten Sie ihn noch einmal fest; der neue Eintrag überholt diesen.» Bei
 fehlender Beschlussfähigkeit kommt die Anfechtbarkeit dazu. Der Eintrag selbst
 lässt sich danach weder ändern noch zurücknehmen; ein weiterer Eintrag kann ihn
 nur überholen. Im Protokoll steht das Ergebnis mit
-den eingetragenen Zahlen wie bei jedem Beschluss, ohne Erfordernis und ohne
+den eingetragenen Zahlen wie bei jedem Beschluss (nach einer geheimen Abstimmung
+ohne Zahlen), ohne Erfordernis und ohne
 Schwelle; folgt es auf einen früheren Durchgang, nennt es nur dessen Nummer
 («2. Durchgang.»), ohne Verweis auf den Verlauf.
 
@@ -6365,7 +6391,8 @@ Für die übrigen Karten im Kern:
 - **Erreicht der Antrag das Gesetz, aber nicht die Bestimmung:** Maske «Beschluss
   von Hand festhalten» öffnen, als **Grund «Eingewendete Bestimmung»** wählen,
   Bestimmung mit Fundstelle, Wortlaut und Einführung eintragen, Ja, Nein und
-  Enthaltung wie bei der Abstimmung angezeigt. Das Ergebnis ist dann fest
+  Enthaltung wie bei der Abstimmung angezeigt (nach einer geheimen Abstimmung
+  bleiben diese Zahlen bei Ihnen). Das Ergebnis ist dann fest
   «Abgelehnt». Mit diesem Grund steht die Notweg-Warnung nicht; der Grund geht
   nur, wenn die Abstimmung geschlossen ist (am gemeinsamen Abend: auf der
   Leitungsseite des Abends schliessen, dann in der Hausleitung im Kasten «Notweg
@@ -7232,7 +7259,8 @@ prüfen lässt (`sha256sum` unter Linux und macOS, `certutil -hashfile` unter
 Windows). Wer es im Streitfall in die Hand bekommt, kommt ohne Rückfrage weiter.
 
 **Wurde geheim abgestimmt, liegen vertrauliche Dateien im Paket:** die
-Einzelstimmen in `daten/geheime-stimmen.json` und, falls es Weisungen dazu gab,
+Einzelstimmen in `daten/geheime-stimmen.json`, zusammen mit der Wahl je Partei eines
+danach von Hand festgehaltenen Beschlusses und den Zahlen nach anderen Lesarten, und, falls es Weisungen dazu gab,
 diese in `daten/geheime-weisungen.json`, aus Vollmachten wie von
 Mitgliedsgemeinschaften. Ebenso vertraulich ist der Stimmnachweis
 zu diesem Traktandum. Geben Sie das Paket an Eigentümer weiter, nehmen Sie diese

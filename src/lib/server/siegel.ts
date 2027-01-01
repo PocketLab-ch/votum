@@ -48,6 +48,7 @@ import {
 import { bezeuge, dienstIn, ersatzdienstIn } from './zeitstempel';
 import { anwendungsversion } from './version';
 import { erzeugeAuswertung } from './pdf/auswertung';
+import { gegenrechnungen } from '#lib/domain/auszaehlung.js';
 import { erzeugeStimmnachweis, type Stimmzeile } from './pdf/stimmnachweis';
 import { erzeugeVerlauf, type VerlaufszeileImBlatt } from './pdf/verlauf';
 import { zeitpunktKurz } from '#lib/domain/datum.js';
@@ -74,7 +75,7 @@ import {
 import { angehoerigenlesartWirkt, erfordernisSteht, l3Wirkt } from '#lib/domain/entscheidbaum.js';
 import { holeAnhaengeDerVersammlungIn } from './anhaenge';
 import { holeRuegenListeIn } from './ruege';
-import { leseVerlaufIn, type Verlaufszeile } from './verlaufsabfrage';
+import { leseVerlaufIn, ohneGeheimeWahl, type Verlaufszeile } from './verlaufsabfrage';
 import { alsKennung } from './kennungen';
 import type { HeadCountMode, Id, Zeitpunkt } from '#lib/domain/types.js';
 
@@ -357,6 +358,11 @@ async function trageZusammen(
 	/** Die vollständigen Einträge zu Weisungen, die im offenen Verlauf ohne Wahl stehen. */
 	const geheimeEintraege: Verlaufszeile[] = [];
 	const verlaufOffen = verlauf.map((z): Verlaufszeile => {
+		if (z.art === EREIGNISARTEN.weisungenErteilt) {
+			const ohne = ohneGeheimeWahl(z, geheimeTraktanden);
+			if (ohne !== z) geheimeEintraege.push(z);
+			return ohne;
+		}
 		const istWeisung =
 			z.art === EREIGNISARTEN.weisungErfasst || z.art === EREIGNISARTEN.weisungBerichtigt;
 		if (!istWeisung || geheimeTraktanden.size === 0) return z;
@@ -791,6 +797,9 @@ async function trageZusammen(
 			// Geheime Abstimmung (Migration 141): Diese Zeilen gehen in eine eigene
 			// Datei, getrennt von den offenen Durchgängen.
 			geheim: d.geheim,
+			// Zweite Rechnungen lassen neben der ersten auf die Stimmen der Parteien schliessen,
+			// die sie anders zählen; bei einer geheimen Abstimmung stehen ihre Zahlen nur hier.
+			...(d.geheim && auszaehlung ? { gegenrechnungen: gegenrechnungen(auszaehlung) } : {}),
 			stimmen: abgegeben.map((v) => ({
 				...v,
 				name: namenJeStimmpartei.get(v.partyId) ?? null,
@@ -804,7 +813,7 @@ async function trageZusammen(
 		inhalt: alsJson(stimmen.filter((s) => !s.geheim)),
 		beschreibung:
 			'Jede abgegebene Stimme mit Stimmpartei, Einheit, Wahl und Zeitpunkt. Dazu, ob die ' +
-			'Sitzungsleitung sie erfasst hat und ob sie gezählt hat — eine Berichtigung lässt die ' +
+			'Sitzungsleitung sie erfasst hat, wer sie mit einer Vollmacht abgab und ob sie gezählt hat — eine Berichtigung lässt die ' +
 			'frühere Zeile stehen. Bei einem von Hand gezählten Durchgang steht statt Stimmen die ' +
 			'Summe, beim Beschluss von Hand die Wahl je Partei mit Namen und die Zahlen aus der ' +
 			'Festschreibung. Ein ohne Ergebnis abgebrochener Durchgang ist als solcher vermerkt, ' +
@@ -828,7 +837,8 @@ async function trageZusammen(
 			pfad: 'daten/geheime-stimmen.json',
 			inhalt: alsJson(geheimeStimmen),
 			beschreibung:
-				'Einzelstimmen geheimer Abstimmungen, mit Stimmpartei, Einheit, Wahl und Zeitpunkt. ' +
+				'Einzelstimmen geheimer Abstimmungen, mit Stimmpartei, Einheit, Wahl und Zeitpunkt, dazu ' +
+				'Beschlüsse von Hand nach einer geheimen Abstimmung und die Zahlen nach anderen Lesarten. ' +
 				'Vertraulich: für ein Gericht oder für Stimmende, die ihre eigene Stimme verlangen ' +
 				'(DSG Art. 25), nicht für die Weitergabe an die Gemeinschaft.'
 		});
@@ -968,6 +978,7 @@ async function trageZusammen(
 					wahl: v.choice,
 					gezaehlt: v.gezaehlt,
 					durchSitzungsleitung: v.recordedByChair,
+					ausgeuebtDurch: v.ausgeuebtDurch ?? null,
 					zeitpunkt: zeitpunktKurz(v.castAt),
 					erfasstIso: v.castAt
 				};
@@ -980,7 +991,9 @@ async function trageZusammen(
 			 * die aus ihr folgen. Der Name kommt aus der Momentaufnahme, wie
 			 * überall (AD-3).
 			 */
-			const vonHand = z.auszaehlung?.vonHand ?? null;
+			// Aus der Festschreibung, nicht aus der Auswertung: Die trägt bei einer
+			// geheimen Abstimmung keine Wahl je Partei.
+			const vonHand = (z.durchgangId && ergebnisse.get(z.durchgangId)?.auszaehlung?.vonHand) || null;
 			const parteiwahlen = vonHand?.stimmen
 				? vonHand.stimmen.map((s) => ({
 						name: namenJeStimmpartei.get(s.partei) ?? 'ohne Namen in der Momentaufnahme',

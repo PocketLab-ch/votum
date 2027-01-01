@@ -2288,6 +2288,7 @@
 									handzaehlung={data.handzaehlung}
 									einspracheZaehlung={data.einspracheZaehlung}
 									geheim={data.offen.geheim}
+									durchgangId={data.offen.id}
 									offen
 								/>
 							{/key}

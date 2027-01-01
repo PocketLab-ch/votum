@@ -90,6 +90,8 @@ export interface VetoStand {
 	erfasstDurch: string | null;
 	/** Wahr, wenn eine Vertretung das Veto ausgeübt hat. */
 	durchVertretung: boolean;
+	/** Wer sie war, eine Partei oder eine dritte Person; `null` ohne Vertretung. */
+	vertretung: string | null;
 	/**
 	 * Die Angabe der vorab schriftlichen Zustimmung, oder `null`. Sie steht
 	 * hier mit, damit die Leitungsseite nicht zur Eile drängt, wo die
@@ -181,20 +183,23 @@ export async function holeVeto(
 				erfasst_am: Date | null;
 				erfasst_durch: string | null;
 				durch_vertretung: boolean | null;
+				vertretung: string | null;
 				vorab_vermerk: string | null;
 			}[]
 		>`
 			SELECT a.party_id, p.display_name AS name, a.vorab_vermerk,
 			       w.entscheid, w.weg, w.erfasst_am, w.erfasst_durch,
-			       (w.cast_by_party_id IS NOT NULL) AS durch_vertretung
+			       (w.vertretung IS NOT NULL) AS durch_vertretung, w.vertretung
 			FROM agenda_item_affected a
 			JOIN agenda_item i ON i.id = a.agenda_item_id AND i.meeting_id = ${meetingId}
 			JOIN recusal r ON r.agenda_item_id = a.agenda_item_id AND r.party_id = a.party_id
 			LEFT JOIN party p ON p.id = a.party_id
 			LEFT JOIN LATERAL (
-				SELECT v.entscheid, v.weg, v.erfasst_am, v.erfasst_durch, v.cast_by_party_id
+				SELECT v.entscheid, v.weg, v.erfasst_am, v.erfasst_durch,
+				       coalesce(v.cast_by_name, c.display_name) AS vertretung
 				FROM veto v
 				JOIN snapshot_party s ON s.id = v.snapshot_party_id
+				LEFT JOIN snapshot_party c ON c.id = v.cast_by_party_id
 				WHERE v.round_id = ${durchgang.id} AND s.party_id = a.party_id
 				ORDER BY v.erfasst_am DESC, v.id DESC
 				LIMIT 1
@@ -210,6 +215,7 @@ export async function holeVeto(
 			erfasstAm: z.erfasst_am ? new Date(z.erfasst_am).toISOString() : null,
 			erfasstDurch: z.erfasst_durch,
 			durchVertretung: z.durch_vertretung === true,
+			vertretung: z.vertretung,
 			vorab: z.vorab_vermerk
 		}));
 	});
@@ -228,6 +234,8 @@ export interface VetoEingabe {
 	ausgeuebtVonId?: Id | null;
 	/** Beim Weg «telefon»: der Prüfwert des Geräts (`Sitzungsbefund.geraet`). */
 	geraet?: string | null;
+	/** Beim Weg «telefon»: der Durchgang, den das Gerät zeigte. */
+	durchgangId?: Id;
 }
 
 /**
@@ -243,7 +251,7 @@ export async function erfasseVeto(
 	parteiId: Id,
 	eingabe: VetoEingabe
 ): Promise<VetoStand> {
-	const wer = eingabe.erfasstDurch.trim();
+	let wer = eingabe.erfasstDurch.trim();
 	if (zeichenzahl(wer) < 2) {
 		throw new FachlicherFehler(
 			'ohne_erfasser',
@@ -290,7 +298,7 @@ export async function erfasseVeto(
 		if (!t) throw fremdesTraktandum('traktandum');
 
 		const durchgang = await offenerDurchgang(tx, meetingId, traktandumId, true);
-		if (!durchgang) {
+		if (!durchgang || (eingabe.durchgangId && eingabe.durchgangId !== durchgang.id)) {
 			throw new FachlicherFehler(
 				'durchgang_nicht_offen',
 				'Über dieses Traktandum wird gerade nicht abgestimmt. Der Veto-Entscheid gehört in ' +
@@ -384,8 +392,9 @@ export async function erfasseVeto(
 				);
 			}
 		}
+		let dritte: string | null = null;
 		if (eingabe.weg === 'telefon') {
-			await verlangeAusuebung(tx, meetingId, {
+			dritte = await verlangeAusuebung(tx, meetingId, {
 				parteiId: partei.id,
 				ausgeuebtVonId: eingabe.ausgeuebtVonId ?? null,
 				geraet: eingabe.geraet ?? null,
@@ -394,7 +403,16 @@ export async function erfasseVeto(
 			});
 		}
 
-		const durchVertretung = Boolean(eingabe.ausgeuebtVonId);
+		// Am Gerät einer dritten Person erfasst sie, nicht die Partei.
+		if (dritte) wer = dritte;
+		const [bevollmaechtigt] = eingabe.ausgeuebtVonId
+			? await tx<{ display_name: string }[]>`
+					SELECT display_name FROM snapshot_party
+					 WHERE id = ${eingabe.ausgeuebtVonId} AND meeting_id = ${meetingId}
+				`
+			: [];
+		const vertretung = dritte ?? bevollmaechtigt?.display_name ?? null;
+		const durchVertretung = vertretung !== null;
 		const stand = (erfasstAm: Date): VetoStand => ({
 			parteiId,
 			name: partei.display_name,
@@ -403,6 +421,7 @@ export async function erfasseVeto(
 			erfasstAm: new Date(erfasstAm).toISOString(),
 			erfasstDurch: wer,
 			durchVertretung,
+			vertretung,
 			vorab: betroffen.vorab_vermerk
 		});
 
@@ -411,7 +430,8 @@ export async function erfasseVeto(
 		await tx`SELECT pg_advisory_xact_lock(hashtextextended(${`veto:${durchgang.id}:${partei.id}`}, 0))`;
 		const bisher = await tx<{ gleich: boolean; mitgezaehlt: boolean; erfasst_am: Date }[]>`
 			SELECT (entscheid = ${eingabe.entscheid} AND weg = ${eingabe.weg} AND erfasst_durch = ${wer}
-			         AND cast_by_party_id IS NOT DISTINCT FROM ${eingabe.ausgeuebtVonId ?? null}::uuid) AS gleich,
+			         AND cast_by_party_id IS NOT DISTINCT FROM ${eingabe.ausgeuebtVonId ?? null}::uuid
+			         AND cast_by_name IS NOT DISTINCT FROM ${dritte}::text) AS gleich,
 			       (weg = 'telefon'
 			         AND cast_by_party_id IS NOT DISTINCT FROM ${eingabe.ausgeuebtVonId ?? null}::uuid) AS mitgezaehlt,
 			       erfasst_am
@@ -429,18 +449,13 @@ export async function erfasseVeto(
 
 		const [zeile] = await tx<{ erfasst_am: Date }[]>`
 			INSERT INTO veto (operator_id, round_id, snapshot_party_id, entscheid, weg,
-			                  erfasst_durch, cast_by_party_id)
+			                  erfasst_durch, cast_by_party_id, cast_by_name)
 			VALUES (${handelnder.operatorId}, ${durchgang.id}, ${partei.id}, ${eingabe.entscheid},
 			        ${eingabe.weg}, ${wer},
-			        ${eingabe.ausgeuebtVonId ?? null})
+			        ${eingabe.ausgeuebtVonId ?? null}, ${dritte})
 			RETURNING erfasst_am
 		`;
 
-		const [vertretung] = eingabe.ausgeuebtVonId
-			? await tx<{ display_name: string }[]>`
-					SELECT display_name FROM snapshot_party WHERE id = ${eingabe.ausgeuebtVonId}
-				`
-			: [];
 		await schreibeVerlauf(
 			tx,
 			handelnder,
@@ -459,9 +474,7 @@ export async function erfasseVeto(
 								: 'am eigenen Gerät'
 							: 'mündlich, von der Sitzungsleitung erfasst',
 					erfasstDurch: wer,
-					...(durchVertretung && vertretung
-						? { vertretung: vertretung.display_name }
-						: {})
+					...(vertretung ? { vertretung } : {})
 				}
 			)
 		);

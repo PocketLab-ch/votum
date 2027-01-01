@@ -349,6 +349,8 @@ export interface Abendergebnis
 	geheim?: boolean;
 	geheimBeschlossen?: boolean;
 	geheimNachReglement?: boolean;
+	/** Wie im Hausprotokoll (`Protokollzeile.ohneEinzelstimmen`). */
+	ohneEinzelstimmen?: boolean;
 	/** Vor der Abstimmung zurückgezogen — kein Fall von «abgelehnt». */
 	rueckzug: string | null;
 	/**
@@ -924,7 +926,7 @@ export function gemeinsamerProtokollentwurf(eingabe: GemeinsamesProtokoll): stri
 				// Wie im Hausprotokoll: Grundlage und Vermerk der geheimen Abstimmung.
 				if (r.geheim) {
 					for (const s of geheimGrundlage(r)) z.push(s);
-					z.push(GEHEIM_VERMERK);
+					if (!r.ohneEinzelstimmen) z.push(GEHEIM_VERMERK);
 				}
 				if (r.handzaehlung) {
 					z.push('');
@@ -933,14 +935,16 @@ export function gemeinsamerProtokollentwurf(eingabe: GemeinsamesProtokoll): stri
 							(r.handzaehlung.vermerk ? `: ${r.handzaehlung.vermerk}` : '.')
 					);
 				}
-				if (r.ausstandswirkung) {
+				// Wie im Hausprotokoll nicht bei geheimer Abstimmung.
+				const ausstandswirkung = r.geheim ? null : r.ausstandswirkung;
+				if (ausstandswirkung) {
 					z.push('');
-					z.push(`- ${r.ausstandswirkung}`);
+					z.push(`- ${ausstandswirkung}`);
 				}
 				// Entscheid 0076, wie im Hausprotokoll gleich unter der Wirkung, ohne Namen.
 				const imAusstand = ausstandsquotenzeile(r.ausstandsquoten, r.quotennenner, !!r.miteigentum, false);
 				if (imAusstand) {
-					if (!r.ausstandswirkung) z.push('');
+					if (!ausstandswirkung) z.push('');
 					z.push(`- ${imAusstand}`);
 				}
 				/*
@@ -950,7 +954,7 @@ export function gemeinsamerProtokollentwurf(eingabe: GemeinsamesProtokoll): stri
 				 * sonst mit der Leerzeile davor.
 				 */
 				if (r.bezugsgroessenvermerke && r.bezugsgroessenvermerke.length > 0) {
-					if (!r.ausstandswirkung && !imAusstand) z.push('');
+					if (!ausstandswirkung && !imAusstand) z.push('');
 					for (const b of r.bezugsgroessenvermerke) z.push(`- ${amAntrag(b, folgeantrag)}`);
 				}
 				if (r.betroffenenzeilen && r.betroffenenzeilen.length > 0) {

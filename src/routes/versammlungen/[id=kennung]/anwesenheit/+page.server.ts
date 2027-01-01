@@ -59,6 +59,7 @@ import { gibCodeMitBildAus } from '#lib/server/codeausgabe.js';
 import { holeOderErzeugeSaalmerkmal } from '#lib/server/saaleinstieg.js';
 import { holeParteien, holeVollmachten } from '#lib/server/vollmacht.js';
 import {
+	sperrgrundVertretene,
 	uebersicht as vollmachtsuebersicht,
 	VERTRETUNGSGRUND_TEXT,
 	verwaltungshakenAmEinlass,
@@ -361,11 +362,11 @@ export const load: PageServerLoad = async ({ cookies, locals, params, url }) => 
 				name: p.name,
 				einheiten: p.einheiten,
 				anwesend,
-				gesperrt: anwesend
-					? 'bereits anwesend — übt selbst aus'
-					: schon
-						? `bereits bevollmächtigt an ${schon}`
-						: null,
+				gesperrt: sperrgrundVertretene({
+					anwesend,
+					bevollmaechtigtAn: schon,
+					vertritt: (vu.wirksamJeBevollmaechtigt.get(p.id) ?? []).map((v) => v.vertreteneName)
+				}),
 				vorabFuer: anwesend ? null : (vorabAnDritte.get(p.id) ?? null)
 			};
 		}),

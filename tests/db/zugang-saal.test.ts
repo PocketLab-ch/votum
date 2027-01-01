@@ -265,23 +265,23 @@ describe('Weisungen während der Abstimmung', () => {
 		await trageBetroffeneEin(h(), s.versammlung, s.traktandum, [s.parteien[3]]);
 		const v = await erklaere(betreiber, s.versammlung, s.parteien[2], {
 			bevollmaechtigtName: 'Quirin Drittmann', weisungen: [{ traktandumId: s.traktandum, wahl: 'ja' }]
-		});
+		}, null);
 		await oeffneAbstimmung(h(), s.versammlung, s.traktandum);
-		const lage = await erhebeLage(betreiber, s.versammlung, s.parteien[2]);
+		const lage = await erhebeLage(betreiber, s.versammlung, s.parteien[2], null);
 		expect(lage.weisungen.find((w) => w.traktandumId === s.traktandum)).toMatchObject({ wortlaut: '', wahl: 'ja', inAbstimmung: true });
 		// Das Formular schickt dazu nichts, und eine eingeschleuste Angabe zählt nicht.
 		await setzeWeisungen(betreiber, s.versammlung, s.parteien[2], [
 			{ traktandumId: s.zweites, wahl: 'nein' },
 			{ traktandumId: s.traktandum, wahl: 'nein' }
-		]);
+		], null);
 		expect(new Map((await holeEmpfehlungen(betreiber, v.id)).map((e) => [e.traktandumId, e.wahl]))).toEqual(
 			new Map([[s.traktandum, 'ja'], [s.zweites, 'nein']])
 		);
-		await setzeWeisungen(betreiber, s.versammlung, s.parteien[2], [{ traktandumId: s.traktandum.toUpperCase(), wahl: 'nein' }]);
+		await setzeWeisungen(betreiber, s.versammlung, s.parteien[2], [{ traktandumId: s.traktandum.toUpperCase(), wahl: 'nein' }], null);
 		await expect(
-			setzeWeisungen(betreiber, s.versammlung, s.parteien[2], [{ traktandumId: s.traktandum.replaceAll('-', ''), wahl: 'nein' }])
+			setzeWeisungen(betreiber, s.versammlung, s.parteien[2], [{ traktandumId: s.traktandum.replaceAll('-', ''), wahl: 'nein' }], null)
 		).rejects.toMatchObject({ kennung: 'kein_antrag' });
-		await setzeWeisungen(betreiber, s.versammlung, s.parteien[2], []);
+		await setzeWeisungen(betreiber, s.versammlung, s.parteien[2], [], null);
 		expect(await holeEmpfehlungen(betreiber, v.id)).toEqual([{ traktandumId: s.traktandum, wahl: 'ja', wortlaut: ANTRAG }]);
 
 		// Die Meldung sagt, was dort gilt, und das Formular nennt das Traktandum als unberührt.
@@ -337,7 +337,7 @@ describe('Vollmacht über den Zugang', () => {
 		const von = (i: number) => moment.find((m) => m.parteiId === s.parteien[i])!.id;
 		await erfasseVollmacht(h(), s.versammlung, { vertreteneId: von(1), bevollmaechtigtName: 'Quirin Drittmann' });
 
-		const versuch = erklaere(betreiber, s.versammlung, s.parteien[0], { bevollmaechtigtId: von(1) });
+		const versuch = erklaere(betreiber, s.versammlung, s.parteien[0], { bevollmaechtigtId: von(1) }, null);
 		await expect(versuch).rejects.toMatchObject({ kennung: 'selbst_vertreten' });
 		const meldung = await versuch.catch((e: Error) => e.message);
 		for (const name of [...NAMEN, 'Quirin', 'Drittmann']) expect(meldung).not.toContain(name);
@@ -383,7 +383,7 @@ describe('Ein Name ist eine Zeile', () => {
 		const abgewiesen = { kennung: 'name_ungueltig' };
 		await expect(meldeUeberSaal(merkmal, name)).rejects.toMatchObject(abgewiesen);
 		await expect(
-			erklaere(betreiber, s.versammlung, s.parteien[2], { bevollmaechtigtName: name })
+			erklaere(betreiber, s.versammlung, s.parteien[2], { bevollmaechtigtName: name }, null)
 		).rejects.toMatchObject(abgewiesen);
 		await expect(
 			lasseDurchDritteEin(h(), s.versammlung, { bevollmaechtigtName: name, vertritt: [s.parteien[2]] } as never)

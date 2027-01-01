@@ -48,7 +48,8 @@ soll das Ergebnis nach Gesetz und Reglement stehen?»
 - Protokoll, Auswertung und PDF nennen 1a nur bei abweichendem oder nicht
   bestimmbarem Ergebnis, Anhang A nie. Die Leitung hört beide in jedem Fall.
 - Im Siegelpaket steht Anhang A mit Zahlen im festgeschriebenen Ergebnis
-  (`daten/abstimmungen.json`), wie der Verlauf der Abweichung nach dem
+  (`daten/abstimmungen.json`; bei geheimer Abstimmung dort nur der Ausgang, die
+  Zahlen in `daten/geheime-stimmen.json`), wie der Verlauf der Abweichung nach dem
   Entscheid vom 30.09.2026. Das Paket ist der Nachweis, nicht das Protokoll.
 - Am Rückkommen, wie Votum es aus dem Beschluss bildet, gibt es keines der
   beiden: Sie gehören an den Beschluss, nicht an seine Aufhebung. Setzt die

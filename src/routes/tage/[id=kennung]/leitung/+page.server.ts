@@ -1455,6 +1455,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		erfassung: erfassungsstand.zeilen,
 		erfassungssperren: erfassungsstand.sperren,
 		erfassungGeheim: offenerDurchgang?.geheim ?? false,
+		erfassungDurchgang: offenerDurchgang?.id ?? null,
 		handzaehlung: offenerDurchgang?.handzaehlung ?? null,
 		einspracheZaehlung:
 			einHaus && offenerDurchgang
@@ -1906,7 +1907,9 @@ export const actions: Actions = {
 				true,
 				// Ob ein Grund Pflicht ist, entscheidet die Betriebsart — die Regel
 				// steht im Kern (`pruefeStellvertretendeStimme`), nicht hier.
-				text(daten.get('begruendung'))
+				text(daten.get('begruendung')),
+				null,
+				text(daten.get('durchgang'))
 			);
 			await verkuendeStand(locals.benutzer.operatorId, versammlung);
 			return {
@@ -1964,7 +1967,8 @@ export const actions: Actions = {
 							andereNein: andereZahl('andere_nein'),
 							andereEnthaltung: andereZahl('andere_enthaltung'),
 							vermerk: text(daten.get('vermerk'))
-						}
+						},
+				text(daten.get('durchgang'))
 			);
 			await verkuendeStand(locals.benutzer.operatorId, versammlung);
 			return {
@@ -2002,7 +2006,9 @@ export const actions: Actions = {
 				versammlung,
 				abgaben,
 				true,
-				text(daten.get('begruendung'))
+				text(daten.get('begruendung')),
+				null,
+				text(daten.get('durchgang'))
 			);
 			await verkuendeStand(locals.benutzer.operatorId, versammlung);
 			return {

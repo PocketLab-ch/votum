@@ -682,7 +682,7 @@ export async function widerrufeSitzungen(
 			throw new FachlicherFehler('unbekannte_partei', 'Partei nicht gefunden.', 'partei');
 		}
 
-		const widerrufen = await tx<{ id: string }[]>`
+		const beende = () => tx<{ id: string }[]>`
 			UPDATE access_session s
 			SET revoked_at = now(), revoked_reason = 'freigegeben'
 			FROM meeting_access a
@@ -691,6 +691,7 @@ export async function widerrufeSitzungen(
 			  AND s.revoked_at IS NULL
 			RETURNING s.id
 		`;
+		const widerrufen = [...(await beende())];
 
 		// Auch einen noch offenen Ausgabecode zurücknehmen: Er wäre sonst der
 		// nächste Weg für denselben Falschen.
@@ -698,6 +699,8 @@ export async function widerrufeSitzungen(
 			UPDATE meeting_access SET handout_hash = NULL, handout_expires_at = NULL
 			WHERE snapshot_party_id = ${partei.id}
 		`;
+		// Ein zweites Mal: Wer den Code eben einlöste, ist erst jetzt zu sehen.
+		widerrufen.push(...(await beende()));
 
 		if (widerrufen.length > 0) {
 			await schreibeVerlauf(

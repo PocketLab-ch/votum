@@ -464,7 +464,10 @@ export async function zieheNachBestaetigung(
 		await nurLaufend(tx, meetingId);
 		const ziel = await findeZiel(tx, meetingId, bevollmaechtigtId);
 		const stand = standVon(await leseEreignisse(tx, meetingId, ziel.parteiId));
-		if (stand?.zustand !== 'anwesend') return { mitgebracht: [], mitberechtigte: [] };
+		// Mitbringen kann nur, wer selbst da ist, nicht wer seinerseits vertreten wird.
+		if (stand?.zustand !== 'anwesend' || stand.weg === 'vertretung') {
+			return { mitgebracht: [], mitberechtigte: [] };
+		}
 		const mitgebracht = await zieheVertreteneNach(
 			tx,
 			handelnder,
@@ -504,6 +507,7 @@ export async function meldeTeilnahmeAn(
 	weg: 'selbst' | 'authentik' = 'selbst'
 ): Promise<{ zustand: string; name: string }> {
 	return alsBetreiber(operatorId, async (tx) => {
+		await reiheAnwesenheitEin(tx, meetingId);
 		await nurLaufend(tx, meetingId);
 		const ziel = await findeZiel(tx, meetingId, parteiId);
 		const bisher = await leseEreignisse(tx, meetingId, ziel.parteiId);
@@ -548,6 +552,7 @@ export async function lehneAnmeldungAb(
 ): Promise<void> {
 	pruefeGrund(grund);
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
+		await reiheAnwesenheitEin(tx, meetingId);
 		await nurLaufend(tx, meetingId);
 		const ziel = await findeZiel(tx, meetingId, kennung);
 		const bisher = await leseEreignisse(tx, meetingId, ziel.parteiId);

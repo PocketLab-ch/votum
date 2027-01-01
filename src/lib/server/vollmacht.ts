@@ -461,6 +461,8 @@ export async function erfasseInTx(
 		}
 	}
 
+	await verlangeVertrittNiemanden(tx, meetingId, geprueft.vertreteneId, geprueft.herkunft === 'zugang');
+
 	await verlangeVollmachtsgrenze(tx, meetingId, geprueft);
 
 	const [angelegt] = await tx<{ id: string }[]>`
@@ -509,6 +511,37 @@ function eindeutig(fehler: unknown): never {
 		);
 	}
 	throw fehler;
+}
+
+/**
+ * Wer selbst jemanden vertritt, lässt sich nicht vertreten: Seine Vollmachten übte sonst
+ * niemand aus, der im Saal ist. Gezählt werden bestätigte; eine bloss erklärte nimmt
+ * niemandem die eigene Vertretung, sie lässt sich danach nur nicht mehr bestätigen.
+ */
+async function verlangeVertrittNiemanden(
+	tx: postgres.TransactionSql,
+	meetingId: Id,
+	vertreteneId: Id,
+	amTelefon: boolean
+): Promise<void> {
+	const gehalten = await tx<{ wer: string; fuer: string }[]>`
+		SELECT h.display_name AS wer, v.display_name AS fuer
+		  FROM proxy p
+		  JOIN snapshot_party h ON h.id = p.holder_id
+		  JOIN snapshot_party v ON v.id = p.represented_id
+		 WHERE p.meeting_id = ${meetingId} AND p.holder_id = ${vertreteneId} AND p.state = 'bestaetigt'
+		 ORDER BY v.display_name
+	`;
+	if (gehalten.length === 0) return;
+	throw new FachlicherFehler(
+		'vertritt_selbst',
+		amTelefon
+			? 'Sie vertreten an dieser Versammlung selbst jemanden und können sich deshalb nicht vertreten ' +
+				'lassen. Wenden Sie sich an die Bewirtschaftung.'
+			: `${gehalten[0].wer} vertritt selbst ${gehalten.map((g) => g.fuer).join(', ')} und kann sich deshalb ` +
+				'nicht vertreten lassen. Beenden Sie zuerst jene Vollmacht, oder erfassen Sie sie auf jemand anderen.',
+		'vertreteneId'
+	);
 }
 
 /**
@@ -629,6 +662,7 @@ async function verlangeVollmachtsgrenze(
 	// Nur wirksame und noch offene zählen, wie in `ueberschreitungen`:
 	// Zurückgewiesene und widerrufene mitzuzählen hiesse, dass die Zahl mit
 	// jeder Berichtigung wächst und der Einlass sich irgendwann aussperrt.
+	// Erklärte vom Telefon zählen mit: Wer zu viel ist, erfährt es zu Hause (Entscheid 0115).
 	/*
 	 * **Die Zeile der Versammlung wird gesperrt, bevor gezählt wird** (zweiter
 	 * Code-Review, Befund 7). Ohne das ist die Prüfung ein Lesen ohne Schloss:
@@ -747,6 +781,18 @@ export async function bestaetigeInTx(
 	await nurVorDemSchluss(tx, meetingId);
 	const v = await holeEine(tx, meetingId, id);
 	verlangeBestaetigbar(v);
+
+	// Keine Kette, in keiner Reihenfolge: Erfasst sein kann beides, bestätigt nur eines.
+	await verlangeVertrittNiemanden(tx, meetingId, v.vertreteneId, false);
+	const ueber = v.bevollmaechtigtId ? await leseGeltendeVollmacht(tx, meetingId, v.bevollmaechtigtId, null) : null;
+	if (ueber) {
+		throw new FachlicherFehler(
+			'selbst_vertreten',
+			`${v.bevollmaechtigtName} wird selbst durch ${ueber.bevollmaechtigtName} vertreten und kann deshalb keine ` +
+				'Vollmacht ausüben.',
+			'bevollmaechtigtId'
+		);
+	}
 
 	/*
 	 * Eine Kennzeichnung je Name auch beim Bestätigen (Codeprüfung Lauf 5,
@@ -1206,7 +1252,7 @@ async function meldeDrittgeraetAb(
 	meetingId: Id,
 	vertretene: { represented_id: Id; name: string }
 ): Promise<boolean> {
-	const beendet = await tx<{ id: string }[]>`
+	const beendeSitzungen = () => tx<{ id: string }[]>`
 		UPDATE access_session s
 		   SET revoked_at = now(), revoked_reason = 'vollmacht_beendet'
 		  FROM meeting_access a
@@ -1216,7 +1262,11 @@ async function meldeDrittgeraetAb(
 		   AND s.origin = 'ausgabe' AND s.revoked_at IS NULL
 		RETURNING s.id
 	`;
+	const beendet = [...(await beendeSitzungen())];
 	const codeVerworfen = await verwirfOffenenCode(tx, meetingId, vertretene.represented_id);
+	// Ein zweites Mal: Wer den Code eben einlöste, ist erst jetzt zu sehen. Ohne Code kommt
+	// danach niemand mehr herein.
+	beendet.push(...(await beendeSitzungen()));
 	if (beendet.length === 0) return codeVerworfen;
 	await schreibeVerlauf(tx, handelnder, [
 		ereignis(
@@ -1555,6 +1605,8 @@ export interface Ausuebbar {
 	eigene: boolean;
 	/** Die Vollmacht, über die es geht — leer bei der eigenen Stimme. */
 	vollmachtId: Id | null;
+	/** Am Gerät einer dritten Person ihr Name; sie stimmt für die Partei des Geräts. */
+	dritte: string | null;
 }
 
 /**
@@ -1642,7 +1694,8 @@ export async function holeAusuebbare(
 			name: z.display_name,
 			einheiten: z.einheiten ?? [],
 			eigene: z.eigene,
-			vollmachtId: z.vollmacht_id
+			vollmachtId: z.vollmacht_id,
+			dritte: z.eigene && vertreten?.diesesGeraet ? vertreten.bevollmaechtigtName : null
 		}));
 	});
 }

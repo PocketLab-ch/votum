@@ -22,6 +22,11 @@ export interface Stimmblock {
 	parteiId: string;
 	/** Was je Einheit erfasst ist. Leer heisst: noch nichts. */
 	bisher: Record<string, string>;
+	/**
+	 * Ob überhaupt gestimmt ist. Bei einer geheimen Abstimmung bleibt `bisher` leer, wo
+	 * jemand anders als die Person am Gerät gestimmt hat.
+	 */
+	schonGestimmt?: boolean;
 	/** Der Grund, warum hier nicht gestimmt werden darf — sonst null. */
 	gesperrt?: string | null;
 }
@@ -39,6 +44,12 @@ export function stimmstand(bisher: Record<string, string>): Stimmstand {
 	const werte = Object.values(bisher);
 	if (werte.length === 0) return 'offen';
 	return werte.every((w) => w === werte[0]) ? 'einheitlich' : 'uneinheitlich';
+}
+
+/** Wie `stimmstand`, für einen Block; `verdeckt`, wo gestimmt ist und das Gerät nicht sieht wie. */
+export function blockstand(p: Stimmblock): Stimmstand | 'verdeckt' {
+	const stand = stimmstand(p.bisher);
+	return stand === 'offen' && p.schonGestimmt ? 'verdeckt' : stand;
 }
 
 /** Die eine erfasste Wahl, sofern es sie gibt. Bei Uneinheitlichkeit null. */
@@ -62,5 +73,5 @@ export function stimmbare<T extends Stimmblock>(parteien: T[]): T[] {
  * war sie der «erste offene Block», und der Hinweis stand auf keinem einzigen.
  */
 export function ersterOffenerBlock(parteien: Stimmblock[]): string | null {
-	return stimmbare(parteien).find((p) => stimmstand(p.bisher) === 'offen')?.parteiId ?? null;
+	return stimmbare(parteien).find((p) => blockstand(p) === 'offen')?.parteiId ?? null;
 }

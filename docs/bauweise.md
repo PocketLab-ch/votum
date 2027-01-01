@@ -1033,6 +1033,8 @@ aus, und die Vollmacht endete im selben Augenblick wieder, FR-25); eine Partei,
 die selbst vertreten wird, kann keine Vollmacht ausüben (wer nicht da ist, hebt
 für niemanden die Hand). Beides prüft `erfasseInTx` noch einmal — eine
 abgeschickte Anfrage darf nicht davon abhängen, was eine Seite angezeigt hat.
+Eine Kette gibt es auch in der anderen Reihenfolge nicht: Wer eine bestätigte Vollmacht
+hält, lässt sich nicht selbst vertreten, und `bestaetigeInTx` prüft beide Richtungen.
 Sichtbar bleiben die Einträge trotzdem, mit Grund: Ein fehlender Name lässt im
 Saal offen, ob man sich vertippt hat.
 

@@ -292,7 +292,7 @@ describe('Jeder Leser zeigt das Ergebnis', () => {
 	it('legt einen geschlossenen, verkündeten Durchgang mit festgeschriebener Auszählung an', async () => {
 		const s = await versammlung('Handweg 1', '2027-10-01');
 		const vorschau = await holeVonHandVorschau(betreiber, s.versammlung, s.traktandum);
-		expect(vorschau).toEqual({ uebergangen: [], ueberholt: [], stand: ALLE_ANWESEND });
+		expect(vorschau).toEqual({ uebergangen: [], ueberholt: [], stand: ALLE_ANWESEND, geheim: false });
 
 		const { durchgang, uebergangen } = await haltBeschlussVonHandFest(
 			handelnder(),
@@ -714,6 +714,7 @@ describe('Ein offener Durchgang unter einem Rückkommen (Codeprüfung 01.10.2026
 		const vorschau = await holeVonHandVorschau(betreiber, s.versammlung, s.traktandum);
 		expect(vorschau).toEqual({
 			stand: ALLE_ANWESEND,
+			geheim: false,
 			uebergangen: [],
 			ueberholt: [
 				{ durchgang: 1, offen: false, art: 'rueckkommen' },
@@ -870,6 +871,7 @@ describe('Rückkommen, am Code geklärt', () => {
 		const vorschau = await holeVonHandVorschau(betreiber, s.versammlung, s.traktandum);
 		expect(vorschau).toEqual({
 			stand: ALLE_ANWESEND,
+			geheim: false,
 			uebergangen: [],
 			ueberholt: [{ durchgang: 1, offen: false, art: 'rueckkommen' }]
 		});
@@ -962,6 +964,7 @@ describe('Rückkommen, am Code geklärt', () => {
 		const vorschau = await holeVonHandVorschau(betreiber, s.versammlung, f.id);
 		expect(vorschau).toEqual({
 			stand: ALLE_ANWESEND,
+			geheim: false,
 			uebergangen: [],
 			ueberholt: [{ durchgang: 1, offen: false, art: 'rueckkommen', traktandumId: s.traktandum }]
 		});

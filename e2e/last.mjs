@@ -1023,7 +1023,7 @@ async function main() {
 			pruefeAntwort(pause, 'Pause an');
 			behaupte(pause.status < 400, `Die Pause liess sich nicht setzen: HTTP ${pause.status}`);
 
-			const summen = await leitungPost('summen', { ja: '3', nein: '1', enthaltung: '1' });
+			const summen = await leitungPost('summen', { durchgang: durchgangS3, ja: '3', nein: '1', enthaltung: '1' });
 			pruefeAntwort(summen, 'Handzählung in der Pause');
 			behaupte(summen.status >= 400, 'Die Handzählung kam in der Pause durch (Befund S3)');
 
@@ -1077,7 +1077,7 @@ async function main() {
 		let summenGewann = false;
 		await rennschritt('S4: Handzählung im Rennen mit der Einzelstimme', async () => {
 			const [summen, stimme] = await Promise.all([
-				leitungPost('summen', { ja: '3', nein: '1', enthaltung: '1' }),
+				leitungPost('summen', { durchgang: durchgangS3, ja: '3', nein: '1', enthaltung: '1' }),
 				telefone[3].formular('stimmen', { durchgang: durchgangS3, wahl: 'yes' })
 			]);
 			pruefeAntwort(summen, 'Handzählung');

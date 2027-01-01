@@ -13,6 +13,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { abmelden, merkmalPruefwert, sitzungAufloesen } from '#lib/server/auth.js';
 import { admin, pruefbenutzer, pruefbetreiber, verbindungenSchliessen } from './helfer';
 
+/** Gerechnet, nicht fest: Ein Kalendertag als Frist macht den Lauf rot, sobald er vorbei ist. */
+const IN_EINER_STUNDE = new Date(Date.now() + 3_600_000).toISOString();
+
 let betreiber: string;
 let benutzerId: string;
 
@@ -38,7 +41,7 @@ afterAll(verbindungenSchliessen);
 describe('sitzungAufloesen am Datenweg', () => {
 	it('löst eine gültige Sitzung auf', async () => {
 		const merkmal = 'gueltig-mer-kmal-01';
-		await sitzung(merkmal, '2027-01-01 12:00:00+00');
+		await sitzung(merkmal, IN_EINER_STUNDE);
 		const benutzer = await sitzungAufloesen(merkmal);
 		expect(benutzer?.id).toBe(benutzerId);
 		expect(benutzer?.operatorId).toBe(betreiber);
@@ -52,13 +55,13 @@ describe('sitzungAufloesen am Datenweg', () => {
 
 	it('gibt eine entwertete Sitzung als null zurück', async () => {
 		const merkmal = 'entwertet-merkmal';
-		await sitzung(merkmal, '2027-01-01 12:00:00+00', true);
+		await sitzung(merkmal, IN_EINER_STUNDE, true);
 		expect(await sitzungAufloesen(merkmal)).toBeNull();
 	});
 
 	it('entwertet die Sitzung serverseitig bei der Abmeldung: der kopierte Keks ist tot', async () => {
 		const merkmal = 'abgemeldet-merkmal';
-		await sitzung(merkmal, '2027-01-01 12:00:00+00');
+		await sitzung(merkmal, IN_EINER_STUNDE);
 		const benutzer = await sitzungAufloesen(merkmal);
 		expect(benutzer).not.toBeNull();
 

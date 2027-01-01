@@ -141,6 +141,26 @@ describe('gemeinsamerProtokollentwurf', () => {
 		expect(gemeinsamerProtokollentwurf(ABEND())).not.toContain('Stimmnachweisblatt');
 	});
 
+	it('nennt bei geheimer Abstimmung, wer im Ausstand war, aber keine Bezugsgrösse', () => {
+		const abend = ABEND();
+		const r = abend.punkte[0].ergebnisse[0];
+		r.ausstandswirkung = 'Wegen des Ausstands umfasst die Bezugsgrösse 3 statt 4 Kopfstimmen.';
+		r.ausstandsquoten = [{ quote: 250 }];
+		expect(gemeinsamerProtokollentwurf(abend)).toContain('3 statt 4');
+		r.geheim = true;
+		const text = gemeinsamerProtokollentwurf(abend);
+		expect(text).not.toContain('3 statt 4');
+		expect(text).toContain('Im Ausstand: 1 Partei, Wertquote 250');
+	});
+
+	it('verweist ohne Einzelstimmen nicht auf das Stimmnachweisblatt', () => {
+		const abend = ABEND();
+		Object.assign(abend.punkte[0].ergebnisse[0], { geheim: true, geheimBeschlossen: true, ohneEinzelstimmen: true });
+		const text = gemeinsamerProtokollentwurf(abend);
+		expect(text).toContain('zuvor offen beschlossen');
+		expect(text).not.toContain('Stimmnachweisblatt');
+	});
+
 	it('nennt die Fassung der Berechnungsregeln am Erfordernis (Ä-09)', () => {
 		const abend = ABEND();
 		abend.punkte[0].ergebnisse[0].regelfassung = '2026-10-18';

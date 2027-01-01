@@ -428,7 +428,9 @@ export function auszaehlungVonHand(
 	eingabe: VonHandEingabe,
 	momentaufnahme: Snapshot | null,
 	/** Für die Wahl je Partei: die Zählweise an diesem Traktandum (L3, `zaehlweiseFuer`). */
-	erfordernis?: Erfordernis
+	erfordernis?: Erfordernis,
+	/** Ob am Traktandum schon geheim abgestimmt wurde (Entscheid 0113). */
+	geheim = false
 ): Auszaehlung {
 	if (eingabe.ergebnis !== 'angenommen' && eingabe.ergebnis !== 'abgelehnt') {
 		throw new FachlicherFehler(
@@ -512,9 +514,9 @@ export function auszaehlungVonHand(
 		durchStichentscheid: false,
 		stichentscheidOffen: false,
 		stichentscheidArt: null,
-		// Der Beschluss von Hand ist nie geheim: Die Leitung trägt die Zahlen
-		// selbst ein, und die Anzeige soll sie zeigen.
-		geheim: false,
+		// Wurde am Traktandum schon geheim abgestimmt, bleiben die Zahlen bei der Leitung
+		// und im Paket; Wand, Telefon und Protokoll nennen das Ergebnis (Entscheid 0113).
+		geheim,
 		hinweise: [],
 		// Keine Protokollhinweise: Von Hand wurde nicht gerechnet, also gibt es
 		// keine Bezugsgrösse und keinen Gleichstand zu erklären.
@@ -625,6 +627,13 @@ export const VON_HAND_VERLAUF_HINWEIS =
 	'Was Sie festhalten und was Sie übergehen, steht danach unveränderlich im Verlauf; das ' +
 	'Protokoll zeigt Ergebnis und Zahlen. Ist die Versammlung jetzt nicht beschlussfähig, steht ' +
 	'das im Protokoll beim Beschluss, zusammen mit dem Hinweis, wie er sich anfechten lässt.';
+
+/** Statt «Ergebnis und Zahlen», wo am Traktandum schon geheim abgestimmt wurde (Entscheid 0113). */
+export const VON_HAND_VERLAUF_HINWEIS_GEHEIM =
+	'Was Sie festhalten und was Sie übergehen, steht danach unveränderlich im Verlauf. Über dieses ' +
+	'Traktandum wurde geheim abgestimmt: Wand, Telefone und Protokoll zeigen das Ergebnis ohne Zahlen; ' +
+	'Sie sehen sie weiter. Ist die Versammlung jetzt nicht beschlussfähig, steht das im Protokoll beim ' +
+	'Beschluss, zusammen mit dem Hinweis, wie er sich anfechten lässt.';
 
 /**
  * Welcher Anwesenheitsstand mit dem Eintrag festgehalten wird, in Zahlen, und

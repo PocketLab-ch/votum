@@ -613,12 +613,15 @@ export async function holeStimmenDerVersammlungIn(
 			choice: VoteChoice;
 			cast_at: Date;
 			recorded_by_chair: boolean;
+			ausgeuebt_durch: string | null;
 		}[]
 	>`
-		SELECT v.round_id, p.party_id, u.unit_id, v.choice, v.cast_at, v.recorded_by_chair
+		SELECT v.round_id, p.party_id, u.unit_id, v.choice, v.cast_at, v.recorded_by_chair,
+		       coalesce(v.cast_by_name, c.display_name) AS ausgeuebt_durch
 		FROM vote v
 		JOIN voting_round r ON r.id = v.round_id
 		JOIN snapshot_party p ON p.id = v.snapshot_party_id
+		LEFT JOIN snapshot_party c ON c.id = v.cast_by_party_id
 		JOIN snapshot_unit u ON u.id = v.snapshot_unit_id
 		WHERE r.meeting_id = ${meetingId}
 		ORDER BY v.cast_at, v.id
@@ -631,7 +634,8 @@ export async function holeStimmenDerVersammlungIn(
 			unitId: z.unit_id,
 			choice: z.choice,
 			castAt: z.cast_at.toISOString(),
-			recordedByChair: z.recorded_by_chair
+			recordedByChair: z.recorded_by_chair,
+			...(z.ausgeuebt_durch ? { ausgeuebtDurch: z.ausgeuebt_durch } : {})
 		});
 		je.set(z.round_id, liste);
 	}
@@ -3026,6 +3030,8 @@ export interface VonHandVorschau {
 	uebergangen: Uebergangen[];
 	/** Die Durchgänge, die der Beschluss von Hand überholt oder nach Rückkommen ersetzt. */
 	ueberholt: Ueberholt[];
+	/** Am Traktandum wurde schon geheim abgestimmt; der Beschluss zeigt dann keine Zahlen. */
+	geheim: boolean;
 	/**
 	 * Der Anwesenheitsstand, den ein Eintrag jetzt einfröre, als die
 	 * Bezugsgrössen der Beschlussfähigkeit (Block 6, 02.10.2026).
@@ -3270,7 +3276,10 @@ export async function holeVonHandVorschau(
 					(await leseSchlussstand(tx, meetingId, traktandumId)).anwesende
 				)
 			: null;
-		return { uebergangen, ueberholt: plan.map(ohneKennung), stand };
+		const [geheim] = await tx<{ id: string }[]>`
+			SELECT id FROM voting_round WHERE agenda_item_id = ${traktandumId} AND secret LIMIT 1
+		`;
+		return { uebergangen, ueberholt: plan.map(ohneKennung), stand, geheim: geheim !== undefined };
 	});
 }
 
@@ -3406,13 +3415,25 @@ export async function haltBeschlussVonHandFest(
 			await tx`UPDATE voting_round SET reconsideration_item_id = NULL WHERE id = ${offener.id}`;
 		}
 
+		/*
+		 * **Geheim bleibt geheim** (Entscheid 0113). Wurde am Traktandum schon geheim
+		 * abgestimmt, auch in einem überholten oder abgebrochenen Durchgang, trägt dieser
+		 * das Merkmal samt Grundlage weiter.
+		 */
+		const [geheim] = await tx<{ secret_resolved: boolean | null; secret_by_bylaw: boolean | null }[]>`
+			SELECT secret_resolved, secret_by_bylaw FROM voting_round
+			 WHERE agenda_item_id = ${traktandumId} AND secret
+			 ORDER BY ordinal DESC LIMIT 1
+		`;
+
 		const auszaehlung = auszaehlungVonHand(
 			eingabe,
 			// `?.`: Die Form prüft erst `auszaehlungVonHand`; ohne Zahlen soll die
 			// fachliche Absage kommen, kein Typfehler.
 			eingabe.zahlen?.erfassung === 'parteien' ? await holeMomentaufnahmeIn(tx, meetingId) : null,
 			// Für die Wahl je Partei die Zählweise an diesem Traktandum (L3).
-			t.erfordernis ?? undefined
+			t.erfordernis ?? undefined,
+			geheim !== undefined
 		);
 
 		// Der Stand dieses Augenblicks, wie beim Schliessen (AD-16).
@@ -3430,12 +3451,14 @@ export async function haltBeschlussVonHandFest(
 			INSERT INTO voting_round (operator_id, meeting_id, agenda_item_id, ordinal, state,
 			                          opened_by, closed_at, closed_by,
 			                          requirement_json, attendance_json, reconsideration_item_id,
-			                          result_published_at, result_published_by, result_json)
+			                          result_published_at, result_published_by, result_json,
+			                          secret, secret_resolved, secret_by_bylaw)
 			VALUES (${handelnder.operatorId}, ${meetingId}, ${traktandumId}, ${nummer}, 'geschlossen',
 			        ${handelnder.userId}, now(), ${handelnder.userId},
 			        ${tx.json((t.erfordernis ?? ERFORDERNIS_VON_HAND) as never)}, ${stand},
 			        ${rueckkommenId},
-			        now(), ${handelnder.userId}, ${festgeschrieben(tx, auszaehlung)})
+			        now(), ${handelnder.userId}, ${festgeschrieben(tx, auszaehlung)},
+			        ${geheim !== undefined}, ${geheim?.secret_resolved ?? null}, ${geheim?.secret_by_bylaw ?? null})
 			RETURNING *
 		`;
 
@@ -5129,7 +5152,8 @@ export async function ergebnisIn(
 								parteiId: b.parteiId,
 								entscheid: b.veto.entscheid,
 								weg: b.veto.weg,
-								durchVertretung: b.veto.durchVertretung
+								durchVertretung: b.veto.durchVertretung,
+								...(b.veto.vertretung ? { vertretung: b.veto.vertretung } : {})
 							}
 						]
 					: []
@@ -5286,7 +5310,9 @@ export interface Stimmabgabe {
 export async function erfasseSummen(
 	handelnder: Handelnder & { operatorId: string },
 	meetingId: Id,
-	summe: Handzaehlung | null
+	summe: Handzaehlung | null,
+	/** Der Durchgang, den die Seite zeigte, wie bei `gibStimmenAb`. */
+	gezeigterDurchgang: Id | null = null
 ): Promise<Durchgangsstand> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		const [m] = await tx<{ paused_at: Date | null }[]>`
@@ -5324,6 +5350,13 @@ export async function erfasseSummen(
 			throw new FachlicherFehler(
 				'keine_offene',
 				'Es ist keine Abstimmung offen. Erfasst wird, solange abgestimmt wird.',
+				'durchgang'
+			);
+		}
+		if (gezeigterDurchgang !== null && z.id !== gezeigterDurchgang) {
+			throw new FachlicherFehler(
+				'andere_abstimmung',
+				gezeigterDurchgang === '' ? ABSTIMMUNG_UNGENANNT : ANDERE_ABSTIMMUNG_LEITUNG,
 				'durchgang'
 			);
 		}
@@ -5585,6 +5618,18 @@ async function allePapier(tx: Tx, meetingId: Id, abgaben: Stimmabgabe[]): Promis
 	return z.anzahl === parteien.length;
 }
 
+/** Die Abstimmung, zu der jemand stimmen wollte, ist vorbei. */
+export const ANDERE_ABSTIMMUNG =
+	'Diese Abstimmung ist inzwischen geschlossen. Ihre Stimme konnte nicht mehr entgegengenommen ' +
+	'werden. Melden Sie sich bei der Sitzungsleitung.';
+/** Die Seite nannte keine Abstimmung, etwa weil sie vor einer neuen Fassung geladen wurde. */
+export const ABSTIMMUNG_UNGENANNT =
+	'Diese Seite nennt nicht, zu welcher Abstimmung die Angabe gehört. Es wurde nichts erfasst. ' +
+	'Laden Sie die Seite neu.';
+export const ANDERE_ABSTIMMUNG_LEITUNG =
+	'Diese Abstimmung ist inzwischen geschlossen, und eine andere ist offen. Es wurde nichts erfasst. ' +
+	'Laden Sie die Seite neu.';
+
 export async function gibStimmenAb(
 	handelnder: Handelnder & { operatorId: string },
 	meetingId: Id,
@@ -5599,7 +5644,12 @@ export async function gibStimmenAb(
 	 */
 	begruendung: string | null = null,
 	/** Am eigenen Gerät: dessen Prüfwert (`Sitzungsbefund.geraet`), siehe `ausuebung.ts`. */
-	geraet: string | null = null
+	geraet: string | null = null,
+	/**
+	 * Der Durchgang, den die Seite zeigte; ist inzwischen ein anderer offen, zählt die Stimme nirgends.
+	 * Leer heisst, die Seite nannte keinen, und wird abgewiesen; `null` vergleicht nicht.
+	 */
+	gezeigterDurchgang: Id | null = null
 ): Promise<{ durchgangId: Id; zeilen: number }> {
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		const [m] = await tx<{ state: string; operation_mode: string; paused_at: Date | null }[]>`
@@ -5684,6 +5734,18 @@ export async function gibStimmenAb(
 				versammlungszustand: m?.state ?? '',
 				istAnwesend: false
 			});
+		}
+
+		if (z && gezeigterDurchgang !== null && z.id !== gezeigterDurchgang) {
+			throw new FachlicherFehler(
+				'andere_abstimmung',
+				gezeigterDurchgang === ''
+					? ABSTIMMUNG_UNGENANNT
+					: durchSitzungsleitung
+						? ANDERE_ABSTIMMUNG_LEITUNG
+						: ANDERE_ABSTIMMUNG,
+				'durchgang'
+			);
 		}
 
 		/*
@@ -5772,8 +5834,9 @@ export async function gibStimmenAb(
 					'partei'
 				);
 			}
+			let dritte: string | null = null;
 			if (!durchSitzungsleitung) {
-				await verlangeAusuebung(tx, meetingId, {
+				dritte = await verlangeAusuebung(tx, meetingId, {
 					parteiId: partei.id,
 					ausgeuebtVonId: abgabe.ausgeuebtVon ?? null,
 					geraet,
@@ -5843,6 +5906,7 @@ export async function gibStimmenAb(
 				       (choice = ${abgabe.wahl} AND recorded_by_chair = ${durchSitzungsleitung}
 				         AND recorded_by IS NOT DISTINCT FROM ${erfasser}::uuid
 				         AND cast_by_party_id IS NOT DISTINCT FROM ${ausgeuebtVon}::uuid
+				         AND cast_by_name IS NOT DISTINCT FROM ${dritte}::text
 				         AND chair_reason IS NOT DISTINCT FROM ${grund}::text
 				         AND cast_at > coalesce((SELECT am FROM seither), '-infinity')) AS gleich,
 				       (count(*) FILTER (WHERE NOT recorded_by_chair
@@ -5876,9 +5940,9 @@ export async function gibStimmenAb(
 				 */
 				await tx`
 					INSERT INTO vote (operator_id, round_id, snapshot_party_id, snapshot_unit_id, choice,
-					                  recorded_by_chair, recorded_by, cast_by_party_id, chair_reason, cast_at)
+					                  recorded_by_chair, recorded_by, cast_by_party_id, cast_by_name, chair_reason, cast_at)
 					VALUES (${handelnder.operatorId}, ${z.id}, ${partei.id}, ${e.id}, ${abgabe.wahl},
-					        ${durchSitzungsleitung}, ${erfasser}, ${ausgeuebtVon}, ${grund},
+					        ${durchSitzungsleitung}, ${erfasser}, ${ausgeuebtVon}, ${dritte}, ${grund},
 					        greatest(now(), ${bisher?.zuletzt ?? null}::text::timestamptz + interval '1 microsecond'))
 				`;
 			}
@@ -5949,24 +6013,40 @@ export async function holeStellvertretendeStimmen(
 	});
 }
 
-/** Was eine einzelne Partei im offenen Durchgang bereits gestimmt hat. */
+/** Wer am Gerät für eine andere Partei stimmt: eine Partei oder eine dritte Person. */
+export type Vertretende = { snapshotPartyId: Id } | { dritte: string };
+
+/**
+ * Was für eine Partei im offenen Durchgang gestimmt ist, soweit das Gerät es sehen darf.
+ *
+ * Mit `nurVon` stehen in `bisher` nur die Stimmen, die diese Vertretung selbst abgab; bei
+ * einer geheimen Abstimmung erfährt sie nicht, wie die Partei oder die Sitzungsleitung
+ * gestimmt hat, nur dass schon gestimmt ist (`schonGestimmt`).
+ */
 export async function holeEigeneStimmen(
 	operatorId: Id,
 	durchgangId: Id,
-	parteiId: Id
-): Promise<Record<Id, VoteChoice>> {
+	parteiId: Id,
+	nurVon: Vertretende | null = null
+): Promise<{ bisher: Record<Id, VoteChoice>; schonGestimmt: boolean }> {
 	return alsBetreiber(operatorId, async (tx) => {
-		const zeilen = await tx<{ unit_id: string; choice: VoteChoice; cast_at: Date }[]>`
-			SELECT u.unit_id, v.choice, v.cast_at
+		const zeilen = await tx<
+			{ unit_id: string; choice: VoteChoice; cast_by_party_id: string | null; cast_by_name: string | null }[]
+		>`
+			SELECT u.unit_id, v.choice, v.cast_by_party_id, v.cast_by_name
 			FROM vote v
 			JOIN snapshot_party p ON p.id = v.snapshot_party_id
 			JOIN snapshot_unit u ON u.id = v.snapshot_unit_id
 			WHERE v.round_id = ${durchgangId} AND p.party_id = ${parteiId}
 			ORDER BY v.cast_at, v.id
 		`;
-		const je: Record<Id, VoteChoice> = {};
-		for (const z of zeilen) je[z.unit_id] = z.choice;
-		return je;
+		const letzte = new Map(zeilen.map((z) => [z.unit_id, z]));
+		const sichtbar = (z: (typeof zeilen)[number]) =>
+			!nurVon ||
+			('dritte' in nurVon ? z.cast_by_name === nurVon.dritte : z.cast_by_party_id === nurVon.snapshotPartyId);
+		const bisher: Record<Id, VoteChoice> = {};
+		for (const z of letzte.values()) if (sichtbar(z)) bisher[z.unit_id] = z.choice;
+		return { bisher, schonGestimmt: letzte.size > 0 };
 	});
 }
 

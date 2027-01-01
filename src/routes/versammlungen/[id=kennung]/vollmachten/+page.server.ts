@@ -8,6 +8,7 @@ import {
 	nachweisInWorten,
 	nichtNachgefuehrtSatz,
 	uebersicht,
+	sperrgrundVertretene,
 	ueberschreitungen,
 	type Vertretungsgrund
 } from '#lib/domain/vollmacht.js';
@@ -94,7 +95,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 
 	/*
 	 * **Wer nicht wählbar ist, steht trotzdem da — mit Grund** (Hinweis des Auftraggebers
-	 * vom 04.08.2026). Zwei Lagen, in denen eine Vollmacht nichts bewirken kann:
+	 * vom 04.08.2026). Lagen, in denen eine Vollmacht nichts bewirken kann (`sperrgrundVertretene`):
 	 *
 	 *   · Die Partei ist **anwesend** — sie übt selbst aus, und eine Vollmacht
 	 *     über sie endete im selben Augenblick wieder (FR-25).
@@ -140,11 +141,11 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 				vertretenDurch: u.wirksamJeVertretene.get(p.id)?.bevollmaechtigtName ?? null,
 				vertritt: (u.wirksamJeBevollmaechtigt.get(p.id) ?? []).map((v) => v.vertreteneName),
 				/** Warum diese Partei keine Vollmacht **erhalten** kann. */
-				gesperrt: anwesend
-					? 'bereits anwesend — übt selbst aus'
-					: schon
-						? `bereits bevollmächtigt an ${schon}`
-						: null,
+				gesperrt: sperrgrundVertretene({
+					anwesend,
+					bevollmaechtigtAn: schon,
+					vertritt: (u.wirksamJeBevollmaechtigt.get(p.id) ?? []).map((v) => v.vertreteneName)
+				}),
 				/** Warum diese Partei keine Vollmacht **ausüben** kann. */
 				kannNichtAusueben: schon !== undefined ? `wird selbst vertreten durch ${schon}` : null
 			};

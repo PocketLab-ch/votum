@@ -431,6 +431,24 @@ async function text(seite) {
 }
 
 /**
+ * Der offene Durchgang, den die Leitungsseite in ihren Formularen mitschickt. Ohne ihn nimmt der
+ * Server keine Stimme der Sitzungsleitung an.
+ */
+async function offenerDurchgang(seite, versammlung) {
+	const roh = await (await seite.request.get(`${ZIEL}/versammlungen/${versammlung}/leitung`)).text();
+	const treffer = roh.match(
+		/action="\?\/(?:stellvertretend|erfassen|summen)"[\s\S]{0,2000}?name="durchgang" value="([^"]+)"/
+	);
+	behaupte(treffer, 'Die Formulare der Leitung nennen keinen offenen Durchgang');
+	return treffer[1];
+}
+
+/** Ob eine Aktion gelang: SvelteKit meldet eine Absage auch mit HTTP 200. */
+async function gelang(antwort) {
+	return antwort.ok() && !/"type":"(failure|error)"/.test(await antwort.text());
+}
+
+/**
  * Klickt einen Knopf, der erst nach dem Hydrieren wirkt — und prüft nach.
  *
  * Die Seiten kommen fertig vom Server; Knöpfe, die nur im Browser etwas tun,
@@ -8400,11 +8418,13 @@ async function main() {
 		/** Die Kennungen der drei Parteien, aus der Wahlliste des Eintragens. */
 		const parteikennungen = {};
 		async function stimmeFuer(name, wahl) {
+			const durchgang = await offenerDurchgang(leitung, versammlungId);
 			const antwort = await leitung.request.post(
 				`${ZIEL}/versammlungen/${versammlungId}/leitung?/stellvertretend`,
 				{
 					headers: { origin: ZIEL },
 					form: {
+						durchgang,
 						partei: parteikennungen[name],
 						wahl,
 						begruendung: 'Prüflauf: von der Sitzungsleitung erfasst'
@@ -8413,7 +8433,7 @@ async function main() {
 			);
 			const roh = await antwort.text();
 			behaupte(
-				antwort.ok() && !/"fehler"/.test(roh),
+				await gelang(antwort),
 				`Die Stimme für ${name} wurde nicht erfasst: ${roh.slice(0, 300)}`
 			);
 		}
@@ -8916,7 +8936,10 @@ async function main() {
 			// Der Server weist ohne Vermerk ab, auch wenn das Formular umgangen wird.
 			const ohne = await leitung.request.post(
 				`${ZIEL}/versammlungen/${versammlungId}/leitung?/summen`,
-				{ form: { ja: '2', nein: '0', enthaltung: '0', vermerk: '' }, headers: { origin: ZIEL } }
+				{
+					form: { durchgang: await offenerDurchgang(leitung, versammlungId), ja: '2', nein: '0', enthaltung: '0', vermerk: '' },
+					headers: { origin: ZIEL }
+				}
 			);
 			const roh = await ohne.text();
 			behaupte(/Vermerk Pflicht/.test(roh), `Der Server nimmt die Summen ohne Vermerk: ${roh.slice(0, 300)}`);
@@ -11475,12 +11498,12 @@ async function main() {
 			const summen = await leitung.request.post(
 				`${ZIEL}/versammlungen/${eigeneVersammlung}/leitung?/summen`,
 				{
-					form: { ja: '2', nein: '0', enthaltung: '0', vermerk: 'Prüflauf: Handmehr' },
+					form: { durchgang: await offenerDurchgang(leitung, eigeneVersammlung), ja: '2', nein: '0', enthaltung: '0', vermerk: 'Prüflauf: Handmehr' },
 					headers: { origin: ZIEL }
 				}
 			);
 			behaupte(
-				summen.ok(),
+				await gelang(summen),
 				`Die Handzählung liess sich nicht erfassen: ${summen.status()} ${(await summen.text()).slice(0, 200)}`
 			);
 			await leitung.goto(`${ZIEL}/versammlungen/${eigeneVersammlung}/leitung`, {
@@ -11704,10 +11727,10 @@ async function main() {
 
 			// Die Eingeladene stimmt Ja; nach dem Mehr der Anwesenden wäre das angenommen.
 			const summen = await leitung.request.post(`${ZIEL}/versammlungen/${vid}/leitung?/summen`, {
-				form: { ja: '1', nein: '0', enthaltung: '0', vermerk: 'Prüflauf: konsultativ' },
+				form: { durchgang: await offenerDurchgang(leitung, vid), ja: '1', nein: '0', enthaltung: '0', vermerk: 'Prüflauf: konsultativ' },
 				headers: { origin: ZIEL }
 			});
-			behaupte(summen.ok(), `Die Handzählung liess sich nicht erfassen: ${summen.status()} ${(await summen.text()).slice(0, 200)}`);
+			behaupte(await gelang(summen), `Die Handzählung liess sich nicht erfassen: ${summen.status()} ${(await summen.text()).slice(0, 200)}`);
 			await zurLeitung();
 			await abschicken(leitung, leitung.locator('form[action="?/schliessen"] button[type="submit"]'));
 			await zurLeitung();
@@ -11816,10 +11839,10 @@ async function main() {
 				'Während der konsultativen Abstimmung nennt die Leitung oben weiter die nötige Mehrheit'
 			);
 			const nein = await leitung.request.post(`${ZIEL}/versammlungen/${vid}/leitung?/summen`, {
-				form: { ja: '0', nein: '1', enthaltung: '0', vermerk: 'Prüflauf: konsultativ, dann Rückzug' },
+				form: { durchgang: await offenerDurchgang(leitung, vid), ja: '0', nein: '1', enthaltung: '0', vermerk: 'Prüflauf: konsultativ, dann Rückzug' },
 				headers: { origin: ZIEL }
 			});
-			behaupte(nein.ok(), `Die Handzählung zur Gartenbank liess sich nicht erfassen: ${nein.status()}`);
+			behaupte(await gelang(nein), `Die Handzählung zur Gartenbank liess sich nicht erfassen: ${nein.status()}`);
 			await zurLeitung();
 			await abschicken(leitung, leitung.locator('form[action="?/schliessen"] button[type="submit"]'));
 			await zurLeitung();

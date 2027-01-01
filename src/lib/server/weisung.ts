@@ -798,7 +798,9 @@ export async function stimmeNachWeisungenAb(
 		meetingId,
 		abgaben,
 		true,
-		'Nach den Weisungen der Mitgliedsgemeinschaften'
+		'Nach den Weisungen der Mitgliedsgemeinschaften',
+		null,
+		offener.id
 	);
 	return { gelungen, offen, zeilen };
 }

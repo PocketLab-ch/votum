@@ -457,14 +457,19 @@ export type L8Zeilenlage = Pick<
 /**
  * Die Kennungen der Vollmachten der Verwaltung, wie die Zählung sie führt
  * (`vertreterkennung`); für `l8Zeilenlage`, ob die Leitung ihren Ausstand
- * erklärt hat (Fachprüfung Runde 5, R5-3).
+ * erklärt hat (Fachprüfung Runde 5, R5-3). Nur bestätigte, auch wenn sie inzwischen
+ * beendet sind: Eine bloss erklärte Vollmacht macht niemanden zur Vertretung.
  */
 export function verwaltungskennungenAus(
-	vollmachten: readonly { istVerwaltung?: boolean; bevollmaechtigtName?: string | null }[]
+	vollmachten: readonly {
+		istVerwaltung?: boolean;
+		bevollmaechtigtName?: string | null;
+		bestaetigtAm: string | null;
+	}[]
 ): Set<string> {
 	return new Set(
 		vollmachten
-			.filter((v) => v.istVerwaltung && v.bevollmaechtigtName)
+			.filter((v) => v.istVerwaltung && v.bestaetigtAm !== null && v.bevollmaechtigtName)
 			.map((v) => vertreterkennung(v.bevollmaechtigtName!))
 	);
 }
@@ -1121,6 +1126,7 @@ export async function stelleEntwurfZusammen(
 			geheim: z.auszaehlung?.geheim === true,
 			geheimBeschlossen: z.geheimBeschlossen === true,
 			geheimNachReglement: z.geheimNachReglement === true,
+			ohneEinzelstimmen: z.auszaehlung?.vonHand?.erfassung === 'summen' || z.handzaehlung != null,
 			...(z.auszaehlung?.beklagtenwohnungen
 				? { beklagtenwohnungen: z.auszaehlung.beklagtenwohnungen }
 				: {}),

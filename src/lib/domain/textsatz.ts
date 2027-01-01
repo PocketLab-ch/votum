@@ -16,11 +16,8 @@
 export type Messer = (text: string) => number;
 
 /**
- * Höchstens so viele Zeichen stehen auf einer Zeile und gehen in eine Messung.
- *
- * Zeichen ohne Breite füllen eine Zeile nie, und das Messen einer langen Folge
- * davon wächst mit dem Quadrat ihrer Länge. Die schmalste Zeile aus gewöhnlichen
- * Buchstaben (lauter «i» in 6 Punkt über A4) bleibt unter 300.
+ * Höchstens so viele Zeichen stehen auf einer Zeile und gehen in eine Messung, auch
+ * bei Zeichen ohne Breite. Die schmalste gewöhnliche Zeile bleibt unter 300.
  */
 export const ZEILE_HOECHSTENS = 400;
 

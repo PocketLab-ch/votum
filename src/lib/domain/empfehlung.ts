@@ -101,6 +101,8 @@ export interface Weisungsposten {
 	wahl: Empfehlungswahl | null;
 	/** Die Abstimmung läuft: Die Weisung bleibt, wie sie ist (Entscheid 0101). */
 	inAbstimmung?: boolean;
+	/** Darüber ist abgestimmt: Die Weisung ist der Beleg und bleibt. */
+	erledigt?: boolean;
 }
 
 export function offeneWeisungen(posten: Weisungsposten[]): number {

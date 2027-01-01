@@ -1566,7 +1566,10 @@ function kreuzZustaende(a, ka) {
 				sql(`
 					INSERT INTO agenda_item (id, operator_id, meeting_id, position, title, item_kind, proposer_kind,
 					                         motion_text, body, requirement_needs_affected_consent, requirement_node)
-					VALUES ('${t2}', '${o}', '${z.meeting}', 2, 'E2E Kreuz ohne Abstimmung ${A_ZEICHEN}', 'abstimmung',
+					-- Hinter dem letzten: Ein Weg davor darf die Liste neu beziffert haben.
+					VALUES ('${t2}', '${o}', '${z.meeting}',
+					        (SELECT max(position) + 1 FROM agenda_item WHERE meeting_id = '${z.meeting}'),
+					        'E2E Kreuz ohne Abstimmung ${A_ZEICHEN}', 'abstimmung',
 					        'gemeinschaft', 'Eigener Antragstext.', 'Eigener Antragstext.', true, 'k-nutzungsrecht-zuteilung')
 					ON CONFLICT (id) DO NOTHING;
 					INSERT INTO agenda_item_affected (agenda_item_id, party_id, operator_id, stweg_id, eingetragen_durch)

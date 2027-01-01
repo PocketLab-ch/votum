@@ -8,13 +8,13 @@
 		einheitlicheWahl,
 		ersterOffenerBlock as ersteOffene,
 		stimmbare,
-		stimmstand
+		blockstand
 	} from '#lib/domain/stimmblock.js';
 	import { nachzieher } from '#lib/components/neuladen.js';
 	import { nachziehen } from '#lib/nachziehen.js';
 	import { anfangswert, angekreuzt } from '#lib/felder.js';
 	import { VERWALTUNG_HAKEN_HILFE_EIGENTUEMER } from '#lib/domain/mehrhinweise.js';
-	import { WEISUNG_BLEIBT } from '#lib/domain/empfehlung.js';
+	import { WEISUNG_BLEIBT, empfehlungInWorten } from '#lib/domain/empfehlung.js';
 	import { VERTRETERNAME_HOECHSTENS } from '#lib/domain/vollmacht.js';
 	import Meldung from '#lib/components/Meldung.svelte';
 	import Suchauswahl from '#lib/components/Suchauswahl.svelte';
@@ -418,7 +418,7 @@
 	const stimmbareParteien = $derived(stimmbare(alleBloecke));
 
 	const offeneStimmen = $derived(
-		stimmbareParteien.filter((p) => stimmstand(p.bisher) === 'offen')
+		stimmbareParteien.filter((p) => blockstand(p) === 'offen')
 	);
 
 	/**
@@ -434,7 +434,7 @@
 
 	/** Wie viele der hier ausübbaren Stimmen abgegeben sind. */
 	const abgegebeneStimmen = $derived(
-		stimmbareParteien.filter((p) => stimmstand(p.bisher) !== 'offen').length
+		stimmbareParteien.filter((p) => blockstand(p) !== 'offen').length
 	);
 
 	/**
@@ -1113,6 +1113,9 @@
 							Gezählt werden {data.ich.kopfstimmenHier}
 							{data.ich.kopfstimmenHier === 1 ? 'Kopfstimme' : 'Kopfstimmen'} und
 							{data.ich.wertquote} von {data.ich.gesamtquote} Wertquoten.
+						{:else if stimmbareParteien.length === 1 && blockstand(stimmbareParteien[0]) === 'verdeckt'}
+							<strong>Für diese Partei ist schon gestimmt.</strong><br />
+							Die Abstimmung ist geheim, deshalb steht hier nicht, wie.
 						{:else}
 							<!--
 								**Der dritte Zustand** (Code-Review 06.09.2026, über einen
@@ -1164,7 +1167,7 @@
 					{/if}
 					{#each data.abstimmung.parteien as p (p.parteiId)}
 						{@const gestimmt = einheitlicheWahl(p.bisher)}
-						{@const nochNichts = stimmstand(p.bisher) === 'offen'}
+						{@const nochNichts = blockstand(p) === 'offen'}
 						<div class="fuer" class:vertreten={!p.eigene}>
 							{#if data.abstimmung.parteien.length > 1}
 								<p class="wen">
@@ -1190,6 +1193,8 @@
 										<span class="klein">erfasst: {wahlName(gestimmt)}</span>
 									{:else if nochNichts}
 										<span class="klein offen">noch nicht gestimmt</span>
+									{:else if blockstand(p) === 'verdeckt'}
+										<span class="klein">schon gestimmt</span>
 									{:else}
 										<span class="klein">für die Einheiten Verschiedenes erfasst</span>
 									{/if}
@@ -1767,6 +1772,13 @@
 										{#if w.inAbstimmung}
 											<p class="klein">Darüber wird gerade abgestimmt. Eine Weisung dazu lässt sich jetzt nicht ändern.</p>
 											<input type="hidden" name="weisung:{w.traktandumId}" value={WEISUNG_BLEIBT} />
+										{:else if w.erledigt}
+											<p class="klein">
+												Darüber ist abgestimmt. {w.wahl
+													? `Ihre Weisung war: ${empfehlungInWorten(w.wahl)}.`
+													: 'Sie haben dazu keine Weisung erteilt.'}
+											</p>
+											<input type="hidden" name="weisung:{w.traktandumId}" value={WEISUNG_BLEIBT} />
 										{:else}
 											<p class="wortlaut">{w.wortlaut}</p>
 											<div class="auswahl">
@@ -1838,7 +1850,7 @@
 								Ihrer bevollmächtigten Person, abgeben muss sie die Stimme selbst. Wo Sie nichts
 								ankreuzen, entscheidet sie frei.
 							</p>
-							{#each data.selbstvollmacht.weisungen as w (w.traktandumId)}
+							{#each data.selbstvollmacht.weisungen.filter((x) => !x.erledigt) as w (w.traktandumId)}
 								<fieldset>
 									<legend>{w.nummer} {w.titel}</legend>
 									{#if w.inAbstimmung}

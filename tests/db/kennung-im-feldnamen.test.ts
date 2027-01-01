@@ -275,6 +275,13 @@ async function versuche(aktion: unknown, id: string | null, felder: [string, str
 	};
 }
 
+async function offenerDurchgang(versammlung: string): Promise<string> {
+	const [z] = await admin<{ id: string }[]>`
+		SELECT id FROM voting_round WHERE meeting_id = ${versammlung} AND state = 'offen'
+	`;
+	return z.id;
+}
+
 async function stimmenIn(versammlung: string): Promise<number> {
 	const [z] = await admin<{ n: number }[]>`
 		SELECT count(*)::int AS n FROM vote v JOIN voting_round r ON r.id = v.round_id
@@ -514,7 +521,7 @@ describe('Stimmen: wahl:<partei von B>, wahl_<partei von B>', () => {
 
 	it('versammlungen/<A>/leitung?/erfassen, nur wahl:<B>: abgewiesen', async () => {
 		const fremd = b.parteien[0];
-		const e = await versuche(leitungAktionen.erfassen, a.versammlung, [[`wahl:${fremd}`, 'yes'], ['begruendung', GRUND]], [fremd]);
+		const e = await versuche(leitungAktionen.erfassen, a.versammlung, [['durchgang', await offenerDurchgang(a.versammlung)], [`wahl:${fremd}`, 'yes'], ['begruendung', GRUND]], [fremd]);
 		expect(e).toMatchObject({ status: 400, aGeaendert: [], bGeaendert: [], bBeiA: [] });
 		expect(e.satz).toMatch(/nicht als anwesend erfasst/);
 		expect(await stimmenIn(b.versammlung)).toBe(0);
@@ -525,7 +532,7 @@ describe('Stimmen: wahl:<partei von B>, wahl_<partei von B>', () => {
 		const e = await versuche(
 			leitungAktionen.erfassen,
 			a.versammlung,
-			[[`wahl:${a.parteien[0]}`, 'yes'], [`wahl:${fremd}`, 'yes'], ['begruendung', GRUND]],
+			[['durchgang', await offenerDurchgang(a.versammlung)], [`wahl:${a.parteien[0]}`, 'yes'], [`wahl:${fremd}`, 'yes'], ['begruendung', GRUND]],
 			[fremd]
 		);
 		expect(e).toMatchObject({ status: 400, aGeaendert: [], bGeaendert: [], bBeiA: [] });
@@ -537,7 +544,7 @@ describe('Stimmen: wahl:<partei von B>, wahl_<partei von B>', () => {
 		const e = await versuche(
 			leitungAktionen.erfassen,
 			a.versammlung,
-			[[`wahl:${a.parteien[0]}`, 'yes'], ['begruendung', GRUND]],
+			[['durchgang', await offenerDurchgang(a.versammlung)], [`wahl:${a.parteien[0]}`, 'yes'], ['begruendung', GRUND]],
 			[]
 		);
 		expect(e).toMatchObject({ status: 200, bGeaendert: [] });
@@ -549,7 +556,7 @@ describe('Stimmen: wahl:<partei von B>, wahl_<partei von B>', () => {
 		const e = await versuche(
 			abendAktionen.erfassen,
 			abendA.tag,
-			[['versammlung', abendA.versammlung], [`wahl:${fremd}`, 'no'], ['begruendung', GRUND]],
+			[['versammlung', abendA.versammlung], ['durchgang', await offenerDurchgang(abendA.versammlung)], [`wahl:${fremd}`, 'no'], ['begruendung', GRUND]],
 			[fremd]
 		);
 		expect(e).toMatchObject({ status: 400, aGeaendert: [], bGeaendert: [], bBeiA: [] });
@@ -561,7 +568,7 @@ describe('Stimmen: wahl:<partei von B>, wahl_<partei von B>', () => {
 		const e = await versuche(
 			abendAktionen.erfassen,
 			abendA.tag,
-			[['versammlung', abendA.versammlung], [`wahl:${abendA.parteien[0]}`, 'no'], ['begruendung', GRUND]],
+			[['versammlung', abendA.versammlung], ['durchgang', await offenerDurchgang(abendA.versammlung)], [`wahl:${abendA.parteien[0]}`, 'no'], ['begruendung', GRUND]],
 			[]
 		);
 		expect(e).toMatchObject({ status: 200, bGeaendert: [] });

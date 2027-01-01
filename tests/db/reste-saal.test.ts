@@ -252,6 +252,6 @@ describe('Zwei Erfassungen derselben Stimme zugleich', () => {
 		await halt.loesen();
 		await spaeterGespeichert;
 
-		expect(Object.values(await holeEigeneStimmen(betreiber, d.id, x.parteien[0]))).toEqual(['no']);
+		expect(Object.values((await holeEigeneStimmen(betreiber, d.id, x.parteien[0])).bisher)).toEqual(['no']);
 	});
 });

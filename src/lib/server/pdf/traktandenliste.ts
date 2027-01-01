@@ -43,7 +43,7 @@ import type { NummerierterKnoten } from '#lib/domain/traktandenbaum.js';
 import type { Versammlung } from '#lib/domain/versammlung.js';
 import {
 	briefkopfBrauchbar,
-	fliesse,
+	fliesseMitLuft,
 	GRAU,
 	LINIE,
 	hoeheVon,
@@ -259,13 +259,14 @@ export async function erzeugeTraktandenliste(
 	}
 
 	const lauf = { seite: () => seite, unten: m.rand, umbrich: neueSeite };
+	// Mit Luft, damit andere Anfragen zwischendurch drankommen.
 	const setze = (text: string, x: number, oben: number, breite: number, stil: Textstil) =>
-		fliesse(text, x, oben, breite, stil, lauf);
+		fliesseMitLuft([{ x, breite, absaetze: [{ text, stil }] }], oben, lauf);
 
 	// ── Kopf ────────────────────────────────────────────────────────────────
 	const v = angaben.versammlung;
 
-	y = setze(angaben.gemeinschaftName, m.rand, y, inhaltsbreite, {
+	y = await setze(angaben.gemeinschaftName, m.rand, y, inhaltsbreite, {
 		schrift: blatt.schriften.normal,
 		groesse: m.kleingroesse + 1,
 		farbe: GRAU
@@ -281,7 +282,7 @@ export async function erzeugeTraktandenliste(
 				? 'Traktandenliste'
 				: 'Traktandenliste — ausserordentliche Versammlung';
 
-	y = setze(ueberschrift, m.rand, y - m.titelgroesse, inhaltsbreite, {
+	y = await setze(ueberschrift, m.rand, y - m.titelgroesse, inhaltsbreite, {
 		schrift: blatt.schriften.fett,
 		groesse: m.titelgroesse
 	});
@@ -298,14 +299,14 @@ export async function erzeugeTraktandenliste(
 		.filter(Boolean)
 		.join(' · ');
 
-	y = setze(kopfzeile, m.rand, y - mm(1), inhaltsbreite, {
+	y = await setze(kopfzeile, m.rand, y - mm(1), inhaltsbreite, {
 		schrift: blatt.schriften.normal,
 		groesse: m.textgroesse,
 		farbe: GRAU
 	});
 
 	if (v.anlass) {
-		y = setze(`Anlass: ${v.anlass}`, m.rand, y - mm(1), inhaltsbreite, {
+		y = await setze(`Anlass: ${v.anlass}`, m.rand, y - mm(1), inhaltsbreite, {
 			schrift: blatt.schriften.normal,
 			groesse: m.textgroesse
 		});
@@ -319,7 +320,7 @@ export async function erzeugeTraktandenliste(
 	 */
 	if (angaben.provisorischerStand) {
 		y -= mm(3);
-		y = setze(
+		y = await setze(
 			`Provisorische Fassung, nicht freigegeben — Stand ${datumLang(angaben.provisorischerStand)}.`,
 			m.rand,
 			y - mm(1),
@@ -362,7 +363,7 @@ export async function erzeugeTraktandenliste(
 			// Zeilenhöhe unter dem Versammlungskopf und verschmilzt mit ihm
 			// (Code-Review 07.09.2026).
 			y -= mm(2);
-			y = setze(e.absender, m.rand, y, inhaltsbreite, {
+			y = await setze(e.absender, m.rand, y, inhaltsbreite, {
 				schrift: blatt.schriften.fett,
 				groesse: m.kleingroesse
 			});
@@ -387,7 +388,7 @@ export async function erzeugeTraktandenliste(
 		});
 		y -= m.luft;
 
-		y = setze('Sehr geehrte Damen und Herren', m.rand, y, inhaltsbreite, {
+		y = await setze('Sehr geehrte Damen und Herren', m.rand, y, inhaltsbreite, {
 			schrift: blatt.schriften.normal,
 			groesse: m.textgroesse
 		});
@@ -402,7 +403,7 @@ export async function erzeugeTraktandenliste(
 			uhrzeit: v.uhrzeit,
 			ort: v.ort
 		});
-		y = setze(einberufung, m.rand, y, inhaltsbreite, {
+		y = await setze(einberufung, m.rand, y, inhaltsbreite, {
 			schrift: blatt.schriften.normal,
 			groesse: m.textgroesse
 		});
@@ -413,7 +414,7 @@ export async function erzeugeTraktandenliste(
 		 * den Einlass: Wer die Grenze erst dort erfährt, steht mit einer
 		 * Vollmacht da, die er nicht mehr ausüben darf.
 		 */
-		y = setze(
+		y = await setze(
 			vertretungssatz(e.vollmachtsgrenze, e.vollmachtsgrenzeQuelle, e.stimmfuehrungZaehlt),
 			m.rand,
 			y,
@@ -439,7 +440,7 @@ export async function erzeugeTraktandenliste(
 			const stil = { schrift: blatt.schriften.normal, groesse: m.textgroesse };
 			y -= mm(3);
 			platzSchaffen(hoeheVon(gemeinsam, inhaltsbreite, stil));
-			y = setze(gemeinsam, m.rand, y, inhaltsbreite, stil);
+			y = await setze(gemeinsam, m.rand, y, inhaltsbreite, stil);
 		}
 
 		// Auch bei der ersten Versammlung (Befund 25): siehe `beschlussfaehigkeitssatz`.
@@ -463,7 +464,7 @@ export async function erzeugeTraktandenliste(
 			const stil = { schrift: blatt.schriften.normal, groesse: m.textgroesse };
 			y -= mm(3);
 			platzSchaffen(hoeheVon(zweite, inhaltsbreite, stil));
-			y = setze(zweite, m.rand, y, inhaltsbreite, stil);
+			y = await setze(zweite, m.rand, y, inhaltsbreite, stil);
 		}
 
 		/*
@@ -490,11 +491,11 @@ export async function erzeugeTraktandenliste(
 			const stil = { schrift: blatt.schriften.fett, groesse: m.textgroesse };
 			y -= mm(3);
 			platzSchaffen(hoeheVon(v.fristvermerk, inhaltsbreite, stil));
-			y = setze(v.fristvermerk, m.rand, y, inhaltsbreite, stil);
+			y = await setze(v.fristvermerk, m.rand, y, inhaltsbreite, stil);
 		}
 
 		y -= mm(3);
-		y = setze(
+		y = await setze(
 			'Es stehen folgende Traktanden an:',
 			m.rand,
 			y,
@@ -569,10 +570,10 @@ export async function erzeugeTraktandenliste(
 		const neu = art !== 'praesentation' && angaben.neutraktanden?.traktanden.has(t.knoten.id) === true;
 		if (neu) fussnoteNoetig = true;
 		const titel = neu ? `${t.knoten.titel} ${NEUTRAKTANDUM_ZEICHEN}` : t.knoten.titel;
-		y = setze(titel, x + nummernbreite, y - m.nummerngroesse, textbreite, titelStil);
+		y = await setze(titel, x + nummernbreite, y - m.nummerngroesse, textbreite, titelStil);
 
 		if (kurz) {
-			y = setze(kurz, x + nummernbreite, y - mm(0.5), textbreite, textStil);
+			y = await setze(kurz, x + nummernbreite, y - mm(0.5), textbreite, textStil);
 		}
 
 		// Der ausführliche Inhalt bleibt der Liste vorbehalten. Auf dem Beamer
@@ -580,7 +581,7 @@ export async function erzeugeTraktandenliste(
 		// vom Antrag ab.
 		if (art === 'liste' && t.knoten.inhalt) {
 			platzSchaffen(hoeheVon(t.knoten.inhalt, textbreite, textStil));
-			y = setze(t.knoten.inhalt, x + nummernbreite, y - mm(1), textbreite, textStil);
+			y = await setze(t.knoten.inhalt, x + nummernbreite, y - mm(1), textbreite, textStil);
 		}
 
 		if (t.knoten.antragswortlaut) {
@@ -588,13 +589,13 @@ export async function erzeugeTraktandenliste(
 			const wortlautStil =
 				art === 'praesentation' ? { ...textStil, schrift: blatt.schriften.fett } : textStil;
 			platzSchaffen(hoeheVon(wortlaut, textbreite, wortlautStil));
-			y = setze(wortlaut, x + nummernbreite, y - mm(1.5), textbreite, wortlautStil);
+			y = await setze(wortlaut, x + nummernbreite, y - mm(1.5), textbreite, wortlautStil);
 		}
 
 		const fusszeile = fusszeileZu(t.knoten);
 		if (fusszeile) {
 			platzSchaffen(hoeheVon(fusszeile, textbreite, kleinStil));
-			y = setze(fusszeile, x + nummernbreite, y - mm(1), textbreite, kleinStil);
+			y = await setze(fusszeile, x + nummernbreite, y - mm(1), textbreite, kleinStil);
 		}
 
 		// Nicht auf dem Beamer: Im Saal kommt der Rat zur Vollmacht zu spät und läse
@@ -605,7 +606,7 @@ export async function erzeugeTraktandenliste(
 			art === 'praesentation' ? null : einladungshinweisZu(t.knoten, angaben.parteinamen);
 		if (hinweis) {
 			platzSchaffen(hoeheVon(hinweis, textbreite, kleinStil));
-			y = setze(hinweis, x + nummernbreite, y - mm(1), textbreite, kleinStil);
+			y = await setze(hinweis, x + nummernbreite, y - mm(1), textbreite, kleinStil);
 		}
 
 		// L8 (Migration 184): der Satz zu den Vollmachten der Verwaltung, an
@@ -617,7 +618,7 @@ export async function erzeugeTraktandenliste(
 				: verwaltungssatzEinladung(angaben.verwaltungL8, t.knoten.verwaltungsGeschaeft);
 		if (verwaltungshinweis) {
 			platzSchaffen(hoeheVon(verwaltungshinweis, textbreite, kleinStil));
-			y = setze(verwaltungshinweis, x + nummernbreite, y - mm(1), textbreite, kleinStil);
+			y = await setze(verwaltungshinweis, x + nummernbreite, y - mm(1), textbreite, kleinStil);
 		}
 
 		y -= m.luft;
@@ -628,7 +629,7 @@ export async function erzeugeTraktandenliste(
 	if (fussnoteNoetig && angaben.neutraktanden) {
 		const stil = { schrift: blatt.schriften.normal, groesse: m.kleingroesse, farbe: GRAU };
 		platzSchaffen(hoeheVon(angaben.neutraktanden.satz, inhaltsbreite, stil));
-		y = setze(angaben.neutraktanden.satz, m.rand, y, inhaltsbreite, stil);
+		y = await setze(angaben.neutraktanden.satz, m.rand, y, inhaltsbreite, stil);
 		y -= m.luft;
 	}
 
@@ -652,14 +653,14 @@ export async function erzeugeTraktandenliste(
 			color: LINIE
 		});
 		y -= m.luft;
-		y = setze('Freundliche Grüsse', m.rand, y, inhaltsbreite, {
+		y = await setze('Freundliche Grüsse', m.rand, y, inhaltsbreite, {
 			schrift: blatt.schriften.normal,
 			groesse: m.textgroesse
 		});
 		// Platz für eine Unterschrift von Hand: Wer die Einladung ausdruckt und
 		// unterschreibt, braucht ihn, und zehn Millimeter sind zu wenig.
 		y -= mm(16);
-		y = setze(e.absender, m.rand, y, inhaltsbreite, {
+		y = await setze(e.absender, m.rand, y, inhaltsbreite, {
 			schrift: blatt.schriften.fett,
 			groesse: m.textgroesse
 		});

@@ -310,10 +310,10 @@ describe('Unverändert wird nichts geschrieben, geändert höchstens zwanzigmal'
 
 	it('Weisungen über den persönlichen Zugang', async () => {
 		const l = await lage('Weisungen');
-		const v = await erklaere(betreiber, l.id, l.p.Aebi.parteiId, { bevollmaechtigtId: l.p.Bucher.id });
+		const v = await erklaere(betreiber, l.id, l.p.Aebi.parteiId, { bevollmaechtigtId: l.p.Bucher.id }, null);
 		const weise = (wahl: string) =>
-			setzeWeisungen(betreiber, l.id, l.p.Aebi.parteiId, [{ traktandumId: l.t, wahl }]);
-		await setzeWeisungen(betreiber, l.id, l.p.Aebi.parteiId, []);
+			setzeWeisungen(betreiber, l.id, l.p.Aebi.parteiId, [{ traktandumId: l.t, wahl }], null);
+		await setzeWeisungen(betreiber, l.id, l.p.Aebi.parteiId, [], null);
 		expect(await zaehle(v.id, 'proxy.instructions.set')).toBe(0);
 		await weise('ja');
 		const nach = await zaehle(v.id);
@@ -321,29 +321,29 @@ describe('Unverändert wird nichts geschrieben, geändert höchstens zwanzigmal'
 		expect(await zaehle(v.id)).toBe(nach);
 		// Doppelt genannt zählt einmal, die letzte gilt.
 		const doppelt = [{ traktandumId: l.t, wahl: 'nein' }, { traktandumId: l.t, wahl: 'ja' }];
-		expect(await setzeWeisungen(betreiber, l.id, l.p.Aebi.parteiId, doppelt)).toBe(1);
+		expect(await setzeWeisungen(betreiber, l.id, l.p.Aebi.parteiId, doppelt, null)).toBe(1);
 		expect(await zaehle(v.id)).toBe(nach);
 		for (let i = 1; i <= 20; i++) await weise(WAHL[i % 2]);
 		await expect(weise('nein')).rejects.toThrow(/zurücknehmen und mit neuen Weisungen/);
 		// Unverändert geht weiter durch, und der genannte Weg auch.
 		await weise('ja');
-		await widerrufeEigene(betreiber, l.id, l.p.Aebi.parteiId);
+		await widerrufeEigene(betreiber, l.id, l.p.Aebi.parteiId, null);
 		await erklaere(betreiber, l.id, l.p.Aebi.parteiId, {
 			bevollmaechtigtId: l.p.Bucher.id, weisungen: [{ traktandumId: l.t, wahl: 'nein' }]
-		});
+		}, null);
 		await weise('ja');
 	});
 
 	it('Vollmacht erteilen und zurücknehmen im Wechsel', async () => {
 		const l = await lage('Hin und Her');
-		const erteile = () => erklaere(betreiber, l.id, l.p.Aebi.parteiId, { bevollmaechtigtId: l.p.Bucher.id });
+		const erteile = () => erklaere(betreiber, l.id, l.p.Aebi.parteiId, { bevollmaechtigtId: l.p.Bucher.id }, null);
 		let gelungen = 0;
 		await expect(
 			(async () => {
 				for (let i = 0; i < 30; i++) {
 					await erteile();
 					gelungen++;
-					await widerrufeEigene(betreiber, l.id, l.p.Aebi.parteiId);
+					await widerrufeEigene(betreiber, l.id, l.p.Aebi.parteiId, null);
 				}
 			})()
 		).rejects.toThrow(/Bewirtschaftung/);

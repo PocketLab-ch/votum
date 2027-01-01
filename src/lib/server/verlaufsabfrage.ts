@@ -216,7 +216,53 @@ export async function leseVerlauf(
 	operatorId: string,
 	optionen: Verlaufsfilter & Sicht & { seite?: number } = {}
 ): Promise<{ zeilen: Verlaufszeile[]; weitere: boolean; gesamt: number }> {
-	return alsBetreiber(operatorId, (tx) => leseVerlaufIn(tx, optionen));
+	return alsBetreiber(operatorId, async (tx) => {
+		const ergebnis = await leseVerlaufIn(tx, optionen);
+		const kennungen = ergebnis.zeilen.flatMap((z) => weisungenIn(z).map((w) => w.traktandumKennung));
+		if (kennungen.length === 0) return ergebnis;
+		const geheim = await tx<{ id: string }[]>`
+			SELECT DISTINCT agenda_item_id AS id FROM voting_round
+			 WHERE agenda_item_id = ANY(${kennungen}::uuid[]) AND secret
+		`;
+		const traktanden = new Set(geheim.map((g) => g.id));
+		return { ...ergebnis, zeilen: ergebnis.zeilen.map((z) => ohneGeheimeWahl(z, traktanden)) };
+	});
+}
+
+interface Weisungsangabe {
+	traktandumKennung: string;
+	traktandum: string;
+	wahl: string;
+}
+
+/** Die Weisungen in einem Eintrag «Weisungen zur Vollmacht erteilt», sonst keine. */
+function weisungenIn(z: Verlaufszeile): Weisungsangabe[] {
+	return z.art === EREIGNISARTEN.weisungenErteilt && Array.isArray(z.angaben?.weisungen)
+		? (z.angaben.weisungen as Weisungsangabe[])
+		: [];
+}
+
+/**
+ * Derselbe Eintrag ohne die Wahl zu Traktanden, über die geheim abgestimmt wurde. Gespeichert
+ * bleibt sie, und das Paket führt sie im vertraulichen Teil. Betrifft ihn keines, kommt `z`
+ * selbst zurück.
+ *
+ * Die Weisung einer Mitgliedsgemeinschaft ist ein Beschluss des Hauses; auf der Verlaufsseite
+ * steht sie ganz, weil Verwaltung und Leitung sie sehen dürfen (Entscheid 0090). Das Paket
+ * trennt beide Arten (`siegel.ts`).
+ */
+export function ohneGeheimeWahl(z: Verlaufszeile, geheimeTraktanden: ReadonlySet<string>): Verlaufszeile {
+	const weisungen = weisungenIn(z);
+	if (!weisungen.some((w) => geheimeTraktanden.has(w.traktandumKennung))) return z;
+	return {
+		...z,
+		angaben: {
+			...z.angaben,
+			weisungen: weisungen.map((w) =>
+				geheimeTraktanden.has(w.traktandumKennung) ? { ...w, wahl: 'vertraulich, geheime Abstimmung' } : w
+			)
+		}
+	};
 }
 
 /**

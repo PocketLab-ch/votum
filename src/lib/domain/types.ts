@@ -280,6 +280,8 @@ export interface Vote {
 	castAt: Zeitpunkt;
 	/** Wahr, wenn die Sitzungsleitung sie erfasst hat und nicht die Person selbst. */
 	recordedByChair: boolean;
+	/** Wer sie mit einer Vollmacht abgab, im Klartext; fehlt ohne Vertretung. */
+	ausgeuebtDurch?: string;
 }
 
 /** Beim Schliessen festgeschriebener Anwesenheitsstand (AD-16). */

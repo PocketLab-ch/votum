@@ -20,6 +20,28 @@ import type { Id } from '#lib/domain/types.js';
 
 type Tx = postgres.TransactionSql;
 
+/**
+ * Weist ab, was nur die Partei selbst tut: Vollmacht und Weisungen erteilt, wer
+ * vertreten wird, nicht wer vertritt (Entscheid 0098).
+ *
+ * bindung: snapshotPartyId — `leseGeltendeVollmacht` liest `proxy` mit `WHERE
+ *   x.meeting_id = ${meetingId} AND x.represented_id = ${snapshotPartyId}`.
+ */
+export async function verlangeEigenesGeraet(
+	tx: Tx,
+	meetingId: Id,
+	snapshotPartyId: Id,
+	geraet: string | null
+): Promise<void> {
+	if ((await leseGeltendeVollmacht(tx, meetingId, snapshotPartyId, geraet))?.diesesGeraet) {
+		throw new FachlicherFehler('geraet_der_vertretung', NUR_DIE_VERTRETENE, 'zustand');
+	}
+}
+
+export const NUR_DIE_VERTRETENE =
+	'Vollmacht und Weisungen gibt nur, wer vertreten wird. Auf diesem Gerät stimmen Sie mit der ' +
+	'Vollmacht ab.';
+
 export interface GeltendeVollmacht {
 	bevollmaechtigtId: Id | null;
 	bevollmaechtigtName: string;
@@ -77,6 +99,9 @@ export function vertretenInWorten(bevollmaechtigt: string): string {
 /**
  * Verlangt, dass am eigenen Gerät für diese Partei gehandelt werden darf.
  *
+ * Zurück kommt der Name der dritten Person, wenn dieses Gerät ihres ist, sonst
+ * `null`; er gehört an die Stimme und den Entscheid (Migration 215).
+ *
  * `ausgeuebtVonId` ist die Zeile der bevollmächtigten Partei, `null`, wenn die
  * Partei für sich selbst handelt. `istAnwesend` fragt nach einer Zeile der
  * Momentaufnahme, damit jeder Aufrufer seinen schon gelesenen Stand benutzt.
@@ -90,7 +115,7 @@ export async function verlangeAusuebung(
 		geraet: string | null;
 		istAnwesend: (snapshotPartyId: Id) => boolean | Promise<boolean>;
 	}
-): Promise<void> {
+): Promise<string | null> {
 	const { parteiId, geraet } = angaben;
 	const ausuebend = angaben.ausgeuebtVonId ?? parteiId;
 	const vollmacht = await leseGeltendeVollmacht(tx, meetingId, parteiId, geraet);
@@ -121,7 +146,7 @@ export async function verlangeAusuebung(
 				'partei'
 			);
 		}
-		return;
+		return vollmacht?.bevollmaechtigtName ?? null;
 	}
 
 	// Wer sich selbst vertreten lässt, übt auch für niemanden sonst aus.
@@ -152,4 +177,5 @@ export async function verlangeAusuebung(
 			'partei'
 		);
 	}
+	return null;
 }

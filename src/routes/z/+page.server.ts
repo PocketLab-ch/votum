@@ -493,6 +493,24 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 				}
 			}
 
+			/*
+			 * Was für diese Partei gestimmt ist, je Einheit. Eine Berichtigung bis zum
+			 * Schliessen ist ausdrücklich vorgesehen (AD-5). Bei einer geheimen Abstimmung
+			 * sieht, wer vertritt, nur die eigenen Angaben; sonst erführe er, wie die Partei
+			 * oder die Sitzungsleitung gestimmt hat.
+			 */
+			const vertretende = a.dritte
+				? { dritte: a.dritte }
+				: a.eigene
+					? null
+					: { snapshotPartyId: ausuebbare.find((x) => x.eigene)?.id ?? '' };
+			const stimmen = await holeEigeneStimmen(
+				operatorId,
+				offen.id,
+				a.parteiId,
+				offen.geheim ? vertretende : null
+			);
+
 			parteien.push({
 				parteiId: a.parteiId,
 				name: a.name,
@@ -508,9 +526,8 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 				 * statt der gesperrten Stimme.
 				 */
 				veto: vetoFuersTelefon(vetos.get(a.parteiId)),
-				// Was für diese Partei bisher gestimmt wurde, je Einheit. Eine
-				// Berichtigung bis zum Schliessen ist ausdrücklich vorgesehen (AD-5).
-				bisher: await holeEigeneStimmen(operatorId, offen.id, a.parteiId)
+				bisher: stimmen.bisher,
+				schonGestimmt: stimmen.schonGestimmt
 			});
 		}
 
@@ -798,7 +815,7 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
 
 	// Der zweite Weg von der Einladung aus: «Ich komme nicht — ich bevollmächtige
 	// jemanden.» Nur wo die Gemeinschaft ihn freigeschaltet hat.
-	const selbstvollmacht = await erhebeLage(operatorId, meetingId, befund.parteiId as string);
+	const selbstvollmacht = await erhebeLage(operatorId, meetingId, befund.parteiId as string, befund.geraet ?? null);
 
 	return {
 		angemeldet: true as const,
@@ -1235,7 +1252,8 @@ export const actions: Actions = {
 				],
 				false,
 				null,
-				befund.geraet
+				befund.geraet,
+				offen.id
 			);
 			await verkuendeStand(operatorId, meetingId);
 			return { gestimmt: wahl, fuer: ziel.eigene ? null : ziel.name };
@@ -1335,7 +1353,8 @@ export const actions: Actions = {
 					// Wer erfasst hat: die Partei selbst oder die Vertretung.
 					erfasstDurch: ziel.eigene ? ziel.name : (eigene?.name ?? ziel.name),
 					ausgeuebtVonId: ziel.eigene ? null : (eigene?.id ?? null),
-					geraet: befund.geraet
+					geraet: befund.geraet,
+					durchgangId: offen.id
 				}
 			);
 			await verkuendeStand(operatorId, meetingId);
@@ -1379,7 +1398,8 @@ export const actions: Actions = {
 					// verwirft es sonst wie die Datenbank.
 					istVerwaltung: daten.get('istVerwaltung') === 'ja',
 					weisungen: weisungenAus(daten)
-				}
+				},
+				befund.geraet
 			);
 			return {
 				hinweis:
@@ -1406,11 +1426,12 @@ export const actions: Actions = {
 				befund.operatorId,
 				befund.meetingId,
 				befund.parteiId,
-				weisungenAus(daten)
+				weisungenAus(daten),
+				befund.geraet
 			);
 			const laufende = await weisungWaehrendAbstimmung(befund);
 			// Was das Formular nicht zeigte, steht weiter.
-			const lage = await erhebeLage(befund.operatorId, befund.meetingId, befund.parteiId);
+			const lage = await erhebeLage(befund.operatorId, befund.meetingId, befund.parteiId, befund.geraet);
 			const nochDa = lage.weisungen.some((w) => w.wahl !== null);
 			return {
 				hinweis:
@@ -1434,7 +1455,7 @@ export const actions: Actions = {
 		if ('fehler' in befund) return befund.fehler;
 
 		try {
-			await widerrufeEigene(befund.operatorId, befund.meetingId, befund.parteiId);
+			await widerrufeEigene(befund.operatorId, befund.meetingId, befund.parteiId, befund.geraet);
 			return { hinweis: 'Die Vollmacht ist zurückgenommen.' };
 		} catch (fehler) {
 			if (fehler instanceof FachlicherFehler) {
@@ -1484,7 +1505,7 @@ export const actions: Actions = {
 async function sitzung(
 	cookies: import('@sveltejs/kit').Cookies
 ): Promise<
-	| { operatorId: string; meetingId: string; parteiId: string }
+	| { operatorId: string; meetingId: string; parteiId: string; geraet: string | null }
 	| { fehler: ReturnType<typeof fail> }
 > {
 	const merkmal = leseKeks(cookies);
@@ -1498,7 +1519,8 @@ async function sitzung(
 	return {
 		operatorId: befund.operatorId as string,
 		meetingId: befund.meetingId as string,
-		parteiId: befund.parteiId as string
+		parteiId: befund.parteiId as string,
+		geraet: befund.geraet ?? null
 	};
 }
 
@@ -1507,8 +1529,9 @@ async function weisungWaehrendAbstimmung(b: {
 	operatorId: string;
 	meetingId: string;
 	parteiId: string;
+	geraet: string | null;
 }): Promise<string> {
-	const offen = (await erhebeLage(b.operatorId, b.meetingId, b.parteiId)).weisungen.find((w) => w.inAbstimmung);
+	const offen = (await erhebeLage(b.operatorId, b.meetingId, b.parteiId, b.geraet)).weisungen.find((w) => w.inAbstimmung);
 	if (!offen) return '';
 	return offen.wahl
 		? ` Über Traktandum ${offen.nummer} wird gerade abgestimmt; dort gilt weiter Ihre bisherige Weisung.`

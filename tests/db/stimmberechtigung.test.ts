@@ -510,7 +510,7 @@ describe('Vollmachten über den persönlichen Zugang', () => {
 	it('ein unbestätigtes Häkchen «Verwaltung» wandert nicht auf andere Vollmachten', async () => {
 		const l = await lage('Häkchen', { ueberZugang: true });
 		await vollmacht(l, 'Aebi', { dritte: 'Kurt Beispiel' });
-		await erklaere(betreiber, l.id, l.p.Bucher.parteiId, { bevollmaechtigtName: 'Kurt Beispiel', istVerwaltung: true });
+		await erklaere(betreiber, l.id, l.p.Bucher.parteiId, { bevollmaechtigtName: 'Kurt Beispiel', istVerwaltung: true }, null);
 		await lasseDurchDritteEin(h(), l.id, {
 			bevollmaechtigtName: 'Kurt Beispiel', vertritt: [l.p.Christen.id], nachweisVorgelegt: true
 		});
@@ -521,7 +521,7 @@ describe('Vollmachten über den persönlichen Zugang', () => {
 	it('ohne Freischaltung nimmt der Zugang keine Vollmacht zurück', async () => {
 		const l = await lage('Schalter', { eroeffnen: false });
 		await vollmacht(l, 'Aebi', 'Bucher');
-		await expect(widerrufeEigene(betreiber, l.id, l.p.Aebi.parteiId)).rejects.toMatchObject({ kennung: 'nicht_freigeschaltet' });
+		await expect(widerrufeEigene(betreiber, l.id, l.p.Aebi.parteiId, null)).rejects.toMatchObject({ kennung: 'nicht_freigeschaltet' });
 		expect(await offene(l, 'Aebi')).toHaveLength(1);
 	});
 

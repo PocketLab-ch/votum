@@ -431,3 +431,17 @@ describe('ohneKontrollkarte', () => {
 		expect(ohneKontrollkarte(wartende, { parteiId: 'c' })).toEqual(wartende);
 	});
 });
+
+describe('Der Weg einer Anwesenden', () => {
+	it('ändert sich erst mit dem eigenen Eintreffen, nicht mit einer Anmeldung oder Ablehnung', () => {
+		const vertreten = e('eingetroffen', '2026-09-15T18:00:00.000Z', 'vertretung');
+		const angemeldet = e('angemeldet', '2026-09-15T18:01:00.000Z', 'selbst');
+		const abgelehnt = e('abgelehnt', '2026-09-15T18:02:00.000Z', 'von_hand');
+		expect(standVon([vertreten, angemeldet, abgelehnt])).toMatchObject({ zustand: 'anwesend', weg: 'vertretung' });
+		expect(
+			standVon([vertreten, angemeldet, e('eingetroffen', '2026-09-15T18:03:00.000Z', 'gescannt')])
+		).toMatchObject({ zustand: 'anwesend', weg: 'gescannt' });
+		// Wer noch wartet, trägt den Weg der Anmeldung.
+		expect(standVon([angemeldet])).toMatchObject({ zustand: 'wartet', weg: 'selbst' });
+	});
+});

@@ -117,7 +117,7 @@ afterAll(verbindungenSchliessen);
 describe('Die Freischaltung', () => {
 	it('ist vorgabemässig aus — und sagt, was stattdessen geht', async () => {
 		const s = await vorbereitet('Zugangsweg 1', '2027-03-01', false);
-		const lage = await erhebeLage(betreiber, s.versammlung, s.aebi.parteiId);
+		const lage = await erhebeLage(betreiber, s.versammlung, s.aebi.parteiId, null);
 
 		expect(lage.erlaubt).toBe(false);
 		expect(lage.grund).toMatch(/nicht freigeschaltet/i);
@@ -131,7 +131,7 @@ describe('Die Freischaltung', () => {
 		// was eine Seite angezeigt hat (AD-6).
 		const s = await vorbereitet('Zugangsweg 2', '2027-03-02', false);
 		await expect(
-			erklaere(betreiber, s.versammlung, s.aebi.parteiId, { bevollmaechtigtId: s.bucher.id })
+			erklaere(betreiber, s.versammlung, s.aebi.parteiId, { bevollmaechtigtId: s.bucher.id }, null)
 		).rejects.toThrow(/nicht freigeschaltet/i);
 	});
 
@@ -158,11 +158,11 @@ describe('Die Freischaltung', () => {
 				WHERE id = ${s.gemeinschaft}
 			`
 		);
-		await erklaere(betreiber, s.versammlung, s.aebi.parteiId, { bevollmaechtigtName: 'Zemp' });
+		await erklaere(betreiber, s.versammlung, s.aebi.parteiId, { bevollmaechtigtName: 'Zemp' }, null);
 
 		const fehler = await erklaere(betreiber, s.versammlung, s.bucher.parteiId, {
 			bevollmaechtigtName: 'Zemp'
-		}).catch((f: unknown) => f as { nachricht?: string; message?: string });
+		}, null).catch((f: unknown) => f as { nachricht?: string; message?: string });
 		const text = String(
 			(fehler as { nachricht?: string; message?: string }).nachricht ??
 				(fehler as { message?: string }).message
@@ -195,7 +195,7 @@ describe('Die Erklärung über den Zugang', () => {
 		const s = await vorbereitet('Zugangsweg 3', '2027-03-03');
 		const v = await erklaere(betreiber, s.versammlung, s.aebi.parteiId, {
 			bevollmaechtigtId: s.bucher.id
-		});
+		}, null);
 
 		expect(v.zustand).toBe('erfasst');
 		// **Der Nachweis heisst, was er ist.** Nicht «Original vorgelegt»: Es war
@@ -219,7 +219,7 @@ describe('Die Erklärung über den Zugang', () => {
 		const v = await erklaere(betreiber, s.versammlung, s.aebi.parteiId, {
 			bevollmaechtigtId: s.bucher.id,
 			weisungen: [{ traktandumId: s.traktandum, wahl: 'nein' }]
-		});
+		}, null);
 
 		const w = await holeEmpfehlungen(betreiber, v.id);
 		expect(w).toHaveLength(1);
@@ -237,7 +237,7 @@ describe('Die Erklärung über den Zugang', () => {
 			erklaere(betreiber, s.versammlung, s.aebi.parteiId, {
 				bevollmaechtigtId: s.bucher.id,
 				weisungen: [{ traktandumId: s.kenntnisnahme, wahl: 'ja' }]
-			})
+			}, null)
 		).rejects.toThrow(/kein Antrag/i);
 
 		// Und es bleibt nichts halb Erklärtes stehen: Der ganze Vorgang fällt weg.
@@ -251,7 +251,7 @@ describe('Die Erklärung über den Zugang', () => {
 		const v = await erklaere(betreiber, s.versammlung, s.aebi.parteiId, {
 			bevollmaechtigtId: s.bucher.id,
 			weisungen: [{ traktandumId: s.traktandum, wahl: 'ja' }]
-		});
+		}, null);
 		const [w] = await holeEmpfehlungen(betreiber, v.id);
 		expect(w.wortlaut).toBe(WORTLAUT);
 	});
@@ -263,7 +263,7 @@ describe('Die Weisung beim Abstimmen', () => {
 		const v = await erklaere(betreiber, s.versammlung, s.aebi.parteiId, {
 			bevollmaechtigtId: s.bucher.id,
 			weisungen: [{ traktandumId: s.traktandum, wahl: 'ja' }]
-		});
+		}, null);
 		const [w] = await holeEmpfehlungen(betreiber, v.id);
 
 		const stand = empfehlungsstand(w.wahl, w.wortlaut, WORTLAUT, 'Aebi');
@@ -289,7 +289,7 @@ describe('Die Weisung beim Abstimmen', () => {
 		const v = await erklaere(betreiber, s.versammlung, s.aebi.parteiId, {
 			bevollmaechtigtId: s.bucher.id,
 			weisungen: [{ traktandumId: s.traktandum, wahl: 'ja' }]
-		});
+		}, null);
 
 		const [w] = await holeEmpfehlungen(betreiber, v.id);
 		expect(w.wortlaut).toBe(WORTLAUT);
@@ -316,9 +316,9 @@ describe('Ändern und Zurücknehmen', () => {
 		await erklaere(betreiber, s.versammlung, s.aebi.parteiId, {
 			bevollmaechtigtId: s.bucher.id,
 			weisungen: [{ traktandumId: s.traktandum, wahl: 'ja' }]
-		});
+		}, null);
 
-		const gesetzt = await setzeWeisungen(betreiber, s.versammlung, s.aebi.parteiId, []);
+		const gesetzt = await setzeWeisungen(betreiber, s.versammlung, s.aebi.parteiId, [], null);
 		expect(gesetzt).toBe(0);
 
 		const [v] = await holeVollmachten(betreiber, s.versammlung);
@@ -329,15 +329,15 @@ describe('Ändern und Zurücknehmen', () => {
 		const s = await vorbereitet('Zugangsweg 10', '2027-03-10');
 		await erklaere(betreiber, s.versammlung, s.aebi.parteiId, {
 			bevollmaechtigtId: s.bucher.id
-		});
+		}, null);
 
-		await widerrufeEigene(betreiber, s.versammlung, s.aebi.parteiId);
+		await widerrufeEigene(betreiber, s.versammlung, s.aebi.parteiId, null);
 
 		const [v] = await holeVollmachten(betreiber, s.versammlung);
 		expect(v.zustand).toBe('widerrufen');
 		expect(v.beendetGrund).toMatch(/über den persönlichen Zugang zurückgenommen/i);
 		// Und danach steht der Weg wieder offen: eine neue Vollmacht ist möglich.
-		const lage = await erhebeLage(betreiber, s.versammlung, s.aebi.parteiId);
+		const lage = await erhebeLage(betreiber, s.versammlung, s.aebi.parteiId, null);
 		expect(lage.eigene).toBeNull();
 	});
 
@@ -356,7 +356,7 @@ describe('Ändern und Zurücknehmen', () => {
 		const v = await erklaere(betreiber, s.versammlung, s.aebi.parteiId, {
 			bevollmaechtigtId: s.bucher.id,
 			weisungen: [{ traktandumId: s.traktandum, wahl: 'ja' }]
-		});
+		}, null);
 		expect(v.zustand).toBe('erfasst');
 		await bestaetigeVollmacht(handelnder(betreiber), s.versammlung, v.id);
 
@@ -364,15 +364,15 @@ describe('Ändern und Zurücknehmen', () => {
 		expect(
 			await setzeWeisungen(betreiber, s.versammlung, s.aebi.parteiId, [
 				{ traktandumId: s.traktandum, wahl: 'nein' }
-			])
+			], null)
 		).toBe(1);
 
 		// Zurücknehmen: nicht mehr — mit dem Weg, der stattdessen gilt.
-		await expect(widerrufeEigene(betreiber, s.versammlung, s.aebi.parteiId)).rejects.toThrow(
+		await expect(widerrufeEigene(betreiber, s.versammlung, s.aebi.parteiId, null)).rejects.toThrow(
 			/Kommen Sie selbst/i
 		);
 
-		const lage = await erhebeLage(betreiber, s.versammlung, s.aebi.parteiId);
+		const lage = await erhebeLage(betreiber, s.versammlung, s.aebi.parteiId, null);
 		expect(lage.aenderbar).toBe(true);
 		expect(lage.widerrufbar).toBe(false);
 		expect(lage.widerrufGrund).toMatch(/Kommen Sie selbst/);
@@ -387,10 +387,10 @@ describe('Ändern und Zurücknehmen', () => {
 		await schliesseVersammlung(handelnder(betreiber), s.versammlung);
 
 		await expect(
-			erklaere(betreiber, s.versammlung, s.aebi.parteiId, { bevollmaechtigtId: s.bucher.id })
+			erklaere(betreiber, s.versammlung, s.aebi.parteiId, { bevollmaechtigtId: s.bucher.id }, null)
 		).rejects.toThrow(/nicht mehr ändern/i);
 
-		const lage = await erhebeLage(betreiber, s.versammlung, s.aebi.parteiId);
+		const lage = await erhebeLage(betreiber, s.versammlung, s.aebi.parteiId, null);
 		expect(lage.aenderbar).toBe(false);
 	});
 });
@@ -401,7 +401,7 @@ describe('Der Zeilenschutz', () => {
 		const v = await erklaere(betreiber, s.versammlung, s.aebi.parteiId, {
 			bevollmaechtigtId: s.bucher.id,
 			weisungen: [{ traktandumId: s.traktandum, wahl: 'ja' }]
-		});
+		}, null);
 
 		const fremder = await pruefbetreiber('Fremd zur Selbstvollmacht');
 		expect(await holeEmpfehlungen(fremder, v.id)).toHaveLength(0);

@@ -6,7 +6,7 @@
  * als auf dem Bildschirm — und niemand wüsste, welche gilt.
  */
 import type postgres from 'postgres';
-import { einsprachelesartProtokollsatz, kopfzaehlweiseProtokollsatz, lesartProtokollsatz, qualifiziertProtokollsatz, QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL, vergleichZaehltImProtokoll } from '#lib/domain/auszaehlung.js';
+import { auszaehlungZurAusgabe, einsprachelesartProtokollsatz, kopfzaehlweiseProtokollsatz, lesartProtokollsatz, qualifiziertProtokollsatz, QUALIFIZIERT_JE_EIGENTUEMER_PROTOKOLL, vergleichZaehltImProtokoll } from '#lib/domain/auszaehlung.js';
 import { EINSPRACHE_KNOTEN } from '#lib/domain/entscheidbaum.js';
 import { abgebrochen, massgebender } from '#lib/domain/abstimmung.js';
 import { grundOhneBeschluss, neuabstimmungNachRueckkommen } from '#lib/domain/rueckkommen.js';
@@ -806,26 +806,13 @@ export async function holeAuswertungIn(
 			 * Die Sitzungsleitung sieht sie weiter über `holeErgebnis`; hier
 			 * fallen sie weg. Der Satz darüber sagt nur erreicht/nicht erreicht.
 			 *
-			 * **Und ohne `ohneZustimmung`** (29.12.2026): Die Liste nennt je Partei,
-			 * ob sie Nein stimmte oder sich enthielt. Diese Auswertung steht auch im
-			 * Abschlusspaket, in einer Datei, die nicht vertraulich ist. Dasselbe
-			 * gilt für `betroffene.zugestimmt` bei der Form «nachher»: Dort steht,
-			 * wer mit Ja stimmte. Bei den übrigen Formen stehen darin bei geheimer
-			 * Abstimmung nur offene Erklärungen, sofern das Ergebnis nach der Regel
-			 * vom 16.10.2026 gerechnet ist. Hier und nicht in der Auszählung,
-			 * damit es auch für festgeschriebene Ergebnisse gilt.
+			 * **Und ohne alles, was Namen mit Stimmverhalten verbindet**
+			 * (`auszaehlungZurAusgabe`): Diese Auswertung steht auch im
+			 * Abschlusspaket, in einer Datei, die nicht vertraulich ist.
 			 */
 			auszaehlung:
 				auszaehlung && auszaehlung.geheim
-					? {
-							...auszaehlung,
-							hinweise: [],
-							ohneZustimmung: [],
-							betroffene:
-								auszaehlung.betroffene.form === 'nachher'
-									? { ...auszaehlung.betroffene, zugestimmt: [] }
-									: auszaehlung.betroffene
-						}
+					? auszaehlungZurAusgabe(auszaehlung, 'auswertung')
 					: auszaehlung && konsultativ
 						? {
 								...auszaehlung,

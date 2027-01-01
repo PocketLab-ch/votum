@@ -662,6 +662,8 @@ export async function stelleAbendzusammenstellungZusammen(
 					geheim: zeileDesHauses?.auszaehlung?.geheim === true,
 					geheimBeschlossen: zeileDesHauses?.geheimBeschlossen === true,
 					geheimNachReglement: zeileDesHauses?.geheimNachReglement === true,
+					ohneEinzelstimmen:
+						zeileDesHauses?.auszaehlung?.vonHand?.erfassung === 'summen' || zeileDesHauses?.handzaehlung != null,
 					// Wie im Hausprotokoll: nicht bei gesetzter Mehrheit (Ä-09, M2).
 					regelfassung: zeileDesHauses?.mehrheitGesetzt
 						? null

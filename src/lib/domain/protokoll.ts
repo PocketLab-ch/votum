@@ -454,9 +454,13 @@ export interface Protokollzeile {
 	 * das im Anfechtungsfall gelesen wird.
 	 */
 	quotenErhoben: boolean;
+	/** Nur Summen: Es gibt keine Einzelstimmen, auf die der Vermerk zur geheimen Abstimmung verweisen könnte. */
+	ohneEinzelstimmen?: boolean;
 	/**
 	 * Was der Ausstand an den Bezugsgrössen geändert hat, mit Zahlen
-	 * (`ausstandswirkung` in `auszaehlung.ts`). `null` ohne Ausstand.
+	 * (`ausstandswirkung` in `auszaehlung.ts`). `null` ohne Ausstand. Steht bei
+	 * geheimer Abstimmung nicht im Protokoll: Die Bezugsgrösse hängt davon ab,
+	 * wer sich enthielt.
 	 */
 	ausstandswirkung?: string | null;
 	/**
@@ -2350,7 +2354,7 @@ export function protokollentwurf(eingabe: Protokolleingabe): string {
 				 * nennt nur erreicht/nicht erreicht.
 				 */
 				for (const s of geheimGrundlage(t)) z.push(s);
-				z.push(GEHEIM_VERMERK);
+				if (!t.ohneEinzelstimmen) z.push(GEHEIM_VERMERK);
 			} else {
 			const k = t.zahlen!.koepfe;
 			const q = t.zahlen!.quoten;
@@ -2420,7 +2424,7 @@ export function protokollentwurf(eingabe: Protokolleingabe): string {
 			 * schöben sich sonst zwischen Zahl und Erklärung (Code-Review
 			 * 24.09.2026 zu `ausstandswirkung`, Befund 6).
 			 */
-			if (t.ausstandswirkung) z.push(`- ${t.ausstandswirkung}`);
+			if (t.ausstandswirkung && !t.geheim) z.push(`- ${t.ausstandswirkung}`);
 			// Entscheid 0076: wer und mit welcher Quote, gleich unter der Wirkung.
 			const imAusstand = ausstandsquotenzeile(t.ausstandsquoten, e.quotennenner, !!e.miteigentum, true);
 			if (imAusstand) z.push(`- ${imAusstand}`);

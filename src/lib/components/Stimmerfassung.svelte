@@ -56,6 +56,8 @@
 		sperren?: string[];
 		/** Am Abend führt eine Route mehrere Häuser — dann muss das Formular sagen, welches. */
 		versammlungId?: string | null;
+		/** Der offene Durchgang, den diese Seite zeigt; eine Stimme gilt nur für ihn. */
+		durchgangId?: string | null;
 		/**
 		 * Ob die Tabelle in der einfachen Betriebsart offen steht.
 		 *
@@ -112,6 +114,7 @@
 		betriebsart,
 		sperren = [],
 		versammlungId = null,
+		durchgangId = null,
 		offen = false,
 		geheim = false,
 		summenhindernis = null,
@@ -216,6 +219,9 @@
 </script>
 
 {#snippet mitVersammlung()}
+	{#if durchgangId}
+		<input type="hidden" name="durchgang" value={durchgangId} />
+	{/if}
 	{#if versammlungId}
 		<input type="hidden" name="versammlung" value={versammlungId} />
 	{/if}

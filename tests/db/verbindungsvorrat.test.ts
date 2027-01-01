@@ -192,7 +192,7 @@ describe('mehr gleichzeitige Aufrufe als Verbindungen', () => {
 	it('Selbstvollmacht: die Lage auf dem Telefon, mit Auswahl und Weisungen', async () => {
 		const h = await haus('Vorrathaus Telefon', '2027-03-02');
 		await gibVersammlungFrei(handelnder(), h.versammlung);
-		const e = await stoss(() => erhebeLage(betreiber, h.versammlung, h.parteien[0]));
+		const e = await stoss(() => erhebeLage(betreiber, h.versammlung, h.parteien[0], null));
 		expect(absagen(e)).toEqual([]);
 		const lage = (e[0] as PromiseFulfilledResult<Awaited<ReturnType<typeof erhebeLage>>>).value;
 		expect(lage.waehlbare.map((p) => p.name)).toEqual(['Prüfpartei B']);
