@@ -12,7 +12,7 @@
  */
 import { rgb } from 'pdf-lib';
 import { A4, mm } from '#lib/domain/textsatz.js';
-import { GRAU, LINIE, hoeheVon, neuesBlatt, zeichneText } from './basis';
+import { fliesseSpalten, GRAU, LINIE, hoeheVon, neuesBlatt, zeichneText } from './basis';
 import { datumLang } from './traktandenliste';
 
 export interface Listenzeile {
@@ -104,6 +104,16 @@ export async function erzeugeUnterschriftenliste(a: Listenangaben): Promise<Uint
 
 	kopfzeile();
 
+	function neueSeite(): number {
+		seite = blatt.dokument.addPage([A4.breite, A4.hoehe]);
+		seiten.push(seite);
+		y = A4.hoehe - rand;
+		kopfzeile();
+		return y;
+	}
+	const obenUnterDemKopf = y;
+	const lauf = { seite: () => seite, unten: rand + mm(4), umbrich: neueSeite };
+
 	const MINDESTHOEHE = mm(11);
 	/**
 	 * Wie hoch die Trennlinie über der nächsten Grundlinie liegt. Mit 3 mm (8.5 Punkten) berührte sie die Punkte von
@@ -149,26 +159,10 @@ export async function erzeugeUnterschriftenliste(a: Listenangaben): Promise<Uint
 	for (const z of a.zeilen) {
 		const zeilenhoehe = hoeheDerZeile(z);
 
-		// Genug Platz für Zeile plus Fusszeile?
-		if (y - zeilenhoehe < rand + mm(22)) {
-			seite = blatt.dokument.addPage([A4.breite, A4.hoehe]);
-			seiten.push(seite);
-			y = A4.hoehe - rand;
-			kopfzeile();
-		}
+		// Genug Platz für Zeile plus Fusszeile? Eine Zeile, die auf keine Seite passt (sehr
+		// viele Einheiten), beginnt auf einer frischen und läuft von dort weiter.
+		if (y - zeilenhoehe < rand + mm(22) && y < obenUnterDemKopf) neueSeite();
 
-		/*
-		 * Der Vermerk sitzt **unter der letzten** Namenszeile, nicht an einer
-		 * festen Stelle unter der ersten: `zeichneText` gibt die nächste
-		 * Grundlinie zurück, und die kennt den Umbruch.
-		 */
-		const nachName = zeichneText(seite, z.name, xName, y, mm(50), normal);
-		const vermerk = vermerkVon(z);
-		if (vermerk) {
-			zeichneText(seite, vermerk, xName, nachName + mm(1), mm(50), klein);
-		}
-
-		zeichneText(seite, z.einheiten.join(', ') || '—', xEinheiten, y, mm(58), klein);
 		zeichneText(seite, String(z.kopfstimmen), xKopf, y, mm(14), normal);
 		zeichneText(seite, `${z.wertquote}`, xQuote, y, mm(20), normal);
 
@@ -186,7 +180,30 @@ export async function erzeugeUnterschriftenliste(a: Listenangaben): Promise<Uint
 			color: LINIE
 		});
 
-		y -= zeilenhoehe;
+		/*
+		 * Der Vermerk sitzt **unter der letzten** Namenszeile, nicht an einer
+		 * festen Stelle unter der ersten. Gezeichnet werden die beiden langen
+		 * Spalten zuletzt: Sie können auf die nächste Seite laufen, Zahlen und
+		 * Unterschriftenlinie gehören auf die erste.
+		 */
+		const beginn = seite;
+		const vermerk = vermerkVon(z);
+		const ende = fliesseSpalten(
+			[
+				{
+					x: xName,
+					breite: mm(50),
+					absaetze: [
+						{ text: z.name, stil: normal },
+						...(vermerk ? [{ text: vermerk, stil: klein, hoeher: mm(1) }] : [])
+					]
+				},
+				{ x: xEinheiten, breite: mm(58), absaetze: [{ text: z.einheiten.join(', ') || '—', stil: klein }] }
+			],
+			y,
+			lauf
+		);
+		y = seite === beginn ? y - zeilenhoehe : ende - TRENNLINIE - mm(0.5);
 		seite.drawLine({
 			start: { x: rand, y: y + TRENNLINIE },
 			end: { x: A4.breite - rand, y: y + TRENNLINIE },
@@ -197,6 +214,8 @@ export async function erzeugeUnterschriftenliste(a: Listenangaben): Promise<Uint
 
 	// ── Summenzeile und Fuss ────────────────────────────────────────────────
 	y -= mm(2);
+	const vorbehalt = a.vorbehalt ? `Die Kopfstimmen gelten je Einheit. ${a.vorbehalt}` : null;
+	if (y - mm(5) - (vorbehalt ? hoeheVon(vorbehalt, breite, klein) : 0) < lauf.unten) neueSeite();
 	zeichneText(
 		seite,
 		`Insgesamt ${a.zeilen.length} ${a.zeilen.length === 1 ? 'Partei' : 'Parteien'} · ` +
@@ -207,8 +226,8 @@ export async function erzeugeUnterschriftenliste(a: Listenangaben): Promise<Uint
 		{ schrift: blatt.schriften.fett, groesse: 9.5 }
 	);
 	// Schritt 5: Die Spalte «Kopf» gilt je Einheit, an einzelnen Traktanden kann je Eigentümer gezählt werden.
-	if (a.vorbehalt) {
-		zeichneText(seite, `Die Kopfstimmen gelten je Einheit. ${a.vorbehalt}`, rand, y - mm(5), breite, klein);
+	if (vorbehalt) {
+		zeichneText(seite, vorbehalt, rand, y - mm(5), breite, klein);
 	}
 
 	seiten.forEach((s, i) => {

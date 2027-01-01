@@ -17,7 +17,7 @@ unterschiedlich sind nur die Umgebungsvariablen.
 | Teil | Fassung | Warum genau diese |
 |---|---|---|
 | Docker mit Compose | aktuell | Node 24 wird über das Abbild bereitgestellt, unabhängig vom Wirt |
-| PostgreSQL | 18.x | Der Zeilenschutz ist gegen 18.4 nachgewiesen |
+| PostgreSQL | 18.x | Der Zeilenschutz ist gegen 18.7 nachgewiesen |
 | Arbeitsspeicher | ab 1 GB | Eine Versammlung mit vierzehn Einheiten belegt wenig |
 
 Alles Weitere liegt im Abbild, auch die Schrift für die PDF-Erzeugung. Es gibt

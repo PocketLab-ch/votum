@@ -16,7 +16,7 @@
  * das Blatt verweist darauf.
  */
 import { A4, mm } from '#lib/domain/textsatz.js';
-import { GRAU, LINIE, neuesBlatt, zeichneText } from './basis';
+import { fliesse, GRAU, LINIE, neuesBlatt, type Textstil } from './basis';
 import { datumLang } from '#lib/domain/datum.js';
 
 export interface Weisungszeile {
@@ -52,25 +52,31 @@ export async function erzeugeWeisungsblatt(a: Weisungsblattangaben): Promise<Uin
 	let seite = blatt.dokument.addPage([A4.breite, A4.hoehe]);
 	let y = A4.hoehe - rand;
 
-	function raumFuer(hoehe: number): void {
-		if (y - hoehe > rand + mm(14)) return;
+	function neueSeite(): number {
 		seite = blatt.dokument.addPage([A4.breite, A4.hoehe]);
-		y = A4.hoehe - rand;
+		return A4.hoehe - rand;
 	}
 
-	y = zeichneText(seite, a.hausName, rand, y, breite, {
+	function raumFuer(hoehe: number): void {
+		if (y - hoehe <= rand + mm(14)) y = neueSeite();
+	}
+
+	const lauf = { seite: () => seite, unten: rand, umbrich: neueSeite };
+	const setze = (text: string, x: number, oben: number, breite: number, stil: Textstil) =>
+		fliesse(text, x, oben, breite, stil, lauf);
+
+	y = setze(a.hausName, rand, y, breite, {
 		schrift: blatt.schriften.normal,
 		groesse: 10,
 		farbe: GRAU
 	});
 
-	y = zeichneText(seite, 'Weisung an den Vertreter', rand, y - 18, breite, {
+	y = setze('Weisung an den Vertreter', rand, y - 18, breite, {
 		schrift: blatt.schriften.fett,
 		groesse: 20
 	});
 
-	y = zeichneText(
-		seite,
+	y = setze(
 		`${a.gemeinschaftName} · ${datumLang(a.datum)}, ${a.uhrzeit} Uhr · ${a.ort}`,
 		rand,
 		y - mm(2),
@@ -81,8 +87,7 @@ export async function erzeugeWeisungsblatt(a: Weisungsblattangaben): Promise<Uin
 	// Wer das Blatt vorlegt und woraus sich seine Befugnis ergibt: Genau hier
 	// setzt eine Anfechtung an, und ohne die Angaben taugt das Blatt nicht als
 	// Nachweis.
-	y = zeichneText(
-		seite,
+	y = setze(
 		a.vertreter
 			? `Vertreter: ${a.vertreter}` + (a.grundlage ? ` (${a.grundlage})` : '')
 			: 'Es ist kein Vertreter bezeichnet. Ohne ihn kann die Stimme nicht abgegeben werden.',
@@ -102,8 +107,7 @@ export async function erzeugeWeisungsblatt(a: Weisungsblattangaben): Promise<Uin
 	y -= mm(8);
 
 	if (a.zeilen.length === 0) {
-		zeichneText(
-			seite,
+		setze(
 			'Für diese Versammlung liegt keine Weisung vor.',
 			rand,
 			y,
@@ -116,26 +120,26 @@ export async function erzeugeWeisungsblatt(a: Weisungsblattangaben): Promise<Uin
 	for (const z of a.zeilen) {
 		raumFuer(mm(34));
 
-		y = zeichneText(seite, `${z.nummer}  ${z.titel}`, rand, y, breite, {
+		y = setze(`${z.nummer}  ${z.titel}`, rand, y, breite, {
 			schrift: blatt.schriften.fett,
 			groesse: 12
 		});
 
 		if (z.antragswortlaut) {
-			y = zeichneText(seite, z.antragswortlaut, rand, y, breite, {
+			y = setze(z.antragswortlaut, rand, y, breite, {
 				schrift: blatt.schriften.normal,
 				groesse: 10.5,
 				farbe: GRAU
 			});
 		}
 
-		y = zeichneText(seite, z.satz, rand, y - mm(1), breite, {
+		y = setze(z.satz, rand, y - mm(1), breite, {
 			schrift: blatt.schriften.fett,
 			groesse: 11.5
 		});
 
 		if (z.beleg) {
-			y = zeichneText(seite, z.beleg, rand, y, breite, {
+			y = setze(z.beleg, rand, y, breite, {
 				schrift: blatt.schriften.normal,
 				groesse: 10,
 				farbe: GRAU
@@ -152,8 +156,7 @@ export async function erzeugeWeisungsblatt(a: Weisungsblattangaben): Promise<Uin
 		thickness: 0.5,
 		color: LINIE
 	});
-	zeichneText(
-		seite,
+	setze(
 		`Erzeugt am ${a.erzeugtAm}. Dieses Blatt gibt die Weisung des Hauses wieder und ersetzt das ` +
 			'Protokoll nicht; massgebend ist der Beschluss, auf den es verweist.',
 		rand,

@@ -16,7 +16,7 @@ import QRCode from 'qrcode';
 import { rgb } from 'pdf-lib';
 import { A4, mm } from '#lib/domain/textsatz.js';
 import { gruppiere } from '#lib/domain/zugang.js';
-import { GRAU, LINIE, hoeheVon, neuesBlatt, zeichneText } from './basis';
+import { fliesse, fliesseSpalten, GRAU, LINIE, hoeheVon, neuesBlatt, zeichneText, type Textstil } from './basis';
 import { datumLang } from './traktandenliste';
 
 export interface Karteneinheit {
@@ -130,13 +130,12 @@ export async function erzeugeZugangskarte(
 	inhalt: Karteninhalt
 ): Promise<Uint8Array> {
 	const blatt = await neuesBlatt();
-	const seite = blatt.dokument.addPage([A4.breite, A4.hoehe]);
-	await zeichneKarte(blatt, seite, rahmen, inhalt);
+	await zeichneKarte(blatt, rahmen, inhalt);
 	return blatt.dokument.save();
 }
 
 /**
- * Alle Karten in einer Datei, eine Seite je Person.
+ * Alle Karten in einer Datei, jede Person auf eigenem Blatt.
  *
  * Für den Serienbrief: Wer vierzehn Karten einzeln herunterlädt, druckt
  * vierzehnmal — und beim vierzehnten Mal ist die Reihenfolge im Stapel
@@ -148,8 +147,7 @@ export async function erzeugeZugangskarten(
 ): Promise<Uint8Array> {
 	const blatt = await neuesBlatt();
 	for (const inhalt of inhalte) {
-		const seite = blatt.dokument.addPage([A4.breite, A4.hoehe]);
-		await zeichneKarte(blatt, seite, rahmen, inhalt);
+		await zeichneKarte(blatt, rahmen, inhalt);
 	}
 	// Ohne Inhalt trotzdem eine Seite: Ein PDF ohne Seiten lässt sich nicht
 	// öffnen, und ein Hinweis darauf ist besser als eine unlesbare Datei.
@@ -169,21 +167,31 @@ export async function erzeugeZugangskarten(
 
 async function zeichneKarte(
 	blatt: Awaited<ReturnType<typeof neuesBlatt>>,
-	seite: ReturnType<Awaited<ReturnType<typeof neuesBlatt>>['dokument']['addPage']>,
 	rahmen: Kartenrahmen,
 	inhalt: Karteninhalt
 ): Promise<void> {
 	const rand = mm(22);
 	const breite = A4.breite - 2 * rand;
+	let seite = blatt.dokument.addPage([A4.breite, A4.hoehe]);
 	let y = A4.hoehe - rand;
+	// Eine Karte hat eine Seite. Wer viele Einheiten hält, bekommt eine zweite; sie nennt, wem sie gehört.
+	const neueSeite = () => {
+		seite = blatt.dokument.addPage([A4.breite, A4.hoehe]);
+		const kopf = `Persönliche Zugangskarte · ${inhalt.name} · ${rahmen.gemeinschaftName} · Fortsetzung`;
+		const stil = { schrift: blatt.schriften.normal, groesse: 10, farbe: GRAU };
+		return zeichneText(seite, kopf, rand, A4.hoehe - rand, breite, stil) - mm(4);
+	};
+	const lauf = { seite: () => seite, unten: mm(8), umbrich: neueSeite };
+	const setze = (text: string, x: number, oben: number, b: number, stil: Textstil) =>
+		fliesse(text, x, oben, b, stil, lauf);
 
-	y = zeichneText(seite, rahmen.gemeinschaftName, rand, y, breite, {
+	y = setze(rahmen.gemeinschaftName, rand, y, breite, {
 		schrift: blatt.schriften.normal,
 		groesse: 10,
 		farbe: GRAU
 	});
 
-	y = zeichneText(seite, 'Persönliche Zugangskarte', rand, y - 20, breite, {
+	y = setze('Persönliche Zugangskarte', rand, y - 20, breite, {
 		schrift: blatt.schriften.fett,
 		groesse: 20
 	});
@@ -196,8 +204,7 @@ async function zeichneKarte(
 	// sich nach der Betriebsart: Bei der geführten stimmt man damit ab, bei der
 	// einfachen wird im Saal von Hand abgestimmt, und ein Versprechen aufs
 	// Abstimmen wäre dort schlicht falsch.
-	y = zeichneText(
-		seite,
+	y = setze(
 		rahmen.betriebsart === 'gefuehrt'
 			? 'Damit stimmen Sie an der Versammlung ab.'
 			: 'Damit weisen Sie sich an der Versammlung aus und sehen die Unterlagen ein.',
@@ -207,8 +214,7 @@ async function zeichneKarte(
 		{ schrift: blatt.schriften.fett, groesse: 13 }
 	);
 
-	y = zeichneText(
-		seite,
+	y = setze(
 		`${datumLang(rahmen.datum)}, ${rahmen.uhrzeit} Uhr · ${rahmen.ort}`,
 		rand,
 		y - mm(2),
@@ -217,7 +223,7 @@ async function zeichneKarte(
 	);
 
 	if (rahmen.gemeinschaftAdresse) {
-		y = zeichneText(seite, `Liegenschaft: ${rahmen.gemeinschaftAdresse}`, rand, y, breite, {
+		y = setze(`Liegenschaft: ${rahmen.gemeinschaftAdresse}`, rand, y, breite, {
 			schrift: blatt.schriften.normal,
 			groesse: 10,
 			farbe: GRAU
@@ -234,7 +240,7 @@ async function zeichneKarte(
 	y -= mm(9);
 
 	// ── Wem sie gehört ──────────────────────────────────────────────────────
-	y = zeichneText(seite, inhalt.name, rand, y - 16, breite, {
+	y = setze(inhalt.name, rand, y - 16, breite, {
 		schrift: blatt.schriften.fett,
 		groesse: 16
 	});
@@ -269,8 +275,7 @@ async function zeichneKarte(
 	 * `#lib/domain/einladung.js`.
 	 */
 	if (inhalt.istGemeinschaftlich) {
-		y = zeichneText(
-			seite,
+		y = setze(
 			'Eine Stimme für diese Einheit. Eine Person gibt sie ab.',
 			rand,
 			y - mm(1),
@@ -286,32 +291,35 @@ async function zeichneKarte(
 	// Saal steht. Eine falsch kuvertierte Karte fällt hier auf; im Saal fiele
 	// sie erst auf, wenn schon abgestimmt ist.
 	y -= mm(5);
-	y = zeichneText(seite, 'Zur Kontrolle', rand, y, breite, {
+	y = setze('Zur Kontrolle', rand, y, breite, {
 		schrift: blatt.schriften.fett,
 		groesse: 10.5
 	});
 
 	const spalteQuote = rand + mm(88);
 	for (const e of inhalt.einheiten) {
-		const zeile = y - mm(0.5);
-		zeichneText(seite, e.label, rand, zeile, mm(84), {
-			schrift: blatt.schriften.normal,
-			groesse: 10.5
-		});
 		const quote = `${e.quote} / ${rahmen.gesamtquote}${
 			// Der Hinweis nur dort, wo er etwas erklärt: Bei der Zählung je
 			// Eigentümer ändert die Kennzeichnung nichts an der Kopfzahl.
 			rahmen.zaehlweise === 'per_unit' && !e.traegtKopfstimme ? '  (ohne Kopfstimme)' : ''
 		}`;
-		y = zeichneText(seite, quote, spalteQuote, zeile, breite - (spalteQuote - rand), {
-			schrift: blatt.schriften.normal,
-			groesse: 10.5,
-			farbe: GRAU
-		});
+		const stil = { schrift: blatt.schriften.normal, groesse: 10.5 };
+		y = fliesseSpalten(
+			[
+				{ x: rand, breite: mm(84), absaetze: [{ text: e.label, stil }] },
+				{
+					x: spalteQuote,
+					breite: breite - (spalteQuote - rand),
+					absaetze: [{ text: quote, stil: { ...stil, farbe: GRAU } }]
+				}
+			],
+			y - mm(0.5),
+			{ ...lauf, unten: rand }
+		);
 	}
 
 	if (inhalt.einheiten.length === 0) {
-		y = zeichneText(seite, 'Keine Einheit zugeordnet.', rand, y - mm(0.5), breite, {
+		y = setze('Keine Einheit zugeordnet.', rand, y - mm(0.5), breite, {
 			schrift: blatt.schriften.normal,
 			groesse: 10.5,
 			farbe: GRAU
@@ -325,8 +333,7 @@ async function zeichneKarte(
 		color: LINIE
 	});
 
-	y = zeichneText(
-		seite,
+	y = setze(
 		`${inhalt.kopfstimmen} ${inhalt.kopfstimmen === 1 ? 'Kopfstimme' : 'Kopfstimmen'}` +
 			`  ·  ${inhalt.wertquote} von ${rahmen.gesamtquote} Wertquoten`,
 		rand,
@@ -341,10 +348,10 @@ async function zeichneKarte(
 			: 'Eine Kopfstimme je Einheit, wie im Reglement dieser Gemeinschaft vorgesehen.';
 	const zaehlstil = { schrift: blatt.schriften.normal, groesse: 9.5, farbe: GRAU };
 	const mitVorbehalt = rahmen.vorbehalt ? `${zaehlsatz} ${rahmen.vorbehalt}` : zaehlsatz;
-	y = zeichneText(seite, mitVorbehalt, rand, y, breite, zaehlstil);
+	y = setze(mitVorbehalt, rand, y, breite, zaehlstil);
 	/*
-	 * **Der Vorbehalt macht die Karte nicht länger** (Codeprüfung Schritt 5, N5). Sie hat keine zweite Seite; mit vielen
-	 * Einheiten und dem Satz zu weiteren Gemeinschaften fiel sonst die letzte Zeile vom Blatt. Die zusätzliche Höhe kommt
+	 * **Der Vorbehalt macht die Karte nicht länger** (Codeprüfung Schritt 5, N5). Mit acht Einheiten und dem
+	 * Satz zu weiteren Gemeinschaften ist das Blatt voll; seinetwegen soll keine zweite Seite beginnen. Die zusätzliche Höhe kommt
 	 * aus den Abständen um den QR-Code, oben höchstens 5 mm, unten höchstens 4 mm. Unter dem Code bleiben 6 mm bis zur
 	 * Linie (vier Module zu rund 1.5 mm), darum rückt die Linie ab 2 mm näher an den Text darunter.
 	 */
@@ -353,8 +360,7 @@ async function zeichneKarte(
 	const kuerzerUnten = Math.min(mehrHoehe - kuerzerOben, mm(4));
 	const linieUeberText = mm(6) - Math.max(0, kuerzerUnten - mm(2));
 
-	y = zeichneText(
-		seite,
+	y = setze(
 		'Stimmt etwas davon nicht, melden Sie sich vor der Versammlung bei der Bewirtschaftung.',
 		rand,
 		y,
@@ -362,8 +368,53 @@ async function zeichneKarte(
 		{ schrift: blatt.schriften.normal, groesse: 9.5, farbe: GRAU }
 	);
 
-	// ── QR-Code und Code ────────────────────────────────────────────────────
+	const anleitung =
+		rahmen.betriebsart === 'gefuehrt'
+			? 'Bringen Sie diese Karte an die Versammlung mit — ohne sie können Sie nicht abstimmen. ' +
+				'Beim Eintreffen scannen Sie den Code: Damit sind Sie als anwesend erfasst, und bei jeder ' +
+				'Abstimmung erscheint die Frage auf Ihrem Gerät.'
+			: 'Bringen Sie diese Karte an die Versammlung mit. Die Anwesenheit wird auf der ' +
+				'Unterschriftenliste erfasst, und abgestimmt wird im Saal durch Handerheben. Der Code gibt ' +
+				'Ihnen vorher und nachher Einblick in die Unterlagen.';
+
+	const anleitungsstil = { schrift: blatt.schriften.normal, groesse: 11 };
+	const hinweis =
+		'Diese Karte ist persönlich und gilt nur für diese Versammlung. Geben Sie sie nicht weiter — ' +
+		'wer den Code hat, stimmt in Ihrem Namen ab. Ist sie verloren gegangen, melden Sie sich bei ' +
+		'der Bewirtschaftung: Sie erhalten eine neue, und die alte wird damit ungültig.';
+
+	/*
+	 * **Die zweite Karte ist kein Versehen** (Prüflauf II, B-06). Wer in zwei
+	 * Gemeinschaften desselben Abends Eigentum hält, bekommt zwei Karten mit
+	 * zwei Codes — richtig, denn er ist in jeder eine eigene Partei mit eigener
+	 * Stimmkraft. Ohne diesen Satz stand darüber nur «gilt nur für diese
+	 * Versammlung», und das legt nahe, eine der beiden sei falsch.
+	 *
+	 * Der Satz erscheint nur, wo er zutrifft — bei siebenundzwanzig von
+	 * achtundzwanzig Karten wäre er Lärm.
+	 */
+	const wo = inhalt.auchIn ?? [];
+	const weitere =
+		wo.length > 0
+			? `Sie halten auch in ${wo.length === 1 ? 'einer weiteren Gemeinschaft' : `${wo.length} weiteren Gemeinschaften`} ` +
+				`Eigentum, die an diesem Abend tagt (${wo.join(', ')}). Dafür erhalten Sie je eine eigene Karte — ` +
+				'jede gilt nur für ihre Gemeinschaft, und Sie brauchen alle. Bringen Sie sie zusammen mit.'
+			: null;
+	const fettklein = { schrift: blatt.schriften.fett, groesse: 9.5 };
+
+	// Der Code und was zu tun ist, gehören auf ein Blatt.
 	const qrKante = mm(50);
+	const nachDemQrCode =
+		hoeheVon(anleitung, breite, anleitungsstil) +
+		mm(4) +
+		hoeheVon(hinweis, breite, zaehlstil) +
+		(weitere ? mm(3) + hoeheVon(weitere, breite, fettklein) : 0) -
+		// `hoeheVon` zählt den Abstand nach der letzten Zeile mit; hier zählt ihre Grundlinie.
+		fettklein.groesse * 1.35;
+	const letzteZeile = y - mm(9) + kuerzerOben - qrKante - mm(14) + kuerzerUnten - nachDemQrCode;
+	if (letzteZeile < lauf.unten) y = neueSeite() + mm(9) - kuerzerOben;
+
+	// ── QR-Code und Code ────────────────────────────────────────────────────
 	const qrY = y - mm(9) + kuerzerOben - qrKante;
 	await zeichneQr(seite, inhalt.link, rand, qrY, qrKante);
 
@@ -371,8 +422,7 @@ async function zeichneKarte(
 	const textBreite = A4.breite - rand - textX;
 	let ty = y - mm(11) + kuerzerOben;
 
-	ty = zeichneText(
-		seite,
+	ty = setze(
 		rahmen.betriebsart === 'gefuehrt'
 			? 'Zum Abstimmen: mit dem Telefon abscannen'
 			: 'Zu den Unterlagen: mit dem Telefon abscannen',
@@ -382,8 +432,7 @@ async function zeichneKarte(
 		{ schrift: blatt.schriften.fett, groesse: 12 }
 	);
 
-	ty = zeichneText(
-		seite,
+	ty = setze(
 		'Oder diese Adresse eingeben und den Code abtippen:',
 		textX,
 		ty - mm(2),
@@ -391,14 +440,14 @@ async function zeichneKarte(
 		{ schrift: blatt.schriften.normal, groesse: 10, farbe: GRAU }
 	);
 
-	ty = zeichneText(seite, inhalt.link, textX, ty - mm(1), textBreite, {
+	ty = setze(inhalt.link, textX, ty - mm(1), textBreite, {
 		schrift: blatt.schriften.normal,
 		groesse: 10
 	});
 
 	// Der Code in Vierergruppen und gross: Er wird im Saal abgetippt, unter
 	// Zeitdruck und oft ohne Brille.
-	ty = zeichneText(seite, gruppiere(inhalt.code), textX, ty - mm(4), textBreite, {
+	ty = setze(gruppiere(inhalt.code), textX, ty - mm(4), textBreite, {
 		schrift: blatt.schriften.fett,
 		groesse: 15
 	});
@@ -412,52 +461,12 @@ async function zeichneKarte(
 		color: LINIE
 	});
 
-	const anleitung =
-		rahmen.betriebsart === 'gefuehrt'
-			? 'Bringen Sie diese Karte an die Versammlung mit — ohne sie können Sie nicht abstimmen. ' +
-				'Beim Eintreffen scannen Sie den Code: Damit sind Sie als anwesend erfasst, und bei jeder ' +
-				'Abstimmung erscheint die Frage auf Ihrem Gerät.'
-			: 'Bringen Sie diese Karte an die Versammlung mit. Die Anwesenheit wird auf der ' +
-				'Unterschriftenliste erfasst, und abgestimmt wird im Saal durch Handerheben. Der Code gibt ' +
-				'Ihnen vorher und nachher Einblick in die Unterlagen.';
-
-	fy = zeichneText(seite, anleitung, rand, fy, breite, {
+	fy = setze(anleitung, rand, fy, breite, {
 		schrift: blatt.schriften.normal,
 		groesse: 11
 	});
 
-	fy = zeichneText(
-		seite,
-		'Diese Karte ist persönlich und gilt nur für diese Versammlung. Geben Sie sie nicht weiter — ' +
-			'wer den Code hat, stimmt in Ihrem Namen ab. Ist sie verloren gegangen, melden Sie sich bei ' +
-			'der Bewirtschaftung: Sie erhalten eine neue, und die alte wird damit ungültig.',
-		rand,
-		fy - mm(4),
-		breite,
-		{ schrift: blatt.schriften.normal, groesse: 9.5, farbe: GRAU }
-	);
+	fy = setze(hinweis, rand, fy - mm(4), breite, zaehlstil);
 
-	/*
-	 * **Die zweite Karte ist kein Versehen** (Prüflauf II, B-06). Wer in zwei
-	 * Gemeinschaften desselben Abends Eigentum hält, bekommt zwei Karten mit
-	 * zwei Codes — richtig, denn er ist in jeder eine eigene Partei mit eigener
-	 * Stimmkraft. Ohne diesen Satz stand darüber nur «gilt nur für diese
-	 * Versammlung», und das legt nahe, eine der beiden sei falsch.
-	 *
-	 * Der Satz erscheint nur, wo er zutrifft — bei siebenundzwanzig von
-	 * achtundzwanzig Karten wäre er Lärm.
-	 */
-	if (inhalt.auchIn && inhalt.auchIn.length > 0) {
-		const wo = inhalt.auchIn.join(', ');
-		zeichneText(
-			seite,
-			`Sie halten auch in ${inhalt.auchIn.length === 1 ? 'einer weiteren Gemeinschaft' : `${inhalt.auchIn.length} weiteren Gemeinschaften`} ` +
-				`Eigentum, die an diesem Abend tagt (${wo}). Dafür erhalten Sie je eine eigene Karte — ` +
-				'jede gilt nur für ihre Gemeinschaft, und Sie brauchen alle. Bringen Sie sie zusammen mit.',
-			rand,
-			fy - mm(3),
-			breite,
-			{ schrift: blatt.schriften.fett, groesse: 9.5 }
-		);
-	}
+	if (weitere) setze(weitere, rand, fy - mm(3), breite, fettklein);
 }

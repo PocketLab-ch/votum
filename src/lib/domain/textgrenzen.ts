@@ -8,7 +8,7 @@
  *
  * **Die Grenze steht am Eingang, nie beim Setzen einer PDF.** Eine Absage dort
  * träfe auch das Versiegeln. Dieselben Zahlen stehen als `CHECK` an den Tabellen
- * (Migrationen 210, 212 und 213), am Protokoll das Vierfache; wer eine ändert, ändert beide.
+ * (Migrationen 210 und 212 bis 214), am Protokoll das Vierfache; wer eine ändert, ändert beide.
  */
 import { FachlicherFehler } from './fehler';
 import { zeichenzahl } from './zeichenzahl';
@@ -24,6 +24,15 @@ export const WEISUNGSBEMERKUNG_HOECHSTENS = 500;
  * Die übrigen getippten Gründe einer Versammlung haben dieselbe Grenze (`pruefeGrund`).
  */
 export const BEGRUENDUNG_HOECHSTENS = 500;
+/** Der Name beim Stichentscheid, wie bei Vorsitz und Protokollführung (Migration 214). */
+export const STICHENTSCHEID_NAME_HOECHSTENS = 120;
+
+/**
+ * Mehr Akzente als so viele trägt kein Buchstabe. Unicode selbst hält für jede
+ * Schrift 30 hintereinander für genug (UAX 15, «Stream-Safe Text Format»).
+ */
+const AKZENTE_HOECHSTENS = 30;
+const AKZENTFOLGE = new RegExp(`\\p{M}{${AKZENTE_HOECHSTENS + 1}}`, 'u');
 
 /**
  * Für den bearbeiteten Protokolltext. Die Tabelle lässt das Vierfache zu: Den
@@ -43,16 +52,42 @@ export function satzZuLang(was: string, hoechstens: number, laenge: number, ausw
 	return `${was} ist länger als ${gegliedert(hoechstens)} Zeichen (${gegliedert(laenge)}).${ausweg ? ` ${ausweg}` : ''}`;
 }
 
-/** Sagt ab, wenn der Text zu lang ist; `was` beginnt den Satz («Der Inhalt»). */
+/**
+ * Sagt ab, wenn an einem Buchstaben mehr Akzente stehen, als eine Schrift kennt.
+ * Steht eine solche Folge schon im gespeicherten Text (`bestand`), geht er durch:
+ * Sonst liesse sich auch jede andere Änderung daran nicht mehr speichern. Das
+ * gibt nur das Protokoll mit, weil Votum seinen Entwurf selbst zusammensetzt; in
+ * den übrigen Feldern steht getippter Text, und die Absage nennt den Ausweg.
+ */
+export function verlangeGewoehnlicheAkzente(
+	text: string | null | undefined,
+	was: string,
+	feld: string,
+	bestand = ''
+): void {
+	if (!AKZENTFOLGE.test(text ?? '') || AKZENTFOLGE.test(bestand)) return;
+	throw new FachlicherFehler(
+		'akzentfolge',
+		`${was} enthält eine Folge von mehr als ${AKZENTE_HOECHSTENS} Akzenten an einem Buchstaben. ` +
+			'Löschen Sie die Stelle und tippen Sie sie neu.',
+		feld
+	);
+}
+
+/** Sagt ab, wenn der Text zu lang ist oder Akzente häuft; `was` beginnt den Satz («Der Inhalt»). */
 export function verlangeHoechstens(
 	text: string | null | undefined,
 	hoechstens: number,
 	was: string,
 	feld: string,
-	ausweg = ''
+	ausweg = '',
+	bestand = ''
 ): void {
 	const laenge = zeichenzahl(text ?? '');
-	if (laenge <= hoechstens) return;
+	if (laenge <= hoechstens) {
+		verlangeGewoehnlicheAkzente(text, was, feld, bestand);
+		return;
+	}
 	throw new FachlicherFehler(
 		'zu_lang',
 		satzZuLang(was, hoechstens, laenge, ausweg),

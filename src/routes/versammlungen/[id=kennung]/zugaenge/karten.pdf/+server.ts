@@ -6,10 +6,10 @@ import { FachlicherFehler } from '#lib/domain/gemeinschaft.js';
 import { holeBetreiber, holeBriefkopf } from '#lib/server/betreiber.js';
 import { holeTraktanden } from '#lib/server/traktanden.js';
 import { erzeugeKartensatz } from '#lib/server/kartensatz.js';
-import { fuegeZusammen, seitenEinzeln } from '#lib/server/pdf/basis.js';
+import { fuegeZusammen } from '#lib/server/pdf/basis.js';
 import { erzeugeTraktandenliste } from '#lib/server/pdf/traktandenliste.js';
 import { erzeugeZugangskarte, erzeugeZugangskarten } from '#lib/server/pdf/zugangskarte.js';
-import { erzeugeVollmachtsformular } from '#lib/server/pdf/vollmachtsformular.js';
+import { vollmachtsformulareEinzeln } from '#lib/server/pdf/vollmachtsformular.js';
 import { ausserAbsage } from '#lib/server/nulsperre.js';
 import type { RequestHandler } from './$types';
 import { herkunft } from '#lib/server/herkunft.js';
@@ -110,12 +110,12 @@ export const POST: RequestHandler = async ({ locals, params, request, url }) => 
 		 * er zum Kommen braucht, und dahinter, was er zum Fernbleiben braucht.
 		 */
 		/*
-		 * **Einmal erzeugt, seitenweise verteilt** (Code-Review 07.09.2026). Je
+		 * **Einmal erzeugt, je Partei herausgelöst** (Code-Review 07.09.2026). Je
 		 * Partei ein eigenes Dokument hiesse, beide DejaVu-Schriften je Partei
 		 * neu zu lesen und einzubetten — bei vierzig Parteien achtzig
 		 * Dateilesevorgänge im Anfragepfad.
 		 */
-		const formulare = await erzeugeVollmachtsformular(
+		const formulare = await vollmachtsformulareEinzeln(
 			{
 				gemeinschaftName: satz.gemeinschaft.name,
 				gemeinschaftAdresse: rahmen.gemeinschaftAdresse,
@@ -131,12 +131,11 @@ export const POST: RequestHandler = async ({ locals, params, request, url }) => 
 			inhalte.map((i) => ({ name: i.name, einheiten: i.einheiten.map((e) => e.label) }))
 		);
 
-		const formularseiten = await seitenEinzeln(formulare);
 		const teile: Uint8Array[] = [];
 		for (const [i, inhalt] of inhalte.entries()) {
 			teile.push(liste.bytes);
 			teile.push(await erzeugeZugangskarte(rahmen, inhalt));
-			teile.push(formularseiten[i]);
+			teile.push(formulare[i]);
 		}
 		bytes = await fuegeZusammen(teile);
 		name = `Versandsatz-${versammlung.datum}.pdf`;

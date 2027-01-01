@@ -236,6 +236,7 @@
 					name="wer"
 					required
 					minlength="2"
+					maxlength="120"
 					placeholder={gewaehlt === 'excluded' ? 'Ihr Name, wenn Sie den Vorsitz führen' : 'Name der entscheidenden Person'}
 				/>
 			</label>

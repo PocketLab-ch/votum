@@ -209,3 +209,34 @@ describe('Kein Stichentscheid der Verwaltung in eigener Sache (Migration 203)', 
 		`).rejects.toThrow(/voting_round_kein_stichentscheid_ohne_eigentuemer/);
 	});
 });
+
+describe('Der Name beim Stichentscheid (Migration 214)', () => {
+	const REIHE = [
+		['mit Umbruch', 'Vorsitz\nProbe', 'name_ungueltig'],
+		['mit Richtungszeichen', 'Vorsitz \u202eProbe', 'name_ungueltig'],
+		['mit 121 Zeichen', 'P'.repeat(121), 'zu_lang']
+	] as const;
+
+	it('steht auf einer Zeile und hat höchstens 120 Zeichen', async () => {
+		const h = await abgestimmt('Prüfhaus Name Stichentscheid', 'verwalter', false);
+		for (const [, wer, kennung] of REIHE) {
+			await expect(
+				haltStichentscheidFest(handelnder(), h.versammlung, h.durchgang, { wahl: 'no', wer })
+			).rejects.toMatchObject({ kennung, feld: 'wer' });
+		}
+		const d = await haltStichentscheidFest(handelnder(), h.versammlung, h.durchgang, { wahl: 'no', wer: 'P'.repeat(120) });
+		expect(d.stichentscheid?.wer).toHaveLength(120);
+	});
+
+	it('die Datenbank weist dieselben Namen ab', async () => {
+		const h = await abgestimmt('Prüfhaus Name Datenbank', 'verwalter', false);
+		for (const [was, wer] of REIHE) {
+			await expect(
+				admin`UPDATE voting_round SET tie_break_choice = 'no', tie_break_by = ${wer}, tie_break_at = now() WHERE id = ${h.durchgang}`
+			).rejects.toMatchObject({
+				code: '23514',
+				constraint_name: `voting_round_stichentscheid_name_${was === 'mit 121 Zeichen' ? 'hoechstens' : 'einzeilig'}`
+			});
+		}
+	});
+});

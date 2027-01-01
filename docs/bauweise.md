@@ -2709,6 +2709,15 @@ Der Zeilenumbruch steht im Kern und bekommt die Textbreite über eine übergeben
 Messfunktion. Damit kennt der Kern keine Schrift und keine PDF-Bibliothek, und
 der Umbruch ist mit einer Wertetabelle prüfbar, ohne je ein PDF zu erzeugen.
 
+Gezeichnet wird mit `fliesse` und `fliesseSpalten` (`pdf/basis.ts`): Zeile um
+Zeile, und am Seitenende geht es auf dem nächsten Blatt weiter. `zeichneText`
+bleibt auf einer Seite und ist nur für festen Platz da (Seitenkopf, Fusszeile,
+Stimmzettel). Ein neuer Erzeuger braucht einen Fall in
+`tests/domain/pdf-vollstaendig.test.ts`; der verlangt, dass jedes Wort auf dem
+Blatt steht und keine Zeile unter dem Rand. Ausgenommen ist der Stimmzettel: Er
+kürzt einen langen Antrag und sagt das. Texte von beliebiger Länge setzt
+`fliesseMitLuft`, damit andere Anfragen dazwischenkommen.
+
 ## Anwesenheit ist eine Folge, kein Kennzeichen
 
 Ein überschreibbares «anwesend ja/nein» beantwortet die Frage nicht, auf die es
@@ -2785,8 +2794,9 @@ ungültig.
   einmal darin und nicht vierzehnmal: Sie ist für alle dieselbe, ein Verweis
   genügt für alle — sonst zöge eine berichtigte Liste vierzehn neue
   Zugangscodes nach sich, für nichts.
-- **Alle Karten in einer Datei** — ein PDF, eine Seite je Person, zum Ausdrucken
-  und Kuvertieren.
+- **Alle Karten in einer Datei** — ein PDF zum Ausdrucken und Kuvertieren. Jede
+  Person beginnt auf einer neuen Seite; bei vielen Einheiten sind es zwei, und die
+  zweite nennt die Person im Kopf.
 - **Versandsatz je Eigentümer** — Traktandenliste und persönliche Karte
   hintereinander, als ein PDF.
 

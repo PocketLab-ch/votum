@@ -241,7 +241,7 @@
 		<form method="POST" action={ziel}>
 			<input type="hidden" name="form" value="sammel" />
 			<button type="submit" class="leise">Alle Karten in einer Datei</button>
-			<span class="klein">Eine Seite je Person, zum Ausdrucken und Kuvertieren.</span>
+			<span class="klein">Zum Ausdrucken und Kuvertieren. Jede Person beginnt auf einer neuen Seite; bei vielen Einheiten sind es zwei.</span>
 		</form>
 
 		<form method="POST" action={ziel}>

@@ -23,7 +23,7 @@ import {
 } from '#lib/domain/auszaehlung.js';
 import { KEIN_STICHENTSCHEID_FOLGE } from '#lib/domain/auszaehlung.js';
 import { A4, mm } from '#lib/domain/textsatz.js';
-import { GRAU, LINIE, neuesBlatt, zeichneText } from './basis';
+import { fliesse, GRAU, hoeheVon, LINIE, neuesBlatt, type Textstil } from './basis';
 import { datumLang } from './traktandenliste';
 import {
 	ausstehendeNamen,
@@ -321,26 +321,32 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 	let seite = blatt.dokument.addPage([A4.breite, A4.hoehe]);
 	let y = A4.hoehe - rand;
 
-	/** Neue Seite, wenn unten kein Platz mehr ist. */
-	function raumFuer(hoehe: number): void {
-		if (y - hoehe > rand + mm(12)) return;
+	function neueSeite(): number {
 		seite = blatt.dokument.addPage([A4.breite, A4.hoehe]);
-		y = A4.hoehe - rand;
+		return A4.hoehe - rand;
 	}
 
-	y = zeichneText(seite, a.gemeinschaftName, rand, y, breite, {
+	/** Neue Seite, wenn unten kein Platz mehr ist. */
+	function raumFuer(hoehe: number): void {
+		if (y - hoehe <= rand + mm(12)) y = neueSeite();
+	}
+
+	const lauf = { seite: () => seite, unten: rand, umbrich: neueSeite };
+	const setze = (text: string, x: number, oben: number, breite: number, stil: Textstil) =>
+		fliesse(text, x, oben, breite, stil, lauf);
+
+	y = setze(a.gemeinschaftName, rand, y, breite, {
 		schrift: blatt.schriften.normal,
 		groesse: 10,
 		farbe: GRAU
 	});
 
-	y = zeichneText(seite, 'Auswertung der Versammlung', rand, y - 18, breite, {
+	y = setze('Auswertung der Versammlung', rand, y - 18, breite, {
 		schrift: blatt.schriften.fett,
 		groesse: 20
 	});
 
-	y = zeichneText(
-		seite,
+	y = setze(
 		`${datumLang(a.versammlung.datum)}, ${a.versammlung.uhrzeit} Uhr · ${a.versammlung.ort}`,
 		rand,
 		y - mm(2),
@@ -349,7 +355,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 	);
 
 	if (a.zaehlweise) {
-		y = zeichneText(seite, a.zaehlweise, rand, y - mm(3), breite, {
+		y = setze(a.zaehlweise, rand, y - mm(3), breite, {
 			schrift: blatt.schriften.normal,
 			groesse: 9.5,
 			farbe: GRAU
@@ -357,7 +363,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 	}
 
 	if (a.stichentscheid) {
-		y = zeichneText(seite, a.stichentscheid, rand, y, breite, {
+		y = setze(a.stichentscheid, rand, y, breite, {
 			schrift: blatt.schriften.normal,
 			groesse: 9.5,
 			farbe: GRAU
@@ -374,19 +380,15 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 	y -= mm(8);
 
 	for (const z of a.zeilen) {
-		/*
-		 * **Der Platzbedarf wächst mit dem Text zum Beschluss** (Code-Review
-		 * 09.09.2026, zweiter Durchgang). `mm(38)` war für Satz und Spiegel
-		 * gerechnet; ein Beschlusstext von einigen hundert Zeichen schob den
-		 * Spiegel unter den Seitenrand — im Blatt, das ins Siegelpaket geht.
-		 * Gerechnet mit rund 90 Zeichen je Zeile und 5 mm Zeilenhöhe.
-		 */
-		const zusatz = z.beschlusstext ? mm(5) * Math.ceil(z.beschlusstext.length / 90) : 0;
-		raumFuer(mm(38) + zusatz);
 		const einzug = rand + (z.tiefe - 1) * mm(6);
 		const zeilenbreite = A4.breite - rand - einzug;
+		// Ergebnis, Text zum Beschluss und Zahlen bleiben beisammen, wo sie auf eine Seite passen;
+		// sonst läuft das Traktandum über die Seitengrenze.
+		const beschlussstil = { schrift: blatt.schriften.normal, groesse: 10 };
+		const mitText = mm(38) + (z.beschlusstext ? hoeheVon(z.beschlusstext, zeilenbreite, beschlussstil) : 0);
+		raumFuer(mitText <= A4.hoehe - 2 * rand - mm(12) ? mitText : mm(38));
 
-		y = zeichneText(seite, `${z.nummer}  ${z.titel}`, einzug, y, zeilenbreite, {
+		y = setze(`${z.nummer}  ${z.titel}`, einzug, y, zeilenbreite, {
 			schrift: blatt.schriften.fett,
 			groesse: 12
 		});
@@ -397,8 +399,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 			// Geschäft zur Abstimmung auf die Bestimmung des Reglements, die es
 			// gestattet (Migration 127). «Aufgenommen» allein sagte beides und
 			// belegte keines.
-			y = zeichneText(
-				seite,
+			y = setze(
 				z.spontanart === 'folgeantrag'
 					? 'Während der Versammlung als Folgeantrag zum angekündigten Antrag aufgenommen.'
 					: z.spontanart === 'rueckkommen'
@@ -412,7 +413,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 		}
 
 		if (z.art === 'kenntnisnahme') {
-			y = zeichneText(seite, 'Kenntnisnahme — kein Beschluss.', einzug, y, zeilenbreite, {
+			y = setze('Kenntnisnahme — kein Beschluss.', einzug, y, zeilenbreite, {
 				schrift: blatt.schriften.normal,
 				groesse: 10.5,
 				farbe: GRAU
@@ -434,7 +435,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 					: z.rueckzug
 						? rueckzugInDerAuswertung(z.rueckzug, false)
 						: 'Es wurde nicht abgestimmt.';
-			y = zeichneText(seite, text, einzug, y, zeilenbreite, {
+			y = setze(text, einzug, y, zeilenbreite, {
 				schrift: blatt.schriften.normal,
 				groesse: 10.5,
 				farbe: GRAU
@@ -452,8 +453,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 		// Nach einer konsultativen Abstimmung ohne Erfordernis (Migration 158;
 		// Codeprüfung 14.10.2026, H2): sonst stünde «Erfordernis: null» da.
 		if (!vonHand && z.erfordernis) {
-			y = zeichneText(
-				seite,
+			y = setze(
 				`Erfordernis: ${z.erfordernis}${z.rechtsgrundlage ? ` (${z.rechtsgrundlage})` : ''}` +
 					(z.lesart ? `. ${z.lesart}` : ''),
 				einzug,
@@ -465,7 +465,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 
 		// Nach einer konsultativen Abstimmung zurückgezogen: der Rückzug statt des
 		// Ergebnissatzes, der das Geschäft offen nennt (Schritt F2).
-		y = zeichneText(seite, ergebnissatzDerAuswertung(z) ?? z.satz, einzug, y - mm(1), zeilenbreite, {
+		y = setze(ergebnissatzDerAuswertung(z) ?? z.satz, einzug, y - mm(1), zeilenbreite, {
 			schrift: blatt.schriften.fett,
 			groesse: 11
 		});
@@ -474,7 +474,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 		// (Entscheid 0047, 3; Auftrag «Texte nach 0047», Punkt 6), wie auf der Seite.
 		const einwand = z.auszaehlung.vonHand?.einwand?.bestimmung;
 		if (einwand) {
-			y = zeichneText(seite, einwandInDerAuswertung(einwand), einzug, y, zeilenbreite, {
+			y = setze(einwandInDerAuswertung(einwand), einzug, y, zeilenbreite, {
 				schrift: blatt.schriften.normal,
 				groesse: 10
 			});
@@ -488,17 +488,13 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 		 * stand er nicht.
 		 */
 		if (z.beschlusstext) {
-			y = zeichneText(seite, z.beschlusstext, einzug, y - mm(1), zeilenbreite, {
-				schrift: blatt.schriften.normal,
-				groesse: 10
-			});
+			y = setze(z.beschlusstext, einzug, y - mm(1), zeilenbreite, beschlussstil);
 		}
 
 		const k = z.auszaehlung.koepfe;
 		// Bei geheimer Abstimmung kein Zahlenspiegel (Produktentscheid 28.09.2026).
 		if (!vonHand && !z.auszaehlung.geheim) {
-			y = zeichneText(
-				seite,
+			y = setze(
 				`Kopfstimmen: ${k.ja} ja, ${k.nein} nein, ${k.enthaltung} Enthaltung, ` +
 					`${k.ohneAbgabe} ohne Abgabe` +
 					(k.nichtAnwesend > 0 ? `, ${k.nichtAnwesend} nicht anwesend` : '') +
@@ -520,8 +516,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 		 * Dokument, das später jemand als Beleg liest.
 		 */
 		if (!vonHand && !z.auszaehlung.geheim) {
-			y = zeichneText(
-				seite,
+			y = setze(
 				z.auszaehlung.quotenErhoben === false
 					? // Wie im Protokoll (Block A3c): nach den Stimmen benannt, nicht nach den Quoten.
 						// Konsultativ ohne den Teil zum Erfordernis, das dort fehlt (Befund 7).
@@ -552,8 +547,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 		// Die Namen der unmittelbar Betroffenen sind hier der Nachweis und keine
 		// Preisgabe: Ohne sie liesse sich der Beschluss nicht belegen.
 		if (z.stichentscheid) {
-			y = zeichneText(
-				seite,
+			y = setze(
 				`Stichentscheid bei Stimmengleichheit durch ${z.stichentscheid.wer}` +
 					(z.stichentscheid.eigentuemer
 						? ' im Vorsitz, selbst Eigentümerin oder Eigentümer in dieser Gemeinschaft (der Stichentscheid ist in der Zählung ' +
@@ -569,8 +563,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 			);
 		}
 		if (z.keinStichentscheid) {
-			y = zeichneText(
-				seite,
+			y = setze(
 				`Kein Stichentscheid bei Stimmengleichheit, festgestellt von ${z.keinStichentscheid.wer}: ` +
 					KEIN_STICHENTSCHEID_FOLGE +
 					(z.keinStichentscheid.begruendung ? ` Begründung: ${z.keinStichentscheid.begruendung}` : ''),
@@ -593,8 +586,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 			if (b.form === 'nachher') {
 				if (z.auszaehlung.angenommen) {
 					const namen = ausstehendeNamen(b);
-					y = zeichneText(
-						seite,
+					y = setze(
 						'Die Wertquoten können sich erst ändern, wenn die Betroffenen die Abänderungsurkunde ' +
 							`unterzeichnet haben${namen ? ` (${namen})` : ''}; ein Ja im Saal ersetzt diese ` +
 							'Unterschrift nicht.',
@@ -605,8 +597,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 					);
 				}
 			} else {
-				y = zeichneText(
-					seite,
+				y = setze(
 					zustimmungImSaalOderVorabInWorten(b, z.vorab ?? []),
 					einzug,
 					y,
@@ -624,8 +615,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 		// überholten Durchgang steht damit ein Beschluss der Versammlung oder
 		// gar keiner, nie eine Anordnung gegen einen verkündeten Beschluss.
 		if (z.frueherenDurchgaenge > 0) {
-			y = zeichneText(
-				seite,
+			y = setze(
 				`Massgebend ist der ${z.durchgang}. Durchgang; ` +
 					(z.frueherenDurchgaenge === 1
 						? '1 weiterer wurde als überholt vermerkt und bleibt einsehbar.'
@@ -648,7 +638,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 		const einziger = konsultative.length === 1 && z.frueherenDurchgaenge === 0;
 		for (const k of konsultative) {
 			raumFuer(mm(12));
-			y = zeichneText(seite, konsultativFruehererSatz(k, !einziger).replace(/^- /, ''), einzug, y, zeilenbreite, {
+			y = setze(konsultativFruehererSatz(k, !einziger).replace(/^- /, ''), einzug, y, zeilenbreite, {
 				schrift: blatt.schriften.normal,
 				groesse: 9.5,
 				farbe: GRAU
@@ -658,7 +648,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 		// Am Folgeantrag, am Rückkommensantrag und am Grundantrag, dessen Beschluss
 		// ohne neuen blieb: wie sie zusammenhängen (Soll 6).
 		if (z.ersetzung) {
-			y = zeichneText(seite, ersetzungInKuerze(z.ersetzung), einzug, y, zeilenbreite, {
+			y = setze(ersetzungInKuerze(z.ersetzung), einzug, y, zeilenbreite, {
 				schrift: blatt.schriften.normal,
 				groesse: 9.5,
 				farbe: GRAU
@@ -666,7 +656,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 		}
 
 		for (const h of z.auszaehlung.hinweise) {
-			y = zeichneText(seite, h, einzug, y, zeilenbreite, {
+			y = setze(h, einzug, y, zeilenbreite, {
 				schrift: blatt.schriften.normal,
 				groesse: 9.5,
 				farbe: GRAU
@@ -686,7 +676,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 				.filter((t): t is string => t !== null)
 				.join(' ') || null;
 		if (nachAndererLesart) {
-			y = zeichneText(seite, nachAndererLesart, einzug, y, zeilenbreite, {
+			y = setze(nachAndererLesart, einzug, y, zeilenbreite, {
 				schrift: blatt.schriften.normal,
 				groesse: 9.5,
 				farbe: GRAU
@@ -703,8 +693,7 @@ export async function erzeugeAuswertung(a: Auswertungsangaben): Promise<Uint8Arr
 		thickness: 0.5,
 		color: LINIE
 	});
-	zeichneText(
-		seite,
+	setze(
 		`Erzeugt am ${a.erzeugtAm}. Diese Auswertung nennt keine Namen im Zusammenhang mit dem ` +
 			'Stimmverhalten; ausgenommen sind unmittelbar Betroffene, deren Zustimmung das Gesetz ' +
 			'verlangt. Massgebend ist das unterzeichnete Protokoll.',

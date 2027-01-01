@@ -9,7 +9,7 @@
  * Deshalb ist die Arbeitsfassung frei änderbar — festgehalten wird, was
  * versandt oder genehmigt wurde, und das bleibt dann unverändert.
  */
-import { pruefeGrund } from '#lib/domain/textgrenzen.js';
+import { pruefeGrund, verlangeGewoehnlicheAkzente } from '#lib/domain/textgrenzen.js';
 import { NOTWENDIGE_MASSNAHME_KNOTEN } from '#lib/domain/entscheidbaum.js';
 import { createHash } from 'node:crypto';
 import postgres from 'postgres';
@@ -261,6 +261,7 @@ export async function setzeProtokollnotiz(
 			'notiz'
 		);
 	}
+	verlangeGewoehnlicheAkzente(wortlaut, 'Die Notiz', 'notiz');
 
 	return alsBetreiber(handelnder.operatorId, async (tx) => {
 		// `FOR UPDATE`: Zwischen Lesen und Schreiben liegt die Konfliktprüfung.
@@ -1568,7 +1569,8 @@ export async function speichereProtokoll(
 				'protokoll'
 			);
 		}
-		const wortlaut = pruefeProtokolltext(text, zeichenzahl(bestehend.body));
+		const wortlaut = pruefeProtokolltext(text, zeichenzahl(bestehend.body), bestehend.body);
+		verlangeGewoehnlicheAkzente(wortlaut, 'Das Protokoll', 'body', bestehend.body);
 		if (veralteteFelder({ body: bestehend.body }, { body: bisher }, { body: wortlaut }).length > 0) {
 			throw new Schreibkonflikt(
 				{ body: bestehend.body }

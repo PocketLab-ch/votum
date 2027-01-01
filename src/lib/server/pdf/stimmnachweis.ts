@@ -47,7 +47,7 @@
  */
 import { KEIN_STICHENTSCHEID_FOLGE } from '#lib/domain/auszaehlung.js';
 import { A4, mm } from '#lib/domain/textsatz.js';
-import { GRAU, LINIE, SCHWARZ, hoeheVon, neuesBlatt, zeichneText } from './basis';
+import { fliesse, fliesseSpalten, GRAU, LINIE, SCHWARZ, hoeheVon, neuesBlatt, zeichneText } from './basis';
 import { datumLang } from './traktandenliste';
 import type { Auswertungszeile } from './auswertung';
 import {
@@ -234,7 +234,7 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 		return s;
 	}
 
-	function umbrich(): void {
+	function umbrich(): number {
 		seite = neueSeite();
 		y = A4.hoehe - rand;
 		y = zeichneText(seite, kurzkopf, rand, y, breite, klein);
@@ -246,7 +246,10 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 			color: LINIE
 		});
 		y -= mm(6);
+		return y;
 	}
+
+	const lauf = { seite: () => seite, unten: rand, umbrich };
 
 	/** Neue Seite, wenn unten kein Platz mehr ist. */
 	function raumFuer(hoehe: number): boolean {
@@ -258,7 +261,7 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 	/** Ein Absatz, der vorher nach Platz fragt. */
 	function absatz(text: string, stil: typeof normal, abstandDavor = 0): void {
 		raumFuer(hoeheVon(text, breite, stil) + abstandDavor);
-		y = zeichneText(seite, text, rand, y - abstandDavor, breite, stil);
+		y = fliesse(text, rand, y - abstandDavor, breite, stil, lauf);
 	}
 
 	y = A4.hoehe - rand;
@@ -517,10 +520,6 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 			// umbrochener Name darf die Stimme nicht in die nächste Zeile
 			// schieben.
 			const oben = y;
-			y = zeichneText(seite, p.name, spalte.name, oben, namensbreite, {
-				schrift: blatt.schriften.normal,
-				groesse: 10
-			});
 			seite.drawText(WAHL_IN_WORTEN[p.wahl], {
 				x: spalte.wahl,
 				y: oben,
@@ -528,6 +527,7 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 				font: blatt.schriften.normal,
 				color: SCHWARZ
 			});
+			y = fliesse(p.name, spalte.name, oben, namensbreite, { schrift: blatt.schriften.normal, groesse: 10 }, lauf);
 			y -= mm(1);
 		}
 	} else if (a.zeile.auszaehlung?.vonHand) {
@@ -637,12 +637,6 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 			const farbe = s.gezaehlt ? SCHWARZ : GRAU;
 			const zellenstil = { schrift: blatt.schriften.normal, groesse: 10, farbe };
 
-			// Beide Freitextspalten brechen um, statt in die Nachbarspalte zu
-			// laufen: Eine Einheitsbezeichnung wie «Attikawohnung mit Terrasse
-			// Nr. 12 West» ist doppelt so breit wie ihre Spalte.
-			const nachName = zeichneText(seite, s.name, spalte.name, y, mm(48), zellenstil);
-			const nachEinheit = zeichneText(seite, s.einheit, spalte.einheit, y, einheitsbreite, zellenstil);
-
 			for (const [text, x] of [
 				[s.quote === null ? 'unbekannt' : String(s.quote), spalte.quote],
 				[WAHL_IN_WORTEN[s.wahl], spalte.wahl],
@@ -651,7 +645,17 @@ export async function erzeugeStimmnachweis(a: Stimmnachweisangaben): Promise<Uin
 				seite.drawText(text, { x, y, size: 10, font: blatt.schriften.normal, color: farbe });
 			}
 
-			y = Math.min(nachName, nachEinheit);
+			// Beide Freitextspalten brechen um, statt in die Nachbarspalte zu
+			// laufen: Eine Einheitsbezeichnung wie «Attikawohnung mit Terrasse
+			// Nr. 12 West» ist doppelt so breit wie ihre Spalte.
+			y = fliesseSpalten(
+				[
+					{ x: spalte.name, breite: mm(48), absaetze: [{ text: s.name, stil: zellenstil }] },
+					{ x: spalte.einheit, breite: einheitsbreite, absaetze: [{ text: s.einheit, stil: zellenstil }] }
+				],
+				y,
+				lauf
+			);
 
 			const vermerke: string[] = [];
 			if (!s.gezaehlt) vermerke.push('berichtigt, hat nicht gezählt');

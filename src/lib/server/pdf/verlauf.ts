@@ -23,9 +23,9 @@
  * (`clock_source`); wo sie nicht die Systemuhr war, steht es auf dem Blatt.
  * Ein Zeitpunkt, dem niemand trauen kann, gehört markiert, nicht verschwiegen.
  */
-import { A4, mm, umbrich as umbrecheText } from '#lib/domain/textsatz.js';
+import { A4, mm } from '#lib/domain/textsatz.js';
 import { allesEinzeilig } from '#lib/domain/einzeilig.js';
-import { GRAU, LINIE, hoeheVon, messer, neuesBlatt, zeichneText, type Textstil } from './basis';
+import { GRAU, LINIE, fliesse, hoeheVon, luft, neuesBlatt, zeichneText, type Textstil } from './basis';
 import { datumKurz, datumLang, uhrzeitGenau } from '#lib/domain/datum.js';
 import type { PDFPage } from 'pdf-lib';
 import type { Versammlung } from '#lib/domain/versammlung.js';
@@ -80,7 +80,7 @@ export async function erzeugeVerlauf(a: Verlaufsangaben): Promise<Uint8Array> {
 		return s;
 	}
 
-	function umbrich(): void {
+	function umbrich(): number {
 		seite = neueSeite();
 		y = A4.hoehe - rand;
 		y = zeichneText(seite, kurzkopf, rand, y, breite, klein);
@@ -92,6 +92,7 @@ export async function erzeugeVerlauf(a: Verlaufsangaben): Promise<Uint8Array> {
 			color: LINIE
 		});
 		y -= mm(6);
+		return y;
 	}
 
 	/** Neue Seite, wenn unten kein Platz mehr ist. */
@@ -111,27 +112,19 @@ export async function erzeugeVerlauf(a: Verlaufsangaben): Promise<Uint8Array> {
 	/** Ein Absatz, der vorher nach Platz fragt. */
 	function absatz(text: string, stil: Textstil, abstandDavor = 0): void {
 		raumFuer(hoeheVon(text, breite, stil) + abstandDavor);
-		y = zeichneText(seite, text, rand, y - abstandDavor, breite, stil);
+		y = fliesse(text, rand, y - abstandDavor, breite, stil, lauf);
 	}
 
+	const lauf = { seite: () => seite, unten: rand + mm(14), umbrich };
+
 	/**
-	 * Ein Absatz, der **innerhalb** umbricht, wenn er höher ist als eine Seite.
-	 *
-	 * **Warum es das braucht** (Nachzug Block 2c; «Offen aus Block 3», Punkt 7).
-	 * `absatz` fragt vorher nach Platz und schiebt den ganzen Absatz auf die
-	 * nächste Seite — reicht auch dort der Platz nicht, zeichnete `zeichneText`
-	 * weiter und die unteren Zeilen liefen aus dem Blatt. Ein Eintrag mit sehr
-	 * vielen Angaben ist genau dieser Fall. Hier wird Zeile für Zeile
-	 * gezeichnet und **vor** jeder Zeile geprüft; was nicht mehr passt, geht mit
+	 * Ein Absatz, der **innerhalb** umbricht, ohne vorher nach Platz zu fragen:
+	 * für Einträge, die höher sind als eine Seite. Was nicht mehr passt, geht mit
 	 * dem Seitenkopf auf das nächste Blatt.
 	 */
 	function fliesst(text: string, stil: Textstil, abstandDavor = 0): void {
-		const abstand = stil.groesse * (stil.durchschuss ?? 1.35);
-		if (abstandDavor > 0 && y - abstandDavor > rand + mm(14)) y -= abstandDavor;
-		for (const zeile of umbrecheText(text, breite, messer(stil.schrift, stil.groesse))) {
-			if (y - abstand < rand + mm(14)) umbrich();
-			y = zeichneText(seite, zeile, rand, y, breite, stil);
-		}
+		if (abstandDavor > 0 && y - abstandDavor > lauf.unten) y -= abstandDavor;
+		y = fliesse(text, rand, y, breite, stil, lauf);
 	}
 
 	y = A4.hoehe - rand;
@@ -198,7 +191,7 @@ export async function erzeugeVerlauf(a: Verlaufsangaben): Promise<Uint8Array> {
 	// Jede Angabe eines Eintrags ist eine Zeile; umbrochen wird nur an der Blattbreite.
 	for (const [nr, z] of allesEinzeilig(a.zeilen, new Set()).entries()) {
 		// Luft für die übrigen Versammlungen: Ein langer Verlauf setzt sonst Sekunden am Stück.
-		if (nr % 100 === 99) await new Promise((weiter) => setImmediate(weiter));
+		if (nr % 100 === 99) await luft();
 		const eineZeile = `${datumKurz(z.zeitpunkt)}, ${uhrzeitGenau(z.zeitpunkt)} · ${z.eintrag}`;
 		/*
 		 * **Was die Warnung für die Zeit heisst** (Laienprüfung 01.10.2026,

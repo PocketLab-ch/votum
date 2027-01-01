@@ -301,10 +301,6 @@ function setze(p: Zettelposten, a: Zettelangaben, s: Schriften): Satz {
 		const breite = masse.breite - 2 * INNEN;
 		const platz = antragsplatz(p, a, s, masse);
 		for (const g of ANTRAGSGROESSEN) {
-			// Vorprüfung an der Gesamtbreite: Braucht der Text schon ohne Umbruch
-			// mehr Zeilen, als Platz ist, lohnt der (teure) Umbruch nicht.
-			const mindestens = p.antrag ? s.normal.widthOfTextAtSize(p.antrag, g) / breite : 0;
-			if (mindestens * g * 1.35 > platz) continue;
 			const zeilen = p.antrag ? umbrich(p.antrag, breite, messer(s.normal, g)) : [];
 			if (zeilen.length * g * 1.35 <= platz) {
 				return { groesse, antragGroesse: g, antragZeilen: zeilen, gekuerzt: false };
@@ -319,12 +315,7 @@ function setze(p: Zettelposten, a: Zettelangaben, s: Schriften): Satz {
 	const g = ANTRAGSGROESSEN[ANTRAGSGROESSEN.length - 1];
 	const platz = antragsplatz(p, a, s, HALB);
 	const passend = Math.max(1, Math.floor(platz / (g * 1.35)) - 1);
-	// Nur den Anfang umbrechen, der gebraucht wird; bei einem sehr langen
-	// Wortlaut kostet der Umbruch des Ganzen Sekunden.
-	const antrag = p.antrag;
-	const gesamt = s.normal.widthOfTextAtSize(antrag, g);
-	const anfang = antrag.slice(0, Math.ceil((antrag.length * (passend + 2) * breite) / gesamt) + 20);
-	const zeilen = umbrich(anfang, breite, messer(s.normal, g)).slice(0, passend);
+	const zeilen = umbrich(p.antrag, breite, messer(s.normal, g)).slice(0, passend);
 	return {
 		groesse: 'halb',
 		antragGroesse: g,

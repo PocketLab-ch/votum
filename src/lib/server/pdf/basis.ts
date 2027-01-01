@@ -129,7 +129,10 @@ export interface Textstil {
 }
 
 /**
- * Zeichnet umbrochenen Text und gibt die neue Grundlinie zurück.
+ * Zeichnet umbrochenen Text auf **eine** Seite und gibt die neue Grundlinie zurück.
+ *
+ * Nur für Text mit festem Platz: Seitenkopf, Fusszeile, Stimmzettel. Alles andere
+ * geht über `fliesse`, sonst stehen die letzten Zeilen unter der Blattkante.
  *
  * Der Rückgabewert ist die Höhe, an der es weitergeht — dadurch kann der Aufrufer
  * einen Absatz nach dem anderen setzen, ohne selbst zu rechnen, wie hoch der
@@ -164,6 +167,104 @@ export function zeichneText(
 export function hoeheVon(text: string, breite: number, stil: Textstil): number {
 	const abstand = stil.groesse * (stil.durchschuss ?? 1.35);
 	return umbrich(text, breite, messer(stil.schrift, stil.groesse)).length * abstand;
+}
+
+/** Wo ein Text weiterläuft, wenn die Seite voll ist. */
+export interface Lauf {
+	/** Die Seite, auf der gerade gezeichnet wird. */
+	seite: () => PDFPage;
+	/** Keine Grundlinie liegt darunter. */
+	unten: number;
+	/** Beginnt die nächste Seite und gibt ihre erste Grundlinie zurück. */
+	umbrich: () => number;
+}
+
+/** Eine Spalte: Absätze untereinander, jeder in seinem Stil. */
+export interface Spalte {
+	x: number;
+	breite: number;
+	absaetze: { text: string; stil: Textstil; /** Rückt den Absatz nach oben. */ hoeher?: number }[];
+}
+
+/** Nach so vielen Zeilen kommt bei `fliesseMitLuft` die übrige Arbeit des Servers an die Reihe. */
+const ZEILEN_AM_STUECK = 100;
+
+/**
+ * Setzt Spalten nebeneinander, Zeile um Zeile, und blättert um, wenn eine unten
+ * ankommt; die übrigen laufen auf derselben neuen Seite weiter. Zurück kommt die
+ * tiefste Grundlinie auf der letzten Seite.
+ */
+function* spaltenschritte(spalten: Spalte[], y: number, lauf: Lauf): Generator<void, number> {
+	let offen = spalten.map((s) => ({
+		x: s.x,
+		y,
+		stelle: 0,
+		zeilen: s.absaetze.flatMap(({ text, stil, hoeher = 0 }) =>
+			umbrich(text, s.breite, messer(stil.schrift, stil.groesse)).map((zeile, i) => ({
+				zeile,
+				stil,
+				hoeher: i === 0 ? hoeher : 0
+			}))
+		)
+	}));
+	let gezeichnet = 0;
+	for (let frisch = false; ; frisch = true) {
+		for (const s of offen) {
+			const beginn = s.stelle;
+			while (s.stelle < s.zeilen.length) {
+				const { zeile, stil, hoeher } = s.zeilen[s.stelle];
+				const grundlinie = s.y + hoeher;
+				// Die erste Zeile einer frischen Seite steht in jedem Fall, sonst käme der Lauf nie ans Ende.
+				if (grundlinie < lauf.unten && !(frisch && s.stelle === beginn)) break;
+				if (zeile !== '') {
+					lauf.seite().drawText(zeile, {
+						x: s.x,
+						y: grundlinie,
+						size: stil.groesse,
+						font: stil.schrift,
+						color: stil.farbe ?? SCHWARZ
+					});
+				}
+				s.y = grundlinie - stil.groesse * (stil.durchschuss ?? 1.35);
+				s.stelle++;
+				if (++gezeichnet % ZEILEN_AM_STUECK === 0) yield;
+			}
+		}
+		const tiefste = Math.min(...offen.map((s) => s.y));
+		offen = offen.filter((s) => s.stelle < s.zeilen.length);
+		if (offen.length === 0) return tiefste;
+		const oben = lauf.umbrich();
+		for (const s of offen) s.y = oben;
+	}
+}
+
+/** Text über so viele Seiten, wie er braucht; zurück kommt die Grundlinie, an der es weitergeht. */
+export function fliesse(text: string, x: number, y: number, breite: number, stil: Textstil, lauf: Lauf): number {
+	return fliesseSpalten([{ x, breite, absaetze: [{ text, stil }] }], y, lauf);
+}
+
+/** Wie `fliesse`, für mehrere Spalten nebeneinander. */
+export function fliesseSpalten(spalten: Spalte[], y: number, lauf: Lauf): number {
+	const schritte = spaltenschritte(spalten, y, lauf);
+	for (;;) {
+		const schritt = schritte.next();
+		if (schritt.done) return schritt.value;
+	}
+}
+
+/** Wie `fliesseSpalten`, lässt zwischendurch andere Anfragen durch: für Texte von beliebiger Länge. */
+export async function fliesseMitLuft(spalten: Spalte[], y: number, lauf: Lauf): Promise<number> {
+	const schritte = spaltenschritte(spalten, y, lauf);
+	for (;;) {
+		const schritt = schritte.next();
+		if (schritt.done) return schritt.value;
+		await luft();
+	}
+}
+
+/** Gibt den Prozess für einen Umlauf frei. */
+export function luft(): Promise<void> {
+	return new Promise((weiter) => setImmediate(weiter));
 }
 
 /**
@@ -244,34 +345,30 @@ export async function legeBriefkopfUnter(
 }
 
 /**
- * Ein mehrseitiges PDF in einseitige zerlegen.
+ * Zerlegt ein PDF in Teile; `seitenJeTeil` nennt, wie viele Seiten jeder hat.
  *
  * **Wozu** (07.09.2026, aus dem Code-Review): Der Versandsatz legt je Person
- * ein Vollmachtsformular bei. Es je Person **einzeln zu erzeugen** hiess, für
+ * ein Vollmachtsformular bei. Es je Person **einzeln zu erzeugen** hiesse, für
  * jede Partei ein neues Dokument aufzuspannen und beide DejaVu-Schriften neu
  * von der Platte zu lesen und als Teilmenge einzubetten — bei vierzig Parteien
- * achtzig Dateilesevorgänge im Anfragepfad. Erzeugt wird jetzt **ein** Dokument
- * mit einer Seite je Partei, und hier wird die passende herausgelöst.
+ * achtzig Dateilesevorgänge im Anfragepfad. Erzeugt wird deshalb **ein**
+ * Dokument für alle, und hier werden die Teile herausgelöst.
  *
  * Das Kopieren nimmt die Schriften mit; ein zweites Einbetten gibt es nicht.
+ * Die Quelle wird einmal geladen, nicht je Teil.
  */
-export async function seitenEinzeln(bytes: Uint8Array): Promise<Uint8Array[]> {
-	/*
-	 * **Die Quelle einmal laden** (Code-Review 07.09.2026). Die erste Fassung
-	 * hiess `seiteAus(bytes, stelle)` und lud das ganze Dokument je Seite neu —
-	 * bei vierzig Parteien vierzigmal über vierzig Seiten. Wer alle braucht,
-	 * bekommt sie jetzt in einem Durchgang; wer eine braucht, nimmt die aus der
-	 * Liste.
-	 */
+export async function zerlegeInTeile(bytes: Uint8Array, seitenJeTeil: number[]): Promise<Uint8Array[]> {
 	const quelle = await PDFDocument.load(bytes, { ignoreEncryption: true });
-	const einzeln: Uint8Array[] = [];
-	for (const stelle of quelle.getPageIndices()) {
+	const teile: Uint8Array[] = [];
+	let erste = 0;
+	for (const anzahl of seitenJeTeil) {
 		const ziel = await PDFDocument.create();
-		const [seite] = await ziel.copyPages(quelle, [stelle]);
-		ziel.addPage(seite);
-		einzeln.push(await ziel.save());
+		const stellen = Array.from({ length: anzahl }, (_, i) => erste + i);
+		for (const seite of await ziel.copyPages(quelle, stellen)) ziel.addPage(seite);
+		teile.push(await ziel.save());
+		erste += anzahl;
 	}
-	return einzeln;
+	return teile;
 }
 
 /**

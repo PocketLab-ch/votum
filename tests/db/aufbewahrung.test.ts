@@ -196,7 +196,11 @@ describe('Die Pakettabelle', () => {
 		// werden darf, und sagt das mit `null` statt mit einem erfundenen Datum.
 		expect(paket!.versandtAm).toBeNull();
 		expect(paket!.loeschbarAb).toBeNull();
-		expect(paket!.versiegeltAm.slice(0, 4)).toBe('2026');
+		// Eben erst versiegelt. Eine feste Jahreszahl stand hier bis zum 01.01.2027
+		// und machte den Prüflauf an diesem Tag rot.
+		expect(typeof paket!.versiegeltAm).toBe('string');
+		const alter = Date.now() - Date.parse(paket!.versiegeltAm);
+		expect(Math.abs(alter)).toBeLessThan(10 * 60 * 1000);
 	});
 });
 

@@ -17,7 +17,7 @@ import {
 	istTrennzeile,
 	ueberschrift
 } from '#lib/domain/protokollauszeichnung.js';
-import { GRAU, hoeheVon, neuesBlatt, zeichneText, type Blatt } from './basis';
+import { fliesseMitLuft, GRAU, hoeheVon, luft, neuesBlatt, zeichneText, type Blatt } from './basis';
 import type { PDFPage } from 'pdf-lib';
 
 const RAND = mm(20);
@@ -95,6 +95,14 @@ export async function erzeugeProtokollPdf(text: string, fusszeile: string): Prom
 	const neueSeite = () => {
 		seite = blatt.dokument.addPage([A4.breite, A4.hoehe]);
 		y = A4.hoehe - RAND;
+		return y;
+	};
+
+	const lauf = { seite: () => seite, unten: RAND + mm(10), umbrich: neueSeite };
+	/** Ein Absatz bleibt beisammen, wenn er auf eine Seite passt; sonst beginnt er hier und läuft weiter. */
+	const platzSchaffen = (noetig: number) => {
+		const passtAufEineSeite = A4.hoehe - RAND - noetig >= lauf.unten;
+		if (y - (passtAufEineSeite ? noetig : mm(20)) < lauf.unten) neueSeite();
 	};
 
 	/*
@@ -110,7 +118,9 @@ export async function erzeugeProtokollPdf(text: string, fusszeile: string): Prom
 	 */
 	const SPALTE = mm(38);
 
-	for (const z of zerlege(text)) {
+	for (const [nr, z] of zerlege(text).entries()) {
+		// Viele kurze Zeilen: Die Luft je hundert Zeilen in `fliesseMitLuft` zählt nur innerhalb eines Absatzes.
+		if (nr % 50 === 49) await luft();
 		if (z.text.trim() === '') {
 			y -= mm(3);
 			continue;
@@ -133,11 +143,15 @@ export async function erzeugeProtokollPdf(text: string, fusszeile: string): Prom
 				hoeheVon(links, SPALTE - mm(3), beschriftung),
 				hoeheVon(rechts, BREITE - SPALTE, wert)
 			);
-			if (y - hoehe < RAND + mm(10)) neueSeite();
-			zeichneText(seite, links, RAND, y, SPALTE - mm(3), beschriftung);
-			const nachWert = zeichneText(seite, rechts, RAND + SPALTE, y, BREITE - SPALTE, wert);
-			// Die tiefere der beiden Spalten bestimmt, wo es weitergeht.
-			y = Math.min(y - hoehe, nachWert);
+			platzSchaffen(hoehe);
+			y = await fliesseMitLuft(
+				[
+					{ x: RAND, breite: SPALTE - mm(3), absaetze: [{ text: links, stil: beschriftung }] },
+					{ x: RAND + SPALTE, breite: BREITE - SPALTE, absaetze: [{ text: rechts, stil: wert }] }
+				],
+				y,
+				lauf
+			);
 			continue;
 		}
 
@@ -148,18 +162,22 @@ export async function erzeugeProtokollPdf(text: string, fusszeile: string): Prom
 
 		// Eine Überschrift am Seitenfuss bleibt nicht allein: Sie braucht Platz für
 		// sich und wenigstens zwei Zeilen darunter, sonst steht sie verwaist.
-		const noetig = z.stufe ? hoehe + mm(14) : hoehe;
-		if (y - noetig < RAND + mm(10)) neueSeite();
+		platzSchaffen(z.stufe ? hoehe + mm(14) : hoehe);
 
 		if (z.stufe) y -= mm(z.stufe === 1 ? 0 : 3);
-		y = zeichneText(seite, wortlaut, RAND + einzug, y, BREITE - einzug, stil);
+		y = await fliesseMitLuft(
+			[{ x: RAND + einzug, breite: BREITE - einzug, absaetze: [{ text: wortlaut, stil }] }],
+			y,
+			lauf
+		);
 	}
 
 	// Die Fusszeile auf jeder Seite: Sie sagt, aus welcher Fassung das Blatt
 	// stammt. Ein Protokollblatt ohne diese Angabe lässt sich später keiner
 	// Fassung mehr zuordnen.
 	const seiten = blatt.dokument.getPages();
-	seiten.forEach((s, nummer) => {
+	for (const [nummer, s] of seiten.entries()) {
+		if (nummer % 50 === 49) await luft();
 		zeichneText(
 			s,
 			`${fusszeile} · Seite ${nummer + 1} von ${seiten.length}`,
@@ -168,7 +186,7 @@ export async function erzeugeProtokollPdf(text: string, fusszeile: string): Prom
 			BREITE,
 			{ schrift: blatt.schriften.normal, groesse: 8, farbe: GRAU }
 		);
-	});
+	}
 
 	return blatt.dokument.save();
 }

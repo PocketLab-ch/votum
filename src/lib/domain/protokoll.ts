@@ -2807,7 +2807,7 @@ export function darfLeerSein(feld: 'notiz' | 'body'): boolean {
  * JavaScript sendet dasselbe Formular weiterhin klassisch, und wer den
  * Endpunkt von Hand anspricht, kommt ohnehin hier vorbei.
  */
-export function pruefeProtokolltext(text: string, bisherigeLaenge = 0): string {
+export function pruefeProtokolltext(text: string, bisherigeLaenge = 0, bestand = ''): string {
 	const wortlaut = (text ?? '').trim();
 	if (wortlaut.length === 0) {
 		throw new FachlicherFehler('leer', LEERES_PROTOKOLL, 'body');
@@ -2815,7 +2815,7 @@ export function pruefeProtokolltext(text: string, bisherigeLaenge = 0): string {
 	// Einen längeren Entwurf hat Votum selbst gesetzt; kürzen lässt er sich in Schritten.
 	// Ohne JavaScript kommt jeder Zeilenumbruch als zwei Zeichen an.
 	if (zeichenzahl(wortlaut.replaceAll('\r\n', '\n')) > bisherigeLaenge) {
-		verlangeHoechstens(wortlaut, PROTOKOLL_HOECHSTENS, 'Das Protokoll', 'body', 'Kürzen Sie es.');
+		verlangeHoechstens(wortlaut, PROTOKOLL_HOECHSTENS, 'Das Protokoll', 'body', 'Kürzen Sie es.', bestand);
 	}
 	return wortlaut;
 }

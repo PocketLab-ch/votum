@@ -57,8 +57,7 @@ import { erzeugeKartensatz, holeVersandanschriften, type Handelnder } from './ka
 import { erzeugeTraktandenliste } from './pdf/traktandenliste';
 import { holeLesarten } from './lesarten';
 import { erzeugeZugangskarte } from './pdf/zugangskarte';
-import { erzeugeVollmachtsformular } from './pdf/vollmachtsformular';
-import { seitenEinzeln } from './pdf/basis';
+import { vollmachtsformulareEinzeln } from './pdf/vollmachtsformular';
 import { empfaengerkreis, zustellkreis } from '#lib/domain/mitberechtigte.js';
 import { holeMitberechtigteJeHuelle } from './mitberechtigte';
 import type { Empfaenger } from '#lib/domain/mailversand.js';
@@ -148,10 +147,10 @@ export async function erzeugeVersandpaket(
 	 * — der Versand hängt nur an, was der Plan je Empfänger nennt. Der
 	 * Code-Review hat den Kommentar widerlegt, der das Gegenteil behauptete.
 	 *
-	 * Ein Dokument für alle, dann seitenweise verteilt: Je Partei eines zu
+	 * Ein Dokument für alle, dann je Partei herausgelöst: Je Partei eines zu
 	 * erzeugen läse beide Schriften je Partei neu von der Platte.
 	 */
-	const formulare = await erzeugeVollmachtsformular(
+	const formulare = await vollmachtsformulareEinzeln(
 		{
 			gemeinschaftName: satz.gemeinschaft.name,
 			gemeinschaftAdresse: satz.rahmen.gemeinschaftAdresse,
@@ -169,13 +168,12 @@ export async function erzeugeVersandpaket(
 		satz.inhalte.map((i) => `Vollmacht_${versammlung.datum}_${dateinamensform(i.name)}.pdf`)
 	);
 
-	const formularseiten = await seitenEinzeln(formulare);
 	for (const [nummer, inhalt] of satz.inhalte.entries()) {
 		dateien.push({
 			name: kartennamen[nummer],
 			inhalt: await erzeugeZugangskarte(satz.rahmen, inhalt)
 		});
-		dateien.push({ name: formularnamen[nummer], inhalt: formularseiten[nummer] });
+		dateien.push({ name: formularnamen[nummer], inhalt: formulare[nummer] });
 	}
 
 	/*

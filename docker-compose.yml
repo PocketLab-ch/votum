@@ -2,7 +2,7 @@
 # anderen Umgebungsvariablen (AD-18) und genau diese zwei Laufzeitteile (AD-13).
 services:
   postgres:
-    image: postgres:18.4-alpine
+    image: postgres:18.7-alpine
     # **Auch der Entwicklungsstapel kommt nach einem Neustart von selbst
     # zurueck** (03.09.2026). Ohne Angabe gilt Dockers Vorgabe `no`, und
     # gemessen war das der Zustand: `versammlung-app-1` und

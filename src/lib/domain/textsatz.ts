@@ -16,68 +16,95 @@
 export type Messer = (text: string) => number;
 
 /**
+ * Höchstens so viele Zeichen stehen auf einer Zeile und gehen in eine Messung.
+ *
+ * Zeichen ohne Breite füllen eine Zeile nie, und das Messen einer langen Folge
+ * davon wächst mit dem Quadrat ihrer Länge. Die schmalste Zeile aus gewöhnlichen
+ * Buchstaben (lauter «i» in 6 Punkt über A4) bleibt unter 300.
+ */
+export const ZEILE_HOECHSTENS = 400;
+
+/**
  * Bricht einen Absatz auf die gegebene Breite um.
  *
  * Zeilenumbrüche im Text bleiben erhalten: In einem Antragswortlaut sind sie
  * gesetzt und keine Zufälligkeit.
+ *
+ * Jedes Wort wird einmal gemessen und addiert. Das geht auf, weil die Messung
+ * nur Vorschubbreiten zusammenzählt; eine Zeile wird so nie neu vermessen.
  */
 export function umbrich(text: string, breite: number, misst: Messer): string[] {
 	const zeilen: string[] = [];
+	const leerzeichen = misst(' ');
 
 	for (const absatz of text.split('\n')) {
-		if (absatz.trim() === '') {
+		const woerter = absatz.split(/\s+/).filter(Boolean);
+		if (woerter.length === 0) {
 			zeilen.push('');
 			continue;
 		}
 
 		// Passt der Absatz auf eine Zeile, genügt eine Messung statt einer je Wort.
 		// Im Verlauf ist das fast jede Zeile, und Messen ist das Teure am Satz.
-		const woerter = absatz.split(/\s+/).filter(Boolean);
-		const einzeilig = woerter.join(' ');
-		if (misst(einzeilig) <= breite) {
+		// zeichenzahl-frei: eine Schranke für den Aufwand, keine für die Eingabe
+		const einzeilig = absatz.length <= ZEILE_HOECHSTENS ? woerter.join(' ') : null;
+		if (einzeilig !== null && misst(einzeilig) <= breite) {
 			zeilen.push(einzeilig);
 			continue;
 		}
 
 		let aktuell = '';
+		let belegt = 0;
 		for (const wort of woerter) {
-			const versuch = aktuell === '' ? wort : `${aktuell} ${wort}`;
-			if (misst(versuch) <= breite) {
-				aktuell = versuch;
+			// Länger als eine Zeile, in Zeichen oder Breite: eine Zusammensetzung wie
+			// «Erneuerungsfondsbeitragsberechnung» oder eine lange Adresse. Es hart zu
+			// trennen ist hässlich; es stehen zu lassen hiesse, dass es über den Rand
+			// hinausläuft und teils unsichtbar wird.
+			// zeichenzahl-frei: eine Schranke für den Aufwand, keine für die Eingabe
+			const wortbreite = wort.length <= ZEILE_HOECHSTENS ? misst(wort) : Infinity;
+			if (
+				aktuell !== '' &&
+				belegt + leerzeichen + wortbreite <= breite &&
+				aktuell.length + 1 + wort.length <= ZEILE_HOECHSTENS
+			) {
+				aktuell += ` ${wort}`;
+				belegt += leerzeichen + wortbreite;
 				continue;
 			}
 
 			if (aktuell !== '') zeilen.push(aktuell);
-
-			// Ein einzelnes Wort, das länger ist als die Zeile — eine
-			// Zusammensetzung wie «Erneuerungsfondsbeitragsberechnung» oder eine
-			// lange Adresse. Es hart zu trennen ist hässlich; es stehen zu lassen
-			// hiesse, dass es über den Rand hinausläuft und teils unsichtbar wird.
-			if (misst(wort) > breite) {
-				zeilen.push(...trenneHart(wort, breite, misst));
-				aktuell = zeilen.pop() ?? '';
+			if (wortbreite > breite) {
+				const teile = trenneHart(wort, breite, misst);
+				const letzter = teile.pop()!;
+				for (const teil of teile) zeilen.push(teil.text);
+				aktuell = letzter.text;
+				belegt = letzter.breite;
 			} else {
 				aktuell = wort;
+				belegt = wortbreite;
 			}
 		}
-		if (aktuell !== '') zeilen.push(aktuell);
+		zeilen.push(aktuell);
 	}
 
 	return zeilen;
 }
 
-function trenneHart(wort: string, breite: number, misst: Messer): string[] {
-	const teile: string[] = [];
-	let aktuell = '';
+function trenneHart(wort: string, breite: number, misst: Messer): { text: string; breite: number }[] {
+	const teile: { text: string; breite: number }[] = [];
+	let text = '';
+	let belegt = 0;
 	for (const zeichen of wort) {
-		if (misst(aktuell + zeichen) > breite && aktuell !== '') {
-			teile.push(aktuell);
-			aktuell = zeichen;
-		} else {
-			aktuell += zeichen;
+		const b = misst(zeichen);
+		if (text !== '' && (belegt + b > breite || text.length + zeichen.length > ZEILE_HOECHSTENS)) {
+			teile.push({ text, breite: belegt });
+			text = '';
+			belegt = 0;
 		}
+		text += zeichen;
+		belegt += b;
 	}
-	if (aktuell !== '') teile.push(aktuell);
+	teile.push({ text, breite: belegt });
 	return teile;
 }
 

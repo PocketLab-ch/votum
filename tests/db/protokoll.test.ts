@@ -181,6 +181,13 @@ describe('Notizen je Traktandum', () => {
 		expect(e.laenge).toBeGreaterThan(0);
 	});
 
+	it('weist eine lange Folge von Akzenten in der Notiz ab', async () => {
+		const { versammlung, traktandum } = await aufbau('Protokollweg 2b', '2026-11-02');
+		await expect(
+			setzeProtokollnotiz(handelnder(betreiber), versammlung, traktandum, `a${'\u0301'.repeat(31)}`)
+		).rejects.toMatchObject({ kennung: 'akzentfolge', feld: 'notiz' });
+	});
+
 	it('weist ein fremdes Traktandum ab', async () => {
 		const a = await aufbau('Protokollweg 3a', '2026-11-03');
 		const b = await aufbau('Protokollweg 3b', '2026-11-04');
@@ -383,6 +390,21 @@ describe('Der Entwurf', () => {
 		const p = await holeProtokoll(betreiber, versammlung);
 		expect(p?.body).toBe('# Ganz anders\n\nVon Hand.');
 		expect(p?.geaendertDurch).toBe('Prüflauf');
+	});
+
+	it('weist eine lange Folge von Akzenten ab, ausser sie steht schon im gespeicherten Text', async () => {
+		const { versammlung } = await aufbau('Protokollweg 7b', '2026-11-08');
+		await schliesseVersammlung(handelnder(betreiber), versammlung);
+		await erzeugeProtokollentwurf(handelnder(betreiber), versammlung, 'x');
+		const folge = `a${'\u0301'.repeat(31)}`;
+		await expect(speichereProtokoll(handelnder(betreiber), versammlung, folge)).rejects.toMatchObject({
+			kennung: 'akzentfolge',
+			feld: 'body'
+		});
+
+		await admin`UPDATE minutes SET body = ${folge} WHERE meeting_id = ${versammlung}`;
+		await speichereProtokoll(handelnder(betreiber), versammlung, `${folge} ergänzt`);
+		expect((await holeProtokoll(betreiber, versammlung))?.body).toBe(`${folge} ergänzt`);
 	});
 
 	it('speichert keinen leeren Text', async () => {

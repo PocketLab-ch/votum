@@ -139,7 +139,8 @@ import {
 import type { Id, Snapshot, Stichentscheid, Vote, VoteChoice, Zeitpunkt } from '#lib/domain/types.js';
 import type { Verwaltungsangabe } from '#lib/domain/verwaltungsangabe.js';
 import { zeichenzahl } from '#lib/domain/zeichenzahl.js';
-import { pruefeGrund, pruefeBegruendung } from '#lib/domain/textgrenzen.js';
+import { verlangeEinzeiligenNamen } from '#lib/domain/einzeilig.js';
+import { pruefeGrund, pruefeBegruendung, STICHENTSCHEID_NAME_HOECHSTENS, verlangeHoechstens } from '#lib/domain/textgrenzen.js';
 import { ausFestschreibung, festschreibung } from '#lib/domain/festschreibung.js';
 import { leseBetroffeneIn, type BetroffeneImDurchgang } from './betroffene';
 import {
@@ -3704,6 +3705,8 @@ export async function haltStichentscheidFest(
 			'wer'
 		);
 	}
+	verlangeEinzeiligenNamen(wer, 'wer');
+	verlangeHoechstens(wer, STICHENTSCHEID_NAME_HOECHSTENS, 'Der Name', 'wer', 'Tragen Sie nur die Person ein.');
 	if (eingabe.wahl !== 'yes' && eingabe.wahl !== 'no' && eingabe.wahl !== 'excluded') {
 		throw new FachlicherFehler('unbekannt', 'Unbekannter Entscheid.', 'wahl');
 	}
@@ -3958,9 +3961,9 @@ export async function haltStichentscheidFest(
 /**
  * Wie lang der Text zum Beschluss höchstens sein darf.
  *
- * Dieselbe Zahl wie das `maxlength` der Maske. Sie ist nicht geraten, sondern
- * an der Wirkung gemessen: Bei rund 90 Zeichen je Zeile sind 600 Zeichen etwa
- * sieben Zeilen, und dafür ist im Auswertungsblatt Platz gerechnet.
+ * Dieselbe Zahl wie das `maxlength` der Maske. Bei rund 90 Zeichen je Zeile sind
+ * das etwa sieben Zeilen, so bleibt ein Beschluss im Auswertungsblatt
+ * überschaubar. Das Blatt selbst setzt auch längere Texte vollständig.
  */
 export const BESCHLUSSTEXT_HOECHSTENS = 600;
 

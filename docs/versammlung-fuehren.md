@@ -2139,7 +2139,7 @@ Formen für den Versand:
 | Form | Wofür |
 |---|---|
 | **Versandpaket als ZIP** | Für eine Dokumentenablage: Einzeldokumente je Person plus `Versandliste.csv` |
-| **Alle Karten in einer Datei** | Zum Ausdrucken und Kuvertieren, eine Seite je Person |
+| **Alle Karten in einer Datei** | Zum Ausdrucken und Kuvertieren. Jede Person beginnt auf einer neuen Seite; bei vielen Einheiten sind es zwei, und die zweite trägt den Zugangscode |
 | **Versandsatz je Eigentümer** | Traktandenliste und persönliche Karte hintereinander, als ein PDF |
 | **Einladungen per Mail** | Nur wenn ein Mailausgang eingerichtet ist, siehe [Dienste einbinden](dienste.md) |
 

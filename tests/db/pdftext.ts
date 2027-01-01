@@ -75,7 +75,16 @@ export async function platzierungenVonSeite(
 	bytes: Uint8Array,
 	seitennummer = 0
 ): Promise<Platzierung[]> {
+	return liesSeite(await PDFDocument.load(bytes), seitennummer);
+}
+
+/** Dasselbe für jede Seite; das Dokument wird dafür einmal geladen. */
+export async function platzierungenAllerSeiten(bytes: Uint8Array): Promise<Platzierung[][]> {
 	const dokument = await PDFDocument.load(bytes);
+	return dokument.getPageIndices().map((nr) => liesSeite(dokument, nr));
+}
+
+function liesSeite(dokument: PDFDocument, seitennummer: number): Platzierung[] {
 	const seite = dokument.getPage(seitennummer);
 
 	const schriften = seite.node.Resources()?.lookup(PDFName.of('Font'), PDFDict);
